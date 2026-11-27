@@ -97,6 +97,8 @@
   "errorPasswordMismatch": "Mật khẩu không khớp",
   "errorInvalidOtp": "Mã OTP không hợp lệ",
   "errorNetworkError": "Lỗi kết nối mạng",
+  "errorNetworkTimeout": "Kết nối quá chậm, vui lòng thử lại",
+  "errorNetworkBadCertificate": "Chứng chỉ kết nối không hợp lệ",
   "errorUnknown": "Đã có lỗi xảy ra",
 
   "tryAgainButton": "Thử lại",
@@ -536,6 +538,11 @@
   "openMenu": "Mở menu",
   "accountLabel": "Tài khoản",
   "notificationLabel": "Thông báo",
+  "notificationSessionExpired": "Phiên đăng nhập hết hạn",
+  "notificationNotFound": "Thông báo không còn tồn tại",
+  "notificationMarkReadFailed": "Không thể đánh dấu đã đọc",
+  "notificationMarkAllReadFailed": "Không thể đánh dấu tất cả đã đọc",
+  "notificationDeleteFailed": "Không thể xóa thông báo",
 
   "featureDeveloping": "Tính năng đang phát triển",
   "goBack": "Quay lại",
@@ -570,5 +577,505 @@
   "parentEditComingSoon": "Sửa thông tin - Coming soon",
   "parentContactSupport": "Liên hệ hỗ trợ",
 
-  "addButton": "Thêm"
+  "addButton": "Thêm",
+
+  "authOrgRoleUnsupported": "Vai trò tổ chức chưa được hỗ trợ trên ứng dụng di động. Vui lòng dùng phiên bản web hoặc đăng nhập lại để chọn vai trò khác.",
+  "authRoleSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để chọn vai trò.",
+  "authRoleLoadFailed": "Không tải được danh sách vai trò",
+  "authRoleSelectFailed": "Chọn vai trò thất bại, vui lòng thử lại",
+  "authLoginIncomplete": "Không hoàn tất được đăng nhập, vui lòng thử lại",
+  "authRoleRegistrationTitle": "Chọn vai trò của bạn",
+  "authRoleRegistrationSubtitle": "Tài khoản chưa có vai trò. Chọn vai trò để bắt đầu.",
+  "authRoleRegistrationEmpty": "Không tìm thấy vai trò nào có thể đăng ký.",
+  "authSignInWithAnotherAccount": "Đăng nhập tài khoản khác",
+  "authRoleAdded": "Đã thêm vai trò {role}",
+  "authContinue": "Tiếp tục",
+  "authTeacherApplicantLabel": "Đăng ký làm giáo viên",
+  "authTeacherApplicantDescription": "Gửi hồ sơ giáo viên, chờ quản trị viên duyệt",
+  "authFullNameRequired": "Vui lòng nhập họ tên",
+  "teacherPreviewBanner": "Dữ liệu mẫu · Chỉ xem giao diện",
+  "teacherCategoryLabel": "GIÁO VIÊN 40STUDY",
+  "teacherWorkplaceWithLabel": "Nơi làm việc · {label}",
+  "teacherEditOnWeb": "Sửa trên web",
+  "teacherEditOnWebCodingContest": "Cuộc thi lập trình cần sửa đề bài và testcase trên web 40Study (Giáo viên → Cuộc thi). Ứng dụng chỉ sửa được cuộc thi trắc nghiệm.",
+  "teacherGotIt": "Đã hiểu",
+  "teacherEdit": "Chỉnh sửa",
+  "teacherWalletFilterAll": "Tất cả",
+  "teacherWalletFilterIncome": "Thu nhập",
+  "teacherWalletRefund": "Hoàn tiền",
+
+  "studentSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "studentQuizNoQuestions": "Không có câu hỏi",
+  "studentQuizMaxAttempts": "Bạn đã hết lượt làm bài kiểm tra này",
+  "studentQuizForbidden": "Bạn chưa ghi danh hoặc bài kiểm tra đang bị khóa.",
+  "studentQuizNotFound": "Không tìm thấy bài kiểm tra.",
+  "studentQuizSubmitForbidden": "Không thể nộp bài: bạn chưa ghi danh hoặc bài kiểm tra đã bị khóa.",
+  "studentQuizSubmitNotFound": "Không tìm thấy lượt làm bài để nộp. Vui lòng làm lại bài kiểm tra.",
+  "studentQuizSubmitFailed": "Không thể nộp bài. Vui lòng thử lại.",
+  "studentQuizLoadFailed": "Không thể tải bài kiểm tra. Vui lòng thử lại.",
+  "studentWishlistNetworkError": "Không có kết nối mạng. Vui lòng thử lại.",
+  "studentWishlistCourseUnavailable": "Khóa học không còn khả dụng để lưu.",
+  "studentWishlistUpdateFailed": "Không cập nhật được danh sách lưu. Vui lòng thử lại.",
+  "studentBookmarkTitle": "Đã lưu",
+  "studentBookmarkEmptyTitle": "Chưa có khóa học đã lưu",
+  "studentBookmarkEmptySubtitle": "Lưu khóa học để xem lại sau",
+  "studentBookmarkUntitledCourse": "Khóa học",
+  "studentBookmarkRemoveTooltip": "Bỏ lưu",
+  "studentCourseUnsaveTooltip": "Bỏ lưu khóa học",
+  "studentCourseSaveTooltip": "Lưu khóa học",
+  "studentCourseMaterialsUnavailable": "Tài liệu khóa học chưa khả dụng",
+  "studentCourseNotForSaleHeadline": "Khóa học đã ngừng bán",
+  "studentCourseUnavailableHeadline": "Khóa học không khả dụng",
+  "studentCourseNotEligibleHeadline": "Không thể đăng ký",
+  "studentCoursePaidSubtitle": "Khóa trả phí: mua trên web, chưa hỗ trợ thanh toán trên app.",
+  "studentCourseNotForSaleSubtitle": "Khóa học không nhận đăng ký mới.",
+  "studentCourseUnavailableSubtitle": "Khóa học không tồn tại hoặc chưa được xuất bản.",
+  "studentCourseNotEligibleSubtitle": "Tài khoản hiện tại không được đăng ký khóa học.",
+  "studentLessonCongratsTitle": "Chúc mừng!",
+  "studentLessonCourseCompleted": "Bạn đã hoàn thành khóa học!",
+  "studentLessonCourseCompletedWithCertificate": "Bạn đã hoàn thành khóa học!\n\nNhấn \"Xem chứng chỉ\" để nhận chứng chỉ từ hệ thống.",
+  "studentLessonCloseButton": "Đóng",
+  "studentLessonVideoUnwatchedTitle": "Chưa xem hết video",
+  "studentLessonVideoUnwatchedMessage": "Bạn chưa xem hết video theo yêu cầu của khóa học.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?",
+  "studentLessonKeepWatching": "Xem tiếp",
+  "studentLessonSkip": "Bỏ qua",
+  "studentLessonQuizIncompleteTitle": "Chưa hoàn thành bài tập",
+  "studentLessonQuizIncompleteMessage": "Bạn còn {count} bài tập chưa hoàn thành.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?",
+  "studentLessonDoExercises": "Làm bài tập",
+  "studentLessonNotCompleted": "Bài học chưa hoàn thành. Hãy xem đủ video và hoàn thành các bài kiểm tra theo yêu cầu của khóa học.",
+  "studentLessonTabContent": "Nội dung",
+  "studentLessonTabDocuments": "Tài liệu",
+  "studentLessonTabExercises": "Bài tập",
+  "studentLessonTabNotes": "Ghi chú",
+  "studentLessonDocumentsEmptyTitle": "Chưa có tài liệu cho bài học này",
+  "studentLessonDocumentsEmptySubtitle": "Tài liệu đính kèm bài học hiện chưa khả dụng trên ứng dụng.",
+  "studentLessonDocumentsPreviewBanner": "Dữ liệu mẫu (demo) – không có tệp thật, chưa hỗ trợ tải.",
+  "studentLessonDocumentDownloadUnavailable": "Tải tài liệu chưa khả dụng",
+  "studentExerciseNoRequired": "Bài học này không có bài tập bắt buộc",
+  "studentExercisePassedCount": "{completed}/{total} bài đã đạt",
+  "studentQuizStatusNotSynced": "Chưa đồng bộ",
+  "studentQuizStatusPassed": "Đạt",
+  "studentQuizStatusPractice": "Luyện tập",
+  "studentQuizStatusFailed": "Chưa đạt",
+  "studentQuizDifficultyEasy": "Dễ",
+  "studentQuizDifficultyMedium": "Trung bình",
+  "studentQuizDifficultyAdvanced": "Nâng cao",
+  "studentQuizQuestionCount": "{count} câu",
+  "studentQuizSyncWarning": "Không tải được kết quả từ máy chủ. Điểm hiển thị (nếu có) là bản lưu trên máy, chưa được tính hoàn thành.",
+  "studentQuizModeOfficial": "Chính thức",
+  "studentQuizModePractice": "Luyện tập",
+  "studentQuizModeContest": "Cuộc thi",
+  "studentQuizModeOther": "Khác",
+  "studentExerciseLoadFailedTitle": "Không tải được bài tập",
+  "studentExerciseEmptyTitle": "Chưa có bài tập",
+  "studentExerciseLoadFailedSubtitle": "Kiểm tra kết nối rồi mở lại bài học",
+  "studentExerciseEmptySubtitle": "Bài học này hiện chưa có bài tập hoặc câu hỏi trắc nghiệm",
+  "studentQuizScore": "Điểm: {percent}%",
+  "studentQuizScoreUnsynced": "Điểm: {percent}% • chưa đồng bộ",
+  "studentCertificateCourseUnknown": "Không xác định được khóa học. Hãy mở chứng chỉ từ trang khóa học.",
+  "studentDefaultUserName": "Bạn",
+  "studentNavHome": "Trang chủ",
+  "studentNavLearning": "Học tập",
+  "studentNavSchedule": "Lịch học",
+  "studentNavAchievements": "Thành tích",
+  "studentNavAccount": "Tài khoản",
+  "studentFamilyRespondFailed": "Không xử lý được yêu cầu, vui lòng thử lại.",
+  "studentFamilyAccepted": "Đã xác nhận liên kết với phụ huynh.",
+  "studentFamilyRejected": "Đã từ chối yêu cầu liên kết.",
+  "studentFamilyUnlinkFailed": "Không huỷ được liên kết, vui lòng thử lại.",
+  "studentFamilyUnlinked": "Đã huỷ liên kết với phụ huynh.",
+  "studentFamilyLoadFailed": "Không thể tải dữ liệu liên kết gia đình.",
+  "studentFamilyRequestsLoadFailed": "Không tải được yêu cầu liên kết.",
+  "studentFamilyParentsLoadFailed": "Không tải được danh sách phụ huynh.",
+  "studentFamilyUnlinkTooltip": "Hủy liên kết",
+  "studentFamilyRelationshipParent": "Bố/Mẹ",
+  "studentFamilyRelationshipGuardian": "Người giám hộ",
+  "studentFamilyRelationshipGrandparent": "Ông/Bà",
+  "studentFamilyRelationshipOther": "Người thân",
+  "studentFamilySessionExpired": "Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.",
+  "studentFamilyForbidden": "Bạn không có quyền thực hiện thao tác này.",
+  "studentFamilyRateLimited": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+  "studentFamilyErrorStudentNotFound": "Không tìm thấy tài khoản học sinh với email này. Hãy kiểm tra lại email hoặc nhờ con đăng ký trước.",
+  "studentFamilyErrorPendingExists": "Bạn đã gửi yêu cầu tới email này, vui lòng chờ con xác nhận.",
+  "studentFamilyErrorAlreadyActive": "Bạn đã liên kết với học sinh này.",
+  "studentFamilyErrorCooldown": "Con đã từ chối hoặc huỷ liên kết gần đây. Vui lòng thử lại sau.",
+  "studentFamilyErrorDailyLimit": "Bạn đã gửi tối đa số yêu cầu liên kết trong 24 giờ. Vui lòng thử lại sau.",
+  "studentFamilyErrorLinkSelf": "Bạn không thể gửi yêu cầu liên kết cho chính mình.",
+  "studentFamilyErrorParentRoleRequired": "Chỉ tài khoản phụ huynh mới gửi được yêu cầu liên kết.",
+  "studentFamilyErrorValidationFailed": "Vui lòng nhập email học sinh hợp lệ và chọn mối quan hệ.",
+  "studentFamilyErrorCircular": "Tài khoản này đang là phụ huynh của bạn, không thể liên kết ngược lại.",
+  "studentFamilyErrorParentRoleRevoked": "Tài khoản gửi yêu cầu không còn là tài khoản phụ huynh, không thể xác nhận.",
+  "studentFamilyErrorRequestNotFound": "Không tìm thấy yêu cầu liên kết.",
+  "studentFamilyErrorRequestNotPending": "Yêu cầu này đã được xử lý trước đó.",
+  "studentFamilyErrorLinkNotFound": "Không tìm thấy liên kết đang hoạt động.",
+
+  "parentLinkLoadSentFailed": "Không tải được yêu cầu đã gửi.",
+  "parentLinkSendFailed": "Không gửi được yêu cầu, vui lòng thử lại.",
+  "parentLinkSendRateLimited": "Bạn đã gửi quá nhiều yêu cầu liên kết. Vui lòng thử lại sau.",
+  "parentLinkRequestSent": "Đã gửi yêu cầu liên kết. Con cần đăng nhập và xác nhận.",
+  "parentLinkRequestCancelled": "Đã huỷ yêu cầu liên kết.",
+  "parentLinkCancelFailed": "Không huỷ được yêu cầu, vui lòng thử lại.",
+  "parentLinkChildUnlinked": "Đã huỷ liên kết với con.",
+  "parentLinkUnlinkFailed": "Không huỷ được liên kết, vui lòng thử lại.",
+  "parentLinkEmailRequired": "Vui lòng nhập email tài khoản học sinh của con.",
+  "parentLinkEmailInvalid": "Vui lòng nhập đúng email tài khoản học sinh của con.",
+  "parentLinkRelationshipRequired": "Vui lòng chọn mối quan hệ với con.",
+  "parentLinkMessageTooLong": "Lời nhắn tối đa {max} ký tự.",
+  "@parentLinkMessageTooLong": {
+    "placeholders": { "max": {"type": "int"} }
+  },
+  "parentLinkSendTitle": "Gửi yêu cầu liên kết",
+  "parentLinkFormDescription": "Nhập email tài khoản học sinh của con. Con cần đăng nhập và xác nhận thì bạn mới xem được tiến độ học tập.",
+  "parentLinkEmailLabel": "Email của con",
+  "parentLinkEmailHint": "vd: con@example.com",
+  "parentLinkRelationshipLabel": "Bạn là",
+  "parentLinkMessageLabel": "Lời nhắn cho con (không bắt buộc)",
+  "parentLinkNoSentRequests": "Bạn chưa gửi yêu cầu liên kết nào.",
+  "parentLinkSentRequestsTitle": "Yêu cầu đã gửi",
+  "parentLinkStatusPending": "Đang chờ con xác nhận",
+  "parentLinkStatusAccepted": "Con đã xác nhận",
+  "parentLinkStatusRejected": "Con đã từ chối",
+  "parentLinkStatusCancelled": "Đã huỷ",
+  "parentLinkStatusWithDate": "{status} ngày {date}",
+  "@parentLinkStatusWithDate": {
+    "placeholders": { "status": {"type": "String"}, "date": {"type": "String"} }
+  },
+  "parentLinkSentOn": "gửi {date}",
+  "@parentLinkSentOn": {
+    "placeholders": { "date": {"type": "String"} }
+  },
+  "parentLinkCancelRequest": "Huỷ yêu cầu",
+  "parentLinkCancelRequestTitle": "Huỷ yêu cầu liên kết?",
+  "parentLinkCancelRequestContent": "Yêu cầu gửi tới {email} sẽ bị huỷ.",
+  "@parentLinkCancelRequestContent": {
+    "placeholders": { "email": {"type": "String"} }
+  },
+  "parentNo": "Không",
+  "parentChildFallbackName": "con",
+  "parentUnlinkChildTitle": "Huỷ liên kết với con?",
+  "parentUnlinkChildContent": "Bạn sẽ không còn theo dõi lịch học, tiến độ và học phí của {name}. Muốn liên kết lại cần gửi yêu cầu mới và con xác nhận.",
+  "@parentUnlinkChildContent": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentUnlinkChild": "Huỷ liên kết",
+  "parentLearningLoadFailed": "Không thể tải dữ liệu học tập. Vui lòng thử lại.",
+  "parentLearningEnrolledCourses": "{count} khóa đã ghi danh",
+  "@parentLearningEnrolledCourses": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentLearningFollowEnrolled": "Theo dõi các khóa học con đã ghi danh",
+  "parentLearningNoEnrolled": "Chưa ghi danh khóa học nào",
+  "parentLearningAverageProgress": "Tiến độ trung bình {percent}% các khóa học",
+  "@parentLearningAverageProgress": {
+    "placeholders": { "percent": {"type": "int"} }
+  },
+  "parentHomeChildrenSyncFailed": "Danh sách con có thể chưa được cập nhật.",
+  "parentAnalyticsNoFinalScoreTitle": "Chưa có dữ liệu điểm tổng kết",
+  "parentAnalyticsNoFinalScoreMessage": "Điểm trung bình sẽ hiển thị khi giáo viên nhập điểm tổng kết cho lớp của con.",
+  "parentAnalyticsNoReportLabel": "Chưa có nhãn báo cáo",
+  "parentAnalyticsNoAutoInsight": "Chưa có nhận xét tự động cho {name}.",
+  "@parentAnalyticsNoAutoInsight": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentDemoDataBadge": "Dữ liệu demo",
+  "parentAnalyticsFinalScore": "Điểm tổng kết",
+  "parentNoData": "Chưa có dữ liệu",
+  "parentAnalyticsAverageScorePrefix": "Điểm TB: ",
+  "parentPleaseTryAgain": "Vui lòng thử lại.",
+  "parentInboxPraiseUnavailable": "Tính năng gửi lời khen chưa khả dụng.",
+  "parentInboxPraiseSimulationFailed": "Không thể mô phỏng lời khen.",
+  "parentInboxPraiseSimulated": "Đã mô phỏng lời khen",
+  "parentNetworkErrorRetry": "Kiểm tra kết nối mạng rồi thử lại.",
+  "parentSessionExpired": "Phiên đăng nhập hết hạn.",
+  "parentAnalyticsLoadFailed": "Không thể tải phân tích học tập",
+  "parentInboxRefreshFailed": "Không thể làm mới hộp thư. Vui lòng thử lại.",
+  "parentInboxEmptyTitle": "Chưa có dữ liệu phân tích cho con",
+  "parentInboxEmptyMessage": "Hệ thống chưa cung cấp nhận xét và báo cáo tuần theo từng con.",
+  "parentInsightBreakthrough": "Tiến bộ vượt bậc",
+  "parentInsightAttention": "Cần chú ý",
+  "parentInsightReward": "Khen thưởng",
+  "parentInsightEncouragementSent": "Đã gửi lời khích lệ",
+  "parentInsightSimulatingPraise": "Đang mô phỏng lời khen...",
+  "parentInsightSendPraise": "Gửi lời khen {name}",
+  "@parentInsightSendPraise": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentInsightSimulatePraise": "Mô phỏng lời khen cho {name}",
+  "@parentInsightSimulatePraise": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentLabelUnavailable": "{label} (Chưa khả dụng)",
+  "@parentLabelUnavailable": {
+    "placeholders": { "label": {"type": "String"} }
+  },
+  "parentUnavailable": "Chưa khả dụng",
+  "parentClassNoData": "Chưa có dữ liệu lớp học",
+  "parentClassShare": "Chia sẻ lớp học",
+  "parentClassRules": "Quy chế lớp học",
+  "parentClassNoDetailTitle": "Chưa có dữ liệu chi tiết lớp học",
+  "parentClassNoDetailMessage": "Hệ thống chưa cung cấp lịch buổi học, chuyên cần và điểm theo lớp của {name} cho phụ huynh.",
+  "@parentClassNoDetailMessage": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentClassViewLesson": "Xem bài học",
+  "parentMessageTeacher": "Nhắn tin",
+  "parentCourseLoadFailed": "Không thể tải thông tin khóa học. Vui lòng thử lại.",
+  "parentCourseShare": "Chia sẻ khóa học",
+  "parentCourseSave": "Lưu khóa học",
+  "parentCourseNoRecommendation": "Chưa có dữ liệu khóa học gợi ý cho con.",
+  "parentCourseRegister": "Đăng ký",
+  "parentCourseRefundGuarantee": "Đảm bảo hoàn học phí",
+  "parentCourseConsultation": "Tư vấn 1-1",
+  "parentReportShare": "Chia sẻ báo cáo",
+  "parentReportDownloadPdf": "Tải báo cáo PDF",
+  "parentInsightsNoDataTitle": "Chưa có dữ liệu phân tích cho {name}",
+  "@parentInsightsNoDataTitle": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentInsightsNoDataMessage": "Hệ thống chưa cung cấp báo cáo tuần, xu hướng và nhận xét chuyên sâu cho phụ huynh. Xem điểm và tiến độ khóa học ở các mục khác.",
+  "parentInsightsRequestPractice": "Xin bài tập củng cố cá nhân hoá",
+  "parentInsightsBookMeeting": "Hẹn trao đổi trực tiếp 15 phút",
+  "parentInsightsMeetingSubtitle": "Qua Google Meet vào cuối tuần",
+  "parentAdvancedFilter": "Bộ lọc nâng cao",
+  "parentRecommendedEmptyTitle": "Chưa có gợi ý khóa học cho {name}",
+  "@parentRecommendedEmptyTitle": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentRecommendedEmptyMessage": "Hệ thống chưa có dữ liệu gợi ý khóa học theo từng con.",
+  "parentRoadmapConsultShort": "Tư vấn lộ trình",
+  "parentRoadmapConsult": "Tư vấn lộ trình học cho con",
+  "parentCallHotline": "Gọi Hotline",
+  "parentHomeworkUntitled": "Bài tập chưa có tiêu đề",
+  "parentHomeworkStatusCompleted": "Hoàn thành",
+  "parentHomeworkStatusAwaitingGrade": "Đã nộp, chờ chấm",
+  "parentHomeworkStatusGradingError": "Lỗi chấm, đang xử lý lại",
+  "parentHomeworkStatusNotPassed": "Đã nộp, chưa đạt",
+  "parentHomeworkStatusOverdueNotSubmitted": "Quá hạn, chưa nộp",
+  "parentHomeworkStatusNotSubmitted": "Chưa nộp",
+  "parentHomeworkTagCompleted": "HOÀN THÀNH",
+  "parentHomeworkTagOverdue": "QUÁ HẠN",
+  "parentHomeworkTagUrgent": "CẦN NỘP GẤP",
+  "parentHomeworkTagNoDue": "KHÔNG CÓ HẠN",
+  "parentHomeworkTagExpired": "ĐÃ HẾT HẠN",
+  "parentHomeworkTagDueOn": "HẠN {date}",
+  "@parentHomeworkTagDueOn": {
+    "placeholders": { "date": {"type": "String"} }
+  },
+  "parentHomeworkNoDueDate": "Chưa có hạn nộp",
+  "parentHomeworkDueAt": "Hạn {date}",
+  "@parentHomeworkDueAt": {
+    "placeholders": { "date": {"type": "String"} }
+  },
+  "parentHomeworkExpiredAt": "Hết hạn {date}",
+  "@parentHomeworkExpiredAt": {
+    "placeholders": { "date": {"type": "String"} }
+  },
+  "parentHomeworkOverdueDays": "Quá hạn {count} ngày",
+  "@parentHomeworkOverdueDays": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentHomeworkOverdueUnderOneDay": "Quá hạn dưới 1 ngày",
+  "parentHomeworkUnderOneHourLeft": "Còn dưới 1 giờ",
+  "parentHomeworkHoursLeft": "Còn {count} giờ",
+  "@parentHomeworkHoursLeft": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentHomeworkDaysLeft": "Còn {count} ngày",
+  "@parentHomeworkDaysLeft": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentHomeworkLastSubmitted": "Nộp lần cuối {date}",
+  "@parentHomeworkLastSubmitted": {
+    "placeholders": { "date": {"type": "String"} }
+  },
+  "parentHomeworkTestCasesPassed": "{passed}/{total} test case đạt",
+  "@parentHomeworkTestCasesPassed": {
+    "placeholders": { "passed": {"type": "int"}, "total": {"type": "int"} }
+  },
+  "parentHomeworkDetailTitle": "Chi tiết bài tập",
+  "parentHomeworkDetailLoadFailed": "Không tải được thông tin bài tập",
+  "parentHomeworkDetailNotFound": "Không tìm thấy thông tin bài tập",
+  "parentHomeworkDemoBanner": "DỮ LIỆU DEMO – không phải bài tập thật của con",
+  "parentHomeworkDueDateLabel": "Hạn nộp: {date}",
+  "@parentHomeworkDueDateLabel": {
+    "placeholders": { "date": {"type": "String"} }
+  },
+  "parentHomeworkGradedResult": "KẾT QUẢ ĐÃ CHẤM",
+  "parentHomeworkTeacherFeedback": "Lời phê của giáo viên:",
+  "parentHomeworkRequirements": "YÊU CẦU ĐỀ BÀI",
+  "parentHomeworkNoRequirements": "Chưa có dữ liệu đề bài cho phụ huynh.",
+  "parentHomeworkTeacherAttachments": "Tài liệu đính kèm từ giáo viên:",
+  "parentHomeworkChildSubmission": "BÀI NỘP CỦA CON",
+  "parentHomeworkClassLabel": "Lớp: {name}",
+  "@parentHomeworkClassLabel": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentHomeworkTeacherShort": "GV: {name}",
+  "@parentHomeworkTeacherShort": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentHomeworkSubmissionCount": "Số lần nộp: {count}",
+  "@parentHomeworkSubmissionCount": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentHomeworkSubmissionStatus": "TÌNH HÌNH NỘP BÀI",
+  "parentHomeworkTeacherLabel": "Giáo viên: {name}",
+  "@parentHomeworkTeacherLabel": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentHomeworkFilterAll": "Tất cả",
+  "parentHomeworkFilterUrgent": "Cần nộp gấp",
+  "parentHomeworkFilterSubmitted": "Đã nộp",
+  "parentHomeworkFilterOverdue": "Quá hạn",
+  "parentChildDefaultName": "Con",
+  "parentHomeworkTitle": "Bài tập về nhà",
+  "parentHomeworkEmptyAllTitle": "Chưa có bài tập nào",
+  "parentHomeworkEmptyOverdueTitle": "Chưa thấy bài quá hạn trong phần đã tải",
+  "parentHomeworkEmptyFilterTitle": "Không có bài tập trong mục này",
+  "parentHomeworkEmptyAllMessage": "{name} hiện chưa có bài tập về nhà nào cần hoàn thành.",
+  "@parentHomeworkEmptyAllMessage": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentHomeworkEmptyOverdueMessage": "Danh sách chưa tải đủ nên có thể vẫn còn bài quá hạn chưa hiển thị.",
+  "parentHomeworkEmptyFilterMessage": "Hiện không có bài tập nào phù hợp với bộ lọc đã chọn.",
+  "parentHomeworkShowingOf": "Đang hiển thị {loaded}/{total} bài tập.",
+  "@parentHomeworkShowingOf": {
+    "placeholders": { "loaded": {"type": "int"}, "total": {"type": "int"} }
+  },
+  "parentHomeworkShowingFirst": "Đang hiển thị {count} bài tập đầu tiên.",
+  "@parentHomeworkShowingFirst": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentHomeworkPartialNotice": "{scope} Danh sách chưa tải đủ, số liệu bộ lọc chỉ tính trên bài đã tải.",
+  "@parentHomeworkPartialNotice": {
+    "placeholders": { "scope": {"type": "String"} }
+  },
+  "parentHomeworkListLoadFailed": "Không tải được danh sách bài tập",
+  "parentHomeworkListLoadFailedMessage": "Vui lòng kiểm tra kết nối hoặc quyền xem của phụ huynh rồi thử lại.",
+  "parentDetails": "Chi tiết",
+  "parentProgressTimeout": "Kết nối quá thời gian. Vui lòng thử lại.",
+  "parentProgressForbidden": "Bạn chưa được cấp quyền xem tiến độ học tập của con.",
+  "parentProgressChildNotFound": "Không tìm thấy thông tin của con.",
+  "parentProgressLoadFailed": "Không thể tải tiến độ học tập. Vui lòng thử lại.",
+  "parentProgressLoadFailedTitle": "Không tải được tiến độ",
+  "parentProgressNoChildTitle": "Chưa có con được liên kết",
+  "parentProgressNoChildMessage": "Liên kết tài khoản của con để theo dõi tiến độ học tập.",
+  "parentProgressNoData": "Chưa có dữ liệu tiến độ",
+  "parentProgressNoDataMessage": "Hệ thống chưa có dữ liệu tiến độ cho con.",
+  "parentProgressShowingCourses": "Đang hiển thị {loaded}/{total} khóa học.",
+  "@parentProgressShowingCourses": {
+    "placeholders": { "loaded": {"type": "int"}, "total": {"type": "int"} }
+  },
+  "parentProgressLoadedScope": "Trong {loaded}/{total} khóa đã tải: ",
+  "@parentProgressLoadedScope": {
+    "placeholders": { "loaded": {"type": "int"}, "total": {"type": "int"} }
+  },
+  "parentProgressEnrolledCourses": "KHÓA ĐÃ GHI DANH",
+  "parentProgressStudyingCompleted": "{studying} đang học · {completed} hoàn thành",
+  "@parentProgressStudyingCompleted": {
+    "placeholders": { "studying": {"type": "int"}, "completed": {"type": "int"} }
+  },
+  "parentCourseProgressLabel": "Tiến độ khóa học",
+  "parentCourseSessions": "{done}/{total} buổi",
+  "@parentCourseSessions": {
+    "placeholders": { "done": {"type": "int"}, "total": {"type": "int"} }
+  },
+  "parentPreviewDataDefault": "DỮ LIỆU DEMO — số liệu chỉ để xem thử, không phải kết quả học tập thật.",
+  "parentPaymentSimulate": "Mô phỏng thanh toán",
+  "parentPaymentCheckoutDemoBanner": "DEMO — thanh toán chỉ mô phỏng, không tạo giao dịch thật.",
+  "parentPaymentUnavailable": "Thanh toán trực tuyến chưa khả dụng.",
+  "parentPaymentMethodsDemo": "PHƯƠNG THỨC MÔ PHỎNG",
+  "parentPaymentMethods": "PHƯƠNG THỨC THANH TOÁN",
+  "parentPaymentVietQrDemo": "VietQR mô phỏng",
+  "parentPaymentHistoryDemoBanner": "DỮ LIỆU DEMO — giao dịch chỉ để xem thử, không phải thanh toán thật.",
+  "parentPaymentHistoryEmptyForChild": "Chưa có giao dịch nào cho {name} trong năm {year}",
+  "@parentPaymentHistoryEmptyForChild": {
+    "placeholders": { "name": {"type": "String"}, "year": {"type": "String"} }
+  },
+  "parentPaymentHistoryEmpty": "Chưa có giao dịch nào trong năm {year}",
+  "@parentPaymentHistoryEmpty": {
+    "placeholders": { "year": {"type": "String"} }
+  },
+  "parentPaymentReceiptPdf": "Biên lai PDF",
+  "parentPaymentInvoiceCodeCopied": "Đã sao chép mã hóa đơn: {code}",
+  "@parentPaymentInvoiceCodeCopied": {
+    "placeholders": { "code": {"type": "String"} }
+  },
+  "parentPaymentInvoiceCodeCopyFailed": "Không sao chép được mã hóa đơn.",
+  "parentPaymentSupportTitle": "Hỗ trợ Thu học phí & Kế toán",
+  "parentPaymentSupportMessage": "Phụ huynh vui lòng liên hệ phòng Tài chính - Kế toán theo các kênh sau:",
+  "parentPaymentAccountingHotline": "Hotline Kế toán",
+  "parentPaymentAccountingHotlineHours": "1900 6868 (Phím 2) — 08:00 - 18:00",
+  "parentPaymentModeOffline": "Đang chế độ: Ngoại tuyến (Offline)",
+  "parentPaymentModeOnline": "Đang chế độ: Trực tuyến (Online)",
+  "parentPaymentShareTuition": "Chia sẻ thông tin học phí",
+  "parentPaymentInvoiceDemoBanner": "DỮ LIỆU DEMO — hóa đơn chỉ để xem thử, không phải khoản thu thật.",
+  "parentPaymentReceipt": "Biên lai",
+  "parentPaymentReceiptOfPayment": "Biên lai thu tiền",
+  "parentPaymentViewDownload": "Xem/Tải",
+  "parentPaymentLoadFailed": "Không tải được dữ liệu học phí.",
+  "parentPaymentUnavailableMessage": "Ứng dụng chưa hỗ trợ tra cứu và thanh toán học phí. Vui lòng liên hệ nhà trường để biết tình trạng học phí của con.",
+  "parentPaymentPayUnavailable": "Thanh toán (chưa khả dụng)",
+  "parentPaymentDemoBanner": "DỮ LIỆU DEMO — hóa đơn và giao dịch chỉ để xem thử, không phải học phí thật.",
+  "parentPaymentViewEReceipt": "Xem biên lai điện tử (PDF)",
+  "parentPaymentResultDemoBanner": "KẾT QUẢ DEMO — không có giao dịch thật, không có tiền được ghi nhận.",
+  "parentCopied": "Đã sao chép.",
+  "parentCopyFailed": "Không sao chép được.",
+  "parentPaymentVatInvoiceTaxCode": "Hóa đơn VAT (MST)",
+  "parentReminderMessage": "{name} ơi, con nhớ hoàn thành {homework} nhé!",
+  "@parentReminderMessage": {
+    "placeholders": { "name": {"type": "String"}, "homework": {"type": "String"} }
+  },
+  "parentReminderCopied": "Đã sao chép lời nhắn! Phụ huynh có thể dán vào Zalo/SMS để gửi cho con.",
+  "parentReminderCopyFailed": "Không sao chép được lời nhắn, vui lòng thử lại.",
+  "parentSendNotice": "Gửi thông báo",
+  "parentChat": "Trò chuyện",
+  "parentSendReview": "Gửi đánh giá",
+  "parentSessionShareSummary": "Lịch học của {name}:\n• Môn: {subject}\n• Giờ: {time} ngày {date}\n• Phòng: {room}\n• Giáo viên: {teacher}",
+  "@parentSessionShareSummary": {
+    "placeholders": { "name": {"type": "String"}, "subject": {"type": "String"}, "time": {"type": "String"}, "date": {"type": "String"}, "room": {"type": "String"}, "teacher": {"type": "String"} }
+  },
+  "parentShareSessionTitle": "CHIA SẺ THÔNG TIN CA HỌC",
+  "parentCopySummary": "Sao chép tóm tắt",
+  "parentOnline": "Trực tuyến",
+  "parentSummaryCopied": "Đã sao chép tóm tắt vào bộ nhớ tạm.",
+  "parentSummaryCopyFailed": "Không sao chép được tóm tắt, vui lòng thử lại.",
+  "parentAddToCalendar": "Thêm vào lịch",
+  "parentSyllabusDetails": "Chi tiết giáo trình",
+  "parentReportQuestion": "Báo cáo thắc mắc",
+  "parentMaterialNoLink": "Tài liệu {name} chưa có link tải (Chưa khả dụng).",
+  "@parentMaterialNoLink": {
+    "placeholders": { "name": {"type": "String"} }
+  },
+  "parentProgressAverageOf": "Trung bình {count} khóa học",
+  "@parentProgressAverageOf": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentProgressAverageOfLoaded": "Trung bình {loaded}/{total} khóa đã tải",
+  "@parentProgressAverageOfLoaded": {
+    "placeholders": { "loaded": {"type": "int"}, "total": {"type": "int"} }
+  },
+  "parentCourseDefaultName": "Khóa học",
+  "parentNoInstructor": "Chưa có giảng viên",
+  "parentCourseStudying": "Đang học",
+  "parentAnalyticsFinalScoreClasses": "Điểm tổng kết · {count} lớp",
+  "@parentAnalyticsFinalScoreClasses": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentAnalyticsGradedClasses": "Điểm đã chấm · {count} lớp",
+  "@parentAnalyticsGradedClasses": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentClassDefaultName": "Lớp học",
+  "parentAlertPartialFirst": "{count} bài đầu tiên",
+  "@parentAlertPartialFirst": {
+    "placeholders": { "count": {"type": "int"} }
+  },
+  "parentAlertHomework": "Bài tập",
+  "parentAlertPartialDetail": "Chỉ kiểm tra được {scope} bài tập, có thể còn bài quá hạn chưa hiển thị",
+  "@parentAlertPartialDetail": {
+    "placeholders": { "scope": {"type": "String"} }
+  },
+  "parentAlertPartialMeta": "Danh sách bài tập chưa tải đủ",
+  "parentAlertPartialTag": "Chưa đủ dữ liệu"
 }

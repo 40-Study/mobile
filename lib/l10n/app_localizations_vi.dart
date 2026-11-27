@@ -718,6 +718,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errorNetworkError => 'Lỗi kết nối mạng';
 
   @override
+  String get errorNetworkTimeout => 'Kết nối quá chậm, vui lòng thử lại';
+
+  @override
+  String get errorNetworkBadCertificate => 'Chứng chỉ kết nối không hợp lệ';
+
+  @override
   String get errorUnknown => 'Đã có lỗi xảy ra';
 
   @override
@@ -1655,6 +1661,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationLabel => 'Thông báo';
 
   @override
+  String get notificationSessionExpired => 'Phiên đăng nhập hết hạn';
+
+  @override
+  String get notificationNotFound => 'Thông báo không còn tồn tại';
+
+  @override
+  String get notificationMarkReadFailed => 'Không thể đánh dấu đã đọc';
+
+  @override
+  String get notificationMarkAllReadFailed =>
+      'Không thể đánh dấu tất cả đã đọc';
+
+  @override
+  String get notificationDeleteFailed => 'Không thể xóa thông báo';
+
+  @override
   String get featureDeveloping => 'Tính năng đang phát triển';
 
   @override
@@ -1723,4 +1745,1288 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addButton => 'Thêm';
+
+  @override
+  String get authOrgRoleUnsupported =>
+      'Vai trò tổ chức chưa được hỗ trợ trên ứng dụng di động. Vui lòng dùng phiên bản web hoặc đăng nhập lại để chọn vai trò khác.';
+
+  @override
+  String get authRoleSessionExpired =>
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để chọn vai trò.';
+
+  @override
+  String get authRoleLoadFailed => 'Không tải được danh sách vai trò';
+
+  @override
+  String get authRoleSelectFailed => 'Chọn vai trò thất bại, vui lòng thử lại';
+
+  @override
+  String get authLoginIncomplete =>
+      'Không hoàn tất được đăng nhập, vui lòng thử lại';
+
+  @override
+  String get authRoleRegistrationTitle => 'Chọn vai trò của bạn';
+
+  @override
+  String get authRoleRegistrationSubtitle =>
+      'Tài khoản chưa có vai trò. Chọn vai trò để bắt đầu.';
+
+  @override
+  String get authRoleRegistrationEmpty =>
+      'Không tìm thấy vai trò nào có thể đăng ký.';
+
+  @override
+  String get authSignInWithAnotherAccount => 'Đăng nhập tài khoản khác';
+
+  @override
+  String authRoleAdded(String role) {
+    return 'Đã thêm vai trò $role';
+  }
+
+  @override
+  String get authContinue => 'Tiếp tục';
+
+  @override
+  String get authTeacherApplicantLabel => 'Đăng ký làm giáo viên';
+
+  @override
+  String get authTeacherApplicantDescription =>
+      'Gửi hồ sơ giáo viên, chờ quản trị viên duyệt';
+
+  @override
+  String get authFullNameRequired => 'Vui lòng nhập họ tên';
+
+  @override
+  String get teacherPreviewBanner => 'Dữ liệu mẫu · Chỉ xem giao diện';
+
+  @override
+  String get teacherCategoryLabel => 'GIÁO VIÊN 40STUDY';
+
+  @override
+  String teacherWorkplaceWithLabel(String label) {
+    return 'Nơi làm việc · $label';
+  }
+
+  @override
+  String get teacherEditOnWeb => 'Sửa trên web';
+
+  @override
+  String get teacherEditOnWebCodingContest =>
+      'Cuộc thi lập trình cần sửa đề bài và testcase trên web 40Study (Giáo viên → Cuộc thi). Ứng dụng chỉ sửa được cuộc thi trắc nghiệm.';
+
+  @override
+  String get teacherGotIt => 'Đã hiểu';
+
+  @override
+  String get teacherEdit => 'Chỉnh sửa';
+
+  @override
+  String get teacherWalletFilterAll => 'Tất cả';
+
+  @override
+  String get teacherWalletFilterIncome => 'Thu nhập';
+
+  @override
+  String get teacherWalletRefund => 'Hoàn tiền';
+
+  @override
+  String get studentSessionExpired =>
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+
+  @override
+  String get studentQuizNoQuestions => 'Không có câu hỏi';
+
+  @override
+  String get studentQuizMaxAttempts => 'Bạn đã hết lượt làm bài kiểm tra này';
+
+  @override
+  String get studentQuizForbidden =>
+      'Bạn chưa ghi danh hoặc bài kiểm tra đang bị khóa.';
+
+  @override
+  String get studentQuizNotFound => 'Không tìm thấy bài kiểm tra.';
+
+  @override
+  String get studentQuizSubmitForbidden =>
+      'Không thể nộp bài: bạn chưa ghi danh hoặc bài kiểm tra đã bị khóa.';
+
+  @override
+  String get studentQuizSubmitNotFound =>
+      'Không tìm thấy lượt làm bài để nộp. Vui lòng làm lại bài kiểm tra.';
+
+  @override
+  String get studentQuizSubmitFailed => 'Không thể nộp bài. Vui lòng thử lại.';
+
+  @override
+  String get studentQuizLoadFailed =>
+      'Không thể tải bài kiểm tra. Vui lòng thử lại.';
+
+  @override
+  String get studentWishlistNetworkError =>
+      'Không có kết nối mạng. Vui lòng thử lại.';
+
+  @override
+  String get studentWishlistCourseUnavailable =>
+      'Khóa học không còn khả dụng để lưu.';
+
+  @override
+  String get studentWishlistUpdateFailed =>
+      'Không cập nhật được danh sách lưu. Vui lòng thử lại.';
+
+  @override
+  String get studentBookmarkTitle => 'Đã lưu';
+
+  @override
+  String get studentBookmarkEmptyTitle => 'Chưa có khóa học đã lưu';
+
+  @override
+  String get studentBookmarkEmptySubtitle => 'Lưu khóa học để xem lại sau';
+
+  @override
+  String get studentBookmarkUntitledCourse => 'Khóa học';
+
+  @override
+  String get studentBookmarkRemoveTooltip => 'Bỏ lưu';
+
+  @override
+  String get studentCourseUnsaveTooltip => 'Bỏ lưu khóa học';
+
+  @override
+  String get studentCourseSaveTooltip => 'Lưu khóa học';
+
+  @override
+  String get studentCourseMaterialsUnavailable =>
+      'Tài liệu khóa học chưa khả dụng';
+
+  @override
+  String get studentCourseNotForSaleHeadline => 'Khóa học đã ngừng bán';
+
+  @override
+  String get studentCourseUnavailableHeadline => 'Khóa học không khả dụng';
+
+  @override
+  String get studentCourseNotEligibleHeadline => 'Không thể đăng ký';
+
+  @override
+  String get studentCoursePaidSubtitle =>
+      'Khóa trả phí: mua trên web, chưa hỗ trợ thanh toán trên app.';
+
+  @override
+  String get studentCourseNotForSaleSubtitle =>
+      'Khóa học không nhận đăng ký mới.';
+
+  @override
+  String get studentCourseUnavailableSubtitle =>
+      'Khóa học không tồn tại hoặc chưa được xuất bản.';
+
+  @override
+  String get studentCourseNotEligibleSubtitle =>
+      'Tài khoản hiện tại không được đăng ký khóa học.';
+
+  @override
+  String get studentLessonCongratsTitle => 'Chúc mừng!';
+
+  @override
+  String get studentLessonCourseCompleted => 'Bạn đã hoàn thành khóa học!';
+
+  @override
+  String get studentLessonCourseCompletedWithCertificate =>
+      'Bạn đã hoàn thành khóa học!\n\nNhấn \"Xem chứng chỉ\" để nhận chứng chỉ từ hệ thống.';
+
+  @override
+  String get studentLessonCloseButton => 'Đóng';
+
+  @override
+  String get studentLessonVideoUnwatchedTitle => 'Chưa xem hết video';
+
+  @override
+  String get studentLessonVideoUnwatchedMessage =>
+      'Bạn chưa xem hết video theo yêu cầu của khóa học.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?';
+
+  @override
+  String get studentLessonKeepWatching => 'Xem tiếp';
+
+  @override
+  String get studentLessonSkip => 'Bỏ qua';
+
+  @override
+  String get studentLessonQuizIncompleteTitle => 'Chưa hoàn thành bài tập';
+
+  @override
+  String studentLessonQuizIncompleteMessage(int count) {
+    return 'Bạn còn $count bài tập chưa hoàn thành.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?';
+  }
+
+  @override
+  String get studentLessonDoExercises => 'Làm bài tập';
+
+  @override
+  String get studentLessonNotCompleted =>
+      'Bài học chưa hoàn thành. Hãy xem đủ video và hoàn thành các bài kiểm tra theo yêu cầu của khóa học.';
+
+  @override
+  String get studentLessonTabContent => 'Nội dung';
+
+  @override
+  String get studentLessonTabDocuments => 'Tài liệu';
+
+  @override
+  String get studentLessonTabExercises => 'Bài tập';
+
+  @override
+  String get studentLessonTabNotes => 'Ghi chú';
+
+  @override
+  String get studentLessonDocumentsEmptyTitle =>
+      'Chưa có tài liệu cho bài học này';
+
+  @override
+  String get studentLessonDocumentsEmptySubtitle =>
+      'Tài liệu đính kèm bài học hiện chưa khả dụng trên ứng dụng.';
+
+  @override
+  String get studentLessonDocumentsPreviewBanner =>
+      'Dữ liệu mẫu (demo) – không có tệp thật, chưa hỗ trợ tải.';
+
+  @override
+  String get studentLessonDocumentDownloadUnavailable =>
+      'Tải tài liệu chưa khả dụng';
+
+  @override
+  String get studentExerciseNoRequired =>
+      'Bài học này không có bài tập bắt buộc';
+
+  @override
+  String studentExercisePassedCount(int completed, int total) {
+    return '$completed/$total bài đã đạt';
+  }
+
+  @override
+  String get studentQuizStatusNotSynced => 'Chưa đồng bộ';
+
+  @override
+  String get studentQuizStatusPassed => 'Đạt';
+
+  @override
+  String get studentQuizStatusPractice => 'Luyện tập';
+
+  @override
+  String get studentQuizStatusFailed => 'Chưa đạt';
+
+  @override
+  String get studentQuizDifficultyEasy => 'Dễ';
+
+  @override
+  String get studentQuizDifficultyMedium => 'Trung bình';
+
+  @override
+  String get studentQuizDifficultyAdvanced => 'Nâng cao';
+
+  @override
+  String studentQuizQuestionCount(int count) {
+    return '$count câu';
+  }
+
+  @override
+  String get studentQuizSyncWarning =>
+      'Không tải được kết quả từ máy chủ. Điểm hiển thị (nếu có) là bản lưu trên máy, chưa được tính hoàn thành.';
+
+  @override
+  String get studentQuizModeOfficial => 'Chính thức';
+
+  @override
+  String get studentQuizModePractice => 'Luyện tập';
+
+  @override
+  String get studentQuizModeContest => 'Cuộc thi';
+
+  @override
+  String get studentQuizModeOther => 'Khác';
+
+  @override
+  String get studentExerciseLoadFailedTitle => 'Không tải được bài tập';
+
+  @override
+  String get studentExerciseEmptyTitle => 'Chưa có bài tập';
+
+  @override
+  String get studentExerciseLoadFailedSubtitle =>
+      'Kiểm tra kết nối rồi mở lại bài học';
+
+  @override
+  String get studentExerciseEmptySubtitle =>
+      'Bài học này hiện chưa có bài tập hoặc câu hỏi trắc nghiệm';
+
+  @override
+  String studentQuizScore(int percent) {
+    return 'Điểm: $percent%';
+  }
+
+  @override
+  String studentQuizScoreUnsynced(int percent) {
+    return 'Điểm: $percent% • chưa đồng bộ';
+  }
+
+  @override
+  String get studentCertificateCourseUnknown =>
+      'Không xác định được khóa học. Hãy mở chứng chỉ từ trang khóa học.';
+
+  @override
+  String get studentDefaultUserName => 'Bạn';
+
+  @override
+  String get studentNavHome => 'Trang chủ';
+
+  @override
+  String get studentNavLearning => 'Học tập';
+
+  @override
+  String get studentNavSchedule => 'Lịch học';
+
+  @override
+  String get studentNavAchievements => 'Thành tích';
+
+  @override
+  String get studentNavAccount => 'Tài khoản';
+
+  @override
+  String get studentFamilyRespondFailed =>
+      'Không xử lý được yêu cầu, vui lòng thử lại.';
+
+  @override
+  String get studentFamilyAccepted => 'Đã xác nhận liên kết với phụ huynh.';
+
+  @override
+  String get studentFamilyRejected => 'Đã từ chối yêu cầu liên kết.';
+
+  @override
+  String get studentFamilyUnlinkFailed =>
+      'Không huỷ được liên kết, vui lòng thử lại.';
+
+  @override
+  String get studentFamilyUnlinked => 'Đã huỷ liên kết với phụ huynh.';
+
+  @override
+  String get studentFamilyLoadFailed =>
+      'Không thể tải dữ liệu liên kết gia đình.';
+
+  @override
+  String get studentFamilyRequestsLoadFailed =>
+      'Không tải được yêu cầu liên kết.';
+
+  @override
+  String get studentFamilyParentsLoadFailed =>
+      'Không tải được danh sách phụ huynh.';
+
+  @override
+  String get studentFamilyUnlinkTooltip => 'Hủy liên kết';
+
+  @override
+  String get studentFamilyRelationshipParent => 'Bố/Mẹ';
+
+  @override
+  String get studentFamilyRelationshipGuardian => 'Người giám hộ';
+
+  @override
+  String get studentFamilyRelationshipGrandparent => 'Ông/Bà';
+
+  @override
+  String get studentFamilyRelationshipOther => 'Người thân';
+
+  @override
+  String get studentFamilySessionExpired =>
+      'Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.';
+
+  @override
+  String get studentFamilyForbidden =>
+      'Bạn không có quyền thực hiện thao tác này.';
+
+  @override
+  String get studentFamilyRateLimited =>
+      'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.';
+
+  @override
+  String get studentFamilyErrorStudentNotFound =>
+      'Không tìm thấy tài khoản học sinh với email này. Hãy kiểm tra lại email hoặc nhờ con đăng ký trước.';
+
+  @override
+  String get studentFamilyErrorPendingExists =>
+      'Bạn đã gửi yêu cầu tới email này, vui lòng chờ con xác nhận.';
+
+  @override
+  String get studentFamilyErrorAlreadyActive =>
+      'Bạn đã liên kết với học sinh này.';
+
+  @override
+  String get studentFamilyErrorCooldown =>
+      'Con đã từ chối hoặc huỷ liên kết gần đây. Vui lòng thử lại sau.';
+
+  @override
+  String get studentFamilyErrorDailyLimit =>
+      'Bạn đã gửi tối đa số yêu cầu liên kết trong 24 giờ. Vui lòng thử lại sau.';
+
+  @override
+  String get studentFamilyErrorLinkSelf =>
+      'Bạn không thể gửi yêu cầu liên kết cho chính mình.';
+
+  @override
+  String get studentFamilyErrorParentRoleRequired =>
+      'Chỉ tài khoản phụ huynh mới gửi được yêu cầu liên kết.';
+
+  @override
+  String get studentFamilyErrorValidationFailed =>
+      'Vui lòng nhập email học sinh hợp lệ và chọn mối quan hệ.';
+
+  @override
+  String get studentFamilyErrorCircular =>
+      'Tài khoản này đang là phụ huynh của bạn, không thể liên kết ngược lại.';
+
+  @override
+  String get studentFamilyErrorParentRoleRevoked =>
+      'Tài khoản gửi yêu cầu không còn là tài khoản phụ huynh, không thể xác nhận.';
+
+  @override
+  String get studentFamilyErrorRequestNotFound =>
+      'Không tìm thấy yêu cầu liên kết.';
+
+  @override
+  String get studentFamilyErrorRequestNotPending =>
+      'Yêu cầu này đã được xử lý trước đó.';
+
+  @override
+  String get studentFamilyErrorLinkNotFound =>
+      'Không tìm thấy liên kết đang hoạt động.';
+
+  @override
+  String get parentLinkLoadSentFailed => 'Không tải được yêu cầu đã gửi.';
+
+  @override
+  String get parentLinkSendFailed =>
+      'Không gửi được yêu cầu, vui lòng thử lại.';
+
+  @override
+  String get parentLinkSendRateLimited =>
+      'Bạn đã gửi quá nhiều yêu cầu liên kết. Vui lòng thử lại sau.';
+
+  @override
+  String get parentLinkRequestSent =>
+      'Đã gửi yêu cầu liên kết. Con cần đăng nhập và xác nhận.';
+
+  @override
+  String get parentLinkRequestCancelled => 'Đã huỷ yêu cầu liên kết.';
+
+  @override
+  String get parentLinkCancelFailed =>
+      'Không huỷ được yêu cầu, vui lòng thử lại.';
+
+  @override
+  String get parentLinkChildUnlinked => 'Đã huỷ liên kết với con.';
+
+  @override
+  String get parentLinkUnlinkFailed =>
+      'Không huỷ được liên kết, vui lòng thử lại.';
+
+  @override
+  String get parentLinkEmailRequired =>
+      'Vui lòng nhập email tài khoản học sinh của con.';
+
+  @override
+  String get parentLinkEmailInvalid =>
+      'Vui lòng nhập đúng email tài khoản học sinh của con.';
+
+  @override
+  String get parentLinkRelationshipRequired =>
+      'Vui lòng chọn mối quan hệ với con.';
+
+  @override
+  String parentLinkMessageTooLong(int max) {
+    return 'Lời nhắn tối đa $max ký tự.';
+  }
+
+  @override
+  String get parentLinkSendTitle => 'Gửi yêu cầu liên kết';
+
+  @override
+  String get parentLinkFormDescription =>
+      'Nhập email tài khoản học sinh của con. Con cần đăng nhập và xác nhận thì bạn mới xem được tiến độ học tập.';
+
+  @override
+  String get parentLinkEmailLabel => 'Email của con';
+
+  @override
+  String get parentLinkEmailHint => 'vd: con@example.com';
+
+  @override
+  String get parentLinkRelationshipLabel => 'Bạn là';
+
+  @override
+  String get parentLinkMessageLabel => 'Lời nhắn cho con (không bắt buộc)';
+
+  @override
+  String get parentLinkNoSentRequests => 'Bạn chưa gửi yêu cầu liên kết nào.';
+
+  @override
+  String get parentLinkSentRequestsTitle => 'Yêu cầu đã gửi';
+
+  @override
+  String get parentLinkStatusPending => 'Đang chờ con xác nhận';
+
+  @override
+  String get parentLinkStatusAccepted => 'Con đã xác nhận';
+
+  @override
+  String get parentLinkStatusRejected => 'Con đã từ chối';
+
+  @override
+  String get parentLinkStatusCancelled => 'Đã huỷ';
+
+  @override
+  String parentLinkStatusWithDate(String status, String date) {
+    return '$status ngày $date';
+  }
+
+  @override
+  String parentLinkSentOn(String date) {
+    return 'gửi $date';
+  }
+
+  @override
+  String get parentLinkCancelRequest => 'Huỷ yêu cầu';
+
+  @override
+  String get parentLinkCancelRequestTitle => 'Huỷ yêu cầu liên kết?';
+
+  @override
+  String parentLinkCancelRequestContent(String email) {
+    return 'Yêu cầu gửi tới $email sẽ bị huỷ.';
+  }
+
+  @override
+  String get parentNo => 'Không';
+
+  @override
+  String get parentChildFallbackName => 'con';
+
+  @override
+  String get parentUnlinkChildTitle => 'Huỷ liên kết với con?';
+
+  @override
+  String parentUnlinkChildContent(String name) {
+    return 'Bạn sẽ không còn theo dõi lịch học, tiến độ và học phí của $name. Muốn liên kết lại cần gửi yêu cầu mới và con xác nhận.';
+  }
+
+  @override
+  String get parentUnlinkChild => 'Huỷ liên kết';
+
+  @override
+  String get parentLearningLoadFailed =>
+      'Không thể tải dữ liệu học tập. Vui lòng thử lại.';
+
+  @override
+  String parentLearningEnrolledCourses(int count) {
+    return '$count khóa đã ghi danh';
+  }
+
+  @override
+  String get parentLearningFollowEnrolled =>
+      'Theo dõi các khóa học con đã ghi danh';
+
+  @override
+  String get parentLearningNoEnrolled => 'Chưa ghi danh khóa học nào';
+
+  @override
+  String parentLearningAverageProgress(int percent) {
+    return 'Tiến độ trung bình $percent% các khóa học';
+  }
+
+  @override
+  String get parentHomeChildrenSyncFailed =>
+      'Danh sách con có thể chưa được cập nhật.';
+
+  @override
+  String get parentAnalyticsNoFinalScoreTitle =>
+      'Chưa có dữ liệu điểm tổng kết';
+
+  @override
+  String get parentAnalyticsNoFinalScoreMessage =>
+      'Điểm trung bình sẽ hiển thị khi giáo viên nhập điểm tổng kết cho lớp của con.';
+
+  @override
+  String get parentAnalyticsNoReportLabel => 'Chưa có nhãn báo cáo';
+
+  @override
+  String parentAnalyticsNoAutoInsight(String name) {
+    return 'Chưa có nhận xét tự động cho $name.';
+  }
+
+  @override
+  String get parentDemoDataBadge => 'Dữ liệu demo';
+
+  @override
+  String get parentAnalyticsFinalScore => 'Điểm tổng kết';
+
+  @override
+  String get parentNoData => 'Chưa có dữ liệu';
+
+  @override
+  String get parentAnalyticsAverageScorePrefix => 'Điểm TB: ';
+
+  @override
+  String get parentPleaseTryAgain => 'Vui lòng thử lại.';
+
+  @override
+  String get parentInboxPraiseUnavailable =>
+      'Tính năng gửi lời khen chưa khả dụng.';
+
+  @override
+  String get parentInboxPraiseSimulationFailed =>
+      'Không thể mô phỏng lời khen.';
+
+  @override
+  String get parentInboxPraiseSimulated => 'Đã mô phỏng lời khen';
+
+  @override
+  String get parentNetworkErrorRetry => 'Kiểm tra kết nối mạng rồi thử lại.';
+
+  @override
+  String get parentSessionExpired => 'Phiên đăng nhập hết hạn.';
+
+  @override
+  String get parentAnalyticsLoadFailed => 'Không thể tải phân tích học tập';
+
+  @override
+  String get parentInboxRefreshFailed =>
+      'Không thể làm mới hộp thư. Vui lòng thử lại.';
+
+  @override
+  String get parentInboxEmptyTitle => 'Chưa có dữ liệu phân tích cho con';
+
+  @override
+  String get parentInboxEmptyMessage =>
+      'Hệ thống chưa cung cấp nhận xét và báo cáo tuần theo từng con.';
+
+  @override
+  String get parentInsightBreakthrough => 'Tiến bộ vượt bậc';
+
+  @override
+  String get parentInsightAttention => 'Cần chú ý';
+
+  @override
+  String get parentInsightReward => 'Khen thưởng';
+
+  @override
+  String get parentInsightEncouragementSent => 'Đã gửi lời khích lệ';
+
+  @override
+  String get parentInsightSimulatingPraise => 'Đang mô phỏng lời khen...';
+
+  @override
+  String parentInsightSendPraise(String name) {
+    return 'Gửi lời khen $name';
+  }
+
+  @override
+  String parentInsightSimulatePraise(String name) {
+    return 'Mô phỏng lời khen cho $name';
+  }
+
+  @override
+  String parentLabelUnavailable(String label) {
+    return '$label (Chưa khả dụng)';
+  }
+
+  @override
+  String get parentUnavailable => 'Chưa khả dụng';
+
+  @override
+  String get parentClassNoData => 'Chưa có dữ liệu lớp học';
+
+  @override
+  String get parentClassShare => 'Chia sẻ lớp học';
+
+  @override
+  String get parentClassRules => 'Quy chế lớp học';
+
+  @override
+  String get parentClassNoDetailTitle => 'Chưa có dữ liệu chi tiết lớp học';
+
+  @override
+  String parentClassNoDetailMessage(String name) {
+    return 'Hệ thống chưa cung cấp lịch buổi học, chuyên cần và điểm theo lớp của $name cho phụ huynh.';
+  }
+
+  @override
+  String get parentClassViewLesson => 'Xem bài học';
+
+  @override
+  String get parentMessageTeacher => 'Nhắn tin';
+
+  @override
+  String get parentCourseLoadFailed =>
+      'Không thể tải thông tin khóa học. Vui lòng thử lại.';
+
+  @override
+  String get parentCourseShare => 'Chia sẻ khóa học';
+
+  @override
+  String get parentCourseSave => 'Lưu khóa học';
+
+  @override
+  String get parentCourseNoRecommendation =>
+      'Chưa có dữ liệu khóa học gợi ý cho con.';
+
+  @override
+  String get parentCourseRegister => 'Đăng ký';
+
+  @override
+  String get parentCourseRefundGuarantee => 'Đảm bảo hoàn học phí';
+
+  @override
+  String get parentCourseConsultation => 'Tư vấn 1-1';
+
+  @override
+  String get parentReportShare => 'Chia sẻ báo cáo';
+
+  @override
+  String get parentReportDownloadPdf => 'Tải báo cáo PDF';
+
+  @override
+  String parentInsightsNoDataTitle(String name) {
+    return 'Chưa có dữ liệu phân tích cho $name';
+  }
+
+  @override
+  String get parentInsightsNoDataMessage =>
+      'Hệ thống chưa cung cấp báo cáo tuần, xu hướng và nhận xét chuyên sâu cho phụ huynh. Xem điểm và tiến độ khóa học ở các mục khác.';
+
+  @override
+  String get parentInsightsRequestPractice => 'Xin bài tập củng cố cá nhân hoá';
+
+  @override
+  String get parentInsightsBookMeeting => 'Hẹn trao đổi trực tiếp 15 phút';
+
+  @override
+  String get parentInsightsMeetingSubtitle => 'Qua Google Meet vào cuối tuần';
+
+  @override
+  String get parentAdvancedFilter => 'Bộ lọc nâng cao';
+
+  @override
+  String parentRecommendedEmptyTitle(String name) {
+    return 'Chưa có gợi ý khóa học cho $name';
+  }
+
+  @override
+  String get parentRecommendedEmptyMessage =>
+      'Hệ thống chưa có dữ liệu gợi ý khóa học theo từng con.';
+
+  @override
+  String get parentRoadmapConsultShort => 'Tư vấn lộ trình';
+
+  @override
+  String get parentRoadmapConsult => 'Tư vấn lộ trình học cho con';
+
+  @override
+  String get parentCallHotline => 'Gọi Hotline';
+
+  @override
+  String get parentHomeworkUntitled => 'Bài tập chưa có tiêu đề';
+
+  @override
+  String get parentHomeworkStatusCompleted => 'Hoàn thành';
+
+  @override
+  String get parentHomeworkStatusAwaitingGrade => 'Đã nộp, chờ chấm';
+
+  @override
+  String get parentHomeworkStatusGradingError => 'Lỗi chấm, đang xử lý lại';
+
+  @override
+  String get parentHomeworkStatusNotPassed => 'Đã nộp, chưa đạt';
+
+  @override
+  String get parentHomeworkStatusOverdueNotSubmitted => 'Quá hạn, chưa nộp';
+
+  @override
+  String get parentHomeworkStatusNotSubmitted => 'Chưa nộp';
+
+  @override
+  String get parentHomeworkTagCompleted => 'HOÀN THÀNH';
+
+  @override
+  String get parentHomeworkTagOverdue => 'QUÁ HẠN';
+
+  @override
+  String get parentHomeworkTagUrgent => 'CẦN NỘP GẤP';
+
+  @override
+  String get parentHomeworkTagNoDue => 'KHÔNG CÓ HẠN';
+
+  @override
+  String get parentHomeworkTagExpired => 'ĐÃ HẾT HẠN';
+
+  @override
+  String parentHomeworkTagDueOn(String date) {
+    return 'HẠN $date';
+  }
+
+  @override
+  String get parentHomeworkNoDueDate => 'Chưa có hạn nộp';
+
+  @override
+  String parentHomeworkDueAt(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String parentHomeworkExpiredAt(String date) {
+    return 'Hết hạn $date';
+  }
+
+  @override
+  String parentHomeworkOverdueDays(int count) {
+    return 'Quá hạn $count ngày';
+  }
+
+  @override
+  String get parentHomeworkOverdueUnderOneDay => 'Quá hạn dưới 1 ngày';
+
+  @override
+  String get parentHomeworkUnderOneHourLeft => 'Còn dưới 1 giờ';
+
+  @override
+  String parentHomeworkHoursLeft(int count) {
+    return 'Còn $count giờ';
+  }
+
+  @override
+  String parentHomeworkDaysLeft(int count) {
+    return 'Còn $count ngày';
+  }
+
+  @override
+  String parentHomeworkLastSubmitted(String date) {
+    return 'Nộp lần cuối $date';
+  }
+
+  @override
+  String parentHomeworkTestCasesPassed(int passed, int total) {
+    return '$passed/$total test case đạt';
+  }
+
+  @override
+  String get parentHomeworkDetailTitle => 'Chi tiết bài tập';
+
+  @override
+  String get parentHomeworkDetailLoadFailed =>
+      'Không tải được thông tin bài tập';
+
+  @override
+  String get parentHomeworkDetailNotFound => 'Không tìm thấy thông tin bài tập';
+
+  @override
+  String get parentHomeworkDemoBanner =>
+      'DỮ LIỆU DEMO – không phải bài tập thật của con';
+
+  @override
+  String parentHomeworkDueDateLabel(String date) {
+    return 'Hạn nộp: $date';
+  }
+
+  @override
+  String get parentHomeworkGradedResult => 'KẾT QUẢ ĐÃ CHẤM';
+
+  @override
+  String get parentHomeworkTeacherFeedback => 'Lời phê của giáo viên:';
+
+  @override
+  String get parentHomeworkRequirements => 'YÊU CẦU ĐỀ BÀI';
+
+  @override
+  String get parentHomeworkNoRequirements =>
+      'Chưa có dữ liệu đề bài cho phụ huynh.';
+
+  @override
+  String get parentHomeworkTeacherAttachments =>
+      'Tài liệu đính kèm từ giáo viên:';
+
+  @override
+  String get parentHomeworkChildSubmission => 'BÀI NỘP CỦA CON';
+
+  @override
+  String parentHomeworkClassLabel(String name) {
+    return 'Lớp: $name';
+  }
+
+  @override
+  String parentHomeworkTeacherShort(String name) {
+    return 'GV: $name';
+  }
+
+  @override
+  String parentHomeworkSubmissionCount(int count) {
+    return 'Số lần nộp: $count';
+  }
+
+  @override
+  String get parentHomeworkSubmissionStatus => 'TÌNH HÌNH NỘP BÀI';
+
+  @override
+  String parentHomeworkTeacherLabel(String name) {
+    return 'Giáo viên: $name';
+  }
+
+  @override
+  String get parentHomeworkFilterAll => 'Tất cả';
+
+  @override
+  String get parentHomeworkFilterUrgent => 'Cần nộp gấp';
+
+  @override
+  String get parentHomeworkFilterSubmitted => 'Đã nộp';
+
+  @override
+  String get parentHomeworkFilterOverdue => 'Quá hạn';
+
+  @override
+  String get parentChildDefaultName => 'Con';
+
+  @override
+  String get parentHomeworkTitle => 'Bài tập về nhà';
+
+  @override
+  String get parentHomeworkEmptyAllTitle => 'Chưa có bài tập nào';
+
+  @override
+  String get parentHomeworkEmptyOverdueTitle =>
+      'Chưa thấy bài quá hạn trong phần đã tải';
+
+  @override
+  String get parentHomeworkEmptyFilterTitle => 'Không có bài tập trong mục này';
+
+  @override
+  String parentHomeworkEmptyAllMessage(String name) {
+    return '$name hiện chưa có bài tập về nhà nào cần hoàn thành.';
+  }
+
+  @override
+  String get parentHomeworkEmptyOverdueMessage =>
+      'Danh sách chưa tải đủ nên có thể vẫn còn bài quá hạn chưa hiển thị.';
+
+  @override
+  String get parentHomeworkEmptyFilterMessage =>
+      'Hiện không có bài tập nào phù hợp với bộ lọc đã chọn.';
+
+  @override
+  String parentHomeworkShowingOf(int loaded, int total) {
+    return 'Đang hiển thị $loaded/$total bài tập.';
+  }
+
+  @override
+  String parentHomeworkShowingFirst(int count) {
+    return 'Đang hiển thị $count bài tập đầu tiên.';
+  }
+
+  @override
+  String parentHomeworkPartialNotice(String scope) {
+    return '$scope Danh sách chưa tải đủ, số liệu bộ lọc chỉ tính trên bài đã tải.';
+  }
+
+  @override
+  String get parentHomeworkListLoadFailed => 'Không tải được danh sách bài tập';
+
+  @override
+  String get parentHomeworkListLoadFailedMessage =>
+      'Vui lòng kiểm tra kết nối hoặc quyền xem của phụ huynh rồi thử lại.';
+
+  @override
+  String get parentDetails => 'Chi tiết';
+
+  @override
+  String get parentProgressTimeout =>
+      'Kết nối quá thời gian. Vui lòng thử lại.';
+
+  @override
+  String get parentProgressForbidden =>
+      'Bạn chưa được cấp quyền xem tiến độ học tập của con.';
+
+  @override
+  String get parentProgressChildNotFound => 'Không tìm thấy thông tin của con.';
+
+  @override
+  String get parentProgressLoadFailed =>
+      'Không thể tải tiến độ học tập. Vui lòng thử lại.';
+
+  @override
+  String get parentProgressLoadFailedTitle => 'Không tải được tiến độ';
+
+  @override
+  String get parentProgressNoChildTitle => 'Chưa có con được liên kết';
+
+  @override
+  String get parentProgressNoChildMessage =>
+      'Liên kết tài khoản của con để theo dõi tiến độ học tập.';
+
+  @override
+  String get parentProgressNoData => 'Chưa có dữ liệu tiến độ';
+
+  @override
+  String get parentProgressNoDataMessage =>
+      'Hệ thống chưa có dữ liệu tiến độ cho con.';
+
+  @override
+  String parentProgressShowingCourses(int loaded, int total) {
+    return 'Đang hiển thị $loaded/$total khóa học.';
+  }
+
+  @override
+  String parentProgressLoadedScope(int loaded, int total) {
+    return 'Trong $loaded/$total khóa đã tải: ';
+  }
+
+  @override
+  String get parentProgressEnrolledCourses => 'KHÓA ĐÃ GHI DANH';
+
+  @override
+  String parentProgressStudyingCompleted(int studying, int completed) {
+    return '$studying đang học · $completed hoàn thành';
+  }
+
+  @override
+  String get parentCourseProgressLabel => 'Tiến độ khóa học';
+
+  @override
+  String parentCourseSessions(int done, int total) {
+    return '$done/$total buổi';
+  }
+
+  @override
+  String get parentPreviewDataDefault =>
+      'DỮ LIỆU DEMO — số liệu chỉ để xem thử, không phải kết quả học tập thật.';
+
+  @override
+  String get parentPaymentSimulate => 'Mô phỏng thanh toán';
+
+  @override
+  String get parentPaymentCheckoutDemoBanner =>
+      'DEMO — thanh toán chỉ mô phỏng, không tạo giao dịch thật.';
+
+  @override
+  String get parentPaymentUnavailable => 'Thanh toán trực tuyến chưa khả dụng.';
+
+  @override
+  String get parentPaymentMethodsDemo => 'PHƯƠNG THỨC MÔ PHỎNG';
+
+  @override
+  String get parentPaymentMethods => 'PHƯƠNG THỨC THANH TOÁN';
+
+  @override
+  String get parentPaymentVietQrDemo => 'VietQR mô phỏng';
+
+  @override
+  String get parentPaymentHistoryDemoBanner =>
+      'DỮ LIỆU DEMO — giao dịch chỉ để xem thử, không phải thanh toán thật.';
+
+  @override
+  String parentPaymentHistoryEmptyForChild(String name, String year) {
+    return 'Chưa có giao dịch nào cho $name trong năm $year';
+  }
+
+  @override
+  String parentPaymentHistoryEmpty(String year) {
+    return 'Chưa có giao dịch nào trong năm $year';
+  }
+
+  @override
+  String get parentPaymentReceiptPdf => 'Biên lai PDF';
+
+  @override
+  String parentPaymentInvoiceCodeCopied(String code) {
+    return 'Đã sao chép mã hóa đơn: $code';
+  }
+
+  @override
+  String get parentPaymentInvoiceCodeCopyFailed =>
+      'Không sao chép được mã hóa đơn.';
+
+  @override
+  String get parentPaymentSupportTitle => 'Hỗ trợ Thu học phí & Kế toán';
+
+  @override
+  String get parentPaymentSupportMessage =>
+      'Phụ huynh vui lòng liên hệ phòng Tài chính - Kế toán theo các kênh sau:';
+
+  @override
+  String get parentPaymentAccountingHotline => 'Hotline Kế toán';
+
+  @override
+  String get parentPaymentAccountingHotlineHours =>
+      '1900 6868 (Phím 2) — 08:00 - 18:00';
+
+  @override
+  String get parentPaymentModeOffline => 'Đang chế độ: Ngoại tuyến (Offline)';
+
+  @override
+  String get parentPaymentModeOnline => 'Đang chế độ: Trực tuyến (Online)';
+
+  @override
+  String get parentPaymentShareTuition => 'Chia sẻ thông tin học phí';
+
+  @override
+  String get parentPaymentInvoiceDemoBanner =>
+      'DỮ LIỆU DEMO — hóa đơn chỉ để xem thử, không phải khoản thu thật.';
+
+  @override
+  String get parentPaymentReceipt => 'Biên lai';
+
+  @override
+  String get parentPaymentReceiptOfPayment => 'Biên lai thu tiền';
+
+  @override
+  String get parentPaymentViewDownload => 'Xem/Tải';
+
+  @override
+  String get parentPaymentLoadFailed => 'Không tải được dữ liệu học phí.';
+
+  @override
+  String get parentPaymentUnavailableMessage =>
+      'Ứng dụng chưa hỗ trợ tra cứu và thanh toán học phí. Vui lòng liên hệ nhà trường để biết tình trạng học phí của con.';
+
+  @override
+  String get parentPaymentPayUnavailable => 'Thanh toán (chưa khả dụng)';
+
+  @override
+  String get parentPaymentDemoBanner =>
+      'DỮ LIỆU DEMO — hóa đơn và giao dịch chỉ để xem thử, không phải học phí thật.';
+
+  @override
+  String get parentPaymentViewEReceipt => 'Xem biên lai điện tử (PDF)';
+
+  @override
+  String get parentPaymentResultDemoBanner =>
+      'KẾT QUẢ DEMO — không có giao dịch thật, không có tiền được ghi nhận.';
+
+  @override
+  String get parentCopied => 'Đã sao chép.';
+
+  @override
+  String get parentCopyFailed => 'Không sao chép được.';
+
+  @override
+  String get parentPaymentVatInvoiceTaxCode => 'Hóa đơn VAT (MST)';
+
+  @override
+  String parentReminderMessage(String name, String homework) {
+    return '$name ơi, con nhớ hoàn thành $homework nhé!';
+  }
+
+  @override
+  String get parentReminderCopied =>
+      'Đã sao chép lời nhắn! Phụ huynh có thể dán vào Zalo/SMS để gửi cho con.';
+
+  @override
+  String get parentReminderCopyFailed =>
+      'Không sao chép được lời nhắn, vui lòng thử lại.';
+
+  @override
+  String get parentSendNotice => 'Gửi thông báo';
+
+  @override
+  String get parentChat => 'Trò chuyện';
+
+  @override
+  String get parentSendReview => 'Gửi đánh giá';
+
+  @override
+  String parentSessionShareSummary(
+    String name,
+    String subject,
+    String time,
+    String date,
+    String room,
+    String teacher,
+  ) {
+    return 'Lịch học của $name:\n• Môn: $subject\n• Giờ: $time ngày $date\n• Phòng: $room\n• Giáo viên: $teacher';
+  }
+
+  @override
+  String get parentShareSessionTitle => 'CHIA SẺ THÔNG TIN CA HỌC';
+
+  @override
+  String get parentCopySummary => 'Sao chép tóm tắt';
+
+  @override
+  String get parentOnline => 'Trực tuyến';
+
+  @override
+  String get parentSummaryCopied => 'Đã sao chép tóm tắt vào bộ nhớ tạm.';
+
+  @override
+  String get parentSummaryCopyFailed =>
+      'Không sao chép được tóm tắt, vui lòng thử lại.';
+
+  @override
+  String get parentAddToCalendar => 'Thêm vào lịch';
+
+  @override
+  String get parentSyllabusDetails => 'Chi tiết giáo trình';
+
+  @override
+  String get parentReportQuestion => 'Báo cáo thắc mắc';
+
+  @override
+  String parentMaterialNoLink(String name) {
+    return 'Tài liệu $name chưa có link tải (Chưa khả dụng).';
+  }
+
+  @override
+  String parentProgressAverageOf(int count) {
+    return 'Trung bình $count khóa học';
+  }
+
+  @override
+  String parentProgressAverageOfLoaded(int loaded, int total) {
+    return 'Trung bình $loaded/$total khóa đã tải';
+  }
+
+  @override
+  String get parentCourseDefaultName => 'Khóa học';
+
+  @override
+  String get parentNoInstructor => 'Chưa có giảng viên';
+
+  @override
+  String get parentCourseStudying => 'Đang học';
+
+  @override
+  String parentAnalyticsFinalScoreClasses(int count) {
+    return 'Điểm tổng kết · $count lớp';
+  }
+
+  @override
+  String parentAnalyticsGradedClasses(int count) {
+    return 'Điểm đã chấm · $count lớp';
+  }
+
+  @override
+  String get parentClassDefaultName => 'Lớp học';
+
+  @override
+  String parentAlertPartialFirst(int count) {
+    return '$count bài đầu tiên';
+  }
+
+  @override
+  String get parentAlertHomework => 'Bài tập';
+
+  @override
+  String parentAlertPartialDetail(String scope) {
+    return 'Chỉ kiểm tra được $scope bài tập, có thể còn bài quá hạn chưa hiển thị';
+  }
+
+  @override
+  String get parentAlertPartialMeta => 'Danh sách bài tập chưa tải đủ';
+
+  @override
+  String get parentAlertPartialTag => 'Chưa đủ dữ liệu';
 }
