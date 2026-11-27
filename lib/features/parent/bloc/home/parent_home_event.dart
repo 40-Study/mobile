@@ -17,6 +17,11 @@ class ParentHomeRefreshed extends ParentHomeEvent {
   const ParentHomeRefreshed();
 }
 
+/// Danh sách con đổi (unlink / con mới accept) → reload cả family scope.
+class ParentHomeChildrenChanged extends ParentHomeEvent {
+  const ParentHomeChildrenChanged();
+}
+
 /// Các khối chức năng hỗ trợ Retry cục bộ khi gặp lỗi (Partial Failure)
 enum ParentHomeSection { alerts, schedules, analytics }
 

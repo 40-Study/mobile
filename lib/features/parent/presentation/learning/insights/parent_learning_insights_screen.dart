@@ -7,8 +7,10 @@ import 'package:study/features/parent/presentation/learning/insights/widgets/ins
 import 'package:study/features/parent/presentation/learning/insights/widgets/pedagogical_analysis_card.dart';
 import 'package:study/features/parent/presentation/learning/insights/widgets/strength_highlight_card.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Báo cáo Phân tích Sư phạm (Learning Insights) dành cho Phụ huynh.
@@ -83,8 +85,7 @@ class _ParentLearningInsightsScreenState
     final tt = Theme.of(context).textTheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -113,46 +114,37 @@ class _ParentLearningInsightsScreenState
             ),
             Text(
               _insights?.semester ?? 'Chưa có dữ liệu kỳ học',
-              style: tt.bodySmall?.copyWith(
-                color: cs.slate500,
-                fontSize: 12,
-              ),
+              style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
             ),
           ],
         ),
         actions: [
           if (_insights != null) ...[
+            // Chưa có link chia sẻ / API xuất PDF => disable, không báo giả
             IconButton(
               icon: const Icon(Icons.share_outlined, size: 21),
               color: cs.slate700,
-              tooltip: 'Chia sẻ báo cáo',
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Đã sao chép liên kết báo cáo học tập.'),
-                  ),
-                );
-              },
+              tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+                AppLocalizations.of(context)!.parentReportShare,
+              ),
+              onPressed: null,
             ),
             IconButton(
               icon: const Icon(Icons.file_download_outlined, size: 23),
               color: cs.slate700,
-              tooltip: 'Tải báo cáo PDF',
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Đang xuất báo cáo sư phạm định dạng PDF...'),
-                  ),
-                );
-              },
+              tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+                AppLocalizations.of(context)!.parentReportDownloadPdf,
+              ),
+              onPressed: null,
             ),
           ],
           const SizedBox(width: 4),
         ],
       ),
       body: _buildBody(context),
-      bottomNavigationBar:
-          _insights != null ? _buildBottomActions(context) : null,
+      bottomNavigationBar: _insights != null
+          ? _buildBottomActions(context)
+          : null,
     );
   }
 
@@ -212,7 +204,9 @@ class _ParentLearningInsightsScreenState
               ),
               const SizedBox(height: 16),
               Text(
-                'Chưa có báo cáo phân tích cho ${widget.childName}',
+                AppLocalizations.of(
+                  context,
+                )!.parentInsightsNoDataTitle(widget.childName),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 16,
@@ -222,9 +216,7 @@ class _ParentLearningInsightsScreenState
               ),
               const SizedBox(height: 8),
               Text(
-                'Hệ thống sẽ tự động cập nhật báo cáo sư phạm và phân tích '
-                'chuyên sâu khi ${widget.childName} tham gia các buổi học và '
-                'làm bài kiểm tra.',
+                AppLocalizations.of(context)!.parentInsightsNoDataMessage,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
@@ -249,13 +241,14 @@ class _ParentLearningInsightsScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (insights.isPreview) ...[
+              const ParentPreviewDataBanner(),
+              const SizedBox(height: 12),
+            ],
             // 1. Subheader: Danh tính học sinh + Badge cập nhật
             _buildChildSubHeader(insights, cs),
             const SizedBox(height: 16),
-            Divider(
-              color: cs.outlineVariant.withValues(alpha: 0.3),
-              height: 1,
-            ),
+            Divider(color: cs.outlineVariant.withValues(alpha: 0.3), height: 1),
             const SizedBox(height: 20),
 
             // 2. CHỈ SỐ HỌC TẬP TRỌNG YẾU
@@ -439,10 +432,7 @@ class _ParentLearningInsightsScreenState
                 ),
                 child: const Text(
                   'Xem lộ trình cải thiện →',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                 ),
               ),
             ),
@@ -520,42 +510,36 @@ class _ParentLearningInsightsScreenState
                     Icons.assignment_outlined,
                     color: Color(0xFF2563EB),
                   ),
-                  title: const Text('Xin bài tập củng cố cá nhân hoá'),
+                  title: Text(
+                    AppLocalizations.of(context)!.parentLabelUnavailable(
+                      AppLocalizations.of(
+                        context,
+                      )!.parentInsightsRequestPractice,
+                    ),
+                  ),
                   subtitle: const Text(
                     'Theo khuyến nghị phân tích sư phạm tuần 12',
                   ),
                   contentPadding: EdgeInsets.zero,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Đã gửi yêu cầu nhận 3 bài tập củng cố tới '
-                          '${insights.teacherName}.',
-                        ),
-                      ),
-                    );
-                  },
+                  // Chưa có API gửi yêu cầu / đặt lịch với GV
+                  enabled: false,
                 ),
                 ListTile(
                   leading: const Icon(
                     Icons.calendar_today_outlined,
                     color: Color(0xFF16A34A),
                   ),
-                  title: const Text('Hẹn trao đổi trực tiếp 15 phút'),
-                  subtitle: const Text('Qua Google Meet vào cuối tuần'),
+                  title: Text(
+                    AppLocalizations.of(context)!.parentLabelUnavailable(
+                      AppLocalizations.of(context)!.parentInsightsBookMeeting,
+                    ),
+                  ),
+                  subtitle: Text(
+                    AppLocalizations.of(context)!.parentInsightsMeetingSubtitle,
+                  ),
                   contentPadding: EdgeInsets.zero,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Đã tạo lịch hẹn trao đổi với '
-                          '${insights.teacherName}.',
-                        ),
-                      ),
-                    );
-                  },
+                  // Chưa có API gửi yêu cầu / đặt lịch với GV
+                  enabled: false,
                 ),
               ],
             ),

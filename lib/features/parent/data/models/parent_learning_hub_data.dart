@@ -12,7 +12,7 @@ class ParentLearningHubData extends Equatable {
     this.activeClassNames = const [],
     this.pendingHomeworkCount = 0,
     this.overdueHomeworkCount = 0,
-    this.courseProgressPercent = 0.0,
+    this.courseProgressPercent,
     this.recommendedTopic,
   });
 
@@ -28,7 +28,8 @@ class ParentLearningHubData extends Equatable {
   /// Số lượng nhận xét / phân tích mới trong tuần này (VD: 2)
   final int newInsightsCount;
 
-  /// Số lớp học đang tham gia (VD: 3)
+  /// Số khóa đã ghi danh (/courses.total, gồm khóa đã xong).
+  /// Không phải số lớp.
   final int activeClassCount;
 
   /// Danh sách tên các lớp đang học
@@ -41,9 +42,9 @@ class ParentLearningHubData extends Equatable {
   /// Số bài tập về nhà sắp quá hạn hoặc đã quá hạn cần nhắc nhở gấp (VD: 1)
   final int overdueHomeworkCount;
 
-  /// Tiến độ hoàn thành khối lượng học phần tổng thể
-  /// (0.0 -> 1.0, VD: 0.68 tương ứng 68%)
-  final double courseProgressPercent;
+  /// TB progress_percent các khóa (0.0 -> 1.0); null = chưa có khóa để tính.
+  /// Không phải tỷ lệ khóa đã hoàn thành.
+  final double? courseProgressPercent;
 
   /// Tên chuyên đề hoặc nội dung được AI và giáo viên gợi ý bổ trợ
   /// (VD: "Chuyên đề bổ trợ hình học không gian")
@@ -78,15 +79,15 @@ class ParentLearningHubData extends Equatable {
 
   @override
   List<Object?> get props => [
-        childId,
-        childName,
-        className,
-        newInsightsCount,
-        activeClassCount,
-        activeClassNames,
-        pendingHomeworkCount,
-        overdueHomeworkCount,
-        courseProgressPercent,
-        recommendedTopic,
-      ];
+    childId,
+    childName,
+    className,
+    newInsightsCount,
+    activeClassCount,
+    activeClassNames,
+    pendingHomeworkCount,
+    overdueHomeworkCount,
+    courseProgressPercent,
+    recommendedTopic,
+  ];
 }

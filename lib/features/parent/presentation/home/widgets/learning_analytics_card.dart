@@ -3,6 +3,7 @@ import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/home/widgets/home_section_skeletons.dart';
 import 'package:study/features/parent/presentation/home/widgets/section_error_card.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card Phân tích học tập: điểm TB, AI insight, điều hướng báo cáo.
@@ -12,7 +13,6 @@ import 'package:study/theme/theme.dart';
 /// Khi ở chế độ "Tất cả các con": hiển thị tổng quan của cả Minh và Lan
 /// song song.
 class LearningAnalyticsCard extends StatefulWidget {
-
   const LearningAnalyticsCard({
     super.key,
     required this.analytics,
@@ -124,7 +124,6 @@ class _LearningAnalyticsCardState extends State<LearningAnalyticsCard> {
     );
   }
 
-
   Widget _buildHeader(BuildContext context, bool hasData) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -160,42 +159,13 @@ class _LearningAnalyticsCardState extends State<LearningAnalyticsCard> {
                 ),
               ),
               const Spacer(),
-              if (hasData)
+              // Nhãn demo gắn theo từng báo cáo, không gắn ở header
+              if (!hasData)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: AppRadius.borderFull,
-                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: AchievementColors.green,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        'Tiến bộ tốt',
-                        style: tt.labelSmall?.copyWith(
-                          color: const Color(0xFF059669),
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: cs.slate100,
                     borderRadius: AppRadius.borderFull,
@@ -239,9 +209,7 @@ class _EmptyAnalyticsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: cs.shadow.withValues(alpha: 0.05),
@@ -255,7 +223,7 @@ class _EmptyAnalyticsCard extends StatelessWidget {
           Icon(Icons.analytics_outlined, size: 40, color: cs.slate300),
           AppSpacing.vGap12,
           Text(
-            'Chưa có dữ liệu phân tích tuần này',
+            AppLocalizations.of(context)!.parentAnalyticsNoFinalScoreTitle,
             style: tt.titleSmall?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
@@ -264,9 +232,7 @@ class _EmptyAnalyticsCard extends StatelessWidget {
           ),
           AppSpacing.vGap8,
           Text(
-            'Dữ liệu học tập, điểm số trung bình và nhận xét chi tiết sẽ tự '
-            'động hiển thị sau khi con nộp bài tập và hoàn thành các bài kiểm '
-            'tra đầu tiên.',
+            AppLocalizations.of(context)!.parentAnalyticsNoFinalScoreMessage,
             style: tt.bodySmall?.copyWith(color: cs.slate500, height: 1.5),
             textAlign: TextAlign.center,
           ),
@@ -321,9 +287,7 @@ class _AnalyticsContent extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: cs.shadow.withValues(alpha: 0.05),
@@ -336,6 +300,10 @@ class _AnalyticsContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildStudentScoreRow(context),
+          if (analytics.classGrades.isNotEmpty) ...[
+            AppSpacing.vGap12,
+            _ClassGradeList(grades: analytics.classGrades),
+          ],
           AppSpacing.vGap12,
           _buildAiInsightBox(context),
           AppSpacing.vGap12,
@@ -373,7 +341,7 @@ class _AnalyticsContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${analytics.childName} · ${analytics.className}',
+                _childTitle(analytics),
                 style: tt.titleSmall?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
@@ -382,48 +350,35 @@ class _AnalyticsContent extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                analytics.reportLabel,
+                _reportLabel(AppLocalizations.of(context)!, analytics),
                 style: tt.bodySmall?.copyWith(
                   color: cs.slate500,
                   fontSize: 12.5,
                 ),
               ),
+              if (analytics.isPreview) ...[
+                const SizedBox(height: 4),
+                const _DemoBadge(),
+              ],
             ],
           ),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Điểm TB: ',
-                  style: tt.bodySmall?.copyWith(
-                    color: cs.slate600,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
+            _FinalScore(score: analytics.averageScore, valueFontSize: 17),
+            // Chỉ hiện xu hướng khi có nguồn
+            if (analytics.progressPercent != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                '(+${analytics.progressPercent}%)',
+                style: tt.labelSmall?.copyWith(
+                  color: AchievementColors.green,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
                 ),
-                Text(
-                  analytics.averageScore.toStringAsFixed(1),
-                  style: tt.titleLarge?.copyWith(
-                    color: cs.slate900,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '(+${analytics.progressPercent}%)',
-              style: tt.labelSmall?.copyWith(
-                color: AchievementColors.green,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
               ),
-            ),
+            ],
           ],
         ),
       ],
@@ -440,9 +395,7 @@ class _AnalyticsContent extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF1F5F9),
         borderRadius: AppRadius.borderMd,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
       ),
       child: Text.rich(
         _buildInsightSpan(context),
@@ -460,6 +413,15 @@ class _AnalyticsContent extends StatelessWidget {
     final highlight = analytics.insightHighlight;
     final text = analytics.insightText;
 
+    // Backend chưa có nguồn nhận xét tự động
+    if (text == null) {
+      return TextSpan(
+        text: AppLocalizations.of(
+          context,
+        )!.parentAnalyticsNoAutoInsight(analytics.childName),
+        style: TextStyle(color: cs.slate500, fontStyle: FontStyle.italic),
+      );
+    }
     if (highlight == null || !text.contains(highlight)) {
       return TextSpan(text: text);
     }
@@ -471,10 +433,7 @@ class _AnalyticsContent extends StatelessWidget {
         TextSpan(text: text.substring(0, start)),
         TextSpan(
           text: highlight,
-          style: TextStyle(
-            color: cs.slate900,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(color: cs.slate900, fontWeight: FontWeight.w700),
         ),
         TextSpan(text: text.substring(end)),
       ],
@@ -524,7 +483,6 @@ class _AnalyticsContent extends StatelessWidget {
                     fontSize: 13,
                   ),
                 ),
-
               ],
             ),
           ),
@@ -557,9 +515,7 @@ class _MultiChildAnalyticsContent extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: cs.shadow.withValues(alpha: 0.05),
@@ -632,7 +588,6 @@ class _MultiChildAnalyticsContent extends StatelessWidget {
                             fontSize: 13,
                           ),
                         ),
-
                       ],
                     ),
                   ),
@@ -672,7 +627,8 @@ class _SingleChildSection extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor: analytics.childBadgeColor ??
+              backgroundColor:
+                  analytics.childBadgeColor ??
                   (analytics.childName == 'Minh'
                       ? const Color(0xFFEFF6FF)
                       : const Color(0xFFFDF2F8)),
@@ -693,7 +649,7 @@ class _SingleChildSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${analytics.childName} · ${analytics.className}',
+                    _childTitle(analytics),
                     style: tt.titleSmall?.copyWith(
                       color: cs.slate900,
                       fontWeight: FontWeight.w700,
@@ -702,52 +658,42 @@ class _SingleChildSection extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    analytics.reportLabel,
+                    _reportLabel(AppLocalizations.of(context)!, analytics),
                     style: tt.bodySmall?.copyWith(
                       color: cs.slate500,
                       fontSize: 12,
                     ),
                   ),
+                  if (analytics.isPreview) ...[
+                    const SizedBox(height: 4),
+                    const _DemoBadge(),
+                  ],
                 ],
               ),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Điểm TB: ',
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.slate600,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12.5,
-                      ),
+                _FinalScore(score: analytics.averageScore, valueFontSize: 16),
+                if (analytics.progressPercent != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    '(+${analytics.progressPercent}%)',
+                    style: tt.labelSmall?.copyWith(
+                      color: AchievementColors.green,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.5,
                     ),
-                    Text(
-                      analytics.averageScore.toStringAsFixed(1),
-                      style: tt.titleMedium?.copyWith(
-                        color: cs.slate900,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '(+${analytics.progressPercent}%)',
-                  style: tt.labelSmall?.copyWith(
-                    color: AchievementColors.green,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 11.5,
                   ),
-                ),
+                ],
               ],
             ),
           ],
         ),
+        if (analytics.classGrades.isNotEmpty) ...[
+          AppSpacing.vGap12,
+          _ClassGradeList(grades: analytics.classGrades),
+        ],
         AppSpacing.vGap12,
 
         // Hộp AI Insight
@@ -801,6 +747,15 @@ class _SingleChildSection extends StatelessWidget {
     final highlight = analytics.insightHighlight;
     final text = analytics.insightText;
 
+    // Backend chưa có nguồn nhận xét tự động
+    if (text == null) {
+      return TextSpan(
+        text: AppLocalizations.of(
+          context,
+        )!.parentAnalyticsNoAutoInsight(analytics.childName),
+        style: TextStyle(color: cs.slate500, fontStyle: FontStyle.italic),
+      );
+    }
     if (highlight == null || !text.contains(highlight)) {
       return TextSpan(text: text);
     }
@@ -812,10 +767,7 @@ class _SingleChildSection extends StatelessWidget {
         TextSpan(text: text.substring(0, start)),
         TextSpan(
           text: highlight,
-          style: TextStyle(
-            color: cs.slate900,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(color: cs.slate900, fontWeight: FontWeight.w700),
         ),
         TextSpan(text: text.substring(end)),
       ],
@@ -823,3 +775,152 @@ class _SingleChildSection extends StatelessWidget {
   }
 }
 
+// Nhãn nguồn số liệu: preview có text sẵn, dữ liệu API dựng theo locale
+String _reportLabel(AppLocalizations l10n, ParentAnalyticsData analytics) {
+  final label = analytics.reportLabel;
+  if (label != null) return label;
+  final finalCount = analytics.gradedClassCount;
+  if (finalCount != null) {
+    return l10n.parentAnalyticsFinalScoreClasses(finalCount);
+  }
+  if (analytics.classGrades.isNotEmpty) {
+    return l10n.parentAnalyticsGradedClasses(analytics.classGrades.length);
+  }
+  return l10n.parentAnalyticsNoReportLabel;
+}
+
+String _childTitle(ParentAnalyticsData analytics) {
+  final className = analytics.className;
+  if (className == null || className.isEmpty) return analytics.childName;
+  return '${analytics.childName} · $className';
+}
+
+// Nhãn demo cho từng báo cáo preview
+class _DemoBadge extends StatelessWidget {
+  const _DemoBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFECFDF5),
+        borderRadius: AppRadius.borderFull,
+        border: Border.all(color: const Color(0xFFA7F3D0)),
+      ),
+      child: Text(
+        AppLocalizations.of(context)!.parentDemoDataBadge,
+        style: tt.labelSmall?.copyWith(
+          color: const Color(0xFF059669),
+          fontWeight: FontWeight.w700,
+          fontSize: 11,
+        ),
+      ),
+    );
+  }
+}
+
+// Điểm tổng kết; null => chưa có dữ liệu, không hiện số giả
+class _FinalScore extends StatelessWidget {
+  const _FinalScore({required this.score, required this.valueFontSize});
+
+  final double? score;
+  final double valueFontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final value = score;
+    if (value == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            AppLocalizations.of(context)!.parentAnalyticsFinalScore,
+            style: tt.bodySmall?.copyWith(
+              color: cs.slate600,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+          ),
+          Text(
+            AppLocalizations.of(context)!.parentNoData,
+            style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
+          ),
+        ],
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          AppLocalizations.of(context)!.parentAnalyticsAverageScorePrefix,
+          style: tt.bodySmall?.copyWith(
+            color: cs.slate600,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
+        ),
+        Text(
+          value.toStringAsFixed(1),
+          style: tt.titleMedium?.copyWith(
+            color: cs.slate900,
+            fontWeight: FontWeight.w800,
+            fontSize: valueFontSize,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// Điểm đã chấm theo lớp, luôn kèm thang điểm
+class _ClassGradeList extends StatelessWidget {
+  const _ClassGradeList({required this.grades});
+
+  final List<ParentClassGrade> grades;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        for (final g in grades)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    g.className.isEmpty
+                        ? AppLocalizations.of(context)!.parentClassDefaultName
+                        : g.className,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.bodySmall?.copyWith(
+                      color: cs.slate700,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${g.score.toStringAsFixed(1)}/${_formatScale(g.maxScore)}',
+                  style: tt.bodySmall?.copyWith(
+                    color: cs.slate900,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+String _formatScale(double max) =>
+    max == max.roundToDouble() ? max.toInt().toString() : max.toString();

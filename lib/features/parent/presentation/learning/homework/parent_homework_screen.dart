@@ -12,6 +12,7 @@ import 'package:study/features/parent/presentation/learning/homework/widgets/hom
 import 'package:study/features/parent/presentation/learning/homework/widgets/urgent_homework_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Màn hình Danh sách Bài tập về nhà dành cho phụ huynh (View-only)
 class ParentHomeworkScreen extends StatefulWidget {
@@ -34,17 +35,23 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
   late final ParentLearningRepository _repo;
 
   bool _isLoading = true;
+  // Lỗi load -> hiện error state, không fallback bài mẫu
+  bool _hasError = false;
   List<FamilyScopeChild> _children = [];
   String? _selectedChildId;
 
   String _currentFilterKey = 'all';
   List<ParentHomeworkItem> _allHomework = [];
+  // List bị cắt trang => hiện "đang hiển thị x/total"
+  bool _isListComplete = true;
+  int _totalHomeworkCount = 0;
   ParentGradedSummaryModel? _gradedSummary;
 
   @override
   void initState() {
     super.initState();
-    _repo = widget.repository ??
+    _repo =
+        widget.repository ??
         (diContainer.isRegistered<ParentLearningRepository>()
             ? diContainer<ParentLearningRepository>()
             : ParentLearningRepositoryImpl(
@@ -58,7 +65,10 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
   }
 
   Future<void> _loadInitialData() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _hasError = false;
+    });
     try {
       final children = await _repo.getChildren();
       if (!mounted) return;
@@ -69,6 +79,8 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
       }
 
       await _fetchHomeworkData();
+    } catch (_) {
+      if (mounted) setState(() => _hasError = true);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -77,15 +89,39 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
   }
 
   Future<void> _fetchHomeworkData() async {
-    final childId = _selectedChildId ?? '';
-    final homeworkList = await _repo.getHomeworkList(childId);
-    final summary = await _repo.getGradedSummary(childId);
+    final childId = _selectedChildId;
+    if (childId == null || childId.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _allHomework = [];
+        _isListComplete = true;
+        _totalHomeworkCount = 0;
+        _gradedSummary = null;
+      });
+      return;
+    }
+    try {
+      final homework = await _repo.getHomeworkList(childId);
+      final summary = await _repo.getGradedSummary(childId);
 
-    if (!mounted) return;
-    setState(() {
-      _allHomework = homeworkList;
-      _gradedSummary = summary;
-    });
+      if (!mounted || childId != _selectedChildId) return;
+      setState(() {
+        _hasError = false;
+        _allHomework = homework.items;
+        _isListComplete = homework.isComplete;
+        _totalHomeworkCount = homework.totalCount;
+        _gradedSummary = summary;
+      });
+    } catch (_) {
+      if (!mounted || childId != _selectedChildId) return;
+      setState(() {
+        _hasError = true;
+        _allHomework = [];
+        _isListComplete = true;
+        _totalHomeworkCount = 0;
+        _gradedSummary = null;
+      });
+    }
   }
 
   void _onChildChanged(String? childId) {
@@ -107,39 +143,16 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
     });
   }
 
-  void _navigateToDetail(String homeworkId) {
+  // Truyền item thật sang detail vì backend chưa có route detail parent-scoped
+  void _navigateToDetail(String homeworkId, {ParentHomeworkItem? item}) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         builder: (context) => ParentHomeworkDetailScreen(
           homeworkId: homeworkId,
           childId: _selectedChildId,
+          initialItem: item,
           repository: _repo,
         ),
-      ),
-    );
-  }
-
-  void _showRemindNotification(ParentHomeworkItem item) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(
-              Icons.check_circle,
-              color: Colors.white,
-              size: 20,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Đã gửi thông báo nhắc con hoàn thành bài: ${item.title}',
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF16A34A),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -148,6 +161,10 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
     switch (_currentFilterKey) {
       case 'urgent':
         return _allHomework.where((item) => item.isUrgent).toList();
+      case 'notStarted':
+        return _allHomework
+            .where((item) => item.status == ParentHomeworkStatus.notStarted)
+            .toList();
       case 'inProgress':
         return _allHomework
             .where((item) => item.status == ParentHomeworkStatus.inProgress)
@@ -157,13 +174,20 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
             .where((item) => item.status == ParentHomeworkStatus.overdue)
             .toList();
       case 'graded':
-        return _allHomework
-            .where((item) => item.status == ParentHomeworkStatus.graded)
-            .toList();
+        return _allHomework.where(_isDone).toList();
       case 'all':
       default:
         return _allHomework;
     }
+  }
+
+  static bool _isDone(ParentHomeworkItem item) =>
+      item.status == ParentHomeworkStatus.completed ||
+      item.status == ParentHomeworkStatus.graded;
+
+  int? _countOrNull(bool Function(ParentHomeworkItem) test) {
+    final count = _allHomework.where(test).length;
+    return count > 0 ? count : null;
   }
 
   List<HomeworkFilterOption> _buildFilterOptions() {
@@ -178,51 +202,53 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
     return [
       HomeworkFilterOption(
         key: 'all',
-        label: 'Tất cả',
+        label: AppLocalizations.of(context)!.parentHomeworkFilterAll,
         badgeCount: _allHomework.length,
       ),
       HomeworkFilterOption(
         key: 'urgent',
-        label: 'Cần nộp gấp',
+        label: AppLocalizations.of(context)!.parentHomeworkFilterUrgent,
         badgeCount: urgentCount > 0 ? urgentCount : null,
       ),
       HomeworkFilterOption(
+        key: 'notStarted',
+        label: AppLocalizations.of(context)!.parentHomeworkStatusNotSubmitted,
+        badgeCount: _countOrNull(
+          (i) => i.status == ParentHomeworkStatus.notStarted,
+        ),
+      ),
+      // API in_progress = đã nộp nhưng chưa đạt/chờ chấm
+      HomeworkFilterOption(
         key: 'inProgress',
-        label: 'Đang làm',
+        label: AppLocalizations.of(context)!.parentHomeworkFilterSubmitted,
         badgeCount: inProgressCount > 0 ? inProgressCount : null,
       ),
       HomeworkFilterOption(
         key: 'overdue',
-        label: 'Quá hạn',
+        label: AppLocalizations.of(context)!.parentHomeworkFilterOverdue,
         badgeCount: overdueCount,
       ),
-      const HomeworkFilterOption(
+      HomeworkFilterOption(
         key: 'graded',
-        label: 'Đã chấm',
+        label: AppLocalizations.of(context)!.parentHomeworkStatusCompleted,
+        badgeCount: _countOrNull(_isDone),
       ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentChild = _children.firstWhere(
-      (c) => c.id == _selectedChildId,
-      orElse: () => _children.isNotEmpty
-          ? _children.first
-          : FamilyScopeChild.sample(
-              id: 'sample',
-              name: 'Minh',
-              className: '10A1',
-            ),
-    );
+    // Không bịa tên con khi chưa có danh sách con
+    final childName =
+        _children.where((c) => c.id == _selectedChildId).firstOrNull?.name ??
+        AppLocalizations.of(context)!.parentChildDefaultName;
 
     // Tìm bài tập khẩn cấp đầu tiên nếu có
     final urgentItem = _allHomework.where((i) => i.isUrgent).firstOrNull;
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -230,9 +256,9 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
     return Scaffold(
       backgroundColor: surfaceBg,
       appBar: AppBar(
-        title: const Text(
-          'Bài tập về nhà',
-          style: TextStyle(
+        title: Text(
+          AppLocalizations.of(context)!.parentHomeworkTitle,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1E293B),
@@ -259,6 +285,8 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
+          : _hasError
+          ? _HomeworkErrorView(onRetry: _loadInitialData)
           : RefreshIndicator(
               onRefresh: _fetchHomeworkData,
               child: ListView(
@@ -268,7 +296,8 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                   if (urgentItem != null && _currentFilterKey != 'overdue')
                     UrgentHomeworkBanner(
                       urgentItem: urgentItem,
-                      onTapDetail: () => _navigateToDetail(urgentItem.id),
+                      onTapDetail: () =>
+                          _navigateToDetail(urgentItem.id, item: urgentItem),
                     ),
 
                   // Thanh chọn bộ lọc trạng thái
@@ -278,12 +307,20 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                     onSelectKey: _handleFilterChanged,
                   ),
 
+                  if (!_isListComplete)
+                    _HomeworkPartialNotice(
+                      loadedCount: _allHomework.length,
+                      totalCount: _totalHomeworkCount,
+                    ),
+
                   // Nếu đang ở filter quá hạn và không có bài
                   // quá hạn (Ảnh 4 & 5)
+                  // All-clear chỉ khi tải đủ, tránh bỏ sót bài chưa tải
                   if (_currentFilterKey == 'overdue' &&
-                      _filteredHomework.isEmpty) ...[
+                      _filteredHomework.isEmpty &&
+                      _isListComplete) ...[
                     HomeworkEmptyAllClearCard(
-                      childName: currentChild.name,
+                      childName: childName,
                       onTapViewAll: () => _handleFilterChanged('all'),
                     ),
                     if (_gradedSummary != null)
@@ -318,9 +355,17 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            _currentFilterKey == 'all'
-                                ? 'Chưa có bài tập nào'
-                                : 'Không có bài tập trong mục này',
+                            switch (_currentFilterKey) {
+                              'all' => AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkEmptyAllTitle,
+                              'overdue' => AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkEmptyOverdueTitle,
+                              _ => AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkEmptyFilterTitle,
+                            },
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -329,11 +374,17 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            _currentFilterKey == 'all'
-                                ? '${currentChild.name} hiện chưa có bài tập '
-                                    'về nhà nào cần hoàn thành.'
-                                : 'Hiện không có bài tập nào phù hợp với bộ '
-                                    'lọc đã chọn.',
+                            switch (_currentFilterKey) {
+                              'all' => AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkEmptyAllMessage(childName),
+                              'overdue' => AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkEmptyOverdueMessage,
+                              _ => AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkEmptyFilterMessage,
+                            },
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 13,
@@ -348,10 +399,8 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                     ..._filteredHomework.map((item) {
                       return HomeworkItemCard(
                         item: item,
-                        onTapDetail: () => _navigateToDetail(item.id),
-                        onTapRemindChild: item.isUrgent
-                            ? () => _showRemindNotification(item)
-                            : null,
+                        onTapDetail: () =>
+                            _navigateToDetail(item.id, item: item),
                       );
                     }),
 
@@ -370,6 +419,84 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                 ],
               ),
             ),
+    );
+  }
+}
+
+// Báo list chưa tải đủ, tránh phụ huynh tưởng đã thấy hết bài
+class _HomeworkPartialNotice extends StatelessWidget {
+  const _HomeworkPartialNotice({
+    required this.loadedCount,
+    required this.totalCount,
+  });
+
+  final int loadedCount;
+  final int totalCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scope = totalCount > loadedCount
+        ? l10n.parentHomeworkShowingOf(loadedCount, totalCount)
+        : l10n.parentHomeworkShowingFirst(loadedCount);
+    return Container(
+      key: const Key('homework-partial-notice'),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF3C7),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        l10n.parentHomeworkPartialNotice(scope),
+        style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
+      ),
+    );
+  }
+}
+
+class _HomeworkErrorView extends StatelessWidget {
+  const _HomeworkErrorView({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 40,
+              color: Color(0xFFDC2626),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              AppLocalizations.of(context)!.parentHomeworkListLoadFailed,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              AppLocalizations.of(context)!.parentHomeworkListLoadFailedMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context)!.tryAgainButton),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

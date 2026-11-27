@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Widget danh sách Lộ trình & Danh sách buổi học dạng Timeline dọc
@@ -48,10 +49,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: AppRadius.borderLg,
-            border: Border.all(
-              color: const Color(0xFFF1F5F9),
-              width: 1.5,
-            ),
+            border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.03),
@@ -95,10 +93,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                 _buildDotIndicator(item.status),
                 if (!isLast)
                   Expanded(
-                    child: Container(
-                      width: 2,
-                      color: const Color(0xFFE2E8F0),
-                    ),
+                    child: Container(width: 2, color: const Color(0xFFE2E8F0)),
                   ),
               ],
             ),
@@ -121,8 +116,8 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                           item.title,
                           style: TextStyle(
                             color: const Color(0xFF0F172A),
-                            fontWeight: item.status ==
-                                    ClassLessonStatus.completedToday
+                            fontWeight:
+                                item.status == ClassLessonStatus.completedToday
                                 ? FontWeight.w800
                                 : FontWeight.w600,
                             fontSize: 14.5,
@@ -157,11 +152,23 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                       item.status == ClassLessonStatus.completedToday) ...[
                     const SizedBox(height: 6),
                     GestureDetector(
-                      onTap: () => onTapLesson?.call(item),
-                      child: const Text(
-                        'Xem bài học →',
+                      onTap: onTapLesson == null
+                          ? null
+                          : () => onTapLesson!(item),
+                      child: Text(
+                        onTapLesson == null
+                            ? AppLocalizations.of(
+                                context,
+                              )!.parentLabelUnavailable(
+                                AppLocalizations.of(
+                                  context,
+                                )!.parentClassViewLesson,
+                              )
+                            : '${AppLocalizations.of(context)!.parentClassViewLesson} →',
                         style: TextStyle(
-                          color: Color(0xFF2563EB),
+                          color: onTapLesson == null
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF2563EB),
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
@@ -204,10 +211,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(
-              color: const Color(0xFFCBD5E1),
-              width: 2,
-            ),
+            border: Border.all(color: const Color(0xFFCBD5E1), width: 2),
           ),
         );
     }

@@ -38,8 +38,8 @@ abstract class ParentLearningRepository {
     String? childId,
   });
 
-  /// Lấy danh sách bài tập về nhà của con
-  Future<List<ParentHomeworkItem>> getHomeworkList(String childId);
+  /// Lấy danh sách bài tập về nhà của con, kèm cờ tải đủ/thiếu trang
+  Future<ParentHomeworkListData> getHomeworkList(String childId);
 
   /// Lấy thông tin chi tiết một bài tập về nhà cụ thể
   Future<ParentHomeworkDetailModel?> getHomeworkDetail(

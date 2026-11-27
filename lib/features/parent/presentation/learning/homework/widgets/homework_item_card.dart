@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
+import 'package:study/features/parent/presentation/learning/homework/homework_l10n.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Thẻ hiển thị một bài tập về nhà theo thiết kế chuẩn
 class HomeworkItemCard extends StatelessWidget {
@@ -7,12 +9,10 @@ class HomeworkItemCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.onTapDetail,
-    this.onTapRemindChild,
   });
 
   final ParentHomeworkItem item;
   final VoidCallback onTapDetail;
-  final VoidCallback? onTapRemindChild;
 
   @override
   Widget build(BuildContext context) {
@@ -69,18 +69,27 @@ class HomeworkItemCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            item.subjectName.toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF64748B),
-                              letterSpacing: 0.5,
+                          if (item.isPreview) ...[
+                            const _PreviewBadge(),
+                            const SizedBox(height: 3),
+                          ],
+                          // class_name optional -> ẩn khi API không trả
+                          if (item.subjectName != null) ...[
+                            Text(
+                              item.subjectName!.toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF64748B),
+                                letterSpacing: 0.5,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 3),
+                            const SizedBox(height: 3),
+                          ],
                           Text(
-                            item.title,
+                            AppLocalizations.of(
+                              context,
+                            )!.parentHomeworkTitleOf(item.title),
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -88,14 +97,32 @@ class HomeworkItemCard extends StatelessWidget {
                               height: 1.25,
                             ),
                           ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'Giáo viên: ${item.teacherName}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF64748B),
+                          if (item.teacherName != null) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkTeacherLabel(item.teacherName!),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF64748B),
+                              ),
                             ),
-                          ),
+                          ],
+                          if (AppLocalizations.of(
+                                context,
+                              )!.parentHomeworkItemStatus(item)
+                              case final status?) ...[
+                            const SizedBox(height: 3),
+                            Text(
+                              status,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF475569),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -112,7 +139,9 @@ class HomeworkItemCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        item.dueTagLabel,
+                        AppLocalizations.of(
+                          context,
+                        )!.parentHomeworkItemDueTag(item),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
@@ -141,7 +170,9 @@ class HomeworkItemCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          item.timeRemainingText,
+                          AppLocalizations.of(
+                            context,
+                          )!.parentHomeworkItemTime(item),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -152,48 +183,9 @@ class HomeworkItemCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Row(
+                    const Row(
                       children: [
-                        if (onTapRemindChild != null && item.isUrgent) ...[
-                          InkWell(
-                            onTap: onTapRemindChild,
-                            borderRadius: BorderRadius.circular(6),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              margin: const EdgeInsets.only(right: 8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFEF2F2),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: const Color(0xFFFECACA),
-                                ),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.notifications_active_outlined,
-                                    size: 13,
-                                    color: Color(0xFFDC2626),
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Nhắc con',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFFDC2626),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                        const Text(
+                        Text(
                           'Chi tiết bài tập',
                           style: TextStyle(
                             fontSize: 12,
@@ -201,7 +193,7 @@ class HomeworkItemCard extends StatelessWidget {
                             color: Color(0xFF2563EB),
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right,
                           size: 16,
                           color: Color(0xFF2563EB),
@@ -242,5 +234,29 @@ class HomeworkItemCard extends StatelessWidget {
       default:
         return const Color(0xFF475569);
     }
+  }
+}
+
+/// Nhãn demo cho dữ liệu preview
+class _PreviewBadge extends StatelessWidget {
+  const _PreviewBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF3C7),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: const Text(
+        'DỮ LIỆU DEMO',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFFB45309),
+        ),
+      ),
+    );
   }
 }

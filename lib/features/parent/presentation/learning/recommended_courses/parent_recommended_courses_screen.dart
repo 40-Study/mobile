@@ -7,8 +7,10 @@ import 'package:study/features/parent/presentation/learning/recommended_courses/
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_consultation_card.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_filter_chips.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/recommended_course_card.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Gợi ý Khóa học (Recommended Courses) dành cho Phụ huynh.
@@ -91,8 +93,7 @@ class _ParentRecommendedCoursesScreenState
     final tt = Theme.of(context).textTheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -123,8 +124,10 @@ class _ParentRecommendedCoursesScreenState
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(6),
@@ -142,25 +145,19 @@ class _ParentRecommendedCoursesScreenState
             ),
             Text(
               'Dựa trên phân tích năng lực học tập',
-              style: tt.bodySmall?.copyWith(
-                color: cs.slate500,
-                fontSize: 12,
-              ),
+              style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
             ),
           ],
         ),
         actions: [
+          // Chưa có bộ lọc học phí / lịch học => disable thay vì báo giả
           IconButton(
             icon: const Icon(Icons.tune_rounded, size: 22),
             color: const Color(0xFF0F172A),
-            tooltip: 'Bộ lọc nâng cao',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Tính năng lọc theo học phí và lịch học.'),
-                ),
-              );
-            },
+            tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+              AppLocalizations.of(context)!.parentAdvancedFilter,
+            ),
+            onPressed: null,
           ),
           const SizedBox(width: 4),
         ],
@@ -203,7 +200,19 @@ class _ParentRecommendedCoursesScreenState
       );
     }
 
+    // Con thật: chưa có API gợi ý => không dựng banner AI/học kỳ mẫu
+    if (_courses.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _fetchCourses,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+          children: [_buildNoSourceState()],
+        ),
+      );
+    }
+
     final courses = _filteredCourses;
+    final isPreview = _courses.every((c) => c.isPreview);
 
     return RefreshIndicator(
       onRefresh: _fetchCourses,
@@ -213,6 +222,10 @@ class _ParentRecommendedCoursesScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (isPreview) ...[
+              const ParentPreviewDataBanner(),
+              const SizedBox(height: 12),
+            ],
             // 1. Banner Cố vấn AI & Giáo viên
             AiAdvisorBanner(childName: widget.childName),
             const SizedBox(height: 16),
@@ -276,11 +289,8 @@ class _ParentRecommendedCoursesScreenState
             const SizedBox(height: 24),
 
             // 5. Khối tư vấn 1-1 + Gọi Hotline
-            CourseConsultationCard(
-              childName: widget.childName,
-              onBookConsultation: () => _handleBookConsultation(context),
-              onCallHotline: () => _handleCallHotline(context),
-            ),
+            // Chưa có API đặt lịch tư vấn / hotline thật => không truyền callback
+            CourseConsultationCard(childName: widget.childName),
             const SizedBox(height: 28),
 
             // 6. Footer thương hiệu
@@ -296,6 +306,45 @@ class _ParentRecommendedCoursesScreenState
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNoSourceState() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.lightbulb_outline_rounded,
+            size: 40,
+            color: Color(0xFF64748B),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            AppLocalizations.of(
+              context,
+            )!.parentRecommendedEmptyTitle(widget.childName),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14.5,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            AppLocalizations.of(context)!.parentRecommendedEmptyMessage,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+          ),
+        ],
       ),
     );
   }
@@ -330,10 +379,7 @@ class _ParentRecommendedCoursesScreenState
           const Text(
             'Chưa có chuyên đề bổ trợ nào cần thiết trong danh mục này.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Color(0xFF64748B),
-              fontSize: 13,
-            ),
+            style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
           ),
         ],
       ),
@@ -347,26 +393,8 @@ class _ParentRecommendedCoursesScreenState
         builder: (_) => ParentCourseDetailScreen(
           courseId: courseId,
           childName: widget.childName,
+          childId: widget.childId,
         ),
-      ),
-    );
-  }
-
-  void _handleBookConsultation(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Đã đặt lịch tư vấn 1-1 cho ${widget.childName}. '
-          'Cố vấn sẽ liên hệ trong 24h.',
-        ),
-      ),
-    );
-  }
-
-  void _handleCallHotline(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Đang kết nối Hotline tư vấn 40Study: 1900 6868...'),
       ),
     );
   }

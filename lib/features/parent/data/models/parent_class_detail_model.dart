@@ -67,6 +67,7 @@ class ParentClassDetailModel extends Equatable {
     required this.attendanceRatePercent,
     required this.averageGrade,
     required this.lessons,
+    this.isPreview = false,
   });
 
   final String classId;
@@ -84,6 +85,9 @@ class ParentClassDetailModel extends Equatable {
   final int attendanceRatePercent;
   final double averageGrade;
   final List<ClassLessonItem> lessons;
+
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
 
   double get progressPercent =>
       totalSessions > 0 ? completedSessions / totalSessions : 0.0;
@@ -105,5 +109,6 @@ class ParentClassDetailModel extends Equatable {
         attendanceRatePercent,
         averageGrade,
         lessons,
+        isPreview,
       ];
 }

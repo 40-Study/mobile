@@ -9,13 +9,31 @@ class ParentProgressOverviewModel {
     required this.completedCourseCount,
     required this.averageProgressPercent,
     this.progressStatusText = 'Đúng lộ trình đề ra',
+    this.loadedCourseCount,
   });
 
-  final int activeCourseCount; // 3 khóa
-  final int studyingCourseCount; // 2 đang học
-  final int completedCourseCount; // 1 hoàn thành
-  final double averageProgressPercent; // 0.65 -> 65%
-  final String progressStatusText; // "Đúng lộ trình đề ra"
+  final int activeCourseCount; // enrolled_courses
+  final int studyingCourseCount; // enrolled - completed
+  final int completedCourseCount; // completed_courses
+
+  /// TB progress_percent các khóa (0.0-1.0); null = chưa có khóa để tính.
+  /// Khác tỷ lệ hoàn thành khóa ([courseCompletionRate]).
+  final double? averageProgressPercent;
+
+  /// null → UI tự dựng mô tả theo locale từ các số liệu bên dưới.
+  final String? progressStatusText;
+
+  /// Số khóa đã tải để đếm đang học/hoàn thành; null = không cắt trang.
+  final int? loadedCourseCount;
+
+  // Bộ đếm chỉ trên phần đã tải => UI phải ghi phạm vi
+  bool get isPartial =>
+      loadedCourseCount != null && loadedCourseCount! < activeCourseCount;
+
+  /// Tỷ lệ khóa đã hoàn thành (completed/enrolled); null khi chưa ghi danh.
+  double? get courseCompletionRate => activeCourseCount > 0
+      ? (completedCourseCount / activeCourseCount).clamp(0.0, 1.0)
+      : null;
 }
 
 /// Thẻ tiến độ của một khóa học cụ thể
@@ -32,11 +50,11 @@ class ParentCourseProgressItem {
     required this.statusLabel,
     required this.statusTextColor,
     required this.statusBgColor,
-    required this.completedSessions,
-    required this.totalSessions,
+    this.completedSessions,
+    this.totalSessions,
     required this.progressPercent,
     required this.progressColor,
-    required this.remainingSessionsText,
+    this.remainingSessionsText,
     this.progressNote,
     this.warningNote,
     this.certificateText,
@@ -44,21 +62,25 @@ class ParentCourseProgressItem {
   });
 
   final String courseId;
+  // Rỗng khi API không trả tên; UI hiện nhãn mặc định
   final String courseName;
   final String subjectCode; // "Σ", "文A", "STEM"
   final Color subjectColor;
   final Color subjectBgColor;
+  // Rỗng khi API không trả giảng viên; UI hiện nhãn mặc định
   final String teacherName;
   final String locationText; // "Phòng 302", "Trực tuyến Zoom", "Lab STEM A2"
-  final String statusLabel; // "Đang học", "Xong"
+  // null → UI hiện nhãn theo [isCompleted]
+  final String? statusLabel; // "Đang học", "Xong"
   final Color statusTextColor;
   final Color statusBgColor;
 
-  final int completedSessions; // 8
-  final int totalSessions; // 12
+  // Số buổi — null khi API khóa học không trả (chỉ có progress_percent)
+  final int? completedSessions;
+  final int? totalSessions;
   final double progressPercent; // 0.67
   final Color progressColor;
-  final String remainingSessionsText; // "Còn 4 buổi"
+  final String? remainingSessionsText; // "Còn 4 buổi"
 
   final String? progressNote; // "Đúng tiến độ · Buổi tiếp theo thứ 2 (18:00)"
   final String? warningNote; // "Cần chú ý bài tập viết luận"
@@ -85,9 +107,17 @@ class ParentProgressScreenData {
     required this.overview,
     required this.courses,
     this.homeroomNote,
+    this.totalCourseCount,
+    this.isPreview = false,
   });
 
   final ParentProgressOverviewModel overview;
   final List<ParentCourseProgressItem> courses;
   final TeacherHomeroomNote? homeroomNote;
+
+  /// `total` từ API courses (có thể > courses.length nếu bị cắt trang).
+  final int? totalCourseCount;
+
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
 }

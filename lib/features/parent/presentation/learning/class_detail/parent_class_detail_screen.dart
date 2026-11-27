@@ -6,8 +6,10 @@ import 'package:study/features/parent/presentation/learning/class_detail/widgets
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_progress_result_card.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_teacher_card.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Chi tiết Lớp học của con dành cho Phụ huynh (Locked Child Context).
@@ -87,8 +89,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -115,7 +116,8 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
             ),
             const SizedBox(height: 2),
             Text(
-              _classDetail?.semester ?? 'Chưa tham gia lớp học',
+              _classDetail?.semester ??
+                  AppLocalizations.of(context)!.parentClassNoData,
               style: const TextStyle(
                 color: Color(0xFF64748B),
                 fontWeight: FontWeight.w400,
@@ -126,30 +128,23 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
         ),
         actions: [
           if (_classDetail != null) ...[
+            // Chưa có link chia sẻ / trang quy chế => disable, không báo giả
             IconButton(
               icon: const Icon(Icons.share_outlined, color: Color(0xFF64748B)),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Chia sẻ thông tin lớp học của con'),
-                  ),
-                );
-              },
+              tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+                AppLocalizations.of(context)!.parentClassShare,
+              ),
+              onPressed: null,
             ),
             IconButton(
               icon: const Icon(
                 Icons.info_outline_rounded,
                 color: Color(0xFF64748B),
               ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Thông tin quy chế đào tạo và đánh giá lớp học',
-                    ),
-                  ),
-                );
-              },
+              tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+                AppLocalizations.of(context)!.parentClassRules,
+              ),
+              onPressed: null,
             ),
           ],
         ],
@@ -220,9 +215,9 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Chưa có thông tin lớp học',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context)!.parentClassNoDetailTitle,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF0F172A),
@@ -230,8 +225,9 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                '${widget.childName} hiện chưa được ghi danh vào lớp học này '
-                'trên hệ thống.',
+                AppLocalizations.of(
+                  context,
+                )!.parentClassNoDetailMessage(widget.childName),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
@@ -258,7 +254,11 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Khối Giáo viên & Lịch học
+          if (detail.isPreview) ...[
+            const ParentPreviewDataBanner(),
+            const SizedBox(height: 12),
+          ],
+          // 1. Khối Giáo viên & Lịch học (chưa có teacherId => chưa nhắn tin)
           ClassTeacherCard(classDetail: detail),
           const SizedBox(height: 16),
 
@@ -267,19 +267,8 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
           const SizedBox(height: 16),
 
           // 3. Khối Lộ trình & Danh sách buổi học
-          ClassLessonTimelineWidget(
-            lessons: detail.lessons,
-            onTapLesson: (lesson) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Mở chi tiết ${lesson.title} '
-                    '(Quiz: ${lesson.quizScoreText ?? 'N/A'})',
-                  ),
-                ),
-              );
-            },
-          ),
+          // Chưa có màn chi tiết buổi học theo lớp => không truyền onTapLesson
+          ClassLessonTimelineWidget(lessons: detail.lessons),
         ],
       ),
     );
@@ -307,17 +296,14 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2563EB),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.borderMd,
-              ),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
               elevation: 0,
             ),
             onPressed: () {
               Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
-                  builder: (_) => ParentHomeworkScreen(
-                    initialChildId: widget.childId,
-                  ),
+                  builder: (_) =>
+                      ParentHomeworkScreen(initialChildId: widget.childId),
                 ),
               );
             },
@@ -326,10 +312,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               children: [
                 Text(
                   'Xem bài tập của lớp này',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                 ),
                 SizedBox(width: 8),
                 Icon(Icons.arrow_forward_rounded, size: 18),

@@ -17,6 +17,7 @@ class ParentRecommendedCourseItem {
     this.originalFee,
     required this.categoryFilter,
     this.isPersonalized = false,
+    this.isPreview = false,
   });
 
   final String id;
@@ -32,6 +33,9 @@ class ParentRecommendedCourseItem {
   final int? originalFee;
   final String categoryFilter;
   final bool isPersonalized;
+
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
 }
 
 /// Một chuyên đề trong đề cương học tập cốt lõi của khóa học
@@ -80,6 +84,7 @@ class ParentRecommendedCourseDetailModel {
     this.guaranteeNote =
         'Đảm bảo quyền lợi hoàn 100% học phí nếu phụ huynh và con cảm thấy '
         'không phù hợp sau 2 buổi đầu.',
+    this.isPreview = false,
   });
 
   final String courseId;
@@ -110,4 +115,7 @@ class ParentRecommendedCourseDetailModel {
   // Đề cương cốt lõi
   final List<CourseSyllabusModule> syllabusModules;
   final String guaranteeNote;
+
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
 }

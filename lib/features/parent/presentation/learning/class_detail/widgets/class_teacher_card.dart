@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card thông tin Giáo viên và Lịch học cố định trong màn hình Chi tiết Lớp học
@@ -22,10 +23,7 @@ class ClassTeacherCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: const Color(0xFFF1F5F9),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -105,18 +103,9 @@ class ClassTeacherCard extends StatelessWidget {
                 ),
               ),
 
-              // Nút Nhắn tin
+              // Nút Nhắn tin: null => chưa có hội thoại thật, disable
               TextButton(
-                onPressed: onMessageTeacher ??
-                    () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Mở hội thoại với ${classDetail.teacherName}',
-                          ),
-                        ),
-                      );
-                    },
+                onPressed: onMessageTeacher,
                 style: TextButton.styleFrom(
                   backgroundColor: const Color(0xFFEFF6FF),
                   foregroundColor: const Color(0xFF2563EB),
@@ -128,9 +117,13 @@ class ClassTeacherCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                 ),
-                child: const Text(
-                  'Nhắn tin',
-                  style: TextStyle(
+                child: Text(
+                  onMessageTeacher == null
+                      ? AppLocalizations.of(context)!.parentLabelUnavailable(
+                          AppLocalizations.of(context)!.parentMessageTeacher,
+                        )
+                      : AppLocalizations.of(context)!.parentMessageTeacher,
+                  style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),

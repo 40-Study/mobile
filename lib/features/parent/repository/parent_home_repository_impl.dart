@@ -38,78 +38,78 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
 
     if (enablePreviewFallback) {
       final children = _mergeWithMockChildren(realChildren);
-      final target = _resolveChild(children, childId);
-
-      // Nếu phụ huynh chọn con thật Mai Hoàng Tùng, ưu tiên dữ liệu
-      // thật từ backend
-      final isRealChildSelected =
-          childId != null &&
-          (childId == studentTungId ||
-              realChildren.any(
-                (c) =>
-                    c.id == childId &&
-                    c.id != studentMinhId &&
-                    c.id != studentLanId,
-              ));
-
-      if (isRealChildSelected) {
-        List<ParentScheduleItem>? schedules;
-        List<ParentAlertItem>? alerts;
-        ParentAnalyticsData? analytics;
-        try {
-          final realResults = await Future.wait([
-            _fetchSchedules(childId),
-            _fetchAlerts(childId),
-            _fetchAnalytics(target),
-          ]);
-          schedules = realResults[0] as List<ParentScheduleItem>;
-          alerts = realResults[1] as List<ParentAlertItem>;
-          analytics = realResults[2] as ParentAnalyticsData?;
-        } catch (e, st) {
-          AppLogger.w(
-            'ParentHome: fetch real child details failed, falling back to mock',
-            e,
-          );
-          AppLogger.d('ParentHome real child stackTrace', st);
-        }
-        return ParentHomeData(
-          children: children,
-          selectedChildId: childId,
-          alerts: alerts ?? _filterFallbackAlerts(childId),
-          schedules: schedules ?? _filterFallbackSchedules(childId),
-          analytics: analytics ?? _fallbackAnalytics(target),
-        );
+      // Có con thật => cùng chính sách non-preview, lỗi API giữ nguyên
+      if (!_isDemoList(children)) {
+        return _fetchRealDashboard(children, childId);
       }
-
-      final alerts = _filterFallbackAlerts(childId);
-      final schedules = _filterFallbackSchedules(childId);
-      final analytics = _fallbackAnalytics(target);
-
-      return ParentHomeData(
-        children: children,
-        selectedChildId: childId,
-        alerts: alerts,
-        schedules: schedules,
-        analytics: analytics,
-      );
+      return _previewDemoDashboard(children, childId);
     }
 
-    // "Tất cả các con" => lấy data của con đầu tiên
-    final target = _resolveChild(realChildren, childId);
+    return _fetchRealDashboard(realChildren, childId);
+  }
 
-    // 2. Song song lấy schedule / assignments / grades
+  Future<ParentHomeData> _fetchRealDashboard(
+    List<FamilyScopeChild> children,
+    String? childId,
+  ) async {
+    // "Tất cả các con" => lấy data của con đầu tiên
+    final target = _resolveChild(children, childId);
+
     final results = await Future.wait([
       _fetchSchedules(target?.id),
       _fetchAlerts(target?.id),
       _fetchAnalytics(target),
     ]);
 
-    final schedules = results[0] as List<ParentScheduleItem>;
-    final alerts = results[1] as List<ParentAlertItem>;
-    final analytics = results[2] as ParentAnalyticsData?;
-
     return ParentHomeData(
-      children: realChildren,
+      children: children,
+      selectedChildId: childId,
+      schedules: results[0] as List<ParentScheduleItem>,
+      alerts: results[1] as List<ParentAlertItem>,
+      analytics: results[2] as ParentAnalyticsData?,
+    );
+  }
+
+  // List demo (chưa liên kết con): chỉ con mẫu có báo cáo mẫu
+  Future<ParentHomeData> _previewDemoDashboard(
+    List<FamilyScopeChild> children,
+    String? childId,
+  ) async {
+    final target = _resolveChild(children, childId);
+    final analytics = target == null
+        ? null
+        : await _previewAnalyticsFor(target, isDemoList: true);
+
+    final isRealIdSelected =
+        target != null && childId != null && !_isMockChild(target.id);
+    if (!isRealIdSelected) {
+      return ParentHomeData(
+        children: children,
+        selectedChildId: childId,
+        alerts: _filterFallbackAlerts(childId),
+        schedules: _filterFallbackSchedules(childId),
+        analytics: analytics,
+      );
+    }
+
+    // Tùng trong list demo: thử API thật, lỗi => không gắn lịch/cảnh báo mẫu
+    List<ParentScheduleItem> schedules;
+    List<ParentAlertItem> alerts;
+    try {
+      final results = await Future.wait([
+        _fetchSchedules(target.id),
+        _fetchAlerts(target.id),
+      ]);
+      schedules = results[0] as List<ParentScheduleItem>;
+      alerts = results[1] as List<ParentAlertItem>;
+    } catch (e, st) {
+      AppLogger.w('ParentHome: demo-list real-ID dashboard failed', e);
+      AppLogger.d('ParentHome demo-list stackTrace', st);
+      schedules = const [];
+      alerts = const [];
+    }
+    return ParentHomeData(
+      children: children,
       selectedChildId: childId,
       alerts: alerts,
       schedules: schedules,
@@ -141,7 +141,8 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
   @override
   Future<List<ParentAlertItem>> getAlerts({String? childId}) async {
     if (enablePreviewFallback) {
-      final isRealChild = childId != null &&
+      final isRealChild =
+          childId != null &&
           childId != studentMinhId &&
           childId != studentLanId;
       if (isRealChild) {
@@ -164,7 +165,8 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
   @override
   Future<List<ParentScheduleItem>> getSchedules({String? childId}) async {
     if (enablePreviewFallback) {
-      final isRealChild = childId != null &&
+      final isRealChild =
+          childId != null &&
           childId != studentMinhId &&
           childId != studentLanId;
       if (isRealChild) {
@@ -189,22 +191,8 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final children = await getChildren();
     final target = _resolveChild(children, childId);
     if (enablePreviewFallback) {
-      final isRealChild = target != null &&
-          target.id != studentMinhId &&
-          target.id != studentLanId;
-      if (isRealChild) {
-        try {
-          final res = await _fetchAnalytics(target);
-          if (res != null) return res;
-        } catch (e, st) {
-          AppLogger.w(
-            'ParentHome: getAnalytics for real child failed, fallback',
-            e,
-          );
-          AppLogger.d('ParentHome getAnalytics stackTrace', st);
-        }
-      }
-      return _fallbackAnalytics(target);
+      if (target == null) return _fallbackAnalytics(null);
+      return _previewAnalyticsFor(target, isDemoList: _isDemoList(children));
     }
     return _fetchAnalytics(target);
   }
@@ -215,33 +203,22 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     if (childId != null) {
       final target = _resolveChild(children, childId);
       if (target == null) return const [];
-      if (enablePreviewFallback) {
-        final isRealChild =
-            target.id != studentMinhId && target.id != studentLanId;
-        if (isRealChild) {
-          try {
-            final real = await _fetchAnalytics(target);
-            if (real != null) return [real];
-          } catch (e, st) {
-            AppLogger.w(
-              'ParentHome: getAnalyticsList for real child failed, fallback',
-              e,
-            );
-            AppLogger.d('ParentHome getAnalyticsList stackTrace', st);
-          }
-        }
-        final single = _fallbackAnalytics(target);
-        return [single];
-      }
-      final single = await _fetchAnalytics(target);
+      final single = enablePreviewFallback
+          ? await _previewAnalyticsFor(
+              target,
+              isDemoList: _isDemoList(children),
+            )
+          : await _fetchAnalytics(target);
       return single != null ? [single] : const [];
     }
     if (enablePreviewFallback) {
-      return children.map(_fallbackAnalytics).toList();
+      final isDemoList = _isDemoList(children);
+      final list = await Future.wait(
+        children.map((c) => _previewAnalyticsFor(c, isDemoList: isDemoList)),
+      );
+      return list.whereType<ParentAnalyticsData>().toList();
     }
-    final results = await Future.wait(
-      children.map(_fetchAnalytics),
-    );
+    final results = await Future.wait(children.map(_fetchAnalytics));
     return results.whereType<ParentAnalyticsData>().toList();
   }
 
@@ -256,8 +233,8 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       // Giới hạn thời gian chờ tối đa 10 giây; nếu backend phản hồi chậm
       // hoặc mạng lỗi thì ném lỗi để UI hiển thị thông báo lỗi kèm nút Thử lại.
       final response = await api.getChildren().timeout(
-            const Duration(seconds: 10),
-          );
+        const Duration(seconds: 10),
+      );
       final data = _extractData(response.data);
       final list = _extractList(data, keys: ['children', 'items']);
       return list
@@ -283,9 +260,9 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final api = _api;
     if (childId == null || api == null) return [];
     try {
-      final response = await api.getSchedule(childId).timeout(
-            const Duration(seconds: 10),
-          );
+      final response = await api
+          .getSchedule(childId)
+          .timeout(const Duration(seconds: 10));
       final data = _extractData(response.data);
       final list = _extractList(
         data,
@@ -307,15 +284,41 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final api = _api;
     if (childId == null || api == null) return [];
     try {
-      final response = await api.getAssignments(childId).timeout(
-            const Duration(seconds: 10),
-          );
-      final data = _extractData(response.data);
-      final list = _extractList(data, keys: ['assignments', 'items']);
+      // Backend không filter status -> lấy hết trang để không sót overdue
+      const pageSize = 50;
+      // Cap cứng chỉ chặn loop khi total sai, không cắt ở 1000 bài
+      const maxPages = 200;
+      final list = <dynamic>[];
+      var isComplete = false;
+      int? total;
+      for (var page = 1; page <= maxPages; page++) {
+        final response = await api
+            .getAssignments(childId, page: page, pageSize: pageSize)
+            .timeout(const Duration(seconds: 10));
+        final data = _extractData(response.data);
+        final pageItems = _extractList(data, keys: ['assignments', 'items']);
+        list.addAll(pageItems);
+        total = data is Map<String, dynamic>
+            ? (data['total'] as num?)?.toInt()
+            : null;
+        if (pageItems.length < pageSize ||
+            (total != null && list.length >= total)) {
+          isComplete = true;
+          break;
+        }
+      }
       final overdue = list
           .map((e) => _mapOverdueAlert(e as Map<String, dynamic>))
           .whereType<ParentAlertItem>()
           .toList();
+      if (!isComplete) {
+        AppLogger.w(
+          'ParentHome alerts: dừng ở $maxPages trang, '
+          '${list.length}/${total ?? '?'} bài',
+        );
+        // Chạm cap => báo partial, không để UI hiện "0 việc tồn đọng"
+        overdue.add(_partialAlertsNotice(childId, list.length, total));
+      }
       return overdue;
     } catch (e, stackTrace) {
       AppLogger.w('ParentHome: fetch alerts failed', e);
@@ -329,27 +332,46 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final api = _api;
     if (target == null || api == null) return null;
     try {
-      final response = await api.getGrades(target.id).timeout(
-            const Duration(seconds: 10),
-          );
+      final response = await api
+          .getGrades(target.id)
+          .timeout(const Duration(seconds: 10));
       final data = _extractData(response.data);
-      final grades = _extractList(
-        data,
-        keys: ['final_grades', 'grades', 'items'],
-      );
-      final average = _extractAverage(grades);
-      if (average == null) return null;
+      // Backend hiện luôn trả final_grades rỗng; điểm thật nằm ở `grades`
+      final finalGrades = data is Map<String, dynamic>
+          ? (data['final_grades'] as List<dynamic>? ?? const [])
+          : _extractList(data, keys: ['final_grades', 'items']);
+      final rawGrades = data is Map<String, dynamic>
+          ? (data['grades'] as List<dynamic>? ?? const [])
+          : const <dynamic>[];
+      final summary = _extractAverage(finalGrades);
+      final classGrades = _summarizeClassGrades(rawGrades);
+      // Không có điểm nào => chưa có dữ liệu, không dựng số giả
+      if (summary == null && classGrades.isEmpty) return null;
+
+      final classNames = summary != null
+          ? finalGrades
+                .whereType<Map<String, dynamic>>()
+                .map((g) => g['class_name'] as String?)
+                .whereType<String>()
+                .where((n) => n.isNotEmpty)
+                .toSet()
+          : classGrades
+                .map((g) => g.className)
+                .where((n) => n.isNotEmpty)
+                .toSet();
 
       return ParentAnalyticsData(
+        childId: target.id,
+        childBadgeColor: target.badgeColor,
         childName: target.name,
-        className: target.className ?? 'Lớp 10',
-        reportLabel: 'Báo cáo tuần 4 • Môn Ngữ Văn',
-        subjectName: 'Ngữ Văn',
-        progressPercent: 15,
-        averageScore: average,
-        weeklyTrend: const [0.4, 0.55, 0.7, 0.9],
-        insightText: _fallbackInsightText,
-        insightHighlight: 'Đọc hiểu',
+        className: target.className,
+        // reportLabel null → UI dựng nhãn theo locale từ count bên dưới
+        reportLabel: null,
+        subjectName: classNames.length == 1 ? classNames.first : null,
+        // Chưa có final_grades => điểm tổng kết null, UI hiện chưa có dữ liệu
+        averageScore: summary?.average,
+        gradedClassCount: summary?.count,
+        classGrades: classGrades,
       );
     } catch (e, stackTrace) {
       AppLogger.w('ParentHome: fetch analytics failed', e);
@@ -382,6 +404,21 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
           : (room.isNotEmpty ? 'Phòng học $room' : 'Phòng học'),
       mode: isOnline ? ParentScheduleMode.online : ParentScheduleMode.offline,
       statusLabel: 'Sắp bắt đầu',
+    );
+  }
+
+  ParentAlertItem _partialAlertsNotice(String childId, int loaded, int? total) {
+    // Text do UI dựng theo locale từ [partialNotice]
+    return ParentAlertItem(
+      tier: ParentAlertTier.generalInfo,
+      type: ParentAlertType.announcement,
+      childId: childId,
+      childName: '',
+      subjectName: '',
+      detail: '',
+      metaText: '',
+      tagLabel: '',
+      partialNotice: (loaded: loaded, total: total),
     );
   }
 
@@ -430,14 +467,54 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     return '${match.group(1)!.padLeft(2, '0')}:${match.group(2)}';
   }
 
-  double? _extractAverage(List<dynamic> grades) {
+  // Gom điểm lẻ theo lớp; cùng thang => TB trên thang đó, khác thang => %
+  List<ParentClassGrade> _summarizeClassGrades(List<dynamic> grades) {
+    final groups = <String, List<({double score, double max})>>{};
+    final names = <String, String>{};
+    for (final g in grades) {
+      if (g is! Map<String, dynamic>) continue;
+      final score = (g['score'] as num?)?.toDouble();
+      final max = (g['max_score'] as num?)?.toDouble();
+      // Thiếu thang điểm => không quy đổi được, bỏ qua
+      if (score == null || max == null || max <= 0) continue;
+      final name = (g['class_name'] as String?)?.trim() ?? '';
+      final key = (g['class_id'] as String?) ?? name;
+      groups.putIfAbsent(key, () => []).add((score: score, max: max));
+      // Rỗng → UI hiện nhãn lớp mặc định theo locale
+      names.putIfAbsent(key, () => name);
+    }
+
+    return [
+      for (final entry in groups.entries)
+        _classGradeOf(names[entry.key]!, entry.value),
+    ];
+  }
+
+  ParentClassGrade _classGradeOf(
+    String className,
+    List<({double score, double max})> items,
+  ) {
+    final sameScale = items.every((i) => i.max == items.first.max);
+    final values = items.map(
+      (i) => sameScale ? i.score : i.score / i.max * 100,
+    );
+    final avg = values.reduce((a, b) => a + b) / items.length;
+    return ParentClassGrade(
+      className: className,
+      score: double.parse(avg.toStringAsFixed(1)),
+      maxScore: sameScale ? items.first.max : 100,
+      gradeCount: items.length,
+    );
+  }
+
+  ({double average, int count})? _extractAverage(List<dynamic> grades) {
     if (grades.isEmpty) return null;
     var total = 0.0;
     var count = 0;
     for (final g in grades) {
-      final json = g as Map<String, dynamic>;
-      final value =
-          json['weighted_average'] ?? json['average'] ?? json['score'];
+      if (g is! Map<String, dynamic>) continue;
+      final value = g['weighted_average'] ?? g['average'];
+      if (value == null) continue;
       final parsed = double.tryParse(value.toString());
       if (parsed != null) {
         total += parsed;
@@ -445,7 +522,10 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       }
     }
     if (count == 0) return null;
-    return double.parse((total / count).toStringAsFixed(1));
+    return (
+      average: double.parse((total / count).toStringAsFixed(1)),
+      count: count,
+    );
   }
 
   // =========================================================================
@@ -508,11 +588,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         name: 'Minh',
         className: '10A1',
       ),
-      FamilyScopeChild.sample(
-        id: studentLanId,
-        name: 'Lan',
-        className: '7B',
-      ),
+      FamilyScopeChild.sample(id: studentLanId, name: 'Lan', className: '7B'),
     ];
   }
 
@@ -574,10 +650,11 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       ),
     ];
 
-    final filtered = (childId == null
-            ? allAlerts
-            : allAlerts.where((a) => a.childId == childId).toList())
-      ..sort((a, b) => a.tier.index.compareTo(b.tier.index));
+    final filtered =
+        (childId == null
+              ? allAlerts
+              : allAlerts.where((a) => a.childId == childId).toList())
+          ..sort((a, b) => a.tier.index.compareTo(b.tier.index));
     return filtered;
   }
 
@@ -644,6 +721,30 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     return allSchedules;
   }
 
+  // Báo cáo mẫu chỉ cho ID mẫu (Minh, Lan)
+  bool _isMockChild(String id) => id == studentMinhId || id == studentLanId;
+
+  // List demo chỉ xuất hiện khi chưa có con thật (xem _mergeWithMockChildren)
+  bool _isDemoList(List<FamilyScopeChild> children) =>
+      children.any((c) => _isMockChild(c.id));
+
+  // Preview: con mẫu dùng demo, con khác luôn dùng API thật
+  Future<ParentAnalyticsData?> _previewAnalyticsFor(
+    FamilyScopeChild child, {
+    required bool isDemoList,
+  }) async {
+    if (_isMockChild(child.id)) return _fallbackAnalytics(child);
+    try {
+      return await _fetchAnalytics(child);
+    } catch (e) {
+      // Con thật đã liên kết: rethrow để section hiện lỗi
+      if (!isDemoList) rethrow;
+      // Tùng trong list demo chưa liên kết => chưa có dữ liệu, không gắn mẫu
+      AppLogger.w('ParentHome: demo-list child analytics failed', e);
+      return null;
+    }
+  }
+
   ParentAnalyticsData _fallbackAnalytics(FamilyScopeChild? target) {
     final isLan = target?.id == studentLanId;
     final name = target?.name ?? (isLan ? 'Lan' : 'Minh');
@@ -667,10 +768,11 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       weeklyTrend: weeklyTrend,
       insightText: isLan
           ? 'Tiến bộ vượt bậc ở dạng Viết luận môn Tiếng Anh. '
-              'Hoàn thành 100% bài tập giao về nhà đúng hạn.'
+                'Hoàn thành 100% bài tập giao về nhà đúng hạn.'
           : _fallbackInsightText,
 
       insightHighlight: isLan ? 'Viết luận' : 'Đọc hiểu',
+      isPreview: true,
     );
   }
 
@@ -694,7 +796,8 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     };
 
     final response = await api.createLinkRequest(body);
-    if (response.response.statusCode != 200 && response.response.statusCode != 201) {
+    if (response.response.statusCode != 200 &&
+        response.response.statusCode != 201) {
       final data = response.data as Map<String, dynamic>?;
       throw Exception(data?['message'] ?? 'Không thể gửi yêu cầu liên kết');
     }

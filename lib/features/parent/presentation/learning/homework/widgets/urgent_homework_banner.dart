@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
+import 'package:study/features/parent/presentation/learning/homework/homework_l10n.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Banner cảnh báo bài tập cần nộp gấp trong ngày
 class UrgentHomeworkBanner extends StatelessWidget {
@@ -20,9 +22,7 @@ class UrgentHomeworkBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFEF2F2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFFFECACA),
-        ),
+        border: Border.all(color: const Color(0xFFFECACA)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,9 +46,9 @@ class UrgentHomeworkBanner extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Text(
-                      'CẦN NỘP HÔM NAY',
-                      style: TextStyle(
+                    Text(
+                      AppLocalizations.of(context)!.parentHomeworkTagUrgent,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFFDC2626),
@@ -66,7 +66,9 @@ class UrgentHomeworkBanner extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        urgentItem.timeRemainingText,
+                        AppLocalizations.of(
+                          context,
+                        )!.parentHomeworkItemTime(urgentItem),
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
@@ -78,7 +80,12 @@ class UrgentHomeworkBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${urgentItem.title} (${urgentItem.subjectName})',
+                  urgentItem.subjectName != null
+                      ? '${AppLocalizations.of(context)!.parentHomeworkTitleOf(urgentItem.title)} '
+                            '(${urgentItem.subjectName})'
+                      : AppLocalizations.of(
+                          context,
+                        )!.parentHomeworkTitleOf(urgentItem.title),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -98,22 +105,18 @@ class UrgentHomeworkBanner extends StatelessWidget {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Chi tiết',
-                  style: TextStyle(
+                  AppLocalizations.of(context)!.parentDetails,
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFDC2626),
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
-                  size: 16,
-                  color: Color(0xFFDC2626),
-                ),
+                Icon(Icons.chevron_right, size: 16, color: Color(0xFFDC2626)),
               ],
             ),
           ),

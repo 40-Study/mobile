@@ -19,7 +19,7 @@ class FamilyInsightsRepositoryImpl implements FamilyInsightsRepository {
 
   @override
   Future<List<FamilyInsightItem>> getInsights({String? childId}) async {
-    // Chưa có API thật, chỉ trả sample khi bật preview
+    // Chưa có API insight thật => rỗng; sample (isPreview) chỉ khi preview
     if (!enablePreviewFallback) return const [];
 
     // Giả lập độ trễ mạng nhẹ nhàng
@@ -59,6 +59,7 @@ class FamilyInsightsRepositoryImpl implements FamilyInsightsRepository {
     return [
       // Card 1: Minh - Tiến bộ vượt bậc
       const FamilyInsightItem(
+        isPreview: true,
         id: 'insight-1',
         childId: studentMinhId,
         childName: 'Minh',
@@ -91,6 +92,7 @@ class FamilyInsightsRepositoryImpl implements FamilyInsightsRepository {
 
       // Card 2: Lan - Cần chú ý
       const FamilyInsightItem(
+        isPreview: true,
         id: 'insight-2',
         childId: studentLanId,
         childName: 'Lan',
@@ -112,6 +114,7 @@ class FamilyInsightsRepositoryImpl implements FamilyInsightsRepository {
 
       // Card 3: Minh - Khen thưởng & Thói quen tự học
       const FamilyInsightItem(
+        isPreview: true,
         id: 'insight-3',
         childId: studentMinhId,
         childName: 'Minh',

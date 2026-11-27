@@ -64,6 +64,7 @@ class FamilyInsightItem extends Equatable {
     this.actionLabel,
     this.actionRoute,
     this.isRead = false,
+    this.isPreview = false,
   });
 
   final String id;
@@ -88,10 +89,10 @@ class FamilyInsightItem extends Equatable {
   final String? actionRoute;
   final bool isRead;
 
-  FamilyInsightItem copyWith({
-    bool? hasEncouraged,
-    bool? isRead,
-  }) {
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
+
+  FamilyInsightItem copyWith({bool? hasEncouraged, bool? isRead}) {
     return FamilyInsightItem(
       id: id,
       childId: childId,
@@ -110,27 +111,29 @@ class FamilyInsightItem extends Equatable {
       actionLabel: actionLabel,
       actionRoute: actionRoute,
       isRead: isRead ?? this.isRead,
+      isPreview: isPreview,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        childId,
-        childName,
-        className,
-        subjectOrSkill,
-        category,
-        timeAgoText,
-        title,
-        description,
-        highlightText,
-        metrics,
-        teacherQuote,
-        streakInfo,
-        hasEncouraged,
-        actionLabel,
-        actionRoute,
-        isRead,
-      ];
+    id,
+    childId,
+    childName,
+    className,
+    subjectOrSkill,
+    category,
+    timeAgoText,
+    title,
+    description,
+    highlightText,
+    metrics,
+    teacherQuote,
+    streakInfo,
+    hasEncouraged,
+    actionLabel,
+    actionRoute,
+    isRead,
+    isPreview,
+  ];
 }

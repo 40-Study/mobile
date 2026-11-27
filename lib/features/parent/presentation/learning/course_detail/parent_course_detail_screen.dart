@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/data/models/parent_course_recommendation_models.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Chi tiết Khóa học Gợi ý (Course Detail) dành cho Phụ huynh.
@@ -15,10 +17,12 @@ class ParentCourseDetailScreen extends StatefulWidget {
     super.key,
     required this.courseId,
     required this.childName,
+    this.childId,
   });
 
   final String courseId;
   final String childName;
+  final String? childId;
 
   @override
   State<ParentCourseDetailScreen> createState() =>
@@ -53,7 +57,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
     try {
       final detail = await _repo.getRecommendedCourseDetail(
         widget.courseId,
-        childId: widget.childName,
+        childId: widget.childId,
       );
       if (mounted) {
         setState(() {
@@ -64,7 +68,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _errorMessage = AppLocalizations.of(context)!.parentCourseLoadFailed;
           _isLoading = false;
         });
       }
@@ -76,8 +80,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -102,36 +105,28 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
           ),
         ),
         actions: [
+          // Chưa có link share/API wishlist cho parent → disable
           IconButton(
             icon: const Icon(Icons.share_outlined, size: 21),
-            color: const Color(0xFF0F172A),
-            tooltip: 'Chia sẻ khóa học',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Đã sao chép liên kết thông tin khóa học.'),
-                ),
-              );
-            },
+            tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+              AppLocalizations.of(context)!.parentCourseShare,
+            ),
+            onPressed: null,
           ),
           IconButton(
             icon: const Icon(Icons.bookmark_border_rounded, size: 23),
-            color: const Color(0xFF0F172A),
-            tooltip: 'Lưu khóa học',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Đã lưu khóa học vào danh sách quan tâm.'),
-                ),
-              );
-            },
+            tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+              AppLocalizations.of(context)!.parentCourseSave,
+            ),
+            onPressed: null,
           ),
           const SizedBox(width: 4),
         ],
       ),
       body: _buildBody(context),
-      bottomNavigationBar:
-          _course != null ? _buildBottomStickyBar(context) : null,
+      bottomNavigationBar: _course != null
+          ? _buildBottomStickyBar(context)
+          : null,
     );
   }
 
@@ -147,14 +142,20 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.error_outline_rounded,
+              Icon(
+                _errorMessage != null
+                    ? Icons.error_outline_rounded
+                    : Icons.info_outline_rounded,
                 size: 48,
-                color: Color(0xFFDC2626),
+                color: _errorMessage != null
+                    ? const Color(0xFFDC2626)
+                    : const Color(0xFF64748B),
               ),
               const SizedBox(height: 12),
               Text(
-                _errorMessage ?? 'Không tìm thấy thông tin khóa học.',
+                // null = chưa có API gợi ý cho con thật
+                _errorMessage ??
+                    AppLocalizations.of(context)!.parentCourseNoRecommendation,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
@@ -179,12 +180,18 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (course.isPreview)
+              const ParentPreviewDataBanner(
+                margin: EdgeInsets.only(bottom: 12),
+              ),
             // 1. Tag trên cùng
             Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(6),
@@ -201,8 +208,10 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFFBEB),
                     borderRadius: BorderRadius.circular(6),
@@ -326,10 +335,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF0F7FF),
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: const Color(0xFFBFDBFE),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFFBFDBFE), width: 1),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -381,9 +387,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: const Color(0xFFBFDBFE),
-                            ),
+                            border: Border.all(color: const Color(0xFFBFDBFE)),
                           ),
                           child: const Text(
                             'AI Sư phạm',
@@ -406,7 +410,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                         ),
                         children: [
                           TextSpan(
-                            text: 'Khóa học này tập trung vào dạng bài mà '
+                            text:
+                                'Khóa học này tập trung vào dạng bài mà '
                                 '${widget.childName} đang có tỷ lệ làm đúng ',
                           ),
                           const TextSpan(
@@ -417,7 +422,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                             ),
                           ),
                           const TextSpan(
-                            text: ' ở 2 buổi học gần nhất. Giúp củng cố phương '
+                            text:
+                                ' ở 2 buổi học gần nhất. Giúp củng cố phương '
                                 'pháp giải và tăng tốc độ làm bài thi.',
                           ),
                         ],
@@ -822,8 +828,9 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
           children: [
             SizedBox(
               width: double.infinity,
+              // Backend chặn parent mua khóa (parentCannotPurchase) → disable
               child: ElevatedButton(
-                onPressed: () => _handleEnrollCourse(context),
+                onPressed: null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF2563EB),
                   foregroundColor: Colors.white,
@@ -833,18 +840,20 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                     borderRadius: AppRadius.borderMd,
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Đăng ký khóa học ngay',
-                      style: TextStyle(
+                      AppLocalizations.of(context)!.parentLabelUnavailable(
+                        AppLocalizations.of(context)!.parentCourseRegister,
+                      ),
+                      style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                       ),
                     ),
-                    SizedBox(width: 6),
-                    Icon(Icons.arrow_forward_rounded, size: 18),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.arrow_forward_rounded, size: 18),
                   ],
                 ),
               ),
@@ -859,37 +868,24 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                   color: Color(0xFF16A34A),
                 ),
                 const SizedBox(width: 4),
-                const Text(
-                  'Đảm bảo hoàn học phí',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context)!.parentCourseRefundGuarantee,
+                  style: const TextStyle(
                     color: Color(0xFF64748B),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const Text(
-                  '  •  ',
-                  style: TextStyle(color: Color(0xFFCBD5E1)),
-                ),
-                InkWell(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Mở yêu cầu tư vấn 1-1 cho khóa học của '
-                          '${widget.childName}.',
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    'Tư vấn miễn phí 1-1',
-                    style: TextStyle(
-                      color: Color(0xFF2563EB),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      decoration: TextDecoration.underline,
-                    ),
+                const Text('  •  ', style: TextStyle(color: Color(0xFFCBD5E1))),
+                // Chưa có API yêu cầu tư vấn → chỉ hiện nhãn, không tap giả
+                Text(
+                  AppLocalizations.of(context)!.parentLabelUnavailable(
+                    AppLocalizations.of(context)!.parentCourseConsultation,
+                  ),
+                  style: const TextStyle(
+                    color: Color(0xFF94A3B8),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -897,46 +893,6 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  void _handleEnrollCourse(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.borderLg,
-          ),
-          title: const Text('Xác nhận đăng ký khóa học'),
-          content: Text(
-            'Bạn đang đăng ký khóa học "${_course?.courseName}" cho '
-            '${widget.childName}.\n\n'
-            'Học phí: ${_formatCurrency(_course?.tuitionFee ?? 0)}\n'
-            'Lịch học: ${_course?.scheduleFixed}\n\n'
-            'Ban tư vấn 40Study sẽ liên hệ xác nhận và hướng dẫn thanh toán.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Để sau'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Đăng ký thành công khóa học cho ${widget.childName}!',
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Xác nhận'),
-            ),
-          ],
-        );
-      },
     );
   }
 
