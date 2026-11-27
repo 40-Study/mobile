@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class InvoiceVatPdfCard extends StatelessWidget {
-  const InvoiceVatPdfCard({
-    super.key,
-    required this.onViewPdf,
-  });
+  const InvoiceVatPdfCard({super.key, this.onViewPdf});
 
-  final VoidCallback onViewPdf;
+  // null = chưa có API PDF hóa đơn → nút disable
+  final VoidCallback? onViewPdf;
 
   @override
   Widget build(BuildContext context) {
@@ -67,17 +66,18 @@ class InvoiceVatPdfCard extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onViewPdf,
             icon: const Icon(Icons.download_rounded, size: 16),
-            label: const Text('Xem/Tải'),
+            label: Text(
+              onViewPdf == null
+                  ? AppLocalizations.of(context)!.parentUnavailable
+                  : AppLocalizations.of(context)!.parentPaymentViewDownload,
+            ),
             style: OutlinedButton.styleFrom(
               visualDensity: VisualDensity.compact,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
-              side: const BorderSide(
-                color: Color(0xFF1D4ED8),
-                width: 1,
-              ),
+              side: const BorderSide(color: Color(0xFF1D4ED8), width: 1),
               foregroundColor: const Color(0xFF1D4ED8),
             ),
           ),

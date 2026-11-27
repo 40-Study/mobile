@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:study/config/preview_flags.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 import '../checkout/payment_checkout_screen.dart';
 import '../result/payment_transaction_result_screen.dart';
 import '../widgets/payment_formatters.dart';
@@ -15,10 +19,14 @@ class PaymentInvoiceDetailScreen extends StatefulWidget {
     super.key,
     required this.invoice,
     this.onCheckout,
+    this.isDemoData = true,
   });
 
   final ParentInvoiceModel invoice;
   final void Function(ParentInvoiceModel invoice)? onCheckout;
+
+  // Backend chưa có API học phí phụ huynh → invoice hiện đều là demo
+  final bool isDemoData;
 
   @override
   State<PaymentInvoiceDetailScreen> createState() =>
@@ -29,36 +37,30 @@ class _PaymentInvoiceDetailScreenState
     extends State<PaymentInvoiceDetailScreen> {
   bool _isOffline = false; // Mock offline toggle for testing guardrail
 
-  void _copyInvoiceCode() {
-    Clipboard.setData(ClipboardData(text: widget.invoice.invoiceCode));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Đã sao chép mã hóa đơn: ${widget.invoice.invoiceCode}',
+  Future<void> _copyInvoiceCode() async {
+    final messenger = ScaffoldMessenger.of(context);
+    // Copy thật xong mới báo thành công
+    try {
+      await Clipboard.setData(ClipboardData(text: widget.invoice.invoiceCode));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+              context,
+            )!.parentPaymentInvoiceCodeCopied(widget.invoice.invoiceCode),
+          ),
+          duration: const Duration(seconds: 2),
         ),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _shareInvoice() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Đã chia sẻ thông tin học phí của ${widget.invoice.childName}',
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.parentPaymentInvoiceCodeCopyFailed,
+          ),
         ),
-      ),
-    );
-  }
-
-  void _handleViewPdf() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Đang mở hóa đơn điện tử VAT cho mã ${widget.invoice.invoiceCode}...',
-        ),
-      ),
-    );
+      );
+    }
   }
 
   void _handleContactSupport() {
@@ -67,7 +69,8 @@ class _PaymentInvoiceDetailScreenState
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) {
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -75,19 +78,18 @@ class _PaymentInvoiceDetailScreenState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Hỗ trợ Thu học phí & Kế toán',
-                  style: TextStyle(
+                Text(
+                  l10n.parentPaymentSupportTitle,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF0F172A),
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Phụ huynh vui lòng liên hệ phòng Tài chính - Kế toán '
-                  'theo các kênh sau:',
-                  style: TextStyle(
+                Text(
+                  l10n.parentPaymentSupportMessage,
+                  style: const TextStyle(
                     fontSize: 13,
                     color: Color(0xFF64748B),
                   ),
@@ -98,19 +100,19 @@ class _PaymentInvoiceDetailScreenState
                     backgroundColor: Color(0xFFEFF6FF),
                     child: Icon(Icons.phone_rounded, color: Color(0xFF1D4ED8)),
                   ),
-                  title: const Text('Hotline Kế toán'),
-                  subtitle: const Text('1900 6868 (Phím 2) — 08:00 - 18:00'),
-                  onTap: () => Navigator.pop(ctx),
+                  title: Text(l10n.parentPaymentAccountingHotline),
+                  subtitle: Text(l10n.parentPaymentAccountingHotlineHours),
                 ),
-                ListTile(
-                  leading: const CircleAvatar(
+                const ListTile(
+                  leading: CircleAvatar(
                     backgroundColor: Color(0xFFF0FDF4),
-                    child: Icon(Icons.chat_bubble_outline_rounded,
-                        color: Color(0xFF15803D)),
+                    child: Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      color: Color(0xFF15803D),
+                    ),
                   ),
-                  title: const Text('Zalo Official Account'),
-                  subtitle: const Text('ForteX Education Center'),
-                  onTap: () => Navigator.pop(ctx),
+                  title: Text('Zalo Official Account'),
+                  subtitle: Text('ForteX Education Center'),
                 ),
               ],
             ),
@@ -147,16 +149,6 @@ class _PaymentInvoiceDetailScreenState
         ),
       );
     }
-  }
-
-  void _handleDownloadReceipt() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Đang tải biên lai thanh toán cho ${widget.invoice.invoiceCode}...',
-        ),
-      ),
-    );
   }
 
   String _getDueSubtitleText(
@@ -221,25 +213,29 @@ class _PaymentInvoiceDetailScreenState
           ],
         ),
         actions: [
-          // Toggle Offline Guardrail test
-          IconButton(
-            tooltip: _isOffline
-                ? 'Đang chế độ: Ngoại tuyến (Offline)'
-                : 'Đang chế độ: Trực tuyến (Online)',
-            icon: Icon(
-              _isOffline ? Icons.wifi_off_rounded : Icons.wifi_rounded,
-              color: _isOffline
-                  ? const Color(0xFFDC2626)
-                  : const Color(0xFF15803D),
+          // Toggle offline chỉ cho preview build, không lộ ra bản thật
+          if (kPreviewDataEnabled)
+            IconButton(
+              tooltip: _isOffline
+                  ? AppLocalizations.of(context)!.parentPaymentModeOffline
+                  : AppLocalizations.of(context)!.parentPaymentModeOnline,
+              icon: Icon(
+                _isOffline ? Icons.wifi_off_rounded : Icons.wifi_rounded,
+                color: _isOffline
+                    ? const Color(0xFFDC2626)
+                    : const Color(0xFF15803D),
+              ),
+              onPressed: () {
+                setState(() => _isOffline = !_isOffline);
+              },
             ),
-            onPressed: () {
-              setState(() => _isOffline = !_isOffline);
-            },
-          ),
+          // Chưa có share/API hóa đơn → disable thay vì báo đã chia sẻ
           IconButton(
-            tooltip: 'Chia sẻ thông tin học phí',
+            tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+              AppLocalizations.of(context)!.parentPaymentShareTuition,
+            ),
             icon: const Icon(Icons.share_outlined),
-            onPressed: _shareInvoice,
+            onPressed: null,
           ),
           const SizedBox(width: 4),
         ],
@@ -250,6 +246,14 @@ class _PaymentInvoiceDetailScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (widget.isDemoData) ...[
+                ParentPreviewDataBanner(
+                  message: AppLocalizations.of(
+                    context,
+                  )!.parentPaymentInvoiceDemoBanner,
+                ),
+                const SizedBox(height: 12),
+              ],
               // 1. Hero Block Tài chính & Mã hóa đơn (Thiết kế 1)
               Container(
                 width: double.infinity,
@@ -287,8 +291,8 @@ class _PaymentInvoiceDetailScreenState
                             color: isPaid
                                 ? const Color(0xFFDCFCE7)
                                 : (isOverdue
-                                    ? const Color(0xFFFEE2E2)
-                                    : const Color(0xFFFEF3C7)),
+                                      ? const Color(0xFFFEE2E2)
+                                      : const Color(0xFFFEF3C7)),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -299,8 +303,8 @@ class _PaymentInvoiceDetailScreenState
                               color: isPaid
                                   ? const Color(0xFF15803D)
                                   : (isOverdue
-                                      ? const Color(0xFFDC2626)
-                                      : const Color(0xFFD97706)),
+                                        ? const Color(0xFFDC2626)
+                                        : const Color(0xFFD97706)),
                             ),
                           ),
                         ),
@@ -375,14 +379,14 @@ class _PaymentInvoiceDetailScreenState
                           isPaid
                               ? Icons.check_circle_outline_rounded
                               : (isOverdue
-                                  ? Icons.error_outline_rounded
-                                  : Icons.access_time_rounded),
+                                    ? Icons.error_outline_rounded
+                                    : Icons.access_time_rounded),
                           size: 14,
                           color: isPaid
                               ? const Color(0xFF15803D)
                               : (isOverdue
-                                  ? const Color(0xFFDC2626)
-                                  : const Color(0xFFD97706)),
+                                    ? const Color(0xFFDC2626)
+                                    : const Color(0xFFD97706)),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -393,8 +397,8 @@ class _PaymentInvoiceDetailScreenState
                             color: isPaid
                                 ? const Color(0xFF15803D)
                                 : (isOverdue
-                                    ? const Color(0xFFDC2626)
-                                    : const Color(0xFFD97706)),
+                                      ? const Color(0xFFDC2626)
+                                      : const Color(0xFFD97706)),
                           ),
                         ),
                       ],
@@ -417,7 +421,7 @@ class _PaymentInvoiceDetailScreenState
 
               // 4. Khối Hóa đơn điện tử VAT (PDF ký số)
               if (invoice.hasVatInvoice) ...[
-                InvoiceVatPdfCard(onViewPdf: _handleViewPdf),
+                const InvoiceVatPdfCard(),
                 const SizedBox(height: 16),
               ],
 
@@ -439,7 +443,6 @@ class _PaymentInvoiceDetailScreenState
         isOverdue: isOverdue,
         isOffline: _isOffline,
         onPayNow: _handlePayNow,
-        onDownloadReceipt: _handleDownloadReceipt,
       ),
     );
   }

@@ -4,8 +4,11 @@ import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/widgets/family_scope_selector.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 import '../widgets/payment_formatters.dart';
 import 'widgets/payment_history_card.dart';
 
@@ -36,7 +39,8 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ??
+    _repository =
+        widget.repository ??
         (diContainer.isRegistered<ParentPaymentRepository>()
             ? diContainer<ParentPaymentRepository>()
             : ParentPaymentRepositoryImpl(
@@ -159,16 +163,6 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
     );
   }
 
-  void _handleDownloadReceipt(ParentInvoiceModel invoice) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Đang tải biên lai VAT cho mã hóa đơn ${invoice.invoiceCode}...',
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -192,10 +186,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
         scrolledUnderElevation: 0.5,
         title: const Text(
           'Lịch sử thanh toán',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         actions: [
           TextButton.icon(
@@ -220,6 +211,13 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_repository.isDemoMode)
+            ParentPreviewDataBanner(
+              message: AppLocalizations.of(
+                context,
+              )!.parentPaymentHistoryDemoBanner,
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            ),
           // 1. Bộ lọc học sinh FamilyScopeSelector
           if (_children.isNotEmpty)
             Padding(
@@ -243,9 +241,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFF0FDF4),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: const Color(0xFFBBF7D0),
-                ),
+                border: Border.all(color: const Color(0xFFBBF7D0)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -281,9 +277,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: const Color(0xFF86EFAC),
-                      ),
+                      border: Border.all(color: const Color(0xFF86EFAC)),
                     ),
                     child: Text(
                       '${_historyInvoices.length} giao dịch',
@@ -319,65 +313,72 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                         const SizedBox(height: 12),
                         FilledButton(
                           onPressed: _loadHistory,
-                          child: const Text('Thử lại'),
+                          child: Text(
+                            AppLocalizations.of(context)!.tryAgainButton,
+                          ),
                         ),
                       ],
                     ),
                   )
                 : _historyInvoices.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 32),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.receipt_long_outlined,
-                                size: 56,
-                                color: cs.outlineVariant,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                _selectedChildName != null
-                                    ? 'Chưa có giao dịch nào cho '
-                                        '$_selectedChildName trong năm '
-                                        '$_selectedYear'
-                                    : 'Chưa có giao dịch nào trong năm '
-                                        '$_selectedYear',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Color(0xFF64748B),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 56,
+                            color: cs.outlineVariant,
                           ),
-                        ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _loadHistory,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
+                          const SizedBox(height: 12),
+                          Text(
+                            _selectedChildName != null
+                                ? AppLocalizations.of(
+                                    context,
+                                  )!.parentPaymentHistoryEmptyForChild(
+                                    _selectedChildName!,
+                                    '$_selectedYear',
+                                  )
+                                : AppLocalizations.of(
+                                    context,
+                                  )!.parentPaymentHistoryEmpty(
+                                    '$_selectedYear',
+                                  ),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF64748B),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                          itemCount: _historyInvoices.length,
-                          itemBuilder: (ctx, i) {
-                            final inv = _historyInvoices[i];
-                            return PaymentHistoryCard(
-                              invoice: inv,
-                              onTapDetail: () {
-                                if (widget.onOpenInvoiceDetail != null) {
-                                  widget.onOpenInvoiceDetail!(inv);
-                                }
-                              },
-                              onDownloadReceipt: () =>
-                                  _handleDownloadReceipt(inv),
-                            );
-                          },
-                        ),
+                        ],
                       ),
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _loadHistory,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      itemCount: _historyInvoices.length,
+                      itemBuilder: (ctx, i) {
+                        final inv = _historyInvoices[i];
+                        return PaymentHistoryCard(
+                          invoice: inv,
+                          onTapDetail: () {
+                            if (widget.onOpenInvoiceDetail != null) {
+                              widget.onOpenInvoiceDetail!(inv);
+                            }
+                          },
+                          // Bỏ onDownloadReceipt: backend chưa có API biên lai
+                        );
+                      },
+                    ),
+                  ),
           ),
         ],
       ),

@@ -18,18 +18,34 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
   final ParentHomeApiClient? _apiClient;
   final bool enablePreviewFallback;
 
+  // Có con thật → "tất cả con" không được dùng tổng hợp mẫu Minh & Lan
+  bool _hasRealChildren = false;
+
   static const String studentTungId = '31843f49-fd61-47aa-af78-d1badbdcce52';
   static const String studentMinhId = 'a055e1b3-bbfe-46b1-8e01-df7aac8c2732';
   static const String studentLanId = 'a0f88b81-94ca-4328-b46a-b61a1a53a9ad';
 
+  static const String demoTransactionPrefix = 'DEMO-';
+
   bool _isMockChild(String? childId) =>
       childId == studentMinhId || childId == studentLanId;
+
+  bool _isDemoScope(String? childId) =>
+      childId == null ? !_hasRealChildren : _isMockChild(childId);
+
+  @override
+  bool get isDemoMode => enablePreviewFallback;
+
+  // Chưa có API học phí phụ huynh ở backend, chỉ preview mới cho mô phỏng
+  @override
+  bool get isOnlinePaymentAvailable => enablePreviewFallback;
 
   @override
   Future<List<FamilyScopeChild>> getChildren() async {
     var realChildren = <FamilyScopeChild>[];
     try {
       realChildren = await _fetchRealChildren();
+      _hasRealChildren = realChildren.isNotEmpty;
     } catch (e, stackTrace) {
       if (!enablePreviewFallback) {
         rethrow;
@@ -132,20 +148,9 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
     if (!enablePreviewFallback) throw const PaymentUnavailableException();
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
-    // Con thật chưa có dữ liệu học phí phát sinh
-    if (childId != null && !_isMockChild(childId)) {
-      return const PaymentSummaryOverviewModel(
-        totalDueAmount: 0.0,
-        totalDueCount: 0,
-        totalPaidAmount: 0.0,
-        isAllPaid: true,
-        allPaidMessage:
-            'Học sinh hiện không có khoản học phí nào cần thanh toán.',
-        completionPercentText: 'Hoàn tất 100%',
-        nextTermName: 'Học kỳ II',
-        nextTermEstimatedDate: 'Dự kiến 01/2025',
-        recentPaidCount: 0,
-      );
+    // Con thật không có nguồn học phí, không giả "đã đóng hết"
+    if (!_isDemoScope(childId)) {
+      throw const PaymentUnavailableException();
     }
 
     // Chọn học sinh mẫu Minh
@@ -239,8 +244,9 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
     if (!enablePreviewFallback) throw const PaymentUnavailableException();
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
-    if (childId != null && !_isMockChild(childId)) {
-      return [];
+    // Con thật không có nguồn học phí, không trả rỗng như "không còn khoản"
+    if (!_isDemoScope(childId)) {
+      throw const PaymentUnavailableException();
     }
 
     final list = _generateSampleInvoices();
@@ -262,12 +268,11 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
     if (!enablePreviewFallback) throw const PaymentUnavailableException();
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
-    final list = _generateSampleInvoices();
-    try {
-      return list.firstWhere((inv) => inv.id == invoiceId);
-    } catch (_) {
-      return list.first;
+    // ID lạ trả null, không rơi về hóa đơn mẫu đầu tiên
+    for (final inv in _generateSampleInvoices()) {
+      if (inv.id == invoiceId) return inv;
     }
+    return null;
   }
 
   @override
@@ -279,23 +284,22 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
   }) async {
     // Chưa có API payment thật, chặn kết quả giả khi tắt preview
     if (!enablePreviewFallback) throw const PaymentUnavailableException();
-    // Giả lập độ trễ kết nối cổng thanh toán
     await Future<void>.delayed(const Duration(milliseconds: 600));
 
+    // Preview chỉ mô phỏng pending, không tự tạo success/biên lai
     return PaymentTransactionResult(
-      transactionId: 'TXN-2026-99120',
+      transactionId:
+          '$demoTransactionPrefix${DateTime.now().millisecondsSinceEpoch}',
       invoiceId: invoiceId,
-      amount: 1400000.0,
-      status: PaymentTransactionStatus.success,
-      statusTitle: 'Thanh toán thành công',
-      message:
-          'Học phí môn Toán nâng cao 10 của học sinh Nguyễn Nhật Minh '
-          'đã được hệ thống xác nhận thanh toán thành công qua VietQR.',
+      amount: _sampleAmountOf(invoiceId),
+      status: PaymentTransactionStatus.pending,
+      statusTitle: 'Demo: giao dịch mô phỏng',
+      message: _demoMessage,
       paymentMethod: method,
       timestamp: DateTime.now(),
       idempotencyKey: idempotencyKey,
-      receiptPdfUrl: 'https://cdn.fortex.edu.vn/receipts/TXN-99120.pdf',
       vatInfo: vatInfo,
+      isDemo: true,
     );
   }
 
@@ -307,17 +311,30 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
     if (!enablePreviewFallback) throw const PaymentUnavailableException();
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
+    // Không có server đối soát → giữ pending, không báo hoàn tất
     return PaymentTransactionResult(
       transactionId: transactionId,
-      invoiceId: 'inv-minh-toan-6',
-      amount: 1400000.0,
-      status: PaymentTransactionStatus.success,
-      statusTitle: 'Giao dịch hoàn tất',
-      message: 'Khoản thu đã được cập nhật thành công vào hệ thống học vụ.',
+      invoiceId: '',
+      amount: 0,
+      status: PaymentTransactionStatus.pending,
+      statusTitle: 'Demo: chưa có server đối soát',
+      message: _demoMessage,
       paymentMethod: PaymentMethodType.vietQr,
       timestamp: DateTime.now(),
-      idempotencyKey: 'idemp-$transactionId',
+      idempotencyKey: '',
+      isDemo: true,
     );
+  }
+
+  static const String _demoMessage =
+      'Đây là dữ liệu demo. Không có giao dịch thật nào được tạo '
+      'và không có khoản tiền nào được ghi nhận.';
+
+  double _sampleAmountOf(String invoiceId) {
+    for (final inv in _generateSampleInvoices()) {
+      if (inv.id == invoiceId) return inv.totalAmount;
+    }
+    return 0;
   }
 
   @override
@@ -329,8 +346,9 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
     if (!enablePreviewFallback) throw const PaymentUnavailableException();
     await Future<void>.delayed(const Duration(milliseconds: 250));
 
-    if (childId != null && !_isMockChild(childId)) {
-      return [];
+    // Con thật không có nguồn lịch sử thanh toán
+    if (!_isDemoScope(childId)) {
+      throw const PaymentUnavailableException();
     }
 
     final list = _generateSampleInvoices()

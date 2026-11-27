@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:study/config/preview_flags.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 import 'widgets/transaction_detail_card.dart';
 import 'widgets/transaction_status_header.dart';
 
@@ -41,13 +42,32 @@ class _PaymentTransactionResultScreenState
   }
 
   Future<void> _handleCheckStatus() async {
+    // Prevent duplicate check request
+    if (_isChecking) return;
     setState(() => _isChecking = true);
     try {
-      final updated =
-          await _repository.checkPaymentStatus(_currentResult.transactionId);
+      final updated = await _repository.checkPaymentStatus(
+        _currentResult.transactionId,
+      );
       if (!mounted) return;
+      // Chỉ cập nhật status từ response, giữ thông tin giao dịch gốc
+      final prev = _currentResult;
       setState(() {
-        _currentResult = updated;
+        _currentResult = PaymentTransactionResult(
+          transactionId: prev.transactionId,
+          invoiceId: prev.invoiceId,
+          amount: prev.amount,
+          status: updated.status,
+          statusTitle: updated.statusTitle,
+          message: updated.message,
+          paymentMethod: prev.paymentMethod,
+          timestamp: updated.timestamp,
+          idempotencyKey: prev.idempotencyKey,
+          receiptPdfUrl: updated.receiptPdfUrl,
+          errorMessage: updated.errorMessage,
+          vatInfo: prev.vatInfo,
+          isDemo: prev.isDemo || updated.isDemo,
+        );
         _isChecking = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -121,47 +141,6 @@ class _PaymentTransactionResultScreenState
     );
   }
 
-  // Chuyển đổi nhanh 4 trạng thái cho mục đích Demo & Kiểm thử
-  void _switchDemoStatus(PaymentTransactionStatus newStatus) {
-    String title;
-    String msg;
-    switch (newStatus) {
-      case PaymentTransactionStatus.success:
-        title = 'Thanh toán thành công!';
-        msg = 'Khoản học phí đã được ghi nhận vào hệ thống học tập của con.';
-        break;
-      case PaymentTransactionStatus.failed:
-        title = 'Thanh toán không thành công';
-        msg = 'Giao dịch bị từ chối do tài khoản nguồn không đủ số dư.';
-        break;
-      case PaymentTransactionStatus.pending:
-        title = 'Giao dịch đang được xử lý';
-        msg = 'Hệ thống ngân hàng đang đối soát chuyển khoản. Kết quả sẽ '
-            'được cập nhật tự động sau vài phút.';
-        break;
-      case PaymentTransactionStatus.unknown:
-        title = 'Chưa xác nhận được kết quả';
-        msg = 'Đã quá thời gian chờ phản hồi từ cổng thanh toán. Phụ huynh '
-            'vui lòng không chuyển tiền thêm lần nữa trước khi tra soát.';
-        break;
-    }
-
-    setState(() {
-      _currentResult = PaymentTransactionResult(
-        transactionId: _currentResult.transactionId,
-        invoiceId: _currentResult.invoiceId,
-        amount: _currentResult.amount,
-        status: newStatus,
-        statusTitle: title,
-        message: msg,
-        paymentMethod: _currentResult.paymentMethod,
-        timestamp: DateTime.now(),
-        idempotencyKey: _currentResult.idempotencyKey,
-        vatInfo: _currentResult.vatInfo,
-      );
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -188,34 +167,6 @@ class _PaymentTransactionResultScreenState
             color: Color(0xFF0F172A),
           ),
         ),
-        actions: [
-          // Demo Switcher cho 4 trạng thái, chỉ khi bật preview
-          if (kPreviewDataEnabled)
-          PopupMenuButton<PaymentTransactionStatus>(
-            tooltip: 'Đổi trạng thái mẫu kết quả',
-            icon: const Icon(Icons.tune_rounded),
-            onSelected: _switchDemoStatus,
-            itemBuilder: (ctx) => [
-              const PopupMenuItem(
-                value: PaymentTransactionStatus.success,
-                child: Text('Trạng thái 1: Thành công'),
-              ),
-              const PopupMenuItem(
-                value: PaymentTransactionStatus.failed,
-                child: Text('Trạng thái 2: Thất bại'),
-              ),
-              const PopupMenuItem(
-                value: PaymentTransactionStatus.pending,
-                child: Text('Trạng thái 3: Đang xử lý (Pending)'),
-              ),
-              const PopupMenuItem(
-                value: PaymentTransactionStatus.unknown,
-                child: Text('Trạng thái 4: Chưa xác nhận (Timeout)'),
-              ),
-            ],
-          ),
-          const SizedBox(width: 4),
-        ],
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -223,6 +174,11 @@ class _PaymentTransactionResultScreenState
           child: Column(
             children: [
               const SizedBox(height: 10),
+
+              if (_currentResult.isDemo) ...[
+                _buildDemoBanner(),
+                const SizedBox(height: 16),
+              ],
 
               // 1. Icon & Tiêu đề trạng thái kết quả
               TransactionStatusHeader(
@@ -262,37 +218,35 @@ class _PaymentTransactionResultScreenState
           children: [
             // Cụm nút hành động theo từng trạng thái cụ thể
             if (status == PaymentTransactionStatus.success) ...[
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    if (widget.onViewReceipt != null) {
-                      widget.onViewReceipt!(_currentResult.transactionId);
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Đang mở Biên lai điện tử...'),
-                        ),
-                      );
-                    }
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF15803D),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              // Demo không có biên lai thật
+              if (!_currentResult.isDemo) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    // Không có handler xem biên lai thì disable, không báo giả
+                    onPressed: widget.onViewReceipt == null
+                        ? null
+                        : () => widget.onViewReceipt!(
+                            _currentResult.transactionId,
+                          ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF15803D),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'Xem biên lai điện tử (PDF)',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                    child: Text(
+                      AppLocalizations.of(context)!.parentPaymentViewEReceipt,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
+              ],
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
@@ -338,10 +292,7 @@ class _PaymentTransactionResultScreenState
                   ),
                   child: const Text(
                     'Thử lại thanh toán (Attempt mới)',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -383,10 +334,7 @@ class _PaymentTransactionResultScreenState
                       : const Icon(Icons.refresh_rounded, size: 18),
                   label: const Text(
                     'Kiểm tra lại trạng thái',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFFD97706),
@@ -432,10 +380,7 @@ class _PaymentTransactionResultScreenState
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   label: const Text(
                     'Kiểm tra lại trạng thái',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF475569),
@@ -469,6 +414,27 @@ class _PaymentTransactionResultScreenState
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDemoBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7ED),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFED7AA)),
+      ),
+      child: Text(
+        AppLocalizations.of(context)!.parentPaymentResultDemoBanner,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFC2410C),
         ),
       ),
     );
