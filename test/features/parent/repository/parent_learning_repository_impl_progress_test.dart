@@ -28,8 +28,36 @@ void main() {
   group('ParentLearningRepositoryImpl', () {
     late _Api api;
 
+    DioException notFound() => DioException(
+      requestOptions: RequestOptions(),
+      response: Response<dynamic>(
+        requestOptions: RequestOptions(),
+        statusCode: 404,
+      ),
+    );
+
     setUp(() {
       api = _Api();
+      // Default: con chưa có lớp / gợi ý; test cần thì override
+      when(
+        () => api.getClasses(
+          any(),
+          page: any(named: 'page'),
+          pageSize: any(named: 'pageSize'),
+        ),
+      ).thenAnswer(
+        (_) async => _ok({
+          'data': {'items': const <Object>[], 'total': 0, 'page_size': 50},
+        }),
+      );
+      when(
+        () => api.getRecommendedCourses(any(), limit: any(named: 'limit')),
+      ).thenAnswer(
+        (_) async => _ok({
+          'data': {'items': const <Object>[]},
+        }),
+      );
+      when(() => api.getClassDetail(any(), any())).thenThrow(notFound());
     });
 
     ParentLearningRepositoryImpl repo({bool preview = false}) =>
@@ -336,12 +364,32 @@ void main() {
           'not_started': 1,
           'overdue': 4,
         });
+        when(
+          () => api.getClasses(
+            _childId,
+            page: any(named: 'page'),
+            pageSize: any(named: 'pageSize'),
+          ),
+        ).thenAnswer(
+          (_) async => _ok({
+            'data': {
+              'items': [
+                {'id': 'cls-1', 'name': 'Lớp A', 'instructor_id': 'gv-1'},
+              ],
+              'total': 1,
+              'page_size': 50,
+            },
+          }),
+        );
 
         final hubs = await repo(preview: true).getAllLearningHubData();
 
         expect(hubs.keys, [_childId]);
         final hub = hubs[_childId]!;
-        expect(hub.activeClassCount, 2);
+        // Số lớp từ /classes, không phải 2 khóa của /courses
+        expect(hub.activeClassCount, 1);
+        expect(hub.activeClassNames, ['Lớp A']);
+        expect(hub.classes.single.instructorId, 'gv-1');
         expect(hub.pendingHomeworkCount, 3);
         expect(hub.overdueHomeworkCount, 4);
         // TB progress_percent (30+70)/2, không phải completed/enrolled
@@ -356,7 +404,6 @@ void main() {
 
         final hub = (await repo().getAllLearningHubData())[_childId]!;
 
-        expect(hub.activeClassCount, 1001);
         // Chỉ khóa cuối 100%: TB = 1/1001, không phải 0 của 1000 khóa đầu
         expect(hub.courseProgressPercent, closeTo(1 / 1001, 1e-9));
       });
@@ -370,7 +417,6 @@ void main() {
 
           final hub = (await repo().getAllLearningHubData())[_childId]!;
 
-          expect(hub.activeClassCount, 20000);
           expect(hub.courseProgressPercent, isNull);
         },
       );
@@ -482,7 +528,7 @@ void main() {
     group('getRecommendedCourseDetail', () {
       const minh = ParentLearningRepositoryImpl.studentMinhId;
 
-      test('should return null for real child even with preview', () async {
+      test('should return null when course is not recommended', () async {
         final detail = await repo(
           preview: true,
         ).getRecommendedCourseDetail('c1', childId: _childId);
@@ -505,7 +551,7 @@ void main() {
       });
     });
 
-    group('sources not available yet', () {
+    group('preview vs real sources', () {
       const minh = ParentLearningRepositoryImpl.studentMinhId;
 
       test('getLearningInsights should return null for real child', () async {
@@ -527,7 +573,7 @@ void main() {
         },
       );
 
-      test('getRecommendedCourses should be empty without preview', () async {
+      test('getRecommendedCourses should be empty when API is empty', () async {
         expect(await repo().getRecommendedCourses(minh), isEmpty);
         expect(
           await repo(preview: true).getRecommendedCourses(_childId),
@@ -542,7 +588,7 @@ void main() {
       });
 
       test(
-        'getClassDetail should return null for real or unknown child',
+        'getClassDetail should return null on 404 or missing child',
         () async {
           expect(await repo().getClassDetail('x', childId: minh), isNull);
           expect(await repo(preview: true).getClassDetail('x'), isNull);

@@ -205,6 +205,7 @@ class ParentHomeworkDetailModel {
     this.testCasesText,
     this.testCasesPassed,
     this.totalTestCases,
+    this.hasSubmission = false,
   });
 
   final String id;
@@ -240,4 +241,6 @@ class ParentHomeworkDetailModel {
   final String? testCasesText;
   final int? testCasesPassed;
   final int? totalTestCases;
+  // Detail API có bài nộp mới nhất (không có số lần nộp)
+  final bool hasSubmission;
 }

@@ -18,6 +18,8 @@ class ParentRecommendedCourseItem {
     required this.categoryFilter,
     this.isPersonalized = false,
     this.isPreview = false,
+    this.isFree = false,
+    this.totalLessons,
   });
 
   final String id;
@@ -26,9 +28,11 @@ class ParentRecommendedCourseItem {
   final String tagLabel;
   final Color tagTextColor;
   final Color tagBgColor;
-  final int matchPercent;
-  final String sessionInfo;
-  final String teacherName;
+  // null = backend không chấm điểm phù hợp (gợi ý theo luật)
+  final int? matchPercent;
+  // Text sẵn của preview; item API dùng [totalLessons]
+  final String? sessionInfo;
+  final String? teacherName;
   final int tuitionFee;
   final int? originalFee;
   final String categoryFilter;
@@ -36,6 +40,8 @@ class ParentRecommendedCourseItem {
 
   // Dữ liệu demo, UI phải gắn nhãn
   final bool isPreview;
+  final bool isFree;
+  final int? totalLessons;
 }
 
 /// Một chuyên đề trong đề cương học tập cốt lõi của khóa học
@@ -85,37 +91,51 @@ class ParentRecommendedCourseDetailModel {
         'Đảm bảo quyền lợi hoàn 100% học phí nếu phụ huynh và con cảm thấy '
         'không phù hợp sau 2 buổi đầu.',
     this.isPreview = false,
+    this.isFree = false,
+    this.totalLessons,
+    this.totalDurationMinutes,
+    this.level,
+    this.objectives = const [],
   });
 
   final String courseId;
   final String courseName;
   final String subtitle;
   final String childName;
-  final String subjectTag;
-  final String personalizedTag;
-  final double rating;
-  final int reviewCount;
-  final int studentCount;
+  // Các field nullable: API thật không có => truyền null để UI ẩn, không dùng default mẫu
+  final String? subjectTag;
+  final String? personalizedTag;
+  final double? rating;
+  final int? reviewCount;
+  final int? studentCount;
   final String whyRecommendedReason;
 
-  final int tuitionFee;
-  final int originalFee;
-  final String discountLabel;
-  final String feeSupportText;
+  final int? tuitionFee;
+  final int? originalFee;
+  final String? discountLabel;
+  final String? feeSupportText;
 
   // Thông số lớp học
-  final String targetGrade;
-  final String durationText;
-  final String scheduleFixed;
-  final String formatText;
-  final String materialsText;
-  final String teacherName;
+  final String? targetGrade;
+  final String? durationText;
+  final String? scheduleFixed;
+  final String? formatText;
+  final String? materialsText;
+  final String? teacherName;
   final bool isTeacherVerified;
 
   // Đề cương cốt lõi
   final List<CourseSyllabusModule> syllabusModules;
-  final String guaranteeNote;
+  final String? guaranteeNote;
 
   // Dữ liệu demo, UI phải gắn nhãn
   final bool isPreview;
+
+  // Field thô từ CourseResponseDTO
+  final bool isFree;
+  final int? totalLessons;
+  final int? totalDurationMinutes;
+  // beginner | intermediate | advanced | all_levels
+  final String? level;
+  final List<String> objectives;
 }

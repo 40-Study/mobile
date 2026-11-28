@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:study/config/preview_flags.dart';
 import 'package:study/core/logger/app_logger.dart';
 import 'package:study/features/auth/data/models/user_model.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_child_api_mapper.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
 import 'package:study/features/parent/data/models/parent_course_recommendation_models.dart';
@@ -35,6 +38,19 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
   // Mock chỉ dùng khi bật preview và là con mẫu
   bool _isPreviewChild(String? childId) =>
       enablePreviewFallback && _isMockChild(childId);
+
+  // Cache gợi ý theo con để mở detail không cần route riêng
+  final Map<String, List<Map<String, dynamic>>> _recommendedCache = {};
+
+  ParentHomeApiClient _requireApi() {
+    final api = _apiClient;
+    if (api == null) {
+      throw StateError('ParentHomeApiClient chưa được khởi tạo');
+    }
+    return api;
+  }
+
+  static const _timeout = Duration(seconds: 10);
 
   @override
   Future<List<FamilyScopeChild>> getChildren() async {
@@ -189,9 +205,21 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
       api
           .getAssignments(child.id, page: 1, pageSize: 1)
           .timeout(const Duration(seconds: 10)),
+      _fetchAllPages(
+        listKey: 'items',
+        label: 'Classes',
+        fetchPage: (page, pageSize) =>
+            api.getClasses(child.id, page: page, pageSize: pageSize),
+      ),
     ]);
     final coursePage = results[0] as _PagedItems;
     final hwRes = results[1] as HttpResponse<dynamic>;
+    final classPage = results[2] as _PagedItems;
+    final classes = classPage.items
+        .map(ParentChildClassSummary.fromJson)
+        .where((c) => c.id.isNotEmpty)
+        .toList();
+    _classCache[child.id] = classes;
 
     final hwData = _extractData(hwRes.data);
     if (hwData is! Map<String, dynamic>) {
@@ -206,7 +234,13 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
       childId: child.id,
       childName: child.name,
       className: child.className,
-      activeClassCount: coursePage.total,
+      // Số lớp thật từ /classes, không dùng số khóa
+      activeClassCount: classPage.total,
+      activeClassNames: [
+        for (final c in classes)
+          if (c.name.isNotEmpty) c.name,
+      ],
+      classes: classes,
       pendingHomeworkCount: stat('in_progress') + stat('not_started'),
       overdueHomeworkCount: stat('overdue'),
       // Thiếu trang => không hiện TB như chỉ số tổng
@@ -221,9 +255,10 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     String classId, {
     String? childId,
   }) async {
-    // Backend chưa có route chi tiết lớp cho phụ huynh => null = chưa có
-    // dữ liệu. Mock chỉ cho con mẫu khi bật preview.
-    if (!_isPreviewChild(childId)) return null;
+    // Mock chỉ cho con mẫu khi bật preview; con thật gọi /classes/:classId
+    if (!_isPreviewChild(childId)) {
+      return _fetchRealClassDetail(classId, childId);
+    }
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
     return const ParentClassDetailModel(
@@ -283,11 +318,63 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     );
   }
 
+  // null = con chưa có lớp hoặc 404 (lớp không thuộc con); lỗi khác rethrow
+  Future<ParentClassDetailModel?> _fetchRealClassDetail(
+    String classId,
+    String? childId,
+  ) async {
+    if (childId == null || childId.isEmpty || classId.isEmpty) return null;
+    final api = _requireApi();
+    try {
+      final res = await api.getClassDetail(childId, classId).timeout(_timeout);
+      final data = _extractData(res.data);
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Class detail response không hợp lệ');
+      }
+      final summary = _cachedClassSummary(childId, classId);
+      return ParentChildApiMapper.classDetail(
+        data,
+        childId: childId,
+        childName: '',
+        scheduleSummary: summary?.scheduleSummary,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  // Detail không trả schedule_summary => lấy từ list hub đã tải (nếu có)
+  final Map<String, List<ParentChildClassSummary>> _classCache = {};
+
+  ParentChildClassSummary? _cachedClassSummary(String childId, String classId) {
+    for (final c in _classCache[childId] ?? const <ParentChildClassSummary>[]) {
+      if (c.id == classId) return c;
+    }
+    return null;
+  }
+
+  @override
+  Future<ParentChildInsightsModel> getChildInsights(
+    String childId, {
+    String period = 'week',
+  }) async {
+    final api = _requireApi();
+    final res = await api
+        .getInsights(childId, period: period)
+        .timeout(_timeout);
+    final data = _extractData(res.data);
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Insights response không hợp lệ');
+    }
+    return ParentChildInsightsModel.fromJson(childId, data);
+  }
+
   @override
   Future<ParentLearningInsightsModel?> getLearningInsights(
     String childId,
   ) async {
-    // Chưa có API insight tuần/xu hướng => null cho con thật
+    // Insight mẫu chỉ cho con demo; con thật dùng getChildInsights
     if (!_isPreviewChild(childId)) return null;
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
@@ -415,8 +502,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
   Future<List<ParentRecommendedCourseItem>> getRecommendedCourses(
     String childId,
   ) async {
-    // Chưa có API gợi ý theo con => rỗng cho con thật
-    if (!_isPreviewChild(childId)) return const [];
+    if (!_isPreviewChild(childId)) return _fetchRealRecommended(childId);
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
     return const [
@@ -477,13 +563,53 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     ];
   }
 
+  Future<List<ParentRecommendedCourseItem>> _fetchRealRecommended(
+    String childId,
+  ) async {
+    final items = await _fetchRecommendedJson(childId);
+    final now = DateTime.now();
+    return items
+        .map((j) => ParentChildApiMapper.recommendedItem(j, now: now))
+        .where((c) => c.id.isNotEmpty)
+        .toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchRecommendedJson(
+    String childId,
+  ) async {
+    final api = _requireApi();
+    final res = await api.getRecommendedCourses(childId).timeout(_timeout);
+    final data = _extractData(res.data);
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Recommended courses response không hợp lệ');
+    }
+    final items = ParentJson.list(data['items']);
+    _recommendedCache[childId] = items;
+    return items;
+  }
+
   @override
   Future<ParentRecommendedCourseDetailModel?> getRecommendedCourseDetail(
     String courseId, {
     String? childId,
   }) async {
-    // Chưa có API gợi ý theo con -> demo chỉ cho con mẫu khi preview
-    if (!_isPreviewChild(childId)) return null;
+    if (!_isPreviewChild(childId)) {
+      // Không có route detail riêng: dựng từ item gợi ý (CourseResponseDTO)
+      if (childId == null || childId.isEmpty) return null;
+      Map<String, dynamic>? find(List<Map<String, dynamic>>? items) {
+        for (final j in items ?? const <Map<String, dynamic>>[]) {
+          if (j['id']?.toString() == courseId) return j;
+        }
+        return null;
+      }
+
+      final json =
+          find(_recommendedCache[childId]) ??
+          find(await _fetchRecommendedJson(childId));
+      return json == null
+          ? null
+          : ParentChildApiMapper.recommendedDetail(json, childName: '');
+    }
     await Future<void>.delayed(const Duration(milliseconds: 250));
 
     return const ParentRecommendedCourseDetailModel(
@@ -701,20 +827,22 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
       return _previewHomeworkDetail(homeworkId);
     }
 
-    // Backend chưa có route detail parent-scoped -> tìm lại trong list của con
     final api = _apiClient;
     if (api == null || childId == null || childId.isEmpty) return null;
-    final result = await _fetchRealAssignments(api, childId);
-    for (final item in result.items) {
-      if (item.id == homeworkId) {
-        return ParentHomeworkMapper.detailFromItem(item);
+    try {
+      final res = await api
+          .getAssignmentDetail(childId, homeworkId)
+          .timeout(_timeout);
+      final data = _extractData(res.data);
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Assignment detail response không hợp lệ');
       }
+      return ParentChildApiMapper.assignmentDetail(data);
+    } on DioException catch (e) {
+      // 404 = bài không thuộc con / nháp / không tồn tại
+      if (e.response?.statusCode == 404) return null;
+      rethrow;
     }
-    // List chưa tải đủ => không kết luận "không tìm thấy"
-    if (!result.isComplete) {
-      throw StateError('Assignments chưa tải đủ để tìm $homeworkId');
-    }
-    return null;
   }
 
   // Sample detail cho preview, có cờ isPreview để UI gắn nhãn demo

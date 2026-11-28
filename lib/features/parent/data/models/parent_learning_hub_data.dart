@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 
 /// Dữ liệu tổng hợp hiển thị trên các thẻ của Trung tâm Học tập
 /// (Learning Root Hub)
@@ -14,6 +15,7 @@ class ParentLearningHubData extends Equatable {
     this.overdueHomeworkCount = 0,
     this.courseProgressPercent,
     this.recommendedTopic,
+    this.classes = const [],
   });
 
   /// ID của học sinh
@@ -28,8 +30,7 @@ class ParentLearningHubData extends Equatable {
   /// Số lượng nhận xét / phân tích mới trong tuần này (VD: 2)
   final int newInsightsCount;
 
-  /// Số khóa đã ghi danh (/courses.total, gồm khóa đã xong).
-  /// Không phải số lớp.
+  /// Số lớp từ `/classes.total` (preview: số lớp mẫu).
   final int activeClassCount;
 
   /// Danh sách tên các lớp đang học
@@ -50,6 +51,9 @@ class ParentLearningHubData extends Equatable {
   /// (VD: "Chuyên đề bổ trợ hình học không gian")
   final String? recommendedTopic;
 
+  /// Lớp thật đã tải (để mở chi tiết theo classId)
+  final List<ParentChildClassSummary> classes;
+
   ParentLearningHubData copyWith({
     String? childId,
     String? childName,
@@ -61,6 +65,7 @@ class ParentLearningHubData extends Equatable {
     int? overdueHomeworkCount,
     double? courseProgressPercent,
     String? recommendedTopic,
+    List<ParentChildClassSummary>? classes,
   }) {
     return ParentLearningHubData(
       childId: childId ?? this.childId,
@@ -74,6 +79,7 @@ class ParentLearningHubData extends Equatable {
       courseProgressPercent:
           courseProgressPercent ?? this.courseProgressPercent,
       recommendedTopic: recommendedTopic ?? this.recommendedTopic,
+      classes: classes ?? this.classes,
     );
   }
 
@@ -89,5 +95,6 @@ class ParentLearningHubData extends Equatable {
     overdueHomeworkCount,
     courseProgressPercent,
     recommendedTopic,
+    classes,
   ];
 }

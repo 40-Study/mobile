@@ -145,18 +145,8 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
           childId != null &&
           childId != studentMinhId &&
           childId != studentLanId;
-      if (isRealChild) {
-        try {
-          return await _fetchAlerts(childId);
-        } catch (e, st) {
-          AppLogger.w(
-            'ParentHome: getAlerts for real child failed, fallback',
-            e,
-          );
-          AppLogger.d('ParentHome getAlerts stackTrace', st);
-          return _filterFallbackAlerts(childId);
-        }
-      }
+      // Con thật lỗi API => rethrow, không trả list rỗng như "0 việc tồn đọng"
+      if (isRealChild) return _fetchAlerts(childId);
       return _filterFallbackAlerts(childId);
     }
     return _fetchAlerts(childId);
@@ -284,7 +274,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final api = _api;
     if (childId == null || api == null) return [];
     try {
-      // Backend không filter status -> lấy hết trang để không sót overdue
+      // Lọc server-side status=overdue; vẫn phân trang theo total sau lọc
       const pageSize = 50;
       // Cap cứng chỉ chặn loop khi total sai, không cắt ở 1000 bài
       const maxPages = 200;
@@ -293,7 +283,12 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       int? total;
       for (var page = 1; page <= maxPages; page++) {
         final response = await api
-            .getAssignments(childId, page: page, pageSize: pageSize)
+            .getAssignments(
+              childId,
+              page: page,
+              pageSize: pageSize,
+              status: 'overdue',
+            )
             .timeout(const Duration(seconds: 10));
         final data = _extractData(response.data);
         final pageItems = _extractList(data, keys: ['assignments', 'items']);

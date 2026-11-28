@@ -312,14 +312,24 @@ void main() {
           (i) => {'id': 'a$i', 'title': 'Bài $i', 'status': 'not_started'},
         );
         when(
-          () => api.getAssignments(_childId, page: 1, pageSize: 50),
+          () => api.getAssignments(
+            _childId,
+            page: 1,
+            pageSize: 50,
+            status: 'overdue',
+          ),
         ).thenAnswer(
           (_) async => _ok({
             'data': {'assignments': page1, 'total': 51, 'page_size': 50},
           }),
         );
         when(
-          () => api.getAssignments(_childId, page: 2, pageSize: 50),
+          () => api.getAssignments(
+            _childId,
+            page: 2,
+            pageSize: 50,
+            status: 'overdue',
+          ),
         ).thenAnswer(
           (_) async => _ok({
             'data': {
@@ -335,7 +345,14 @@ void main() {
         final alerts = await repo().getAlerts(childId: _childId);
 
         expect(alerts.map((a) => a.targetId), ['late']);
-        verifyNever(() => api.getAssignments(_childId, page: 3, pageSize: 50));
+        verifyNever(
+          () => api.getAssignments(
+            _childId,
+            page: 3,
+            pageSize: 50,
+            status: 'overdue',
+          ),
+        );
       },
     );
 
@@ -347,6 +364,7 @@ void main() {
           _childId,
           page: any(named: 'page'),
           pageSize: 50,
+          status: 'overdue',
         ),
       ).thenAnswer(
         (_) async => _ok({
@@ -374,7 +392,12 @@ void main() {
       'getAlerts should not add partial notice when list complete',
       () async {
         when(
-          () => api.getAssignments(_childId, page: 1, pageSize: 50),
+          () => api.getAssignments(
+            _childId,
+            page: 1,
+            pageSize: 50,
+            status: 'overdue',
+          ),
         ).thenAnswer(
           (_) async => _ok({
             'data': {
@@ -405,6 +428,7 @@ void main() {
             id,
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
+            status: any(named: 'status'),
           ),
         ).thenAnswer(
           (_) async => _ok({

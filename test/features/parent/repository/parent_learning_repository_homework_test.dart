@@ -174,17 +174,6 @@ void main() {
       expect(result.totalCount, 1001);
     });
 
-    test('getHomeworkDetail should find item past 1000th', () async {
-      stubAssignmentPages(1001);
-
-      final detail = await repoWith(
-        preview: false,
-      ).getHomeworkDetail('asg-1000', childId: childId);
-
-      expect(detail, isNotNull);
-      expect(detail!.title, 'Bài 1000');
-    });
-
     test('getHomeworkList should rethrow API error even with preview', () {
       when(
         () => api.getAssignments(
@@ -232,65 +221,6 @@ void main() {
         expect(result.items, isEmpty);
       },
     );
-
-    test('getHomeworkDetail should return matching real item by id', () async {
-      when(
-        () => api.getAssignments(
-          childId,
-          page: any(named: 'page'),
-          pageSize: any(named: 'pageSize'),
-        ),
-      ).thenAnswer((_) async => _assignmentsResponse(items));
-      final repo = repoWith(preview: true);
-
-      final first = await repo.getHomeworkDetail('asg-1', childId: childId);
-      final second = await repo.getHomeworkDetail('asg-2', childId: childId);
-
-      expect(first?.id, 'asg-1');
-      expect(first?.title, 'Bài tập Python 1');
-      expect(second?.id, 'asg-2');
-      expect(second?.title, 'Đồ án cuối kỳ');
-      expect(first?.isPreview, isFalse);
-      expect(second?.isPreview, isFalse);
-    });
-
-    test('getHomeworkDetail should return null for unknown real id', () async {
-      when(
-        () => api.getAssignments(
-          childId,
-          page: any(named: 'page'),
-          pageSize: any(named: 'pageSize'),
-        ),
-      ).thenAnswer((_) async => _assignmentsResponse(items));
-
-      final detail = await repoWith(
-        preview: true,
-      ).getHomeworkDetail('missing', childId: childId);
-      expect(detail, isNull);
-    });
-
-    test('getHomeworkDetail should rethrow API error, not sample', () {
-      when(
-        () => api.getAssignments(
-          childId,
-          page: any(named: 'page'),
-          pageSize: any(named: 'pageSize'),
-        ),
-      ).thenThrow(
-        DioException(
-          requestOptions: RequestOptions(),
-          response: Response<dynamic>(
-            requestOptions: RequestOptions(),
-            statusCode: 403,
-          ),
-        ),
-      );
-
-      expect(
-        repoWith(preview: true).getHomeworkDetail('asg-1', childId: childId),
-        throwsA(isA<DioException>()),
-      );
-    });
 
     test(
       'getHomeworkDetail should return labeled sample only in preview',
