@@ -9,6 +9,7 @@ class ParentAppHeader extends RoleAppHeader {
     super.categoryLabel = 'PHỤ HUYNH 40STUDY',
     required super.title,
     super.onNotificationTap,
+    super.hasUnreadNotifications,
     super.onAvatarTap,
     super.backgroundColor,
   });

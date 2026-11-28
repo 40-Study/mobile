@@ -44,3 +44,8 @@ class ParentScheduleCalendarModeToggled extends ParentScheduleEvent {
 class ParentScheduleRefreshed extends ParentScheduleEvent {
   const ParentScheduleRefreshed();
 }
+
+/// Danh sách con đổi (unlink / con mới accept) → reload children + lịch.
+class ParentScheduleChildrenChanged extends ParentScheduleEvent {
+  const ParentScheduleChildrenChanged();
+}
