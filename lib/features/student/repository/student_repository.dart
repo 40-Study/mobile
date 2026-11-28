@@ -3,11 +3,17 @@ import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
 import 'package:study/features/student/data/models/models.dart';
-import 'package:study/features/student/data/quiz_result_storage.dart';
+import 'package:study/features/student/data/models/quiz_progress.dart';
 
 /// Repository cho Student feature — schedule, assignments, enrollments
 /// Kết quả gửi tiến độ: bài đã được server chốt completed chưa, khoá học xong chưa
 typedef LessonCompletionResult = ({bool lessonCompleted, bool courseCompleted});
+
+typedef NotificationPage = ({
+  List<NotificationModel> items,
+  bool hasMore,
+  int? unreadCount,
+});
 
 abstract class StudentRepository {
   // Schedule
@@ -34,10 +40,14 @@ abstract class StudentRepository {
   });
 
   // Notifications
-  Future<ApiResult<({List<NotificationModel> items, bool hasMore})>> getNotifications({int page = 1});
+  // unreadCount = data.unread_count của list response (null nếu server không trả)
+  Future<ApiResult<NotificationPage>> getNotifications({int page = 1});
   Future<ApiResult<int>> getUnreadNotificationCount();
+  // Emit sau mỗi read/read-all/delete server đã xác nhận → badge sync lại
+  Stream<void> get notificationMutations;
   Future<ApiResult<void>> markNotificationRead(String id);
   Future<ApiResult<void>> markAllNotificationsRead();
+  Future<ApiResult<void>> deleteNotification(String id);
 
   // Achievements
   Future<ApiResult<List<BadgeModel>>> getBadges();
@@ -63,9 +73,11 @@ abstract class StudentRepository {
     String? attemptId,
   });
 
-  // Quiz local results (userId-scoped)
-  Future<bool> hasCompletedQuiz(String quizId);
-  Future<QuizResultData?> getQuizResult(String quizId);
+  /// Lịch sử attempt từ server (verified) rồi ghi cache theo user hiện tại.
+  Future<ApiResult<QuizProgress>> getQuizProgress(String quizId);
+
+  /// Cache cục bộ của user hiện tại — luôn unverified, null nếu chưa có.
+  Future<QuizProgress?> getCachedQuizProgress(String quizId);
 
   // Search
   Future<ApiResult<List<CourseModel>>> searchCourses(String query);

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/data/models/models.dart';
 
 sealed class QuizState extends Equatable {
@@ -43,7 +44,8 @@ final class QuizReady extends QuizState {
   bool get isFirstQuestion => currentIndex == 0;
   bool get isLastQuestion => currentIndex == questions.length - 1;
   int get answeredCount => answers.values.where((s) => s.isNotEmpty).length;
-  double get progress => questions.isEmpty ? 0 : answeredCount / questions.length;
+  double get progress =>
+      questions.isEmpty ? 0 : answeredCount / questions.length;
   bool isQuestionFlagged(int index) => flaggedQuestions.contains(index);
 
   QuizReady copyWith({
@@ -64,14 +66,14 @@ final class QuizReady extends QuizState {
 
   @override
   List<Object?> get props => [
-        quizId,
-        attemptId,
-        questions,
-        currentIndex,
-        answers,
-        timeLimitMinutes,
-        flaggedQuestions,
-      ];
+    quizId,
+    attemptId,
+    questions,
+    currentIndex,
+    answers,
+    timeLimitMinutes,
+    flaggedQuestions,
+  ];
 }
 
 final class QuizSubmitting extends QuizState {
@@ -81,6 +83,7 @@ final class QuizSubmitting extends QuizState {
 final class QuizCompleted extends QuizState {
   const QuizCompleted({
     required this.correctCount,
+    this.attemptId,
     required this.totalCount,
     required this.score,
     required this.timeLimitMinutes,
@@ -91,6 +94,7 @@ final class QuizCompleted extends QuizState {
   });
 
   final int correctCount;
+  final String? attemptId;
   final int totalCount;
   final double score;
   final int timeLimitMinutes;
@@ -101,23 +105,24 @@ final class QuizCompleted extends QuizState {
 
   @override
   List<Object?> get props => [
-        correctCount,
-        totalCount,
-        score,
-        timeLimitMinutes,
-        timeSpentSeconds,
-        questions,
-        userAnswers,
-        reviewItems,
-      ];
+    correctCount,
+    attemptId,
+    totalCount,
+    score,
+    timeLimitMinutes,
+    timeSpentSeconds,
+    questions,
+    userAnswers,
+    reviewItems,
+  ];
 }
 
-
 final class QuizFailure extends QuizState {
-  const QuizFailure(this.message);
+  const QuizFailure(this.failure, {this.submissionFailed = false});
 
-  final String message;
+  final Failure failure;
+  final bool submissionFailed;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure, submissionFailed];
 }

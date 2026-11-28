@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
+import 'package:study/core/network/dio_error_mapper.dart';
 import 'package:study/data/last_accessed_course_storage.dart';
+import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/course/data/course_api_client.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/features/student/data/family_link_errors.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/data/models/quiz_progress.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/data/student_api_client.dart';
 import 'package:study/features/student/repository/student_repository.dart';
@@ -19,17 +25,21 @@ class StudentRepositoryImpl implements StudentRepository {
     required AuthRepository authRepository,
     required LastAccessedCourseStorage lastAccessedStorage,
     required QuizResultStorage quizResultStorage,
-  })  : _studentApi = studentApi,
-        _courseApi = courseApi,
-        _authRepository = authRepository,
-        _lastAccessedStorage = lastAccessedStorage,
-        _quizResultStorage = quizResultStorage;
+    AuthStorage? quizAuthStorage,
+  }) : _studentApi = studentApi,
+       _courseApi = courseApi,
+       _authRepository = authRepository,
+       _lastAccessedStorage = lastAccessedStorage,
+       _quizResultStorage = quizResultStorage,
+       _quizAuthStorage = quizAuthStorage;
 
   final StudentApiClient _studentApi;
   final CourseApiClient _courseApi;
   final AuthRepository _authRepository;
   final LastAccessedCourseStorage _lastAccessedStorage;
   final QuizResultStorage _quizResultStorage;
+  final AuthStorage? _quizAuthStorage;
+  final Map<String, Object> _quizProgressRequests = {};
 
   Future<String?> _getCurrentUserId() async {
     final user = await _authRepository.getSavedUser();
@@ -46,7 +56,15 @@ class StudentRepositoryImpl implements StudentRepository {
     if (data is List) return data;
     if (data is Map) {
       // Check common wrapper keys
-      for (final key in ['items', 'data', 'courses', 'enrollments', 'notifications', 'badges', 'certificates']) {
+      for (final key in [
+        'items',
+        'data',
+        'courses',
+        'enrollments',
+        'notifications',
+        'badges',
+        'certificates',
+      ]) {
         final nested = data[key];
         if (nested is List) return nested;
       }
@@ -65,7 +83,8 @@ class StudentRepositoryImpl implements StudentRepository {
     if (instructor is Map) {
       result['instructor_name'] ??= instructor['name'];
       // API returns 'avatar', model expects 'instructor_avatar'
-      result['instructor_avatar'] ??= instructor['avatar'] ?? instructor['avatar_url'];
+      result['instructor_avatar'] ??=
+          instructor['avatar'] ?? instructor['avatar_url'];
     }
     final category = json['category'];
     if (category is Map) {
@@ -79,14 +98,18 @@ class StudentRepositoryImpl implements StudentRepository {
   }
 
   @override
-  Future<ApiResult<List<ScheduleItemModel>>> getScheduleByDate(DateTime date) async {
+  Future<ApiResult<List<ScheduleItemModel>>> getScheduleByDate(
+    DateTime date,
+  ) async {
     try {
       final response = await _studentApi.getMyTimetable();
       final entries = _extractList(response.data['data']?['entries']);
 
       // Filter by day_of_week (0=Sunday, 1=Monday matching DateTime.weekday where 1=Monday, 7=Sunday)
       final targetDayOfWeek = date.weekday == 7 ? 0 : date.weekday;
-      final filtered = entries.where((e) => e['day_of_week'] == targetDayOfWeek);
+      final filtered = entries.where(
+        (e) => e['day_of_week'] == targetDayOfWeek,
+      );
 
       // Transform to ScheduleItemModel format
       final items = filtered.map((e) {
@@ -103,10 +126,20 @@ class StudentRepositoryImpl implements StudentRepository {
           courseId: e['course_id'] as String?,
           lessonId: e['lesson_id'] as String?,
           instructorName: e['instructor_name'] as String?,
-          startTime: DateTime(date.year, date.month, date.day,
-            int.tryParse(startParts[0]) ?? 0, int.tryParse(startParts[1]) ?? 0),
-          endTime: DateTime(date.year, date.month, date.day,
-            int.tryParse(endParts[0]) ?? 0, int.tryParse(endParts[1]) ?? 0),
+          startTime: DateTime(
+            date.year,
+            date.month,
+            date.day,
+            int.tryParse(startParts[0]) ?? 0,
+            int.tryParse(startParts[1]) ?? 0,
+          ),
+          endTime: DateTime(
+            date.year,
+            date.month,
+            date.day,
+            int.tryParse(endParts[0]) ?? 0,
+            int.tryParse(endParts[1]) ?? 0,
+          ),
           location: e['room'] as String?,
         );
       }).toList();
@@ -125,16 +158,18 @@ class StudentRepositoryImpl implements StudentRepository {
       final entries = _extractList(response.data['data']?['entries']);
 
       // Get all day_of_week values from timetable
-      final daysOfWeek = entries
-          .map((e) => e['day_of_week'] as int)
-          .toSet();
+      final daysOfWeek = entries.map((e) => e['day_of_week'] as int).toSet();
 
       // Generate all dates in month that match those days
       final dates = <DateTime>{};
       final firstDay = DateTime(month.year, month.month, 1);
       final lastDay = DateTime(month.year, month.month + 1, 0);
 
-      for (var d = firstDay; !d.isAfter(lastDay); d = d.add(const Duration(days: 1))) {
+      for (
+        var d = firstDay;
+        !d.isAfter(lastDay);
+        d = d.add(const Duration(days: 1))
+      ) {
         final dow = d.weekday == 7 ? 0 : d.weekday;
         if (daysOfWeek.contains(dow)) {
           dates.add(DateTime(d.year, d.month, d.day));
@@ -181,7 +216,8 @@ class StudentRepositoryImpl implements StudentRepository {
       String? instructorId = result['instructor_id']?.toString();
       if (instructor is Map) {
         instructorName = instructor['name'] as String?;
-        instructorAvatar = (instructor['avatar'] ?? instructor['avatar_url']) as String?;
+        instructorAvatar =
+            (instructor['avatar'] ?? instructor['avatar_url']) as String?;
         instructorId ??= instructor['id']?.toString();
       } else if (result['instructor_name'] is String) {
         instructorName = result['instructor_name'] as String?;
@@ -202,11 +238,14 @@ class StudentRepositoryImpl implements StudentRepository {
         'instructor_avatar': instructorAvatar,
       };
     } else if (result['course'] is Map<String, dynamic>) {
-      final courseMap = Map<String, dynamic>.from(result['course'] as Map<String, dynamic>);
+      final courseMap = Map<String, dynamic>.from(
+        result['course'] as Map<String, dynamic>,
+      );
       if (courseMap['instructor'] == null && result['instructor'] != null) {
         courseMap['instructor'] = result['instructor'];
       }
-      if (courseMap['instructor_name'] == null && result['instructor_name'] != null) {
+      if (courseMap['instructor_name'] == null &&
+          result['instructor_name'] != null) {
         courseMap['instructor_name'] = result['instructor_name'];
       }
       // Normalize existing course (flatten instructor/category)
@@ -221,7 +260,13 @@ class StudentRepositoryImpl implements StudentRepository {
       final response = await _courseApi.getMyEnrollments(status: 'active');
       final list = _extractList(response.data['data']);
       return Result.success(
-        list.map((e) => EnrollmentModel.fromJson(_normalizeEnrollment(e as Map<String, dynamic>))).toList(),
+        list
+            .map(
+              (e) => EnrollmentModel.fromJson(
+                _normalizeEnrollment(e as Map<String, dynamic>),
+              ),
+            )
+            .toList(),
       );
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
@@ -260,7 +305,9 @@ class StudentRepositoryImpl implements StudentRepository {
   }
 
   @override
-  Future<ApiResult<EnrollmentModel>> getCourseDetail(String enrollmentId) async {
+  Future<ApiResult<EnrollmentModel>> getCourseDetail(
+    String enrollmentId,
+  ) async {
     try {
       final response = await _courseApi.getEnrollment(enrollmentId);
       final enrollmentJson = response.data['data'] as Map<String, dynamic>;
@@ -270,7 +317,8 @@ class StudentRepositoryImpl implements StudentRepository {
       if (courseId != null) {
         try {
           final courseResponse = await _courseApi.getCourse(courseId);
-          final courseJson = courseResponse.data['data'] as Map<String, dynamic>?;
+          final courseJson =
+              courseResponse.data['data'] as Map<String, dynamic>?;
           if (courseJson != null) {
             // Normalize course to flatten instructor/category
             enrollmentJson['course'] = _normalizeCourse(courseJson);
@@ -324,17 +372,60 @@ class StudentRepositoryImpl implements StudentRepository {
     }
   }
 
+  // Broadcast vì nhiều shell/badge cùng listen repo singleton
+  final _notificationMutations = StreamController<void>.broadcast();
+
   @override
-  Future<ApiResult<({List<NotificationModel> items, bool hasMore})>> getNotifications({int page = 1}) async {
+  Stream<void> get notificationMutations => _notificationMutations.stream;
+
+  // Map DioException sang Failure có status (401/403/404) thay vì chuỗi lỗi thô
+  Failure _notificationFailure(Object e) {
+    if (e is DioException) {
+      final mapped = e.error;
+      return mapped is Failure ? mapped : DioErrorMapper.map(e);
+    }
+    return UnknownFailure(e.toString());
+  }
+
+  // Bỏ qua item lỗi format để một item hỏng không làm mất cả list
+  NotificationModel? _parseNotification(dynamic e) {
+    if (e is! Map<String, dynamic>) return null;
     try {
-      final response = await _studentApi.getNotifications(page: page);
-      final list = _extractList(response.data['data']);
-      final items = list.map((e) => NotificationModel.fromJson(e as Map<String, dynamic>)).toList();
-      // hasMore = có next page (server trả pagination info hoặc check list đủ page_size)
-      final hasMore = items.length >= 20;
-      return Result.success((items: items, hasMore: hasMore));
+      return NotificationModel.fromJson(e);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<ApiResult<NotificationPage>> getNotifications({int page = 1}) async {
+    const pageSize = 20;
+    try {
+      final response = await _studentApi.getNotifications(
+        page: page,
+        pageSize: pageSize,
+      );
+      final data = response.data['data'];
+      final list = _extractList(data);
+      final items = list
+          .map(_parseNotification)
+          .whereType<NotificationModel>()
+          .toList();
+      // Ưu tiên total từ NotificationListResponseDTO, fallback đủ page_size
+      final total = data is Map ? (data['total'] as num?)?.toInt() : null;
+      final hasMore = total != null
+          ? page * pageSize < total
+          : items.length >= pageSize;
+      final unreadCount = data is Map
+          ? (data['unread_count'] as num?)?.toInt()
+          : null;
+      return Result.success((
+        items: items,
+        hasMore: hasMore,
+        unreadCount: unreadCount,
+      ));
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
     }
   }
 
@@ -342,11 +433,12 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<ApiResult<int>> getUnreadNotificationCount() async {
     try {
       final response = await _studentApi.getUnreadCount();
-      // Backend trả unread_count, không phải count
-      final count = response.data['data']['unread_count'] as int? ?? 0;
+      // Backend trả data.unread_count
+      final count =
+          (response.data['data']?['unread_count'] as num?)?.toInt() ?? 0;
       return Result.success(count);
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
     }
   }
 
@@ -354,9 +446,10 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<ApiResult<void>> markNotificationRead(String id) async {
     try {
       await _studentApi.markRead(id);
+      _notificationMutations.add(null);
       return const Result.success(null);
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
     }
   }
 
@@ -364,9 +457,21 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<ApiResult<void>> markAllNotificationsRead() async {
     try {
       await _studentApi.markAllRead();
+      _notificationMutations.add(null);
       return const Result.success(null);
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<void>> deleteNotification(String id) async {
+    try {
+      await _studentApi.deleteNotification(id);
+      _notificationMutations.add(null);
+      return const Result.success(null);
+    } catch (e) {
+      return Result.failure(_notificationFailure(e));
     }
   }
 
@@ -378,7 +483,9 @@ class StudentRepositoryImpl implements StudentRepository {
       // Backend returns array directly, not nested under 'badges'
       final list = _extractList(data);
       return Result.success(
-        list.map((e) => BadgeModel.fromJson(e as Map<String, dynamic>)).toList(),
+        list
+            .map((e) => BadgeModel.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
@@ -391,7 +498,9 @@ class StudentRepositoryImpl implements StudentRepository {
       final response = await _courseApi.getMyCertificates();
       final list = _extractList(response.data['data']);
       return Result.success(
-        list.map((e) => CertificateModel.fromJson(e as Map<String, dynamic>)).toList(),
+        list
+            .map((e) => CertificateModel.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
@@ -422,202 +531,206 @@ class StudentRepositoryImpl implements StudentRepository {
   }
 
   @override
-  Future<ApiResult<List<QuizQuestionModel>>> getQuizQuestions(String quizId) async {
-    try {
-      final response = await _studentApi.getQuizQuestions(quizId);
-      final list = _extractList(response.data['data']);
-      return Result.success(
-        list.map((e) => QuizQuestionModel.fromJson(e as Map<String, dynamic>)).toList(),
-      );
-    } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
-    }
+  Future<ApiResult<List<QuizQuestionModel>>> getQuizQuestions(String quizId) =>
+      _withQuizSession((_) => _loadQuizQuestions(quizId));
+
+  Future<ApiResult<List<QuizQuestionModel>>> _loadQuizQuestions(
+    String quizId,
+  ) async {
+    final response = await _studentApi.getQuizQuestions(quizId);
+    final list = _extractList(response.data['data']);
+    return Result.success(
+      list
+          .map((e) => QuizQuestionModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
   }
 
   @override
-  Future<ApiResult<({String attemptId, List<QuizQuestionModel> questions, int timeLimitMinutes})>> startQuiz(String quizId) async {
+  Future<
+    ApiResult<
+      ({
+        String attemptId,
+        List<QuizQuestionModel> questions,
+        int timeLimitMinutes,
+      })
+    >
+  >
+  startQuiz(String quizId) => _withQuizSession((_) async {
     try {
       final response = await _studentApi.startQuiz(quizId);
       final data = response.data['data'] as Map<String, dynamic>;
       final attemptId = data['attempt_id'] as String? ?? '';
       final list = _extractList(data['questions']);
-      final timeLimitMinutes = (data['time_limit_minutes'] as num?)?.toInt() ?? 10;
+      final timeLimitMinutes =
+          (data['time_limit_minutes'] as num?)?.toInt() ?? 10;
       return Result.success((
         attemptId: attemptId,
-        questions: list.map((e) => QuizQuestionModel.fromJson(e as Map<String, dynamic>)).toList(),
+        questions: list
+            .map((e) => QuizQuestionModel.fromJson(e as Map<String, dynamic>))
+            .toList(),
         timeLimitMinutes: timeLimitMinutes,
       ));
     } on DioException catch (e) {
-      final message = e.response?.data?['error'] as String? ??
-          e.response?.data?['message'] as String? ??
-          'Không thể bắt đầu quiz';
-      final displayMessage = switch (message) {
-        'max attempts reached' => 'Bạn đã hết lượt làm bài kiểm tra này',
-        _ => message,
-      };
-      return Result.failure(ServerFailure(message: displayMessage));
-    } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      final data = e.response?.data;
+      if (data is Map && data['error'] == 'max attempts reached') {
+        return const Result.failure(ServerFailure(code: 'QUIZ_MAX_ATTEMPTS'));
+      }
+      rethrow;
     }
-  }
+  });
 
   @override
   Future<ApiResult<QuizSubmitResult>> submitQuiz(
     String quizId,
     String attemptId,
     List<Map<String, dynamic>> answers,
-  ) async {
-    try {
-      final response = await _studentApi.submitQuiz(quizId, {
-        'attempt_id': attemptId,
-        'answers': answers,
-      });
-      return Result.success(
-        QuizSubmitResult.fromJson(response.data['data'] as Map<String, dynamic>),
-      );
-    } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
-    }
-  }
+  ) => _withQuizSession((_) async {
+    final response = await _studentApi.submitQuiz(quizId, {
+      'attempt_id': attemptId,
+      'answers': answers,
+    });
+    return Result.success(
+      QuizSubmitResult.fromJson(response.data['data'] as Map<String, dynamic>),
+    );
+  }, preserveSuccessfulResult: true);
 
   @override
   Future<ApiResult<List<QuizReviewItemModel>>> getQuizAttemptReview(
     String quizId,
     String attemptId,
     List<QuizQuestionModel> questions,
-  ) async {
-    try {
-      final response = await _studentApi.getAttemptDetail(quizId, attemptId);
-      final data = response.data['data'] as Map<String, dynamic>?;
-      if (data == null) {
-        return const Result.failure(
-          ServerFailure(message: 'Không tìm thấy chi tiết bài làm'),
-        );
-      }
-      final rawAnswers = _extractList(data['answers']);
+  ) => _withQuizSession(
+    (_) => _loadQuizAttemptReview(quizId, attemptId, questions),
+  );
 
-      // Index answers by question_id for fast lookup
-      final answerMap = <String, Map<String, dynamic>>{};
-      for (final a in rawAnswers) {
-        if (a is Map<String, dynamic>) {
-          final qId = a['question_id'] as String? ?? '';
-          if (qId.isNotEmpty) {
-            answerMap[qId] = a;
-          }
+  Future<ApiResult<List<QuizReviewItemModel>>> _loadQuizAttemptReview(
+    String quizId,
+    String attemptId,
+    List<QuizQuestionModel> questions,
+  ) async {
+    final response = await _studentApi.getAttemptDetail(quizId, attemptId);
+    final data = response.data['data'] as Map<String, dynamic>?;
+    if (data == null) {
+      return const Result.failure(
+        ServerFailure(message: 'Không tìm thấy chi tiết bài làm'),
+      );
+    }
+    final rawAnswers = _extractList(data['answers']);
+
+    // Index answers by question_id for fast lookup
+    final answerMap = <String, Map<String, dynamic>>{};
+    for (final a in rawAnswers) {
+      if (a is Map<String, dynamic>) {
+        final qId = a['question_id'] as String? ?? '';
+        if (qId.isNotEmpty) {
+          answerMap[qId] = a;
         }
       }
-
-      final reviewItems = <QuizReviewItemModel>[];
-      for (var i = 0; i < questions.length; i++) {
-        final q = questions[i];
-        final a = answerMap[q.id];
-
-        final selectedIds = (a?['selected_answer_ids'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            [];
-        final correctIds = (a?['correct_answer_ids'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            [];
-        final isCorrect = a?['is_correct'] == true;
-        final isSkipped = selectedIds.isEmpty;
-        final pointsEarned = (a?['points_earned'] as num?)?.toDouble() ?? 0.0;
-        final explanation = a?['explanation'] as String? ?? q.explanation;
-
-        reviewItems.add(
-          QuizReviewItemModel(
-            index: i + 1,
-            questionId: q.id,
-            questionText: q.question,
-            answers: q.answers,
-            selectedAnswerIds: selectedIds,
-            correctAnswerIds: correctIds,
-            isCorrect: isCorrect,
-            isSkipped: isSkipped,
-            pointsEarned: pointsEarned,
-            explanation: explanation,
-          ),
-        );
-      }
-
-      return Result.success(reviewItems);
-    } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
     }
+
+    final reviewItems = <QuizReviewItemModel>[];
+    for (var i = 0; i < questions.length; i++) {
+      final q = questions[i];
+      final a = answerMap[q.id];
+
+      final selectedIds =
+          (a?['selected_answer_ids'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [];
+      final correctIds =
+          (a?['correct_answer_ids'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [];
+      final isCorrect = a?['is_correct'] == true;
+      final isSkipped = selectedIds.isEmpty;
+      final pointsEarned = (a?['points_earned'] as num?)?.toDouble() ?? 0.0;
+      final explanation = a?['explanation'] as String? ?? q.explanation;
+
+      reviewItems.add(
+        QuizReviewItemModel(
+          index: i + 1,
+          questionId: q.id,
+          questionText: q.question,
+          answers: q.answers,
+          selectedAnswerIds: selectedIds,
+          correctAnswerIds: correctIds,
+          isCorrect: isCorrect,
+          isSkipped: isSkipped,
+          pointsEarned: pointsEarned,
+          explanation: explanation,
+        ),
+      );
+    }
+
+    return Result.success(reviewItems);
   }
 
   @override
   Future<ApiResult<List<QuizReviewItemModel>>> getQuizReviewDetails(
     String quizId, {
     String? attemptId,
-  }) async {
-    try {
-      String? targetAttemptId = attemptId;
+  }) => _withQuizSession((session) async {
+    var targetAttemptId = attemptId ?? '';
 
-      // 1. Nếu không có attemptId, fetch attempts từ server để tìm attempt gần nhất
-      if (targetAttemptId == null || targetAttemptId.isEmpty) {
-        final attemptsResponse = await _studentApi.getMyAttempts(quizId);
-        final rawAttempts = _extractList(attemptsResponse.data['data']);
-        if (rawAttempts.isEmpty) {
-          return const Result.failure(
-            ServerFailure(message: 'Chưa có lịch sử làm bài kiểm tra này'),
-          );
-        }
-        // Lấy attempt hoàn thành gần nhất hoặc attempt mới nhất
-        final completedAttempts = rawAttempts.where((a) {
-          if (a is Map<String, dynamic>) {
-            return a['completed_at'] != null;
-          }
-          return false;
-        }).toList();
-
-        final chosenAttempt = completedAttempts.isNotEmpty
-            ? completedAttempts.last
-            : rawAttempts.last;
-
-        if (chosenAttempt is Map<String, dynamic>) {
-          targetAttemptId = chosenAttempt['id'] as String?;
-        }
-      }
-
-      if (targetAttemptId == null || targetAttemptId.isEmpty) {
+    // 1. Nếu không có attemptId, fetch attempts từ server để tìm attempt gần nhất
+    if (targetAttemptId.isEmpty) {
+      final attemptsResponse = await _studentApi.getMyAttempts(quizId);
+      // Server trả created_at DESC → sort lại theo completed_at, lấy lượt đã nộp mới nhất
+      final progress = QuizProgress.fromAttempts(
+        quizId,
+        _extractList(attemptsResponse.data['data']),
+        isVerified: true,
+      );
+      final latest = progress.attempts.firstOrNull;
+      if (latest == null) {
         return const Result.failure(
-          ServerFailure(message: 'Không tìm thấy lượt làm bài'),
+          ServerFailure(message: 'Chưa có lịch sử làm bài kiểm tra này'),
         );
       }
-
-      // 2. Tải danh sách câu hỏi để có options và đáp án gốc
-      final questionsResult = await getQuizQuestions(quizId);
-      List<QuizQuestionModel> questions = const [];
-      if (questionsResult case Success(value: final qList)) {
-        questions = qList;
-      } else {
-        return const Result.failure(
-          ServerFailure(message: 'Không thể tải danh sách câu hỏi'),
-        );
-      }
-
-      // 3. Tải chi tiết attempt và map sang review items
-      return await getQuizAttemptReview(quizId, targetAttemptId, questions);
-    } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      targetAttemptId = latest.id;
     }
-  }
+
+    if (targetAttemptId.isEmpty) {
+      return const Result.failure(
+        ServerFailure(message: 'Không tìm thấy lượt làm bài'),
+      );
+    }
+
+    // 2. Tải danh sách câu hỏi để có options và đáp án gốc
+    if (session != await _quizSession()) {
+      return const Result.failure(UnauthorizedFailure());
+    }
+    final questionsResult = await _loadQuizQuestions(quizId);
+    List<QuizQuestionModel> questions = const [];
+    if (questionsResult case Success(value: final qList)) {
+      questions = qList;
+    } else {
+      return const Result.failure(
+        ServerFailure(message: 'Không thể tải danh sách câu hỏi'),
+      );
+    }
+
+    if (session != await _quizSession()) {
+      return const Result.failure(UnauthorizedFailure());
+    }
+    // 3. Tải chi tiết attempt và map sang review items
+    return await _loadQuizAttemptReview(quizId, targetAttemptId, questions);
+  });
 
   @override
-  Future<ApiResult<List<QuizModel>>> getQuizzesByLesson(String lessonId) async {
-
-    try {
-      final response = await _studentApi.getQuizzesByLesson(lessonId);
-      final list = _extractList(response.data['data']);
-      return Result.success(
-        list.map((e) => QuizModel.fromJson(e as Map<String, dynamic>)).toList(),
-      );
-    } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
-    }
-  }
+  Future<ApiResult<List<QuizModel>>> getQuizzesByLesson(String lessonId) =>
+      _withQuizSession((_) async {
+        final response = await _studentApi.getQuizzesByLesson(lessonId);
+        final list = _extractList(response.data['data']);
+        return Result.success(
+          list
+              .map((e) => QuizModel.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        );
+      });
 
   @override
   Future<ApiResult<List<CourseModel>>> searchCourses(String query) async {
@@ -625,7 +738,13 @@ class StudentRepositoryImpl implements StudentRepository {
       final response = await _studentApi.searchCourses(query: query);
       final list = _extractList(response.data['data']);
       return Result.success(
-        list.map((e) => CourseModel.fromJson(_normalizeCourse(e as Map<String, dynamic>))).toList(),
+        list
+            .map(
+              (e) => CourseModel.fromJson(
+                _normalizeCourse(e as Map<String, dynamic>),
+              ),
+            )
+            .toList(),
       );
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
@@ -638,7 +757,13 @@ class StudentRepositoryImpl implements StudentRepository {
       final response = await _courseApi.getCourses(page: page);
       final list = _extractList(response.data['data']);
       return Result.success(
-        list.map((e) => CourseModel.fromJson(_normalizeCourse(e as Map<String, dynamic>))).toList(),
+        list
+            .map(
+              (e) => CourseModel.fromJson(
+                _normalizeCourse(e as Map<String, dynamic>),
+              ),
+            )
+            .toList(),
       );
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
@@ -650,16 +775,16 @@ class StudentRepositoryImpl implements StudentRepository {
     try {
       final response = await _courseApi.getCourse(courseId);
       final data = response.data['data'] as Map<String, dynamic>;
-      return Result.success(
-        CourseModel.fromJson(_normalizeCourse(data)),
-      );
+      return Result.success(CourseModel.fromJson(_normalizeCourse(data)));
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
     }
   }
 
   @override
-  Future<ApiResult<List<ContributionModel>>> getContributions(String userId) async {
+  Future<ApiResult<List<ContributionModel>>> getContributions(
+    String userId,
+  ) async {
     try {
       final response = await _studentApi.getPublicProfile(userId);
       final data = response.data['data'] as Map<String, dynamic>?;
@@ -688,41 +813,147 @@ class StudentRepositoryImpl implements StudentRepository {
   }
 
   @override
-  Future<bool> hasCompletedQuiz(String quizId) async {
-    final userId = await _getCurrentUserId();
-    if (userId == null) return false;
-    return _quizResultStorage.hasResult(userId, quizId);
-  }
+  Future<ApiResult<QuizProgress>> getQuizProgress(String quizId) =>
+      _withQuizSession((session) async {
+        final request = Object();
+        _quizProgressRequests[quizId] = request;
+        try {
+          final response = await _studentApi.getMyAttempts(quizId);
+          final attempts = _extractList(response.data['data']);
+          if (attempts.any(
+            (row) =>
+                row is Map &&
+                row['user_id'] != null &&
+                row['user_id'] != session.userId,
+          )) {
+            return const Result.failure(UnauthorizedFailure());
+          }
+          final progress = QuizProgress.fromAttempts(
+            quizId,
+            attempts,
+            isVerified: true,
+          );
+          if (session != await _quizSession()) {
+            return const Result.failure(UnauthorizedFailure());
+          }
+          if (identical(_quizProgressRequests[quizId], request)) {
+            try {
+              await _quizResultStorage.saveProgress(session.userId, progress);
+            } catch (_) {
+              // Cache lỗi vẫn dùng kết quả server.
+            }
+          }
+          return Result.success(progress);
+        } finally {
+          if (identical(_quizProgressRequests[quizId], request)) {
+            _quizProgressRequests.remove(quizId);
+          }
+        }
+      });
 
   @override
-  Future<QuizResultData?> getQuizResult(String quizId) async {
+  Future<QuizProgress?> getCachedQuizProgress(String quizId) async {
+    try {
+      final session = await _quizSession(requireToken: true);
+      if (session == null) return null;
+      final progress = await _quizResultStorage.getProgress(
+        session.userId,
+        quizId,
+      );
+      return session == await _quizSession() ? progress : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<({String userId, String? role, String? profile})?> _quizSession({
+    bool requireToken = false,
+  }) async {
+    final storage = _quizAuthStorage;
+    if (requireToken && storage != null && !await storage.hasToken()) {
+      return null;
+    }
     final userId = await _getCurrentUserId();
-    if (userId == null) return null;
-    return _quizResultStorage.getResult(userId, quizId);
+    if (userId == null || userId.isEmpty) return null;
+    final role = await _authRepository.getSavedRole();
+    final profile = await _authRepository.getSavedProfile();
+    // Identity theo user + role/profile, không dùng refresh token.
+    return (
+      userId: userId,
+      role: role == null
+          ? null
+          : '${role.id}:${role.type}:${role.organizationId}',
+      profile: profile == null
+          ? null
+          : '${profile.id}:${profile.organizationId}',
+    );
+  }
+
+  Future<ApiResult<T>> _withQuizSession<T>(
+    Future<ApiResult<T>> Function(
+      ({String userId, String? role, String? profile}),
+    )
+    load, {
+    bool preserveSuccessfulResult = false,
+  }) async {
+    try {
+      final session = await _quizSession(requireToken: true);
+      // Type rõ T để caller so sánh/when đúng kiểu ApiResult<T>
+      if (session == null) {
+        return Result<T, Failure>.failure(const UnauthorizedFailure());
+      }
+      final result = await load(session).onError<DioException>((error, _) {
+        final mapped = error.error;
+        return Result<T, Failure>.failure(
+          mapped is Failure ? mapped : DioErrorMapper.map(error),
+        );
+      });
+      // Server nhận submit: giữ receipt để user không nộp lại.
+      if (preserveSuccessfulResult && result is Success<T, Failure>) {
+        return result;
+      }
+      if (session != await _quizSession()) {
+        return Result<T, Failure>.failure(const UnauthorizedFailure());
+      }
+      return result;
+    } catch (_) {
+      return Result<T, Failure>.failure(const UnknownFailure());
+    }
   }
 
   // === Family Link (Student side) ===
 
   @override
-  Future<ApiResult<List<ParentLinkRequestModel>>> getIncomingLinkRequests() async {
+  Future<ApiResult<List<ParentLinkRequestModel>>>
+  getIncomingLinkRequests() async {
     try {
       final response = await _studentApi.getIncomingLinkRequests();
-      final list = _extractList(response.data['data']);
+      final list = _extractList(_familyLinkData(response.data));
       return Result.success(
-        list.map((e) => ParentLinkRequestModel.fromJson(e as Map<String, dynamic>)).toList(),
+        list
+            .map(
+              (e) => ParentLinkRequestModel.fromJson(e as Map<String, dynamic>),
+            )
+            .toList(),
       );
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(familyLinkFailureFrom(e));
     }
   }
 
   @override
-  Future<ApiResult<void>> respondLinkRequest(String id, {required bool accept}) async {
+  Future<ApiResult<void>> respondLinkRequest(
+    String id, {
+    required bool accept,
+  }) async {
     try {
-      await _studentApi.respondLinkRequest(id, {'accept': accept});
+      // Backend validate `action` oneof=accept|reject
+      await _studentApi.respondLinkRequest(id, {
+        'action': accept ? 'accept' : 'reject',
+      });
       return const Result.success(null);
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(familyLinkFailureFrom(e));
     }
   }
 
@@ -730,12 +961,14 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<ApiResult<List<LinkedParentModel>>> getLinkedParents() async {
     try {
       final response = await _studentApi.getLinkedParents();
-      final list = _extractList(response.data['data']);
+      final list = _extractList(_familyLinkData(response.data));
       return Result.success(
-        list.map((e) => LinkedParentModel.fromJson(e as Map<String, dynamic>)).toList(),
+        list
+            .map((e) => LinkedParentModel.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(familyLinkFailureFrom(e));
     }
   }
 
@@ -745,7 +978,10 @@ class StudentRepositoryImpl implements StudentRepository {
       await _studentApi.unlinkParent(id);
       return const Result.success(null);
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(familyLinkFailureFrom(e));
     }
   }
+
+  // Envelope {"message","data"}; data null khi list rỗng
+  dynamic _familyLinkData(dynamic body) => body is Map ? body['data'] : body;
 }

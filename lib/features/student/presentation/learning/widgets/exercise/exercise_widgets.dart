@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/features/student/data/quiz_result_storage.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/student/data/models/quiz_progress.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/student/presentation/learning/quiz_screen.dart';
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 // =============================================================================
 // Exercise Tab Components
@@ -47,7 +48,9 @@ class ExerciseProgressCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(
-              isCompleted ? Icons.check_circle_rounded : Icons.emoji_events_outlined,
+              isCompleted
+                  ? Icons.check_circle_rounded
+                  : Icons.emoji_events_outlined,
               color: color,
               size: 28,
             ),
@@ -136,15 +139,24 @@ class ExerciseSection extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: cs.onSurface),
             AppSpacing.hGap8,
-            Text(title, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              title,
+              style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
             if (titleSuffix != null) ...[
               AppSpacing.hGap4,
-              Text(titleSuffix!, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              Text(
+                titleSuffix!,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
             ],
           ],
         ),
         AppSpacing.vGap4,
-        Text(subtitle, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        Text(
+          subtitle,
+          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        ),
         AppSpacing.vGap12,
         ...children,
         if (infoText != null) ...[
@@ -154,11 +166,17 @@ class ExerciseSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.5),
+              ),
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline_rounded, size: 16, color: cs.onSurfaceVariant),
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 16,
+                  color: cs.onSurfaceVariant,
+                ),
                 AppSpacing.hGap8,
                 Expanded(
                   child: Text(
@@ -194,7 +212,10 @@ class DifficultyBadge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: tt.labelSmall?.copyWith(color: badgeColor, fontWeight: FontWeight.w600),
+        style: tt.labelSmall?.copyWith(
+          color: badgeColor,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -255,7 +276,9 @@ class CodeExerciseCard extends StatelessWidget {
                       children: [
                         Text(
                           '$index. $title',
-                          style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                          style: tt.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         AppSpacing.hGap8,
                         DifficultyBadge(text: difficulty),
@@ -269,17 +292,44 @@ class CodeExerciseCard extends StatelessWidget {
                     AppSpacing.vGap8,
                     Row(
                       children: [
-                        Icon(Icons.access_time_rounded, size: 14, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.access_time_rounded,
+                          size: 14,
+                          color: cs.onSurfaceVariant,
+                        ),
                         AppSpacing.hGap4,
-                        Text('$duration phút', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                        Text(
+                          '$duration phút',
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                         AppSpacing.hGap12,
-                        Icon(Icons.bar_chart_rounded, size: 14, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.bar_chart_rounded,
+                          size: 14,
+                          color: cs.onSurfaceVariant,
+                        ),
                         AppSpacing.hGap4,
-                        Text('$points điểm', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                        Text(
+                          '$points điểm',
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                         AppSpacing.hGap12,
-                        Icon(Icons.check_circle_outline_rounded, size: 14, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 14,
+                          color: cs.onSurfaceVariant,
+                        ),
                         AppSpacing.hGap4,
-                        Text('$completionRate% hoàn thành', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                        Text(
+                          '$completionRate% hoàn thành',
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -295,8 +345,13 @@ class CodeExerciseCard extends StatelessWidget {
               icon: const Icon(Icons.open_in_new_rounded, size: 16),
               label: const Text('Làm bài trên web'),
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
               ),
             ),
           ),
@@ -335,7 +390,7 @@ class QuizCard extends StatefulWidget {
 }
 
 class _QuizCardState extends State<QuizCard> {
-  QuizResultData? _result;
+  QuizProgress? _progress;
   bool _loaded = false;
 
   @override
@@ -344,17 +399,25 @@ class _QuizCardState extends State<QuizCard> {
     if (!_loaded) _loadResult();
   }
 
+  // Server là nguồn chính; lỗi mạng thì hiện cache dạng unverified
   Future<void> _loadResult() async {
     _loaded = true;
-    final result = await context.read<StudentRepository>().getQuizResult(widget.quizId);
-    if (mounted) setState(() => _result = result);
+    final repo = diContainer<StudentRepository>();
+    final result = await repo.getQuizProgress(widget.quizId);
+    final progress =
+        result.when(success: (p) => p, failure: (_) => null) ??
+        (await repo.getCachedQuizProgress(widget.quizId))?.asUnverified();
+    if (mounted) setState(() => _progress = progress);
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final hasResult = _result != null;
+    final attempt = _progress?.displayAttempt;
+    final hasResult = attempt != null;
+    final isCompleted = _progress?.isCompleted ?? false;
+    final isVerified = _progress?.isVerified ?? false;
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -375,8 +438,10 @@ class _QuizCardState extends State<QuizCard> {
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(
-              hasResult ? Icons.check_circle_rounded : Icons.help_outline_rounded,
-              color: hasResult ? cs.primary : cs.primary,
+              isCompleted
+                  ? Icons.check_circle_rounded
+                  : Icons.help_outline_rounded,
+              color: cs.primary,
               size: 20,
             ),
           ),
@@ -390,7 +455,9 @@ class _QuizCardState extends State<QuizCard> {
                     Flexible(
                       child: Text(
                         '${widget.index}. ${widget.title}',
-                        style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        style: tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -405,7 +472,15 @@ class _QuizCardState extends State<QuizCard> {
                 AppSpacing.vGap4,
                 Text(
                   hasResult
-                      ? 'Điểm: ${_result!.score.round()}% (${_result!.correctCount}/${_result!.totalCount})'
+                      ? (isVerified
+                            ? AppLocalizations.of(
+                                context,
+                              )!.studentQuizScore(attempt.percentage.round())
+                            : AppLocalizations.of(
+                                context,
+                              )!.studentQuizScoreUnsynced(
+                                attempt.percentage.round(),
+                              ))
                       : '${widget.questions} câu hỏi • ${widget.duration} phút • ${widget.points} điểm',
                   style: tt.bodySmall?.copyWith(
                     color: hasResult ? cs.primary : cs.onSurfaceVariant,
@@ -422,20 +497,25 @@ class _QuizCardState extends State<QuizCard> {
                       MaterialPageRoute<void>(
                         builder: (_) => QuizResultScreen(
                           title: widget.title,
-                          correct: _result!.correctCount,
-                          total: _result!.totalCount,
-                          score: _result!.score,
+                          // Ước lượng; màn kết quả tải lại chi tiết attempt
+                          correct: (attempt.percentage * widget.questions / 100)
+                              .round(),
+                          total: widget.questions,
+                          score: attempt.percentage,
                           quizId: widget.quizId,
-                          attemptId: _result!.attemptId,
+                          attemptId: attempt.id,
                           duration: widget.duration,
+                          timeSpentSeconds: attempt.timeSpentSeconds,
                         ),
-
                       ),
                     );
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: cs.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
@@ -454,10 +534,14 @@ class _QuizCardState extends State<QuizCard> {
                       ),
                     );
                     await _loadResult();
-                    if (_result != null) widget.onComplete?.call();
+                    if (_progress?.isCompleted ?? false)
+                      widget.onComplete?.call();
                   },
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
@@ -518,7 +602,9 @@ class EssayCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         '$index. $title',
-                        style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        style: tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -537,13 +623,31 @@ class EssayCard extends StatelessWidget {
                 AppSpacing.vGap4,
                 Row(
                   children: [
-                    Icon(Icons.access_time_rounded, size: 14, color: cs.onSurfaceVariant),
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: 14,
+                      color: cs.onSurfaceVariant,
+                    ),
                     AppSpacing.hGap4,
-                    Text('Không giới hạn', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                    Text(
+                      'Không giới hạn',
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     AppSpacing.hGap12,
-                    Icon(Icons.bar_chart_rounded, size: 14, color: cs.onSurfaceVariant),
+                    Icon(
+                      Icons.bar_chart_rounded,
+                      size: 14,
+                      color: cs.onSurfaceVariant,
+                    ),
                     AppSpacing.hGap4,
-                    Text('$points điểm', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                    Text(
+                      '$points điểm',
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -554,7 +658,9 @@ class EssayCard extends StatelessWidget {
             onPressed: () {},
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
             ),
             child: const Text('Nộp bài'),
           ),
@@ -604,7 +710,11 @@ class ChallengeCard extends StatelessWidget {
               color: Colors.amber.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: Icon(Icons.emoji_events_rounded, color: Colors.amber.shade700, size: 20),
+            child: Icon(
+              Icons.emoji_events_rounded,
+              color: Colors.amber.shade700,
+              size: 20,
+            ),
           ),
           AppSpacing.hGap12,
           Expanded(
@@ -616,7 +726,9 @@ class ChallengeCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         '$index. $title',
-                        style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        style: tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -635,13 +747,31 @@ class ChallengeCard extends StatelessWidget {
                 AppSpacing.vGap4,
                 Row(
                   children: [
-                    Icon(Icons.access_time_rounded, size: 14, color: cs.onSurfaceVariant),
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: 14,
+                      color: cs.onSurfaceVariant,
+                    ),
                     AppSpacing.hGap4,
-                    Text('$duration phút', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                    Text(
+                      '$duration phút',
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                     AppSpacing.hGap12,
-                    Icon(Icons.bar_chart_rounded, size: 14, color: cs.onSurfaceVariant),
+                    Icon(
+                      Icons.bar_chart_rounded,
+                      size: 14,
+                      color: cs.onSurfaceVariant,
+                    ),
                     AppSpacing.hGap4,
-                    Text('$points điểm', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
+                    Text(
+                      '$points điểm',
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -652,7 +782,9 @@ class ChallengeCard extends StatelessWidget {
             onPressed: () {},
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
             ),
             child: const Text('Làm bài'),
           ),

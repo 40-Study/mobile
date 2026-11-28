@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:study/theme/theme.dart';
 
 class SoftIconButton extends StatelessWidget {
-  const SoftIconButton({super.key, required this.icon, required this.onTap, this.iconColor});
+  const SoftIconButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.iconColor,
+  });
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color? iconColor;
 
   @override

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/quiz/quiz_bloc.dart';
 import 'package:study/features/student/bloc/quiz/quiz_state.dart';
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 
 import 'quiz_content.dart';
 import 'quiz_error_view.dart';
@@ -38,6 +40,7 @@ class QuizView extends StatelessWidget {
                     total: state.totalCount,
                     score: state.score,
                     quizId: quizId,
+                    attemptId: state.attemptId,
                     duration: state.timeLimitMinutes,
                     timeSpentSeconds: state.timeSpentSeconds,
                     questions: state.questions,
@@ -54,10 +57,17 @@ class QuizView extends StatelessWidget {
             }
 
             if (state is QuizFailure) {
-              final isMaxAttempts = state.message.contains('hết lượt');
+              final isMaxAttempts =
+                  state.failure is ServerFailure &&
+                  (state.failure as ServerFailure).code == 'QUIZ_MAX_ATTEMPTS';
               return QuizErrorView(
                 title: title,
-                message: state.message,
+                message: learningFailureMessage(
+                  context,
+                  state.failure,
+                  isQuiz: true,
+                  submissionFailed: state.submissionFailed,
+                ),
                 isMaxAttempts: isMaxAttempts,
               );
             }

@@ -30,6 +30,9 @@ abstract class StudentApiClient {
   @PATCH('/api/notifications/{id}/read')
   Future<HttpResponse<dynamic>> markRead(@Path('id') String id);
 
+  @DELETE('/api/notifications/{id}')
+  Future<HttpResponse<dynamic>> deleteNotification(@Path('id') String id);
+
   // Achievements
   @GET('/api/achievements/me')
   Future<HttpResponse<dynamic>> getMyAchievements();
@@ -38,8 +41,9 @@ abstract class StudentApiClient {
   @GET('/api/quizzes/{quizId}/questions')
   Future<HttpResponse<dynamic>> getQuizQuestions(@Path('quizId') String quizId);
 
-  @GET('/api/quizzes')
-  Future<HttpResponse<dynamic>> getQuizzesByLesson(@Query('lesson_id') String lessonId);
+  // Route theo bài (giống web): trả mảng phẳng tới 50 quiz, không cắt ở page 20
+  @GET('/api/lessons/{lessonId}/quizzes')
+  Future<HttpResponse<dynamic>> getQuizzesByLesson(@Path('lessonId') String lessonId);
 
   @POST('/api/quizzes/{quizId}/start')
   Future<HttpResponse<dynamic>> startQuiz(@Path('quizId') String quizId);
