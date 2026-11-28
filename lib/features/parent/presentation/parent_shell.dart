@@ -9,6 +9,9 @@ import 'package:study/features/parent/presentation/learning/parent_learning_scre
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
+import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
+import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/features/student/repository/student_repository.dart';
 
 enum ParentTab { home, schedule, learning, payment, profile }
 
@@ -19,38 +22,72 @@ class ParentShell extends StatefulWidget {
   State<ParentShell> createState() => _ParentShellState();
 }
 
-class _ParentShellState extends State<ParentShell> {
+class _ParentShellState extends State<ParentShell>
+    with WidgetsBindingObserver {
   late final PageController _pageController;
+  // /api/notifications theo user nên dùng chung cubit với student
+  late final NotificationBadgeCubit _badgeCubit;
   ParentTab _currentTab = ParentTab.home;
 
-  late final List<Widget> _screens = [
-    ParentHomeScreen(
-      onNavigateToProfile: () => _onNavTap(4),
-      onNavigateToSchedule: () => _onNavTap(1),
-      onNavigateToLearning: () => _onNavTap(2),
-    ),
-    ParentScheduleScreen(
-      onNavigateToProfile: () => _onNavTap(4),
-    ),
-    ParentLearningScreen(
-      onNavigateToProfile: () => _onNavTap(4),
-    ),
-    ParentPaymentScreen(
-      onNavigateToProfile: () => _onNavTap(4),
-    ),
-    const ParentProfileScreen(),
-  ];
+  List<Widget> _buildScreens(BuildContext context, bool hasUnread) {
+    void openNotifications() => _openNotifications(context);
+    return [
+      ParentHomeScreen(
+        onNavigateToProfile: () => _onNavTap(4),
+        onNavigateToSchedule: () => _onNavTap(1),
+        onNavigateToLearning: () => _onNavTap(2),
+        hasUnreadNotifications: hasUnread,
+        onNotificationTap: openNotifications,
+      ),
+      ParentScheduleScreen(
+        onNavigateToProfile: () => _onNavTap(4),
+        hasUnreadNotifications: hasUnread,
+        onNotificationTap: openNotifications,
+      ),
+      ParentLearningScreen(
+        onNavigateToProfile: () => _onNavTap(4),
+        hasUnreadNotifications: hasUnread,
+        onNotificationTap: openNotifications,
+      ),
+      ParentPaymentScreen(
+        onNavigateToProfile: () => _onNavTap(4),
+        hasUnreadNotifications: hasUnread,
+        onNotificationTap: openNotifications,
+      ),
+      const ParentProfileScreen(),
+    ];
+  }
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
+    _badgeCubit = NotificationBadgeCubit(diContainer<StudentRepository>())
+      ..refresh();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _badgeCubit.close();
     _pageController.dispose();
     super.dispose();
+  }
+
+  // Sync badge khi app quay lại foreground
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _badgeCubit.refresh();
+  }
+
+  // Mở NotificationScreen rồi refresh badge sau khi đọc/xóa
+  Future<void> _openNotifications(BuildContext context) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const NotificationScreen()),
+    );
+    if (mounted) await _badgeCubit.refresh();
   }
 
   void _onPageChanged(int index) {
@@ -69,15 +106,18 @@ class _ParentShellState extends State<ParentShell> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider.value(value: _badgeCubit),
         BlocProvider(create: (_) => diContainer<ParentHomeBloc>()),
         BlocProvider(create: (_) => diContainer<ParentScheduleBloc>()),
         BlocProvider(create: (_) => diContainer<ParentLearningBloc>()),
       ],
       child: Scaffold(
-        body: PageView(
-          controller: _pageController,
-          onPageChanged: _onPageChanged,
-          children: _screens,
+        body: BlocBuilder<NotificationBadgeCubit, int>(
+          builder: (context, unread) => PageView(
+            controller: _pageController,
+            onPageChanged: _onPageChanged,
+            children: _buildScreens(context, unread > 0),
+          ),
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _currentTab.index,

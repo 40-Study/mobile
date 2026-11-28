@@ -12,6 +12,7 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBackButton = false,
     this.showSearch = false,
     this.showNotification = true,
+    this.hasUnreadNotifications = false,
     this.actions,
     this.onNotificationTap,
     this.backgroundColor,
@@ -25,6 +26,8 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBackButton;
   final bool showSearch;
   final bool showNotification;
+  // Badge chỉ bật khi caller có unread từ server
+  final bool hasUnreadNotifications;
   final List<Widget>? actions;
   final VoidCallback? onNotificationTap;
   final Color? backgroundColor;
@@ -93,6 +96,7 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
         if (showNotification)
           IconButton(
             icon: Badge(
+              isLabelVisible: hasUnreadNotifications,
               smallSize: 8,
               child: Icon(Icons.notifications_outlined, color: titleColor),
             ),

@@ -27,3 +27,12 @@ final class NotificationMarkedAllRead extends NotificationEvent {
 final class NotificationLoadMore extends NotificationEvent {
   const NotificationLoadMore();
 }
+
+final class NotificationDeleted extends NotificationEvent {
+  const NotificationDeleted(this.id);
+
+  final String id;
+
+  @override
+  List<Object?> get props => [id];
+}

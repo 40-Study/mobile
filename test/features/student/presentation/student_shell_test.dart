@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
@@ -48,6 +49,14 @@ void _stubMocks(
     () => studentRepo.getEventDates(any()),
   ).thenAnswer((_) async => const Result.success(<DateTime>{}));
 
+  // Badge: unread_count từ server
+  when(
+    () => studentRepo.getUnreadNotificationCount(),
+  ).thenAnswer((_) async => const Result.success(0));
+  when(
+    () => studentRepo.notificationMutations,
+  ).thenAnswer((_) => const Stream<void>.empty());
+
   // AchievementBloc needs
   when(() => authRepo.getSavedUser()).thenAnswer((_) async => null);
   when(
@@ -67,7 +76,12 @@ late _MockAuthRepository _mockAuthRepo;
 Widget _buildShell({StudentTab initialTab = StudentTab.home}) {
   return BlocProvider<AuthBloc>(
     create: (_) => AuthBloc(_mockAuthRepo),
-    child: MaterialApp(home: StudentShell(initialTab: initialTab)),
+    child: MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      home: StudentShell(initialTab: initialTab),
+    ),
   );
 }
 
@@ -136,6 +150,55 @@ void main() {
       await _pumpShell(tester, initialTab: StudentTab.schedule);
 
       expect(find.text('Lịch học'), findsNWidgets(2));
+    });
+
+    testWidgets('should show server unread count in drawer and home badge', (
+      tester,
+    ) async {
+      when(
+        () => _mockStudentRepo.getUnreadNotificationCount(),
+      ).thenAnswer((_) async => const Result.success(7));
+      await _pumpShell(tester);
+
+      final bell = find.ancestor(
+        of: find.byTooltip('Thông báo'),
+        matching: find.byType(Badge),
+      );
+      expect(tester.widget<Badge>(bell).isLabelVisible, isTrue);
+
+      tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+      await tester.pumpAndSettle();
+
+      expect(find.text('7'), findsOneWidget);
+    });
+
+    testWidgets('should hide home badge when server has no unread', (
+      tester,
+    ) async {
+      await _pumpShell(tester);
+
+      final bell = find.ancestor(
+        of: find.byTooltip('Thông báo'),
+        matching: find.byType(Badge),
+      );
+      expect(tester.widget<Badge>(bell).isLabelVisible, isFalse);
+    });
+
+    testWidgets('should refresh unread count when app resumes', (tester) async {
+      await _pumpShell(tester);
+      clearInteractions(_mockStudentRepo);
+      when(
+        () => _mockStudentRepo.getUnreadNotificationCount(),
+      ).thenAnswer((_) async => const Result.success(3));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+
+      verify(() => _mockStudentRepo.getUnreadNotificationCount()).called(1);
+      tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+      await tester.pumpAndSettle();
+      expect(find.text('3'), findsOneWidget);
     });
 
     testWidgets('should have StudentTab enum with 5 values', (tester) async {

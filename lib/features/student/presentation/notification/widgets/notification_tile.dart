@@ -3,10 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_event.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/presentation/notification/notification_navigation.dart';
 import 'package:study/theme/theme.dart';
 
 class NotificationTile extends StatelessWidget {
-  const NotificationTile({super.key, required this.notification, this.isPending = false});
+  const NotificationTile({
+    super.key,
+    required this.notification,
+    this.isPending = false,
+  });
 
   final NotificationModel notification;
   final bool isPending;
@@ -26,27 +31,26 @@ class NotificationTile extends StatelessWidget {
         color: cs.error,
         child: Icon(Icons.delete_outline, color: cs.onError),
       ),
-      onDismissed: (_) {
-        // TODO: Add delete notification event
+      // Không tự remove: bloc chỉ bỏ item sau khi server xác nhận DELETE
+      confirmDismiss: (_) async {
+        if (!isPending) {
+          context.read<NotificationBloc>().add(
+            NotificationDeleted(notification.id),
+          );
+        }
+        return false;
       },
       child: InkWell(
-        onTap: isPending
-            ? null
-            : () {
-                if (!notification.isRead) {
-                  context
-                      .read<NotificationBloc>()
-                      .add(NotificationMarkedRead(notification.id));
-                }
-                // TODO: Navigate based on actionUrl
-              },
+        onTap: isPending ? null : () => _onTap(context),
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.screenPadding,
             vertical: AppSpacing.md,
           ),
           decoration: BoxDecoration(
-            color: notification.isRead ? null : cs.primaryContainer.withValues(alpha: 0.15),
+            color: notification.isRead
+                ? null
+                : cs.primaryContainer.withValues(alpha: 0.15),
             border: Border(
               bottom: BorderSide(
                 color: cs.outlineVariant.withValues(alpha: 0.3),
@@ -138,6 +142,20 @@ class NotificationTile extends StatelessWidget {
     );
   }
 
+  void _onTap(BuildContext context) {
+    if (!notification.isRead) {
+      context.read<NotificationBloc>().add(
+        NotificationMarkedRead(notification.id),
+      );
+    }
+    final destination = notificationDestinationOf(context, notification);
+    if (destination != null) {
+      openNotificationDestination(context, destination);
+    } else {
+      showNotificationContent(context, notification);
+    }
+  }
+
   String _formatTime(DateTime time) {
     final now = DateTime.now();
     final diff = now.difference(time);
@@ -151,28 +169,41 @@ class NotificationTile extends StatelessWidget {
 
   IconData _getTypeIcon(NotificationType type) {
     return switch (type) {
-      NotificationType.course => Icons.school_rounded,
-      NotificationType.assignment => Icons.assignment_rounded,
-      NotificationType.livestream => Icons.videocam_rounded,
+      NotificationType.courseUpdate ||
+      NotificationType.newLesson => Icons.school_rounded,
+      NotificationType.quizReminder => Icons.assignment_rounded,
+      NotificationType.lessonReminder => Icons.alarm_rounded,
+      NotificationType.certificateEarned => Icons.workspace_premium_rounded,
+      NotificationType.paymentSuccess ||
+      NotificationType.paymentFailed => Icons.payment_rounded,
+      NotificationType.promotion => Icons.local_offer_rounded,
       NotificationType.system => Icons.info_rounded,
-      NotificationType.achievement => Icons.emoji_events_rounded,
-      NotificationType.reminder => Icons.alarm_rounded,
-      NotificationType.payment => Icons.payment_rounded,
-      NotificationType.enrollment => Icons.how_to_reg_rounded,
+      NotificationType.achievement ||
+      NotificationType.pointEarned => Icons.emoji_events_rounded,
+      NotificationType.streak => Icons.local_fire_department_rounded,
+      NotificationType.friendRequest ||
+      NotificationType.friendAccepted => Icons.person_add_alt_1_rounded,
+      NotificationType.groupAdded => Icons.group_rounded,
       NotificationType.unknown => Icons.notifications_rounded,
     };
   }
 
   Color _getTypeColor(NotificationType type, ColorScheme cs) {
     return switch (type) {
-      NotificationType.course => cs.primary,
-      NotificationType.assignment => cs.tertiary,
-      NotificationType.livestream => cs.secondary,
-      NotificationType.system => cs.onSurfaceVariant,
-      NotificationType.achievement => Colors.amber.shade700,
-      NotificationType.reminder => cs.error,
-      NotificationType.payment => Colors.green.shade700,
-      NotificationType.enrollment => cs.primary,
+      NotificationType.courseUpdate || NotificationType.newLesson => cs.primary,
+      NotificationType.quizReminder => cs.tertiary,
+      NotificationType.lessonReminder ||
+      NotificationType.paymentFailed => cs.error,
+      NotificationType.certificateEarned ||
+      NotificationType.achievement ||
+      NotificationType.pointEarned ||
+      NotificationType.streak => Colors.amber.shade700,
+      NotificationType.paymentSuccess => Colors.green.shade700,
+      NotificationType.promotion ||
+      NotificationType.friendRequest ||
+      NotificationType.friendAccepted ||
+      NotificationType.groupAdded => cs.secondary,
+      NotificationType.system ||
       NotificationType.unknown => cs.onSurfaceVariant,
     };
   }
