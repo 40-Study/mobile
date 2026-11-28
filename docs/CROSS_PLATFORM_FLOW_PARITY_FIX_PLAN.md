@@ -264,18 +264,20 @@ Web có cả danh sách yêu cầu đã gửi, yêu cầu tới học sinh, ph�
 
 ## 8. Bảng theo dõi
 
+> Cập nhật 28/11/2026: trạng thái code trên nhánh `fix/security-hardening` (chưa commit). `flutter test` 752 pass / 1 skip, `flutter analyze` 0 error/warning. Chưa smoke test với backend thật nên chưa mục nào được `[x]`.
+
 | Mã | Trạng thái | Chủ sở hữu/PR | Bằng chứng nghiệm thu |
 |---|---|---|---|
-| P0-1 | [ ] | — | — |
-| P0-2 | [ ] | — | — |
-| P0-3 | [ ] | — | — |
-| P0-4 | [ ] | — | — |
-| P1-1 | [ ] | — | — |
-| P1-2 | [ ] | — | — |
-| P1-3 | [ ] | — | — |
-| P1-4 | [ ] | — | — |
-| P2-1 | [ ] | — | — |
-| P2-2 | [ ] | — | — |
-| P2-3 | [ ] | — | — |
-| P2-4 | [ ] | — | — |
-| P2-5 | [ ] | — | — |
+| P0-1 | [ ] Code xong, chờ nghiệm thu | — | Unit/widget test mapper, repository, màn bài tập. Thiếu route chi tiết parent-scoped (backend) |
+| P0-2 | [ ] Code xong, chờ nghiệm thu | — | Tiến độ lấy `total`/list của `/courses`, hoàn thành = `completed_at != null`. Insight/gợi ý chờ API backend |
+| P0-3 | [ ] Code xong, chờ nghiệm thu | — | Preview tắt → "chưa khả dụng"; preview bật → nhãn demo, không success giả. Chờ nghiệp vụ học phí backend |
+| P0-4 | [ ] Code xong, chờ nghiệm thu | — | Hành động không có API → "(Chưa khả dụng)"; copy clipboard thật; widget test |
+| P1-1 | [ ] Code xong (miễn phí), chờ nghiệm thu | — | Miễn phí theo `price == 0`, xử lý 402/403/404/409 theo status, chặn bấm lặp. Khóa trả phí: hiện giá + "mua trên web" (chưa có order/payment client) |
+| P1-2 | [ ] Code xong, chờ nghiệm thu | — | Fix body respond `{"action"}` (trước luôn 400); parent: gửi/xem/hủy yêu cầu; student: chấp nhận/từ chối/hủy liên kết; lỗi theo code backend; phụ huynh hủy liên kết con (`DELETE /family/children/:id`) có confirm. Tab khác của shell chưa tự refresh sau khi hủy |
+| P1-3 | [ ] Code xong, chờ nghiệm thu | — | `LoginNeedsRoleRegistration` → `RoleRegistrationScreen`; chỉ hiện STUDENT/PARENT/TEACHER_APPLICANT backend trả; session hết hạn về login; chặn bấm lặp |
+| P1-4 | [ ] Code xong, chờ nghiệm thu | — | Enum đủ 15 loại; DELETE chờ server; badge từ server + refresh khi resume; bảng điều hướng theo type/reference; load more khi cuộn. Header dùng chung chỉ hiện badge khi unread server > 0; parent shell dùng cùng `NotificationBadgeCubit` |
+| P2-1 | [ ] Code xong, chờ nghiệm thu | — | Hoàn thành = attempt `completed_at != null` + `mode == official` + `is_passed`; quiz theo `/lessons/:id/quizzes`; cache gắn userId, cache không tính hoàn thành; offline "Chưa đồng bộ" |
+| P2-2 | [ ] Code xong, chờ nghiệm thu | — | Wishlist qua `/api/wishlist*`; optimistic + rollback; đồng bộ detail/Đã lưu/Explore; bookmark cục bộ cũ bị xóa, không upload |
+| P2-3 | [ ] Code xong, chờ nghiệm thu | — | CTA đi qua `CourseDetailCertificateRequested`, chỉ mở sau khi server trả chứng chỉ đúng khóa; toggle bookmark không mở chứng chỉ |
+| P2-4 | [ ] Đợt 1 xong | — | Bỏ tài liệu giả/nút tải giả; chờ API attachment backend |
+| P2-5 | [ ] Audit tĩnh xong, chờ QA thủ công | — | `docs/TEACHER_API_PARITY_AUDIT.md`: 112/115 endpoint khớp, đã sửa lọc refund + `limit` thảo luận; sửa cuộc thi CODING chờ quyết định UX |
