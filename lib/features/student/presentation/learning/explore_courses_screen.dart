@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_state.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_event.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/theme/theme.dart';
 
 enum ExploreSortOption {
@@ -44,7 +47,6 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
   String _selectedCategory = 'Tất cả';
   PriceFilterOption _priceFilter = PriceFilterOption.all;
   ExploreSortOption _sortOption = ExploreSortOption.popular;
-  final Set<String> _bookmarkedIds = {};
 
   @override
   void dispose() {
@@ -145,6 +147,24 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
+    // Nút tim dùng wishlist server, không giữ set local
+    return BlocProvider(
+      create: (_) => diContainer<CourseWishlistCubit>()..load(),
+      child: BlocListener<CourseWishlistCubit, CourseWishlistState>(
+        listenWhen: (_, curr) => curr.failure != null,
+        listener: (context, state) => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(wishlistFailureMessage(context, state.failure!)),
+            ),
+          ),
+        child: _buildScaffold(context, cs, tt),
+      ),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context, ColorScheme cs, TextTheme tt) {
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
@@ -284,18 +304,19 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final course = displayedCourses[index];
-                        return _ExploreCourseCard(
-                          course: course,
-                          isBookmarked: _bookmarkedIds.contains(course.id),
-                          onBookmarkToggle: () {
-                            setState(() {
-                              if (_bookmarkedIds.contains(course.id)) {
-                                _bookmarkedIds.remove(course.id);
-                              } else {
-                                _bookmarkedIds.add(course.id);
-                              }
-                            });
-                          },
+                        return BlocSelector<
+                          CourseWishlistCubit,
+                          CourseWishlistState,
+                          bool
+                        >(
+                          selector: (s) => s.isSaved(course.id),
+                          builder: (context, saved) => _ExploreCourseCard(
+                            course: course,
+                            isBookmarked: saved,
+                            onBookmarkToggle: () => context
+                                .read<CourseWishlistCubit>()
+                                .toggle(course.id),
+                          ),
                         );
                       },
                     ),
@@ -313,7 +334,10 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
       decoration: BoxDecoration(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.full),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.7), width: 0.9),
+        border: Border.all(
+          color: cs.outlineVariant.withValues(alpha: 0.7),
+          width: 0.9,
+        ),
         boxShadow: [
           BoxShadow(
             color: cs.shadow.withValues(alpha: 0.04),
@@ -425,9 +449,7 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? cs.primaryContainer
-                      : Colors.transparent,
+                  color: isSelected ? cs.primaryContainer : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
                     color: isSelected
@@ -464,16 +486,15 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
             decoration: BoxDecoration(
               color: cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.full),
-              border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.7), width: 0.8),
+              border: Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.7),
+                width: 0.8,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.sort_rounded,
-                  size: 14,
-                  color: cs.onSurfaceVariant,
-                ),
+                Icon(Icons.sort_rounded, size: 14, color: cs.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(
                   _sortOption.label,
@@ -502,9 +523,7 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                     fontWeight: opt == _sortOption
                         ? FontWeight.w700
                         : FontWeight.w500,
-                    color: opt == _sortOption
-                        ? cs.primary
-                        : cs.onSurface,
+                    color: opt == _sortOption ? cs.primary : cs.onSurface,
                   ),
                 ),
               );
@@ -828,7 +847,10 @@ class _ExploreCourseCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.7), width: 0.8),
+          border: Border.all(
+            color: cs.outlineVariant.withValues(alpha: 0.7),
+            width: 0.8,
+          ),
           boxShadow: [
             BoxShadow(
               color: cs.shadow.withValues(alpha: 0.04),

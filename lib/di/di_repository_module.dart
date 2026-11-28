@@ -25,8 +25,11 @@ import 'package:study/features/parent/repository/parent_schedule_repository.dart
 import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/data/student_api_client.dart';
+import 'package:study/features/student/data/wishlist_api_client.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/student/repository/student_repository_impl.dart';
+import 'package:study/features/student/repository/wishlist_repository.dart';
+import 'package:study/features/student/repository/wishlist_repository_impl.dart';
 import 'package:study/repository/onboarding_repository.dart';
 import 'package:study/repository/theme_repository.dart';
 
@@ -71,16 +74,30 @@ abstract class RepositoryModule {
     LastAccessedCourseStorage lastAccessedStorage,
     QuizResultStorage quizResultStorage,
   ) => StudentRepositoryImpl(
-        studentApi: studentApi,
-        courseApi: courseApi,
-        authRepository: authRepository,
-        lastAccessedStorage: lastAccessedStorage,
-        quizResultStorage: quizResultStorage,
-      );
+    studentApi: studentApi,
+    courseApi: courseApi,
+    authRepository: authRepository,
+    lastAccessedStorage: lastAccessedStorage,
+    quizResultStorage: quizResultStorage,
+    quizAuthStorage: diContainer<AuthStorage>(),
+  );
 
   @lazySingleton
   BookmarkStorage provideBookmarkStorage() =>
       SharedPreferencesBookmarkStorage(diContainer<SharedPreferences>());
+
+  @factoryMethod
+  WishlistApiClient provideWishlistApiClient(Dio dio) => WishlistApiClient(dio);
+
+  // Singleton để mọi màn share chung stream `changes`
+  @lazySingleton
+  WishlistRepository provideWishlistRepository(
+    WishlistApiClient apiClient,
+    BookmarkStorage legacyStorage,
+  ) => WishlistRepositoryImpl(
+        apiClient: apiClient,
+        legacyStorage: legacyStorage,
+      );
 
   @factoryMethod
   ParentHomeApiClient provideParentHomeApiClient(Dio dio) =>

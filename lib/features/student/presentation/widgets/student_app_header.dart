@@ -15,6 +15,7 @@ class StudentAppHeader extends RoleAppHeader {
     super.onAvatarTap,
     super.backgroundColor,
     super.showNotification,
+    super.hasUnreadNotifications,
     super.showAvatar,
     super.iconBackgroundColor,
     super.iconColor,

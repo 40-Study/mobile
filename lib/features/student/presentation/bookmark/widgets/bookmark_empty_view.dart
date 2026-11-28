@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class BookmarkEmptyView extends StatelessWidget {
-  const BookmarkEmptyView({super.key, this.hasFilter = false});
-
-  final bool hasFilter;
+  const BookmarkEmptyView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Center(
       child: Padding(
@@ -32,14 +32,12 @@ class BookmarkEmptyView extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              hasFilter ? 'Không có mục nào' : 'Chưa có mục đã lưu',
+              l10n.studentBookmarkEmptyTitle,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              hasFilter
-                  ? 'Không có mục nào trong bộ lọc này'
-                  : 'Lưu khóa học, bài học để xem lại sau',
+              l10n.studentBookmarkEmptySubtitle,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),

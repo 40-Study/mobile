@@ -28,11 +28,16 @@ class HomeScreen extends StatefulWidget {
     this.userName,
     this.onDrawerTap,
     this.onNavigateToTab,
+    this.onNotificationTap,
+    this.hasUnreadNotifications = false,
   });
 
   final String? userName;
   final VoidCallback? onDrawerTap;
   final void Function(int tabIndex)? onNavigateToTab;
+  // Shell truyền vào để badge theo unread_count server và refresh khi quay lại
+  final VoidCallback? onNotificationTap;
+  final bool hasUnreadNotifications;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -61,12 +66,14 @@ class _HomeScreenState extends State<HomeScreen> {
             StudentHomeTopBar(
               backgroundColor: topSurfaceColor,
               onDrawerTap: widget.onDrawerTap,
-              onNotificationTap: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => const NotificationScreen(),
-                ),
-              ),
+              hasUnreadNotifications: widget.hasUnreadNotifications,
+              onNotificationTap: widget.onNotificationTap ??
+                  () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NotificationScreen(),
+                        ),
+                      ),
               onAvatarTap: () => widget.onNavigateToTab?.call(4),
             ),
             Expanded(
@@ -330,7 +337,12 @@ class _HomeScreenState extends State<HomeScreen> {
           assignments: state.assignments,
           onItemTap: (assignment) {
             if (assignment.lessonId != null) {
-              _navigateToLesson(context, assignment.lessonId!);
+              _navigateToLesson(
+                context,
+                assignment.lessonId!,
+                courseId: assignment.courseId,
+                enrollmentId: assignment.enrollmentId,
+              );
             } else if (assignment.enrollmentId != null) {
               _navigateToCourse(context, assignment.enrollmentId!);
             }
@@ -383,7 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (_) => BlocProvider(
             create: (_) => diContainer<LessonBloc>()
               ..add(LessonStarted(item.lessonId!)),
-            child: const LessonDetailScreen(),
+            child: LessonDetailScreen(courseId: item.courseId),
           ),
         ),
       );
@@ -465,14 +477,22 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _navigateToLesson(BuildContext context, String lessonId) async {
+  Future<void> _navigateToLesson(
+    BuildContext context,
+    String lessonId, {
+    String? courseId,
+    String? enrollmentId,
+  }) async {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => diContainer<LessonBloc>()
-            ..add(LessonStarted(lessonId)),
-          child: const LessonDetailScreen(),
+          create: (_) =>
+              diContainer<LessonBloc>()..add(LessonStarted(lessonId)),
+          child: LessonDetailScreen(
+            courseId: courseId,
+            enrollmentId: enrollmentId,
+          ),
         ),
       ),
     );

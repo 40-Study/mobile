@@ -203,7 +203,8 @@ class CourseRepositoryImpl implements CourseRepository {
       pageSize: pageSize,
       status: status,
     );
-    final data = response.data['data'] as List?;
+    final payload = response.data['data'];
+    final data = (payload is List ? payload : payload?['enrollments']) as List?;
     return data
             ?.map((e) => EnrollmentModel.fromJson(e as Map<String, dynamic>))
             .toList() ??
@@ -287,7 +288,10 @@ class CourseRepositoryImpl implements CourseRepository {
   }
 
   @override
-  Future<CertificateModel> issueCertificate(String courseId, String enrollmentId) async {
+  Future<CertificateModel> issueCertificate(
+    String courseId,
+    String enrollmentId,
+  ) async {
     final response = await _apiClient.issueCertificate({
       'course_id': courseId,
       'enrollment_id': enrollmentId,
@@ -306,7 +310,8 @@ class CourseRepositoryImpl implements CourseRepository {
       page: page,
       pageSize: pageSize,
     );
-    final data = response.data['data'] as List?;
+    final payload = response.data['data'];
+    final data = (payload is List ? payload : payload?['data']) as List?;
     return data
             ?.map((e) => CertificateModel.fromJson(e as Map<String, dynamic>))
             .toList() ??

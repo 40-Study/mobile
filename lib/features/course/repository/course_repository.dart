@@ -99,7 +99,10 @@ abstract class CourseRepository {
 
   Future<CertificateModel> verifyCertificate(String certificateNumber);
 
-  Future<CertificateModel> issueCertificate(String courseId, String enrollmentId);
+  Future<CertificateModel> issueCertificate(
+    String courseId,
+    String enrollmentId,
+  );
 
   Future<List<CertificateModel>> getMyCertificates({
     int page = 1,
@@ -117,4 +120,33 @@ abstract class CourseRepository {
   Future<List<TagModel>> getTags();
 
   Future<TagModel> getTag(String id);
+}
+
+/// Tra cứu paginated data tại repository, tránh đưa API client vào bloc/widget.
+extension CourseLearningAccess on CourseRepository {
+  Future<EnrollmentModel?> findEnrollment({required String courseId}) async {
+    const pageSize = 100;
+    for (var page = 1; page <= 50; page++) {
+      final items = await getMyEnrollments(page: page, pageSize: pageSize);
+      for (final item in items) {
+        if (item.courseId == courseId && item.id.isNotEmpty) return item;
+      }
+      if (items.length < pageSize) return null;
+    }
+    // Limit để server bỏ qua page không gây loop vô hạn hoặc trả false absence.
+    throw StateError('Enrollment lookup exceeded 50 pages');
+  }
+
+  Future<CertificateModel?> findMyCertificate(String courseId) async {
+    const pageSize = 20;
+    for (var page = 1; page <= 50; page++) {
+      final items = await getMyCertificates(page: page, pageSize: pageSize);
+      for (final item in items) {
+        if (item.courseId == courseId) return item;
+      }
+      if (items.length < pageSize) return null;
+    }
+    // Limit để server bỏ qua page không gây loop vô hạn hoặc trả false absence.
+    throw StateError('Certificate lookup exceeded 50 pages');
+  }
 }

@@ -1,5 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
@@ -9,14 +14,30 @@ import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_detail/course_detail_widgets.dart';
-import 'package:study/di/di_container.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/routes/router.dart';
 import 'package:study/theme/theme.dart';
 
 import 'widgets/widgets.dart';
 
+MaterialPageRoute<void> courseDetailRoute(
+  String id, {
+  required bool isEnrollment,
+  bool openCertificate = false,
+}) => MaterialPageRoute<void>(
+  builder: (_) => BlocProvider(
+    create: (_) =>
+        diContainer<CourseDetailBloc>()
+          ..add(CourseDetailStarted(id, isEnrollment: isEnrollment)),
+    child: CourseDetailScreen(openCertificate: openCertificate),
+  ),
+);
+
 class CourseDetailScreen extends StatefulWidget {
-  const CourseDetailScreen({super.key});
+  const CourseDetailScreen({super.key, this.openCertificate = false});
+
+  final bool openCertificate;
 
   @override
   State<CourseDetailScreen> createState() => _CourseDetailScreenState();
@@ -25,6 +46,8 @@ class CourseDetailScreen extends StatefulWidget {
 class _CourseDetailScreenState extends State<CourseDetailScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  bool _certificateRequested = false;
+  bool _loginPending = false;
 
   @override
   void initState() {
@@ -42,12 +65,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     BuildContext context,
     LessonModel lesson,
     List<LessonModel> allLessons,
-    List<SectionModel> sections,
-  ) async {
+    List<SectionModel> sections, {
+    bool previousCompleted = false,
+  }) async {
     final index = allLessons.indexWhere((l) => l.id == lesson.id);
 
     // Check bài trước đã hoàn thành chưa
-    if (index > 0) {
+    if (index > 0 && !previousCompleted) {
       final prevLesson = allLessons[index - 1];
       final prevCompleted = prevLesson.progress?.status == 'completed';
       if (!prevCompleted) {
@@ -66,18 +90,23 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     );
     final sectionNumber = sectionIndex >= 0 ? sectionIndex + 1 : 1;
     final lessonInSection = sectionIndex >= 0
-        ? (sections[sectionIndex].lessons?.indexWhere((l) => l.id == lesson.id) ?? 0) + 1
+        ? (sections[sectionIndex].lessons?.indexWhere(
+                    (l) => l.id == lesson.id,
+                  ) ??
+                  0) +
+              1
         : 1;
 
     final requestCert = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => BlocProvider(
-          create: (_) => diContainer<LessonBloc>()
-            ..add(LessonStarted(lesson.id)),
+          create: (_) =>
+              diContainer<LessonBloc>()..add(LessonStarted(lesson.id)),
           child: LessonDetailScreen(
             currentIndex: index >= 0 ? index : 0,
             totalLessons: allLessons.length,
             sectionNumber: sectionNumber,
+            returnCertificateRequest: true,
             lessonInSection: lessonInSection,
             onNavigate: (direction) {
               final newIndex = (index >= 0 ? index : 0) + direction;
@@ -88,6 +117,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                   allLessons[newIndex],
                   allLessons,
                   sections,
+                  previousCompleted: direction > 0,
                 );
               }
             },
@@ -98,7 +128,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     // Refresh enrollment data sau khi quay lại
     if (context.mounted) {
       context.read<CourseDetailBloc>().add(const CourseDetailRefreshed());
-      // Nếu user click "Xem chứng chỉ" từ lesson_detail
+      // User bấm "Xem chứng chỉ" ở lesson_detail: xin server rồi listener mới mở
       if (requestCert == true) {
         final state = context.read<CourseDetailBloc>().state;
         if (state is CourseDetailSuccess) {
@@ -108,24 +138,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     }
   }
 
-  void _requestCertificate(BuildContext context, String enrollmentId) {
-    context.read<CourseDetailBloc>().add(
-      CourseDetailCertificateRequested(enrollmentId),
-    );
-  }
-
+  // Luôn đi qua bloc để chờ server xác nhận đúng chứng chỉ của khóa
   void _onViewCertificate(BuildContext context, CourseDetailSuccess state) {
-    final cert = state.certificate;
-    if (cert != null) {
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => CertificateDetailScreen(certificate: cert),
-        ),
-      );
-    } else {
-      _requestCertificate(context, state.enrollment.id);
-    }
+    context.read<CourseDetailBloc>().add(
+      CourseDetailCertificateRequested(state.enrollment.id),
+    );
   }
 
   void _toggleBookmark(BuildContext context) {
@@ -143,40 +160,120 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     return null;
   }
 
+  Future<void> _enroll(BuildContext context, CourseDetailSuccess state) async {
+    final auth = context.read<AuthBloc?>();
+    final session = auth?.state;
+    if (session is AuthAuthenticated) {
+      if (!session.isParent && session.roleName != null) {
+        context.read<CourseDetailBloc>().add(
+          const CourseDetailEnrollRequested(),
+        );
+      }
+      return;
+    }
+    if (session is AuthUnauthenticated && auth != null) {
+      await _signInForCourse(context, auth, state.course?.id);
+    }
+  }
+
+  Future<void> _signInForCourse(
+    BuildContext context,
+    AuthBloc auth,
+    String? courseId,
+  ) async {
+    if (courseId == null || _loginPending) return;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final sourceRoute = ModalRoute.of(context);
+    _loginPending = true;
+    try {
+      await navigator.pushNamed(Routes.login, arguments: courseId);
+      if (auth.state is! AuthAuthenticated && sourceRoute?.isCurrent == false) {
+        // Login replace route trước khi AuthBloc tải xong profile.
+        await auth.stream
+            .timeout(const Duration(seconds: 15))
+            .firstWhere((state) => state is AuthAuthenticated);
+      }
+      if (navigator.mounted && auth.state is AuthAuthenticated) {
+        await navigator.push(courseDetailRoute(courseId, isEnrollment: false));
+      }
+    } on TimeoutException {
+      return;
+    } on StateError {
+      return;
+    } finally {
+      _loginPending = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: BlocConsumer<CourseDetailBloc, CourseDetailState>(
         listenWhen: (prev, curr) {
-          if (prev is! CourseDetailSuccess || curr is! CourseDetailSuccess) return false;
-          // Listen khi có certificate mới hoặc enrollError
-          return (prev.certificate == null && curr.certificate != null) ||
-              (prev.enrollError == null && curr.enrollError != null);
+          if (curr is! CourseDetailSuccess) return false;
+          if (widget.openCertificate && !_certificateRequested) return true;
+          if (prev is! CourseDetailSuccess) return false;
+          // Chỉ react khi request certificate vừa kết thúc hoặc có enrollError mới
+          final certificateSettled =
+              prev.certificateStatus == CourseCertificateStatus.inProgress &&
+              curr.certificateStatus != CourseCertificateStatus.inProgress;
+          return certificateSettled ||
+              (prev.enrollError == null && curr.enrollError != null) ||
+              (prev.bookmarkError == null && curr.bookmarkError != null);
         },
         listener: (context, state) {
           if (state is! CourseDetailSuccess) return;
-          // Handle enroll error
-          final error = state.enrollError;
-          if (error != null) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+          if (widget.openCertificate && !_certificateRequested) {
+            _certificateRequested = true;
+            _onViewCertificate(context, state);
             return;
           }
-          // Handle certificate
+          final error = state.enrollError ?? state.bookmarkError;
+          final auth = context.read<AuthBloc?>();
+          if (state.enrollError is UnauthorizedFailure && auth != null) {
+            _signInForCourse(context, auth, state.course?.id);
+            return;
+          }
+          if (error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(learningFailureMessage(context, error))),
+            );
+            return;
+          }
           final cert = state.certificate;
-          if (cert != null) {
+          if (state.certificateStatus == CourseCertificateStatus.ready &&
+              cert != null) {
             Navigator.push(
               context,
               MaterialPageRoute<void>(
                 builder: (_) => CertificateDetailScreen(certificate: cert),
               ),
             );
+            return;
+          }
+          final message = state.certificateFailure;
+          if (message != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  message is ServerFailure &&
+                          message.code == 'COURSE_INCOMPLETE'
+                      ? AppLocalizations.of(context)!.lessonUnlockError
+                      : learningFailureMessage(context, message),
+                ),
+              ),
+            );
           }
         },
         builder: (context, state) {
           return switch (state) {
-            CourseDetailInitial() || CourseDetailInProgress() =>
-              const Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
-            CourseDetailFailure(:final message) => _buildError(context, message),
+            CourseDetailInitial() || CourseDetailInProgress() => const Center(
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            CourseDetailFailure(:final failure) => _buildError(
+              context,
+              learningFailureMessage(context, failure),
+            ),
             CourseDetailSuccess() => _buildContent(context, state),
           };
         },
@@ -205,7 +302,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                 child: Icon(Icons.error_outline, color: cs.onErrorContainer),
               ),
               AppSpacing.vGap16,
-              Text(AppLocalizations.of(context)!.courseLoadError, style: tt.titleMedium),
+              Text(
+                AppLocalizations.of(context)!.courseLoadError,
+                style: tt.titleMedium,
+              ),
               AppSpacing.vGap4,
               Text(
                 message,
@@ -214,9 +314,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
               ),
               AppSpacing.vGap16,
               FilledButton.icon(
-                onPressed: () => context
-                    .read<CourseDetailBloc>()
-                    .add(const CourseDetailRefreshed()),
+                onPressed: () => context.read<CourseDetailBloc>().add(
+                  const CourseDetailRefreshed(),
+                ),
                 icon: const Icon(Icons.refresh),
                 label: Text(AppLocalizations.of(context)!.tryAgainButton),
               ),
@@ -234,6 +334,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
         .expand((s) => s.lessons ?? <LessonModel>[])
         .toList();
     final nextLesson = _getNextLesson(state);
+    final auth = context.watch<AuthBloc?>()?.state;
+    final allowEnroll =
+        auth is AuthUnauthenticated ||
+        (auth is AuthAuthenticated && !auth.isParent && auth.roleName != null);
+    final toggle = state.isBookmarkKnown && !state.isBookmarkUpdating
+        ? () => _toggleBookmark(context)
+        : null;
 
     return Column(
       children: [
@@ -242,10 +349,21 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
           child: CourseDetailHeader(
             isBookmarked: state.isBookmarked,
             onBack: () => Navigator.of(context).pop(),
-            onBookmark: () => _toggleBookmark(context),
+            onBookmark: toggle,
+            isBookmarkKnown: state.isBookmarkKnown,
             onShare: () {},
           ),
         ),
+        if (state.bookmarkLookupFailure case final failure?)
+          TextButton.icon(
+            onPressed: () => context.read<CourseDetailBloc>().add(
+              const CourseDetailRefreshed(),
+            ),
+            icon: const Icon(Icons.refresh),
+            label: Text(
+              '${learningFailureMessage(context, failure)} · ${AppLocalizations.of(context)!.tryAgainButton}',
+            ),
+          ),
         Expanded(
           child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -255,18 +373,24 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                   state: state,
                   onContinue: () {
                     if (nextLesson != null) {
-                      _navigateToLesson(context, nextLesson, allLessons, state.sections);
+                      _navigateToLesson(
+                        context,
+                        nextLesson,
+                        allLessons,
+                        state.sections,
+                      );
                     }
                   },
                   onViewCertificate: () => _onViewCertificate(context, state),
-                  onEnroll: () => context.read<CourseDetailBloc>().add(
-                        const CourseDetailEnrollRequested(),
-                      ),
+                  onEnroll: allowEnroll ? () => _enroll(context, state) : null,
                 ),
               ),
               SliverPersistentHeader(
                 pinned: true,
-                delegate: CourseDetailTabBarDelegate(tabController: _tabController, cs: cs),
+                delegate: CourseDetailTabBarDelegate(
+                  tabController: _tabController,
+                  cs: cs,
+                ),
               ),
             ],
             body: TabBarView(
@@ -275,11 +399,21 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                 CourseOverviewTab(
                   state: state,
                   onViewAllContent: () => _tabController.animateTo(1),
-                  onLessonTap: (lesson) => _navigateToLesson(context, lesson, allLessons, state.sections),
+                  onLessonTap: (lesson) => _navigateToLesson(
+                    context,
+                    lesson,
+                    allLessons,
+                    state.sections,
+                  ),
                 ),
                 CourseContentTab(
                   state: state,
-                  onLessonTap: (lesson) => _navigateToLesson(context, lesson, allLessons, state.sections),
+                  onLessonTap: (lesson) => _navigateToLesson(
+                    context,
+                    lesson,
+                    allLessons,
+                    state.sections,
+                  ),
                 ),
                 CourseInstructorTab(state: state),
                 CourseReviewsTab(state: state),
@@ -287,7 +421,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             ),
           ),
         ),
-        const CourseEnrollmentBar(),
+        CourseEnrollmentBar(
+          isBookmarked: state.isBookmarked,
+          isBookmarkUpdating: state.isBookmarkUpdating,
+          onBookmark: toggle,
+          isBookmarkKnown: state.isBookmarkKnown,
+        ),
       ],
     );
   }

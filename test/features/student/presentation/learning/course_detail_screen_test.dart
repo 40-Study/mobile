@@ -1,0 +1,476 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:study/app/localization.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/course/data/models/certificate_model.dart';
+import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
+import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
+import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
+import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
+import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+
+class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+class _MockCourseDetailBloc
+    extends MockBloc<CourseDetailEvent, CourseDetailState>
+    implements CourseDetailBloc {}
+
+const _courseId = '7f1c2a9e-0000-4000-8000-000000000002';
+const _enrollmentId = '7f1c2a9e-0000-4000-8000-0000000000e1';
+
+CourseDetailSuccess _preview(CourseModel course) => CourseDetailSuccess(
+  enrollment: EnrollmentModel(
+    id: '',
+    courseId: course.id,
+    course: course,
+    status: 'preview',
+  ),
+);
+
+const _completed = CourseDetailSuccess(
+  enrollment: EnrollmentModel(
+    id: _enrollmentId,
+    courseId: _courseId,
+    course: CourseModel(id: _courseId, title: 'Done'),
+    status: 'completed',
+    progressPercentage: 100,
+  ),
+);
+
+const _cert = CertificateModel(
+  id: 'cert-1',
+  courseId: _courseId,
+  courseTitle: 'Done',
+  certificateNumber: 'CERT-001',
+);
+
+void main() {
+  group('CourseDetailScreen', () {
+    late _MockCourseDetailBloc bloc;
+    late _AuthBloc auth;
+
+    setUpAll(() => registerFallbackValue(const CourseDetailRefreshed()));
+
+    setUp(() {
+      bloc = _MockCourseDetailBloc();
+      auth = _AuthBloc();
+      when(() => auth.state).thenReturn(
+        const AuthAuthenticated(
+          user: UserModel(id: 'student'),
+          activeProfile: ProfileModel(id: 'student-role', roleName: 'STUDENT'),
+        ),
+      );
+    });
+
+    Future<void> pump(
+      WidgetTester tester, {
+      bool openCertificate = false,
+      Map<String, WidgetBuilder> routes = const {},
+      Locale locale = const Locale('vi'),
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          routes: routes,
+          locale: locale,
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: auth),
+              BlocProvider<CourseDetailBloc>.value(value: bloc),
+            ],
+            child: CourseDetailScreen(openCertificate: openCertificate),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('should show enroll button for free course and send event', (
+      tester,
+    ) async {
+      final state = _preview(
+        const CourseModel(id: _courseId, title: 'Free', price: 0),
+      );
+      when(() => bloc.state).thenReturn(state);
+
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('course_enroll_button')));
+
+      verify(() => bloc.add(const CourseDetailEnrollRequested())).called(1);
+    });
+
+    testWidgets('should send guest to login with the course ID', (
+      tester,
+    ) async {
+      when(() => auth.state).thenReturn(AuthUnauthenticated());
+      when(
+        () => bloc.state,
+      ).thenReturn(_preview(const CourseModel(id: _courseId, title: 'Free')));
+
+      await pump(
+        tester,
+        routes: {
+          'login': (context) =>
+              Text(ModalRoute.of(context)!.settings.arguments! as String),
+        },
+      );
+      await tester.tap(find.byKey(const Key('course_enroll_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_courseId), findsOneWidget);
+      verifyNever(() => bloc.add(const CourseDetailEnrollRequested()));
+    });
+
+    testWidgets(
+      'should reopen course after guest login removes original routes',
+      (tester) async {
+        final nextBloc = _MockCourseDetailBloc();
+        when(() => nextBloc.state).thenReturn(const CourseDetailInProgress());
+        diContainer.registerFactory<CourseDetailBloc>(() => nextBloc);
+        addTearDown(() => diContainer.unregister<CourseDetailBloc>());
+        when(() => auth.state).thenReturn(AuthUnauthenticated());
+        when(
+          () => bloc.state,
+        ).thenReturn(_preview(const CourseModel(id: _courseId, title: 'Free')));
+        await pump(
+          tester,
+          routes: {
+            'login': (loginContext) => Scaffold(
+              body: TextButton(
+                onPressed: () {
+                  when(() => auth.state).thenReturn(
+                    const AuthAuthenticated(
+                      user: UserModel(id: 'student'),
+                      activeProfile: ProfileModel(
+                        id: 'student-role',
+                        roleName: 'STUDENT',
+                      ),
+                    ),
+                  );
+                  Navigator.of(loginContext).pushAndRemoveUntil(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const Scaffold(body: Text('Landing')),
+                    ),
+                    (_) => false,
+                  );
+                },
+                child: const Text('Finish login'),
+              ),
+            ),
+          },
+        );
+        await tester.tap(find.byKey(const Key('course_enroll_button')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Finish login'));
+        // nextBloc đang InProgress (spinner) nên không pumpAndSettle được
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(CourseDetailScreen), findsOneWidget);
+        verify(
+          () => nextBloc.add(
+            const CourseDetailStarted(_courseId, isEnrollment: false),
+          ),
+        ).called(1);
+      },
+    );
+
+    testWidgets('should request certificate once after loading enrollment', (
+      tester,
+    ) async {
+      final states = StreamController<CourseDetailState>();
+      addTearDown(states.close);
+      whenListen(
+        bloc,
+        states.stream,
+        initialState: const CourseDetailInProgress(),
+      );
+      await pump(tester, openCertificate: true);
+
+      states
+        ..add(_completed)
+        ..add(_completed.copyWith(isBookmarked: true));
+      await tester.pump();
+
+      verify(
+        () => bloc.add(const CourseDetailCertificateRequested(_enrollmentId)),
+      ).called(1);
+    });
+
+    testWidgets('should hide the free enrollment CTA for parents', (
+      tester,
+    ) async {
+      when(() => auth.state).thenReturn(
+        const AuthAuthenticated(
+          user: UserModel(id: 'parent'),
+          activeProfile: ProfileModel(id: 'parent-role', roleName: 'PARENT'),
+        ),
+      );
+      when(
+        () => bloc.state,
+      ).thenReturn(_preview(const CourseModel(id: _courseId, title: 'Free')));
+
+      await pump(tester);
+      expect(find.byKey(const Key('course_enroll_button')), findsNothing);
+    });
+
+    testWidgets('should disable enroll button while enrolling', (tester) async {
+      when(() => bloc.state).thenReturn(
+        _preview(
+          const CourseModel(id: _courseId, title: 'Free'),
+        ).copyWith(isEnrolling: true),
+      );
+
+      await pump(tester);
+      final button = tester.widget<FilledButton>(
+        find.byKey(const Key('course_enroll_button')),
+      );
+
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('should not offer enroll CTA for paid course', (tester) async {
+      when(() => bloc.state).thenReturn(
+        _preview(
+          const CourseModel(
+            id: _courseId,
+            title: 'Paid',
+            price: 199000,
+            isFree: true,
+          ),
+        ),
+      );
+
+      await pump(tester);
+
+      expect(find.byKey(const Key('course_enroll_button')), findsNothing);
+      expect(find.text('199.000đ'), findsOneWidget);
+      expect(find.textContaining('mua trên web'), findsOneWidget);
+    });
+
+    testWidgets('should show paid course notice in English locale', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(
+        _preview(
+          const CourseModel(id: _courseId, title: 'Paid', price: 199000),
+        ),
+      );
+
+      await pump(tester, locale: const Locale('en'));
+
+      expect(
+        find.text(
+          'Paid course: purchase it on the web. '
+          'In-app payment is not supported yet.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('mua trên web'), findsNothing);
+    });
+
+    testWidgets('should not offer enroll CTA when server says not for sale', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(
+        _preview(
+          const CourseModel(id: _courseId, title: 'Free'),
+        ).copyWith(accessOverride: CourseAccessStatus.notForSale),
+      );
+
+      await pump(tester);
+
+      expect(find.byKey(const Key('course_enroll_button')), findsNothing);
+      expect(find.text('Khóa học đã ngừng bán'), findsOneWidget);
+    });
+
+    testWidgets(
+      'should not offer enroll CTA when course is unavailable (404)',
+      (tester) async {
+        when(() => bloc.state).thenReturn(
+          _preview(
+            const CourseModel(id: _courseId, title: 'Free'),
+          ).copyWith(accessOverride: CourseAccessStatus.unavailable),
+        );
+
+        await pump(tester);
+
+        expect(find.byKey(const Key('course_enroll_button')), findsNothing);
+        expect(find.text('Khóa học không khả dụng'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'should request certificate via bloc instead of opening cached one',
+      (tester) async {
+        when(() => bloc.state).thenReturn(
+          _completed.copyWith(
+            certificate: _cert,
+            certificateStatus: CourseCertificateStatus.ready,
+          ),
+        );
+
+        await pump(tester);
+        await tester.tap(
+          find.byKey(const Key('course_view_certificate_button')),
+        );
+        await tester.pumpAndSettle();
+
+        verify(
+          () => bloc.add(const CourseDetailCertificateRequested(_enrollmentId)),
+        ).called(1);
+        expect(find.byType(CertificateDetailScreen), findsNothing);
+      },
+    );
+
+    testWidgets('should open certificate after server confirms request', (
+      tester,
+    ) async {
+      final controller = StreamController<CourseDetailState>();
+      addTearDown(controller.close);
+      whenListen(bloc, controller.stream, initialState: _completed);
+
+      await pump(tester);
+      controller.add(
+        _completed.copyWith(
+          certificateStatus: CourseCertificateStatus.inProgress,
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(CertificateDetailScreen), findsNothing);
+
+      controller.add(
+        _completed.copyWith(
+          certificate: _cert,
+          certificateStatus: CourseCertificateStatus.ready,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final screen = tester.widget<CertificateDetailScreen>(
+        find.byType(CertificateDetailScreen),
+      );
+      expect(screen.certificate.id, 'cert-1');
+    });
+
+    testWidgets('should show message when certificate is not ready', (
+      tester,
+    ) async {
+      final controller = StreamController<CourseDetailState>();
+      addTearDown(controller.close);
+      whenListen(bloc, controller.stream, initialState: _completed);
+
+      await pump(tester);
+      controller
+        ..add(
+          _completed.copyWith(
+            certificateStatus: CourseCertificateStatus.inProgress,
+          ),
+        )
+        ..add(
+          _completed.copyWith(
+            certificateStatus: CourseCertificateStatus.notReady,
+            certificateFailure: const ServerFailure(code: 'COURSE_INCOMPLETE'),
+          ),
+        );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CertificateDetailScreen), findsNothing);
+      expect(
+        find.textContaining('Bạn cần hoàn thành bài học trước'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should not open certificate when bookmark state changes', (
+      tester,
+    ) async {
+      final controller = StreamController<CourseDetailState>();
+      addTearDown(controller.close);
+      whenListen(bloc, controller.stream, initialState: _completed);
+
+      await pump(tester);
+      // Certificate có trong state nhưng không có request vừa kết thúc
+      controller.add(
+        _completed.copyWith(certificate: _cert, isBookmarked: true),
+      );
+      await tester.pumpAndSettle();
+      controller.add(
+        _completed.copyWith(
+          certificate: _cert,
+          certificateStatus: CourseCertificateStatus.ready,
+          isBookmarked: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CertificateDetailScreen), findsNothing);
+    });
+
+    testWidgets(
+      'should send bookmark toggle from bottom bar and header hearts',
+      (tester) async {
+        when(() => bloc.state).thenReturn(_completed);
+
+        await pump(tester);
+        await tester.tap(
+          find.byKey(const Key('course_enrollment_bar_wishlist')),
+        );
+        await tester.tap(
+          find.byKey(const Key('course_detail_header_bookmark')),
+        );
+
+        verify(() => bloc.add(const CourseDetailBookmarkToggled())).called(2);
+      },
+    );
+
+    testWidgets('should show saved heart and disable it while pending', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(
+        _completed.copyWith(isBookmarked: true, isBookmarkUpdating: true),
+      );
+
+      await pump(tester);
+      final button = tester.widget<IconButton>(
+        find.byKey(const Key('course_enrollment_bar_wishlist')),
+      );
+
+      expect(button.onPressed, isNull);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('course_enrollment_bar_wishlist')),
+          matching: find.byIcon(Icons.favorite_rounded),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should show snackbar when bookmark request fails', (
+      tester,
+    ) async {
+      final controller = StreamController<CourseDetailState>();
+      addTearDown(controller.close);
+      whenListen(bloc, controller.stream, initialState: _completed);
+
+      await pump(tester);
+      controller.add(
+        _completed.copyWith(bookmarkError: const NetworkFailure()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lỗi kết nối mạng'), findsOneWidget);
+      expect(find.byType(CertificateDetailScreen), findsNothing);
+    });
+  });
+}

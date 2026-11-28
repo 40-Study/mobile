@@ -6,14 +6,16 @@ class CourseDetailHeader extends StatelessWidget {
   const CourseDetailHeader({
     super.key,
     required this.isBookmarked,
+    this.isBookmarkKnown = true,
     required this.onBack,
     required this.onBookmark,
     required this.onShare,
   });
 
   final bool isBookmarked;
+  final bool isBookmarkKnown;
   final VoidCallback onBack;
-  final VoidCallback onBookmark;
+  final VoidCallback? onBookmark;
   final VoidCallback onShare;
 
   @override
@@ -25,13 +27,15 @@ class CourseDetailHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SoftIconButton(
-            icon: Icons.arrow_back_rounded,
-            onTap: onBack,
-          ),
+          SoftIconButton(icon: Icons.arrow_back_rounded, onTap: onBack),
           const Spacer(),
           SoftIconButton(
-            icon: isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_outline_rounded,
+            key: const Key('course_detail_header_bookmark'),
+            icon: !isBookmarkKnown
+                ? Icons.help_outline
+                : isBookmarked
+                ? Icons.bookmark_rounded
+                : Icons.bookmark_outline_rounded,
             iconColor: isBookmarked ? AchievementColors.orange : null,
             onTap: onBookmark,
           ),

@@ -1,23 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/bookmark/bookmark_bloc.dart';
 import 'package:study/features/student/bloc/bookmark/bookmark_event.dart';
-import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
+import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
+import 'package:study/features/student/data/models/wishlist_item_model.dart';
+import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class BookmarkItem extends StatelessWidget {
-  const BookmarkItem({super.key, required this.bookmark});
+  const BookmarkItem({super.key, required this.item});
 
-  final BookmarkModel bookmark;
+  final WishlistItemModel item;
+
+  void _openCourse(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) =>
+              diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(item.courseId, isEnrollment: false)),
+          child: const CourseDetailScreen(),
+        ),
+      ),
+    );
+  }
+
+  void _remove(BuildContext context) {
+    context.read<BookmarkBloc>().add(BookmarkRemoved(item.courseId));
+  }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final typeColor = _getTypeColor(bookmark.type, cs);
+    final subtitle = item.course?.instructorName;
+    final l10n = AppLocalizations.of(context)!;
+    final title = item.title.isNotEmpty
+        ? item.title
+        : l10n.studentBookmarkUntitledCourse;
 
     return Dismissible(
-      key: Key(bookmark.id),
+      key: Key('wishlist_${item.courseId}'),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
@@ -28,33 +54,20 @@ class BookmarkItem extends StatelessWidget {
         ),
         child: Icon(Icons.delete_outline, color: cs.onError),
       ),
-      onDismissed: (_) {
-        context.read<BookmarkBloc>().add(BookmarkRemoved(bookmark.id));
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Đã xóa khỏi danh sách lưu'),
-            action: SnackBarAction(
-              label: 'Hoàn tác',
-              onPressed: () {
-                // TODO(MOCK-01): Undo delete - re-add bookmark
-              },
-            ),
-          ),
-        );
-      },
+      onDismissed: (_) => _remove(context),
       child: Material(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: InkWell(
-          onTap: () {
-            // TODO(MOCK-01): Navigate to bookmark target based on type (course/lesson/document)
-          },
+          onTap: () => _openCourse(context),
           borderRadius: BorderRadius.circular(AppRadius.card),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               children: [
@@ -62,12 +75,12 @@ class BookmarkItem extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: typeColor.withValues(alpha: 0.12),
+                    color: cs.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Icon(
-                    _getTypeIcon(bookmark.type),
-                    color: typeColor,
+                    Icons.school_rounded,
+                    color: cs.primary,
                     size: 24,
                   ),
                 ),
@@ -77,55 +90,32 @@ class BookmarkItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        bookmark.title,
-                        style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        title,
+                        style: tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: typeColor.withValues(alpha: 0.1),
-                              borderRadius: AppRadius.borderXs,
-                            ),
-                            child: Text(
-                              _getTypeLabel(bookmark.type),
-                              style: tt.labelSmall?.copyWith(
-                                color: typeColor,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
                           ),
-                          if (bookmark.subtitle != null) ...[
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                bookmark.subtitle!,
-                                style: tt.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.bookmark_rounded, color: cs.primary),
-                  onPressed: () {
-                    context.read<BookmarkBloc>().add(BookmarkRemoved(bookmark.id));
-                  },
-                  tooltip: 'Bỏ lưu',
+                  key: Key('wishlist_remove_${item.courseId}'),
+                  icon: Icon(Icons.favorite_rounded, color: cs.primary),
+                  onPressed: () => _remove(context),
+                  tooltip: l10n.studentBookmarkRemoveTooltip,
                 ),
               ],
             ),
@@ -133,29 +123,5 @@ class BookmarkItem extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  IconData _getTypeIcon(BookmarkType type) {
-    return switch (type) {
-      BookmarkType.course => Icons.school_rounded,
-      BookmarkType.lesson => Icons.play_circle_rounded,
-      BookmarkType.document => Icons.description_rounded,
-    };
-  }
-
-  Color _getTypeColor(BookmarkType type, ColorScheme cs) {
-    return switch (type) {
-      BookmarkType.course => cs.primary,
-      BookmarkType.lesson => cs.secondary,
-      BookmarkType.document => cs.tertiary,
-    };
-  }
-
-  String _getTypeLabel(BookmarkType type) {
-    return switch (type) {
-      BookmarkType.course => 'Khóa học',
-      BookmarkType.lesson => 'Bài học',
-      BookmarkType.document => 'Tài liệu',
-    };
   }
 }

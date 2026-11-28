@@ -53,6 +53,8 @@ import 'package:study/features/student/bloc/achievement/achievement_bloc.dart'
     as _i885;
 import 'package:study/features/student/bloc/bookmark/bookmark_bloc.dart'
     as _i600;
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart'
+    as _i354;
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart'
     as _i105;
 import 'package:study/features/student/bloc/home/home_bloc.dart' as _i144;
@@ -67,8 +69,11 @@ import 'package:study/features/student/bloc/schedule/schedule_bloc.dart'
 import 'package:study/features/student/bloc/search/search_bloc.dart' as _i336;
 import 'package:study/features/student/data/quiz_result_storage.dart' as _i673;
 import 'package:study/features/student/data/student_api_client.dart' as _i583;
+import 'package:study/features/student/data/wishlist_api_client.dart' as _i625;
 import 'package:study/features/student/repository/student_repository.dart'
     as _i962;
+import 'package:study/features/student/repository/wishlist_repository.dart'
+    as _i691;
 import 'package:study/repository/onboarding_repository.dart' as _i812;
 import 'package:study/repository/theme_repository.dart' as _i354;
 import 'package:talker/talker.dart' as _i993;
@@ -120,6 +125,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i583.StudentApiClient>(
       () => repositoryModule.provideStudentApiClient(gh<_i361.Dio>()),
     );
+    gh.factory<_i625.WishlistApiClient>(
+      () => repositoryModule.provideWishlistApiClient(gh<_i361.Dio>()),
+    );
     gh.factory<_i933.ParentHomeApiClient>(
       () => repositoryModule.provideParentHomeApiClient(gh<_i361.Dio>()),
     );
@@ -154,8 +162,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i38.OnboardingStorage>(),
       ),
     );
-    gh.factory<_i600.BookmarkBloc>(
-      () => blocModule.bookmarkBloc(gh<_i830.BookmarkStorage>()),
+    gh.lazySingleton<_i691.WishlistRepository>(
+      () => repositoryModule.provideWishlistRepository(
+        gh<_i625.WishlistApiClient>(),
+        gh<_i830.BookmarkStorage>(),
+      ),
     );
     gh.factory<_i661.ParentHomeBloc>(
       () => blocModule.parentHomeBloc(gh<_i90.ParentHomeRepository>()),
@@ -179,6 +190,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i673.QuizResultStorage>(),
       ),
     );
+    gh.factory<_i600.BookmarkBloc>(
+      () => blocModule.bookmarkBloc(gh<_i691.WishlistRepository>()),
+    );
+    gh.factory<_i354.CourseWishlistCubit>(
+      () => blocModule.courseWishlistCubit(gh<_i691.WishlistRepository>()),
+    );
     gh.factory<_i574.ParentScheduleBloc>(
       () => blocModule.parentScheduleBloc(gh<_i87.ParentScheduleRepository>()),
     );
@@ -188,11 +205,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i584.AuthRepository>(),
       ),
     );
-    gh.factory<_i938.QuizBloc>(
-      () => blocModule.quizBloc(
+    gh.factory<_i105.CourseDetailBloc>(
+      () => blocModule.courseDetailBloc(
         gh<_i962.StudentRepository>(),
-        gh<_i584.AuthRepository>(),
-        gh<_i673.QuizResultStorage>(),
+        gh<_i1065.CourseRepository>(),
+        gh<_i691.WishlistRepository>(),
       ),
     );
     gh.factory<_i144.HomeBloc>(
@@ -210,15 +227,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i336.SearchBloc>(
       () => blocModule.searchBloc(gh<_i962.StudentRepository>()),
     );
+    gh.factory<_i938.QuizBloc>(
+      () => blocModule.quizBloc(gh<_i962.StudentRepository>()),
+    );
     gh.factory<_i185.NotificationBloc>(
       () => blocModule.notificationBloc(gh<_i962.StudentRepository>()),
-    );
-    gh.factory<_i105.CourseDetailBloc>(
-      () => blocModule.courseDetailBloc(
-        gh<_i962.StudentRepository>(),
-        gh<_i1065.CourseRepository>(),
-        gh<_i830.BookmarkStorage>(),
-      ),
     );
     return this;
   }

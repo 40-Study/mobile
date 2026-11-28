@@ -247,7 +247,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           builder: (_) => BlocProvider(
             create: (_) => diContainer<LessonBloc>()
               ..add(LessonStarted(item.lessonId!)),
-            child: const LessonDetailScreen(),
+            child: LessonDetailScreen(courseId: item.courseId),
           ),
         ),
       );
