@@ -1,5 +1,4 @@
 import 'parent_flow_fixtures.dart';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
 import 'package:study/core/error/result.dart';
-import 'package:study/data/bookmark_storage.dart';
 import 'package:study/data/theme_storage.dart';
 import 'package:study/features/auth/bloc/account/account_cubit.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
@@ -27,6 +25,7 @@ import 'package:study/features/auth/presentation/login_screen.dart';
 import 'package:study/features/auth/presentation/register_form_screen.dart';
 import 'package:study/features/auth/presentation/register_otp_screen.dart';
 import 'package:study/features/auth/presentation/reset_password_screen.dart';
+import 'package:study/features/auth/presentation/role_registration_screen.dart';
 import 'package:study/features/auth/presentation/security_screen.dart';
 import 'package:study/features/auth/presentation/select_role_screen.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
@@ -60,6 +59,7 @@ import 'package:study/features/parent/repository/parent_schedule_repository.dart
 import 'package:study/features/splash_view.dart';
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
 import 'package:study/features/student/bloc/bookmark/bookmark_bloc.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/home/home_bloc.dart';
@@ -77,6 +77,7 @@ import 'package:study/features/student/presentation/achievement/all_achievements
 import 'package:study/features/student/presentation/achievement/all_certificates_screen.dart';
 import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
 import 'package:study/features/student/presentation/bookmark/bookmark_screen.dart';
+import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/home/home_screen.dart';
 import 'package:study/features/student/presentation/learning/all_courses_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
@@ -97,8 +98,8 @@ import 'package:study/features/student/presentation/search/search_screen.dart';
 import 'package:study/features/student/presentation/settings/help_center_screen.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/presentation/student_shell.dart';
-import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/repository/wishlist_repository.dart';
 import 'package:study/repository/theme_repository.dart';
 import 'package:study/routes/router.dart';
 import 'package:study/theme/style.dart';
@@ -110,6 +111,28 @@ class _StudentRepository extends Mock implements StudentRepository {}
 
 class _CourseRepository extends Mock implements CourseRepository {}
 
+// Wishlist in-memory cho screen fixtures
+class _FakeWishlistRepository implements WishlistRepository {
+  List<WishlistItemModel> items = [];
+
+  @override
+  Stream<WishlistChange> get changes => const Stream.empty();
+
+  @override
+  Future<List<WishlistItemModel>> getWishlist() async => List.of(items);
+
+  @override
+  Future<Set<String>> getWishlistIds() async =>
+      items.map((i) => i.courseId).toSet();
+
+  @override
+  Future<void> add(String courseId) async {}
+
+  @override
+  Future<void> remove(String courseId) async =>
+      items.removeWhere((i) => i.courseId == courseId);
+}
+
 class _ParentLearningRepository extends Mock
     implements ParentLearningRepository {}
 
@@ -120,8 +143,6 @@ class _ParentHomeRepository extends Mock implements ParentHomeRepository {}
 
 class _ParentScheduleRepository extends Mock
     implements ParentScheduleRepository {}
-
-class _QuizStorage extends Mock implements QuizResultStorage {}
 
 const _user = UserModel(
   id: 'user',
@@ -167,6 +188,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const OnboardingScreen(),
   const LoginScreen(),
   const LoginRolePickerScreen(sessionToken: 'session', roles: [_role]),
+  const RoleRegistrationScreen(sessionToken: 'session'),
   const SelectRoleScreen(),
   const RegisterFormScreen(),
   const RegisterOtpScreen(),
@@ -202,6 +224,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const BookmarkScreen(),
   const SearchScreen(),
   const NotificationScreen(),
+  const FamilyLinkScreen(),
   const AllCoursesScreen(),
   const ExploreCoursesScreen(),
   const CourseDetailScreen(),
@@ -283,7 +306,39 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
   ).thenAnswer((_) async => const Result.success([]));
   when(
     () => student.getNotifications(page: any(named: 'page')),
-  ).thenAnswer((_) async => const Result.success((items: <NotificationModel>[], hasMore: false)));
+  ).thenAnswer((_) async => const Result.success((items: <NotificationModel>[], hasMore: false, unreadCount: 0)));
+  when(
+    () => student.notificationMutations,
+  ).thenAnswer((_) => const Stream<void>.empty());
+  when(
+    () => student.getUnreadNotificationCount(),
+  ).thenAnswer((_) async => const Result.success(0));
+  when(() => student.getIncomingLinkRequests()).thenAnswer(
+    (_) async => const Result.success([
+      ParentLinkRequestModel(
+        id: 'link-request',
+        relationship: 'guardian',
+        message: 'Bố muốn theo dõi tiến độ học tập của con',
+        studentEmail: 'student@example.com',
+        parent: LinkUserModel(
+          id: 'parent',
+          username: 'parent',
+          fullName: 'Nguyễn Văn Bố',
+          email: 'parent@example.com',
+        ),
+      ),
+    ]),
+  );
+  when(() => student.getLinkedParents()).thenAnswer(
+    (_) async => const Result.success([
+      LinkedParentModel(
+        id: 'linked-parent',
+        username: 'mother',
+        fullName: 'Trần Thị Mẹ',
+        email: 'mother@example.com',
+      ),
+    ]),
+  );
   when(
     () => student.getCourseDetail(any()),
   ).thenAnswer((_) async => const Result.success(_enrollment));
@@ -310,7 +365,7 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
       ],
     )),
   );
-  final di = GetIt.instance;
+  final di = GetIt.instance..registerSingleton<StudentRepository>(student);
   final parentLearning = _ParentLearningRepository();
   final familyInsights = _FamilyInsightsRepository();
   final parentHome = _ParentHomeRepository();
@@ -358,16 +413,18 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     ..registerSingleton<FamilyInsightsRepository>(familyInsights)
     ..registerSingleton<ParentHomeRepository>(parentHome)
     ..registerSingleton<ParentScheduleRepository>(parentSchedule);
-  final bookmarks = SharedPreferencesBookmarkStorage(prefs);
+  final wishlist = _FakeWishlistRepository();
   di
+    ..registerSingleton<WishlistRepository>(wishlist)
+    ..registerFactory<CourseWishlistCubit>(() => CourseWishlistCubit(wishlist))
     ..registerFactory<HomeBloc>(() => HomeBloc(student))
     ..registerFactory<LearningBloc>(() => LearningBloc(student))
     ..registerFactory<ScheduleBloc>(() => ScheduleBloc(student))
     ..registerFactory<AchievementBloc>(() => AchievementBloc(student, auth))
-    ..registerFactory<BookmarkBloc>(() => BookmarkBloc(bookmarks))
+    ..registerFactory<BookmarkBloc>(() => BookmarkBloc(wishlist))
     ..registerFactory<SearchBloc>(() => SearchBloc(student))
     ..registerFactory<NotificationBloc>(() => NotificationBloc(student))
-    ..registerFactory<QuizBloc>(() => QuizBloc(student, auth, _QuizStorage()))
+    ..registerFactory<QuizBloc>(() => QuizBloc(student))
     ..registerFactory<LessonBloc>(() => LessonBloc(student))
     ..registerFactory<ParentHomeBloc>(() => ParentHomeBloc(parentHome))
     ..registerFactory<ParentLearningBloc>(
@@ -377,7 +434,7 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
       () => ParentScheduleBloc(parentSchedule),
     )
     ..registerFactory<CourseDetailBloc>(
-      () => CourseDetailBloc(student, _CourseRepository(), bookmarks),
+      () => CourseDetailBloc(student, _CourseRepository(), wishlist),
     );
   if (itemCount > 0) await _populateData(itemCount);
 }
@@ -730,27 +787,27 @@ Future<void> _populateData(int count) async {
           id: 'notification-$i',
           title: 'Thông báo $i',
           body: 'Lịch học và bài tập mới đã được cập nhật',
-          type: NotificationType.course,
+          type: NotificationType.courseUpdate,
           createdAt: now.subtract(Duration(hours: i)),
           isRead: i.isEven,
         ),
       ),
       hasMore: false,
+      unreadCount: count ~/ 2,
     )),
   );
-  await prefs.setString(
-    'bookmarks',
-    jsonEncode(
+  // Khớp với số item isRead == false ở trên (i lẻ).
+  when(
+    () => student.getUnreadNotificationCount(),
+  ).thenAnswer((_) async => Result.success(count ~/ 2));
+  (GetIt.instance<WishlistRepository>() as _FakeWishlistRepository).items =
       List.generate(
-        count,
-        (i) => BookmarkModel(
-          id: 'bookmark-$i',
-          itemId: courses[i].id,
-          type: BookmarkType.course,
-          title: courses[i].title,
-          savedAt: now,
-        ).toJson(),
-      ),
+    count,
+    (i) => WishlistItemModel(
+      id: 'wishlist-$i',
+      courseId: courses[i].id,
+      createdAt: now,
+      course: WishlistCourseModel(id: courses[i].id, title: courses[i].title),
     ),
   );
 
