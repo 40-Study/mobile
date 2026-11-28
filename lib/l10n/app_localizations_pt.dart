@@ -3065,4 +3065,237 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get parentAlertPartialTag => 'Incomplete data';
+
+  @override
+  String get studentAttachmentsEmpty => 'No documents yet';
+
+  @override
+  String get studentAttachmentsLocked =>
+      'Complete the required lessons or enroll to access these documents.';
+
+  @override
+  String get studentAttachmentsForbidden =>
+      'You do not have permission to access these documents.';
+
+  @override
+  String get studentAttachmentsUnavailable =>
+      'Documents are unavailable. Please try again later.';
+
+  @override
+  String get studentAttachmentsOpenFailed =>
+      'Could not open this file. Refresh the list and try again.';
+
+  @override
+  String get studentAttachmentsOpen => 'Open document';
+
+  @override
+  String get studentAttachmentsRefresh => 'Refresh documents';
+
+  @override
+  String get studentCertificateNotEligible =>
+      'Complete the course before requesting a certificate.';
+
+  @override
+  String get studentCertificateEnrollmentMissing =>
+      'No valid enrollment was found for this certificate.';
+
+  @override
+  String get parentApiForbidden =>
+      'You don\'t have permission to view this information for your child.';
+
+  @override
+  String get parentApiNotLinked =>
+      'Your account is not linked (or the link is not active yet) with this child.';
+
+  @override
+  String get parentApiLoadFailed => 'Couldn\'t load data. Please try again.';
+
+  @override
+  String parentLearningClassCount(int count) {
+    return '$count classes';
+  }
+
+  @override
+  String get parentLearningFollowClasses =>
+      'Follow the classes your child is taking';
+
+  @override
+  String get parentLearningNoClasses => 'No classes yet';
+
+  @override
+  String get parentLearningPickClass => 'Choose a class';
+
+  @override
+  String parentClassNoClassesMessage(String name) {
+    return '$name hasn\'t joined any class yet.';
+  }
+
+  @override
+  String get parentClassNotFound => 'Class not found';
+
+  @override
+  String get parentClassNotFoundMessage =>
+      'This class doesn\'t belong to your child or is no longer available.';
+
+  @override
+  String get parentClassNoTeacher => 'No teacher assigned yet';
+
+  @override
+  String get parentClassTeaching => 'Teaching';
+
+  @override
+  String get parentClassScheduleLabel => 'Regular schedule';
+
+  @override
+  String get parentClassNoSchedule => 'No regular schedule';
+
+  @override
+  String get parentClassProgressTitle => 'PROGRESS & RESULTS';
+
+  @override
+  String parentClassMetricSessions(int percent) {
+    return 'Sessions ($percent% done)';
+  }
+
+  @override
+  String get parentClassMetricAttendance => 'Attendance';
+
+  @override
+  String get parentClassMetricAverage => 'Average score';
+
+  @override
+  String get parentClassSessionsTitle => 'SESSIONS';
+
+  @override
+  String parentClassSessionCount(int count) {
+    return '$count sessions';
+  }
+
+  @override
+  String get parentClassNoSessions => 'This class has no sessions yet.';
+
+  @override
+  String get parentClassSessionToday => 'Just finished';
+
+  @override
+  String get parentClassSessionCompleted => 'Completed';
+
+  @override
+  String get parentClassSessionInProgress => 'In progress';
+
+  @override
+  String get parentClassSessionUpcoming => 'Upcoming';
+
+  @override
+  String get parentClassSessionCancelled => 'Cancelled';
+
+  @override
+  String get parentClassAttendancePresent => 'Present';
+
+  @override
+  String get parentClassAttendanceAbsent => 'Absent';
+
+  @override
+  String get parentClassAttendanceLate => 'Late';
+
+  @override
+  String get parentClassAttendanceExcused => 'Excused';
+
+  @override
+  String get parentHomeworkNoSubmission => 'Your child hasn\'t submitted yet';
+
+  @override
+  String get parentInsightsPeriodWeek => 'Last 7 days';
+
+  @override
+  String get parentInsightsPeriodMonth => 'Last 4 weeks';
+
+  @override
+  String get parentInsightsNoPeriod => 'No period data yet';
+
+  @override
+  String get parentInsightsAverageScore => 'Average score';
+
+  @override
+  String get parentInsightsAttendanceRate => 'Attendance';
+
+  @override
+  String get parentInsightsSubmitted => 'Submitted';
+
+  @override
+  String get parentInsightsOverdue => 'Overdue';
+
+  @override
+  String get parentInsightsNotesTitle => 'NOTES';
+
+  @override
+  String get parentInsightsNoNotes => 'No warnings in this period.';
+
+  @override
+  String get parentInsightsSeriesTitle => 'OVER THE PERIOD';
+
+  @override
+  String parentInsightsSubmittedCount(int count) {
+    return '$count submitted';
+  }
+
+  @override
+  String parentInsightsPrevious(String value) {
+    return 'Previous: $value';
+  }
+
+  @override
+  String get parentInsightsRuleBased =>
+      'Figures are computed by fixed rules from grades, submissions and attendance (no AI).';
+
+  @override
+  String parentRecommendedLessons(int count) {
+    return '$count lessons';
+  }
+
+  @override
+  String get parentRecommendedFree => 'Free';
+
+  @override
+  String get parentRecommendedRuleSubtitle =>
+      'Based on the courses your child is taking';
+
+  @override
+  String parentCourseReviews(int count) {
+    return '$count reviews';
+  }
+
+  @override
+  String parentCourseStudents(int count) {
+    return '$count students';
+  }
+
+  @override
+  String get parentCourseObjectives => 'WHAT YOUR CHILD WILL LEARN';
+
+  @override
+  String get parentCourseSpecLevel => 'Level';
+
+  @override
+  String get parentCourseSpecLessons => 'Lessons';
+
+  @override
+  String get parentCourseSpecDuration => 'Duration';
+
+  @override
+  String parentCourseDurationMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get parentCourseLevelBeginner => 'Beginner';
+
+  @override
+  String get parentCourseLevelIntermediate => 'Intermediate';
+
+  @override
+  String get parentCourseLevelAdvanced => 'Advanced';
+
+  @override
+  String get parentCourseLevelAll => 'All levels';
 }

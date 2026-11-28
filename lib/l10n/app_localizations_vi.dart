@@ -3029,4 +3029,235 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentAlertPartialTag => 'Chưa đủ dữ liệu';
+
+  @override
+  String get studentAttachmentsEmpty => 'Chưa có tài liệu';
+
+  @override
+  String get studentAttachmentsLocked =>
+      'Hãy hoàn thành bài học bắt buộc hoặc ghi danh để xem tài liệu.';
+
+  @override
+  String get studentAttachmentsForbidden =>
+      'Bạn không có quyền xem tài liệu này.';
+
+  @override
+  String get studentAttachmentsUnavailable =>
+      'Tài liệu chưa khả dụng. Vui lòng thử lại sau.';
+
+  @override
+  String get studentAttachmentsOpenFailed =>
+      'Không mở được tệp. Hãy tải lại danh sách và thử lại.';
+
+  @override
+  String get studentAttachmentsOpen => 'Mở tài liệu';
+
+  @override
+  String get studentAttachmentsRefresh => 'Tải lại tài liệu';
+
+  @override
+  String get studentCertificateNotEligible =>
+      'Hãy hoàn thành khóa học trước khi nhận chứng chỉ.';
+
+  @override
+  String get studentCertificateEnrollmentMissing =>
+      'Không tìm thấy ghi danh hợp lệ để cấp chứng chỉ.';
+
+  @override
+  String get parentApiForbidden =>
+      'Bạn chưa được cấp quyền xem thông tin này của con.';
+
+  @override
+  String get parentApiNotLinked =>
+      'Tài khoản chưa liên kết (hoặc liên kết chưa kích hoạt) với con này.';
+
+  @override
+  String get parentApiLoadFailed => 'Không tải được dữ liệu. Vui lòng thử lại.';
+
+  @override
+  String parentLearningClassCount(int count) {
+    return '$count lớp';
+  }
+
+  @override
+  String get parentLearningFollowClasses => 'Theo dõi các lớp con đang học';
+
+  @override
+  String get parentLearningNoClasses => 'Chưa có lớp học nào';
+
+  @override
+  String get parentLearningPickClass => 'Chọn lớp học';
+
+  @override
+  String parentClassNoClassesMessage(String name) {
+    return '$name chưa tham gia lớp học nào.';
+  }
+
+  @override
+  String get parentClassNotFound => 'Không tìm thấy lớp học';
+
+  @override
+  String get parentClassNotFoundMessage =>
+      'Lớp này không thuộc về con hoặc không còn khả dụng.';
+
+  @override
+  String get parentClassNoTeacher => 'Chưa có giáo viên phụ trách';
+
+  @override
+  String get parentClassTeaching => 'Đang giảng dạy';
+
+  @override
+  String get parentClassScheduleLabel => 'Lịch học cố định';
+
+  @override
+  String get parentClassNoSchedule => 'Chưa có lịch cố định';
+
+  @override
+  String get parentClassProgressTitle => 'TIẾN ĐỘ & KẾT QUẢ HỌC TẬP';
+
+  @override
+  String parentClassMetricSessions(int percent) {
+    return 'Buổi ($percent% xong)';
+  }
+
+  @override
+  String get parentClassMetricAttendance => 'Chuyên cần';
+
+  @override
+  String get parentClassMetricAverage => 'Điểm trung bình';
+
+  @override
+  String get parentClassSessionsTitle => 'LỘ TRÌNH & DANH SÁCH BUỔI HỌC';
+
+  @override
+  String parentClassSessionCount(int count) {
+    return '$count buổi';
+  }
+
+  @override
+  String get parentClassNoSessions => 'Lớp chưa có buổi học nào.';
+
+  @override
+  String get parentClassSessionToday => 'Vừa hoàn thành';
+
+  @override
+  String get parentClassSessionCompleted => 'Đã học';
+
+  @override
+  String get parentClassSessionInProgress => 'Đang diễn ra';
+
+  @override
+  String get parentClassSessionUpcoming => 'Sắp diễn ra';
+
+  @override
+  String get parentClassSessionCancelled => 'Đã hủy';
+
+  @override
+  String get parentClassAttendancePresent => 'Có mặt';
+
+  @override
+  String get parentClassAttendanceAbsent => 'Vắng';
+
+  @override
+  String get parentClassAttendanceLate => 'Đi muộn';
+
+  @override
+  String get parentClassAttendanceExcused => 'Vắng có phép';
+
+  @override
+  String get parentHomeworkNoSubmission => 'Con chưa nộp bài';
+
+  @override
+  String get parentInsightsPeriodWeek => '7 ngày gần nhất';
+
+  @override
+  String get parentInsightsPeriodMonth => '4 tuần gần nhất';
+
+  @override
+  String get parentInsightsNoPeriod => 'Chưa có dữ liệu kỳ học';
+
+  @override
+  String get parentInsightsAverageScore => 'Điểm TB';
+
+  @override
+  String get parentInsightsAttendanceRate => 'Chuyên cần';
+
+  @override
+  String get parentInsightsSubmitted => 'Bài đã nộp';
+
+  @override
+  String get parentInsightsOverdue => 'Bài quá hạn';
+
+  @override
+  String get parentInsightsNotesTitle => 'GHI CHÚ';
+
+  @override
+  String get parentInsightsNoNotes => 'Không có cảnh báo nào trong kỳ này.';
+
+  @override
+  String get parentInsightsSeriesTitle => 'DIỄN BIẾN TRONG KỲ';
+
+  @override
+  String parentInsightsSubmittedCount(int count) {
+    return '$count bài nộp';
+  }
+
+  @override
+  String parentInsightsPrevious(String value) {
+    return 'Kỳ trước: $value';
+  }
+
+  @override
+  String get parentInsightsRuleBased =>
+      'Số liệu tính theo luật từ điểm, bài nộp và điểm danh (không dùng AI).';
+
+  @override
+  String parentRecommendedLessons(int count) {
+    return '$count bài học';
+  }
+
+  @override
+  String get parentRecommendedFree => 'Miễn phí';
+
+  @override
+  String get parentRecommendedRuleSubtitle => 'Dựa trên các khóa con đang học';
+
+  @override
+  String parentCourseReviews(int count) {
+    return '$count đánh giá';
+  }
+
+  @override
+  String parentCourseStudents(int count) {
+    return '$count học viên';
+  }
+
+  @override
+  String get parentCourseObjectives => 'MỤC TIÊU KHÓA HỌC';
+
+  @override
+  String get parentCourseSpecLevel => 'Trình độ';
+
+  @override
+  String get parentCourseSpecLessons => 'Số bài học';
+
+  @override
+  String get parentCourseSpecDuration => 'Thời lượng';
+
+  @override
+  String parentCourseDurationMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String get parentCourseLevelBeginner => 'Cơ bản';
+
+  @override
+  String get parentCourseLevelIntermediate => 'Trung cấp';
+
+  @override
+  String get parentCourseLevelAdvanced => 'Nâng cao';
+
+  @override
+  String get parentCourseLevelAll => 'Mọi trình độ';
 }

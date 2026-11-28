@@ -5534,6 +5534,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Incomplete data'**
   String get parentAlertPartialTag;
+
+  /// No description provided for @studentAttachmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet'**
+  String get studentAttachmentsEmpty;
+
+  /// No description provided for @studentAttachmentsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the required lessons or enroll to access these documents.'**
+  String get studentAttachmentsLocked;
+
+  /// No description provided for @studentAttachmentsForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to access these documents.'**
+  String get studentAttachmentsForbidden;
+
+  /// No description provided for @studentAttachmentsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents are unavailable. Please try again later.'**
+  String get studentAttachmentsUnavailable;
+
+  /// No description provided for @studentAttachmentsOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this file. Refresh the list and try again.'**
+  String get studentAttachmentsOpenFailed;
+
+  /// No description provided for @studentAttachmentsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open document'**
+  String get studentAttachmentsOpen;
+
+  /// No description provided for @studentAttachmentsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh documents'**
+  String get studentAttachmentsRefresh;
+
+  /// No description provided for @studentCertificateNotEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the course before requesting a certificate.'**
+  String get studentCertificateNotEligible;
+
+  /// No description provided for @studentCertificateEnrollmentMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid enrollment was found for this certificate.'**
+  String get studentCertificateEnrollmentMissing;
+
+  /// No description provided for @parentApiForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to view this information for your child.'**
+  String get parentApiForbidden;
+
+  /// No description provided for @parentApiNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not linked (or the link is not active yet) with this child.'**
+  String get parentApiNotLinked;
+
+  /// No description provided for @parentApiLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load data. Please try again.'**
+  String get parentApiLoadFailed;
+
+  /// No description provided for @parentLearningClassCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} classes'**
+  String parentLearningClassCount(int count);
+
+  /// No description provided for @parentLearningFollowClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the classes your child is taking'**
+  String get parentLearningFollowClasses;
+
+  /// No description provided for @parentLearningNoClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes yet'**
+  String get parentLearningNoClasses;
+
+  /// No description provided for @parentLearningPickClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a class'**
+  String get parentLearningPickClass;
+
+  /// No description provided for @parentClassNoClassesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} hasn\'t joined any class yet.'**
+  String parentClassNoClassesMessage(String name);
+
+  /// No description provided for @parentClassNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Class not found'**
+  String get parentClassNotFound;
+
+  /// No description provided for @parentClassNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This class doesn\'t belong to your child or is no longer available.'**
+  String get parentClassNotFoundMessage;
+
+  /// No description provided for @parentClassNoTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'No teacher assigned yet'**
+  String get parentClassNoTeacher;
+
+  /// No description provided for @parentClassTeaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching'**
+  String get parentClassTeaching;
+
+  /// No description provided for @parentClassScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular schedule'**
+  String get parentClassScheduleLabel;
+
+  /// No description provided for @parentClassNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No regular schedule'**
+  String get parentClassNoSchedule;
+
+  /// No description provided for @parentClassProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PROGRESS & RESULTS'**
+  String get parentClassProgressTitle;
+
+  /// No description provided for @parentClassMetricSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions ({percent}% done)'**
+  String parentClassMetricSessions(int percent);
+
+  /// No description provided for @parentClassMetricAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get parentClassMetricAttendance;
+
+  /// No description provided for @parentClassMetricAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average score'**
+  String get parentClassMetricAverage;
+
+  /// No description provided for @parentClassSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SESSIONS'**
+  String get parentClassSessionsTitle;
+
+  /// No description provided for @parentClassSessionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions'**
+  String parentClassSessionCount(int count);
+
+  /// No description provided for @parentClassNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'This class has no sessions yet.'**
+  String get parentClassNoSessions;
+
+  /// No description provided for @parentClassSessionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Just finished'**
+  String get parentClassSessionToday;
+
+  /// No description provided for @parentClassSessionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get parentClassSessionCompleted;
+
+  /// No description provided for @parentClassSessionInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get parentClassSessionInProgress;
+
+  /// No description provided for @parentClassSessionUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get parentClassSessionUpcoming;
+
+  /// No description provided for @parentClassSessionCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get parentClassSessionCancelled;
+
+  /// No description provided for @parentClassAttendancePresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get parentClassAttendancePresent;
+
+  /// No description provided for @parentClassAttendanceAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get parentClassAttendanceAbsent;
+
+  /// No description provided for @parentClassAttendanceLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get parentClassAttendanceLate;
+
+  /// No description provided for @parentClassAttendanceExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get parentClassAttendanceExcused;
+
+  /// No description provided for @parentHomeworkNoSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child hasn\'t submitted yet'**
+  String get parentHomeworkNoSubmission;
+
+  /// No description provided for @parentInsightsPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get parentInsightsPeriodWeek;
+
+  /// No description provided for @parentInsightsPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 4 weeks'**
+  String get parentInsightsPeriodMonth;
+
+  /// No description provided for @parentInsightsNoPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No period data yet'**
+  String get parentInsightsNoPeriod;
+
+  /// No description provided for @parentInsightsAverageScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Average score'**
+  String get parentInsightsAverageScore;
+
+  /// No description provided for @parentInsightsAttendanceRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get parentInsightsAttendanceRate;
+
+  /// No description provided for @parentInsightsSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get parentInsightsSubmitted;
+
+  /// No description provided for @parentInsightsOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get parentInsightsOverdue;
+
+  /// No description provided for @parentInsightsNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NOTES'**
+  String get parentInsightsNotesTitle;
+
+  /// No description provided for @parentInsightsNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No warnings in this period.'**
+  String get parentInsightsNoNotes;
+
+  /// No description provided for @parentInsightsSeriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OVER THE PERIOD'**
+  String get parentInsightsSeriesTitle;
+
+  /// No description provided for @parentInsightsSubmittedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} submitted'**
+  String parentInsightsSubmittedCount(int count);
+
+  /// No description provided for @parentInsightsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous: {value}'**
+  String parentInsightsPrevious(String value);
+
+  /// No description provided for @parentInsightsRuleBased.
+  ///
+  /// In en, this message translates to:
+  /// **'Figures are computed by fixed rules from grades, submissions and attendance (no AI).'**
+  String get parentInsightsRuleBased;
+
+  /// No description provided for @parentRecommendedLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lessons'**
+  String parentRecommendedLessons(int count);
+
+  /// No description provided for @parentRecommendedFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get parentRecommendedFree;
+
+  /// No description provided for @parentRecommendedRuleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the courses your child is taking'**
+  String get parentRecommendedRuleSubtitle;
+
+  /// No description provided for @parentCourseReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String parentCourseReviews(int count);
+
+  /// No description provided for @parentCourseStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students'**
+  String parentCourseStudents(int count);
+
+  /// No description provided for @parentCourseObjectives.
+  ///
+  /// In en, this message translates to:
+  /// **'WHAT YOUR CHILD WILL LEARN'**
+  String get parentCourseObjectives;
+
+  /// No description provided for @parentCourseSpecLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get parentCourseSpecLevel;
+
+  /// No description provided for @parentCourseSpecLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get parentCourseSpecLessons;
+
+  /// No description provided for @parentCourseSpecDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get parentCourseSpecDuration;
+
+  /// No description provided for @parentCourseDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String parentCourseDurationMinutes(int count);
+
+  /// No description provided for @parentCourseLevelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get parentCourseLevelBeginner;
+
+  /// No description provided for @parentCourseLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get parentCourseLevelIntermediate;
+
+  /// No description provided for @parentCourseLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get parentCourseLevelAdvanced;
+
+  /// No description provided for @parentCourseLevelAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All levels'**
+  String get parentCourseLevelAll;
 }
 
 class _AppLocalizationsDelegate
