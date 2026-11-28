@@ -13,8 +13,11 @@ class ManageChildrenLoading extends ManageChildrenState {
 }
 
 class ManageChildrenSuccess extends ManageChildrenState {
-  const ManageChildrenSuccess(this.children);
+  const ManageChildrenSuccess(this.children, {this.childrenChanged = false});
   final List<UserModel> children;
+
+  // True khi tập con khác lần load đầu (unlink / con mới accept)
+  final bool childrenChanged;
 }
 
 class ManageChildrenFailure extends ManageChildrenState {

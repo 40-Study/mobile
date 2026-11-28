@@ -9,16 +9,30 @@ class ManageChildrenCubit extends Cubit<ManageChildrenState> {
       : super(const ManageChildrenInitial());
 
   final AuthRepository _authRepository;
+  Set<String>? _baselineIds;
+  bool _childrenChanged = false;
+  // Bỏ response cũ khi refresh chồng nhau
+  int _loadSeq = 0;
 
   Future<void> loadChildren() async {
+    final seq = ++_loadSeq;
     emit(const ManageChildrenLoading());
 
     try {
       final children = await _authRepository.getChildren();
-      emit(ManageChildrenSuccess(children));
+      if (isClosed || seq != _loadSeq) return;
+      final ids = children.map((c) => c.id).toSet();
+      final baseline = _baselineIds ??= ids;
+      // Sticky flag để màn mở biết cần sync family scope khi quay lại
+      _childrenChanged = _childrenChanged ||
+          ids.length != baseline.length ||
+          !ids.containsAll(baseline);
+      emit(ManageChildrenSuccess(children, childrenChanged: _childrenChanged));
     } on DioException catch (e) {
+      if (isClosed || seq != _loadSeq) return;
       emit(ManageChildrenFailure(AuthErrorHandler.extractMessage(e)));
     } catch (e) {
+      if (isClosed || seq != _loadSeq) return;
       emit(ManageChildrenFailure('Lỗi: $e'));
     }
   }

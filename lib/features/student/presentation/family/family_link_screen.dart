@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/family_link/family_link_cubit.dart';
 import 'package:study/features/student/bloc/family_link/family_link_state.dart';
 import 'package:study/features/student/data/models/family_link_model.dart';
+import 'package:study/features/student/presentation/family/family_link_failure_message.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -13,7 +16,9 @@ class FamilyLinkScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => FamilyLinkCubit(context.read<StudentRepository>())..load(),
+      // StudentRepository chỉ đăng ký trong DI, không có RepositoryProvider
+      // trên widget tree nên context.read sẽ ném ProviderNotFoundException.
+      create: (_) => FamilyLinkCubit(diContainer<StudentRepository>())..load(),
       child: const _FamilyLinkContent(),
     );
   }
@@ -26,19 +31,55 @@ class _FamilyLinkContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Liên kết gia đình')),
-      body: BlocBuilder<FamilyLinkCubit, FamilyLinkState>(
+      body: BlocConsumer<FamilyLinkCubit, FamilyLinkState>(
+        // SnackBar chỉ khi có notice mới từ server
+        listenWhen: (prev, curr) =>
+            curr is FamilyLinkSuccess &&
+            curr.notice != null &&
+            (prev is! FamilyLinkSuccess || prev.notice != curr.notice),
+        listener: (context, state) {
+          final notice = (state as FamilyLinkSuccess).notice!;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(_noticeText(context, notice)),
+                backgroundColor: notice.isError ? null : Colors.green,
+              ),
+            );
+        },
         builder: (context, state) {
           return switch (state) {
             FamilyLinkInitial() || FamilyLinkLoading() => const Center(
-                child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(),
+            ),
+            FamilyLinkFailure(:final failure) => _ErrorView(
+              message: familyLinkFailureText(
+                AppLocalizations.of(context)!,
+                failure,
+                fallback: AppLocalizations.of(context)!.studentFamilyLoadFailed,
               ),
-            FamilyLinkFailure(:final message) => _ErrorView(message: message),
+            ),
             FamilyLinkSuccess() => _SuccessView(state: state),
           };
         },
       ),
     );
   }
+}
+
+String _noticeText(BuildContext context, FamilyLinkNotice notice) {
+  final l10n = AppLocalizations.of(context)!;
+  final fallback = switch (notice.type) {
+    FamilyLinkNoticeType.accepted => l10n.studentFamilyAccepted,
+    FamilyLinkNoticeType.rejected => l10n.studentFamilyRejected,
+    FamilyLinkNoticeType.unlinked => l10n.studentFamilyUnlinked,
+    FamilyLinkNoticeType.respondFailed => l10n.studentFamilyRespondFailed,
+    FamilyLinkNoticeType.unlinkFailed => l10n.studentFamilyUnlinkFailed,
+  };
+  final failure = notice.failure;
+  if (failure == null) return fallback;
+  return familyLinkFailureText(l10n, failure, fallback: fallback);
 }
 
 class _ErrorView extends StatelessWidget {
@@ -72,46 +113,73 @@ class _SuccessView extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
+    final l10n = AppLocalizations.of(context)!;
     final hasPending = state.pendingRequests.isNotEmpty;
     final hasLinked = state.linkedParents.isNotEmpty;
-
-    if (!hasPending && !hasLinked) {
-      return const _EmptyView();
-    }
+    final pendingFailure = state.pendingRequestsFailure;
+    final linkedFailure = state.linkedParentsFailure;
+    final showPending = hasPending || pendingFailure != null;
+    final showLinked = hasLinked || linkedFailure != null;
+    void onRetry() => context.read<FamilyLinkCubit>().refresh();
 
     return RefreshIndicator(
       onRefresh: () => context.read<FamilyLinkCubit>().refresh(),
+      // Always scrollable để kéo làm mới được cả màn rỗng
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          if (hasPending) ...[
+          if (!showPending && !showLinked) const _EmptyView(),
+          if (showPending) ...[
             Text(
               'Yêu cầu liên kết',
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             AppSpacing.vGap8,
+            if (pendingFailure != null)
+              _SectionError(
+                key: const Key('family_link_pending_error'),
+                message: familyLinkFailureText(
+                  l10n,
+                  pendingFailure,
+                  fallback: l10n.studentFamilyRequestsLoadFailed,
+                ),
+                onRetry: state.isResponding ? null : onRetry,
+              ),
             ...state.pendingRequests.map(
               (r) => _PendingRequestCard(
                 request: r,
-                isResponding: state.isResponding,
+                isBusy: state.isResponding,
+                isRespondingThis: state.respondingRequestId == r.id,
               ),
             ),
             AppSpacing.vGap24,
           ],
-          if (hasLinked) ...[
+          if (showLinked) ...[
             Text(
               'Phụ huynh đã liên kết',
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             AppSpacing.vGap8,
+            if (linkedFailure != null)
+              _SectionError(
+                key: const Key('family_link_parents_error'),
+                message: familyLinkFailureText(
+                  l10n,
+                  linkedFailure,
+                  fallback: l10n.studentFamilyParentsLoadFailed,
+                ),
+                onRetry: state.isResponding ? null : onRetry,
+              ),
             ...state.linkedParents.map(
               (p) => _LinkedParentCard(
                 parent: p,
-                isResponding: state.isResponding,
+                isBusy: state.isResponding,
+                isUnlinkingThis: state.unlinkingParentId == p.id,
               ),
             ),
           ],
-          if (!hasLinked && hasPending)
+          if (!showLinked && hasPending)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: Text(
@@ -120,6 +188,39 @@ class _SuccessView extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _SectionError extends StatelessWidget {
+  const _SectionError({super.key, required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      color: cs.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: cs.onErrorContainer),
+              ),
+            ),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context)!.tryAgainButton),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -165,20 +266,13 @@ class _EmptyView extends StatelessWidget {
 class _PendingRequestCard extends StatelessWidget {
   const _PendingRequestCard({
     required this.request,
-    required this.isResponding,
+    required this.isBusy,
+    required this.isRespondingThis,
   });
 
   final ParentLinkRequestModel request;
-  final bool isResponding;
-
-  String _relationshipLabel(String relationship) {
-    return switch (relationship) {
-      'parent' => 'Phụ huynh',
-      'guardian' => 'Người giám hộ',
-      'grandparent' => 'Ông/Bà',
-      _ => 'Người thân',
-    };
-  }
+  final bool isBusy;
+  final bool isRespondingThis;
 
   @override
   Widget build(BuildContext context) {
@@ -207,11 +301,25 @@ class _PendingRequestCard extends StatelessWidget {
                     children: [
                       Text(
                         parent?.fullName ?? parent?.username ?? 'Phụ huynh',
-                        style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                        style: tt.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                      if (parent != null && parent.email.isNotEmpty)
+                        Text(
+                          parent.email,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                       Text(
-                        _relationshipLabel(request.relationship),
-                        style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                        familyLinkRelationshipText(
+                          AppLocalizations.of(context)!,
+                          request.relationship,
+                        ),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -236,17 +344,31 @@ class _PendingRequestCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
+                if (isRespondingThis) ...[
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  AppSpacing.hGap12,
+                ],
                 OutlinedButton(
-                  onPressed: isResponding
+                  onPressed: isBusy
                       ? null
-                      : () => _respond(context, accept: false),
+                      : () => context.read<FamilyLinkCubit>().respondToRequest(
+                          request.id,
+                          accept: false,
+                        ),
                   child: const Text('Từ chối'),
                 ),
                 AppSpacing.hGap8,
                 FilledButton(
-                  onPressed: isResponding
+                  onPressed: isBusy
                       ? null
-                      : () => _respond(context, accept: true),
+                      : () => context.read<FamilyLinkCubit>().respondToRequest(
+                          request.id,
+                          accept: true,
+                        ),
                   child: const Text('Chấp nhận'),
                 ),
               ],
@@ -256,44 +378,18 @@ class _PendingRequestCard extends StatelessWidget {
       ),
     );
   }
-
-  Future<void> _respond(BuildContext context, {required bool accept}) async {
-    final success = await context
-        .read<FamilyLinkCubit>()
-        .respondToRequest(request.id, accept: accept);
-
-    if (!context.mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          success
-              ? (accept ? 'Đã chấp nhận liên kết' : 'Đã từ chối liên kết')
-              : 'Không thể xử lý yêu cầu',
-        ),
-        backgroundColor: success ? Colors.green : null,
-      ),
-    );
-  }
 }
 
 class _LinkedParentCard extends StatelessWidget {
   const _LinkedParentCard({
     required this.parent,
-    required this.isResponding,
+    required this.isBusy,
+    required this.isUnlinkingThis,
   });
 
   final LinkedParentModel parent;
-  final bool isResponding;
-
-  String _relationshipLabel(String relationship) {
-    return switch (relationship) {
-      'parent' => 'Phụ huynh',
-      'guardian' => 'Người giám hộ',
-      'grandparent' => 'Ông/Bà',
-      _ => 'Người thân',
-    };
-  }
+  final bool isBusy;
+  final bool isUnlinkingThis;
 
   @override
   Widget build(BuildContext context) {
@@ -313,14 +409,25 @@ class _LinkedParentCard extends StatelessWidget {
           style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          _relationshipLabel(parent.relationship),
+          familyLinkRelationshipText(
+            AppLocalizations.of(context)!,
+            parent.relationship,
+          ),
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
-        trailing: IconButton(
-          icon: Icon(Icons.link_off, color: cs.error),
-          onPressed: isResponding ? null : () => _confirmUnlink(context),
-          tooltip: 'Hủy liên kết',
-        ),
+        trailing: isUnlinkingThis
+            ? const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : IconButton(
+                icon: Icon(Icons.link_off, color: cs.error),
+                onPressed: isBusy ? null : () => _confirmUnlink(context),
+                tooltip: AppLocalizations.of(
+                  context,
+                )!.studentFamilyUnlinkTooltip,
+              ),
       ),
     );
   }
@@ -345,19 +452,10 @@ class _LinkedParentCard extends StatelessWidget {
           ),
         ],
       ),
-    ).then((confirmed) async {
+    ).then((confirmed) {
       if (confirmed != true || !context.mounted) return;
-
-      final success = await context.read<FamilyLinkCubit>().unlinkParent(parent.id);
-
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(success ? 'Đã hủy liên kết' : 'Không thể hủy liên kết'),
-          backgroundColor: success ? Colors.green : null,
-        ),
-      );
+      // Kết quả hiển thị qua notice của cubit
+      context.read<FamilyLinkCubit>().unlinkParent(parent.id);
     });
   }
 }
