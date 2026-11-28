@@ -35,18 +35,27 @@ class EditProfileEmailField extends StatelessWidget {
                   children: [
                     Text(
                       l10n.emailLabel,
-                      style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
-                    const SizedBox(height: 2), // ponytail: no token for 2px, keep literal
+                    const SizedBox(
+                      height: 2,
+                    ), // ponytail: no token for 2px, keep literal
                     Text(
                       email,
-                      style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                      style: tt.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
+                ),
                 decoration: BoxDecoration(
                   color: AchievementColors.green.withValues(alpha: 0.1),
                   borderRadius: AppRadius.borderMd,

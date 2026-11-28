@@ -100,9 +100,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 Future<void>.delayed(const Duration(milliseconds: 400), () {
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.resetPasswordButton),
-                    ),
+                    SnackBar(content: Text(l10n.resetPasswordButton)),
                   );
                   navigator.pushAndRemoveAll(Routes.login);
                 });

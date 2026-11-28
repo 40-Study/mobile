@@ -10,10 +10,7 @@ sealed class AuthState extends Equatable {
 final class AuthInitial extends AuthState {}
 
 final class AuthAuthenticated extends AuthState {
-  const AuthAuthenticated({
-    required this.user,
-    this.activeProfile,
-  });
+  const AuthAuthenticated({required this.user, this.activeProfile});
 
   final UserModel user;
   final ProfileModel? activeProfile;
@@ -32,8 +29,7 @@ final class AuthAuthenticated extends AuthState {
 
   /// Check if current user is an organization owner.
   bool get isOrganizationOwner =>
-      roleName?.contains('OWNER') == true ||
-      roleName?.contains('ORG') == true;
+      roleName?.contains('OWNER') == true || roleName?.contains('ORG') == true;
 
   /// Check if current user is a system admin.
   bool get isAdmin =>

@@ -32,7 +32,8 @@ class EditProfileAvatar extends StatelessWidget {
 
         if (authState is AuthAuthenticated) {
           avatarUrl = authState.user.avatarUrl;
-          final name = authState.user.fullName ?? authState.user.username ?? 'U';
+          final name =
+              authState.user.fullName ?? authState.user.username ?? 'U';
           initials = name.isNotEmpty ? name[0].toUpperCase() : '?';
         }
 

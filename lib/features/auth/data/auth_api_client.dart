@@ -46,9 +46,7 @@ abstract class AuthApiClient {
   /// 2.6 Refresh Token
   /// POST /auth/refresh-token
   @POST('/api/auth/refresh-token')
-  Future<HttpResponse<dynamic>> refreshToken(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<HttpResponse<dynamic>> refreshToken(@Body() Map<String, dynamic> body);
 
   /// 2.7 Quên mật khẩu - Bước 1: Request OTP
   /// POST /auth/reset-password/request
@@ -142,7 +140,9 @@ abstract class AuthApiClient {
   /// 2.15 Hủy liên kết tài khoản OAuth
   /// DELETE /auth/linked-accounts/:provider
   @DELETE('/api/auth/linked-accounts/{provider}')
-  Future<HttpResponse<dynamic>> unlinkAccount(@Path('provider') String provider);
+  Future<HttpResponse<dynamic>> unlinkAccount(
+    @Path('provider') String provider,
+  );
 
   // ============================================================================
   // OAuth APIs

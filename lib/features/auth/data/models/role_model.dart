@@ -21,8 +21,10 @@ Object? _readRoleName(Map<dynamic, dynamic> json, String key) {
 abstract class RoleModel with _$RoleModel {
   const factory RoleModel({
     required String id,
+
     /// 'name' from system-roles or 'role_name' from UnifiedRoleDto
     @JsonKey(readValue: _readRoleName) required String name,
+
     /// 'system' or 'organization'
     String? type,
     @JsonKey(name: 'display_name') String? displayName,

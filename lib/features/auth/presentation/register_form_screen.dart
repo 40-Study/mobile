@@ -202,7 +202,10 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                                     borderRadius: AppRadius.borderXl,
                                   ),
                                   child: Text(
-                                    RoleUtils.getLabel(_selectedRole!.name),
+                                    RoleUtils.labelOf(
+                                      context,
+                                      _selectedRole!.name,
+                                    ),
                                     style: TextStyle(
                                       color: cs.onPrimaryContainer,
                                       fontWeight: FontWeight.w500,

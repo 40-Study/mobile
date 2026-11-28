@@ -24,7 +24,10 @@ class LinkedAccountItem extends StatelessWidget {
 
     return ListTile(
       onTap: isLoading ? null : onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
       leading: Container(
         width: 48,
         height: 48,
@@ -58,7 +61,10 @@ class LinkedAccountItem extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 6,
+              ),
               decoration: BoxDecoration(
                 color: isLinked ? cs.errorContainer : cs.primaryContainer,
                 borderRadius: AppRadius.borderXl,

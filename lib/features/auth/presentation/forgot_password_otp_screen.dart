@@ -49,9 +49,9 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen>
   void _onVerify(String email) {
     final l10n = AppLocalizations.of(context)!;
     if (_otp.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorInvalidOtp)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.errorInvalidOtp)));
       return;
     }
     _forgotPasswordBloc.add(ForgotPasswordOTPVerified(email: email, otp: _otp));

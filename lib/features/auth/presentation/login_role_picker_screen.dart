@@ -80,6 +80,16 @@ class _LoginRolePickerScreenState extends State<LoginRolePickerScreen>
               if (!mounted) return;
               navigator.pushAndRemoveAll(Routes.app);
             });
+          } else if (state is LoginRoleUnsupported) {
+            // Pending session đã bị server tiêu thụ → về login thay vì cho chọn lại
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  AppLocalizations.of(context)!.authOrgRoleUnsupported,
+                ),
+              ),
+            );
+            navigator.pushAndRemoveAll(Routes.login);
           } else if (state is LoginFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -183,9 +193,7 @@ class _LoginRolePickerScreenState extends State<LoginRolePickerScreen>
           // Subtitle
           Text(
             l10n.chooseProfileSubtitle,
-            style: tt.bodySmall?.copyWith(
-              color: cs.slate500,
-            ),
+            style: tt.bodySmall?.copyWith(color: cs.slate500),
             textAlign: TextAlign.center,
           ),
         ],

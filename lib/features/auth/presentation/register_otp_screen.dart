@@ -83,11 +83,9 @@ class _RegisterOtpScreenState extends State<RegisterOtpScreen>
                 anim.succeed();
                 Future<void>.delayed(AppDurations.authRegisterSuccess, () {
                   if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(l10n.registerButton),
-                    ),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(l10n.registerButton)));
                   navigator.pushAndRemoveAll(Routes.login);
                 });
               case RegisterOTPSent():

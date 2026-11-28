@@ -140,7 +140,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   label: l10n.fullNameLabel,
                   icon: Icons.person_outline_rounded,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Vui lòng nhập họ tên';
+                    if (v == null || v.trim().isEmpty)
+                      return l10n.authFullNameRequired;
                     if (v.trim().length < 2) return 'Họ tên ít nhất 2 ký tự';
                     return null;
                   },
@@ -260,9 +261,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     context.read<AccountCubit>().updateAccount(
-          fullName: _nameController.text.trim(),
-          phone: _formatPhoneForApi(),
-          dateOfBirth: _formatDateForApi(),
-        );
+      fullName: _nameController.text.trim(),
+      phone: _formatPhoneForApi(),
+      dateOfBirth: _formatDateForApi(),
+    );
   }
 }

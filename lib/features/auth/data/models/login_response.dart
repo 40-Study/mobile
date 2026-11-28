@@ -58,7 +58,9 @@ abstract class LoginResponse with _$LoginResponse {
     @Default([]) List<RoleModel> roles,
 
     /// True nếu cần chọn organization
-    @JsonKey(name: 'requires_org_selection') @Default(false) bool requiresOrgSelection,
+    @JsonKey(name: 'requires_org_selection')
+    @Default(false)
+    bool requiresOrgSelection,
   }) = _LoginResponse;
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) =>

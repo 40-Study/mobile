@@ -4,8 +4,8 @@ import 'package:study/features/auth/repository/auth_repository.dart';
 
 class AccountCubit extends Cubit<AccountState> {
   AccountCubit({required AuthRepository authRepository})
-      : _authRepository = authRepository,
-        super(const AccountInitial());
+    : _authRepository = authRepository,
+      super(const AccountInitial());
 
   final AuthRepository _authRepository;
 

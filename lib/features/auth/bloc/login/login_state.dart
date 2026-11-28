@@ -38,15 +38,18 @@ final class LoginNeedsRoleSelection extends LoginState {
 
 /// Cần đăng ký role mới (0 roles - sau login không có role nào).
 final class LoginNeedsRoleRegistration extends LoginState {
-  const LoginNeedsRoleRegistration({
-    required this.sessionToken,
-    this.user,
-  });
+  const LoginNeedsRoleRegistration({required this.sessionToken, this.user});
   final String sessionToken;
   final UserModel? user;
 
   @override
   List<Object?> get props => [sessionToken, user];
+}
+
+/// Server đã cấp phiên cho vai trò tổ chức nhưng mobile chưa có shell → đã logout.
+/// UI map sang l10n `authOrgRoleUnsupported`.
+final class LoginRoleUnsupported extends LoginState {
+  const LoginRoleUnsupported();
 }
 
 final class LoginFailure extends LoginState {

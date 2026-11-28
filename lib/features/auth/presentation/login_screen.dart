@@ -111,13 +111,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     'roles': roles,
                   });
                 });
-              case LoginNeedsRoleRegistration():
+              case LoginNeedsRoleRegistration(:final sessionToken):
                 anim.succeed();
-                // TODO: Navigate to role registration screen
+                _bearKey.currentState?.triggerSuccess();
+                Future<void>.delayed(AppDurations.authRolePickerDelay, () {
+                  if (!mounted) return;
+                  navigator.navigateTo(Routes.roleRegistration, {
+                    'sessionToken': sessionToken,
+                  });
+                });
+              case LoginRoleUnsupported():
+                anim.fail();
+                _bearKey.currentState?.triggerFail();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Bạn chưa có vai trò, vui lòng đăng ký'),
-                  ),
+                  SnackBar(content: Text(l10n.authOrgRoleUnsupported)),
                 );
               case LoginFailure(:final message):
                 anim.fail();

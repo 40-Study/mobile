@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/core/logger/app_logger.dart';
 import 'package:study/data/bookmark_storage.dart';
 import 'package:study/data/daily_goals_storage.dart';
@@ -140,7 +141,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
     final data = _extractData(response.data) as Map<String, dynamic>;
     final loginResponse = LoginResponse.fromJson(data);
-    AppLogger.auth('Login completed=${loginResponse.completed}, hasToken=${loginResponse.accessToken != null}');
+    AppLogger.auth(
+      'Login completed=${loginResponse.completed}, hasToken=${loginResponse.accessToken != null}',
+    );
 
     // Nếu login hoàn tất (1 role), lưu session
     if (loginResponse.completed && loginResponse.accessToken != null) {
@@ -176,43 +179,129 @@ class AuthRepositoryImpl implements AuthRepository {
     );
     final data = _extractData(response.data) as Map<String, dynamic>;
     var authResponse = AuthResponse.fromJson(data);
-
-    // Lưu session trước
-    await saveSession(authResponse);
-
-    // Nếu không có user trong response, fetch từ /auth/me
-    if (authResponse.user == null && authResponse.accessToken != null) {
-      try {
-        final user = await getMe();
-        authResponse = authResponse.copyWith(user: user);
-      } catch (e, stackTrace) {
-        AppLogger.w('selectRole: failed to fetch user', e);
-        AppLogger.d('selectRole user fetch stackTrace', stackTrace);
-      }
+    final activeRole = authResponse.activeRole;
+    final accessToken = authResponse.accessToken;
+    final refreshToken = authResponse.refreshToken;
+    if (activeRole == null || accessToken == null || refreshToken == null) {
+      throw _selectRoleFailure(
+        response.response.requestOptions,
+        'Không hoàn tất được đăng nhập, vui lòng thử lại',
+      );
     }
 
-    // Fetch full profile data để có role_name
+    // Chỉ lưu token tạm để gọi API protected; profile/role lưu sau khi khớp
+    await _storage.saveTokens(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+
     try {
-      final profiles = await getProfiles();
-      AppLogger.auth('selectRole: fetched ${profiles.length} profiles');
-      // Tìm profile khớp với roleId
-      final activeProfile = profiles.firstWhere(
-        (p) => p.systemRoleId == roleId || p.id == roleId,
-        orElse: () =>
-            profiles.isNotEmpty ? profiles.first : authResponse.activeProfile!,
+      final activeProfile = await _resolveSelectedProfile(
+        response: authResponse,
+        activeRole: activeRole,
+        requestedRoleId: roleId,
+        requestedRoleType: roleType,
+        requestedOrganizationId: organizationId,
       );
+      if (activeProfile == null) {
+        throw _selectRoleFailure(
+          response.response.requestOptions,
+          'Không xác định được hồ sơ cho vai trò đã chọn, '
+          'vui lòng đăng nhập lại',
+        );
+      }
       AppLogger.auth(
         'selectRole: selected profile with roleName=${activeProfile.roleName}',
       );
       authResponse = authResponse.copyWith(activeProfile: activeProfile);
-    } catch (e, stackTrace) {
-      AppLogger.w('selectRole: failed to fetch profiles', e);
-      AppLogger.d('selectRole profiles fetch stackTrace', stackTrace);
+
+      // Response thiếu user thì fetch /auth/me
+      if (authResponse.user == null) {
+        authResponse = authResponse.copyWith(user: await getMe());
+      }
+    } catch (_) {
+      // Rollback token tạm, không để session nửa vời trỏ sai role
+      await clearSession();
+      rethrow;
     }
 
     await saveSession(authResponse);
     return authResponse;
   }
+
+  // Bọc Failure trong DioException để AuthErrorHandler đọc được message
+  static DioException _selectRoleFailure(
+    RequestOptions options,
+    String message,
+  ) => DioException(
+    requestOptions: options,
+    error: ServerFailure(
+      message: message,
+      code: 'SELECT_ROLE_PROFILE_MISMATCH',
+    ),
+  );
+
+  // Match profile theo active_role server; không khớp duy nhất → null
+  Future<ProfileModel?> _resolveSelectedProfile({
+    required AuthResponse response,
+    required RoleModel activeRole,
+    required String requestedRoleId,
+    required String requestedRoleType,
+    required String? requestedOrganizationId,
+  }) async {
+    // Server luôn trả active_role.type; lệch type đã chọn → reject
+    if (activeRole.type != requestedRoleType) return null;
+
+    if (requestedRoleType == 'organization') {
+      return _orgProfileFromActiveRole(
+        activeRole: activeRole,
+        requestedRoleId: requestedRoleId,
+        requestedOrganizationId: requestedOrganizationId,
+      );
+    }
+
+    // System: active_role.id là UserSystemRole.ID (= profile.id)
+    bool matches(ProfileModel p) =>
+        p.organizationId == null &&
+        (p.id == activeRole.id ||
+            p.systemRoleId == activeRole.id ||
+            p.systemRoleId == requestedRoleId) &&
+        (activeRole.name.isEmpty || _sameRoleName(p.roleName, activeRole.name));
+
+    final fromResponse = response.activeProfile;
+    if (fromResponse != null && matches(fromResponse)) return fromResponse;
+
+    final profiles = await getProfiles();
+    AppLogger.auth('selectRole: fetched ${profiles.length} profiles');
+    final matched = profiles.where(matches).toList();
+    return matched.length == 1 ? matched.single : null;
+  }
+
+  // /me/profiles chỉ có system profile → org profile dựng từ active_role server đã xác nhận
+  static ProfileModel? _orgProfileFromActiveRole({
+    required RoleModel activeRole,
+    required String requestedRoleId,
+    required String? requestedOrganizationId,
+  }) {
+    final orgId = activeRole.organizationId;
+    if (orgId == null ||
+        orgId != requestedOrganizationId ||
+        activeRole.id != requestedRoleId ||
+        activeRole.name.isEmpty) {
+      return null;
+    }
+    return ProfileModel(
+      id: activeRole.id,
+      type: 'organization',
+      roleName: activeRole.name,
+      displayName: activeRole.displayName,
+      organizationId: orgId,
+      organizationName: activeRole.organizationName,
+    );
+  }
+
+  static bool _sameRoleName(String a, String b) =>
+      a.isNotEmpty && a.toUpperCase() == b.toUpperCase();
 
   @override
   Future<List<RoleModel>> getSystemRoles() async {

@@ -22,10 +22,10 @@ class RoleCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    final label = role.displayName ?? RoleUtils.getLabel(role.name);
+    final label = role.displayName ?? RoleUtils.labelOf(context, role.name);
     final description = role.description?.isNotEmpty == true
         ? role.description!
-        : RoleUtils.getDescription(role.name);
+        : RoleUtils.descriptionOf(context, role.name);
     final icon = RoleUtils.getIcon(role.name);
     final capabilities = _getCapabilities(role.name);
 
@@ -40,7 +40,9 @@ class RoleCard extends StatelessWidget {
           color: cs.surface,
           borderRadius: AppRadius.borderXl,
           border: Border.all(
-            color: isSelected ? cs.brandBlue.withValues(alpha: 0.5) : cs.slate200,
+            color: isSelected
+                ? cs.brandBlue.withValues(alpha: 0.5)
+                : cs.slate200,
             width: isSelected ? 2 : 1,
           ),
           boxShadow: [
@@ -114,10 +116,7 @@ class RoleCard extends StatelessWidget {
               // Description
               Text(
                 description,
-                style: tt.bodyMedium?.copyWith(
-                  color: cs.slate500,
-                  height: 1.5,
-                ),
+                style: tt.bodyMedium?.copyWith(color: cs.slate500, height: 1.5),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

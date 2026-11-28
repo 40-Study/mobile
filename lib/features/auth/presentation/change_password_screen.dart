@@ -201,7 +201,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     child: FilledButton(
                       onPressed: isLoading ? null : _changePassword,
                       style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.lg,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: AppRadius.borderMd,
                         ),
@@ -291,9 +293,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
     if (_oldPasswordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errorRequired)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.errorRequired)));
       return;
     }
 

@@ -5,8 +5,8 @@ import 'package:study/features/auth/repository/auth_repository.dart';
 
 class SecurityCubit extends Cubit<SecurityState> {
   SecurityCubit({required AuthRepository authRepository})
-      : _authRepository = authRepository,
-        super(const SecurityInitial());
+    : _authRepository = authRepository,
+      super(const SecurityInitial());
 
   final AuthRepository _authRepository;
 
@@ -34,10 +34,12 @@ class SecurityCubit extends Cubit<SecurityState> {
   }) async {
     final currentDevices = _getCurrentDevices();
     final currentLinkedAccounts = _getCurrentLinkedAccounts();
-    emit(SecurityChangingPassword(
-      devices: currentDevices,
-      linkedAccounts: currentLinkedAccounts,
-    ));
+    emit(
+      SecurityChangingPassword(
+        devices: currentDevices,
+        linkedAccounts: currentLinkedAccounts,
+      ),
+    );
 
     try {
       await _authRepository.changePassword(
@@ -47,64 +49,78 @@ class SecurityCubit extends Cubit<SecurityState> {
         deviceInfo: deviceInfo,
         revokeOthers: revokeOthers,
       );
-      emit(SecurityPasswordChanged(
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      emit(
+        SecurityPasswordChanged(
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
     } catch (e) {
-      emit(SecurityFailure(
-        message: _parseError(e),
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      emit(
+        SecurityFailure(
+          message: _parseError(e),
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
     }
   }
 
   Future<void> unlinkAccount(String provider) async {
     final currentDevices = _getCurrentDevices();
     final currentLinkedAccounts = _getCurrentLinkedAccounts();
-    emit(SecurityUnlinkingAccount(
-      devices: currentDevices,
-      linkedAccounts: currentLinkedAccounts,
-      provider: provider,
-    ));
+    emit(
+      SecurityUnlinkingAccount(
+        devices: currentDevices,
+        linkedAccounts: currentLinkedAccounts,
+        provider: provider,
+      ),
+    );
 
     try {
       await _authRepository.unlinkAccount(provider: provider);
       final updatedAccounts = currentLinkedAccounts
           .where((a) => a.provider != provider)
           .toList();
-      emit(SecurityAccountUnlinked(
-        devices: currentDevices,
-        linkedAccounts: updatedAccounts,
-        provider: provider,
-      ));
+      emit(
+        SecurityAccountUnlinked(
+          devices: currentDevices,
+          linkedAccounts: updatedAccounts,
+          provider: provider,
+        ),
+      );
     } catch (e) {
-      emit(SecurityFailure(
-        message: _parseError(e),
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      emit(
+        SecurityFailure(
+          message: _parseError(e),
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
     }
   }
 
   Future<void> logoutAllDevices() async {
     final currentDevices = _getCurrentDevices();
     final currentLinkedAccounts = _getCurrentLinkedAccounts();
-    emit(SecurityLoggingOutAll(
-      devices: currentDevices,
-      linkedAccounts: currentLinkedAccounts,
-    ));
+    emit(
+      SecurityLoggingOutAll(
+        devices: currentDevices,
+        linkedAccounts: currentLinkedAccounts,
+      ),
+    );
 
     try {
       await _authRepository.logoutAll();
       emit(const SecurityLoggedOutAll());
     } catch (e) {
-      emit(SecurityFailure(
-        message: _parseError(e),
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      emit(
+        SecurityFailure(
+          message: _parseError(e),
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
     }
   }
 

@@ -193,14 +193,14 @@ class _SecurityScreenState extends State<SecurityScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     if (state is SecurityPasswordChanged) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.passwordChangedSuccess)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.passwordChangedSuccess)));
     }
     if (state is SecurityLoggedOutAll) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loggedOutAllDevices)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.loggedOutAllDevices)));
       _authBloc?.add(AuthLoggedOut());
     }
     if (state is SecurityAccountUnlinked) {
@@ -211,9 +211,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
       );
     }
     if (state is SecurityFailure) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(state.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(state.message)));
     }
   }
 

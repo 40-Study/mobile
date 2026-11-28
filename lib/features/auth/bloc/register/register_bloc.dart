@@ -9,8 +9,8 @@ part 'register_state.dart';
 
 class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
   RegisterBloc({required AuthRepository authRepository})
-      : _authRepository = authRepository,
-        super(RegisterInitial()) {
+    : _authRepository = authRepository,
+      super(RegisterInitial()) {
     on<RegisterSubmitted>(_onSubmitted);
     on<RegisterOTPSubmitted>(_onOTPSubmitted);
     on<RegisterOTPResent>(_onOTPResent);

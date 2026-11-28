@@ -57,8 +57,7 @@ class AuthInterceptor extends QueuedInterceptor {
   }
 
   // Bỏ query, không ghép baseUrl để path prefix của baseUrl không ảnh hưởng
-  static String _pathOf(RequestOptions options) =>
-      Uri.parse(options.path).path;
+  static String _pathOf(RequestOptions options) => Uri.parse(options.path).path;
 
   static bool _isPublic(String path) => _publicPaths.contains(path);
 

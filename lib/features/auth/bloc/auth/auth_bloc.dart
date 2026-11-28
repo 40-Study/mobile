@@ -85,7 +85,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (profile != null && persist) {
         AppLogger.auth('Selected profile: ${profile.roleName}');
         await _authRepository.saveSession(
-          AuthResponse(user: user, activeProfile: profile, activeRole: activeRole),
+          AuthResponse(
+            user: user,
+            activeProfile: profile,
+            activeRole: activeRole,
+          ),
         );
       }
       return profile;

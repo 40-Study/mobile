@@ -48,7 +48,9 @@ class EditProfileTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.borderMd,
-          borderSide: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
+          borderSide: BorderSide(
+            color: cs.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.borderMd,

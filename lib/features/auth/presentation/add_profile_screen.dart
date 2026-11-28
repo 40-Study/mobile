@@ -74,7 +74,11 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Đã thêm vai trò ${RoleUtils.getLabel(role.name)}'),
+            content: Text(
+              AppLocalizations.of(
+                context,
+              )!.authRoleAdded(RoleUtils.labelOf(context, role.name)),
+            ),
             backgroundColor: Theme.of(context).colorScheme.tertiary,
           ),
         );
