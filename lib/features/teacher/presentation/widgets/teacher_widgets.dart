@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_preview_banner.dart';
 import 'package:study/widgets/section_header.dart';
 
-Future<T?> teacherPush<T>(BuildContext context, Widget screen) =>
-    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => screen));
+export 'teacher_preview_banner.dart' show teacherRoute;
+
+Future<T?> teacherPush<T>(BuildContext context, Widget screen) => Navigator.of(
+  context,
+).push<T>(teacherRoute<T>(context, builder: (_) => screen));
 
 String teacherDisplayDate(dynamic value) {
   final date = DateTime.tryParse('$value')?.toLocal();

@@ -58,7 +58,8 @@ class _TeacherCourseOutlineScreenState
     final existing = isLesson ? lesson : section;
     await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
+      teacherRoute(
+        context,
         builder: (_) => OutlineItemEditor(
           api: widget.api,
           path: isLesson ? '/sections/$sectionId/lessons/' : _path,
@@ -102,7 +103,8 @@ class _TeacherCourseOutlineScreenState
   Future<void> _openLesson(Map<String, dynamic> lesson) async {
     await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
+      teacherRoute(
+        context,
         builder: (_) => TeacherLessonContentsScreen(
           api: widget.api,
           courseId: widget.courseId,

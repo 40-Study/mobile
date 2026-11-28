@@ -201,7 +201,8 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
                     subtitle: 'Trạng thái và lịch sử yêu cầu',
                     onTap: () async {
                       await Navigator.of(context).push(
-                        MaterialPageRoute<void>(
+                        teacherRoute<void>(
+                          context,
                           builder: (_) =>
                               TeacherWalletHistory(api: api, withdrawals: true),
                         ),

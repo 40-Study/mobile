@@ -12,7 +12,9 @@ import 'package:study/features/teacher/presentation/courses/teacher_courses_scre
 import 'package:study/features/teacher/presentation/home/teacher_home_screen.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_profile_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_preview_banner.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/role_app_header.dart';
 
@@ -279,136 +281,121 @@ class _TeacherShellState extends State<TeacherShell> {
         ],
       );
       final wide = MediaQuery.sizeOf(context).width >= 840;
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: Theme.of(context).brightness == Brightness.dark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
-        child: Scaffold(
-          body: SafeArea(
-            bottom: wide,
-            child: Column(
-              children: [
-                RoleAppHeader(
-                  icon: _selectedIcons[_index],
-                  categoryLabel: 'GIÁO VIÊN 40STUDY',
-                  title: _labels[_index],
-                  showNotification: false,
-                  onAvatarTap: () => _tab(4),
-                ),
-                if (_api is TeacherPreviewApi && _index != 4)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 6,
-                      horizontal: 16,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.science_outlined,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.tertiary,
-                        ),
-                        AppSpacing.hGap8,
-                        Flexible(
-                          child: Text(
-                            'Dữ liệu mẫu · Chỉ xem giao diện',
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ),
-                      ],
-                    ),
+      // Scope cho teacherRoute biết mà gắn banner ở màn push sâu
+      return TeacherPreviewScope(
+        enabled: _api is TeacherPreviewApi,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: Theme.of(context).brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: Scaffold(
+            body: SafeArea(
+              bottom: wide,
+              child: Column(
+                children: [
+                  RoleAppHeader(
+                    icon: _selectedIcons[_index],
+                    categoryLabel: AppLocalizations.of(
+                      context,
+                    )!.teacherCategoryLabel,
+                    title: _labels[_index],
+                    showNotification: false,
+                    onAvatarTap: () => _tab(4),
                   ),
-                if (_index < 3)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Material(
-                      color: Theme.of(context).colorScheme.surfaceContainerLow,
-                      borderRadius: AppRadius.borderMd,
-                      child: InkWell(
+                  if (_api is TeacherPreviewApi && _index != 4)
+                    const TeacherPreviewBanner(),
+                  if (_index < 3)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Material(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerLow,
                         borderRadius: AppRadius.borderMd,
-                        onTap: !_workplace.initialized || _workplace.busy
-                            ? null
-                            : _selectWorkplace,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                _workplace.activeOrg == null
-                                    ? Icons.person_outline_rounded
-                                    : Icons.business_outlined,
-                                size: 20,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                              AppSpacing.hGap8,
-                              Expanded(
-                                child: Text(
-                                  'Nơi làm việc · $label',
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                        child: InkWell(
+                          borderRadius: AppRadius.borderMd,
+                          onTap: !_workplace.initialized || _workplace.busy
+                              ? null
+                              : _selectWorkplace,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  _workplace.activeOrg == null
+                                      ? Icons.person_outline_rounded
+                                      : Icons.business_outlined,
+                                  size: 20,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
-                              ),
-                              AppSpacing.hGap8,
-                              const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: 20,
-                              ),
-                            ],
+                                AppSpacing.hGap8,
+                                Expanded(
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.teacherWorkplaceWithLabel(label),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelLarge,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                AppSpacing.hGap8,
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                Expanded(
-                  child: wide
-                      ? Row(
-                          children: [
-                            NavigationRail(
-                              selectedIndex: _index,
-                              labelType: NavigationRailLabelType.all,
-                              onDestinationSelected: _tab,
-                              destinations: List.generate(
-                                5,
-                                (i) => NavigationRailDestination(
-                                  icon: Icon(_icons[i]),
-                                  selectedIcon: Icon(_selectedIcons[i]),
-                                  label: Text(_labels[i]),
+                  Expanded(
+                    child: wide
+                        ? Row(
+                            children: [
+                              NavigationRail(
+                                selectedIndex: _index,
+                                labelType: NavigationRailLabelType.all,
+                                onDestinationSelected: _tab,
+                                destinations: List.generate(
+                                  5,
+                                  (i) => NavigationRailDestination(
+                                    icon: Icon(_icons[i]),
+                                    selectedIcon: Icon(_selectedIcons[i]),
+                                    label: Text(_labels[i]),
+                                  ),
                                 ),
                               ),
-                            ),
-                            const VerticalDivider(width: 1),
-                            Expanded(child: content),
-                          ],
-                        )
-                      : content,
-                ),
-              ],
+                              const VerticalDivider(width: 1),
+                              Expanded(child: content),
+                            ],
+                          )
+                        : content,
+                  ),
+                ],
+              ),
             ),
-          ),
-          bottomNavigationBar: wide
-              ? null
-              : NavigationBar(
-                  selectedIndex: _index,
-                  onDestinationSelected: _tab,
-                  destinations: List.generate(
-                    5,
-                    (i) => NavigationDestination(
-                      icon: Icon(_icons[i]),
-                      selectedIcon: Icon(_selectedIcons[i]),
-                      label: _labels[i],
+            bottomNavigationBar: wide
+                ? null
+                : NavigationBar(
+                    selectedIndex: _index,
+                    onDestinationSelected: _tab,
+                    destinations: List.generate(
+                      5,
+                      (i) => NavigationDestination(
+                        icon: Icon(_icons[i]),
+                        selectedIcon: Icon(_selectedIcons[i]),
+                        label: _labels[i],
+                      ),
                     ),
                   ),
-                ),
+          ),
         ),
       );
     },

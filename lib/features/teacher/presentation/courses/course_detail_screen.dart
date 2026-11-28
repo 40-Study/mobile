@@ -133,7 +133,7 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
   Future<void> _open(Widget page) async {
     await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(builder: (_) => page),
+      teacherRoute(context, builder: (_) => page),
     );
     if (mounted) _reload();
   }

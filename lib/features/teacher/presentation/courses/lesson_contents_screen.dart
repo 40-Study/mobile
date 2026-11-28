@@ -39,7 +39,8 @@ class _TeacherLessonContentsScreenState
   }) async {
     await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
+      teacherRoute(
+        context,
         builder: (_) => TeacherLessonContentEditor(
           api: widget.api,
           courseId: widget.courseId,
