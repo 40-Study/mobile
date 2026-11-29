@@ -256,9 +256,14 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  message is ServerFailure &&
-                          message.code == 'COURSE_INCOMPLETE'
-                      ? AppLocalizations.of(context)!.lessonUnlockError
+                  state.certificateStatus == CourseCertificateStatus.notReady
+                      ? (message is ServerFailure && message.statusCode == 404
+                            ? AppLocalizations.of(
+                                context,
+                              )!.studentCertificateEnrollmentMissing
+                            : AppLocalizations.of(
+                                context,
+                              )!.studentCertificateNotEligible)
                       : learningFailureMessage(context, message),
                 ),
               ),

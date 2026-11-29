@@ -136,21 +136,43 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
       return;
     }
 
-    try {
-      if (await _authRepository?.isLoggedIn() ?? true) {
-        if (await _reloadExistingEnrollment(id, emit, version)) return;
-      }
-    } catch (error) {
-      if (version == _loadVersion) emit(CourseDetailFailure(_failureOf(error)));
-      return;
-    }
-
-    if (version != _loadVersion) return;
     final result = await _repository.getCourseById(id);
     if (version != _loadVersion) return;
 
     await result.when(
       success: (course) async {
+        final enrollmentId = course.enrollmentId;
+        if (course.isEnrolled == true &&
+            enrollmentId != null &&
+            enrollmentId.isNotEmpty) {
+          await _loadEnrollment(emit, version, enrollmentId: enrollmentId);
+          return;
+        }
+        // Fallback chỉ cho contract cũ hoặc thiếu enrollment_id.
+        if (course.isEnrolled == null || course.isEnrolled == true) {
+          try {
+            final loggedIn = await _authRepository?.isLoggedIn() ?? true;
+            if (version != _loadVersion) return;
+            if (loggedIn &&
+                await _reloadExistingEnrollment(id, emit, version)) {
+              return;
+            }
+          } catch (error) {
+            if (version == _loadVersion) {
+              emit(CourseDetailFailure(_failureOf(error)));
+            }
+            return;
+          }
+          if (version != _loadVersion) return;
+          if (course.isEnrolled == true) {
+            emit(
+              const CourseDetailFailure(
+                ServerFailure(code: 'ENROLLMENT_UNAVAILABLE'),
+              ),
+            );
+            return;
+          }
+        }
         final bookmarkRevision = _bookmarkRevision;
         final (isBookmarked, bookmarkFailure) = await _checkBookmarkStatus(
           course.id,
@@ -338,35 +360,24 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
       }
 
       try {
-        cert = await _loadExistingCertificate(courseId);
-        if (routeVersion != _routeVersion) return;
-        if (cert == null) {
-          try {
-            cert = await _courseRepository.issueCertificate(
-              courseId,
-              currentState.enrollment.id,
-            );
-          } on DioException catch (error) {
-            final data = error.response?.data;
-            final reason = data is Map ? data['error'] : null;
-            if (reason == 'certificate already issued for this course') {
-              cert = await _loadExistingCertificate(courseId);
-              if (cert == null) rethrow;
-            } else if (reason ==
-                'course must be completed before issuing a certificate') {
-              _emitCertificateResult(
-                emit,
-                routeVersion,
-                CourseCertificateStatus.notReady,
-                message: const ServerFailure(code: 'COURSE_INCOMPLETE'),
-              );
-              return;
-            } else {
-              rethrow;
-            }
-          }
-        }
+        cert = await _courseRepository.issueCertificate(
+          courseId,
+          currentState.enrollment.id,
+        );
       } catch (error) {
+        final failure = _failureOf(error);
+        if (failure is ServerFailure &&
+            ((failure.statusCode == 400 && failure.code == 'NOT_ELIGIBLE') ||
+                (failure.statusCode == 404 &&
+                    failure.code == 'ERR_NOT_FOUND'))) {
+          _emitCertificateResult(
+            emit,
+            routeVersion,
+            CourseCertificateStatus.notReady,
+            message: failure,
+          );
+          return;
+        }
         _emitCertificateResult(
           emit,
           routeVersion,
@@ -384,9 +395,6 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
       certificate: cert,
     );
   }
-
-  Future<CertificateModel?> _loadExistingCertificate(String courseId) =>
-      _courseRepository.findMyCertificate(courseId);
 
   // Emit trên state mới nhất, tránh ghi đè bookmark/reload xảy ra trong lúc await
   void _emitCertificateResult(
@@ -453,13 +461,10 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
     } catch (error) {
       if (routeVersion != _routeVersion) return;
       final status = _httpStatusOf(error);
-      if (status == 400) {
-        try {
-          if (await _reloadExistingEnrollment(courseId, emit, ++_loadVersion))
-            return;
-        } catch (_) {
-          // Giữ failure của request enroll.
-        }
+      final failure = _failureOf(error);
+      if (status == 409 && failure.code == 'ALREADY_ENROLLED') {
+        await _loadCourse(emit, ++_loadVersion);
+        return;
       }
       final access = switch (status) {
         402 => CourseAccessStatus.paid,
@@ -491,13 +496,14 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
     );
   }
 
-  // 400 có thể do đã enroll trước đó: tìm enrollment trên server rồi load lại
+  // Fallback cho backend chưa có viewer enrollment fields
   Future<bool> _reloadExistingEnrollment(
     String courseId,
     Emitter<CourseDetailState> emit,
     int version,
   ) async {
     final existing = await _courseRepository.findEnrollment(courseId: courseId);
+    if (version != _loadVersion) return true;
     if (existing == null || existing.id.isEmpty) return false;
     await _loadEnrollment(emit, version, enrollmentId: existing.id);
     return true;

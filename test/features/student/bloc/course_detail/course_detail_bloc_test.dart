@@ -62,7 +62,7 @@ const _completedState = CourseDetailSuccess(enrollment: _enrolled);
 
 const _cert = CertificateModel(id: 'cert-1', courseId: _id);
 
-DioException _http(int status, {String? reason}) {
+DioException _http(int status, {String? reason, String? code}) {
   final options = RequestOptions(path: '/api/x');
   return DioException(
     requestOptions: options,
@@ -70,7 +70,11 @@ DioException _http(int status, {String? reason}) {
     response: Response<dynamic>(
       requestOptions: options,
       statusCode: status,
-      data: {'message': 'server message', if (reason != null) 'error': reason},
+      data: {
+        'message': 'server message',
+        if (reason != null) 'error': reason,
+        if (code != null) 'code': code,
+      },
     ),
   );
 }
@@ -130,6 +134,9 @@ void main() {
     blocTest<CourseDetailBloc, CourseDetailState>(
       'should open an existing enrollment by course ID on load and refresh',
       build: () {
+        when(
+          () => repo.getCourseById(_id),
+        ).thenAnswer((_) async => const Result.success(_freeCourse));
         final api = lookupApi = _CourseApi();
         when(() => api.getMyEnrollments(pageSize: 100)).thenAnswer(
           (_) async => _page({
@@ -152,7 +159,7 @@ void main() {
       expect: () => [const CourseDetailInProgress(), _completedState],
       verify: (_) {
         verify(() => repo.getCourseDetail(_enrollmentId)).called(2);
-        verifyNever(() => repo.getCourseById(_id));
+        verify(() => repo.getCourseById(_id)).called(2);
         verifyNever(() => lookupApi.getEnrollment(any()));
       },
     );
@@ -189,43 +196,6 @@ void main() {
         verify: (_) => verifyNever(() => courseRepo.enrollCourse(any())),
       );
     }
-
-    blocTest<CourseDetailBloc, CourseDetailState>(
-      'should find an existing certificate on page two before issuing',
-      build: () {
-        final api = lookupApi = _CourseApi();
-        when(() => api.getMyCertificates()).thenAnswer(
-          (_) async => _page({
-            'total': 21,
-            'data': List.generate(20, (index) => {'id': 'cert-$index'}),
-          }),
-        );
-        when(() => api.getMyCertificates(page: 2)).thenAnswer(
-          (_) async => _page({
-            'total': 21,
-            'data': [_cert.toJson()],
-          }),
-        );
-        return CourseDetailBloc(repo, CourseRepositoryImpl(api), wishlist);
-      },
-      seed: () => _completedState,
-      act: (bloc) =>
-          bloc.add(const CourseDetailCertificateRequested(_enrollmentId)),
-      expect: () => [
-        _completedState.copyWith(
-          certificateStatus: CourseCertificateStatus.inProgress,
-        ),
-        _completedState.copyWith(
-          certificate: _cert,
-          certificateStatus: CourseCertificateStatus.ready,
-        ),
-      ],
-      verify: (_) {
-        verify(() => lookupApi.getMyCertificates()).called(1);
-        verify(() => lookupApi.getMyCertificates(page: 2)).called(1);
-        verifyNever(() => lookupApi.issueCertificate(any()));
-      },
-    );
 
     blocTest<CourseDetailBloc, CourseDetailState>(
       'should block toggle when wishlist IDs fail and allow it after retry',
@@ -381,7 +351,17 @@ void main() {
       blocTest<CourseDetailBloc, CourseDetailState>(
         'should reload existing enrollment when server says already enrolled',
         build: () {
-          when(() => courseRepo.enrollCourse(_id)).thenThrow(_http(400));
+          when(
+            () => courseRepo.enrollCourse(_id),
+          ).thenThrow(_http(409, code: 'ALREADY_ENROLLED'));
+          when(() => repo.getCourseById(_id)).thenAnswer(
+            (_) async => Result.success(
+              _freeCourse.copyWith(
+                isEnrolled: true,
+                enrollmentId: _enrollmentId,
+              ),
+            ),
+          );
           when(() => courseRepo.getMyEnrollments(pageSize: 100)).thenAnswer(
             (_) async => [
               const EnrollmentModel(id: _enrollmentId, courseId: _id),
@@ -406,8 +386,7 @@ void main() {
     });
 
     blocTest<CourseDetailBloc, CourseDetailState>(
-      'should preserve enroll HTTP 400 failure '
-      'when enrollment lookup exceeds 50 pages',
+      'should preserve HTTP 400 without enrollment scan',
       build: () {
         when(() => courseRepo.enrollCourse(_id)).thenThrow(_http(400));
         when(
@@ -440,91 +419,17 @@ void main() {
       errors: () => <Object>[],
       verify: (_) {
         verify(() => courseRepo.enrollCourse(_id)).called(1);
-        verify(
+        verifyNever(
           () => courseRepo.getMyEnrollments(
             page: any(named: 'page'),
             pageSize: 100,
           ),
-        ).called(50);
+        );
         verifyNever(() => repo.getCourseDetail(any()));
       },
     );
 
-    blocTest<CourseDetailBloc, CourseDetailState>(
-      'should map certificate lookup StateError to UnknownFailure '
-      'without issuing a duplicate',
-      build: () {
-        when(
-          () => courseRepo.getMyCertificates(
-            page: any(named: 'page'),
-            pageSize: 20,
-          ),
-        ).thenAnswer((invocation) async {
-          final page = invocation.namedArguments[#page] as int;
-          // Stop test nếu pagination guard bị xóa.
-          if (page > 50) return [];
-          return List.filled(
-            20,
-            const CertificateModel(id: 'other', courseId: 'other-course'),
-          );
-        });
-        when(
-          () => courseRepo.issueCertificate(_id, _enrollmentId),
-        ).thenAnswer((_) async => _cert);
-        return build();
-      },
-      seed: () => _completedState,
-      act: (bloc) =>
-          bloc.add(const CourseDetailCertificateRequested(_enrollmentId)),
-      expect: () => [
-        _completedState.copyWith(
-          certificateStatus: CourseCertificateStatus.inProgress,
-        ),
-        _completedState.copyWith(
-          certificateStatus: CourseCertificateStatus.failure,
-          certificateFailure: const UnknownFailure(),
-        ),
-      ],
-      errors: () => <Object>[],
-      verify: (_) {
-        verify(
-          () => courseRepo.getMyCertificates(
-            page: any(named: 'page'),
-            pageSize: 20,
-          ),
-        ).called(50);
-        verifyNever(() => courseRepo.issueCertificate(any(), any()));
-      },
-    );
-
     group('CourseDetailCertificateRequested', () {
-      blocTest<CourseDetailBloc, CourseDetailState>(
-        'should pick certificate of this course from server',
-        build: () {
-          when(() => courseRepo.getMyCertificates()).thenAnswer(
-            (_) async => const [
-              CertificateModel(id: 'other', courseId: 'other-course'),
-              _cert,
-            ],
-          );
-          return build();
-        },
-        seed: () => _completedState,
-        act: (b) =>
-            b.add(const CourseDetailCertificateRequested(_enrollmentId)),
-        expect: () => [
-          _completedState.copyWith(
-            certificateStatus: CourseCertificateStatus.inProgress,
-          ),
-          _completedState.copyWith(
-            certificate: _cert,
-            certificateStatus: CourseCertificateStatus.ready,
-          ),
-        ],
-        verify: (_) =>
-            verifyNever(() => courseRepo.issueCertificate(any(), any())),
-      );
-
       blocTest<CourseDetailBloc, CourseDetailState>(
         'should issue certificate when server has none yet',
         build: () {
@@ -557,10 +462,7 @@ void main() {
             () => courseRepo.getMyCertificates(),
           ).thenAnswer((_) async => const []);
           when(() => courseRepo.issueCertificate(_id, _enrollmentId)).thenThrow(
-            _http(
-              400,
-              reason: 'course must be completed before issuing a certificate',
-            ),
+            _http(400, reason: 'arbitrary text', code: 'NOT_ELIGIBLE'),
           );
           return build();
         },
@@ -583,10 +485,10 @@ void main() {
       );
 
       blocTest<CourseDetailBloc, CourseDetailState>(
-        'should emit failure when certificate list API fails',
+        'should emit failure when certificate issue API fails',
         build: () {
           when(
-            () => courseRepo.getMyCertificates(),
+            () => courseRepo.issueCertificate(_id, _enrollmentId),
           ).thenThrow(const ServerFailure(message: 'boom'));
           return build();
         },

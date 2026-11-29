@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/config/preview_flags.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/lesson/lesson_state.dart';
-import 'package:study/features/student/data/mock/mock_course_detail_data.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
@@ -454,12 +452,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 sectionNumber: widget.sectionNumber,
                 lessonInSection: widget.lessonInSection,
               ),
-              // Sample docs chỉ cho mock lesson ở preview; bài thật hiện empty state
-              LessonDocumentsSection(
-                showPreviewSamples:
-                    kPreviewDataEnabled &&
-                    MockCourseDetailData.isMockLessonId(state.lesson.id),
-              ),
+              LessonDocumentsSection(lessonId: state.lesson.id),
               LessonExerciseSection(
                 state: state,
                 onQuizComplete: _onQuizFinished,

@@ -380,14 +380,17 @@ void main() {
         ..add(
           _completed.copyWith(
             certificateStatus: CourseCertificateStatus.notReady,
-            certificateFailure: const ServerFailure(code: 'COURSE_INCOMPLETE'),
+            certificateFailure: const ServerFailure(
+              statusCode: 400,
+              code: 'NOT_ELIGIBLE',
+            ),
           ),
         );
       await tester.pumpAndSettle();
 
       expect(find.byType(CertificateDetailScreen), findsNothing);
       expect(
-        find.textContaining('Bạn cần hoàn thành bài học trước'),
+        find.text('Hãy hoàn thành khóa học trước khi nhận chứng chỉ.'),
         findsOneWidget,
       );
     });
