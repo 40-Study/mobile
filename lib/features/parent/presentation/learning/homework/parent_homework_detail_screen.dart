@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:study/di/di_container.dart';
-import 'package:study/features/parent/data/models/parent_homework_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/learning/homework/homework_l10n.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -21,7 +21,7 @@ class ParentHomeworkDetailScreen extends StatefulWidget {
 
   final String homeworkId;
   final String? childId;
-  // Item từ list, dùng làm nguồn dữ liệu thật cho detail
+  // Giữ để tương thích call site; detail luôn lấy từ /assignments/:id
   final ParentHomeworkItem? initialItem;
   final ParentLearningRepository? repository;
 
@@ -34,7 +34,7 @@ class _ParentHomeworkDetailScreenState
     extends State<ParentHomeworkDetailScreen> {
   late final ParentLearningRepository _repo;
   bool _isLoading = true;
-  bool _hasError = false;
+  Object? _error;
   ParentHomeworkDetailModel? _detail;
 
   @override
@@ -52,21 +52,11 @@ class _ParentHomeworkDetailScreenState
     _loadDetail();
   }
 
+  // Luôn gọi /assignments/:id để có đề, điểm, nhận xét, GV; 404 => null
   Future<void> _loadDetail() async {
-    final item = widget.initialItem;
-    // Item thật: chỉ hiện field có trong list, không gọi /assignments/:id
-    if (item != null && item.id == widget.homeworkId && !item.isPreview) {
-      setState(() {
-        _detail = ParentHomeworkMapper.detailFromItem(item);
-        _hasError = false;
-        _isLoading = false;
-      });
-      return;
-    }
-
     setState(() {
       _isLoading = true;
-      _hasError = false;
+      _error = null;
     });
     try {
       final detail = await _repo.getHomeworkDetail(
@@ -74,15 +64,9 @@ class _ParentHomeworkDetailScreenState
         childId: widget.childId,
       );
       if (!mounted) return;
-      setState(() {
-        _detail =
-            detail ??
-            (item != null && item.id == widget.homeworkId
-                ? ParentHomeworkMapper.detailFromItem(item)
-                : null);
-      });
-    } catch (_) {
-      if (mounted) setState(() => _hasError = true);
+      setState(() => _detail = detail);
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -108,7 +92,7 @@ class _ParentHomeworkDetailScreenState
       );
     }
 
-    if (_hasError) {
+    if (_error case final error?) {
       return Scaffold(
         backgroundColor: surfaceBg,
         appBar: AppBar(
@@ -119,7 +103,17 @@ class _ParentHomeworkDetailScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.parentHomeworkDetailLoadFailed),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  parentApiErrorMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.parentHomeworkDetailLoadFailed,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _loadDetail,
@@ -283,9 +277,8 @@ class _ParentHomeworkDetailScreenState
           ),
           const SizedBox(height: 16),
 
-          // Khối điểm số và nhận xét của giáo viên (nếu đã chấm điểm)
-          if (detail.status == ParentHomeworkStatus.graded &&
-              detail.score != null) ...[
+          // Khối điểm số và nhận xét (API: chỉ khi đã chấm + có quyền xem điểm)
+          if (detail.score != null) ...[
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -319,7 +312,7 @@ class _ParentHomeworkDetailScreenState
                         ],
                       ),
                       Text(
-                        '${detail.score!.toStringAsFixed(1)} / ${detail.maxScore.toInt()}',
+                        '${_formatScore(detail.score!)} / ${_formatScore(detail.maxScore)}',
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
@@ -441,8 +434,8 @@ class _ParentHomeworkDetailScreenState
           ),
           const SizedBox(height: 16),
 
-          // Thông tin nộp bài thật từ API list
-          if (detail.submissionCount != null) ...[
+          // Thông tin nộp bài thật (list: số lần nộp; detail: bài mới nhất)
+          if (detail.submissionCount != null || !detail.isPreview) ...[
             _SubmissionInfoCard(detail: detail),
             const SizedBox(height: 16),
           ],
@@ -544,6 +537,9 @@ class _ParentHomeworkDetailScreenState
     );
   }
 
+  static String _formatScore(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
   String? _subjectLine(
     AppLocalizations l10n,
     ParentHomeworkDetailModel detail,
@@ -606,8 +602,12 @@ class _SubmissionInfoCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final submittedAt = l10n.parentHomeworkDetailSubmittedAt(detail);
     final testCases = l10n.parentHomeworkDetailTestCases(detail);
+    final count = detail.submissionCount;
     final rows = <String>[
-      l10n.parentHomeworkSubmissionCount(detail.submissionCount ?? 0),
+      if (count != null)
+        l10n.parentHomeworkSubmissionCount(count)
+      else if (!detail.hasSubmission)
+        l10n.parentHomeworkNoSubmission,
       if (submittedAt != null) submittedAt,
       if (testCases != null) testCases,
     ];

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -147,7 +148,9 @@ class InsightCardItem extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${item.childName} • ${item.className}',
+                item.className.isEmpty
+                    ? item.childName
+                    : '${item.childName} • ${item.className}',
                 style: tt.titleSmall?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
@@ -156,7 +159,7 @@ class InsightCardItem extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                item.subjectOrSkill,
+                _subtitle(context),
                 style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
               ),
             ],
@@ -195,7 +198,7 @@ class InsightCardItem extends StatelessWidget {
                 Icon(Icons.access_time_rounded, size: 12, color: cs.slate400),
                 const SizedBox(width: 3),
                 Text(
-                  item.timeAgoText,
+                  _timeText(),
                   style: tt.labelSmall?.copyWith(
                     color: cs.slate400,
                     fontSize: 10.5,
@@ -209,11 +212,44 @@ class InsightCardItem extends StatelessWidget {
     );
   }
 
+  // Insight API: phụ đề = kỳ thống kê theo locale
+  String _subtitle(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (item.period) {
+      FamilyInsightPeriod.week => l10n.parentInsightsPeriodWeek,
+      FamilyInsightPeriod.month => l10n.parentInsightsPeriodMonth,
+      null => item.subjectOrSkill,
+    };
+  }
+
+  // `to` là nửa đêm sau ngày cuối => lùi 1 ngày khi hiển thị
+  String _timeText() {
+    final from = item.rangeFrom;
+    final to = item.rangeTo;
+    if (item.timeAgoText.isNotEmpty || from == null || to == null) {
+      return item.timeAgoText;
+    }
+    final format = DateFormat('dd/MM');
+    final last = to.toLocal().subtract(const Duration(days: 1));
+    return '${format.format(from.toLocal())} – ${format.format(last)}';
+  }
+
+  String _metricLabel(BuildContext context, InsightMetric metric) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (metric.kind) {
+      InsightMetricKind.averageScore => l10n.parentInsightsAverageScore,
+      InsightMetricKind.attendanceRate => l10n.parentInsightsAttendanceRate,
+      null => metric.label,
+    };
+  }
+
   Widget _buildDescription(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    final text = item.description;
+    final text = item.description.isEmpty && item.period != null
+        ? AppLocalizations.of(context)!.parentInsightsNoNotes
+        : item.description;
     final highlight = item.highlightText;
 
     if (highlight == null || !text.contains(highlight)) {
@@ -282,7 +318,7 @@ class InsightCardItem extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          item.metrics[i].label,
+                          _metricLabel(context, item.metrics[i]),
                           style: tt.labelSmall?.copyWith(
                             color: cs.slate500,
                             fontWeight: FontWeight.w700,

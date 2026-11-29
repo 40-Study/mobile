@@ -23,16 +23,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('should show no-data state for real child', (tester) async {
-      await pump(tester, 'real-child');
-
-      expect(
-        find.text('Chưa có dữ liệu khóa học gợi ý cho con.'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Algebra'), findsNothing);
-    });
-
+    // Con thật: xem parent_child_routes_screens_test.dart (fake API)
     testWidgets(
       'should label demo detail for mock child',
       (tester) async {

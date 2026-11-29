@@ -7,7 +7,9 @@ import 'package:study/app/localization.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 import 'package:study/features/parent/data/models/parent_learning_hub_data.dart';
+import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/parent_learning_screen.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 
@@ -104,7 +106,7 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('should label course count as enrolled courses', (
+    testWidgets('should label class card with real class count and names', (
       tester,
     ) async {
       when(repo.getAllLearningHubData).thenAnswer(
@@ -113,15 +115,50 @@ void main() {
             childId: 'c1',
             childName: 'An',
             activeClassCount: 3,
+            activeClassNames: ['Toán 10A', 'Lý 10A', 'Hóa 10A'],
           ),
         },
       );
 
       await pump(tester);
 
-      // courses.total đếm lượt ghi danh, không phải số lớp đang học
-      expect(find.text('3 khóa đã ghi danh'), findsOneWidget);
-      expect(find.textContaining('lớp đang'), findsNothing);
+      // /classes.total là số lớp, không còn nhãn "khóa đã ghi danh"
+      expect(find.text('3 lớp'), findsOneWidget);
+      expect(find.text('Toán 10A, Lý 10A, Hóa 10A'), findsOneWidget);
+      expect(find.textContaining('khóa đã ghi danh'), findsNothing);
+    });
+
+    testWidgets('should open class detail with real class id', (tester) async {
+      when(repo.getAllLearningHubData).thenAnswer(
+        (_) async => {
+          'c1': const ParentLearningHubData(
+            childId: 'c1',
+            childName: 'An',
+            activeClassCount: 2,
+            activeClassNames: ['Toán 10A', 'Lý 10A'],
+            classes: [
+              ParentChildClassSummary(id: 'cls-toan', name: 'Toán 10A'),
+              ParentChildClassSummary(id: 'cls-ly', name: 'Lý 10A'),
+            ],
+          ),
+        },
+      );
+      when(
+        () => repo.getClassDetail(any(), childId: any(named: 'childId')),
+      ).thenAnswer((_) async => null);
+
+      await pump(tester);
+      await tester.tap(find.text('Lớp học'));
+      await tester.pumpAndSettle();
+      // Nhiều lớp => chọn lớp trong bottom sheet
+      await tester.tap(find.text('Lý 10A').last);
+      await tester.pumpAndSettle();
+
+      final screen = tester.widget<ParentClassDetailScreen>(
+        find.byType(ParentClassDetailScreen),
+      );
+      expect(screen.classId, 'cls-ly');
+      expect(screen.childId, 'c1');
     });
 
     testWidgets('should keep 0% average as real progress', (tester) async {

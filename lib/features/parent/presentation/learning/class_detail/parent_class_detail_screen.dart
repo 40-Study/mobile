@@ -6,6 +6,7 @@ import 'package:study/features/parent/presentation/learning/class_detail/widgets
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_progress_result_card.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_teacher_card.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
@@ -26,11 +27,14 @@ class ParentClassDetailScreen extends StatefulWidget {
     this.classId = 'class-toan-10',
     this.childId,
     this.childName = 'Minh',
+    this.repository,
   });
 
+  // Rỗng = con chưa có lớp nào
   final String classId;
   final String? childId;
   final String childName;
+  final ParentLearningRepository? repository;
 
   @override
   State<ParentClassDetailScreen> createState() =>
@@ -40,7 +44,7 @@ class ParentClassDetailScreen extends StatefulWidget {
 class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
   ParentClassDetailModel? _classDetail;
   bool _isLoading = true;
-  String? _errorMessage;
+  Object? _error;
 
   @override
   void initState() {
@@ -51,17 +55,19 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
   Future<void> _loadClassDetail() async {
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
+      _error = null;
     });
 
     try {
-      final repo = diContainer.isRegistered<ParentLearningRepository>()
-          ? diContainer<ParentLearningRepository>()
-          : ParentLearningRepositoryImpl(
-              apiClient: diContainer.isRegistered<ParentHomeApiClient>()
-                  ? diContainer<ParentHomeApiClient>()
-                  : null,
-            );
+      final repo =
+          widget.repository ??
+          (diContainer.isRegistered<ParentLearningRepository>()
+              ? diContainer<ParentLearningRepository>()
+              : ParentLearningRepositoryImpl(
+                  apiClient: diContainer.isRegistered<ParentHomeApiClient>()
+                      ? diContainer<ParentHomeApiClient>()
+                      : null,
+                ));
 
       final detail = await repo.getClassDetail(
         widget.classId,
@@ -77,11 +83,24 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _error = e;
           _isLoading = false;
         });
       }
     }
+  }
+
+  String get _childName {
+    final name = _classDetail?.childName ?? '';
+    return name.isNotEmpty ? name : widget.childName;
+  }
+
+  // Preview có semester; API thật dùng lịch tóm tắt (nếu có)
+  String? get _subtitle {
+    final detail = _classDetail;
+    if (detail == null) return AppLocalizations.of(context)!.parentClassNoData;
+    if (detail.semester.isNotEmpty) return detail.semester;
+    return detail.scheduleFixed.isNotEmpty ? detail.scheduleFixed : null;
   }
 
   @override
@@ -106,7 +125,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
           children: [
             Text(
               _classDetail != null
-                  ? '${_classDetail!.className} · ${_classDetail!.childName}'
+                  ? '${_classDetail!.className} · $_childName'
                   : 'Lớp học · ${widget.childName}',
               style: const TextStyle(
                 color: Color(0xFF0F172A),
@@ -114,16 +133,17 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
                 fontSize: 16.5,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              _classDetail?.semester ??
-                  AppLocalizations.of(context)!.parentClassNoData,
-              style: const TextStyle(
-                color: Color(0xFF64748B),
-                fontWeight: FontWeight.w400,
-                fontSize: 12,
+            if (_subtitle case final subtitle?) ...[
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: Color(0xFF64748B),
+                  fontWeight: FontWeight.w400,
+                  fontSize: 12,
+                ),
               ),
-            ),
+            ],
           ],
         ),
         actions: [
@@ -161,7 +181,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_errorMessage != null) {
+    if (_error case final error?) {
       return Center(
         child: Padding(
           padding: AppSpacing.paddingXl,
@@ -175,7 +195,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                _errorMessage!,
+                parentApiErrorMessage(AppLocalizations.of(context)!, error),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Color(0xFF0F172A),
@@ -186,7 +206,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               ElevatedButton.icon(
                 onPressed: _loadClassDetail,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Thử lại'),
+                label: Text(AppLocalizations.of(context)!.tryAgainButton),
               ),
             ],
           ),
@@ -195,6 +215,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
     }
 
     if (_classDetail == null) {
+      final l10n = AppLocalizations.of(context)!;
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -216,7 +237,9 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                AppLocalizations.of(context)!.parentClassNoDetailTitle,
+                widget.classId.isEmpty
+                    ? l10n.parentLearningNoClasses
+                    : l10n.parentClassNotFound,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -225,9 +248,10 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(
-                  context,
-                )!.parentClassNoDetailMessage(widget.childName),
+                // classId rỗng = con chưa có lớp; còn lại = 404
+                widget.classId.isEmpty
+                    ? l10n.parentClassNoClassesMessage(widget.childName)
+                    : l10n.parentClassNotFoundMessage,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
@@ -258,7 +282,9 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
             const ParentPreviewDataBanner(),
             const SizedBox(height: 12),
           ],
-          // 1. Khối Giáo viên & Lịch học (chưa có teacherId => chưa nhắn tin)
+          // 1. Khối Giáo viên & Lịch học
+          // Parent chưa có màn chat (API /conversations mới nối cho teacher)
+          // => giữ "Chưa khả dụng" kể cả khi có instructorId thật
           ClassTeacherCard(classDetail: detail),
           const SizedBox(height: 16),
 

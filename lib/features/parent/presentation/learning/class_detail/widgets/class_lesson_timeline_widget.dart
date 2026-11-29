@@ -16,6 +16,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -23,9 +24,9 @@ class ClassLessonTimelineWidget extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'LỘ TRÌNH & DANH SÁCH BUỔI HỌC',
-              style: TextStyle(
+            Text(
+              l10n.parentClassSessionsTitle,
+              style: const TextStyle(
                 color: Color(0xFF64748B),
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
@@ -33,7 +34,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
               ),
             ),
             Text(
-              '${lessons.length} buổi',
+              l10n.parentClassSessionCount(lessons.length),
               style: const TextStyle(
                 color: Color(0xFF94A3B8),
                 fontWeight: FontWeight.w600,
@@ -59,17 +60,25 @@ class ClassLessonTimelineWidget extends StatelessWidget {
             ],
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: lessons.length,
-            itemBuilder: (context, index) {
-              final item = lessons[index];
-              final isLast = index == lessons.length - 1;
+          child: lessons.isEmpty
+              ? Text(
+                  l10n.parentClassNoSessions,
+                  style: const TextStyle(
+                    color: Color(0xFF64748B),
+                    fontSize: 13,
+                  ),
+                )
+              : ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: lessons.length,
+                  itemBuilder: (context, index) {
+                    final item = lessons[index];
+                    final isLast = index == lessons.length - 1;
 
-              return _buildTimelineItem(context, item, isLast);
-            },
-          ),
+                    return _buildTimelineItem(context, item, isLast);
+                  },
+                ),
         ),
       ],
     );
@@ -125,7 +134,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      _buildStatusBadge(item),
+                      _buildStatusBadge(item, _statusLabel(context, item)),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -135,7 +144,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          _buildSubtitleText(item),
+                          _buildSubtitleText(context, item),
                           style: const TextStyle(
                             color: Color(0xFF64748B),
                             fontSize: 12.5,
@@ -214,10 +223,42 @@ class ClassLessonTimelineWidget extends StatelessWidget {
             border: Border.all(color: const Color(0xFFCBD5E1), width: 2),
           ),
         );
+      case ClassLessonStatus.inProgress:
+        return Container(
+          width: 12,
+          height: 12,
+          decoration: const BoxDecoration(
+            color: Color(0xFF2563EB),
+            shape: BoxShape.circle,
+          ),
+        );
+      case ClassLessonStatus.cancelled:
+        return Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFFCA5A5), width: 2),
+          ),
+        );
     }
   }
 
-  Widget _buildStatusBadge(ClassLessonItem item) {
+  // Preview có nhãn sẵn; item API dựng theo locale từ status
+  String _statusLabel(BuildContext context, ClassLessonItem item) {
+    if (item.statusLabel.isNotEmpty) return item.statusLabel;
+    final l10n = AppLocalizations.of(context)!;
+    return switch (item.status) {
+      ClassLessonStatus.completedToday => l10n.parentClassSessionToday,
+      ClassLessonStatus.completed => l10n.parentClassSessionCompleted,
+      ClassLessonStatus.upcoming => l10n.parentClassSessionUpcoming,
+      ClassLessonStatus.inProgress => l10n.parentClassSessionInProgress,
+      ClassLessonStatus.cancelled => l10n.parentClassSessionCancelled,
+    };
+  }
+
+  Widget _buildStatusBadge(ClassLessonItem item, String label) {
     switch (item.status) {
       case ClassLessonStatus.completedToday:
         return Container(
@@ -227,7 +268,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            item.statusLabel,
+            label,
             style: const TextStyle(
               color: Color(0xFF15803D),
               fontWeight: FontWeight.w600,
@@ -237,9 +278,34 @@ class ClassLessonTimelineWidget extends StatelessWidget {
         );
       case ClassLessonStatus.completed:
         return Text(
-          item.statusLabel,
+          label,
           style: const TextStyle(
             color: Color(0xFF94A3B8),
+            fontWeight: FontWeight.w500,
+            fontSize: 12,
+          ),
+        );
+      case ClassLessonStatus.inProgress:
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: const Color(0xFFDBEAFE),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF1D4ED8),
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
+            ),
+          ),
+        );
+      case ClassLessonStatus.cancelled:
+        return Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFFDC2626),
             fontWeight: FontWeight.w500,
             fontSize: 12,
           ),
@@ -252,7 +318,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            item.statusLabel,
+            label,
             style: const TextStyle(
               color: Color(0xFF64748B),
               fontWeight: FontWeight.w600,
@@ -263,7 +329,8 @@ class ClassLessonTimelineWidget extends StatelessWidget {
     }
   }
 
-  String _buildSubtitleText(ClassLessonItem item) {
+  String _buildSubtitleText(BuildContext context, ClassLessonItem item) {
+    final l10n = AppLocalizations.of(context)!;
     final parts = <String>[];
     if (item.timeSubtitle.isNotEmpty) {
       parts.add(item.timeSubtitle);
@@ -276,6 +343,14 @@ class ClassLessonTimelineWidget extends StatelessWidget {
     }
     if (item.noteText != null) {
       parts.add(item.noteText!);
+    }
+    if (item.attendance case final attendance?) {
+      parts.add(switch (attendance) {
+        ClassAttendanceStatus.present => l10n.parentClassAttendancePresent,
+        ClassAttendanceStatus.absent => l10n.parentClassAttendanceAbsent,
+        ClassAttendanceStatus.late => l10n.parentClassAttendanceLate,
+        ClassAttendanceStatus.excused => l10n.parentClassAttendanceExcused,
+      });
     }
     return parts.join(' · ');
   }

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 import 'package:study/features/parent/data/models/parent_learning_insights_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/learning/insights/widgets/focus_trend_chart_widget.dart';
 import 'package:study/features/parent/presentation/learning/insights/widgets/insights_kpi_row_widget.dart';
 import 'package:study/features/parent/presentation/learning/insights/widgets/pedagogical_analysis_card.dart';
+import 'package:study/features/parent/presentation/learning/insights/widgets/real_insights_view.dart';
 import 'package:study/features/parent/presentation/learning/insights/widgets/strength_highlight_card.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
@@ -24,11 +27,13 @@ class ParentLearningInsightsScreen extends StatefulWidget {
     required this.childId,
     required this.childName,
     this.onNavigateToRecommendations,
+    this.repository,
   });
 
   final String childId;
   final String childName;
   final VoidCallback? onNavigateToRecommendations;
+  final ParentLearningRepository? repository;
 
   @override
   State<ParentLearningInsightsScreen> createState() =>
@@ -39,44 +44,63 @@ class _ParentLearningInsightsScreenState
     extends State<ParentLearningInsightsScreen> {
   late final ParentLearningRepository _repo;
   ParentLearningInsightsModel? _insights;
+  // Insight thật từ API (con không phải demo)
+  ParentChildInsightsModel? _real;
+  String _period = 'week';
   bool _isLoading = true;
-  String? _errorMessage;
+  Object? _error;
+  int _session = 0;
 
   @override
   void initState() {
     super.initState();
-    _repo = diContainer.isRegistered<ParentLearningRepository>()
-        ? diContainer<ParentLearningRepository>()
-        : ParentLearningRepositoryImpl(
-            apiClient: diContainer.isRegistered<ParentHomeApiClient>()
-                ? diContainer<ParentHomeApiClient>()
-                : null,
-          );
+    _repo =
+        widget.repository ??
+        (diContainer.isRegistered<ParentLearningRepository>()
+            ? diContainer<ParentLearningRepository>()
+            : ParentLearningRepositoryImpl(
+                apiClient: diContainer.isRegistered<ParentHomeApiClient>()
+                    ? diContainer<ParentHomeApiClient>()
+                    : null,
+              ));
     _fetchInsights();
   }
 
   Future<void> _fetchInsights() async {
+    final session = ++_session;
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
+      _error = null;
     });
 
     try {
-      final data = await _repo.getLearningInsights(widget.childId);
-      if (mounted) {
+      // Sample chỉ cho con demo; null => gọi /insights thật
+      final preview = await _repo.getLearningInsights(widget.childId);
+      final real = preview == null
+          ? await _repo.getChildInsights(widget.childId, period: _period)
+          : null;
+      // Bỏ response cũ khi đã đổi kỳ
+      if (mounted && session == _session) {
         setState(() {
-          _insights = data;
+          _insights = preview;
+          _real = real;
           _isLoading = false;
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && session == _session) {
         setState(() {
-          _errorMessage = e.toString();
+          _error = e;
           _isLoading = false;
         });
       }
     }
+  }
+
+  void _onPeriodChanged(String period) {
+    if (period == _period) return;
+    _period = period;
+    _fetchInsights();
   }
 
   @override
@@ -113,7 +137,12 @@ class _ParentLearningInsightsScreenState
               ),
             ),
             Text(
-              _insights?.semester ?? 'Chưa có dữ liệu kỳ học',
+              _insights?.semester ??
+                  (_real == null
+                      ? AppLocalizations.of(context)!.parentInsightsNoPeriod
+                      : _period == 'month'
+                      ? AppLocalizations.of(context)!.parentInsightsPeriodMonth
+                      : AppLocalizations.of(context)!.parentInsightsPeriodWeek),
               style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
             ),
           ],
@@ -153,7 +182,7 @@ class _ParentLearningInsightsScreenState
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_errorMessage != null) {
+    if (_error case final error?) {
       return Center(
         child: Padding(
           padding: AppSpacing.paddingXl,
@@ -167,16 +196,32 @@ class _ParentLearningInsightsScreenState
               ),
               const SizedBox(height: 12),
               Text(
-                _errorMessage!,
+                parentApiErrorMessage(AppLocalizations.of(context)!, error),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _fetchInsights,
-                child: const Text('Thử lại'),
+                child: Text(AppLocalizations.of(context)!.tryAgainButton),
               ),
             ],
+          ),
+        ),
+      );
+    }
+
+    final real = _real;
+    if (real != null && real.hasData) {
+      return RefreshIndicator(
+        onRefresh: _fetchInsights,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          child: RealInsightsView(
+            insights: real,
+            period: _period,
+            onPeriodChanged: _onPeriodChanged,
           ),
         ),
       );

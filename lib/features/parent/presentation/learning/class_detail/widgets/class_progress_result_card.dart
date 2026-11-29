@@ -1,28 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card 3 chỉ số lớn: Buổi học hoàn thành, Chuyên cần %, Điểm trung bình
 /// và Thanh tiến độ
 class ClassProgressResultCard extends StatelessWidget {
-  const ClassProgressResultCard({
-    super.key,
-    required this.classDetail,
-  });
+  const ClassProgressResultCard({super.key, required this.classDetail});
 
   final ParentClassDetailModel classDetail;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final attendance = classDetail.attendanceRatePercent;
+    final average = classDetail.averageGrade;
     return Container(
       padding: AppSpacing.paddingLg,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: const Color(0xFFF1F5F9),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -35,9 +33,9 @@ class ClassProgressResultCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Tiêu đề section
-          const Text(
-            'TIẾN ĐỘ & KẾT QUẢ HỌC TẬP',
-            style: TextStyle(
+          Text(
+            l10n.parentClassProgressTitle,
+            style: const TextStyle(
               color: Color(0xFF64748B),
               fontWeight: FontWeight.w700,
               fontSize: 12,
@@ -64,8 +62,9 @@ class ClassProgressResultCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Buổi '
-                      '(${(classDetail.progressPercent * 100).toInt()}% xong)',
+                      l10n.parentClassMetricSessions(
+                        (classDetail.progressPercent * 100).toInt(),
+                      ),
                       style: const TextStyle(
                         color: Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
@@ -82,7 +81,8 @@ class ClassProgressResultCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${classDetail.attendanceRatePercent}%',
+                      // null = chưa điểm danh / không có quyền, không hiện 0%
+                      attendance == null ? '—' : '$attendance%',
                       style: const TextStyle(
                         color: Color(0xFF0F172A),
                         fontWeight: FontWeight.w800,
@@ -90,9 +90,9 @@ class ClassProgressResultCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'Chuyên cần',
-                      style: TextStyle(
+                    Text(
+                      l10n.parentClassMetricAttendance,
+                      style: const TextStyle(
                         color: Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
                         fontSize: 12,
@@ -108,7 +108,7 @@ class ClassProgressResultCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      classDetail.averageGrade.toStringAsFixed(1),
+                      average == null ? '—' : average.toStringAsFixed(1),
                       style: const TextStyle(
                         color: Color(0xFF16A34A),
                         fontWeight: FontWeight.w800,
@@ -116,9 +116,9 @@ class ClassProgressResultCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      'Điểm trung bình',
-                      style: TextStyle(
+                    Text(
+                      l10n.parentClassMetricAverage,
+                      style: const TextStyle(
                         color: Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
                         fontSize: 12,

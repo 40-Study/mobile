@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_child_api_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
@@ -58,6 +59,35 @@ void main() {
     'best_verdict': 'wrong_answer',
   }, now: now);
 
+  // Detail thật lấy từ /assignments/:id (đề, GV, bài nộp mới nhất)
+  final firstDetail = ParentChildApiMapper.assignmentDetail({
+    'id': 'asg-1',
+    'title': 'Bài tập Python 1',
+    'status': 'not_started',
+    'due_date': now.add(const Duration(days: 4)).toIso8601String(),
+    'description': 'In ra bảng cửu chương',
+    'teacher_name': 'Thầy Nam',
+    'attachments': const <Object>[],
+    'submission': null,
+  }, now: now);
+  final secondDetail = ParentChildApiMapper.assignmentDetail({
+    'id': 'asg-2',
+    'title': 'Đồ án cuối kỳ',
+    'status': 'in_progress',
+    'class_name': 'Lớp Lập trình',
+    'teacher_name': 'Cô Hoa',
+    'description': 'Viết ứng dụng ghi chú',
+    'attachments': const <Object>[],
+    'submission': {
+      'status': 'wrong_answer',
+      'submitted_at': now.subtract(const Duration(hours: 2)).toIso8601String(),
+      'score': null,
+      'max_score': null,
+      'feedback': null,
+      'graded_at': null,
+    },
+  }, now: now);
+
   late _Repo repo;
 
   setUp(() {
@@ -66,6 +96,12 @@ void main() {
       (_) async => [FamilyScopeChild.sample(id: _childId, name: 'An')],
     );
     when(() => repo.getGradedSummary(_childId)).thenAnswer((_) async => null);
+    when(
+      () => repo.getHomeworkDetail('asg-1', childId: _childId),
+    ).thenAnswer((_) async => firstDetail);
+    when(
+      () => repo.getHomeworkDetail('asg-2', childId: _childId),
+    ).thenAnswer((_) async => secondDetail);
   });
 
   group('ParentHomeworkScreen', () {
@@ -91,14 +127,16 @@ void main() {
       expect(detail.homeworkId, 'asg-2');
       expect(find.text('Đồ án cuối kỳ'), findsOneWidget);
       expect(find.text('Đã nộp, chưa đạt'), findsOneWidget);
-      expect(find.text('Số lần nộp: 3'), findsOneWidget);
+      // Đề + GV chỉ có ở route detail, không có trong list
+      expect(find.text('Viết ứng dụng ghi chú'), findsOneWidget);
+      expect(find.textContaining('Cô Hoa'), findsOneWidget);
       // Không còn CTA giả ở detail
       expect(find.text('Nhắn giáo viên'), findsNothing);
       expect(find.text('Nhắc con nộp'), findsNothing);
-      // Detail dùng item thật, không gọi lại API
-      verifyNever(
-        () => repo.getHomeworkDetail(any(), childId: any(named: 'childId')),
-      );
+      // Detail gọi route /assignments/:id, không tìm lại trong list
+      verify(
+        () => repo.getHomeworkDetail('asg-2', childId: _childId),
+      ).called(1);
     });
 
     testWidgets('should open each item with its own id, title and status', (
@@ -122,7 +160,8 @@ void main() {
       expect(find.text('Đồ án cuối kỳ'), findsNothing);
       expect(find.text('Chưa nộp'), findsWidgets);
       expect(find.text('Đã nộp, chưa đạt'), findsNothing);
-      expect(find.text('Số lần nộp: 3'), findsNothing);
+      expect(find.text('In ra bảng cửu chương'), findsOneWidget);
+      expect(find.text('Con chưa nộp bài'), findsOneWidget);
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -137,7 +176,8 @@ void main() {
       expect(find.text('Đồ án cuối kỳ'), findsOneWidget);
       expect(find.text('Bài tập Python 1'), findsNothing);
       expect(find.text('Đã nộp, chưa đạt'), findsOneWidget);
-      expect(find.text('Số lần nộp: 3'), findsOneWidget);
+      expect(find.text('Viết ứng dụng ghi chú'), findsOneWidget);
+      expect(find.text('In ra bảng cửu chương'), findsNothing);
     });
 
     testWidgets('should render list and detail in English for en locale', (
@@ -173,7 +213,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Assignment details'), findsOneWidget);
-      expect(find.text('Submissions: 3'), findsOneWidget);
+      expect(find.text('Submitted, not passed'), findsWidgets);
       expect(find.text('Chi tiết bài tập'), findsNothing);
     });
 

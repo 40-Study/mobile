@@ -7,6 +7,7 @@ import 'package:study/features/parent/presentation/learning/recommended_courses/
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_consultation_card.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_filter_chips.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/recommended_course_card.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
@@ -23,11 +24,13 @@ class ParentRecommendedCoursesScreen extends StatefulWidget {
     required this.childId,
     required this.childName,
     this.className = '10A1',
+    this.repository,
   });
 
   final String childId;
   final String childName;
   final String className;
+  final ParentLearningRepository? repository;
 
   @override
   State<ParentRecommendedCoursesScreen> createState() =>
@@ -39,26 +42,28 @@ class _ParentRecommendedCoursesScreenState
   late final ParentLearningRepository _repo;
   List<ParentRecommendedCourseItem> _courses = [];
   bool _isLoading = true;
-  String? _errorMessage;
+  Object? _error;
   String _selectedFilter = 'all';
 
   @override
   void initState() {
     super.initState();
-    _repo = diContainer.isRegistered<ParentLearningRepository>()
-        ? diContainer<ParentLearningRepository>()
-        : ParentLearningRepositoryImpl(
-            apiClient: diContainer.isRegistered<ParentHomeApiClient>()
-                ? diContainer<ParentHomeApiClient>()
-                : null,
-          );
+    _repo =
+        widget.repository ??
+        (diContainer.isRegistered<ParentLearningRepository>()
+            ? diContainer<ParentLearningRepository>()
+            : ParentLearningRepositoryImpl(
+                apiClient: diContainer.isRegistered<ParentHomeApiClient>()
+                    ? diContainer<ParentHomeApiClient>()
+                    : null,
+              ));
     _fetchCourses();
   }
 
   Future<void> _fetchCourses() async {
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
+      _error = null;
     });
 
     try {
@@ -72,7 +77,7 @@ class _ParentRecommendedCoursesScreenState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _error = e;
           _isLoading = false;
         });
       }
@@ -82,7 +87,7 @@ class _ParentRecommendedCoursesScreenState
   List<ParentRecommendedCourseItem> get _filteredCourses {
     if (_selectedFilter == 'all') return _courses;
     if (_selectedFilter == 'best_match') {
-      return _courses.where((c) => c.matchPercent >= 90).toList();
+      return _courses.where((c) => (c.matchPercent ?? 0) >= 90).toList();
     }
     return _courses.where((c) => c.categoryFilter == _selectedFilter).toList();
   }
@@ -144,7 +149,9 @@ class _ParentRecommendedCoursesScreenState
               ],
             ),
             Text(
-              'Dựa trên phân tích năng lực học tập',
+              _courses.isNotEmpty && _courses.every((c) => !c.isPreview)
+                  ? AppLocalizations.of(context)!.parentRecommendedRuleSubtitle
+                  : 'Dựa trên phân tích năng lực học tập',
               style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
             ),
           ],
@@ -171,7 +178,7 @@ class _ParentRecommendedCoursesScreenState
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_errorMessage != null) {
+    if (_error case final error?) {
       return Center(
         child: Padding(
           padding: AppSpacing.paddingXl,
@@ -185,14 +192,14 @@ class _ParentRecommendedCoursesScreenState
               ),
               const SizedBox(height: 12),
               Text(
-                _errorMessage!,
+                parentApiErrorMessage(AppLocalizations.of(context)!, error),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _fetchCourses,
-                child: const Text('Thử lại'),
+                child: Text(AppLocalizations.of(context)!.tryAgainButton),
               ),
             ],
           ),
@@ -200,7 +207,7 @@ class _ParentRecommendedCoursesScreenState
       );
     }
 
-    // Con thật: chưa có API gợi ý => không dựng banner AI/học kỳ mẫu
+    // API trả rỗng => empty state, không dựng banner AI/học kỳ mẫu
     if (_courses.isEmpty) {
       return RefreshIndicator(
         onRefresh: _fetchCourses,
@@ -226,21 +233,24 @@ class _ParentRecommendedCoursesScreenState
               const ParentPreviewDataBanner(),
               const SizedBox(height: 12),
             ],
-            // 1. Banner Cố vấn AI & Giáo viên
-            AiAdvisorBanner(childName: widget.childName),
-            const SizedBox(height: 16),
+            // Banner AI + chip danh mục mẫu chỉ cho preview; API gợi ý theo luật
+            if (isPreview) ...[
+              // 1. Banner Cố vấn AI & Giáo viên
+              AiAdvisorBanner(childName: widget.childName),
+              const SizedBox(height: 16),
 
-            // 2. Filter chips cuộn ngang
-            CourseFilterChips(
-              selectedFilter: _selectedFilter,
-              childName: widget.childName,
-              onSelected: (key) {
-                setState(() {
-                  _selectedFilter = key;
-                });
-              },
-            ),
-            const SizedBox(height: 20),
+              // 2. Filter chips cuộn ngang
+              CourseFilterChips(
+                selectedFilter: _selectedFilter,
+                childName: widget.childName,
+                onSelected: (key) {
+                  setState(() {
+                    _selectedFilter = key;
+                  });
+                },
+              ),
+              const SizedBox(height: 20),
+            ],
 
             // 3. Tiêu đề danh sách đề xuất
             Row(
@@ -256,14 +266,15 @@ class _ParentRecommendedCoursesScreenState
                     fontSize: 12,
                   ),
                 ),
-                const Text(
-                  'Học kỳ II · 2024',
-                  style: TextStyle(
-                    color: Color(0xFF94A3B8),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                if (isPreview)
+                  const Text(
+                    'Học kỳ II · 2024',
+                    style: TextStyle(
+                      color: Color(0xFF94A3B8),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -290,8 +301,10 @@ class _ParentRecommendedCoursesScreenState
 
             // 5. Khối tư vấn 1-1 + Gọi Hotline
             // Chưa có API đặt lịch tư vấn / hotline thật => không truyền callback
-            CourseConsultationCard(childName: widget.childName),
-            const SizedBox(height: 28),
+            if (isPreview) ...[
+              CourseConsultationCard(childName: widget.childName),
+              const SizedBox(height: 28),
+            ],
 
             // 6. Footer thương hiệu
             const Center(

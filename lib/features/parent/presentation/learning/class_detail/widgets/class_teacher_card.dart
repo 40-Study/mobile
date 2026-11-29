@@ -17,6 +17,8 @@ class ClassTeacherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final hasTeacher = classDetail.teacherName.isNotEmpty;
 
     return Container(
       padding: AppSpacing.paddingLg,
@@ -60,45 +62,54 @@ class ClassTeacherCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          classDetail.teacherName,
-                          style: tt.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF0F172A),
-                            fontSize: 16,
+                        Flexible(
+                          child: Text(
+                            hasTeacher
+                                ? classDetail.teacherName
+                                : l10n.parentClassNoTeacher,
+                            style: tt.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF0F172A),
+                              fontSize: 16,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            'Đang giảng dạy',
-                            style: TextStyle(
-                              color: Color(0xFF15803D),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 11,
+                        if (hasTeacher)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              l10n.parentClassTeaching,
+                              style: const TextStyle(
+                                color: Color(0xFF15803D),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      classDetail.teacherTitle,
-                      style: tt.bodySmall?.copyWith(
-                        color: const Color(0xFF64748B),
-                        fontSize: 12.5,
+                    if (classDetail.teacherTitle.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        classDetail.teacherTitle,
+                        style: tt.bodySmall?.copyWith(
+                          color: const Color(0xFF64748B),
+                          fontSize: 12.5,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -119,10 +130,8 @@ class ClassTeacherCard extends StatelessWidget {
                 ),
                 child: Text(
                   onMessageTeacher == null
-                      ? AppLocalizations.of(context)!.parentLabelUnavailable(
-                          AppLocalizations.of(context)!.parentMessageTeacher,
-                        )
-                      : AppLocalizations.of(context)!.parentMessageTeacher,
+                      ? l10n.parentLabelUnavailable(l10n.parentMessageTeacher)
+                      : l10n.parentMessageTeacher,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
@@ -143,9 +152,9 @@ class ClassTeacherCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Lịch học cố định',
-                      style: TextStyle(
+                    Text(
+                      l10n.parentClassScheduleLabel,
+                      style: const TextStyle(
                         color: Color(0xFF94A3B8),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -153,7 +162,9 @@ class ClassTeacherCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      classDetail.scheduleFixed,
+                      classDetail.scheduleFixed.isNotEmpty
+                          ? classDetail.scheduleFixed
+                          : l10n.parentClassNoSchedule,
                       style: const TextStyle(
                         color: Color(0xFF0F172A),
                         fontSize: 13.5,
@@ -163,31 +174,34 @@ class ClassTeacherCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Hình thức & Phòng',
-                      style: TextStyle(
-                        color: Color(0xFF94A3B8),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+              // API chưa trả phòng/hình thức => ẩn cột
+              if (classDetail.roomOrPlatform.isNotEmpty) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Hình thức & Phòng',
+                        style: TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      classDetail.roomOrPlatform,
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(height: 4),
+                      Text(
+                        classDetail.roomOrPlatform,
+                        style: const TextStyle(
+                          color: Color(0xFF0F172A),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ],

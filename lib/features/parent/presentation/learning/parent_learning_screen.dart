@@ -288,17 +288,17 @@ class _LearningView extends StatelessWidget {
           iconColor: const Color(0xFF0284C7),
           iconBgColor: const Color(0xFFE0F2FE),
           title: 'Lớp học',
-          // courses.total = lượt ghi danh (gồm khóa xong), không phải số lớp
+          // Số lớp thật từ /classes.total, không phải số khóa ghi danh
           inlineBadgeText: hasClass
               ? AppLocalizations.of(
                   context,
-                )!.parentLearningEnrolledCourses(data.activeClassCount)
+                )!.parentLearningClassCount(data.activeClassCount)
               : null,
           inlineBadgeBgColor: const Color(0xFFE0F2FE),
           inlineBadgeTextColor: const Color(0xFF0369A1),
           subtitle: hasClass
-              ? AppLocalizations.of(context)!.parentLearningFollowEnrolled
-              : AppLocalizations.of(context)!.parentLearningNoEnrolled,
+              ? AppLocalizations.of(context)!.parentLearningFollowClasses
+              : AppLocalizations.of(context)!.parentLearningNoClasses,
           extraContent: data.activeClassNames.isNotEmpty
               ? Row(
                   children: [
@@ -448,14 +448,56 @@ class _LearningView extends StatelessWidget {
     );
   }
 
-  void _openClassDetail(BuildContext context, ParentLearningHubData data) {
-    Navigator.push(
+  Future<void> _openClassDetail(
+    BuildContext context,
+    ParentLearningHubData data,
+  ) async {
+    final classes = data.classes;
+    var classId = classes.isEmpty ? null : classes.first.id;
+    // Nhiều lớp => cho phụ huynh chọn lớp trước khi mở chi tiết
+    if (classes.length > 1) {
+      classId = await showModalBottomSheet<String>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text(
+                  AppLocalizations.of(sheetContext)!.parentLearningPickClass,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              for (final c in classes)
+                ListTile(
+                  leading: const Icon(Icons.menu_book_rounded),
+                  title: Text(c.name),
+                  subtitle: c.scheduleSummary == null
+                      ? null
+                      : Text(c.scheduleSummary!),
+                  onTap: () => Navigator.of(sheetContext).pop(c.id),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (classId == null) return;
+    }
+    if (!context.mounted) return;
+    await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => ParentClassDetailScreen(
-          childId: data.childId,
-          childName: data.childName,
-        ),
+        builder: (_) => classId == null && data.activeClassNames.isNotEmpty
+            // Preview: hub mẫu không có classId => giữ lớp mẫu mặc định
+            ? ParentClassDetailScreen(
+                childId: data.childId,
+                childName: data.childName,
+              )
+            : ParentClassDetailScreen(
+                classId: classId ?? '',
+                childId: data.childId,
+                childName: data.childName,
+              ),
       ),
     );
   }
