@@ -1,6 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/core/network/dio_error_mapper.dart';
 import 'package:study/features/course/data/course_api_client.dart';
 import 'package:study/features/course/data/dto/dto.dart';
+import 'package:study/features/course/data/models/lesson_attachment.dart';
 import 'package:study/features/course/data/models/models.dart';
 import 'package:study/features/course/repository/course_repository.dart';
 
@@ -159,6 +164,27 @@ class CourseRepositoryImpl implements CourseRepository {
     await _apiClient.deleteLesson(id);
   }
 
+  @override
+  Future<ApiResult<List<LessonAttachment>>> getLessonAttachments(
+    String lessonId,
+  ) async {
+    try {
+      final response = await _apiClient.getLessonAttachments(lessonId);
+      final items = response.data['data']['items'] as List;
+      return Result.success(
+        items
+            .map(
+              (item) => LessonAttachment.fromJson(item as Map<String, dynamic>),
+            )
+            .toList(),
+      );
+    } on DioException catch (error) {
+      return Result.failure(DioErrorMapper.map(error));
+    } catch (_) {
+      return const Result.failure(UnknownFailure());
+    }
+  }
+
   // ENROLLMENT
 
   @override
@@ -248,10 +274,7 @@ class CourseRepositoryImpl implements CourseRepository {
   }
 
   @override
-  Future<ReviewModel> createReview(
-    String courseId,
-    CreateReviewDto dto,
-  ) async {
+  Future<ReviewModel> createReview(String courseId, CreateReviewDto dto) async {
     final response = await _apiClient.createReview(courseId, dto.toJson());
     return ReviewModel.fromJson(response.data['data'] as Map<String, dynamic>);
   }
@@ -292,13 +315,38 @@ class CourseRepositoryImpl implements CourseRepository {
     String courseId,
     String enrollmentId,
   ) async {
-    final response = await _apiClient.issueCertificate({
-      'course_id': courseId,
-      'enrollment_id': enrollmentId,
-    });
-    return CertificateModel.fromJson(
-      response.data['data'] as Map<String, dynamic>,
-    );
+    try {
+      final response = await _apiClient.issueCertificate({
+        'course_id': courseId,
+        'enrollment_id': enrollmentId,
+      });
+      return CertificateModel.fromJson(
+        response.data['data'] as Map<String, dynamic>,
+      );
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      if (error.response?.statusCode == 409 &&
+          body is Map &&
+          body['code'] == 'ALREADY_ISSUED') {
+        final data = body['data'];
+        final id = data is Map ? data['certificate_id'] : null;
+        if (id is String && id.isNotEmpty) {
+          try {
+            return await getCertificate(id);
+          } on DioException catch (loadError) {
+            // GET 404 không phải lỗi điều kiện của POST cấp chứng chỉ.
+            if (loadError.response?.statusCode == 404) {
+              throw const ServerFailure(
+                statusCode: 404,
+                code: 'CERTIFICATE_LOAD_FAILED',
+              );
+            }
+            rethrow;
+          }
+        }
+      }
+      rethrow;
+    }
   }
 
   @override

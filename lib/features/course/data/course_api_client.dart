@@ -120,6 +120,11 @@ abstract class CourseApiClient {
   @DELETE('/api/lessons/{id}')
   Future<HttpResponse<dynamic>> deleteLesson(@Path('id') String id);
 
+  @GET('/api/lessons/{lessonId}/attachments')
+  Future<HttpResponse<dynamic>> getLessonAttachments(
+    @Path('lessonId') String lessonId,
+  );
+
   // LESSON CONTENT
 
   /// Tạo nội dung lesson

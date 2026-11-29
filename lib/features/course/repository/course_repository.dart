@@ -1,4 +1,6 @@
+import 'package:study/core/error/result.dart';
 import 'package:study/features/course/data/dto/dto.dart';
+import 'package:study/features/course/data/models/lesson_attachment.dart';
 import 'package:study/features/course/data/models/models.dart';
 
 abstract class CourseRepository {
@@ -54,6 +56,10 @@ abstract class CourseRepository {
   Future<LessonModel> updateLesson(String id, CreateLessonDto dto);
 
   Future<void> deleteLesson(String id);
+
+  Future<ApiResult<List<LessonAttachment>>> getLessonAttachments(
+    String lessonId,
+  );
 
   // ENROLLMENT
 
