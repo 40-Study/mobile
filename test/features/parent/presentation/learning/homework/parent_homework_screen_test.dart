@@ -105,6 +105,66 @@ void main() {
   });
 
   group('ParentHomeworkScreen', () {
+    testWidgets('should show real due labels and filter urgent items', (
+      tester,
+    ) async {
+      final urgent = ParentHomeworkMapper.fromAssignmentJson({
+        'id': 'asg-urgent',
+        'title': 'Bài gấp',
+        'status': 'not_started',
+        'due_date': now
+            .add(const Duration(hours: 5, minutes: 30))
+            .toIso8601String(),
+        'submission_count': 0,
+      }, now: now);
+      final overdue = ParentHomeworkMapper.fromAssignmentJson({
+        'id': 'asg-late',
+        'title': 'Bài trễ',
+        'status': 'overdue',
+        'due_date': now
+            .subtract(const Duration(days: 2, hours: 1))
+            .toIso8601String(),
+        'submission_count': 0,
+      }, now: now);
+      when(
+        () => repo.getHomeworkList(_childId),
+      ).thenAnswer((_) async => _complete([first, second, urgent, overdue]));
+
+      await tester.pumpWidget(_app(ParentHomeworkScreen(repository: repo)));
+      await tester.pumpAndSettle();
+
+      // Hạn theo due_date thật, bài không hạn ghi rõ
+      expect(find.text('Còn 5 giờ'), findsWidgets);
+      expect(find.text('Chưa có hạn nộp'), findsWidgets);
+      expect(find.text('Còn 4 ngày'), findsWidgets);
+
+      // Chỉ bài còn ≤ 24h và chưa nộp mới là "Cần nộp gấp"
+      final urgentTab = find.text('Cần nộp gấp (1)');
+      await tester.scrollUntilVisible(
+        urgentTab,
+        100,
+        scrollable: find.descendant(
+          of: find.byType(HomeworkFilterBar),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(urgentTab);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bài gấp'), findsWidgets);
+      expect(find.text('Bài tập Python 1'), findsNothing);
+      expect(find.text('Bài trễ'), findsNothing);
+      expect(find.text('Đồ án cuối kỳ'), findsNothing);
+
+      // Tab quá hạn hiện số ngày quá hạn thật
+      await tester.tap(find.text('Quá hạn (1)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bài trễ'), findsOneWidget);
+      expect(find.text('Quá hạn 2 ngày'), findsOneWidget);
+      expect(find.text('Bài tập Python 1'), findsNothing);
+      expect(find.text('Đồ án cuối kỳ'), findsNothing);
+    });
+
     testWidgets('should open detail of tapped item with its own data', (
       tester,
     ) async {

@@ -233,5 +233,58 @@ void main() {
         expect(find.text('Đang chờ con xác nhận'), findsNothing);
       },
     );
+    testWidgets('should offer 3 relationships and send the selected one', (
+      tester,
+    ) async {
+      stubCreate(() async => const Result.success(null));
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('link_child_relationship')));
+      await tester.pumpAndSettle();
+      for (final label in ['Bố/Mẹ', 'Người giám hộ', 'Ông/Bà']) {
+        expect(find.text(label), findsWidgets);
+      }
+      expect(find.text('Người thân'), findsNothing);
+      await tester.tap(find.text('Người giám hộ').last);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('link_child_email')),
+        '  con@example.com ',
+      );
+      await tester.enterText(
+        find.byKey(const Key('link_child_message')),
+        'Mẹ đây',
+      );
+      await tester.tap(find.byKey(const Key('link_child_submit')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => repo.createRequest(
+          studentEmail: 'con@example.com',
+          relationship: 'guardian',
+          message: 'Mẹ đây',
+        ),
+      ).called(1);
+    });
+
+    testWidgets('should cap message input at 500 characters', (tester) async {
+      await pump(tester);
+
+      await tester.enterText(
+        find.byKey(const Key('link_child_message')),
+        'a' * 650,
+      );
+      await tester.pump();
+
+      final field = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const Key('link_child_message')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(field.controller.text.length, kFamilyLinkMessageMaxLength);
+      expect(find.text('500/500'), findsOneWidget);
+    });
   });
 }
