@@ -19,6 +19,7 @@ class _AuthStorage extends Mock implements AuthStorage {}
 
 void main() {
   setUpAll(() {
+    registerFallbackValue(const AuthResponse());
     registerFallbackValue(
       const DeviceInfoModel(
         deviceId: 'd',
@@ -46,16 +47,20 @@ void main() {
       when(() => storage.getDeviceId()).thenAnswer((_) async => 'device-1');
     });
 
-    testWidgets('should open role registration when account has no role', (
-      tester,
-    ) async {
+    void stubLogin(LoginResponse response) {
       when(
         () => repo.login(
           email: any(named: 'email'),
           password: any(named: 'password'),
           deviceInfo: any(named: 'deviceInfo'),
         ),
-      ).thenAnswer((_) async => const LoginResponse(sessionToken: 'sess-new'));
+      ).thenAnswer((_) async => response);
+    }
+
+    Future<void> pumpAndLogin(
+      WidgetTester tester, {
+      Locale locale = const Locale('vi'),
+    }) async {
       final key = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
         MultiRepositoryProvider(
@@ -70,7 +75,7 @@ void main() {
             create: (_) => AuthBloc(repo),
             child: MaterialApp(
               navigatorKey: key,
-              locale: const Locale('vi'),
+              locale: locale,
               supportedLocales: appSupportedLocales,
               localizationsDelegates: appLocalizationsDelegates,
               // Tắt animation để không load Rive trong test
@@ -103,11 +108,64 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
+    }
+
+    testWidgets('should open role registration when account has no role', (
+      tester,
+    ) async {
+      stubLogin(const LoginResponse(sessionToken: 'sess-new'));
+      await pumpAndLogin(tester);
 
       expect(
         find.text('route:${Routes.roleRegistration}:sess-new'),
         findsOneWidget,
       );
+    });
+
+    const orgLogin = LoginResponse(
+      completed: true,
+      accessToken: 'at',
+      refreshToken: 'rt',
+      user: UserModel(id: 'u1'),
+      activeRole: RoleModel(
+        id: 'org-role',
+        name: 'ORG_OWNER',
+        type: 'organization',
+        organizationId: 'org-1',
+      ),
+    );
+
+    testWidgets('should stay on login and revoke session for org role', (
+      tester,
+    ) async {
+      stubLogin(orgLogin);
+      when(() => repo.logout()).thenAnswer((_) async {});
+      await pumpAndLogin(tester);
+
+      expect(
+        find.textContaining('Vai trò tổ chức chưa được hỗ trợ'),
+        findsOneWidget,
+      );
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.textContaining('route:'), findsNothing);
+      verify(() => repo.logout()).called(1);
+      verifyNever(() => repo.saveSession(any()));
+    });
+
+    testWidgets('should clear local session when org logout API fails', (
+      tester,
+    ) async {
+      stubLogin(orgLogin);
+      when(() => repo.logout()).thenThrow(Exception('500'));
+      when(() => repo.clearSession()).thenAnswer((_) async {});
+      await pumpAndLogin(tester, locale: const Locale('en'));
+
+      expect(
+        find.textContaining('Organization roles are not supported'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('route:'), findsNothing);
+      verify(() => repo.clearSession()).called(1);
     });
   });
 }
