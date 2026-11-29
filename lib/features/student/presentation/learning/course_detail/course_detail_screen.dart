@@ -6,9 +6,11 @@ import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/features/course/repository/course_repository.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
+import 'package:study/features/student/bloc/course_reviews/course_reviews_cubit.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
@@ -332,6 +334,22 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     );
   }
 
+  // Cubit theo course + user, lazy nên chỉ gọi API khi mở tab Đánh giá
+  Widget _buildReviewsTab(BuildContext context, CourseDetailSuccess state) {
+    final auth = context.read<AuthBloc?>()?.state;
+    final viewerId = auth is AuthAuthenticated ? auth.user.id : null;
+    final courseId = state.course?.id ?? state.enrollment.courseId ?? '';
+    return BlocProvider<CourseReviewsCubit>(
+      key: ValueKey('reviews-$courseId-$viewerId'),
+      create: (_) => CourseReviewsCubit(
+        diContainer<CourseRepository>(),
+        courseId: courseId,
+        viewerId: viewerId,
+      )..load(),
+      child: CourseReviewsTab(state: state),
+    );
+  }
+
   Widget _buildContent(BuildContext context, CourseDetailSuccess state) {
     final cs = Theme.of(context).colorScheme;
 
@@ -430,7 +448,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                   ),
                 ),
                 CourseInstructorTab(state: state),
-                CourseReviewsTab(state: state),
+                _buildReviewsTab(context, state),
               ],
             ),
           ),

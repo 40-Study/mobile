@@ -1,5 +1,6 @@
 import 'package:study/core/error/result.dart';
 import 'package:study/features/course/data/dto/dto.dart';
+import 'package:study/features/course/data/models/course_review.dart';
 import 'package:study/features/course/data/models/lesson_attachment.dart';
 import 'package:study/features/course/data/models/models.dart';
 
@@ -85,21 +86,30 @@ abstract class CourseRepository {
 
   // REVIEW
 
-  Future<List<ReviewModel>> getCourseReviews(
+  /// `userId` (người đang xem) để server trả `user_reaction`; khách để null.
+  Future<ApiResult<CourseReviewPage>> getCourseReviews(
     String courseId, {
     int page = 1,
-    int pageSize = 20,
+    int pageSize = 10,
+    String? userId,
   });
 
-  Future<ReviewModel> createReview(String courseId, CreateReviewDto dto);
+  Future<ApiResult<ReviewModel>> createReview(
+    String courseId,
+    CreateReviewDto dto,
+  );
 
-  Future<ReviewModel> updateReview(String id, CreateReviewDto dto);
+  Future<ApiResult<ReviewModel>> updateReview(String id, CreateReviewDto dto);
 
-  Future<void> deleteReview(String id);
+  Future<ApiResult<void>> deleteReview(String id);
 
-  Future<void> reactToReview(String id, String reaction);
+  /// `reactionType`: `helpful` | `not_helpful`.
+  Future<ApiResult<void>> reactToReview(
+    String id, {
+    String reactionType = 'helpful',
+  });
 
-  Future<void> removeReviewReaction(String id);
+  Future<ApiResult<void>> removeReviewReaction(String id);
 
   // CERTIFICATE
 

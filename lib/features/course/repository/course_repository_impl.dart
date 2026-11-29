@@ -5,6 +5,7 @@ import 'package:study/core/error/result.dart';
 import 'package:study/core/network/dio_error_mapper.dart';
 import 'package:study/features/course/data/course_api_client.dart';
 import 'package:study/features/course/data/dto/dto.dart';
+import 'package:study/features/course/data/models/course_review.dart';
 import 'package:study/features/course/data/models/lesson_attachment.dart';
 import 'package:study/features/course/data/models/models.dart';
 import 'package:study/features/course/repository/course_repository.dart';
@@ -256,48 +257,73 @@ class CourseRepositoryImpl implements CourseRepository {
   // REVIEW
 
   @override
-  Future<List<ReviewModel>> getCourseReviews(
+  Future<ApiResult<CourseReviewPage>> getCourseReviews(
     String courseId, {
     int page = 1,
-    int pageSize = 20,
-  }) async {
+    int pageSize = 10,
+    String? userId,
+  }) => _reviewGuard(() async {
     final response = await _apiClient.getCourseReviews(
       courseId,
       page: page,
       pageSize: pageSize,
+      userId: userId,
     );
-    final data = response.data['data'] as List?;
-    return data
-            ?.map((e) => ReviewModel.fromJson(e as Map<String, dynamic>))
-            .toList() ??
-        [];
-  }
+    // Envelope: {data: ReviewListDTO{data, total, page, ...}}
+    final data = _reviewData(response.data);
+    if (data is! Map<String, dynamic>) throw const FormatException('reviews');
+    return CourseReviewPage.fromJson(data);
+  });
 
   @override
-  Future<ReviewModel> createReview(String courseId, CreateReviewDto dto) async {
+  Future<ApiResult<ReviewModel>> createReview(
+    String courseId,
+    CreateReviewDto dto,
+  ) => _reviewGuard(() async {
     final response = await _apiClient.createReview(courseId, dto.toJson());
-    return ReviewModel.fromJson(response.data['data'] as Map<String, dynamic>);
-  }
+    return _review(response.data);
+  });
 
   @override
-  Future<ReviewModel> updateReview(String id, CreateReviewDto dto) async {
-    final response = await _apiClient.updateReview(id, dto.toJson());
-    return ReviewModel.fromJson(response.data['data'] as Map<String, dynamic>);
-  }
+  Future<ApiResult<ReviewModel>> updateReview(String id, CreateReviewDto dto) =>
+      _reviewGuard(() async {
+        final response = await _apiClient.updateReview(id, dto.toJson());
+        return _review(response.data);
+      });
 
   @override
-  Future<void> deleteReview(String id) async {
-    await _apiClient.deleteReview(id);
-  }
+  Future<ApiResult<void>> deleteReview(String id) =>
+      _reviewGuard(() => _apiClient.deleteReview(id));
 
   @override
-  Future<void> reactToReview(String id, String reaction) async {
-    await _apiClient.reactToReview(id, {'reaction': reaction});
-  }
+  Future<ApiResult<void>> reactToReview(
+    String id, {
+    String reactionType = 'helpful',
+  }) => _reviewGuard(
+    () => _apiClient.reactToReview(id, {'reaction_type': reactionType}),
+  );
 
   @override
-  Future<void> removeReviewReaction(String id) async {
-    await _apiClient.removeReviewReaction(id);
+  Future<ApiResult<void>> removeReviewReaction(String id) =>
+      _reviewGuard(() => _apiClient.removeReviewReaction(id));
+
+  static Object? _reviewData(Object? body) =>
+      body is Map<String, dynamic> ? body['data'] : null;
+
+  static ReviewModel _review(Object? body) {
+    final data = _reviewData(body);
+    if (data is! Map<String, dynamic>) throw const FormatException('review');
+    return ReviewModel.fromJson(data);
+  }
+
+  static Future<ApiResult<T>> _reviewGuard<T>(Future<T> Function() run) async {
+    try {
+      return Result.success(await run());
+    } on DioException catch (error) {
+      return Result.failure(DioErrorMapper.map(error));
+    } catch (_) {
+      return const Result.failure(UnknownFailure());
+    }
   }
 
   // CERTIFICATE

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/course/repository/note_repository.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/lesson/lesson_state.dart';
+import 'package:study/features/student/bloc/lesson_notes/lesson_notes_cubit.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
@@ -46,6 +49,9 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
   bool _navigateAfterCompletion = false;
   bool _refreshQuizOnReturn = false;
 
+  // Giây video cho mốc ghi chú; player chưa expose position nên còn null
+  final ValueNotifier<int?> _videoPosition = ValueNotifier<int?>(null);
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +61,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    _videoPosition.dispose();
     super.dispose();
   }
 
@@ -338,6 +345,21 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     );
   }
 
+  // Cubit theo lesson + user, lazy nên chỉ gọi API khi mở tab Ghi chú
+  Widget _buildNotesTab(BuildContext context, LessonSuccess state) {
+    final auth = context.read<AuthBloc?>()?.state;
+    final viewerId = auth is AuthAuthenticated ? auth.user.id : '';
+    return BlocProvider<LessonNotesCubit>(
+      key: ValueKey('notes-${state.lesson.id}-$viewerId'),
+      create: (_) =>
+          LessonNotesCubit(diContainer<NoteRepository>(), state.lesson.id)
+            ..load(),
+      child: LessonNotesSection(
+        positionSeconds: state.videoUrl != null ? _videoPosition : null,
+      ),
+    );
+  }
+
   Widget _buildContent(BuildContext context, LessonSuccess state) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -390,6 +412,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
           ),
           child: LessonVideoPlayer(
             videoUrl: state.videoUrl,
+            // Cập nhật mốc cho ghi chú (ValueNotifier, không rebuild màn)
+            onPositionChanged: (seconds) => _videoPosition.value = seconds,
             onProgressThreshold: (ranges, duration) {
               _videoWatched = true;
               _playedRanges = ranges;
@@ -457,7 +481,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 state: state,
                 onQuizComplete: _onQuizFinished,
               ),
-              const LessonNotesSection(),
+              _buildNotesTab(context, state),
             ],
           ),
         ),

@@ -203,12 +203,13 @@ abstract class CourseApiClient {
 
   // REVIEW
 
-  /// Lấy reviews của khóa học (public)
+  /// Lấy reviews của khóa học (public); `user_id` để server trả `user_reaction`
   @GET('/api/courses/{courseId}/reviews')
   Future<HttpResponse<dynamic>> getCourseReviews(
     @Path('courseId') String courseId, {
     @Query('page') int page = 1,
-    @Query('page_size') int pageSize = 20,
+    @Query('page_size') int pageSize = 10,
+    @Query('user_id') String? userId,
   });
 
   /// Tạo review mới
