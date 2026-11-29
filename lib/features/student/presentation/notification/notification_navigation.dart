@@ -7,6 +7,7 @@ import 'package:study/features/student/bloc/course_detail/course_detail_event.da
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/data/models/notification_destination.dart';
 import 'package:study/features/student/data/models/notification_model.dart';
+import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
 
@@ -43,6 +44,7 @@ Future<void> openNotificationDestination(
         body: const ScheduleScreen(),
       ),
     ),
+    NotificationFamilyLinkDestination() => const FamilyLinkScreen(),
   };
   return Navigator.of(
     context,

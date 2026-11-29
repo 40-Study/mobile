@@ -184,6 +184,11 @@ class NotificationTile extends StatelessWidget {
       NotificationType.friendRequest ||
       NotificationType.friendAccepted => Icons.person_add_alt_1_rounded,
       NotificationType.groupAdded => Icons.group_rounded,
+      NotificationType.eventReminder => Icons.event_rounded,
+      NotificationType.parentInvitationSent ||
+      NotificationType.parentInvitationAccepted ||
+      NotificationType.parentInvitationRejected =>
+        Icons.family_restroom_rounded,
       NotificationType.unknown => Icons.notifications_rounded,
     };
   }
@@ -193,16 +198,20 @@ class NotificationTile extends StatelessWidget {
       NotificationType.courseUpdate || NotificationType.newLesson => cs.primary,
       NotificationType.quizReminder => cs.tertiary,
       NotificationType.lessonReminder ||
+      NotificationType.eventReminder ||
+      NotificationType.parentInvitationRejected ||
       NotificationType.paymentFailed => cs.error,
       NotificationType.certificateEarned ||
       NotificationType.achievement ||
       NotificationType.pointEarned ||
       NotificationType.streak => Colors.amber.shade700,
-      NotificationType.paymentSuccess => Colors.green.shade700,
+      NotificationType.paymentSuccess ||
+      NotificationType.parentInvitationAccepted => Colors.green.shade700,
       NotificationType.promotion ||
       NotificationType.friendRequest ||
       NotificationType.friendAccepted ||
-      NotificationType.groupAdded => cs.secondary,
+      NotificationType.groupAdded ||
+      NotificationType.parentInvitationSent => cs.secondary,
       NotificationType.system ||
       NotificationType.unknown => cs.onSurfaceVariant,
     };

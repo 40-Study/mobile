@@ -4,11 +4,7 @@ import 'package:study/features/student/data/models/notification_model.dart';
 
 const _courseId = '0d7c2a52-1f3b-4a77-8c55-3e2f1a9b6c40';
 
-NotificationModel _n(
-  NotificationType type, {
-  String? refType,
-  String? refId,
-}) =>
+NotificationModel _n(NotificationType type, {String? refType, String? refId}) =>
     NotificationModel(
       id: 'n1',
       title: 't',
@@ -63,7 +59,11 @@ void main() {
     test('should not open course for course_review or other roles', () {
       expect(
         resolveNotificationDestination(
-          _n(NotificationType.courseUpdate, refType: 'course_review', refId: _courseId),
+          _n(
+            NotificationType.courseUpdate,
+            refType: 'course_review',
+            refId: _courseId,
+          ),
           role: 'STUDENT',
         ),
         isNull,
@@ -71,7 +71,11 @@ void main() {
       for (final role in ['PARENT', 'TEACHER', null]) {
         expect(
           resolveNotificationDestination(
-            _n(NotificationType.certificateEarned, refType: 'course', refId: _courseId),
+            _n(
+              NotificationType.certificateEarned,
+              refType: 'course',
+              refId: _courseId,
+            ),
             role: role,
           ),
           isNull,
@@ -84,7 +88,11 @@ void main() {
       for (final refType in ['student_schedule', 'livestream']) {
         expect(
           resolveNotificationDestination(
-            _n(NotificationType.lessonReminder, refType: refType, refId: _courseId),
+            _n(
+              NotificationType.lessonReminder,
+              refType: refType,
+              refId: _courseId,
+            ),
             role: 'STUDENT',
           ),
           const NotificationScheduleDestination(),
@@ -93,7 +101,11 @@ void main() {
       for (final refType in ['teacher_schedule', 'child_schedule']) {
         expect(
           resolveNotificationDestination(
-            _n(NotificationType.lessonReminder, refType: refType, refId: _courseId),
+            _n(
+              NotificationType.lessonReminder,
+              refType: refType,
+              refId: _courseId,
+            ),
             role: 'STUDENT',
           ),
           isNull,
@@ -106,6 +118,7 @@ void main() {
         NotificationType.friendRequest,
         NotificationType.friendAccepted,
         NotificationType.groupAdded,
+        NotificationType.eventReminder,
         NotificationType.achievement,
         NotificationType.paymentSuccess,
         NotificationType.system,
@@ -120,6 +133,65 @@ void main() {
           reason: type.name,
         );
       }
+    });
+
+    test('should open family link for student parent invitations', () {
+      for (final type in [
+        NotificationType.parentInvitationSent,
+        NotificationType.parentInvitationAccepted,
+        NotificationType.parentInvitationRejected,
+      ]) {
+        expect(
+          resolveNotificationDestination(
+            _n(type, refType: 'parent_invitation', refId: _courseId),
+            role: 'STUDENT',
+          ),
+          const NotificationFamilyLinkDestination(),
+          reason: type.name,
+        );
+      }
+    });
+
+    test('should not open family link for other roles or reference types', () {
+      for (final role in ['PARENT', 'TEACHER', null]) {
+        expect(
+          resolveNotificationDestination(
+            _n(
+              NotificationType.parentInvitationAccepted,
+              refType: 'parent_invitation',
+              refId: _courseId,
+            ),
+            role: role,
+          ),
+          isNull,
+          reason: '$role',
+        );
+      }
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.parentInvitationSent,
+            refType: 'course',
+            refId: _courseId,
+          ),
+          role: 'STUDENT',
+        ),
+        isNull,
+      );
+    });
+
+    test('should show content for event reminder of personal event', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.eventReminder,
+            refType: 'personal_event',
+            refId: _courseId,
+          ),
+          role: 'STUDENT',
+        ),
+        isNull,
+      );
     });
   });
 }

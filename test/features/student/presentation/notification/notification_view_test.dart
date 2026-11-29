@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,13 +6,19 @@ import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/student/bloc/notification/notification_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_event.dart';
 import 'package:study/features/student/data/models/notification_model.dart';
+import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/notification/widgets/widgets.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 
 class _StudentRepository extends Mock implements StudentRepository {}
+
+class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 final _items = [
   NotificationModel(
@@ -49,17 +56,20 @@ void main() {
     Future<void> pumpView(
       WidgetTester tester, {
       Locale locale = const Locale('vi'),
+      AuthBloc? auth,
     }) async {
+      final Widget view = BlocProvider(
+        create: (_) => NotificationBloc(repo)..add(const NotificationStarted()),
+        child: const NotificationView(),
+      );
       await tester.pumpWidget(
         MaterialApp(
           locale: locale,
           supportedLocales: appSupportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
-          home: BlocProvider(
-            create: (_) =>
-                NotificationBloc(repo)..add(const NotificationStarted()),
-            child: const NotificationView(),
-          ),
+          home: auth == null
+              ? view
+              : BlocProvider<AuthBloc>.value(value: auth, child: view),
         ),
       );
       await tester.pumpAndSettle();
@@ -175,5 +185,70 @@ void main() {
         );
       },
     );
+
+    group('parent invitation', () {
+      final invitation = NotificationModel(
+        id: 'inv',
+        title: 'Phụ huynh đã chấp nhận lời mời!',
+        body: 'Mẹ đã chấp nhận làm phụ huynh của bạn.',
+        type: NotificationType.parentInvitationAccepted,
+        isRead: true,
+        createdAt: DateTime.now(),
+        referenceType: 'parent_invitation',
+        referenceId: '0d7c2a52-1f3b-4a77-8c55-3e2f1a9b6c40',
+      );
+
+      _AuthBloc authAs(String role) {
+        final auth = _AuthBloc();
+        when(() => auth.state).thenReturn(
+          AuthAuthenticated(
+            user: const UserModel(id: 'u'),
+            activeProfile: ProfileModel(id: 'p', roleName: role),
+          ),
+        );
+        return auth;
+      }
+
+      setUp(() {
+        when(() => repo.getNotifications(page: any(named: 'page'))).thenAnswer(
+          (_) async => Result.success((
+            items: [invitation],
+            hasMore: false,
+            unreadCount: 0,
+          )),
+        );
+        when(
+          () => repo.getIncomingLinkRequests(),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getLinkedParents(),
+        ).thenAnswer((_) async => const Result.success([]));
+        diContainer.registerSingleton<StudentRepository>(repo);
+      });
+
+      tearDown(() => diContainer.unregister<StudentRepository>());
+
+      testWidgets('should open family link screen for student', (tester) async {
+        await pumpView(tester, auth: authAs('STUDENT'));
+
+        await tester.tap(find.text('Phụ huynh đã chấp nhận lời mời!'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FamilyLinkScreen), findsOneWidget);
+        verify(() => repo.getLinkedParents()).called(1);
+      });
+
+      testWidgets('should show content instead for parent role', (
+        tester,
+      ) async {
+        await pumpView(tester, auth: authAs('PARENT'));
+
+        await tester.tap(find.text('Phụ huynh đã chấp nhận lời mời!'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(FamilyLinkScreen), findsNothing);
+        expect(find.byType(BottomSheet), findsOneWidget);
+      });
+    });
   });
 }

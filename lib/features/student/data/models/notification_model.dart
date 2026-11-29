@@ -35,6 +35,14 @@ enum NotificationType {
   friendAccepted,
   @JsonValue('group_added')
   groupAdded,
+  @JsonValue('event_reminder')
+  eventReminder,
+  @JsonValue('parent_invitation_sent')
+  parentInvitationSent,
+  @JsonValue('parent_invitation_accepted')
+  parentInvitationAccepted,
+  @JsonValue('parent_invitation_rejected')
+  parentInvitationRejected,
   unknown, // Fallback cho type mới từ backend
 }
 
