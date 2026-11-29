@@ -24,6 +24,9 @@ abstract class StudentRepository {
   // Assignments
   Future<ApiResult<List<AssignmentModel>>> getPendingAssignments();
 
+  /// Mọi bài tập lớp của học sinh, kèm bài nộp trên web (`/api/me/assignments`).
+  Future<ApiResult<List<StudentAssignment>>> getMyAssignments();
+
   // Enrollments
   Future<ApiResult<List<EnrollmentModel>>> getActiveEnrollments();
   Future<ApiResult<EnrollmentModel?>> getContinueLearning();
@@ -32,6 +35,7 @@ abstract class StudentRepository {
 
   // Lesson
   Future<ApiResult<LessonModel>> getLessonDetail(String lessonId);
+
   /// Gửi tiến độ xem; server tự chốt completed khi đủ watched_pct
   Future<ApiResult<LessonCompletionResult>> markLessonComplete(
     String lessonId, {
@@ -57,7 +61,16 @@ abstract class StudentRepository {
   // Quiz
   Future<ApiResult<List<QuizQuestionModel>>> getQuizQuestions(String quizId);
   Future<ApiResult<List<QuizModel>>> getQuizzesByLesson(String lessonId);
-  Future<ApiResult<({String attemptId, List<QuizQuestionModel> questions, int timeLimitMinutes})>> startQuiz(String quizId);
+  Future<
+    ApiResult<
+      ({
+        String attemptId,
+        List<QuizQuestionModel> questions,
+        int timeLimitMinutes,
+      })
+    >
+  >
+  startQuiz(String quizId);
   Future<ApiResult<QuizSubmitResult>> submitQuiz(
     String quizId,
     String attemptId,

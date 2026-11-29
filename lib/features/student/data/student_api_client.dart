@@ -15,6 +15,13 @@ abstract class StudentApiClient {
   });
 
   // Notifications
+  // Bài tập lớp hiển thị cho học sinh, kèm my_submission (nộp trên web)
+  @GET('/api/me/assignments')
+  Future<HttpResponse<dynamic>> getMyAssignments({
+    @Query('page') int page = 1,
+    @Query('page_size') int pageSize = 100,
+  });
+
   @GET('/api/notifications/')
   Future<HttpResponse<dynamic>> getNotifications({
     @Query('page') int page = 1,
@@ -43,7 +50,9 @@ abstract class StudentApiClient {
 
   // Route theo bài (giống web): trả mảng phẳng tới 50 quiz, không cắt ở page 20
   @GET('/api/lessons/{lessonId}/quizzes')
-  Future<HttpResponse<dynamic>> getQuizzesByLesson(@Path('lessonId') String lessonId);
+  Future<HttpResponse<dynamic>> getQuizzesByLesson(
+    @Path('lessonId') String lessonId,
+  );
 
   @POST('/api/quizzes/{quizId}/start')
   Future<HttpResponse<dynamic>> startQuiz(@Path('quizId') String quizId);
@@ -62,7 +71,6 @@ abstract class StudentApiClient {
 
   @GET('/api/quizzes/{quizId}/attempts')
   Future<HttpResponse<dynamic>> getMyAttempts(@Path('quizId') String quizId);
-
 
   // Search courses
   @GET('/api/courses')
@@ -89,9 +97,7 @@ abstract class StudentApiClient {
 
   // Public profile with contribution activity
   @GET('/api/users/{userId}/public-profile')
-  Future<HttpResponse<dynamic>> getPublicProfile(
-    @Path('userId') String userId,
-  );
+  Future<HttpResponse<dynamic>> getPublicProfile(@Path('userId') String userId);
 
   // === Family Link (Student side) ===
 

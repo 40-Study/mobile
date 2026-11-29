@@ -205,6 +205,40 @@ class StudentRepositoryImpl implements StudentRepository {
     }
   }
 
+  static const _assignmentPageSize = 100;
+  static const _maxAssignmentPages = 50;
+
+  @override
+  Future<ApiResult<List<StudentAssignment>>> getMyAssignments() async {
+    try {
+      final items = <StudentAssignment>[];
+      for (var page = 1; page <= _maxAssignmentPages; page++) {
+        final response = await _studentApi.getMyAssignments(
+          page: page,
+          pageSize: _assignmentPageSize,
+        );
+        final body = response.data;
+        final raw = body is Map ? body['data'] : null;
+        final list = raw is List ? raw : const <Object?>[];
+        // Bỏ item lỗi format thay vì mất cả danh sách
+        items.addAll(
+          list.map(StudentAssignment.tryParse).whereType<StudentAssignment>(),
+        );
+        final total = body is Map ? (body['total'] as num?)?.toInt() : null;
+        final done = total != null
+            ? page * _assignmentPageSize >= total
+            : list.length < _assignmentPageSize;
+        if (done || list.isEmpty) return Result.success(items);
+      }
+      // Chặn vòng lặp vô hạn khi total sai
+      return Result.failure(
+        const UnknownFailure('Assignment lookup exceeded 50 pages'),
+      );
+    } catch (e) {
+      return Result.failure(_notificationFailure(e));
+    }
+  }
+
   // Transform flat course_* fields to nested course object
   Map<String, dynamic> _normalizeEnrollment(Map<String, dynamic> json) {
     final result = Map<String, dynamic>.from(json);
@@ -269,7 +303,7 @@ class StudentRepositoryImpl implements StudentRepository {
             .toList(),
       );
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
     }
   }
 
@@ -747,7 +781,7 @@ class StudentRepositoryImpl implements StudentRepository {
             .toList(),
       );
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
     }
   }
 
@@ -766,7 +800,7 @@ class StudentRepositoryImpl implements StudentRepository {
             .toList(),
       );
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
     }
   }
 

@@ -35,6 +35,9 @@ void _stubMocks(
   when(
     () => studentRepo.getPendingAssignments(),
   ).thenAnswer((_) async => const Result.success([]));
+  when(
+    () => studentRepo.getMyAssignments(),
+  ).thenAnswer((_) async => const Result.success([]));
 
   // LearningBloc needs
   when(
