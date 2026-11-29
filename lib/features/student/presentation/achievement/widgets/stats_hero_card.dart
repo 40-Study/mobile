@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class StatsHeroCard extends StatelessWidget {
@@ -11,7 +12,9 @@ class StatsHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final xpProgress = stats.currentXp / stats.nextLevelXp;
+    final l10n = AppLocalizations.of(context)!;
+    // level_progress là % trong cấp (backend), không có XP mốc cấp kế.
+    final xpProgress = stats.levelProgressRatio;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -47,21 +50,26 @@ class StatsHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Cấp độ ${stats.level}',
+                      l10n.studentAchievementLevelLabel(stats.displayLevel),
                       style: tt.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     AppSpacing.vGap4,
                     Text(
-                      '${stats.nextLevelXp - stats.currentXp} XP để lên cấp',
+                      stats.levelProgressClamped >= 100
+                          ? l10n.studentAchievementLevelProgressComplete
+                          : l10n.studentAchievementLevelProgressHint(
+                              stats.levelProgressClamped,
+                              stats.displayLevel,
+                            ),
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ],
                 ),
               ),
               Text(
-                '${stats.currentXp}/${stats.nextLevelXp}',
+                l10n.studentAchievementXpValue('${stats.currentXp}'),
                 style: tt.labelMedium?.copyWith(color: cs.primary),
               ),
             ],
@@ -69,10 +77,7 @@ class StatsHeroCard extends StatelessWidget {
           AppSpacing.vGap12,
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: xpProgress.clamp(0.0, 1.0),
-              minHeight: 6,
-            ),
+            child: LinearProgressIndicator(value: xpProgress, minHeight: 6),
           ),
           const SizedBox(height: 20),
           Row(
@@ -81,7 +86,7 @@ class StatsHeroCard extends StatelessWidget {
                 child: _StatItem(
                   icon: Icons.local_fire_department_outlined,
                   value: '${stats.streakDays}',
-                  label: 'ngày liên tục',
+                  label: l10n.studentAchievementHeroStreakLabel,
                   color: cs.tertiary,
                 ),
               ),
@@ -90,7 +95,7 @@ class StatsHeroCard extends StatelessWidget {
                 child: _StatItem(
                   icon: Icons.task_alt_outlined,
                   value: '${stats.completedCourses}',
-                  label: 'khóa hoàn tất',
+                  label: l10n.studentAchievementHeroCoursesLabel,
                   color: cs.secondary,
                 ),
               ),
@@ -99,7 +104,7 @@ class StatsHeroCard extends StatelessWidget {
                 child: _StatItem(
                   icon: Icons.schedule_outlined,
                   value: '${stats.totalStudyHours.toStringAsFixed(0)}h',
-                  label: 'đã học',
+                  label: l10n.studentAchievementHeroStudiedLabel,
                   color: cs.primary,
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class ContinueLearningCard extends StatelessWidget {
@@ -12,10 +13,10 @@ class ContinueLearningCard extends StatelessWidget {
   final EnrollmentModel enrollment;
   final VoidCallback? onContinueTap;
 
-  static String _getInstructorInitial(String? name) {
-    if (name == null || name.trim().isEmpty) return 'F';
+  // Initial từ chữ cuối tên (tên Việt: tên gọi ở cuối). Gọi khi tên đã có.
+  static String _getInstructorInitial(String name) {
     final words = name.trim().split(RegExp(r'\s+'));
-    return words.last.isNotEmpty ? words.last[0].toUpperCase() : 'T';
+    return words.last.characters.first.toUpperCase();
   }
 
   @override
@@ -26,7 +27,17 @@ class ContinueLearningCard extends StatelessWidget {
     final progress = (enrollment.progressPercentage / 100).clamp(0.0, 1.0);
     final progressLabel = enrollment.progressPercentage.toStringAsFixed(0);
     final course = enrollment.course;
-    final instructorName = course?.instructorName ?? 'ForteX';
+    final l10n = AppLocalizations.of(context)!;
+    // Thiếu tên giảng viên → ẩn avatar + tên, không dùng tên dự phòng.
+    final rawInstructor = course?.instructorName?.trim();
+    final instructorName = rawInstructor == null || rawInstructor.isEmpty
+        ? null
+        : rawInstructor;
+    // Bài kế tiếp; không vượt quá tổng số bài nếu biết tổng.
+    final total = enrollment.totalLessons;
+    final nextLesson = total > 0
+        ? (enrollment.completedLessons + 1).clamp(1, total)
+        : enrollment.completedLessons + 1;
 
     return Container(
       decoration: BoxDecoration(
@@ -66,7 +77,7 @@ class ContinueLearningCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                   child: Text(
-                    'TIẾP TỤC HỌC',
+                    l10n.studentAchievementContinueTag,
                     style: tt.labelSmall?.copyWith(
                       color: cs.primary,
                       fontWeight: FontWeight.w700,
@@ -94,7 +105,9 @@ class ContinueLearningCard extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                course?.title ?? 'Khóa học của bạn',
+                                (course?.title.trim().isNotEmpty ?? false)
+                                    ? course!.title
+                                    : l10n.studentAchievementContinueCourseFallback,
                                 style: tt.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: cs.slate900,
@@ -108,42 +121,56 @@ class ContinueLearningCard extends StatelessWidget {
                               Row(
                                 children: [
                                   Text(
-                                    'Bài ${enrollment.completedLessons + 1} • ',
+                                    l10n.studentAchievementContinueLesson(
+                                      nextLesson,
+                                    ),
                                     style: tt.bodySmall?.copyWith(
                                       color: cs.slate500,
                                       fontSize: 12,
                                     ),
                                   ),
-                                  Container(
-                                    width: 18,
-                                    height: 18,
-                                    decoration: BoxDecoration(
-                                      color: cs.primaryContainer,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      _getInstructorInitial(instructorName),
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        color: cs.primary,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      instructorName,
+                                  if (instructorName != null) ...[
+                                    Text(
+                                      ' • ',
                                       style: tt.bodySmall?.copyWith(
-                                        color: cs.slate600,
+                                        color: cs.slate500,
                                         fontSize: 12,
-                                        fontWeight: FontWeight.w500,
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
+                                    Container(
+                                      key: const ValueKey(
+                                        'continue_learning_instructor_avatar',
+                                      ),
+                                      width: 18,
+                                      height: 18,
+                                      decoration: BoxDecoration(
+                                        color: cs.primaryContainer,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        _getInstructorInitial(instructorName),
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: cs.primary,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        instructorName,
+                                        style: tt.bodySmall?.copyWith(
+                                          color: cs.slate600,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                               AppSpacing.vGap8,
@@ -156,12 +183,11 @@ class ContinueLearningCard extends StatelessWidget {
                                       child: LinearProgressIndicator(
                                         value: progress,
                                         minHeight: 5,
-                                        backgroundColor:
-                                            cs.primaryContainer,
+                                        backgroundColor: cs.primaryContainer,
                                         valueColor:
                                             AlwaysStoppedAnimation<Color>(
-                                          cs.primary,
-                                        ),
+                                              cs.primary,
+                                            ),
                                       ),
                                     ),
                                   ),
@@ -189,8 +215,7 @@ class ContinueLearningCard extends StatelessWidget {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: cs.primary
-                                    .withValues(alpha: 0.28),
+                                color: cs.primary.withValues(alpha: 0.28),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -272,11 +297,7 @@ class _PlaceholderCover extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: cs.primaryContainer,
-      child: Icon(
-        Icons.menu_book_rounded,
-        size: 28,
-        color: cs.primary,
-      ),
+      child: Icon(Icons.menu_book_rounded, size: 28, color: cs.primary),
     );
   }
 }

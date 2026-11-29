@@ -34,20 +34,16 @@ class AcademicHonorOverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final displayLevel = stats.level > 0 ? stats.level : 1;
     final academicTitle = resolveAcademicTitle(displayLevel);
 
-    // Tính toán tiến trình XP
+    // level_progress là % trong cấp (backend); không bịa XP mốc cấp kế.
     final currentXp = stats.currentXp;
-    final nextLevelXp = stats.nextLevelXp > 0 ? stats.nextLevelXp : 1000;
-    final xpProgress = (nextLevelXp > 0)
-        ? (currentXp / nextLevelXp).clamp(0.0, 1.0)
-        : 1.0;
-    final remainingXp = (nextLevelXp - currentXp).clamp(0, 999999);
-    final percentVal = (xpProgress * 100).toInt();
+    final xpProgress = stats.levelProgressRatio;
+    final percentVal = stats.levelProgressClamped;
 
     // Dữ liệu huy hiệu thực tế (fallback về 0 nếu chưa mở)
     final badgesCount = earnedBadgesCount ?? 0;
@@ -62,9 +58,9 @@ class AcademicHonorOverviewCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1E3A5F).withValues(
-              alpha: isDark ? 0.25 : 0.05,
-            ),
+            color: const Color(
+              0xFF1E3A5F,
+            ).withValues(alpha: isDark ? 0.25 : 0.05),
             blurRadius: 14,
             offset: const Offset(0, 3),
           ),
@@ -122,7 +118,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Tín chỉ tích lũy: $currentXp XP',
+                      l10n.studentAchievementXpEarned('$currentXp'),
                       style: tt.bodySmall?.copyWith(
                         color: cs.slate500,
                         fontSize: 12,
@@ -163,7 +159,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 3.5),
                     Text(
-                      'CẤP ĐỘ $displayLevel',
+                      l10n.studentAchievementLevelBadge(displayLevel),
                       style: tt.labelSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: isDark
@@ -187,7 +183,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Tiến trình lên Cấp ${displayLevel + 1}',
+                  l10n.studentAchievementLevelProgressTo(displayLevel + 1),
                   style: tt.labelSmall?.copyWith(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -199,9 +195,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                remainingXp > 0
-                    ? '$remainingXp XP nữa • $percentVal%'
-                    : 'Đã hoàn thành • 100%',
+                '$percentVal%',
                 style: tt.labelSmall?.copyWith(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -267,7 +261,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
                       : const Color(0xFFFFF7ED),
                   borderColor: const Color(0xFFFDBA74).withValues(alpha: 0.45),
                   value: stats.streakDays,
-                  label: l10n?.streak ?? 'Chuỗi ngày',
+                  label: l10n.streak,
                 ),
               ),
               const SizedBox(width: 8),
@@ -282,7 +276,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
                       : const Color(0xFFEFF6FF),
                   borderColor: const Color(0xFF93C5FD).withValues(alpha: 0.45),
                   value: stats.totalStudyHours.toInt(),
-                  label: l10n?.studyHours ?? 'Giờ học',
+                  label: l10n.studyHours,
                 ),
               ),
               const SizedBox(width: 8),
@@ -297,7 +291,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
                       : const Color(0xFFECFDF5),
                   borderColor: const Color(0xFF6EE7B7).withValues(alpha: 0.45),
                   value: stats.completedLessons,
-                  label: l10n?.completedLessons ?? 'Bài học',
+                  label: l10n.completedLessons,
                 ),
               ),
               const SizedBox(width: 8),
@@ -312,7 +306,7 @@ class AcademicHonorOverviewCard extends StatelessWidget {
                       : const Color(0xFFFAF5FF),
                   borderColor: const Color(0xFFD8B4FE).withValues(alpha: 0.45),
                   value: badgesCount,
-                  label: l10n?.badges ?? 'Huy hiệu',
+                  label: l10n.badges,
                 ),
               ),
             ],
@@ -351,21 +345,14 @@ class _MicroStatPod extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: borderColor,
-          width: 0.7,
-        ),
+        border: Border.all(color: borderColor, width: 0.7),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Icon tròn nhỏ 22x22px
-          Icon(
-            icon,
-            size: 19,
-            color: iconColor,
-          ),
+          Icon(icon, size: 19, color: iconColor),
           const SizedBox(height: 4),
 
           // Con số nổi bật có Rolling Animation

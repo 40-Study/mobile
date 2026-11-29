@@ -5,6 +5,7 @@ import 'package:study/features/course/data/models/enrollment_model.dart';
 import 'package:study/features/student/presentation/home/widgets/continue_learning_card.dart';
 import 'package:study/features/student/presentation/home/widgets/curved_surface_tray.dart';
 import 'package:study/features/student/presentation/home/widgets/today_summary.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 void main() {
   group('TodaySummary Capsule Pills', () {
@@ -56,6 +57,9 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
           home: Scaffold(
             body: ContinueLearningCard(
               enrollment: enrollment,
@@ -67,7 +71,7 @@ void main() {
 
       expect(find.text('TIẾP TỤC HỌC'), findsOneWidget);
       expect(find.text('Lập trình Flutter Chuyên Sâu'), findsOneWidget);
-      expect(find.text('Bài 5 • '), findsOneWidget);
+      expect(find.text('Bài 5'), findsOneWidget);
       expect(find.text('Thầy Nam'), findsOneWidget);
       expect(find.text('N'), findsOneWidget); // Initial của Thầy Nam
       expect(find.text('45%'), findsOneWidget);

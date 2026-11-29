@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/student_stats_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class WeeklyAchievementCard extends StatelessWidget {
@@ -19,9 +20,18 @@ class WeeklyAchievementCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final xpProgress = stats.nextLevelXp == 0
-        ? 0.0
-        : (stats.currentXp / stats.nextLevelXp).clamp(0.0, 1.0);
+    final l10n = AppLocalizations.of(context)!;
+    // level_progress là % trong cấp (backend); không bịa mẫu số XP.
+    final xpProgress = stats.levelProgressRatio;
+    final dayLabels = [
+      l10n.studentAchievementWeekdayMon,
+      l10n.studentAchievementWeekdayTue,
+      l10n.studentAchievementWeekdayWed,
+      l10n.studentAchievementWeekdayThu,
+      l10n.studentAchievementWeekdayFri,
+      l10n.studentAchievementWeekdaySat,
+      l10n.studentAchievementWeekdaySun,
+    ];
     final activeDays = stats.streakDays.clamp(0, 7);
 
     return Container(
@@ -71,7 +81,9 @@ class WeeklyAchievementCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Chuỗi học ${stats.streakDays} ngày',
+                            l10n.studentAchievementStreakTitle(
+                              stats.streakDays,
+                            ),
                             style: tt.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: cs.slate900,
@@ -79,24 +91,20 @@ class WeeklyAchievementCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            '$earnedBadgeCount huy hiệu đã mở khóa',
-                            style: tt.bodySmall?.copyWith(
-                              color: cs.slate500,
+                            l10n.studentAchievementBadgesUnlocked(
+                              earnedBadgeCount,
                             ),
+                            style: tt.bodySmall?.copyWith(color: cs.slate500),
                           ),
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: cs.slate400,
-                    ),
+                    Icon(Icons.chevron_right_rounded, color: cs.slate400),
                   ],
                 ),
                 AppSpacing.vGap16,
                 Row(
                   children: List.generate(7, (index) {
-                    const labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
                     final isActive = index < activeDays;
                     final isLatest = activeDays > 0 && index == activeDays - 1;
 
@@ -104,7 +112,7 @@ class WeeklyAchievementCard extends StatelessWidget {
                       child: Column(
                         children: [
                           Text(
-                            labels[index],
+                            dayLabels[index],
                             style: tt.labelSmall?.copyWith(
                               color: cs.slate500,
                               fontSize: 11,
@@ -136,7 +144,7 @@ class WeeklyAchievementCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'Cấp độ ${stats.level}',
+                      l10n.studentAchievementLevelLabel(stats.displayLevel),
                       style: tt.labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: cs.slate900,
@@ -144,7 +152,8 @@ class WeeklyAchievementCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      '${stats.currentXp}/${stats.nextLevelXp} XP',
+                      '${l10n.studentAchievementXpValue('${stats.currentXp}')}'
+                      ' • ${stats.levelProgressClamped}%',
                       style: tt.labelSmall?.copyWith(
                         color: cs.slate500,
                         fontWeight: FontWeight.w600,

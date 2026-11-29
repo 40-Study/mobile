@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:study/features/student/data/models/student_stats_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Dòng Thời Gian Hành Trình Học Tập - The Academic Learning Journey Timeline V3.0
@@ -59,10 +60,7 @@ class _AcademicJourneyTimelineState extends State<AcademicJourneyTimeline>
     );
 
     _glowAnimation = Tween<double>(begin: 0.15, end: 0.85).animate(
-      CurvedAnimation(
-        parent: _glowController,
-        curve: Curves.easeInOut,
-      ),
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
     );
 
     if (widget.enableAnimation) {
@@ -84,17 +82,18 @@ class _AcademicJourneyTimelineState extends State<AcademicJourneyTimeline>
 
     final stats = widget.stats;
     final displayLevel = stats.level > 0 ? stats.level : 1;
-    final currentTitle = AcademicJourneyTimeline.resolveAcademicTitle(displayLevel);
-    final nextTitle = AcademicJourneyTimeline.resolveAcademicTitle(displayLevel + 1);
+    final currentTitle = AcademicJourneyTimeline.resolveAcademicTitle(
+      displayLevel,
+    );
+    final nextTitle = AcademicJourneyTimeline.resolveAcademicTitle(
+      displayLevel + 1,
+    );
 
-    // Tính toán tiến trình XP
+    final l10n = AppLocalizations.of(context)!;
+    // level_progress là % trong cấp (backend); không bịa XP mốc cấp kế.
     final currentXp = stats.currentXp;
-    final nextLevelXp = stats.nextLevelXp > 0 ? stats.nextLevelXp : 1000;
-    final xpProgress = (nextLevelXp > 0)
-        ? (currentXp / nextLevelXp).clamp(0.0, 1.0)
-        : 1.0;
-    final remainingXp = (nextLevelXp - currentXp).clamp(0, 999999);
-    final percentVal = (xpProgress * 100).toInt();
+    final xpProgress = stats.levelProgressRatio;
+    final percentVal = stats.levelProgressClamped;
 
     final badgesCount = widget.earnedBadgesCount ?? 0;
     final joinedText = widget.joinedDateText ?? 'Khởi đầu hành trình học thuật';
@@ -336,9 +335,9 @@ class _AcademicJourneyTimelineState extends State<AcademicJourneyTimeline>
                       height: 44 + (glow * 10),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFD97706).withValues(
-                          alpha: 0.15 * (1.0 - glow * 0.5),
-                        ),
+                        color: const Color(
+                          0xFFD97706,
+                        ).withValues(alpha: 0.15 * (1.0 - glow * 0.5)),
                       ),
                     ),
                     // Squircle Emblem
@@ -407,7 +406,9 @@ class _AcademicJourneyTimelineState extends State<AcademicJourneyTimeline>
                                   ),
                                 ),
                                 child: Text(
-                                  'CẤP ĐỘ $displayLevel',
+                                  l10n.studentAchievementLevelBadge(
+                                    displayLevel,
+                                  ),
                                   style: const TextStyle(
                                     color: Color(0xFFB45309),
                                     fontWeight: FontWeight.w800,
@@ -420,7 +421,8 @@ class _AcademicJourneyTimelineState extends State<AcademicJourneyTimeline>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '$currentXp XP tích lũy • $badgesCount huy hiệu vinh danh',
+                            '${l10n.studentAchievementXpEarned('$currentXp')}'
+                            ' • ${l10n.studentAchievementBadgeCount(badgesCount)}',
                             style: tt.bodySmall?.copyWith(
                               color: cs.brandBlueDark,
                               fontWeight: FontWeight.w600,
@@ -440,7 +442,7 @@ class _AcademicJourneyTimelineState extends State<AcademicJourneyTimeline>
                   children: [
                     Expanded(
                       child: Text(
-                        'Tiến trình thăng cấp',
+                        l10n.studentAchievementLevelProgress,
                         style: tt.labelSmall?.copyWith(
                           color: cs.slate500,
                           fontSize: 11,
@@ -526,9 +528,12 @@ class _AcademicJourneyTimelineState extends State<AcademicJourneyTimeline>
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  remainingXp > 0
-                      ? 'Còn $remainingXp XP nữa để vinh danh danh xưng tiếp theo.'
-                      : 'Đã hoàn thành mốc mục tiêu của cấp độ hiện tại!',
+                  percentVal < 100
+                      ? l10n.studentAchievementLevelProgressHint(
+                          percentVal,
+                          displayLevel,
+                        )
+                      : l10n.studentAchievementLevelProgressComplete,
                   style: tt.bodySmall?.copyWith(
                     color: cs.slate500,
                     fontSize: 12,
@@ -587,10 +592,7 @@ class _TimelineRow extends StatelessWidget {
                   ),
 
                 // Nút trạm cột mốc
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: node,
-                ),
+                Align(alignment: Alignment.topCenter, child: node),
               ],
             ),
           ),
@@ -626,16 +628,9 @@ class _CircleNode extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: borderColor,
-          width: 1.2,
-        ),
+        border: Border.all(color: borderColor, width: 1.2),
       ),
-      child: Icon(
-        icon,
-        size: 15,
-        color: iconColor,
-      ),
+      child: Icon(icon, size: 15, color: iconColor),
     );
   }
 }
@@ -692,10 +687,7 @@ class _InlineMetricBadge extends StatelessWidget {
 
 /// Vẽ đường ray liên kết giữa các Node
 class _TrackPainter extends CustomPainter {
-  const _TrackPainter({
-    required this.color,
-    required this.isDashed,
-  });
+  const _TrackPainter({required this.color, required this.isDashed});
 
   final Color color;
   final bool isDashed;

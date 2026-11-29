@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/student/data/models/student_stats_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/features/student/presentation/achievement/widgets/academic_journey_timeline.dart';
 import 'package:study/features/student/presentation/achievement/widgets/overview_statistics.dart';
 
@@ -10,7 +11,7 @@ void main() {
       const stats = StudentStatsModel(
         level: 1,
         currentXp: 350,
-        nextLevelXp: 500,
+        levelProgressPercent: 70,
         streakDays: 7,
         totalStudyMinutes: 240, // 4 hours
         completedLessons: 12,
@@ -18,8 +19,11 @@ void main() {
       );
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: const Scaffold(
             body: SingleChildScrollView(
               child: AcademicJourneyTimeline(
                 stats: stats,
@@ -52,36 +56,40 @@ void main() {
       // Trạm 3: Đỉnh Cao Hiện Tại
       expect(find.text('Tân Khoa Nhập Môn'), findsOneWidget);
       expect(find.text('CẤP ĐỘ 1'), findsOneWidget);
-      expect(find.text('350 XP tích lũy • 3 huy hiệu vinh danh'), findsOneWidget);
+      expect(find.text('350 XP tích lũy • 3 huy hiệu'), findsOneWidget);
       expect(find.text('70%'), findsOneWidget);
 
       // Trạm 4: Chân Trời Kế Tiếp
-      expect(find.text('Mục Tiêu Kế Tiếp: Tân Khoa Tinh Thông'), findsOneWidget);
-      expect(find.text('(Cấp 2)'), findsOneWidget);
       expect(
-        find.text('Còn 150 XP nữa để vinh danh danh xưng tiếp theo.'),
+        find.text('Mục Tiêu Kế Tiếp: Tân Khoa Tinh Thông'),
         findsOneWidget,
       );
+      expect(find.text('(Cấp 2)'), findsOneWidget);
+      // Hint theo % backend, không suy XP còn thiếu.
+      expect(find.text('Đã hoàn thành 70% cấp 1'), findsOneWidget);
+      expect(find.textContaining('XP nữa'), findsNothing);
     });
 
-    testWidgets('OverviewStatistics legacy wrapper delegates properly', (tester) async {
+    testWidgets('OverviewStatistics legacy wrapper delegates properly', (
+      tester,
+    ) async {
       const stats = StudentStatsModel(
         level: 3,
         currentXp: 1200,
-        nextLevelXp: 1500,
+        levelProgressPercent: 70,
         streakDays: 15,
         totalStudyMinutes: 480, // 8 hours
         completedLessons: 28,
       );
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: const Scaffold(
             body: SingleChildScrollView(
-              child: OverviewStatistics(
-                stats: stats,
-                earnedBadgesCount: 7,
-              ),
+              child: OverviewStatistics(stats: stats, earnedBadgesCount: 7),
             ),
           ),
         ),
@@ -95,19 +103,50 @@ void main() {
       expect(find.text('8 Giờ'), findsOneWidget);
     });
 
-    testWidgets('dynamic academic titles map accurately across levels', (tester) async {
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(1), 'Tân Khoa Nhập Môn');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(2), 'Tân Khoa Tinh Thông');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(3), 'Học Giả Tiến Bộ');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(4), 'Học Giả Vững Vàng');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(5), 'Học Giả Tinh Hoa');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(6), 'Học Viện Danh Dự');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(7), 'Học Sĩ Uyên Bác');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(8), 'Học Sĩ Tinh Thông');
-      expect(AcademicJourneyTimeline.resolveAcademicTitle(9), 'Đại Học Sĩ ForteX');
+    testWidgets('dynamic academic titles map accurately across levels', (
+      tester,
+    ) async {
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(1),
+        'Tân Khoa Nhập Môn',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(2),
+        'Tân Khoa Tinh Thông',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(3),
+        'Học Giả Tiến Bộ',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(4),
+        'Học Giả Vững Vàng',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(5),
+        'Học Giả Tinh Hoa',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(6),
+        'Học Viện Danh Dự',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(7),
+        'Học Sĩ Uyên Bác',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(8),
+        'Học Sĩ Tinh Thông',
+      );
+      expect(
+        AcademicJourneyTimeline.resolveAcademicTitle(9),
+        'Đại Học Sĩ ForteX',
+      );
     });
 
-    testWidgets('renders cleanly on narrow 360px screen without overflow', (tester) async {
+    testWidgets('renders cleanly on narrow 360px screen without overflow', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -116,15 +155,18 @@ void main() {
       const stats = StudentStatsModel(
         level: 5,
         currentXp: 2200,
-        nextLevelXp: 2500,
+        levelProgressPercent: 70,
         streakDays: 30,
         totalStudyMinutes: 900, // 15 hours
         completedLessons: 45,
       );
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: const Scaffold(
             body: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: AcademicJourneyTimeline(
