@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/app_theme.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
@@ -45,26 +46,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               const _ThemeToggle(),
               const Divider(height: 1),
-              _SettingsTile(
-                icon: Icons.language,
-                title: l10n.settingsLanguage,
-                trailing: Text(
-                  l10n.settingsLanguageVietnamese,
-                  style: tt.bodySmall,
-                ),
-                onTap: () {},
-              ),
+              const _LanguageTile(),
             ],
           ),
           AppSpacing.vGap24,
 
           // Family Link section
-          const _SectionTitle(title: 'Gia đình'),
+          _SectionTitle(title: l10n.settingsFamily),
           _SettingsCard(
             children: [
               _SettingsTile(
                 icon: Icons.family_restroom_rounded,
-                title: 'Liên kết phụ huynh',
+                title: l10n.settingsFamilyLink,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
@@ -211,6 +204,7 @@ class _SettingsCard extends StatelessWidget {
 
 class _SettingsTile extends StatelessWidget {
   const _SettingsTile({
+    super.key,
     required this.icon,
     required this.title,
     this.trailing,
@@ -266,6 +260,65 @@ class _SettingsSwitch extends StatelessWidget {
       title: Text(title, style: tt.bodyMedium),
       trailing: Switch.adaptive(value: value, onChanged: onChanged),
     );
+  }
+}
+
+// Chọn ngôn ngữ app: theo máy / Tiếng Việt / English
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile();
+
+  static String label(AppLocalizations l10n, String? code) => switch (code) {
+    'vi' => l10n.settingsLanguageVietnamese,
+    'en' => l10n.settingsLanguageEnglish,
+    _ => l10n.settingsLanguageSystem,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final code = context.watch<LocaleCubit>().state?.languageCode;
+
+    return _SettingsTile(
+      key: const Key('settings_language'),
+      icon: Icons.language,
+      title: l10n.settingsLanguage,
+      trailing: Text(label(l10n, code), style: tt.bodySmall),
+      onTap: () => _pick(context, code),
+    );
+  }
+
+  Future<void> _pick(BuildContext context, String? current) async {
+    final cubit = context.read<LocaleCubit>();
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
+        // '' = theo máy (showModalBottomSheet trả null khi đóng sheet)
+        final options = ['', ...kSelectableLanguageCodes];
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final option in options)
+                ListTile(
+                  key: Key(
+                    'settings_language_${option.isEmpty ? 'system' : option}',
+                  ),
+                  title: Text(label(l10n, option.isEmpty ? null : option)),
+                  trailing: (current ?? '') == option
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () => Navigator.pop(sheetContext, option),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (picked == null) return;
+    await cubit.setLanguageCode(picked.isEmpty ? null : picked);
   }
 }
 
