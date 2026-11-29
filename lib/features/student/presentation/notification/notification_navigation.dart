@@ -10,6 +10,7 @@ import 'package:study/features/student/data/models/notification_model.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 // Role đang dùng; null khi chưa login hoặc không có AuthBloc (preview/test)
 String? currentNotificationRole(BuildContext context) {
@@ -40,7 +41,9 @@ Future<void> openNotificationDestination(
     NotificationScheduleDestination() => BlocProvider(
       create: (_) => diContainer<ScheduleBloc>(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Lịch học')),
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context)!.studentNavSchedule),
+        ),
         body: const ScheduleScreen(),
       ),
     ),

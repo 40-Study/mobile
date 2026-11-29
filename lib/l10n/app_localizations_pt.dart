@@ -3298,4 +3298,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get parentCourseLevelAll => 'All levels';
+
+  @override
+  String get studentLessonPrevious => 'Previous';
+
+  @override
+  String get studentLessonPreviousLesson => 'Previous lesson';
+
+  @override
+  String get studentLessonCourseStart => 'Course start';
+
+  @override
+  String get studentLessonCounterLabel => 'Lesson';
+
+  @override
+  String get studentLessonNextLesson => 'Next lesson';
+
+  @override
+  String get studentLessonFinish => 'Finish';
+
+  @override
+  String get studentCourseShareUnavailable =>
+      'Sharing courses is not available in the app yet';
 }

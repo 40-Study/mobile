@@ -1144,5 +1144,12 @@
   "parentCourseLevelBeginner": "Cơ bản",
   "parentCourseLevelIntermediate": "Trung cấp",
   "parentCourseLevelAdvanced": "Nâng cao",
-  "parentCourseLevelAll": "Mọi trình độ"
+  "parentCourseLevelAll": "Mọi trình độ",
+  "studentLessonPrevious": "Bài trước",
+  "studentLessonPreviousLesson": "Bài học trước",
+  "studentLessonCourseStart": "Đầu khóa",
+  "studentLessonCounterLabel": "Bài học",
+  "studentLessonNextLesson": "Bài tiếp theo",
+  "studentLessonFinish": "Hoàn thành",
+  "studentCourseShareUnavailable": "Chia sẻ khóa học chưa khả dụng trên ứng dụng"
 }

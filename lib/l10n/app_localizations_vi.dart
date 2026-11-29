@@ -3260,4 +3260,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentCourseLevelAll => 'Mọi trình độ';
+
+  @override
+  String get studentLessonPrevious => 'Bài trước';
+
+  @override
+  String get studentLessonPreviousLesson => 'Bài học trước';
+
+  @override
+  String get studentLessonCourseStart => 'Đầu khóa';
+
+  @override
+  String get studentLessonCounterLabel => 'Bài học';
+
+  @override
+  String get studentLessonNextLesson => 'Bài tiếp theo';
+
+  @override
+  String get studentLessonFinish => 'Hoàn thành';
+
+  @override
+  String get studentCourseShareUnavailable =>
+      'Chia sẻ khóa học chưa khả dụng trên ứng dụng';
 }

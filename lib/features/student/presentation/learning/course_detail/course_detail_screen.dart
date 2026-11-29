@@ -356,7 +356,16 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             onBack: () => Navigator.of(context).pop(),
             onBookmark: toggle,
             isBookmarkKnown: state.isBookmarkKnown,
-            onShare: () {},
+            // Chưa có web URL/share API → báo rõ thay vì nút im lặng
+            onShare: () => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context)!.studentCourseShareUnavailable,
+                  ),
+                ),
+              ),
           ),
         ),
         if (state.bookmarkLookupFailure case final failure?)

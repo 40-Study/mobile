@@ -5936,6 +5936,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All levels'**
   String get parentCourseLevelAll;
+
+  /// Small caption above the previous-lesson button
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get studentLessonPrevious;
+
+  /// Previous-lesson button label
+  ///
+  /// In en, this message translates to:
+  /// **'Previous lesson'**
+  String get studentLessonPreviousLesson;
+
+  /// Shown instead of previous lesson on the first lesson
+  ///
+  /// In en, this message translates to:
+  /// **'Course start'**
+  String get studentLessonCourseStart;
+
+  /// Caption under the lesson counter, e.g. 2/10
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get studentLessonCounterLabel;
+
+  /// Next-lesson button label
+  ///
+  /// In en, this message translates to:
+  /// **'Next lesson'**
+  String get studentLessonNextLesson;
+
+  /// Button label on the last lesson
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get studentLessonFinish;
+
+  /// Shown when tapping share on course detail
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing courses is not available in the app yet'**
+  String get studentCourseShareUnavailable;
 }
 
 class _AppLocalizationsDelegate

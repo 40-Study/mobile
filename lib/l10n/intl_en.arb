@@ -1579,5 +1579,19 @@
   "parentCourseLevelBeginner": "Beginner",
   "parentCourseLevelIntermediate": "Intermediate",
   "parentCourseLevelAdvanced": "Advanced",
-  "parentCourseLevelAll": "All levels"
+  "parentCourseLevelAll": "All levels",
+  "studentLessonPrevious": "Previous",
+  "@studentLessonPrevious": {"description": "Small caption above the previous-lesson button"},
+  "studentLessonPreviousLesson": "Previous lesson",
+  "@studentLessonPreviousLesson": {"description": "Previous-lesson button label"},
+  "studentLessonCourseStart": "Course start",
+  "@studentLessonCourseStart": {"description": "Shown instead of previous lesson on the first lesson"},
+  "studentLessonCounterLabel": "Lesson",
+  "@studentLessonCounterLabel": {"description": "Caption under the lesson counter, e.g. 2/10"},
+  "studentLessonNextLesson": "Next lesson",
+  "@studentLessonNextLesson": {"description": "Next-lesson button label"},
+  "studentLessonFinish": "Finish",
+  "@studentLessonFinish": {"description": "Button label on the last lesson"},
+  "studentCourseShareUnavailable": "Sharing courses is not available in the app yet",
+  "@studentCourseShareUnavailable": {"description": "Shown when tapping share on course detail"}
 }

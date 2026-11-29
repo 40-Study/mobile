@@ -475,5 +475,120 @@ void main() {
       expect(find.text('Lỗi kết nối mạng'), findsOneWidget);
       expect(find.byType(CertificateDetailScreen), findsNothing);
     });
+    group('wishlist hearts', () {
+      final header = find.byKey(const Key('course_detail_header_bookmark'));
+      final bar = find.byKey(const Key('course_enrollment_bar_wishlist'));
+
+      testWidgets('should show the same saved state in header and bottom bar', (
+        tester,
+      ) async {
+        when(
+          () => bloc.state,
+        ).thenReturn(_completed.copyWith(isBookmarked: true));
+        await pump(tester);
+
+        expect(
+          find.descendant(
+            of: header,
+            matching: find.byIcon(Icons.bookmark_rounded),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: bar,
+            matching: find.byIcon(Icons.favorite_rounded),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('should send one toggle event from each heart', (
+        tester,
+      ) async {
+        when(() => bloc.state).thenReturn(_completed);
+        await pump(tester);
+
+        await tester.tap(header);
+        await tester.tap(bar);
+
+        verify(() => bloc.add(const CourseDetailBookmarkToggled())).called(2);
+      });
+
+      testWidgets('should lock both hearts when saved state is unknown', (
+        tester,
+      ) async {
+        when(() => bloc.state).thenReturn(
+          CourseDetailSuccess(
+            enrollment: _completed.enrollment,
+            isBookmarkKnown: false,
+            bookmarkLookupFailure: const NetworkFailure(),
+          ),
+        );
+        await pump(tester);
+
+        await tester.tap(header, warnIfMissed: false);
+        await tester.tap(bar, warnIfMissed: false);
+
+        verifyNever(() => bloc.add(const CourseDetailBookmarkToggled()));
+        expect(
+          find.descendant(
+            of: header,
+            matching: find.byIcon(Icons.help_outline),
+          ),
+          findsOneWidget,
+        );
+      });
+    });
+
+    group('load failure', () {
+      for (final (failure, vi, en) in [
+        (
+          const ServerFailure(message: 'not found', statusCode: 404),
+          'Không thể tải khóa học',
+          'Cannot load course',
+        ),
+        (
+          const NetworkFailure(),
+          'Lỗi kết nối mạng',
+          'Network connection error',
+        ),
+      ]) {
+        testWidgets('should show message and retry without CTA for $failure', (
+          tester,
+        ) async {
+          when(() => bloc.state).thenReturn(CourseDetailFailure(failure));
+          await pump(tester);
+
+          expect(find.text(vi), findsWidgets);
+          expect(find.byKey(const Key('course_enroll_button')), findsNothing);
+          expect(
+            find.byKey(const Key('course_enrollment_bar_wishlist')),
+            findsNothing,
+          );
+
+          await tester.tap(find.byType(FilledButton));
+          verify(() => bloc.add(const CourseDetailRefreshed())).called(1);
+
+          await pump(tester, locale: const Locale('en'));
+          expect(find.text(en), findsWidgets);
+        });
+      }
+    });
+    testWidgets(
+      'should explain share is unavailable instead of doing nothing',
+      (tester) async {
+        when(() => bloc.state).thenReturn(_completed);
+        await pump(tester, locale: const Locale('en'));
+
+        await tester.tap(find.byKey(const Key('course_detail_header_share')));
+        await tester.pump();
+
+        expect(
+          find.text('Sharing courses is not available in the app yet'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

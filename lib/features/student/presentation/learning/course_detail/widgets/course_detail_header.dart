@@ -40,7 +40,11 @@ class CourseDetailHeader extends StatelessWidget {
             onTap: onBookmark,
           ),
           AppSpacing.hGap8,
-          SoftIconButton(icon: Icons.ios_share_rounded, onTap: onShare),
+          SoftIconButton(
+            key: const Key('course_detail_header_share'),
+            icon: Icons.ios_share_rounded,
+            onTap: onShare,
+          ),
         ],
       ),
     );
