@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
+import 'package:study/features/student/bloc/instructor/instructor_profile_cubit.dart';
+import 'package:study/features/student/data/models/public_teacher_profile.dart';
 import 'package:study/features/student/presentation/learning/instructor_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_detail/course_detail_widgets.dart';
+import 'package:study/features/student/presentation/learning/widgets/instructor_format.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -12,16 +18,59 @@ class CourseInstructorTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final id = state.course?.instructorId?.trim() ?? '';
+    // Chỉ fetch public-profile khi có instructor id; DI thiếu (test) thì ẩn số liệu
+    if (id.isEmpty || !diContainer.isRegistered<InstructorProfileCubit>()) {
+      return _InstructorTabBody(state: state, instructorId: id);
+    }
+    return BlocProvider(
+      create: (_) => diContainer<InstructorProfileCubit>()..load(id),
+      child: BlocBuilder<InstructorProfileCubit, InstructorProfileState>(
+        builder: (context, profileState) => _InstructorTabBody(
+          state: state,
+          instructorId: id,
+          profile: profileState.profile,
+        ),
+      ),
+    );
+  }
+}
+
+class _InstructorTabBody extends StatelessWidget {
+  const _InstructorTabBody({
+    required this.state,
+    required this.instructorId,
+    this.profile,
+  });
+
+  final CourseDetailSuccess state;
+  final String instructorId;
+  final PublicTeacherProfile? profile;
+
+  @override
+  Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final isLight = Theme.of(context).brightness == Brightness.light;
     final course = state.course;
+    final p = profile;
+    final name =
+        p?.displayName ??
+        course?.instructorName ??
+        l10n.studentInstructorFallbackName;
+    // Hồ sơ ẩn → backend trả stats null; không có thì ẩn khối số liệu
+    final stats = p != null && !p.profileHidden ? p.stats : null;
+    final specialization = p != null && !p.profileHidden
+        ? p.specialization
+        : null;
+    final canOpen = instructorId.isNotEmpty;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenPadding),
       children: [
         InkWell(
-          onTap: () => _navigateToInstructor(context),
+          onTap: canOpen ? () => _navigateToInstructor(context, name) : null,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -32,21 +81,14 @@ class CourseInstructorTab extends StatelessWidget {
                 color: cs.outlineVariant.withValues(alpha: 0.6),
                 width: 0.8,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: cs.shadow.withValues(alpha: 0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: Row(
               children: [
                 CachedAvatar(
-                  url: course?.instructorAvatar,
+                  url: p != null ? p.avatarUrl : course?.instructorAvatar,
                   radius: 34,
                   backgroundColor: cs.primaryContainer,
-                  name: course?.instructorName ?? 'T',
+                  name: name,
                 ),
                 AppSpacing.hGap16,
                 Expanded(
@@ -54,73 +96,87 @@ class CourseInstructorTab extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        course?.instructorName ?? 'Giảng viên',
+                        name,
                         style: tt.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
                         ),
                       ),
-                      Text(
-                        'Giảng viên chuyên môn',
-                        style: tt.bodyMedium?.copyWith(color: cs.slate500),
-                      ),
-                      AppSpacing.vGap4,
-                      Row(
-                        children: [
-                          const Icon(Icons.star_rounded, size: 15, color: Colors.amber),
-                          const SizedBox(width: 4),
-                          Text('4.9', style: tt.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
-                          const SizedBox(width: 8),
-                          Text(
-                            '• 12 khóa học • 15k học viên',
-                            style: tt.labelSmall?.copyWith(color: cs.slate500),
-                          ),
-                        ],
-                      ),
+                      if (specialization != null)
+                        Text(
+                          specialization,
+                          style: tt.bodyMedium?.copyWith(color: cs.slate500),
+                        ),
+                      if (stats != null) ...[
+                        AppSpacing.vGap4,
+                        Text(
+                          '${l10n.studentInstructorCourseCount(stats.courseCount)}'
+                          ' • '
+                          '${l10n.studentInstructorStudentCount(stats.studentCount)}',
+                          style: tt.labelSmall?.copyWith(color: cs.slate500),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: cs.slate400),
+                if (canOpen)
+                  Icon(Icons.chevron_right_rounded, color: cs.slate400),
               ],
             ),
           ),
         ),
-        AppSpacing.vGap24,
-
-        const Row(
-          children: [
-            InstructorStat(icon: Icons.menu_book_outlined, value: '12', label: 'Khóa học'),
-            AppSpacing.hGap16,
-            InstructorStat(icon: Icons.star_rounded, value: '4.8', label: 'Đánh giá'),
-            AppSpacing.hGap16,
-            InstructorStat(icon: Icons.people_outline, value: '15k', label: 'Học viên'),
-          ],
-        ),
-
-        AppSpacing.vGap24,
-        FilledButton.tonal(
-          onPressed: () => _navigateToInstructor(context),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.full),
-            ),
+        if (stats != null) ...[
+          AppSpacing.vGap24,
+          Row(
+            children: [
+              InstructorStat(
+                icon: Icons.menu_book_outlined,
+                value: InstructorFormat.count(l10n, stats.courseCount),
+                label: l10n.studentInstructorStatCourses,
+              ),
+              AppSpacing.hGap16,
+              InstructorStat(
+                icon: Icons.star_rounded,
+                value: stats.reviewCount > 0
+                    ? InstructorFormat.rating(l10n, stats.averageRating)
+                    : l10n.studentInstructorNoRating,
+                label: l10n.studentInstructorStatRating,
+              ),
+              AppSpacing.hGap16,
+              InstructorStat(
+                icon: Icons.people_outline,
+                value: InstructorFormat.count(l10n, stats.studentCount),
+                label: l10n.studentInstructorStatStudents,
+              ),
+            ],
           ),
-          child: const Text('Xem trang giảng viên'),
-        ),
+        ],
+        if (canOpen) ...[
+          AppSpacing.vGap24,
+          FilledButton.tonal(
+            onPressed: () => _navigateToInstructor(context, name),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.full),
+              ),
+            ),
+            child: Text(l10n.studentInstructorViewPage),
+          ),
+        ],
       ],
     );
   }
 
-  void _navigateToInstructor(BuildContext context) {
-    final course = state.course;
+  void _navigateToInstructor(BuildContext context, String name) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => InstructorDetailScreen(
-          instructorId: course?.instructorId ?? '',
-          instructorName: course?.instructorName ?? 'Giảng viên',
-          instructorAvatar: course?.instructorAvatar,
+          instructorId: instructorId,
+          instructorName: name,
+          instructorAvatar:
+              profile?.avatarUrl ?? state.course?.instructorAvatar,
         ),
       ),
     );
