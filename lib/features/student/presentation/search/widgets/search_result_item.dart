@@ -7,21 +7,27 @@ import 'package:study/features/student/bloc/course_detail/course_detail_event.da
 import 'package:study/features/student/bloc/search/search_event.dart';
 import 'package:study/features/student/bloc/search/search_state.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Single search result card
 class SearchResultItem extends StatelessWidget {
-  const SearchResultItem({super.key, required this.result});
+  const SearchResultItem({super.key, required this.result, this.onOpen});
 
   final SearchResult result;
 
+  /// Gọi trước khi mở kết quả (lưu từ khoá vào lịch sử)
+  final VoidCallback? onOpen;
+
   void _onTap(BuildContext context) {
+    onOpen?.call();
     if (result.type == SearchFilter.course) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
-            create: (_) => diContainer<CourseDetailBloc>()
-              ..add(CourseDetailStarted(result.id, isEnrollment: false)),
+            create: (_) =>
+                diContainer<CourseDetailBloc>()
+                  ..add(CourseDetailStarted(result.id, isEnrollment: false)),
             child: const CourseDetailScreen(),
           ),
         ),
@@ -76,8 +82,9 @@ class SearchResultItem extends StatelessWidget {
                   children: [
                     Text(
                       result.title,
-                      style:
-                          tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      style: tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -94,7 +101,7 @@ class SearchResultItem extends StatelessWidget {
                             borderRadius: AppRadius.borderXs,
                           ),
                           child: Text(
-                            _getTypeLabel(result.type),
+                            _getTypeLabel(context, result.type),
                             style: tt.labelSmall?.copyWith(
                               color: typeColor,
                               fontWeight: FontWeight.w500,
@@ -117,10 +124,7 @@ class SearchResultItem extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: cs.onSurfaceVariant,
-              ),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
             ],
           ),
         ),
@@ -136,11 +140,7 @@ class SearchResultItem extends StatelessWidget {
         color: typeColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Icon(
-        _getTypeIcon(result.type),
-        color: typeColor,
-        size: 22,
-      ),
+      child: Icon(_getTypeIcon(result.type), color: typeColor, size: 22),
     );
   }
 
@@ -162,12 +162,12 @@ class SearchResultItem extends StatelessWidget {
     };
   }
 
-  String _getTypeLabel(SearchFilter type) {
+  String _getTypeLabel(BuildContext context, SearchFilter type) {
     return switch (type) {
       SearchFilter.all => '',
-      SearchFilter.course => 'Khóa học',
-      SearchFilter.lesson => 'Bài học',
-      SearchFilter.quiz => 'Trắc nghiệm',
+      SearchFilter.course => AppLocalizations.of(context)!.studentSearchCourse,
+      SearchFilter.lesson => AppLocalizations.of(context)!.studentSearchLesson,
+      SearchFilter.quiz => AppLocalizations.of(context)!.studentSearchQuiz,
     };
   }
 }

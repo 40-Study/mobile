@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Danh sách các từ khóa tìm kiếm gần đây
@@ -37,14 +38,10 @@ class RecentSearches extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.history_rounded,
-                    size: 17,
-                    color: cs.slate500,
-                  ),
+                  Icon(Icons.history_rounded, size: 17, color: cs.slate500),
                   const SizedBox(width: 6),
                   Text(
-                    'Tìm kiếm gần đây',
+                    AppLocalizations.of(context)!.studentSearchRecent,
                     style: tt.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: cs.slate900,
@@ -62,7 +59,7 @@ class RecentSearches extends StatelessWidget {
                     vertical: 4,
                   ),
                   child: Text(
-                    'Xóa tất cả',
+                    AppLocalizations.of(context)!.studentSearchClearAll,
                     style: TextStyle(
                       color: isDark ? cs.primary : const Color(0xFF2563EB),
                       fontSize: 12,

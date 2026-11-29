@@ -15,6 +15,7 @@ import 'package:study/features/student/presentation/notification/notification_sc
 import 'package:study/features/student/presentation/profile/profile_screen.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
 import 'package:study/features/student/presentation/search/search_screen.dart';
+import 'package:study/features/student/presentation/settings/help_center_screen.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/theme/theme.dart';
@@ -137,7 +138,12 @@ class _StudentShellState extends State<StudentShell>
               },
               onHelpTap: () {
                 Navigator.pop(context);
-                // TODO(MOCK-01): Help screen not implemented - needs HelpScreen widget
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HelpCenterScreen(),
+                  ),
+                );
               },
               onLogoutTap: () {
                 Navigator.pop(context);
