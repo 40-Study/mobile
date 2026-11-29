@@ -102,12 +102,15 @@ abstract class LessonContentModel with _$LessonContentModel {
     required String id,
     @JsonKey(name: 'lesson_id') String? lessonId,
     required String type,
-    required String title,
+    // Backend để title omitempty → null thành '' thay vì crash fromJson
+    @JsonKey(readValue: _readContentTitle) required String title,
     @JsonKey(name: 'video_url') String? videoUrl,
     // URL HLS đã ký (tương đối, vd /api/hls/...); học viên chỉ nhận field này
     @JsonKey(name: 'video_hls_url') String? videoHlsUrl,
     @StringToIntConverter() @Default(0) int duration,
     @JsonKey(name: 'exercise_id') String? exerciseId,
+    // Nội dung bài viết (HTML Tiptap) — chỉ có khi type = article
+    @JsonKey(name: 'article_body') String? articleBody,
     @JsonKey(name: 'is_mandatory') @Default(true) bool isMandatory,
     @JsonKey(name: 'display_order') @Default(0) int displayOrder,
     @JsonKey(name: 'created_at') DateTime? createdAt,
@@ -122,8 +125,9 @@ abstract class LessonContentModel with _$LessonContentModel {
 abstract class LessonProgressModel with _$LessonProgressModel {
   const factory LessonProgressModel({
     String? status,
+    // GET /lessons/:id trả watched_pct (LessonProgressSummaryDTO), list cũ trả progress_percentage
     @StringToDoubleConverter()
-    @JsonKey(name: 'progress_percentage')
+    @JsonKey(name: 'progress_percentage', readValue: _readLessonProgressPct)
     @Default(0)
     double progressPercentage,
     @JsonKey(name: 'video_watched_seconds') @Default(0) int videoWatchedSeconds,
@@ -146,3 +150,9 @@ abstract class TagModel with _$TagModel {
   factory TagModel.fromJson(Map<String, dynamic> json) =>
       _$TagModelFromJson(json);
 }
+
+Object? _readLessonProgressPct(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? json['watched_pct'];
+
+Object? _readContentTitle(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? '';
