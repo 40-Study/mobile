@@ -63,9 +63,7 @@ class RecentLearningItem extends StatelessWidget {
                       isCompleted
                           ? Icons.check_circle_rounded
                           : Icons.play_arrow_rounded,
-                      color: isCompleted
-                          ? const Color(0xFF059669)
-                          : cs.primary,
+                      color: isCompleted ? const Color(0xFF059669) : cs.primary,
                       size: 24,
                     ),
                   ),
@@ -89,9 +87,7 @@ class RecentLearningItem extends StatelessWidget {
                         Text(
                           '${course?.categoryName ?? "Khóa học"} • '
                           '${course?.instructorName ?? "Giảng viên"}',
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.slate500,
-                          ),
+                          style: tt.bodySmall?.copyWith(color: cs.slate500),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -100,42 +96,50 @@ class RecentLearningItem extends StatelessWidget {
                   ),
                   AppSpacing.hGap8,
 
-                  // Status/time
+                  // Status/time: Flexible để badge co lại ở màn hẹp/chữ lớn
                   if (isCompleted)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                      ),
-                      child: const Text(
-                        'Đã hoàn thành',
-                        style: TextStyle(
-                          color: Color(0xFF059669),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
+                        child: const Text(
+                          'Đã hoàn thành',
+                          style: TextStyle(
+                            color: Color(0xFF059669),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     )
                   else
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.primaryContainer,
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                      ),
-                      child: Text(
-                        '${enrollment.completedLessons}/${enrollment.totalLessons} bài',
-                        style: TextStyle(
-                          color: cs.primary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
+                        child: Text(
+                          '${enrollment.completedLessons}/${enrollment.totalLessons} bài',
+                          style: TextStyle(
+                            color: cs.primary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),

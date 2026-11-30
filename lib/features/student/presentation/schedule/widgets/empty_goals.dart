@@ -86,12 +86,14 @@ class EmptyGoals extends StatelessWidget {
                       color: isDark ? cs.primary : const Color(0xFF3D5FC4),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Thêm mục tiêu đầu tiên',
-                      style: TextStyle(
-                        color: isDark ? cs.primary : const Color(0xFF3D5FC4),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        'Thêm mục tiêu đầu tiên',
+                        style: TextStyle(
+                          color: isDark ? cs.primary : const Color(0xFF3D5FC4),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],

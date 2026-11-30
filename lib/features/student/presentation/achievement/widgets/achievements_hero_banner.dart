@@ -29,8 +29,10 @@ class AchievementsHeroBanner extends StatelessWidget {
         : 0.0;
 
     // Xác định cấp bậc học thuật (Academic Standing Tier)
-    final (tierLabel, tierColor, tierBg, tierBorder) =
-        _resolveTier(earnedCount, isDark);
+    final (tierLabel, tierColor, tierBg, tierBorder) = _resolveTier(
+      earnedCount,
+      isDark,
+    );
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -110,27 +112,36 @@ class AchievementsHeroBanner extends StatelessWidget {
                 ),
               ),
               AppSpacing.hGap8,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: tierBg,
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(color: tierBorder, width: 0.8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.stars_rounded, size: 13, color: tierColor),
-                    const SizedBox(width: 3),
-                    Text(
-                      tierLabel,
-                      style: TextStyle(
-                        color: tierColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tierBg,
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    border: Border.all(color: tierBorder, width: 0.8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.stars_rounded, size: 13, color: tierColor),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          tierLabel,
+                          style: TextStyle(
+                            color: tierColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -142,20 +153,24 @@ class AchievementsHeroBanner extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Đã mở khóa $earnedCount/$totalBadges huy hiệu',
-                style: TextStyle(
-                  color: cs.slate700,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  'Đã mở khóa $earnedCount/$totalBadges huy hiệu',
+                  style: TextStyle(
+                    color: cs.slate700,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              Text(
-                '${(progressVal * 100).round()}% hoàn thành',
-                style: TextStyle(
-                  color: isDark ? cs.primary : cs.brandBlue,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              Flexible(
+                child: Text(
+                  '${(progressVal * 100).round()}% hoàn thành',
+                  style: TextStyle(
+                    color: isDark ? cs.primary : cs.brandBlue,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -198,12 +213,7 @@ class AchievementsHeroBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildStatPill(
-    String label,
-    int count,
-    ColorScheme cs,
-    bool isDark,
-  ) {
+  Widget _buildStatPill(String label, int count, ColorScheme cs, bool isDark) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),

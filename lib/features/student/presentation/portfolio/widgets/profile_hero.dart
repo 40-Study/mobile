@@ -103,8 +103,11 @@ class ProfileHero extends StatelessWidget {
                     AppSpacing.vGap8,
                     Row(
                       children: [
-                        Icon(Icons.location_on_outlined,
-                            size: 16, color: cs.onSurfaceVariant),
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 16,
+                          color: cs.onSurfaceVariant,
+                        ),
                         AppSpacing.hGap4,
                         Flexible(
                           child: Text(
@@ -121,11 +124,15 @@ class ProfileHero extends StatelessWidget {
                       children: [
                         Icon(Icons.link, size: 16, color: cs.primary),
                         AppSpacing.hGap4,
-                        Text(
-                          profile.website,
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.primary,
-                            fontWeight: FontWeight.w500,
+                        Flexible(
+                          child: Text(
+                            profile.website,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.primary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                       ],
@@ -148,10 +155,12 @@ class ProfileHero extends StatelessWidget {
           // Social links
           Row(
             children: [
-              ...profile.socialLinks.map((link) => Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: SocialButton(type: link.type),
-                  )),
+              ...profile.socialLinks.map(
+                (link) => Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: SocialButton(type: link.type),
+                ),
+              ),
               const Spacer(),
               if (isEditMode && onEdit != null)
                 GestureDetector(
@@ -162,7 +171,9 @@ class ProfileHero extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: cs.primary.withValues(alpha: 0.1),
                       borderRadius: AppRadius.borderSm,
-                      border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: cs.primary.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Icon(Icons.edit, size: 18, color: cs.primary),
                   ),

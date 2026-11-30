@@ -16,6 +16,7 @@ class StudentAttendanceState extends Equatable {
     this.hasMore = false,
     this.loadingMore = false,
     this.failure,
+    this.failedOnLoadMore = false,
   });
   final StudentAttendanceLoadStatus status;
   final List<StudentAttendance> items;
@@ -24,6 +25,9 @@ class StudentAttendanceState extends Equatable {
   final bool loadingMore;
   final Failure? failure;
 
+  /// `true` khi [failure] đến từ loadMore; `false` khi từ tải lại trang 1.
+  final bool failedOnLoadMore;
+
   StudentAttendanceState copyWith({
     StudentAttendanceLoadStatus? status,
     List<StudentAttendance>? items,
@@ -31,6 +35,7 @@ class StudentAttendanceState extends Equatable {
     bool? hasMore,
     bool? loadingMore,
     Failure? Function()? failure,
+    bool? failedOnLoadMore,
   }) => StudentAttendanceState(
     status: status ?? this.status,
     items: items == null ? this.items : List.unmodifiable(items),
@@ -38,6 +43,7 @@ class StudentAttendanceState extends Equatable {
     hasMore: hasMore ?? this.hasMore,
     loadingMore: loadingMore ?? this.loadingMore,
     failure: failure == null ? this.failure : failure(),
+    failedOnLoadMore: failedOnLoadMore ?? this.failedOnLoadMore,
   );
 
   @override
@@ -51,6 +57,7 @@ class StudentAttendanceState extends Equatable {
     hasMore,
     loadingMore,
     failure,
+    failedOnLoadMore,
   ];
 }
 
@@ -78,6 +85,7 @@ class StudentAttendanceCubit extends Cubit<StudentAttendanceState> {
         status: refresh ? StudentAttendanceLoadStatus.loading : state.status,
         loadingMore: !refresh,
         failure: () => null,
+        failedOnLoadMore: false,
       ),
     );
     final result = await _repository.getMyAttendances(page: page);
@@ -102,6 +110,7 @@ class StudentAttendanceCubit extends Cubit<StudentAttendanceState> {
           status: StudentAttendanceLoadStatus.failure,
           loadingMore: false,
           failure: () => failure,
+          failedOnLoadMore: !refresh,
         ),
       ),
     );

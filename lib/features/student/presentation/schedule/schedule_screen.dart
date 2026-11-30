@@ -30,6 +30,9 @@ class ScheduleScreen extends StatefulWidget {
 }
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
+  // Đổi key khi kéo làm mới → load lại danh sách live
+  int _liveReload = 0;
+
   @override
   void initState() {
     super.initState();
@@ -59,9 +62,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () {
-                    context
-                        .read<ScheduleBloc>()
-                        .add(ScheduleDateSelected(DateTime.now()));
+                    context.read<ScheduleBloc>().add(
+                      ScheduleDateSelected(DateTime.now()),
+                    );
                   },
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
@@ -155,13 +158,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 },
                 builder: (context, state) {
                   return switch (state) {
-                    ScheduleInitial() ||
-                    ScheduleInProgress() =>
-                      const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    ScheduleFailure(:final message) =>
-                      _buildError(context, message),
+                    ScheduleInitial() || ScheduleInProgress() => const Center(
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                    ScheduleFailure(:final message) => _buildError(
+                      context,
+                      message,
+                    ),
                     ScheduleSuccess() => _buildContent(context, state),
                   };
                 },
@@ -221,6 +224,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         context.read<ScheduleBloc>().add(const ScheduleStarted());
+        setState(() => _liveReload++);
         await Future<void>.delayed(const Duration(milliseconds: 600));
       },
       child: ListView(
@@ -237,6 +241,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             currentMonth: state.currentMonth,
           ),
           AppSpacing.vGap16,
+
+          // Buổi học đang diễn ra → nút vào lớp trực tiếp (ẩn khi không có)
+          LiveNowSection(key: ValueKey('schedule-live-$_liveReload')),
 
           // Calendar Widget dạng Card độc lập
           CalendarWidget(
@@ -267,7 +274,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           else
             ScheduleTimeline(
               items: state.selectedDateItems.map((item) {
-                final hasInstructor = item.instructorName != null &&
+                final hasInstructor =
+                    item.instructorName != null &&
                     item.instructorName!.isNotEmpty;
                 final hasLocation =
                     item.location != null && item.location!.isNotEmpty;
@@ -300,8 +308,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         context,
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
-            create: (_) => diContainer<LessonBloc>()
-              ..add(LessonStarted(item.lessonId!)),
+            create: (_) =>
+                diContainer<LessonBloc>()..add(LessonStarted(item.lessonId!)),
             child: LessonDetailScreen(courseId: item.courseId),
           ),
         ),
@@ -311,16 +319,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         context,
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
-            create: (_) => diContainer<CourseDetailBloc>()
-              ..add(CourseDetailStarted(item.courseId!)),
+            create: (_) =>
+                diContainer<CourseDetailBloc>()
+                  ..add(CourseDetailStarted(item.courseId!)),
             child: const CourseDetailScreen(),
           ),
         ),
       );
     } else if (item.classId != null) {
-      context
-          .read<ScheduleBloc>()
-          .add(ScheduleClassCourseRequested(item.classId!));
+      context.read<ScheduleBloc>().add(
+        ScheduleClassCourseRequested(item.classId!),
+      );
     }
   }
 
@@ -339,24 +348,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         );
       case ScheduleClassCourseNavigationSuccess(:final enrollment):
         Navigator.of(context, rootNavigator: true).pop();
-        context
-            .read<ScheduleBloc>()
-            .add(const ScheduleClassCourseNavigationHandled());
+        context.read<ScheduleBloc>().add(
+          const ScheduleClassCourseNavigationHandled(),
+        );
         Navigator.push(
           context,
           MaterialPageRoute<void>(
             builder: (_) => BlocProvider(
-              create: (_) => diContainer<CourseDetailBloc>()
-                ..add(CourseDetailStarted(enrollment.id)),
+              create: (_) =>
+                  diContainer<CourseDetailBloc>()
+                    ..add(CourseDetailStarted(enrollment.id)),
               child: const CourseDetailScreen(),
             ),
           ),
         );
       case ScheduleClassCourseNavigationError(:final message):
         Navigator.of(context, rootNavigator: true).pop();
-        context
-            .read<ScheduleBloc>()
-            .add(const ScheduleClassCourseNavigationHandled());
+        context.read<ScheduleBloc>().add(
+          const ScheduleClassCourseNavigationHandled(),
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(

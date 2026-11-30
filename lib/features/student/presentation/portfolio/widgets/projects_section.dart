@@ -40,8 +40,9 @@ class ProjectsSection extends StatelessWidget {
           ),
           if (visible) ...[
             AppSpacing.vGap12,
+            // Cover 120 cố định, phần text scale theo textScaler để không tràn
             SizedBox(
-              height: 280,
+              height: 120 + MediaQuery.textScalerOf(context).scale(160),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -118,13 +119,20 @@ class _ProjectCard extends StatelessWidget {
             child: Stack(
               children: [
                 Center(
-                  child: Icon(Icons.image, size: 40, color: cs.onSurfaceVariant),
+                  child: Icon(
+                    Icons.image,
+                    size: 40,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
                 Positioned(
                   top: 8,
                   left: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: cs.primary,
                       borderRadius: AppRadius.borderSm,
@@ -153,7 +161,11 @@ class _ProjectCard extends StatelessWidget {
                           color: cs.error,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.close, size: 16, color: Colors.white),
+                        child: const Icon(
+                          Icons.close,
+                          size: 16,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -181,27 +193,41 @@ class _ProjectCard extends StatelessWidget {
                 AppSpacing.vGap8,
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainerHighest,
-                        borderRadius: AppRadius.borderSm,
-                      ),
-                      child: Text(
-                        project.tool,
-                        style: tt.labelSmall,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerHighest,
+                          borderRadius: AppRadius.borderSm,
+                        ),
+                        child: Text(
+                          project.tool,
+                          style: tt.labelSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                     AppSpacing.hGap8,
-                    Text(
-                      project.year,
-                      style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                    Flexible(
+                      child: Text(
+                        project.year,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.labelSmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                     const Spacer(),
-                    Icon(Icons.open_in_new, size: 16, color: cs.onSurfaceVariant),
+                    Icon(
+                      Icons.open_in_new,
+                      size: 16,
+                      color: cs.onSurfaceVariant,
+                    ),
                   ],
                 ),
               ],

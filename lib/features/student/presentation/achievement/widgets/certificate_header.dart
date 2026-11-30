@@ -22,22 +22,34 @@ class CertificateHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.workspace_premium_rounded,
-                      size: 18, color: cs.primary),
+                  Icon(
+                    Icons.workspace_premium_rounded,
+                    size: 18,
+                    color: cs.primary,
+                  ),
                   AppSpacing.hGap4,
-                  Text(AppLocalizations.of(context)!.certificate,
+                  Flexible(
+                    child: Text(
+                      AppLocalizations.of(context)!.certificate,
                       style: tt.labelLarge?.copyWith(
-                          color: cs.primary, fontWeight: FontWeight.w600)),
+                        color: cs.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               AppSpacing.vGap8,
-              Text(certificate.courseTitle ?? '',
-                  style:
-                      tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                certificate.courseTitle ?? '',
+                style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
               AppSpacing.vGap12,
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: cs.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.full),
@@ -45,20 +57,31 @@ class CertificateHeader extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle_rounded,
-                        size: 16, color: cs.primary),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 16,
+                      color: cs.primary,
+                    ),
                     AppSpacing.hGap4,
-                    Text(AppLocalizations.of(context)!.completed,
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.of(context)!.completed,
                         style: tt.labelMedium?.copyWith(
-                            color: cs.primary, fontWeight: FontWeight.w600)),
+                          color: cs.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
               AppSpacing.vGap12,
               Text(
                 AppLocalizations.of(context)!.certificateConfirm,
-                style: tt.bodyMedium
-                    ?.copyWith(color: cs.onSurfaceVariant, height: 1.5),
+                style: tt.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  height: 1.5,
+                ),
               ),
             ],
           ),
@@ -87,20 +110,29 @@ class CertificateAchievementBadge extends StatelessWidget {
           Positioned(
             top: 0,
             right: 0,
-            child: Icon(Icons.auto_awesome,
-                size: 14, color: cs.primary.withValues(alpha: 0.6)),
+            child: Icon(
+              Icons.auto_awesome,
+              size: 14,
+              color: cs.primary.withValues(alpha: 0.6),
+            ),
           ),
           Positioned(
             top: 20,
             left: 5,
-            child: Icon(Icons.auto_awesome,
-                size: 10, color: cs.primary.withValues(alpha: 0.4)),
+            child: Icon(
+              Icons.auto_awesome,
+              size: 10,
+              color: cs.primary.withValues(alpha: 0.4),
+            ),
           ),
           Positioned(
             bottom: 20,
             right: 5,
-            child: Icon(Icons.add,
-                size: 12, color: cs.primary.withValues(alpha: 0.5)),
+            child: Icon(
+              Icons.add,
+              size: 12,
+              color: cs.primary.withValues(alpha: 0.5),
+            ),
           ),
           // Badge
           CustomPaint(
@@ -109,8 +141,9 @@ class CertificateAchievementBadge extends StatelessWidget {
             child: const SizedBox(
               width: 72,
               height: 84,
-              child:
-                  Center(child: Icon(Icons.star_rounded, size: 32, color: Colors.white)),
+              child: Center(
+                child: Icon(Icons.star_rounded, size: 32, color: Colors.white),
+              ),
             ),
           ),
         ],

@@ -102,7 +102,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SectionHeader(title: l10n.whereYouLoggedIn),
+                    // Flexible để header xuống dòng khi màn hẹp / text scale lớn
+                    Flexible(
+                      child: SectionHeader(title: l10n.whereYouLoggedIn),
+                    ),
                     if (devices.length > 1)
                       TextButton(
                         onPressed: _showLogoutAllDialog,

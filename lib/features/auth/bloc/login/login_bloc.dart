@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/auth/data/device_info_helper.dart';
 import 'package:study/features/auth/data/error_handler.dart';
 import 'package:study/features/auth/data/models/models.dart';
@@ -84,9 +85,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         emit(const LoginFailure('Có lỗi xảy ra khi đăng nhập'));
       }
     } on DioException catch (e) {
-      emit(LoginFailure(AuthErrorHandler.extractMessage(e)));
-    } catch (e) {
-      emit(LoginFailure('Có lỗi xảy ra: $e'));
+      emit(_dioFailure(e));
+    } catch (_) {
+      // Không lộ exception kỹ thuật; UI map sang l10n errorUnknown
+      emit(const LoginFailure('Đã có lỗi xảy ra', failure: UnknownFailure()));
     }
   }
 
@@ -110,10 +112,20 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       }
       emit(LoginSuccess(response));
     } on DioException catch (e) {
-      emit(LoginFailure(AuthErrorHandler.extractMessage(e)));
-    } catch (e) {
-      emit(LoginFailure('Có lỗi xảy ra: $e'));
+      emit(_dioFailure(e));
+    } catch (_) {
+      // Không lộ exception kỹ thuật; UI map sang l10n errorUnknown
+      emit(const LoginFailure('Đã có lỗi xảy ra', failure: UnknownFailure()));
     }
+  }
+
+  // Giữ Failure để UI chọn câu l10n theo locale
+  static LoginFailure _dioFailure(DioException e) {
+    final failure = e.error;
+    return LoginFailure(
+      AuthErrorHandler.extractMessage(e),
+      failure: failure is Failure ? failure : null,
+    );
   }
 
   // Mobile chưa có shell cho org role (backend chặn org role trùng tên system role)

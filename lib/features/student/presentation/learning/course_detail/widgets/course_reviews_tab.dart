@@ -265,7 +265,12 @@ class _RatingSummary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Stars(value: average.round(), size: 20),
+              // scaleDown khi số điểm to (text scale lớn) chiếm hết chỗ
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: _Stars(value: average.round(), size: 20),
+              ),
               AppSpacing.vGap4,
               Text(
                 l10n.studentReviewCount(total),
@@ -406,15 +411,16 @@ class _ReviewComposerState extends State<_ReviewComposer> {
                 border: const OutlineInputBorder(),
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            // Wrap để nút xuống dòng khi màn hẹp / text scale lớn
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
               children: [
                 if (widget.onCancel case final cancel?)
                   TextButton(
                     onPressed: enabled ? cancel : null,
                     child: Text(l10n.studentReviewCancel),
                   ),
-                AppSpacing.hGap8,
                 FilledButton(
                   key: const Key('course_review_submit'),
                   onPressed: enabled && _rating > 0
@@ -498,11 +504,12 @@ class _ReviewItem extends StatelessWidget {
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         _Stars(value: review.rating),
                         if (createdAt != null) ...[
-                          AppSpacing.hGap8,
                           Text(
                             MaterialLocalizations.of(
                               context,
@@ -527,38 +534,63 @@ class _ReviewItem extends StatelessWidget {
             children: [
               // Không tự bấm hữu ích cho review của mình
               if (!isOwn)
-                TextButton.icon(
-                  key: Key('course_review_helpful_${review.id}'),
-                  onPressed: canReact && !isReacting ? onHelpful : null,
-                  icon: Icon(
-                    helpful ? Icons.thumb_up_alt : Icons.thumb_up_alt_outlined,
-                    size: 16,
+                Flexible(
+                  child: TextButton.icon(
+                    key: Key('course_review_helpful_${review.id}'),
+                    onPressed: canReact && !isReacting ? onHelpful : null,
+                    icon: Icon(
+                      helpful
+                          ? Icons.thumb_up_alt
+                          : Icons.thumb_up_alt_outlined,
+                      size: 16,
+                    ),
+                    label: Text(
+                      l10n.studentReviewHelpful(review.helpfulCount),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  label: Text(l10n.studentReviewHelpful(review.helpfulCount)),
                 )
               else ...[
-                if (review.helpfulCount > 0)
-                  Text(
-                    l10n.studentReviewHelpful(review.helpfulCount),
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                const Spacer(),
-                if (onEdit != null)
-                  TextButton(
-                    key: const Key('course_review_edit'),
-                    onPressed: onEdit,
-                    child: Text(l10n.studentReviewEdit),
-                  ),
-                TextButton(
-                  key: const Key('course_review_delete'),
-                  onPressed: isDeleting ? null : onDelete,
-                  child: isDeleting
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                Expanded(
+                  child: review.helpfulCount > 0
+                      ? Text(
+                          l10n.studentReviewHelpful(review.helpfulCount),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
                         )
-                      : Text(l10n.studentReviewDelete),
+                      : const SizedBox.shrink(),
+                ),
+                // Wrap để nút sửa/xoá xuống dòng khi màn hẹp
+                Flexible(
+                  flex: 2,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    children: [
+                      if (onEdit != null)
+                        TextButton(
+                          key: const Key('course_review_edit'),
+                          onPressed: onEdit,
+                          child: Text(l10n.studentReviewEdit),
+                        ),
+                      TextButton(
+                        key: const Key('course_review_delete'),
+                        onPressed: isDeleting ? null : onDelete,
+                        child: isDeleting
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(l10n.studentReviewDelete),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ],

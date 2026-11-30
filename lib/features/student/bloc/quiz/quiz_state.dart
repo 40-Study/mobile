@@ -26,6 +26,7 @@ final class QuizReady extends QuizState {
     required this.answers,
     required this.timeLimitMinutes,
     this.flaggedQuestions = const {},
+    this.submitFailure,
   });
 
   final String quizId;
@@ -35,6 +36,9 @@ final class QuizReady extends QuizState {
   final Map<int, Set<int>> answers;
   final int timeLimitMinutes;
   final Set<int> flaggedQuestions;
+
+  /// Lỗi nộp bài gần nhất; giữ nguyên bài làm để học sinh nộp lại cùng lượt
+  final Failure? submitFailure;
 
   QuizQuestionModel get currentQuestion => questions[currentIndex];
   Set<int> get currentAnswers => answers[currentIndex] ?? const {};
@@ -48,10 +52,12 @@ final class QuizReady extends QuizState {
       questions.isEmpty ? 0 : answeredCount / questions.length;
   bool isQuestionFlagged(int index) => flaggedQuestions.contains(index);
 
+  /// Mọi thay đổi khác xoá [submitFailure] trừ khi truyền lại
   QuizReady copyWith({
     int? currentIndex,
     Map<int, Set<int>>? answers,
     Set<int>? flaggedQuestions,
+    Failure? submitFailure,
   }) {
     return QuizReady(
       quizId: quizId,
@@ -61,6 +67,7 @@ final class QuizReady extends QuizState {
       answers: answers ?? this.answers,
       timeLimitMinutes: timeLimitMinutes,
       flaggedQuestions: flaggedQuestions ?? this.flaggedQuestions,
+      submitFailure: submitFailure,
     );
   }
 
@@ -73,6 +80,7 @@ final class QuizReady extends QuizState {
     answers,
     timeLimitMinutes,
     flaggedQuestions,
+    submitFailure,
   ];
 }
 

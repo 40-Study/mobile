@@ -25,6 +25,9 @@ class InstructorCourseListTile extends StatelessWidget {
         InstructorFormat.duration(l10n, course.totalDurationMinutes),
       l10n.studentInstructorStudentCount(course.totalStudents),
     ].join(' • ');
+    final ratingText =
+        '${InstructorFormat.rating(l10n, course.averageRating)} '
+        '${l10n.studentInstructorReviewCount(course.totalReviews)}';
 
     return Material(
       color: cs.surfaceContainerLowest,
@@ -71,34 +74,37 @@ class InstructorCourseListTile extends StatelessWidget {
                       ),
                     ),
                     AppSpacing.vGap4,
-                    Row(
+                    // Wrap để xuống dòng khi text scale lớn, tránh overflow
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         // Chưa có review thì không hiện sao 0.0
-                        if (course.totalReviews > 0) ...[
-                          const Icon(
-                            Icons.star_rounded,
-                            size: 16,
-                            color: Colors.amber,
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            '${InstructorFormat.rating(l10n, course.averageRating)} '
-                            '${l10n.studentInstructorReviewCount(course.totalReviews)}',
-                            style: tt.labelSmall,
-                          ),
-                          AppSpacing.hGap8,
-                        ],
-                        if (level != null)
-                          Flexible(
-                            child: Text(
-                              level,
-                              style: tt.labelSmall?.copyWith(
-                                color: cs.onSurfaceVariant,
+                        if (course.totalReviews > 0)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 16,
+                                color: Colors.amber,
                               ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                              const SizedBox(width: 2),
+                              Flexible(
+                                child: Text(ratingText, style: tt.labelSmall),
+                              ),
+                            ],
                           ),
-                        const Spacer(),
+                        if (level != null)
+                          Text(
+                            level,
+                            style: tt.labelSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         Text(
                           InstructorFormat.price(l10n, course),
                           style: tt.labelLarge?.copyWith(

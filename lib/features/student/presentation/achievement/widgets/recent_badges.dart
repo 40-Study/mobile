@@ -22,14 +22,18 @@ class RecentBadges extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              l10n.recentBadges,
-              style: tt.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: cs.slate900,
+            Expanded(
+              child: Text(
+                l10n.recentBadges,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: cs.slate900,
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: () => Navigator.push(
                 context,
@@ -97,9 +101,7 @@ class RecentBadges extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Hoàn thành bài học để rinh về huy hiệu đầu tiên!',
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.slate500,
-                        ),
+                        style: tt.bodySmall?.copyWith(color: cs.slate500),
                       ),
                     ],
                   ),
@@ -114,11 +116,8 @@ class RecentBadges extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               itemCount: badges.take(4).length,
               separatorBuilder: (_, _) => AppSpacing.hGap12,
-              itemBuilder: (context, i) => BadgeItem(
-                badge: badges[i],
-                isNew: i == 0,
-                colorIndex: i,
-              ),
+              itemBuilder: (context, i) =>
+                  BadgeItem(badge: badges[i], isNew: i == 0, colorIndex: i),
             ),
           ),
       ],

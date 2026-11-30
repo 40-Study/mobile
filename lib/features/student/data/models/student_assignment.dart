@@ -26,11 +26,18 @@ class StudentAssignmentSubmission extends Equatable {
     return StudentAssignmentSubmission(
       id: id,
       isGraded: raw['status'] == 'graded',
-      score: (raw['score'] as num?)?.toDouble(),
-      maxScore: (raw['max_score'] as num?)?.toDouble(),
+      score: _parseNum(raw['score']),
+      maxScore: _parseNum(raw['max_score']),
       submittedAt: DateTime.tryParse(raw['submitted_at']?.toString() ?? ''),
     );
   }
+
+  /// Backend có thể trả điểm dạng số hoặc chuỗi số; giá trị khác bị bỏ qua.
+  static double? _parseNum(Object? value) => switch (value) {
+    num() => value.toDouble(),
+    String() => double.tryParse(value.trim()),
+    _ => null,
+  };
 
   @override
   List<Object?> get props => [id, isGraded, score, maxScore, submittedAt];

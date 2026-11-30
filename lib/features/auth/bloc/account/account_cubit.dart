@@ -8,13 +8,18 @@ class AccountCubit extends Cubit<AccountState> {
       super(const AccountInitial());
 
   final AuthRepository _authRepository;
+  int _loadToken = 0;
 
   Future<void> loadAccount() async {
+    // Token để bỏ response cũ khi đã có lần load mới hơn
+    final token = ++_loadToken;
     emit(const AccountLoading());
     try {
       final user = await _authRepository.getMe();
+      if (isClosed || token != _loadToken) return;
       emit(AccountLoaded(user: user));
     } catch (e) {
+      if (isClosed || token != _loadToken) return;
       emit(AccountFailure(message: _parseError(e)));
     }
   }

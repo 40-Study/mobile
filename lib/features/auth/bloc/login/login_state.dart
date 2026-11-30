@@ -52,10 +52,12 @@ final class LoginRoleUnsupported extends LoginState {
   const LoginRoleUnsupported();
 }
 
+/// [failure] dùng để UI map lỗi mạng/không rõ sang l10n.
 final class LoginFailure extends LoginState {
-  const LoginFailure(this.message);
+  const LoginFailure(this.message, {this.failure});
   final String message;
+  final Failure? failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, failure];
 }

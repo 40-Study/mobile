@@ -24,8 +24,8 @@ class StudentAttendanceScreen extends StatelessWidget {
             failure: state.failure,
             empty: l10n.studentAttendanceEmpty,
             onRefresh: cubit.load,
-            // Đã có dữ liệu mà lỗi → lỗi ở trang tiếp theo, thử lại trang đó
-            onRetry: state.items.isEmpty ? cubit.load : cubit.loadMore,
+            // Lỗi ở trang tiếp theo → thử lại trang đó; lỗi refresh → tải lại trang 1
+            onRetry: state.failedOnLoadMore ? cubit.loadMore : cubit.load,
             children: [
               for (final item in state.items) _AttendanceTile(item: item),
               if (state.hasMore)

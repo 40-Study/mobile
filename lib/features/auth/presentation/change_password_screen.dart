@@ -175,11 +175,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                 : (value) =>
                                       setState(() => _revokeOthers = value!),
                             title: Text(
-                              'Đăng xuất khỏi các thiết bị khác',
+                              l10n.authChangePasswordRevokeOthers,
                               style: tt.bodyMedium,
                             ),
                             subtitle: Text(
-                              'Tất cả các phiên đăng nhập khác sẽ bị đăng xuất',
+                              l10n.authChangePasswordRevokeOthersHint,
                               style: tt.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),

@@ -14,6 +14,9 @@ class LearningBloc extends Bloc<LearningEvent, LearningState> {
 
   final StudentRepository _repository;
 
+  /// Tăng mỗi lần tải; chỉ kết quả của lần tải mới nhất được áp dụng.
+  int _loadGeneration = 0;
+
   Future<void> _onStarted(
     LearningStarted event,
     Emitter<LearningState> emit,
@@ -26,7 +29,12 @@ class LearningBloc extends Bloc<LearningEvent, LearningState> {
     LearningRefreshed event,
     Emitter<LearningState> emit,
   ) async {
-    final currentState = state;
+    var currentState = state;
+    if (currentState is LearningSuccess && currentState.refreshFailed) {
+      // Xoá cờ lỗi cũ để lần lỗi tiếp theo vẫn được báo lại
+      currentState = currentState.copyWith(refreshFailed: false);
+      emit(currentState);
+    }
     await _loadData(
       emit,
       preserveFilter: currentState is LearningSuccess ? currentState : null,
@@ -37,8 +45,13 @@ class LearningBloc extends Bloc<LearningEvent, LearningState> {
     Emitter<LearningState> emit, {
     LearningSuccess? preserveFilter,
   }) async {
+    final generation = ++_loadGeneration;
     final enrollmentsResult = await _repository.getActiveEnrollments();
     final coursesResult = await _repository.getAllCourses();
+    if (generation != _loadGeneration) return;
+    // Filter/search có thể đã đổi trong lúc chờ: lấy theo state hiện tại
+    final latest = state;
+    final current = latest is LearningSuccess ? latest : preserveFilter;
 
     enrollmentsResult.when(
       success: (enrollments) {
@@ -50,11 +63,16 @@ class LearningBloc extends Bloc<LearningEvent, LearningState> {
         emit(LearningSuccess(
           enrollments: enrollments,
           recommendedCourses: courses,
-          filter: preserveFilter?.filter ?? EnrollmentFilter.all,
-          searchQuery: preserveFilter?.searchQuery ?? '',
+          filter: current?.filter ?? EnrollmentFilter.all,
+          searchQuery: current?.searchQuery ?? '',
         ));
       },
       failure: (error) {
+        // Refresh lỗi: giữ danh sách đang hiển thị, chỉ đánh dấu lỗi
+        if (preserveFilter != null && current != null) {
+          emit(current.copyWith(refreshFailed: true));
+          return;
+        }
         emit(LearningFailure(error.message ?? 'Loi khong xac dinh'));
       },
     );

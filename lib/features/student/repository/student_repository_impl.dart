@@ -528,14 +528,31 @@ class StudentRepositoryImpl implements StudentRepository {
 
   @override
   Future<ApiResult<List<CertificateModel>>> getCertificates() async {
+    const pageSize = 20;
+    // Giới hạn an toàn khi backend trả total sai để không lặp vô hạn
+    const maxPages = 50;
     try {
-      final response = await _courseApi.getMyCertificates();
-      final list = _extractList(response.data['data']);
-      return Result.success(
-        list
-            .map((e) => CertificateModel.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+      final certificates = <CertificateModel>[];
+      for (var page = 1; page <= maxPages; page++) {
+        final response = await _courseApi.getMyCertificates(
+          page: page,
+          pageSize: pageSize,
+        );
+        final data = response.data['data'];
+        final list = _extractList(data);
+        certificates.addAll(
+          list.map((e) => CertificateModel.fromJson(e as Map<String, dynamic>)),
+        );
+        final rawTotal = data is Map ? data['total'] : null;
+        final total = rawTotal is num
+            ? rawTotal.toInt()
+            : int.tryParse(rawTotal?.toString() ?? '');
+        final done = total != null
+            ? certificates.length >= total
+            : list.length < pageSize;
+        if (list.isEmpty || done) break;
+      }
+      return Result.success(certificates);
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
     }
@@ -811,7 +828,7 @@ class StudentRepositoryImpl implements StudentRepository {
       final data = response.data['data'] as Map<String, dynamic>;
       return Result.success(CourseModel.fromJson(_normalizeCourse(data)));
     } catch (e) {
-      return Result.failure(ServerFailure(message: e.toString()));
+      return Result.failure(_notificationFailure(e));
     }
   }
 

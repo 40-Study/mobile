@@ -20,6 +20,7 @@ import 'package:study/features/student/presentation/home/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/features/student/presentation/schedule/widgets/live_now_section.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -48,6 +49,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  // Đổi key khi kéo làm mới → tạo lại cubit live, load lại danh sách
+  int _liveReload = 0;
+
   @override
   void initState() {
     super.initState();
@@ -175,6 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         context.read<HomeBloc>().add(const HomeRefreshed());
+        setState(() => _liveReload++);
         await Future<void>.delayed(const Duration(milliseconds: 600));
       },
       child: ListView(
@@ -205,6 +210,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   assignmentCount: state.openAssignmentCount,
                 ),
                 AppSpacing.vGap16,
+                // Buổi live đang diễn ra → vào lớp ngay (ẩn khi không có)
+                LiveNowSection(key: ValueKey('home-live-$_liveReload')),
                 if (state.continueLearning != null)
                   ContinueLearningCard(
                     enrollment: state.continueLearning!,

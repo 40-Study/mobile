@@ -143,20 +143,30 @@ class WeeklyAchievementCard extends StatelessWidget {
                 AppSpacing.vGap16,
                 Row(
                   children: [
-                    Text(
-                      l10n.studentAchievementLevelLabel(stats.displayLevel),
-                      style: tt.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: cs.slate900,
+                    Flexible(
+                      child: Text(
+                        l10n.studentAchievementLevelLabel(stats.displayLevel),
+                        style: tt.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: cs.slate900,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    const SizedBox(width: 8),
                     const Spacer(),
-                    Text(
-                      '${l10n.studentAchievementXpValue('${stats.currentXp}')}'
-                      ' • ${stats.levelProgressClamped}%',
-                      style: tt.labelSmall?.copyWith(
-                        color: cs.slate500,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        '${l10n.studentAchievementXpValue('${stats.currentXp}')}'
+                        ' • ${stats.levelProgressClamped}%',
+                        style: tt.labelSmall?.copyWith(
+                          color: cs.slate500,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
                       ),
                     ),
                   ],

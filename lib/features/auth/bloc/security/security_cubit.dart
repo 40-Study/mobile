@@ -9,6 +9,7 @@ class SecurityCubit extends Cubit<SecurityState> {
       super(const SecurityInitial());
 
   final AuthRepository _authRepository;
+  bool _changingPassword = false;
 
   Future<void> loadDevices() async {
     emit(const SecurityLoading());
@@ -32,6 +33,9 @@ class SecurityCubit extends Cubit<SecurityState> {
     required DeviceInfoModel deviceInfo,
     bool revokeOthers = false,
   }) async {
+    // Prevent duplicate request khi đang đổi mật khẩu
+    if (_changingPassword) return;
+    _changingPassword = true;
     final currentDevices = _getCurrentDevices();
     final currentLinkedAccounts = _getCurrentLinkedAccounts();
     emit(
@@ -49,6 +53,8 @@ class SecurityCubit extends Cubit<SecurityState> {
         deviceInfo: deviceInfo,
         revokeOthers: revokeOthers,
       );
+      // Màn đã pop khi request đang chờ → không emit sau close
+      if (isClosed) return;
       emit(
         SecurityPasswordChanged(
           devices: currentDevices,
@@ -56,6 +62,7 @@ class SecurityCubit extends Cubit<SecurityState> {
         ),
       );
     } catch (e) {
+      if (isClosed) return;
       emit(
         SecurityFailure(
           message: _parseError(e),
@@ -63,6 +70,8 @@ class SecurityCubit extends Cubit<SecurityState> {
           linkedAccounts: currentLinkedAccounts,
         ),
       );
+    } finally {
+      _changingPassword = false;
     }
   }
 

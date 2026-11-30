@@ -70,92 +70,104 @@ class CertificateListCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? cs.primary.withValues(alpha: 0.15)
-                              : const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                          border: isDark
-                              ? Border.all(
-                                  color: cs.primary.withValues(alpha: 0.3),
-                                  width: 0.8,
-                                )
-                              : null,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.school_rounded,
-                              size: 12,
-                              color: isDark
-                                  ? cs.primary
-                                  : const Color(0xFF3D5FC4),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.studentCertificateCardTag,
-                              style: TextStyle(
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? cs.primary.withValues(alpha: 0.15)
+                                : const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(AppRadius.full),
+                            border: isDark
+                                ? Border.all(
+                                    color: cs.primary.withValues(alpha: 0.3),
+                                    width: 0.8,
+                                  )
+                                : null,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.school_rounded,
+                                size: 12,
                                 color: isDark
                                     ? cs.primary
                                     : const Color(0xFF3D5FC4),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.6,
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isValid
-                              ? const Color(0xFFFEF3C7)
-                              : cs.errorContainer,
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                          border: Border.all(
-                            color: isValid
-                                ? const Color(0xFFFDE68A)
-                                : cs.error.withValues(alpha: 0.4),
-                            width: 0.8,
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  l10n.studentCertificateCardTag,
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? cs.primary
+                                        : const Color(0xFF3D5FC4),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.6,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              isValid
-                                  ? Icons.verified_rounded
-                                  : Icons.error_outline_rounded,
-                              size: 13,
+                      ),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isValid
+                                ? const Color(0xFFFEF3C7)
+                                : cs.errorContainer,
+                            borderRadius: BorderRadius.circular(AppRadius.full),
+                            border: Border.all(
                               color: isValid
-                                  ? const Color(0xFFD97706)
-                                  : cs.onErrorContainer,
+                                  ? const Color(0xFFFDE68A)
+                                  : cs.error.withValues(alpha: 0.4),
+                              width: 0.8,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              isValid
-                                  ? l10n.studentCertificateValidBadge
-                                  : l10n.studentCertificateInvalidBadge,
-                              style: TextStyle(
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                isValid
+                                    ? Icons.verified_rounded
+                                    : Icons.error_outline_rounded,
+                                size: 13,
                                 color: isValid
-                                    ? const Color(0xFFB45309)
+                                    ? const Color(0xFFD97706)
                                     : cs.onErrorContainer,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.4,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  isValid
+                                      ? l10n.studentCertificateValidBadge
+                                      : l10n.studentCertificateInvalidBadge,
+                                  style: TextStyle(
+                                    color: isValid
+                                        ? const Color(0xFFB45309)
+                                        : cs.onErrorContainer,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.4,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],

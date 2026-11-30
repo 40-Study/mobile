@@ -34,11 +34,14 @@ class ContinueLearningCard extends StatelessWidget {
         // Section header
         Row(
           children: [
-            Text(
-              'Tiếp tục học',
-              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            Expanded(
+              child: Text(
+                'Tiếp tục học',
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            const Spacer(),
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 10,
@@ -146,11 +149,15 @@ class ContinueLearningCard extends StatelessWidget {
                       // Lesson info & Giảng viên
                       Row(
                         children: [
-                          Text(
-                            'Bài ${enrollment.completedLessons + 1} · '
-                            '${course?.totalDurationMins ?? 0} phút',
-                            style: tt.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
+                          Flexible(
+                            child: Text(
+                              'Bài ${enrollment.completedLessons + 1} · '
+                              '${course?.totalDurationMins ?? 0} phút',
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -194,11 +201,15 @@ class ContinueLearningCard extends StatelessWidget {
                             Icon(Icons.check_circle_rounded,
                                 size: 18, color: Colors.green),
                             AppSpacing.hGap8,
-                            Text(
-                              'Đã hoàn thành khóa học',
-                              style: tt.labelMedium?.copyWith(
-                                color: Colors.green,
-                                fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Text(
+                                'Đã hoàn thành khóa học',
+                                style: tt.labelMedium?.copyWith(
+                                  color: Colors.green,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -247,10 +258,15 @@ class ContinueLearningCard extends StatelessWidget {
                                   onPressed: onContinue,
                                   icon: const Icon(Icons.play_arrow_rounded,
                                       size: 18),
-                                  label: const Text('Tiếp tục học'),
+                                  label: const Text(
+                                    'Tiếp tục học',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  // Padding ngang nhỏ để icon + nhãn vừa màn 320
                                   style: FilledButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
+                                      horizontal: 8,
                                       vertical: 12,
                                     ),
                                     shape: RoundedRectangleBorder(

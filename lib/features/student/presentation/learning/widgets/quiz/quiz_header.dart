@@ -100,7 +100,7 @@ class _QuizHeaderState extends State<QuizHeader> {
               IconButton(
                 onPressed: () => _showExitDialog(context),
                 icon: const Icon(Icons.close_rounded, size: 22),
-                tooltip: 'Thoát',
+                tooltip: AppLocalizations.of(context)!.quizExit,
               ),
               Expanded(
                 child: Column(
@@ -118,12 +118,19 @@ class _QuizHeaderState extends State<QuizHeader> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      'Câu ${widget.currentIndex + 1}/${widget.totalQuestions} • Đã làm ${widget.answeredCount}/${widget.totalQuestions}',
+                      AppLocalizations.of(context)!.studentQuizHeaderProgress(
+                        widget.currentIndex + 1,
+                        widget.totalQuestions,
+                        widget.answeredCount,
+                      ),
                       style: tt.bodySmall?.copyWith(
                         color: cs.slate500,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                       ),
+                      // Màn hẹp + chữ lớn: không đẩy cao header chiếm chỗ câu hỏi
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
@@ -132,8 +139,7 @@ class _QuizHeaderState extends State<QuizHeader> {
               // Monospace Timer Capsule
               AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: timerBg,
                   borderRadius: BorderRadius.circular(6), // Squircle bo nhẹ 6px
@@ -165,7 +171,9 @@ class _QuizHeaderState extends State<QuizHeader> {
                 IconButton(
                   onPressed: widget.onOpenPalette,
                   icon: const Icon(Icons.grid_view_rounded, size: 19),
-                  tooltip: 'Ma trận câu hỏi',
+                  tooltip: AppLocalizations.of(
+                    context,
+                  )!.studentQuizQuestionPalette,
                   color: cs.slate600,
                 ),
               ],
@@ -182,7 +190,9 @@ class _QuizHeaderState extends State<QuizHeader> {
                   : 0.0,
               minHeight: 2.5,
               backgroundColor: cs.slate200.withValues(alpha: 0.6),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF2563EB),
+              ),
             ),
           ),
         ],
@@ -197,9 +207,7 @@ class _QuizHeaderState extends State<QuizHeader> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706)),
@@ -207,7 +215,10 @@ class _QuizHeaderState extends State<QuizHeader> {
             Text(l10n.quizExitTitle, style: const TextStyle(fontSize: 16.5)),
           ],
         ),
-        content: Text(l10n.quizExitContent, style: const TextStyle(fontSize: 14)),
+        content: Text(
+          l10n.quizExitContent,
+          style: const TextStyle(fontSize: 14),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),

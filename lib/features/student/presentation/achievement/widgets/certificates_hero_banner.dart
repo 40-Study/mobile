@@ -91,42 +91,51 @@ class CertificatesHeroBanner extends StatelessWidget {
                 ),
               ),
               AppSpacing.hGap8,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF064E3B).withValues(alpha: 0.4)
-                      : const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF059669).withValues(alpha: 0.5)
-                        : const Color(0xFFA7F3D0),
-                    width: 0.8,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.verified_rounded,
-                      size: 13,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF064E3B).withValues(alpha: 0.4)
+                        : const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    border: Border.all(
                       color: isDark
-                          ? const Color(0xFF34D399)
-                          : const Color(0xFF059669),
+                          ? const Color(0xFF059669).withValues(alpha: 0.5)
+                          : const Color(0xFFA7F3D0),
+                      width: 0.8,
                     ),
-                    const SizedBox(width: 3),
-                    Text(
-                      l10n.verified,
-                      style: TextStyle(
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 13,
                         color: isDark
                             ? const Color(0xFF34D399)
                             : const Color(0xFF059669),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          l10n.verified,
+                          style: TextStyle(
+                            color: isDark
+                                ? const Color(0xFF34D399)
+                                : const Color(0xFF059669),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -159,12 +168,14 @@ class CertificatesHeroBanner extends StatelessWidget {
                       color: isDark ? cs.primary : const Color(0xFF2563EB),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      l10n.studentCertificateIssuedCount(issuedCount),
-                      style: TextStyle(
-                        color: cs.slate800,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                    Flexible(
+                      child: Text(
+                        l10n.studentCertificateIssuedCount(issuedCount),
+                        style: TextStyle(
+                          color: cs.slate800,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],

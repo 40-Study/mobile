@@ -72,7 +72,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
-        title: Text(l10n.editProfile),
+        title: Text(
+          l10n.editProfile,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         centerTitle: true,
         actions: [
           BlocBuilder<AccountCubit, AccountState>(
@@ -86,11 +90,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(
-                        l10n.saveChanges,
-                        style: TextStyle(
-                          color: cs.primary,
-                          fontWeight: FontWeight.w600,
+                    // Giới hạn width để AppBar không tràn khi text scale lớn
+                    : ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * 0.35,
+                        ),
+                        child: Text(
+                          l10n.saveChanges,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
               );

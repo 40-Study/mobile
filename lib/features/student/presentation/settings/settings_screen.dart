@@ -224,13 +224,26 @@ class _SettingsTile extends StatelessWidget {
     return ListTile(
       leading: Icon(icon, color: cs.onSurfaceVariant, size: 22),
       title: Text(title, style: tt.bodyMedium),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ?trailing,
-          AppSpacing.hGap8,
-          Icon(Icons.chevron_right, color: cs.onSurfaceVariant, size: 20),
-        ],
+      // Giới hạn trailing để ListTile không assert khi text scale lớn
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (trailing != null)
+              Flexible(
+                child: DefaultTextStyle.merge(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  child: trailing!,
+                ),
+              ),
+            AppSpacing.hGap8,
+            Icon(Icons.chevron_right, color: cs.onSurfaceVariant, size: 20),
+          ],
+        ),
       ),
       onTap: onTap,
     );

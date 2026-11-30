@@ -13,6 +13,7 @@ import 'package:study/features/student/presentation/learning/explore_courses_scr
 import 'package:study/features/student/presentation/learning/widgets/widgets.dart';
 import 'package:study/features/student/presentation/search/search_screen.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 import 'package:study/widgets/section_header.dart';
@@ -46,6 +47,7 @@ class _LearningScreenState extends State<LearningScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: context.surfaceBg,
@@ -54,8 +56,8 @@ class _LearningScreenState extends State<LearningScreen> {
         child: Column(
           children: [
             StudentAppHeader(
-              categoryLabel: 'HỌC PHẦN & KHÓA HỌC',
-              title: 'Học tập của tôi',
+              categoryLabel: l10n.studentLearningCategory,
+              title: l10n.studentLearningTitle,
               icon: Icons.school_rounded,
               showNotification: false,
               showAvatar: false,
@@ -97,7 +99,19 @@ class _LearningScreenState extends State<LearningScreen> {
               ),
             ),
             Expanded(
-              child: BlocBuilder<LearningBloc, LearningState>(
+              child: BlocConsumer<LearningBloc, LearningState>(
+                // Refresh lỗi vẫn giữ list cũ, chỉ báo lỗi qua SnackBar
+                listenWhen: (prev, curr) =>
+                    curr is LearningSuccess &&
+                    curr.refreshFailed &&
+                    !(prev is LearningSuccess && prev.refreshFailed),
+                listener: (context, state) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(content: Text(l10n.studentLearningRefreshFailed)),
+                    );
+                },
                 builder: (context, state) {
                   return switch (state) {
                     LearningInitial() ||
@@ -154,6 +168,7 @@ class _LearningScreenState extends State<LearningScreen> {
   Widget _buildError(BuildContext context, String message) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Center(
       child: Padding(
@@ -172,7 +187,7 @@ class _LearningScreenState extends State<LearningScreen> {
             ),
             AppSpacing.vGap16,
             Text(
-              'Không thể tải nội dung học tập',
+              l10n.studentLearningLoadError,
               style: tt.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -187,7 +202,7 @@ class _LearningScreenState extends State<LearningScreen> {
               onPressed: () =>
                   context.read<LearningBloc>().add(const LearningStarted()),
               icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              label: Text(l10n.tryAgainButton),
             ),
           ],
         ),
@@ -201,6 +216,7 @@ class _LearningScreenState extends State<LearningScreen> {
     }
 
     final continueLearning = _getContinueLearning(state);
+    final l10n = AppLocalizations.of(context)!;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -238,8 +254,8 @@ class _LearningScreenState extends State<LearningScreen> {
                 AppSpacing.md,
               ),
               child: SectionHeader(
-                title: 'Khóa học của tôi',
-                actionLabel: 'Xem tất cả',
+                title: l10n.studentLearningMyCourses,
+                actionLabel: l10n.viewAll,
                 onActionTap: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(
@@ -309,14 +325,14 @@ class _LearningScreenState extends State<LearningScreen> {
                   AppSpacing.vGap16,
 
                   // Recent Learning Header
-                  const SectionHeader(title: 'Gần đây'),
+                  SectionHeader(title: l10n.studentLearningRecent),
                   AppSpacing.vGap12,
 
                   if (state.filteredEnrollments.isEmpty)
                     EmptyState(
                       style: EmptyStateStyle.compactCard,
                       icon: Icons.school_outlined,
-                      message: _emptyFilterMessage(state.filter),
+                      message: _emptyFilterMessage(l10n, state.filter),
                     )
                   else
                     ...state.filteredEnrollments.take(5).map(
@@ -330,8 +346,8 @@ class _LearningScreenState extends State<LearningScreen> {
                   if (state.recommendedCourses.isNotEmpty) ...[
                     AppSpacing.vGap24,
                     SectionHeader(
-                      title: 'Gợi ý cho bạn',
-                      actionLabel: 'Xem tất cả',
+                      title: l10n.studentLearningRecommended,
+                      actionLabel: l10n.viewAll,
                       onActionTap: () => Navigator.push(
                         context,
                         MaterialPageRoute<void>(
@@ -371,15 +387,16 @@ class _LearningScreenState extends State<LearningScreen> {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: AppSpacing.paddingScreenAll,
         child: EmptyState(
           style: EmptyStateStyle.fullPage,
           icon: Icons.school_outlined,
-          title: 'Bạn chưa tham gia khóa học nào',
-          message: 'Khám phá các khóa học phù hợp với bạn.',
-          actionLabel: 'Khám phá khóa học',
+          title: l10n.studentLearningEmptyTitle,
+          message: l10n.studentLearningEmptyMessage,
+          actionLabel: l10n.studentLearningExploreCourses,
           onAction: () => Navigator.push(
             context,
             MaterialPageRoute<void>(
@@ -407,12 +424,15 @@ class _LearningScreenState extends State<LearningScreen> {
     });
   }
 
-  String _emptyFilterMessage(EnrollmentFilter filter) {
+  String _emptyFilterMessage(
+    AppLocalizations l10n,
+    EnrollmentFilter filter,
+  ) {
     return switch (filter) {
-      EnrollmentFilter.all => 'Không có khóa học nào.',
-      EnrollmentFilter.inProgress => 'Không có khóa học nào đang học.',
-      EnrollmentFilter.completed => 'Bạn chưa hoàn thành khóa học nào.',
-      EnrollmentFilter.upcoming => 'Không có khóa học nào sắp tới.',
+      EnrollmentFilter.all => l10n.studentLearningEmptyAll,
+      EnrollmentFilter.inProgress => l10n.studentLearningEmptyInProgress,
+      EnrollmentFilter.completed => l10n.studentLearningEmptyCompleted,
+      EnrollmentFilter.upcoming => l10n.studentLearningEmptyUpcoming,
     };
   }
 }

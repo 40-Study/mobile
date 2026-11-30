@@ -5,6 +5,7 @@ import 'package:study/features/auth/bloc/login/login_bloc.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/device_info_helper.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/auth/presentation/utils/login_failure_message.dart';
 import 'package:study/features/auth/presentation/widgets/role_card.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -93,7 +94,9 @@ class _LoginRolePickerScreenState extends State<LoginRolePickerScreen>
           } else if (state is LoginFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message),
+                content: Text(
+                  loginFailureMessage(AppLocalizations.of(context)!, state),
+                ),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
               ),

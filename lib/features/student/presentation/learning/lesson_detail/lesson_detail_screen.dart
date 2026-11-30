@@ -3,10 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/repository/note_repository.dart';
+import 'package:study/features/student/bloc/discussions/discussion_list_cubit.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/lesson/lesson_state.dart';
 import 'package:study/features/student/bloc/lesson_notes/lesson_notes_cubit.dart';
+import 'package:study/features/student/data/discussions/discussions_repository.dart';
+import 'package:study/features/student/presentation/discussions/lesson_qna_section.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
@@ -55,7 +58,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -360,6 +363,20 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     );
   }
 
+  // Hỏi đáp theo lesson + user, lazy như tab Ghi chú
+  Widget _buildQnaTab(BuildContext context, LessonSuccess state) {
+    final auth = context.read<AuthBloc?>()?.state;
+    final viewerId = auth is AuthAuthenticated ? auth.user.id : '';
+    return BlocProvider<DiscussionListCubit>(
+      key: ValueKey('qna-${state.lesson.id}-$viewerId'),
+      create: (_) => DiscussionListCubit(
+        diContainer<DiscussionsRepository>(),
+        lessonId: state.lesson.id,
+      )..load(),
+      child: const LessonQnaSection(),
+    );
+  }
+
   Widget _buildContent(BuildContext context, LessonSuccess state) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -462,6 +479,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 icon: const Icon(Icons.sticky_note_2_outlined, size: 20),
                 text: AppLocalizations.of(context)!.studentLessonTabNotes,
               ),
+              Tab(
+                icon: const Icon(Icons.forum_outlined, size: 20),
+                text: AppLocalizations.of(context)!.studentDiscussionLessonTab,
+              ),
             ],
           ),
         ),
@@ -482,6 +503,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 onQuizComplete: _onQuizFinished,
               ),
               _buildNotesTab(context, state),
+              _buildQnaTab(context, state),
             ],
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/course/data/models/models.dart';
 import 'package:study/features/student/bloc/achievement/achievement_event.dart';
 import 'package:study/features/student/data/models/models.dart';
@@ -25,6 +26,7 @@ final class AchievementSuccess extends AchievementState {
     this.certificates = const [],
     this.contributions = const [],
     this.selectedTab = AchievementTab.badges,
+    this.badgesFailure,
   });
 
   final StudentStatsModel stats;
@@ -33,11 +35,22 @@ final class AchievementSuccess extends AchievementState {
   final List<ContributionModel> contributions;
   final AchievementTab selectedTab;
 
+  /// Huy hiệu tải lỗi: UI báo lỗi phần này thay vì coi là chưa có huy hiệu
+  final Failure? badgesFailure;
+
   List<BadgeModel> get earnedBadges => badges.where((b) => b.isEarned).toList();
-  List<BadgeModel> get lockedBadges => badges.where((b) => !b.isEarned).toList();
+  List<BadgeModel> get lockedBadges =>
+      badges.where((b) => !b.isEarned).toList();
 
   @override
-  List<Object?> get props => [stats, badges, certificates, contributions, selectedTab];
+  List<Object?> get props => [
+    stats,
+    badges,
+    certificates,
+    contributions,
+    selectedTab,
+    badgesFailure,
+  ];
 
   AchievementSuccess copyWith({
     StudentStatsModel? stats,
@@ -52,6 +65,7 @@ final class AchievementSuccess extends AchievementState {
       certificates: certificates ?? this.certificates,
       contributions: contributions ?? this.contributions,
       selectedTab: selectedTab ?? this.selectedTab,
+      badgesFailure: badgesFailure,
     );
   }
 }

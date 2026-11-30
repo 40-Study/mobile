@@ -23,7 +23,10 @@ class CertificatePreview extends StatelessWidget {
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: cs.primary.withValues(alpha: 0.3), width: 1.5),
+          border: Border.all(
+            color: cs.primary.withValues(alpha: 0.3),
+            width: 1.5,
+          ),
           boxShadow: [
             BoxShadow(
               color: cs.primary.withValues(alpha: 0.1),
@@ -52,17 +55,23 @@ class CertificatePreview extends StatelessWidget {
                         children: [
                           FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text('C E R T I F I C A T E',
-                                style: tt.titleMedium?.copyWith(
-                                    color: cs.primary,
-                                    letterSpacing: 4,
-                                    fontWeight: FontWeight.w600)),
+                            child: Text(
+                              'C E R T I F I C A T E',
+                              style: tt.titleMedium?.copyWith(
+                                color: cs.primary,
+                                letterSpacing: 4,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                           AppSpacing.vGap4,
-                          Text('OF COMPLETION',
-                              style: tt.labelSmall?.copyWith(
-                                  color: cs.primary.withValues(alpha: 0.7),
-                                  letterSpacing: 2)),
+                          Text(
+                            'OF COMPLETION',
+                            style: tt.labelSmall?.copyWith(
+                              color: cs.primary.withValues(alpha: 0.7),
+                              letterSpacing: 2,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -72,54 +81,80 @@ class CertificatePreview extends StatelessWidget {
                       child: CustomPaint(
                         painter: HexagonBadgePainter(color: cs.primary),
                         child: const Center(
-                          child: Icon(Icons.star_rounded,
-                              size: 20, color: Colors.white),
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 20,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
                 AppSpacing.vGap24,
-                Text('This is to certify that',
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                Text(
+                  'This is to certify that',
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
                 AppSpacing.vGap8,
-                Text(certificate.userName ?? 'Student',
-                    style:
-                        tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  certificate.userName ?? 'Student',
+                  style: tt.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 AppSpacing.vGap8,
-                Text('has successfully completed the course',
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                Text(
+                  'has successfully completed the course',
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
                 AppSpacing.vGap12,
-                Text(certificate.courseTitle ?? '',
-                    style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.center),
+                Text(
+                  certificate.courseTitle ?? '',
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
+                ),
                 AppSpacing.vGap24,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Completed on',
-                            style: tt.labelSmall
-                                ?.copyWith(color: cs.onSurfaceVariant)),
-                        Text(_formatDate(certificate.issueDate),
-                            style:
-                                tt.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                      ],
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Completed on',
+                            style: tt.labelSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(
+                            _formatDate(certificate.issueDate),
+                            style: tt.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(certificate.instructorName ?? '',
-                              style: tt.titleSmall?.copyWith(
-                                  fontStyle: FontStyle.italic,
-                                  fontWeight: FontWeight.w500),
-                              overflow: TextOverflow.ellipsis),
-                          Text('Course Instructor',
-                              style: tt.labelSmall
-                                  ?.copyWith(color: cs.onSurfaceVariant)),
+                          Text(
+                            certificate.instructorName ?? '',
+                            style: tt.titleSmall?.copyWith(
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            'Course Instructor',
+                            style: tt.labelSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -136,8 +171,18 @@ class CertificatePreview extends StatelessWidget {
   String _formatDate(DateTime? d) {
     if (d == null) return '';
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }

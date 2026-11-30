@@ -1,4 +1,4 @@
-﻿import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
@@ -283,9 +283,11 @@ class _Hero extends StatelessWidget {
                   children: [
                     Icon(Icons.verified_rounded, size: 16, color: cs.primary),
                     const SizedBox(width: 4),
-                    Text(
-                      l10n.studentInstructorVerified,
-                      style: tt.labelMedium?.copyWith(color: cs.primary),
+                    Flexible(
+                      child: Text(
+                        l10n.studentInstructorVerified,
+                        style: tt.labelMedium?.copyWith(color: cs.primary),
+                      ),
                     ),
                   ],
                 ),
@@ -461,30 +463,36 @@ class _Courses extends StatelessWidget {
               ),
             ),
             if (courses.isNotEmpty)
-              TextButton(
-                key: const Key('instructor_courses_see_all'),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => InstructorCoursesScreen(
-                      instructorId: profile.id,
-                      instructorName: profile.displayName,
-                      instructorAvatar: profile.avatarUrl,
+              Flexible(
+                child: TextButton(
+                  key: const Key('instructor_courses_see_all'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => InstructorCoursesScreen(
+                        instructorId: profile.id,
+                        instructorName: profile.displayName,
+                        instructorAvatar: profile.avatarUrl,
+                      ),
                     ),
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.studentInstructorSeeAll,
-                      style: tt.labelMedium?.copyWith(color: cs.primary),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 18,
-                      color: cs.primary,
-                    ),
-                  ],
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          l10n.studentInstructorSeeAll,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.labelMedium?.copyWith(color: cs.primary),
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: cs.primary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -497,7 +505,8 @@ class _Courses extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 206,
+            // Height co giãn theo text scale (thumbnail + padding cố định)
+            height: 120 + MediaQuery.textScalerOf(context).scale(90),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,

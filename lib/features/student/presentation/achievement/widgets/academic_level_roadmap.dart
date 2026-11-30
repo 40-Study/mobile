@@ -203,43 +203,52 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
               ),
               const SizedBox(width: 8),
               // Chip trạng thái hoạt động
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF064E3B).withValues(alpha: 0.3)
-                      : const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF059669).withValues(alpha: 0.5)
-                        : const Color(0xFF6EE7B7),
-                    width: 0.8,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF059669),
-                        shape: BoxShape.circle,
-                      ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF064E3B).withValues(alpha: 0.3)
+                        : const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFF059669).withValues(alpha: 0.5)
+                          : const Color(0xFF6EE7B7),
+                      width: 0.8,
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'Đang diễn ra',
-                      style: tt.labelSmall?.copyWith(
-                        color: isDark
-                            ? const Color(0xFF6EE7B7)
-                            : const Color(0xFF047857),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF059669),
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          'Đang diễn ra',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.labelSmall?.copyWith(
+                            color: isDark
+                                ? const Color(0xFF6EE7B7)
+                                : const Color(0xFF047857),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -386,7 +395,9 @@ class _RoadmapPathBar extends StatelessWidget {
       builder: (context, constraints) {
         // Đảm bảo không gian rộng rãi (tối thiểu 420px) cho 5 trạm cấp độ thở
         // Khi màn hình hẹp, thanh bản đồ cho phép lướt ngang mượt mà chuẩn RPG map
-        final totalWidth = math.max(constraints.maxWidth, 420.0);
+        // Nhãn trạm to theo text scale → bề ngang tối thiểu cũng tăng theo
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        final totalWidth = math.max(constraints.maxWidth, 460.0 * scale);
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -637,10 +648,10 @@ class _RoadmapPathBar extends StatelessWidget {
           final boxWidth = constraints.constrainWidth();
           const dashWidth = 3.5;
           const dashSpace = 2.5;
-          final dashCount = (boxWidth / (dashWidth + dashSpace)).floor().clamp(
-            1,
-            20,
-          );
+          // Đoạn nối hẹp hơn 1 nét đứt thì không vẽ (tránh tràn)
+          final dashCount = ((boxWidth + dashSpace) / (dashWidth + dashSpace))
+              .floor()
+              .clamp(0, 20);
 
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -894,16 +905,19 @@ class _HeroZenithEmblem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  _formatNumber(progress.totalXp),
-                  style: TextStyle(
-                    color: isDark
-                        ? const Color(0xFFFBBF24)
-                        : const Color(0xFFD97706),
-                    fontWeight: FontWeight.w900,
-                    fontSize: 27,
-                    letterSpacing: -0.5,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                Flexible(
+                  child: Text(
+                    _formatNumber(progress.totalXp),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: isDark
+                          ? const Color(0xFFFBBF24)
+                          : const Color(0xFFD97706),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 27,
+                      letterSpacing: -0.5,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),

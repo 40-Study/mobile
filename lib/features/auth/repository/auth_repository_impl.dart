@@ -9,6 +9,7 @@ import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/dto/dto.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
+import 'package:study/features/student/data/contests/contest_draft_storage.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/data/search_history_storage.dart';
 
@@ -46,6 +47,7 @@ class AuthRepositoryImpl implements AuthRepository {
       'dailyGoals': _dailyGoalsStorage.clear,
       'quizResults': _quizResultStorage.clear,
       'searchHistory': SearchHistoryStorage.clearAll,
+      'contestDrafts': ContestDraftStorage.clearAll,
     };
     for (final step in steps.entries) {
       try {
@@ -676,6 +678,7 @@ class AuthRepositoryImpl implements AuthRepository {
       'quizResults': _quizResultStorage.clear,
       // Lịch sử tìm kiếm không được sót sang tài khoản sau
       'searchHistory': SearchHistoryStorage.clearAll,
+      'contestDrafts': ContestDraftStorage.clearAll,
     };
     for (final step in steps.entries) {
       try {
