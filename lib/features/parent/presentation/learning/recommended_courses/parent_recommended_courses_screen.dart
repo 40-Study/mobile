@@ -119,12 +119,17 @@ class _ParentRecommendedCoursesScreenState
           children: [
             Row(
               children: [
-                Text(
-                  'Gợi ý khóa học · ${widget.childName}',
-                  style: tt.titleMedium?.copyWith(
-                    color: const Color(0xFF0F172A),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16.5,
+                // Tên con dài → cắt bằng ellipsis thay vì tràn khỏi AppBar
+                Flexible(
+                  child: Text(
+                    'Gợi ý khóa học · ${widget.childName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.titleMedium?.copyWith(
+                      color: const Color(0xFF0F172A),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16.5,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
