@@ -29,14 +29,34 @@
 | PH1 | parent1@demo.com | Phụ huynh |
 | GV1 | teacher1@demo.com | Giáo viên |
 
-### 0.3 Dữ liệu cần tạo trước trên web
+### 0.3 Dữ liệu QA (tạo tự động)
 
-- [ ] **K-FREE**: 1 khóa miễn phí (`price = 0`), đã publish, có ≥ 2 bài; bài cuối có 1 quiz; ít nhất 1 bài có tài liệu đính kèm
-- [ ] **K-PAID**: 1 khóa trả phí, đã publish
-- [ ] **K-ARCH**: 1 khóa đã archived
-- [ ] **NEW**: 1 tài khoản mới đăng ký, **chưa có vai trò**
-- [ ] HS2 **chưa liên kết** với PH1
-- [ ] PH1 đã liên kết HS1; HS1 có ≥ 2 bài tập (1 bài có hạn nộp, 1 bài không có hạn), ≥ 1 lớp có buổi học
+Sau khi seed backend, chạy trong thư mục `mobile/`:
+
+```bash
+./scripts/qa/seed_qa_data.sh          # mặc định API=http://localhost:5001/api
+```
+
+Script gọi API thật bằng teacher1/admin/student1 (không sửa code backend). Chỉ có tài khoản NEW và thông báo mẫu được ghi thẳng vào Postgres local, vì không có API tạo các dữ liệu này. Chạy lại nhiều lần được: dữ liệu `[QA]` đã có thì script bỏ qua. Thông báo `[QA]` được tạo lại mỗi lần chạy, và buổi học được tạo mới mỗi ngày.
+
+> Script chờ khoảng 20 giây rồi thử lại khi bị rate limit đăng nhập (5 lần/phút). Tránh đăng nhập app đúng lúc script đang chạy.
+
+| Ký hiệu | Dữ liệu | Dùng ở bước |
+|---|---|---|
+| **K-FREE** | `[QA] Khoá miễn phí` (teacher1, published, `price = 0`): Bài 1 có tài liệu `tai-lieu-qa.pdf`, Bài 2 có `[QA] Quiz bài 2` (2 câu, đạt 50%). HS1 **chưa** ghi danh | 1A-3…5, 1B, 1C, 1D-1 |
+| **K-PAID** | `Docker & Kubernetes thực chiến` (seed sẵn, 799.000đ). HS1 chưa ghi danh | 1A-1 |
+| **K-ARCH** | `[QA] Khoá đã ngừng bán`, đã archived, **đã nằm trong Đã lưu của HS1** → mở từ tab Đã lưu | 1A-2 |
+| **NEW** | `qa.norole@demo.com` / `Demo@123`, chưa có vai trò | 5-1…4 |
+| Vai trò tổ chức | `teacher1@demo.com` có thêm ORG_TEACHER và ORG_OWNER → ở màn chọn vai trò, chọn một vai trò tổ chức | 5-5 |
+| Bài tập | `[QA] Bài tập không có hạn nộp` và `[QA] Bài tập sắp hết hạn` (còn khoảng 5 giờ 30 phút lúc chạy script), lớp Flutter K5 của HS1. Bài quá hạn có sẵn trong seed | 3B-2…4 |
+| Buổi học | `[QA] Buổi học đang diễn ra` (lớp Flutter K5, hôm nay, trạng thái `in_progress`) | 3C-2 |
+| Thông báo | 17 thông báo `[QA]` cho HS1 (tổng > 20): 15 thông báo hệ thống, 1 `new_lesson` trỏ tới K-FREE, 1 `lesson_reminder` trỏ tới lịch học | 2-1…10 |
+| Liên kết | PH1 ↔ HS1 đang active; HS2 chưa liên kết, chưa có yêu cầu nào | 3, 4 |
+
+Lưu ý khi chạy với backend local:
+- Link tài liệu từ MinIO local là `http://`, nên app sẽ **từ chối mở** (app chỉ mở link `https`). Ở 1C-2 chỉ cần kiểm tra danh sách và báo lỗi đúng. Bước mở file chỉ kiểm được trên môi trường có `https`.
+- "Bài tập sắp hết hạn" chỉ vào tab "Cần nộp gấp" trong 24 giờ sau khi chạy script. Qua ngày khác thì chạy lại script; buổi học "đang diễn ra" cũng chỉ có trong ngày chạy.
+- Muốn test lại 1A (đăng ký K-FREE) thì xoá ghi danh của HS1 trên web, hoặc dùng HS2.
 
 > Bật ghi log mạng nếu có thể (Proxyman/Charles). Che token khi chụp màn hình.
 
@@ -49,7 +69,7 @@
 | # | Thao tác | Kết quả mong đợi | Đạt |
 |---|---|---|---|
 | 1 | Đăng nhập HS1 → Khám phá → mở **K-PAID** | Hiện giá + câu "mua trên web, chưa hỗ trợ thanh toán trên app"; **không** có nút mua/đăng ký | [ ] |
-| 2 | Quay lại → mở **K-ARCH** (qua link/Đã lưu nếu không còn trong Khám phá) | Báo ngừng bán, không có nút đăng ký | [ ] |
+| 2 | Tab **Đã lưu** → chạm **K-ARCH** | Backend không trả khoá archived cho người chưa ghi danh → app hiện "Không thể tải khóa học" + "Thử lại" (hoặc nhãn ngừng bán); **không** có nút đăng ký/mua | [ ] |
 | 3 | Mở **K-FREE** → bấm **"Đăng ký ngay" 2 lần thật nhanh** | Nút khóa ngay sau lần bấm đầu; log mạng chỉ có **1** request enroll; sau đó màn chuyển sang trạng thái đã đăng ký, vào học được | [ ] |
 | 4 | Thoát app hẳn, mở lại → mở K-FREE từ Khám phá | Vẫn là "đã đăng ký" (lấy từ server) | [ ] |
 | 5 | Mở web bằng HS1 | Web cũng thấy đã ghi danh K-FREE | [ ] |
@@ -187,7 +207,7 @@
 | 2 | Xem danh sách | Chỉ Học sinh / Phụ huynh / Đăng ký làm giáo viên; không có Giáo viên, Admin | [ ] |
 | 3 | Chọn Học sinh → bấm "Tiếp tục" 2 lần; trong lúc gửi thử Back | 1 request; không Back được khi đang gửi; vào shell học sinh | [ ] |
 | 4 | Đóng app hẳn, mở lại | Vẫn ở shell học sinh, đúng vai trò | [ ] |
-| 5 | (Nếu có tài khoản vai trò tổ chức) đăng nhập và chọn vai trò đó | Thông báo "Vai trò tổ chức chưa được hỗ trợ…", ở lại màn đăng nhập, **không** vào nhầm shell học sinh | [ ] |
+| 5 | Đăng xuất → đăng nhập `teacher1@demo.com` → chọn **ORG_TEACHER - Học viện CNTT XYZ** | Thông báo "Vai trò tổ chức chưa được hỗ trợ…", ở lại màn đăng nhập, **không** vào nhầm shell học sinh | [ ] |
 | 6 | Hồ sơ → thêm vai trò | Snackbar "Đã thêm vai trò …" | [ ] |
 | 7 | **Đổi tài khoản:** HS1 đăng xuất → HS2 đăng nhập cùng máy | Không thấy Đã lưu, kết quả quiz, thông báo, con của HS1 | [ ] |
 
