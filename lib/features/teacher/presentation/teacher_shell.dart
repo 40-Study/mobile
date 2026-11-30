@@ -11,7 +11,7 @@ import 'package:study/features/teacher/data/teacher_preview_workplace.dart';
 import 'package:study/features/teacher/data/teacher_workplace_controller.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_classes_screen.dart';
 import 'package:study/features/teacher/presentation/notifications/teacher_notifications_screen.dart';
-import 'package:study/features/teacher/presentation/profile/teacher_profile_screen.dart';
+import 'package:study/features/teacher/presentation/profile/teacher_hub_screen.dart';
 import 'package:study/features/teacher/presentation/report/teacher_report_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_app_header.dart';
@@ -42,6 +42,7 @@ class _TeacherShellState extends State<TeacherShell> {
   DateTime? _reportMonth;
   int _reportMonthRequest = 0;
   int _reportRevision = 0;
+  int _scheduleRevision = 0;
   int _index = 0;
   final Set<int> _visited = {0};
   int _seenRevision = 0;
@@ -52,19 +53,19 @@ class _TeacherShellState extends State<TeacherShell> {
   // PageController cho swipe navigation
   late final PageController _pageController = PageController();
 
-  // Spec mốc 1a: 4 tabs - Lịch, Lớp, Báo cáo, Hồ sơ
-  static const _labels = ['Lịch', 'Lớp', 'Báo cáo', 'Hồ sơ'];
+  // 4 tabs - Lịch, Lớp, Báo cáo, Thêm (Teacher Hub)
+  static const _labels = ['Lịch', 'Lớp', 'Báo cáo', 'Thêm'];
   static const _icons = [
     Icons.calendar_today_outlined,
     Icons.school_outlined,
     Icons.bar_chart_outlined,
-    Icons.person_outline,
+    Icons.more_horiz_outlined,
   ];
   static const _selectedIcons = [
     Icons.calendar_today_rounded,
     Icons.school_rounded,
     Icons.bar_chart_rounded,
-    Icons.person_rounded,
+    Icons.more_horiz_rounded,
   ];
   @override
   void initState() {
@@ -447,6 +448,7 @@ class _TeacherShellState extends State<TeacherShell> {
                       _reportMonthRequest++;
                       _tab(2);
                     },
+                    refreshToken: _scheduleRevision,
                     onSessionChanged: () => setState(() => _reportRevision++),
                     onNeedsAttentionCountChanged: (count) {
                       _workplace.updateNeedsAttentionCount(
@@ -466,7 +468,10 @@ class _TeacherShellState extends State<TeacherShell> {
                     api: _api,
                     organizationId: organizationId,
                     workplaceLabel: label,
-                    onChanged: () => setState(() => _reportRevision++),
+                    onChanged: () => setState(() {
+                      _reportRevision++;
+                      _scheduleRevision++;
+                    }),
                   )
                 : const SizedBox.shrink(),
           ),
@@ -485,9 +490,15 @@ class _TeacherShellState extends State<TeacherShell> {
                   )
                 : const SizedBox.shrink(),
           ),
-      // Tab 3: Hồ sơ (không phụ thuộc workplace revision)
+      // Tab 3: Thêm - Teacher Hub (không phụ thuộc workplace revision)
       _visited.contains(3)
-          ? const TeacherProfileScreen()
+          ? TeacherHubScreen(
+              api: _api,
+              leaveApi: _leaveApi,
+              organizationId: organizationId,
+              workplaceLabel: label,
+              greetingName: null,
+            )
           : const SizedBox.shrink(),
     ];
   }
