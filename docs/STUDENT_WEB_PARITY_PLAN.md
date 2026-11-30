@@ -143,8 +143,16 @@ Bạn bè, nhóm, tin nhắn; AI chat; giỏ hàng, thanh toán, đơn hàng; b�
 | B2, B3 | Code xong, đã review + sửa, chờ nghiệm thu | Claude G5 / Codex | Mốc ghi chú lấy từ vị trí video thật; bản thật không dùng video mẫu |
 | B5, B6 | Code xong, đã review + sửa, chờ nghiệm thu | Codex G6 / Claude | Lối vào ở màn Lịch học |
 | B7 | Code xong, chờ nghiệm thu | Claude | `/me/assignments` |
-| C1–C6 | Chờ chốt | | |
+| C1 Hỏi đáp + Diễn đàn | Code xong, đã review + sửa, chờ nghiệm thu | Claude / Codex | Tab "Hỏi đáp" trong bài học; diễn đàn ở drawer |
+| C2 Bảng xếp hạng | Code xong, đã review, chờ nghiệm thu | Codex / Claude | Hệ thống + theo lớp, kỳ tuần/tháng/tất cả |
+| C3 Cuộc thi | Code xong, đã review + sửa, chờ nghiệm thu | Claude / Codex | Quiz làm trên app (nháp lưu máy, đồng hồ theo server); CODING làm trên web |
+| C4 Xu + Voucher | Code xong, đã review + sửa, chờ nghiệm thu | Codex / Claude | Đổi quà có Idempotency-Key |
+| C5 Hồ sơ công khai + Xác thực chứng chỉ | Code xong, đã review + sửa, chờ nghiệm thu | Codex / Claude | |
+| C6 Livestream | Code xong, đã review + sửa, chờ nghiệm thu | Claude / Codex | Học sinh chỉ xem/nghe; nút vào lớp ở Lịch học. Chưa thử LiveKit thật |
 
 Kiểm tra cuối: `flutter analyze` 0 error/warning; `flutter test` 1243 pass, 1 skip, 0 fail.
+Sau phase C: `flutter analyze` 0 error/warning; `flutter test` 1501 pass, 1 skip, 0 fail.
+
+**Cần backend (phase C):** BXH cuộc thi thiếu `user_id`; livestream join trả 500 + chuỗi thay vì mã lỗi và vẫn cấp token cho buổi `ended`; `public-profile` trả `full_name` kể cả khi hồ sơ riêng tư / ẩn tên trên BXH; không có API lưu nháp bài thi.
 
 **Còn lại (ngoài A/B):** 4 nút bấm im lặng ở chi tiết chứng chỉ (`CertificateActions`); nút bookmark/more + chuỗi cứng ở header màn bài học; danh hiệu học thuật ở Thành tích còn tiếng Việt cứng; backend chưa cập nhật `level`/`level_progress`, thiếu `weekly_study_hours`, link tài liệu QA chưa `https`.
