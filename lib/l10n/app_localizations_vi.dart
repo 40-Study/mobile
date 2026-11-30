@@ -4092,4 +4092,1119 @@ class AppLocalizationsVi extends AppLocalizations {
   String studentHelpEmailOpenFailed(String email) {
     return 'Không mở được ứng dụng email. Vui lòng gửi thư tới $email.';
   }
+
+  @override
+  String get studentCoinsTitle => 'Xu của tôi';
+
+  @override
+  String studentCoinsBalance(String amount) {
+    return 'Số dư: $amount xu';
+  }
+
+  @override
+  String get studentCoinsHistory => 'Lịch sử giao dịch';
+
+  @override
+  String get studentCoinsTransaction => 'Giao dịch xu';
+
+  @override
+  String get studentCoinsEmpty => 'Chưa có giao dịch';
+
+  @override
+  String get studentCoinsRewards => 'Quà đổi xu';
+
+  @override
+  String get studentCoinsRewardsEmpty => 'Chưa có quà đổi xu';
+
+  @override
+  String studentCoinsCost(String amount) {
+    return '$amount xu';
+  }
+
+  @override
+  String get studentCoinsRedeem => 'Đổi quà';
+
+  @override
+  String studentCoinsConfirm(String title, String amount) {
+    return 'Đổi $title với $amount xu?';
+  }
+
+  @override
+  String get studentCoinsCancel => 'Huỷ';
+
+  @override
+  String get studentCoinsSuccess => 'Đã đổi quà. Xem trong Voucher của tôi.';
+
+  @override
+  String get studentCoinsInsufficient => 'Không đủ xu';
+
+  @override
+  String get studentCoinsOutOfStock => 'Hết quà';
+
+  @override
+  String get studentCoinsOwned => 'Bạn đã có voucher này';
+
+  @override
+  String get studentCoinsUnavailable => 'Quà hiện chưa đổi được';
+
+  @override
+  String get studentCoinsMore => 'Tải thêm';
+
+  @override
+  String get studentVoucherTitle => 'Voucher của tôi';
+
+  @override
+  String get studentVoucherEmpty => 'Chưa có voucher';
+
+  @override
+  String get studentVoucherWeb => 'Dùng khi mua khoá học trên web.';
+
+  @override
+  String get studentVoucherActive => 'Có thể sử dụng';
+
+  @override
+  String get studentVoucherInactive => 'Không hoạt động';
+
+  @override
+  String get studentVoucherExpired => 'Hết hạn';
+
+  @override
+  String get studentVoucherUnavailable => 'Hiện chưa dùng được';
+
+  @override
+  String get studentVoucherUsageNote =>
+      'Chưa có lịch sử sử dụng cá nhân. Máy chủ kiểm tra điều kiện sử dụng.';
+
+  @override
+  String studentVoucherDiscount(String amount) {
+    return 'Giảm $amount';
+  }
+
+  @override
+  String studentVoucherPoints(String amount) {
+    return '$amount điểm';
+  }
+
+  @override
+  String get studentVoucherNoData => 'Chưa có thông tin giảm giá';
+
+  @override
+  String studentVoucherExpiry(String date) {
+    return 'Hạn dùng: $date';
+  }
+
+  @override
+  String get studentVoucherNoExpiry => 'Không có hạn dùng';
+
+  @override
+  String get studentVoucherCopy => 'Sao chép mã';
+
+  @override
+  String get studentVoucherCopied => 'Đã sao chép mã';
+
+  @override
+  String get studentVoucherCopyFailed =>
+      'Chưa sao chép được. Hãy chọn mã để sao chép thủ công.';
+
+  @override
+  String get studentLeaderboardTitle => 'Bảng xếp hạng';
+
+  @override
+  String get studentLeaderboardScope => 'Phạm vi';
+
+  @override
+  String get studentLeaderboardGlobal => 'Toàn hệ thống';
+
+  @override
+  String get studentLeaderboardWeekly => 'Tuần';
+
+  @override
+  String get studentLeaderboardMonthly => 'Tháng';
+
+  @override
+  String get studentLeaderboardAllTime => 'Toàn thời gian';
+
+  @override
+  String get studentLeaderboardMyRank => 'Hạng của tôi';
+
+  @override
+  String get studentLeaderboardUnranked =>
+      'Chưa có dữ liệu thứ hạng trong kỳ này.';
+
+  @override
+  String get studentLeaderboardClassUnranked =>
+      'Chưa có thứ hạng của bạn trong 100 người đầu của lớp.';
+
+  @override
+  String get studentLeaderboardEmpty => 'Chưa có học viên trên bảng xếp hạng.';
+
+  @override
+  String get studentLeaderboardAnonymous => 'Học viên ẩn danh';
+
+  @override
+  String get studentLeaderboardTopLimit => 'Hiển thị tối đa 100 học viên.';
+
+  @override
+  String get studentLeaderboardClassesError => 'Không tải được danh sách lớp.';
+
+  @override
+  String get studentLeaderboardMyRankError => 'Không tải được hạng của bạn.';
+
+  @override
+  String get studentLeaderboardUnavailable =>
+      'Bảng xếp hạng không còn khả dụng hoặc bạn không có quyền xem.';
+
+  @override
+  String studentLeaderboardPoints(int points) {
+    return '$points điểm';
+  }
+
+  @override
+  String studentLeaderboardRank(int rank) {
+    return 'Hạng $rank';
+  }
+
+  @override
+  String studentLeaderboardPointsCount(int points) {
+    return '$points điểm';
+  }
+
+  @override
+  String get studentPublicProfileTitle => 'Hồ sơ công khai';
+
+  @override
+  String get studentPublicProfilePrivate => 'Hồ sơ này ở chế độ riêng tư.';
+
+  @override
+  String get studentPublicProfileNotFound => 'Không tìm thấy hồ sơ.';
+
+  @override
+  String studentPublicProfileJoined(String date) {
+    return 'Ngày tham gia: $date';
+  }
+
+  @override
+  String get studentPublicProfileLevel => 'Cấp độ';
+
+  @override
+  String get studentPublicProfilePoints => 'Điểm';
+
+  @override
+  String get studentPublicProfileStreak => 'Chuỗi ngày học';
+
+  @override
+  String get studentPublicProfileCourseCount => 'Số khoá hoàn thành';
+
+  @override
+  String get studentPublicProfileAchievements => 'Thành tích nổi bật';
+
+  @override
+  String get studentPublicProfileCourses => 'Khoá học đã hoàn thành';
+
+  @override
+  String get studentPublicProfileActivity => 'Hoạt động học tập';
+
+  @override
+  String studentPublicProfileActivityCount(int count) {
+    return '$count hoạt động';
+  }
+
+  @override
+  String get studentPublicProfileEmpty => 'Chưa có dữ liệu.';
+
+  @override
+  String get studentCertVerifyTitle => 'Xác thực chứng chỉ';
+
+  @override
+  String get studentCertVerifyNumber => 'Số chứng chỉ';
+
+  @override
+  String get studentCertVerifySubmit => 'Xác thực';
+
+  @override
+  String get studentCertVerifyRequired => 'Vui lòng nhập số chứng chỉ.';
+
+  @override
+  String get studentCertVerifyValid => 'Chứng chỉ hợp lệ';
+
+  @override
+  String get studentCertVerifyInvalid =>
+      'Chứng chỉ không hợp lệ hoặc không tìm thấy.';
+
+  @override
+  String get studentCertVerifyRevoked => 'Chứng chỉ này đã bị thu hồi.';
+
+  @override
+  String get studentCertVerifyName => 'Người học';
+
+  @override
+  String get studentCertVerifyCourse => 'Khoá học';
+
+  @override
+  String studentCertVerifyIssued(String date) {
+    return 'Ngày cấp: $date';
+  }
+
+  @override
+  String get studentDiscussionForumTitle => 'Diễn đàn thảo luận';
+
+  @override
+  String get studentDiscussionDetailTitle => 'Thảo luận';
+
+  @override
+  String get studentDiscussionLessonTab => 'Hỏi đáp';
+
+  @override
+  String get studentDiscussionCategoryAll => 'Tất cả';
+
+  @override
+  String get studentDiscussionCategoryProgramming => 'Lập trình';
+
+  @override
+  String get studentDiscussionCategoryDesign => 'Thiết kế';
+
+  @override
+  String get studentDiscussionCategoryLearningTips => 'Mẹo học';
+
+  @override
+  String get studentDiscussionCategoryProject => 'Dự án';
+
+  @override
+  String get studentDiscussionCategoryQna => 'Hỏi đáp';
+
+  @override
+  String get studentDiscussionCategoryGeneral => 'Chung';
+
+  @override
+  String get studentDiscussionForumEmpty => 'Chưa có bài viết nào.';
+
+  @override
+  String get studentDiscussionLessonEmpty =>
+      'Chưa có câu hỏi nào cho bài này. Hãy đặt câu hỏi đầu tiên!';
+
+  @override
+  String get studentDiscussionNewPost => 'Tạo bài viết';
+
+  @override
+  String get studentDiscussionAskQuestion => 'Đặt câu hỏi';
+
+  @override
+  String get studentDiscussionTitleLabel => 'Tiêu đề';
+
+  @override
+  String get studentDiscussionContentLabel => 'Nội dung';
+
+  @override
+  String get studentDiscussionCategoryLabel => 'Chủ đề';
+
+  @override
+  String studentDiscussionTitleTooShort(int min) {
+    return 'Tiêu đề cần ít nhất $min ký tự';
+  }
+
+  @override
+  String studentDiscussionTitleTooLong(int max) {
+    return 'Tiêu đề tối đa $max ký tự';
+  }
+
+  @override
+  String get studentDiscussionContentRequired => 'Vui lòng nhập nội dung';
+
+  @override
+  String get studentDiscussionSubmit => 'Đăng';
+
+  @override
+  String get studentDiscussionPosted => 'Đã đăng';
+
+  @override
+  String get studentDiscussionSubmitFailed =>
+      'Chưa đăng được. Vui lòng thử lại.';
+
+  @override
+  String studentDiscussionReplyCount(int count) {
+    return '$count bình luận';
+  }
+
+  @override
+  String get studentDiscussionUpvote => 'Đánh dấu hữu ích';
+
+  @override
+  String get studentDiscussionRemoveUpvote => 'Bỏ đánh dấu hữu ích';
+
+  @override
+  String get studentDiscussionAuthorUnknown => 'Người dùng';
+
+  @override
+  String studentDiscussionCommentsTitle(int count) {
+    return 'Bình luận ($count)';
+  }
+
+  @override
+  String get studentDiscussionCommentsEmpty => 'Chưa có bình luận nào.';
+
+  @override
+  String get studentDiscussionCommentHint => 'Viết bình luận...';
+
+  @override
+  String get studentDiscussionCommentSend => 'Gửi bình luận';
+
+  @override
+  String get studentDiscussionCommentFailed =>
+      'Chưa gửi được bình luận. Vui lòng thử lại.';
+
+  @override
+  String get studentDiscussionDelete => 'Xoá';
+
+  @override
+  String get studentDiscussionDeletePostTitle => 'Xoá bài viết này?';
+
+  @override
+  String get studentDiscussionDeletePostMessage =>
+      'Bài viết và các bình luận sẽ bị xoá. Không thể hoàn tác.';
+
+  @override
+  String get studentDiscussionDeleteCommentTitle => 'Xoá bình luận này?';
+
+  @override
+  String get studentDiscussionDeleteCommentMessage => 'Không thể hoàn tác.';
+
+  @override
+  String get studentDiscussionDeleted => 'Đã xoá';
+
+  @override
+  String get studentDiscussionForbidden =>
+      'Bạn không có quyền thực hiện thao tác này.';
+
+  @override
+  String get studentDiscussionNotEnrolled =>
+      'Bạn cần đăng ký khoá học để xem và đặt câu hỏi.';
+
+  @override
+  String get studentDiscussionNotFound =>
+      'Bài viết không tồn tại hoặc đã bị gỡ.';
+
+  @override
+  String get studentDiscussionLessonNotFound => 'Không tìm thấy bài học.';
+
+  @override
+  String get studentDiscussionLoadMore => 'Xem thêm';
+
+  @override
+  String get studentDiscussionLoadMoreFailed => 'Không tải thêm được.';
+
+  @override
+  String get studentDiscussionActionFailed =>
+      'Chưa cập nhật được. Vui lòng thử lại.';
+
+  @override
+  String get studentDiscussionRefreshFailed =>
+      'Không làm mới được, đang hiển thị dữ liệu cũ.';
+
+  @override
+  String get studentDiscussionOpenDetail => 'Xem thảo luận';
+
+  @override
+  String get studentCoinsPending =>
+      'Lần đổi quà trước đang xử lý. Hãy thử lại sau ít phút.';
+
+  @override
+  String get studentLiveRoomTitle => 'Lớp học trực tiếp';
+
+  @override
+  String get studentLiveLoading => 'Đang vào lớp…';
+
+  @override
+  String get studentLiveConnecting => 'Đang kết nối phòng học…';
+
+  @override
+  String get studentLiveReconnecting => 'Mất kết nối, đang kết nối lại…';
+
+  @override
+  String get studentLiveDisconnected => 'Bạn đã mất kết nối với phòng học.';
+
+  @override
+  String get studentLiveReconnectButton => 'Kết nối lại';
+
+  @override
+  String get studentLiveWaitingTeacher =>
+      'Giáo viên chưa bật camera hoặc chia sẻ màn hình.';
+
+  @override
+  String get studentLiveAudioActive => 'Đang phát âm thanh của giáo viên';
+
+  @override
+  String studentLiveScreenShareLabel(String name) {
+    return '$name · Màn hình';
+  }
+
+  @override
+  String get studentLiveViewOnlyHint =>
+      'Bạn đang xem và nghe. Micro và camera của bạn luôn tắt.';
+
+  @override
+  String studentLiveParticipantCount(int count) {
+    return '$count người khác trong phòng';
+  }
+
+  @override
+  String get studentLiveLeaveButton => 'Rời lớp';
+
+  @override
+  String get studentLiveBackButton => 'Quay lại';
+
+  @override
+  String get studentLiveErrorNotStarted =>
+      'Buổi học chưa bắt đầu. Vui lòng quay lại khi giáo viên bắt đầu buổi học.';
+
+  @override
+  String get studentLiveErrorEnded => 'Buổi học đã kết thúc.';
+
+  @override
+  String get studentLiveErrorNotMember =>
+      'Bạn không thuộc lớp của buổi học này.';
+
+  @override
+  String get studentLiveErrorKicked =>
+      'Giáo viên đã mời bạn ra khỏi buổi học này.';
+
+  @override
+  String get studentLiveErrorFull =>
+      'Phòng học đã đủ người. Vui lòng thử lại sau.';
+
+  @override
+  String get studentLiveErrorNotFound => 'Không tìm thấy buổi học.';
+
+  @override
+  String get studentLiveErrorUnavailable =>
+      'Dịch vụ học trực tuyến hiện chưa sẵn sàng. Vui lòng thử lại sau.';
+
+  @override
+  String get studentLiveErrorConnectFailed =>
+      'Không kết nối được phòng học. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get studentLiveErrorDuplicate =>
+      'Bạn đã vào buổi học này trên thiết bị khác.';
+
+  @override
+  String get studentLiveJoinButton => 'Vào lớp trực tiếp';
+
+  @override
+  String get studentLiveNowTitle => 'Đang diễn ra';
+
+  @override
+  String get studentLiveSessionsError => 'Không tải được buổi học trực tiếp.';
+
+  @override
+  String get studentLiveUntitled => 'Buổi học trực tiếp';
+
+  @override
+  String get studentContestsTitle => 'Cuộc thi';
+
+  @override
+  String get studentContestTabAll => 'Tất cả';
+
+  @override
+  String get studentContestTabActive => 'Đang diễn ra';
+
+  @override
+  String get studentContestTabUpcoming => 'Sắp diễn ra';
+
+  @override
+  String get studentContestTabEnded => 'Đã kết thúc';
+
+  @override
+  String get studentContestTabFinalized => 'Đã có kết quả';
+
+  @override
+  String get studentContestTabMine => 'Cuộc thi của tôi';
+
+  @override
+  String get studentContestEmpty => 'Chưa có cuộc thi nào';
+
+  @override
+  String get studentContestEmptyMine => 'Bạn chưa đăng ký cuộc thi nào';
+
+  @override
+  String get studentContestEmptyFiltered => 'Không có cuộc thi nào ở mục này';
+
+  @override
+  String get studentContestLoadFailed => 'Không tải được cuộc thi';
+
+  @override
+  String get studentContestLoadMore => 'Tải thêm';
+
+  @override
+  String get studentContestTypeQuiz => 'Trắc nghiệm';
+
+  @override
+  String get studentContestTypeCoding => 'Lập trình';
+
+  @override
+  String get studentContestPhaseUpcoming => 'Sắp diễn ra';
+
+  @override
+  String get studentContestPhaseActive => 'Đang diễn ra';
+
+  @override
+  String get studentContestPhaseEnded => 'Đã kết thúc';
+
+  @override
+  String get studentContestPhaseFinalized => 'Đã có kết quả';
+
+  @override
+  String get studentContestPhaseOther => 'Không khả dụng';
+
+  @override
+  String studentContestStartsAt(String time) {
+    return 'Bắt đầu: $time';
+  }
+
+  @override
+  String studentContestEndsAt(String time) {
+    return 'Kết thúc: $time';
+  }
+
+  @override
+  String studentContestDuration(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String studentContestQuestionCount(int count) {
+    return '$count câu hỏi';
+  }
+
+  @override
+  String studentContestParticipants(int count) {
+    return '$count người tham gia';
+  }
+
+  @override
+  String studentContestParticipantsMax(int count, int max) {
+    return '$count/$max người tham gia';
+  }
+
+  @override
+  String studentContestCourse(String title) {
+    return 'Khoá học: $title';
+  }
+
+  @override
+  String get studentContestDetailTitle => 'Cuộc thi';
+
+  @override
+  String get studentContestDescription => 'Mô tả';
+
+  @override
+  String get studentContestSchedule => 'Thời gian';
+
+  @override
+  String get studentContestPrizes => 'Giải thưởng';
+
+  @override
+  String studentContestPrizeRank(int rank) {
+    return 'Hạng $rank';
+  }
+
+  @override
+  String studentContestPrizeRankRange(int from, int to) {
+    return 'Hạng $from–$to';
+  }
+
+  @override
+  String get studentContestPrizeCertificate => 'Chứng nhận';
+
+  @override
+  String studentContestPrizeVoucher(String name) {
+    return 'Phiếu giảm giá: $name';
+  }
+
+  @override
+  String studentContestCertificateMin(String percent) {
+    return 'Chứng nhận cho bài đạt từ $percent';
+  }
+
+  @override
+  String get studentContestCodingOnWeb =>
+      'Cuộc thi lập trình làm trên web 40Study.';
+
+  @override
+  String get studentContestJoin => 'Đăng ký tham gia';
+
+  @override
+  String get studentContestStart => 'Bắt đầu làm bài';
+
+  @override
+  String get studentContestContinue => 'Tiếp tục làm bài';
+
+  @override
+  String get studentContestViewResult => 'Xem kết quả';
+
+  @override
+  String get studentContestViewCertificate => 'Xem chứng nhận';
+
+  @override
+  String get studentContestViewLeaderboard => 'Bảng xếp hạng';
+
+  @override
+  String studentContestRegisteredUpcoming(String time) {
+    return 'Bạn đã đăng ký. Cuộc thi bắt đầu lúc $time.';
+  }
+
+  @override
+  String get studentContestRegisteredMissed =>
+      'Bạn đã đăng ký nhưng không làm bài trong thời gian thi.';
+
+  @override
+  String get studentContestExpiredInfo =>
+      'Bạn đã hết giờ, bài không được tính.';
+
+  @override
+  String get studentContestBlockLogin => 'Đăng nhập để tham gia cuộc thi.';
+
+  @override
+  String get studentContestBlockRole => 'Chỉ học viên được tham gia cuộc thi.';
+
+  @override
+  String get studentContestBlockOwner =>
+      'Bạn là người tạo cuộc thi này nên không thể tham gia.';
+
+  @override
+  String get studentContestBlockCourse =>
+      'Cuộc thi chỉ dành cho học viên của khoá học liên kết.';
+
+  @override
+  String get studentContestBlockFull => 'Cuộc thi đã đủ số người tham gia.';
+
+  @override
+  String get studentContestBlockClosed => 'Cuộc thi đã đóng đăng ký.';
+
+  @override
+  String get studentContestBlockUnknown =>
+      'Hiện chưa thể tham gia cuộc thi này.';
+
+  @override
+  String studentContestJoinFailed(String reason) {
+    return 'Không đăng ký được: $reason';
+  }
+
+  @override
+  String get studentContestNotFound => 'Không tìm thấy cuộc thi.';
+
+  @override
+  String get studentContestErrorNotActive =>
+      'Cuộc thi không trong thời gian làm bài.';
+
+  @override
+  String get studentContestErrorNotJoined => 'Bạn chưa đăng ký cuộc thi này.';
+
+  @override
+  String get studentContestErrorAlreadySubmitted => 'Bạn đã nộp bài.';
+
+  @override
+  String get studentContestErrorDeadline => 'Đã hết thời gian làm bài.';
+
+  @override
+  String get studentContestErrorRateLimited =>
+      'Thao tác quá nhanh, vui lòng đợi một lát.';
+
+  @override
+  String get studentContestReadyTitle => 'Sẵn sàng làm bài?';
+
+  @override
+  String get studentContestReadyBody =>
+      'Đồng hồ chạy khi bạn bấm Bắt đầu và tính theo giờ máy chủ. Hết giờ bài tự nộp. Mỗi thí sinh chỉ nộp một lần.';
+
+  @override
+  String get studentContestPreparing => 'Đang chuẩn bị đề thi…';
+
+  @override
+  String get studentContestStartFailed => 'Không thể bắt đầu làm bài';
+
+  @override
+  String studentContestAnswered(int answered, int total) {
+    return 'Đã trả lời $answered/$total câu';
+  }
+
+  @override
+  String get studentContestTimeLeft => 'Thời gian còn lại';
+
+  @override
+  String get studentContestSubmit => 'Nộp bài';
+
+  @override
+  String get studentContestSubmitting => 'Đang nộp…';
+
+  @override
+  String get studentContestSubmitConfirmTitle => 'Nộp bài thi?';
+
+  @override
+  String studentContestSubmitConfirmBody(int answered, int total) {
+    return 'Bạn đã trả lời $answered/$total câu. Sau khi nộp không thể sửa.';
+  }
+
+  @override
+  String get studentContestKeepWorking => 'Làm tiếp';
+
+  @override
+  String studentContestSubmitFailed(String reason) {
+    return 'Nộp bài chưa thành công, đáp án vẫn được giữ. $reason';
+  }
+
+  @override
+  String get studentContestRetrySubmit => 'Nộp lại';
+
+  @override
+  String get studentContestTimeUp => 'Hết giờ. Đang tự nộp bài…';
+
+  @override
+  String get studentContestTimeUpRetry =>
+      'Hết giờ. Hãy nộp lại ngay trước khi hết thời gian ân hạn.';
+
+  @override
+  String studentContestQuestionLabel(int index) {
+    return 'Câu $index';
+  }
+
+  @override
+  String studentContestPoints(String points) {
+    return '$points điểm';
+  }
+
+  @override
+  String get studentContestHintSingle => 'Chọn một đáp án';
+
+  @override
+  String get studentContestHintMultiple => 'Chọn tất cả đáp án đúng';
+
+  @override
+  String get studentContestHintTrueFalse => 'Đúng hay sai';
+
+  @override
+  String get studentContestHintFill => 'Điền câu trả lời';
+
+  @override
+  String get studentContestHintUnsupported =>
+      'Loại câu hỏi này chưa hỗ trợ trên app, sẽ để trống.';
+
+  @override
+  String get studentContestNoQuestions => 'Đề thi chưa có câu hỏi.';
+
+  @override
+  String get studentContestAnswerPlaceholder => 'Nhập câu trả lời…';
+
+  @override
+  String get studentContestLeaveTitle => 'Rời màn làm bài?';
+
+  @override
+  String get studentContestLeaveBody =>
+      'Đồng hồ vẫn chạy ở máy chủ. Bạn có thể quay lại khi còn giờ.';
+
+  @override
+  String get studentContestLeave => 'Rời đi';
+
+  @override
+  String get studentContestSubmittedTitle => 'Đã nộp bài';
+
+  @override
+  String get studentContestAutoSubmittedTitle =>
+      'Hết giờ, hệ thống đã tự nộp bài';
+
+  @override
+  String studentContestServerScore(String score, String total) {
+    return 'Điểm máy chủ chấm: $score/$total';
+  }
+
+  @override
+  String get studentContestAlreadySubmittedBody =>
+      'Mỗi thí sinh chỉ nộp một lần.';
+
+  @override
+  String get studentContestExpiredTitle => 'Đã hết giờ làm bài';
+
+  @override
+  String get studentContestBackToContest => 'Về trang cuộc thi';
+
+  @override
+  String get studentContestResultTitle => 'Kết quả của bạn';
+
+  @override
+  String get studentContestResultScore => 'Điểm';
+
+  @override
+  String get studentContestResultPercent => 'Tỉ lệ';
+
+  @override
+  String get studentContestResultTime => 'Thời gian';
+
+  @override
+  String get studentContestResultRank => 'Hạng';
+
+  @override
+  String get studentContestRankPending => 'Chưa chốt';
+
+  @override
+  String studentContestSubmittedAt(String time) {
+    return 'Nộp lúc $time';
+  }
+
+  @override
+  String get studentContestNoResult => 'Bạn chưa nộp bài cuộc thi này.';
+
+  @override
+  String get studentContestResultLoadFailed => 'Không tải được kết quả';
+
+  @override
+  String get studentContestAwardTitle => 'Giải thưởng của bạn';
+
+  @override
+  String studentContestAwardCertificate(String number) {
+    return 'Chứng nhận số $number';
+  }
+
+  @override
+  String studentContestAwardVoucherCode(String code) {
+    return 'Mã: $code';
+  }
+
+  @override
+  String get studentContestNoAwardFinalized =>
+      'Kết quả đã chốt. Lần này bạn chưa đạt giải.';
+
+  @override
+  String get studentContestAwardPending =>
+      'Hạng và giải thưởng có sau khi chốt kết quả.';
+
+  @override
+  String get studentContestReviewTitle => 'Đáp án và giải thích';
+
+  @override
+  String studentContestAnswersAt(String time) {
+    return 'Đáp án công bố lúc $time.';
+  }
+
+  @override
+  String get studentContestAnswersPending =>
+      'Đáp án công bố sau khi cuộc thi kết thúc.';
+
+  @override
+  String studentContestReviewYourAnswer(String answer) {
+    return 'Bạn trả lời: $answer';
+  }
+
+  @override
+  String get studentContestReviewNoAnswer => 'Không trả lời';
+
+  @override
+  String studentContestReviewAccepted(String answers) {
+    return 'Đáp án chấp nhận: $answers';
+  }
+
+  @override
+  String get studentContestReviewCorrect => 'Đúng';
+
+  @override
+  String get studentContestReviewWrong => 'Sai';
+
+  @override
+  String studentContestReviewExplanation(String text) {
+    return 'Giải thích: $text';
+  }
+
+  @override
+  String get studentContestReviewCorrectOption => 'Đáp án đúng';
+
+  @override
+  String get studentContestReviewYourOption => 'Bạn chọn';
+
+  @override
+  String get studentContestLeaderboardTitle => 'Bảng xếp hạng';
+
+  @override
+  String get studentContestLeaderboardEmpty =>
+      'Chưa có thí sinh nào được xếp hạng';
+
+  @override
+  String get studentContestLeaderboardHidden =>
+      'Bảng xếp hạng hiển thị sau khi cuộc thi kết thúc.';
+
+  @override
+  String get studentContestLeaderboardLive => 'Xếp hạng tạm thời, chưa chốt';
+
+  @override
+  String get studentContestLeaderboardFinal => 'Xếp hạng chính thức';
+
+  @override
+  String get studentContestLeaderboardLoadFailed =>
+      'Không tải được bảng xếp hạng';
+
+  @override
+  String get studentContestYou => 'Bạn';
+
+  @override
+  String get studentContestCertificateTitle => 'Chứng nhận cuộc thi';
+
+  @override
+  String get studentContestCertificateNone =>
+      'Bạn không có chứng nhận cho cuộc thi này.';
+
+  @override
+  String get studentContestCertificateLoadFailed => 'Không tải được chứng nhận';
+
+  @override
+  String get studentContestCertificateAwarded =>
+      'được trao chứng nhận tại cuộc thi';
+
+  @override
+  String studentContestCertificateRank(int rank) {
+    return 'Đạt hạng $rank';
+  }
+
+  @override
+  String studentContestCertificateNumber(String number) {
+    return 'Số chứng nhận: $number';
+  }
+
+  @override
+  String studentContestCertificateIssued(String date) {
+    return 'Ngày cấp: $date';
+  }
+
+  @override
+  String get drawerNotifications => 'Thông báo';
+
+  @override
+  String get drawerBookmarks => 'Đã lưu';
+
+  @override
+  String get drawerSearch => 'Tìm kiếm';
+
+  @override
+  String get drawerSettings => 'Cài đặt';
+
+  @override
+  String get drawerHelp => 'Trợ giúp';
+
+  @override
+  String get drawerLogout => 'Đăng xuất';
+
+  @override
+  String get drawerStudyCommunitySection => 'Học tập & cộng đồng';
+
+  @override
+  String get studentQuizSkip => 'Bỏ qua';
+
+  @override
+  String get studentQuizContinue => 'Tiếp tục';
+
+  @override
+  String get studentQuizConfirmSubmitTitle => 'Xác nhận nộp bài';
+
+  @override
+  String studentQuizConfirmUnanswered(int count) {
+    return 'Bạn còn $count câu chưa trả lời.\n\nBạn có chắc chắn muốn nộp bài thi ngay bây giờ?';
+  }
+
+  @override
+  String studentQuizConfirmUnansweredFlagged(int count, int flagged) {
+    return 'Bạn còn $count câu chưa trả lời và $flagged câu đang đánh dấu xem lại.\n\nBạn có chắc chắn muốn nộp bài thi ngay bây giờ?';
+  }
+
+  @override
+  String studentQuizConfirmFlagged(int flagged) {
+    return 'Bạn đang có $flagged câu đánh dấu xem lại.\n\nBạn có chắc chắn muốn nộp bài thi ngay bây giờ?';
+  }
+
+  @override
+  String get studentQuizKeepWorking => 'Làm tiếp';
+
+  @override
+  String get studentQuizSubmitNow => 'Nộp bài ngay';
+
+  @override
+  String studentQuizHeaderProgress(int current, int total, int answered) {
+    return 'Câu $current/$total • Đã làm $answered/$total';
+  }
+
+  @override
+  String get studentQuizQuestionPalette => 'Ma trận câu hỏi';
+
+  @override
+  String get studentLearningCategory => 'HỌC PHẦN & KHÓA HỌC';
+
+  @override
+  String get studentLearningTitle => 'Học tập của tôi';
+
+  @override
+  String get studentLearningLoadError => 'Không thể tải nội dung học tập';
+
+  @override
+  String get studentLearningRefreshFailed =>
+      'Không thể làm mới. Đang hiển thị dữ liệu đã tải trước đó.';
+
+  @override
+  String get studentLearningMyCourses => 'Khóa học của tôi';
+
+  @override
+  String get studentLearningRecent => 'Gần đây';
+
+  @override
+  String get studentLearningRecommended => 'Gợi ý cho bạn';
+
+  @override
+  String get studentLearningEmptyTitle => 'Bạn chưa tham gia khóa học nào';
+
+  @override
+  String get studentLearningEmptyMessage =>
+      'Khám phá các khóa học phù hợp với bạn.';
+
+  @override
+  String get studentLearningExploreCourses => 'Khám phá khóa học';
+
+  @override
+  String get studentLearningEmptyAll => 'Không có khóa học nào.';
+
+  @override
+  String get studentLearningEmptyInProgress =>
+      'Không có khóa học nào đang học.';
+
+  @override
+  String get studentLearningEmptyCompleted =>
+      'Bạn chưa hoàn thành khóa học nào.';
+
+  @override
+  String get studentLearningEmptyUpcoming => 'Không có khóa học nào sắp tới.';
+
+  @override
+  String get studentCourseHeroCompleted => 'Hoàn thành';
+
+  @override
+  String get studentCourseHeroInProgress => 'Đang học';
+
+  @override
+  String get studentCourseHeroNotStarted => 'Chưa bắt đầu';
+
+  @override
+  String studentCourseHeroStudents(String count) {
+    return '$count học viên';
+  }
+
+  @override
+  String get drawerCloseMenu => 'Đóng menu';
+
+  @override
+  String get studentAchievementBadgesLoadFailed =>
+      'Không tải được huy hiệu. Vui lòng thử lại.';
+
+  @override
+  String get authChangePasswordRevokeOthers =>
+      'Đăng xuất khỏi các thiết bị khác';
+
+  @override
+  String get authChangePasswordRevokeOthersHint =>
+      'Tất cả các phiên đăng nhập khác sẽ bị đăng xuất';
+
+  @override
+  String get authEditProfileEmailVerified => 'Đã xác thực';
 }

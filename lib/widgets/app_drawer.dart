@@ -1,7 +1,21 @@
 // lib/widgets/app_drawer.dart
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_spacing.dart';
 import 'package:study/widgets/cached_avatar.dart';
+
+/// Mục phụ trong drawer (tính năng riêng của từng role)
+class AppDrawerEntry {
+  const AppDrawerEntry({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
 
 /// Drawer menu chính của app — hiển thị user info và các menu items
 class AppDrawer extends StatelessWidget {
@@ -17,6 +31,8 @@ class AppDrawer extends StatelessWidget {
     required this.onSettingsTap,
     required this.onHelpTap,
     required this.onLogoutTap,
+    this.extraSectionTitle,
+    this.extraEntries = const [],
   });
 
   final String userName;
@@ -30,10 +46,15 @@ class AppDrawer extends StatelessWidget {
   final VoidCallback onHelpTap;
   final VoidCallback onLogoutTap;
 
+  /// Nhóm mục thêm, hiển thị giữa mục chính và Cài đặt
+  final String? extraSectionTitle;
+  final List<AppDrawerEntry> extraEntries;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Drawer(
       width: 280,
@@ -49,15 +70,21 @@ class AppDrawer extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Text(
-                    '40Study',
-                    style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  // Expanded + ellipsis để không tràn khi text scale lớn
+                  Expanded(
+                    child: Text(
+                      '40Study',
+                      style: tt.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
-                    tooltip: 'Đóng menu',
+                    tooltip: l10n.drawerCloseMenu,
                   ),
                 ],
               ),
@@ -106,29 +133,48 @@ class AppDrawer extends StatelessWidget {
                 children: [
                   _DrawerItem(
                     icon: Icons.notifications_outlined,
-                    label: 'Thông báo',
+                    label: l10n.drawerNotifications,
                     badge: notificationCount > 0 ? notificationCount : null,
                     onTap: onNotificationsTap,
                   ),
                   _DrawerItem(
                     icon: Icons.bookmark_outline,
-                    label: 'Đã lưu',
+                    label: l10n.drawerBookmarks,
                     onTap: onBookmarksTap,
                   ),
                   _DrawerItem(
                     icon: Icons.search,
-                    label: 'Tìm kiếm',
+                    label: l10n.drawerSearch,
                     onTap: onSearchTap,
                   ),
+                  if (extraEntries.isNotEmpty) ...[
+                    const Divider(height: 16, indent: 16, endIndent: 16),
+                    if (extraSectionTitle != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                        child: Text(
+                          extraSectionTitle!,
+                          style: tt.labelMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    for (final entry in extraEntries)
+                      _DrawerItem(
+                        icon: entry.icon,
+                        label: entry.label,
+                        onTap: entry.onTap,
+                      ),
+                  ],
                   const Divider(height: 16, indent: 16, endIndent: 16),
                   _DrawerItem(
                     icon: Icons.settings_outlined,
-                    label: 'Cài đặt',
+                    label: l10n.drawerSettings,
                     onTap: onSettingsTap,
                   ),
                   _DrawerItem(
                     icon: Icons.help_outline,
-                    label: 'Trợ giúp',
+                    label: l10n.drawerHelp,
                     onTap: onHelpTap,
                   ),
                 ],
@@ -137,7 +183,7 @@ class AppDrawer extends StatelessWidget {
             const Divider(height: 1),
             _DrawerItem(
               icon: Icons.logout,
-              label: 'Đăng xuất',
+              label: l10n.drawerLogout,
               iconColor: cs.error,
               labelColor: cs.error,
               onTap: onLogoutTap,

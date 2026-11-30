@@ -7,6 +7,11 @@ import 'package:study/features/student/bloc/home/home_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
+import 'package:study/features/student/presentation/contests/open_contests.dart';
+import 'package:study/features/student/presentation/discussions/open_discussions.dart';
+import 'package:study/features/student/presentation/leaderboard/open_leaderboard.dart';
+import 'package:study/features/student/presentation/public_profile/open_certificate_verify.dart';
+import 'package:study/features/student/presentation/wallet/open_wallet.dart';
 import 'package:study/features/student/presentation/achievement/achievement_screen.dart';
 import 'package:study/features/student/presentation/bookmark/bookmark_screen.dart';
 import 'package:study/features/student/presentation/home/home_screen.dart';
@@ -75,6 +80,51 @@ class _StudentShellState extends State<StudentShell>
     if (mounted) await _badgeCubit.refresh();
   }
 
+  // Tính năng học sinh mở từ drawer (mỗi gói export hàm open* riêng)
+  List<AppDrawerEntry> _extraDrawerEntries(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    AppDrawerEntry entry(
+      IconData icon,
+      String label,
+      Future<void> Function(BuildContext) open,
+    ) => AppDrawerEntry(
+      icon: icon,
+      label: label,
+      onTap: () {
+        Navigator.pop(context);
+        open(context);
+      },
+    );
+    return [
+      entry(
+        Icons.forum_outlined,
+        l10n.studentDiscussionForumTitle,
+        openDiscussionForum,
+      ),
+      entry(
+        Icons.leaderboard_outlined,
+        l10n.studentLeaderboardTitle,
+        openLeaderboard,
+      ),
+      entry(
+        Icons.emoji_events_outlined,
+        l10n.studentContestsTitle,
+        openContests,
+      ),
+      entry(Icons.toll_outlined, l10n.studentCoinsTitle, openCoins),
+      entry(
+        Icons.local_offer_outlined,
+        l10n.studentVoucherTitle,
+        openMyVouchers,
+      ),
+      entry(
+        Icons.verified_outlined,
+        l10n.studentCertVerifyTitle,
+        (ctx) => openCertificateVerify(ctx),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -107,6 +157,10 @@ class _StudentShellState extends State<StudentShell>
               userEmail: userData.email,
               userAvatar: userData.avatar,
               notificationCount: notifCount,
+              extraSectionTitle: AppLocalizations.of(
+                context,
+              )!.drawerStudyCommunitySection,
+              extraEntries: _extraDrawerEntries(context),
               onNotificationsTap: () {
                 Navigator.pop(context);
                 _openNotifications(context);

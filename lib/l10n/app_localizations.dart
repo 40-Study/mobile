@@ -7346,6 +7346,1920 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open an email app. Please email {email}.'**
   String studentHelpEmailOpenFailed(String email);
+
+  /// studentCoinsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'My coins'**
+  String get studentCoinsTitle;
+
+  /// studentCoinsBalance
+  ///
+  /// In en, this message translates to:
+  /// **'Balance: {amount} coins'**
+  String studentCoinsBalance(String amount);
+
+  /// studentCoinsHistory
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction history'**
+  String get studentCoinsHistory;
+
+  /// studentCoinsTransaction
+  ///
+  /// In en, this message translates to:
+  /// **'Coin transaction'**
+  String get studentCoinsTransaction;
+
+  /// studentCoinsEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get studentCoinsEmpty;
+
+  /// studentCoinsRewards
+  ///
+  /// In en, this message translates to:
+  /// **'Coin rewards'**
+  String get studentCoinsRewards;
+
+  /// studentCoinsRewardsEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards available'**
+  String get studentCoinsRewardsEmpty;
+
+  /// studentCoinsCost
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} coins'**
+  String studentCoinsCost(String amount);
+
+  /// studentCoinsRedeem
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get studentCoinsRedeem;
+
+  /// studentCoinsConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem {title} for {amount} coins?'**
+  String studentCoinsConfirm(String title, String amount);
+
+  /// studentCoinsCancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get studentCoinsCancel;
+
+  /// studentCoinsSuccess
+  ///
+  /// In en, this message translates to:
+  /// **'Reward redeemed. View it in My vouchers.'**
+  String get studentCoinsSuccess;
+
+  /// studentCoinsInsufficient
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough coins'**
+  String get studentCoinsInsufficient;
+
+  /// studentCoinsOutOfStock
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get studentCoinsOutOfStock;
+
+  /// studentCoinsOwned
+  ///
+  /// In en, this message translates to:
+  /// **'You already own this voucher'**
+  String get studentCoinsOwned;
+
+  /// studentCoinsUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Reward unavailable'**
+  String get studentCoinsUnavailable;
+
+  /// studentCoinsMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentCoinsMore;
+
+  /// studentVoucherTitle
+  ///
+  /// In en, this message translates to:
+  /// **'My vouchers'**
+  String get studentVoucherTitle;
+
+  /// studentVoucherEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No vouchers yet'**
+  String get studentVoucherEmpty;
+
+  /// studentVoucherWeb
+  ///
+  /// In en, this message translates to:
+  /// **'Use when buying courses on the web.'**
+  String get studentVoucherWeb;
+
+  /// studentVoucherActive
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible to use'**
+  String get studentVoucherActive;
+
+  /// studentVoucherInactive
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get studentVoucherInactive;
+
+  /// studentVoucherExpired
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get studentVoucherExpired;
+
+  /// studentVoucherUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Currently unavailable'**
+  String get studentVoucherUnavailable;
+
+  /// studentVoucherUsageNote
+  ///
+  /// In en, this message translates to:
+  /// **'Personal usage history is unavailable. Eligibility is checked by the server.'**
+  String get studentVoucherUsageNote;
+
+  /// studentVoucherDiscount
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off'**
+  String studentVoucherDiscount(String amount);
+
+  /// studentVoucherPoints
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} points'**
+  String studentVoucherPoints(String amount);
+
+  /// studentVoucherNoData
+  ///
+  /// In en, this message translates to:
+  /// **'Discount information unavailable'**
+  String get studentVoucherNoData;
+
+  /// studentVoucherExpiry
+  ///
+  /// In en, this message translates to:
+  /// **'Expires: {date}'**
+  String studentVoucherExpiry(String date);
+
+  /// studentVoucherNoExpiry
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry date'**
+  String get studentVoucherNoExpiry;
+
+  /// studentVoucherCopy
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get studentVoucherCopy;
+
+  /// studentVoucherCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get studentVoucherCopied;
+
+  /// studentVoucherCopyFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy. Select the code to copy manually.'**
+  String get studentVoucherCopyFailed;
+
+  /// studentLeaderboardTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get studentLeaderboardTitle;
+
+  /// studentLeaderboardScope
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get studentLeaderboardScope;
+
+  /// studentLeaderboardGlobal
+  ///
+  /// In en, this message translates to:
+  /// **'All students'**
+  String get studentLeaderboardGlobal;
+
+  /// studentLeaderboardWeekly
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get studentLeaderboardWeekly;
+
+  /// studentLeaderboardMonthly
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get studentLeaderboardMonthly;
+
+  /// studentLeaderboardAllTime
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get studentLeaderboardAllTime;
+
+  /// studentLeaderboardMyRank
+  ///
+  /// In en, this message translates to:
+  /// **'My rank'**
+  String get studentLeaderboardMyRank;
+
+  /// studentLeaderboardUnranked
+  ///
+  /// In en, this message translates to:
+  /// **'No rank data for this period.'**
+  String get studentLeaderboardUnranked;
+
+  /// studentLeaderboardClassUnranked
+  ///
+  /// In en, this message translates to:
+  /// **'Your rank is unavailable in the top 100 for this class.'**
+  String get studentLeaderboardClassUnranked;
+
+  /// studentLeaderboardEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No learners on this leaderboard yet.'**
+  String get studentLeaderboardEmpty;
+
+  /// studentLeaderboardAnonymous
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous learner'**
+  String get studentLeaderboardAnonymous;
+
+  /// studentLeaderboardTopLimit
+  ///
+  /// In en, this message translates to:
+  /// **'Showing up to 100 learners.'**
+  String get studentLeaderboardTopLimit;
+
+  /// studentLeaderboardClassesError
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load class choices.'**
+  String get studentLeaderboardClassesError;
+
+  /// studentLeaderboardMyRankError
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your rank.'**
+  String get studentLeaderboardMyRankError;
+
+  /// studentLeaderboardUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'This leaderboard is unavailable or you no longer have access.'**
+  String get studentLeaderboardUnavailable;
+
+  /// studentLeaderboardPoints
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String studentLeaderboardPoints(int points);
+
+  /// studentLeaderboardRank
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}'**
+  String studentLeaderboardRank(int rank);
+
+  /// studentLeaderboardPointsCount
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =1{1 point} other{{points} points}}'**
+  String studentLeaderboardPointsCount(int points);
+
+  /// studentPublicProfileTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Public profile'**
+  String get studentPublicProfileTitle;
+
+  /// studentPublicProfilePrivate
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is private.'**
+  String get studentPublicProfilePrivate;
+
+  /// studentPublicProfileNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'Profile not found.'**
+  String get studentPublicProfileNotFound;
+
+  /// studentPublicProfileJoined
+  ///
+  /// In en, this message translates to:
+  /// **'Joined: {date}'**
+  String studentPublicProfileJoined(String date);
+
+  /// studentPublicProfileLevel
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get studentPublicProfileLevel;
+
+  /// studentPublicProfilePoints
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get studentPublicProfilePoints;
+
+  /// studentPublicProfileStreak
+  ///
+  /// In en, this message translates to:
+  /// **'Daily streak'**
+  String get studentPublicProfileStreak;
+
+  /// studentPublicProfileCourseCount
+  ///
+  /// In en, this message translates to:
+  /// **'Courses completed'**
+  String get studentPublicProfileCourseCount;
+
+  /// studentPublicProfileAchievements
+  ///
+  /// In en, this message translates to:
+  /// **'Featured achievements'**
+  String get studentPublicProfileAchievements;
+
+  /// studentPublicProfileCourses
+  ///
+  /// In en, this message translates to:
+  /// **'Completed courses'**
+  String get studentPublicProfileCourses;
+
+  /// studentPublicProfileActivity
+  ///
+  /// In en, this message translates to:
+  /// **'Learning activity'**
+  String get studentPublicProfileActivity;
+
+  /// studentPublicProfileActivityCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 activity} other{{count} activities}}'**
+  String studentPublicProfileActivityCount(int count);
+
+  /// studentPublicProfileEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet.'**
+  String get studentPublicProfileEmpty;
+
+  /// studentCertVerifyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Verify certificate'**
+  String get studentCertVerifyTitle;
+
+  /// studentCertVerifyNumber
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate number'**
+  String get studentCertVerifyNumber;
+
+  /// studentCertVerifySubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get studentCertVerifySubmit;
+
+  /// studentCertVerifyRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a certificate number.'**
+  String get studentCertVerifyRequired;
+
+  /// studentCertVerifyValid
+  ///
+  /// In en, this message translates to:
+  /// **'Valid certificate'**
+  String get studentCertVerifyValid;
+
+  /// studentCertVerifyInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid certificate or certificate not found.'**
+  String get studentCertVerifyInvalid;
+
+  /// studentCertVerifyRevoked
+  ///
+  /// In en, this message translates to:
+  /// **'This certificate has been revoked.'**
+  String get studentCertVerifyRevoked;
+
+  /// studentCertVerifyName
+  ///
+  /// In en, this message translates to:
+  /// **'Learner'**
+  String get studentCertVerifyName;
+
+  /// studentCertVerifyCourse
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get studentCertVerifyCourse;
+
+  /// studentCertVerifyIssued
+  ///
+  /// In en, this message translates to:
+  /// **'Issued on: {date}'**
+  String studentCertVerifyIssued(String date);
+
+  /// Forum screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion forum'**
+  String get studentDiscussionForumTitle;
+
+  /// Discussion detail screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion'**
+  String get studentDiscussionDetailTitle;
+
+  /// Lesson Q&A tab label
+  ///
+  /// In en, this message translates to:
+  /// **'Q&A'**
+  String get studentDiscussionLessonTab;
+
+  /// Forum filter: all categories
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get studentDiscussionCategoryAll;
+
+  /// Forum category
+  ///
+  /// In en, this message translates to:
+  /// **'Programming'**
+  String get studentDiscussionCategoryProgramming;
+
+  /// Forum category
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get studentDiscussionCategoryDesign;
+
+  /// Forum category
+  ///
+  /// In en, this message translates to:
+  /// **'Learning tips'**
+  String get studentDiscussionCategoryLearningTips;
+
+  /// Forum category
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get studentDiscussionCategoryProject;
+
+  /// Forum category
+  ///
+  /// In en, this message translates to:
+  /// **'Q&A'**
+  String get studentDiscussionCategoryQna;
+
+  /// Forum category for unknown/general
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get studentDiscussionCategoryGeneral;
+
+  /// Forum empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet.'**
+  String get studentDiscussionForumEmpty;
+
+  /// Lesson Q&A empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No questions for this lesson yet. Ask the first one!'**
+  String get studentDiscussionLessonEmpty;
+
+  /// Create forum post button/title
+  ///
+  /// In en, this message translates to:
+  /// **'New post'**
+  String get studentDiscussionNewPost;
+
+  /// Ask lesson question button/title
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question'**
+  String get studentDiscussionAskQuestion;
+
+  /// Post title field
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get studentDiscussionTitleLabel;
+
+  /// Post content field
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get studentDiscussionContentLabel;
+
+  /// Post category field
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get studentDiscussionCategoryLabel;
+
+  /// Title min length validation
+  ///
+  /// In en, this message translates to:
+  /// **'Title must be at least {min} characters'**
+  String studentDiscussionTitleTooShort(int min);
+
+  /// Title max length validation
+  ///
+  /// In en, this message translates to:
+  /// **'Title must be at most {max} characters'**
+  String studentDiscussionTitleTooLong(int max);
+
+  /// Content required validation
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter content'**
+  String get studentDiscussionContentRequired;
+
+  /// Submit post button
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get studentDiscussionSubmit;
+
+  /// Post created snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get studentDiscussionPosted;
+
+  /// Create post failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not post. Please try again.'**
+  String get studentDiscussionSubmitFailed;
+
+  /// Reply count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 comment} other{{count} comments}}'**
+  String studentDiscussionReplyCount(int count);
+
+  /// Upvote button semantics
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as helpful'**
+  String get studentDiscussionUpvote;
+
+  /// Remove upvote semantics
+  ///
+  /// In en, this message translates to:
+  /// **'Remove helpful mark'**
+  String get studentDiscussionRemoveUpvote;
+
+  /// Author fallback when name missing
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get studentDiscussionAuthorUnknown;
+
+  /// Comments header
+  ///
+  /// In en, this message translates to:
+  /// **'Comments ({count})'**
+  String studentDiscussionCommentsTitle(int count);
+
+  /// No comments
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get studentDiscussionCommentsEmpty;
+
+  /// Comment input hint
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment...'**
+  String get studentDiscussionCommentHint;
+
+  /// Send comment button
+  ///
+  /// In en, this message translates to:
+  /// **'Send comment'**
+  String get studentDiscussionCommentSend;
+
+  /// Comment failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the comment. Please try again.'**
+  String get studentDiscussionCommentFailed;
+
+  /// Delete button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get studentDiscussionDelete;
+
+  /// Delete post confirm title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get studentDiscussionDeletePostTitle;
+
+  /// Delete post confirm message
+  ///
+  /// In en, this message translates to:
+  /// **'The post and its comments will be removed. This cannot be undone.'**
+  String get studentDiscussionDeletePostMessage;
+
+  /// Delete comment confirm title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this comment?'**
+  String get studentDiscussionDeleteCommentTitle;
+
+  /// Delete comment confirm message
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get studentDiscussionDeleteCommentMessage;
+
+  /// Deleted snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get studentDiscussionDeleted;
+
+  /// 403 generic
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get studentDiscussionForbidden;
+
+  /// Lesson Q&A 403
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll in the course to view and ask questions.'**
+  String get studentDiscussionNotEnrolled;
+
+  /// Post 404
+  ///
+  /// In en, this message translates to:
+  /// **'This post doesn\'t exist or has been removed.'**
+  String get studentDiscussionNotFound;
+
+  /// Lesson 404
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson not found.'**
+  String get studentDiscussionLessonNotFound;
+
+  /// Load more button
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentDiscussionLoadMore;
+
+  /// Load more failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more.'**
+  String get studentDiscussionLoadMoreFailed;
+
+  /// Vote/delete failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update. Please try again.'**
+  String get studentDiscussionActionFailed;
+
+  /// Refresh failed with stale data
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh; showing previous data.'**
+  String get studentDiscussionRefreshFailed;
+
+  /// Open discussion semantics
+  ///
+  /// In en, this message translates to:
+  /// **'View discussion'**
+  String get studentDiscussionOpenDetail;
+
+  /// studentCoinsPending
+  ///
+  /// In en, this message translates to:
+  /// **'Your previous redemption is still processing. Try again shortly.'**
+  String get studentCoinsPending;
+
+  /// Live room app bar title fallback
+  ///
+  /// In en, this message translates to:
+  /// **'Live class'**
+  String get studentLiveRoomTitle;
+
+  /// Fetching live token
+  ///
+  /// In en, this message translates to:
+  /// **'Joining the class…'**
+  String get studentLiveLoading;
+
+  /// LiveKit connecting
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the classroom…'**
+  String get studentLiveConnecting;
+
+  /// LiveKit reconnecting banner
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost, reconnecting…'**
+  String get studentLiveReconnecting;
+
+  /// LiveKit disconnected by network
+  ///
+  /// In en, this message translates to:
+  /// **'You were disconnected from the classroom.'**
+  String get studentLiveDisconnected;
+
+  /// Rejoin live room
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get studentLiveReconnectButton;
+
+  /// No remote video
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher hasn\'t turned on the camera or shared the screen yet.'**
+  String get studentLiveWaitingTeacher;
+
+  /// Remote audio indicator
+  ///
+  /// In en, this message translates to:
+  /// **'You can hear the teacher\'s audio'**
+  String get studentLiveAudioActive;
+
+  /// Label for screen share tile
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · Screen'**
+  String studentLiveScreenShareLabel(String name);
+
+  /// Student view-only hint
+  ///
+  /// In en, this message translates to:
+  /// **'You are watching and listening. Your mic and camera stay off.'**
+  String get studentLiveViewOnlyHint;
+
+  /// Remote participant count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other person in the room} other{{count} other people in the room}}'**
+  String studentLiveParticipantCount(int count);
+
+  /// Leave live room
+  ///
+  /// In en, this message translates to:
+  /// **'Leave class'**
+  String get studentLiveLeaveButton;
+
+  /// Back from live error
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get studentLiveBackButton;
+
+  /// Join before live
+  ///
+  /// In en, this message translates to:
+  /// **'The class hasn\'t started yet. Come back when the teacher starts it.'**
+  String get studentLiveErrorNotStarted;
+
+  /// Session ended
+  ///
+  /// In en, this message translates to:
+  /// **'This class has ended.'**
+  String get studentLiveErrorEnded;
+
+  /// 403 NOT_SESSION_MEMBER
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in the class for this session.'**
+  String get studentLiveErrorNotMember;
+
+  /// 403 KICKED or removed
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher removed you from this class.'**
+  String get studentLiveErrorKicked;
+
+  /// Session full
+  ///
+  /// In en, this message translates to:
+  /// **'The classroom is full. Please try again later.'**
+  String get studentLiveErrorFull;
+
+  /// 404 session
+  ///
+  /// In en, this message translates to:
+  /// **'This class could not be found.'**
+  String get studentLiveErrorNotFound;
+
+  /// 503 ERR_LIVE_UNAVAILABLE
+  ///
+  /// In en, this message translates to:
+  /// **'Live classes are not available right now. Please try again later.'**
+  String get studentLiveErrorUnavailable;
+
+  /// LiveKit connect failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to the classroom. Check your network and try again.'**
+  String get studentLiveErrorConnectFailed;
+
+  /// Duplicate identity
+  ///
+  /// In en, this message translates to:
+  /// **'You joined this class on another device.'**
+  String get studentLiveErrorDuplicate;
+
+  /// Open live room
+  ///
+  /// In en, this message translates to:
+  /// **'Join live class'**
+  String get studentLiveJoinButton;
+
+  /// Schedule live sessions header
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get studentLiveNowTitle;
+
+  /// Live sessions list error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load live classes.'**
+  String get studentLiveSessionsError;
+
+  /// Fallback when session has no title
+  ///
+  /// In en, this message translates to:
+  /// **'Live session'**
+  String get studentLiveUntitled;
+
+  /// studentContestsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Contests'**
+  String get studentContestsTitle;
+
+  /// studentContestTabAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get studentContestTabAll;
+
+  /// studentContestTabActive
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get studentContestTabActive;
+
+  /// studentContestTabUpcoming
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get studentContestTabUpcoming;
+
+  /// studentContestTabEnded
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get studentContestTabEnded;
+
+  /// studentContestTabFinalized
+  ///
+  /// In en, this message translates to:
+  /// **'Results out'**
+  String get studentContestTabFinalized;
+
+  /// studentContestTabMine
+  ///
+  /// In en, this message translates to:
+  /// **'My contests'**
+  String get studentContestTabMine;
+
+  /// studentContestEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No contests yet'**
+  String get studentContestEmpty;
+
+  /// studentContestEmptyMine
+  ///
+  /// In en, this message translates to:
+  /// **'You have not joined any contest yet'**
+  String get studentContestEmptyMine;
+
+  /// studentContestEmptyFiltered
+  ///
+  /// In en, this message translates to:
+  /// **'No contests in this tab'**
+  String get studentContestEmptyFiltered;
+
+  /// studentContestLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load contests'**
+  String get studentContestLoadFailed;
+
+  /// studentContestLoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentContestLoadMore;
+
+  /// studentContestTypeQuiz
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get studentContestTypeQuiz;
+
+  /// studentContestTypeCoding
+  ///
+  /// In en, this message translates to:
+  /// **'Coding'**
+  String get studentContestTypeCoding;
+
+  /// studentContestPhaseUpcoming
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get studentContestPhaseUpcoming;
+
+  /// studentContestPhaseActive
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get studentContestPhaseActive;
+
+  /// studentContestPhaseEnded
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get studentContestPhaseEnded;
+
+  /// studentContestPhaseFinalized
+  ///
+  /// In en, this message translates to:
+  /// **'Results out'**
+  String get studentContestPhaseFinalized;
+
+  /// studentContestPhaseOther
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get studentContestPhaseOther;
+
+  /// studentContestStartsAt
+  ///
+  /// In en, this message translates to:
+  /// **'Starts: {time}'**
+  String studentContestStartsAt(String time);
+
+  /// studentContestEndsAt
+  ///
+  /// In en, this message translates to:
+  /// **'Ends: {time}'**
+  String studentContestEndsAt(String time);
+
+  /// studentContestDuration
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String studentContestDuration(int minutes);
+
+  /// studentContestQuestionCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String studentContestQuestionCount(int count);
+
+  /// studentContestParticipants
+  ///
+  /// In en, this message translates to:
+  /// **'{count} participants'**
+  String studentContestParticipants(int count);
+
+  /// studentContestParticipantsMax
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max} participants'**
+  String studentContestParticipantsMax(int count, int max);
+
+  /// studentContestCourse
+  ///
+  /// In en, this message translates to:
+  /// **'Course: {title}'**
+  String studentContestCourse(String title);
+
+  /// studentContestDetailTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Contest'**
+  String get studentContestDetailTitle;
+
+  /// studentContestDescription
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get studentContestDescription;
+
+  /// studentContestSchedule
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get studentContestSchedule;
+
+  /// studentContestPrizes
+  ///
+  /// In en, this message translates to:
+  /// **'Prizes'**
+  String get studentContestPrizes;
+
+  /// studentContestPrizeRank
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}'**
+  String studentContestPrizeRank(int rank);
+
+  /// studentContestPrizeRankRange
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {from}–{to}'**
+  String studentContestPrizeRankRange(int from, int to);
+
+  /// studentContestPrizeCertificate
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get studentContestPrizeCertificate;
+
+  /// studentContestPrizeVoucher
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher: {name}'**
+  String studentContestPrizeVoucher(String name);
+
+  /// studentContestCertificateMin
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate for scores from {percent}'**
+  String studentContestCertificateMin(String percent);
+
+  /// studentContestCodingOnWeb
+  ///
+  /// In en, this message translates to:
+  /// **'Coding contests are done on the 40Study website.'**
+  String get studentContestCodingOnWeb;
+
+  /// studentContestJoin
+  ///
+  /// In en, this message translates to:
+  /// **'Join contest'**
+  String get studentContestJoin;
+
+  /// studentContestStart
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get studentContestStart;
+
+  /// studentContestContinue
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get studentContestContinue;
+
+  /// studentContestViewResult
+  ///
+  /// In en, this message translates to:
+  /// **'View result'**
+  String get studentContestViewResult;
+
+  /// studentContestViewCertificate
+  ///
+  /// In en, this message translates to:
+  /// **'View certificate'**
+  String get studentContestViewCertificate;
+
+  /// studentContestViewLeaderboard
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get studentContestViewLeaderboard;
+
+  /// studentContestRegisteredUpcoming
+  ///
+  /// In en, this message translates to:
+  /// **'You are registered. The contest starts at {time}.'**
+  String studentContestRegisteredUpcoming(String time);
+
+  /// studentContestRegisteredMissed
+  ///
+  /// In en, this message translates to:
+  /// **'You registered but did not take the contest in time.'**
+  String get studentContestRegisteredMissed;
+
+  /// studentContestExpiredInfo
+  ///
+  /// In en, this message translates to:
+  /// **'Your time ran out; this attempt was not counted.'**
+  String get studentContestExpiredInfo;
+
+  /// studentContestBlockLogin
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join this contest.'**
+  String get studentContestBlockLogin;
+
+  /// studentContestBlockRole
+  ///
+  /// In en, this message translates to:
+  /// **'Only students can join contests.'**
+  String get studentContestBlockRole;
+
+  /// studentContestBlockOwner
+  ///
+  /// In en, this message translates to:
+  /// **'You created this contest so you cannot join it.'**
+  String get studentContestBlockOwner;
+
+  /// studentContestBlockCourse
+  ///
+  /// In en, this message translates to:
+  /// **'This contest is only for students of the linked course.'**
+  String get studentContestBlockCourse;
+
+  /// studentContestBlockFull
+  ///
+  /// In en, this message translates to:
+  /// **'This contest is full.'**
+  String get studentContestBlockFull;
+
+  /// studentContestBlockClosed
+  ///
+  /// In en, this message translates to:
+  /// **'Registration is closed.'**
+  String get studentContestBlockClosed;
+
+  /// studentContestBlockUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot join this contest right now.'**
+  String get studentContestBlockUnknown;
+
+  /// studentContestJoinFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join: {reason}'**
+  String studentContestJoinFailed(String reason);
+
+  /// studentContestNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'Contest not found.'**
+  String get studentContestNotFound;
+
+  /// studentContestErrorNotActive
+  ///
+  /// In en, this message translates to:
+  /// **'The contest is not open for taking right now.'**
+  String get studentContestErrorNotActive;
+
+  /// studentContestErrorNotJoined
+  ///
+  /// In en, this message translates to:
+  /// **'You have not registered for this contest.'**
+  String get studentContestErrorNotJoined;
+
+  /// studentContestErrorAlreadySubmitted
+  ///
+  /// In en, this message translates to:
+  /// **'You have already submitted.'**
+  String get studentContestErrorAlreadySubmitted;
+
+  /// studentContestErrorDeadline
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up for this attempt.'**
+  String get studentContestErrorDeadline;
+
+  /// studentContestErrorRateLimited
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please wait a moment.'**
+  String get studentContestErrorRateLimited;
+
+  /// studentContestReadyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to start?'**
+  String get studentContestReadyTitle;
+
+  /// studentContestReadyBody
+  ///
+  /// In en, this message translates to:
+  /// **'The timer starts when you tap Start and the server keeps the time. When time runs out your answers are submitted automatically. You can submit only once.'**
+  String get studentContestReadyBody;
+
+  /// studentContestPreparing
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing questions…'**
+  String get studentContestPreparing;
+
+  /// studentContestStartFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the contest'**
+  String get studentContestStartFailed;
+
+  /// studentContestAnswered
+  ///
+  /// In en, this message translates to:
+  /// **'Answered {answered}/{total}'**
+  String studentContestAnswered(int answered, int total);
+
+  /// studentContestTimeLeft
+  ///
+  /// In en, this message translates to:
+  /// **'Time left'**
+  String get studentContestTimeLeft;
+
+  /// studentContestSubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get studentContestSubmit;
+
+  /// studentContestSubmitting
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting…'**
+  String get studentContestSubmitting;
+
+  /// studentContestSubmitConfirmTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Submit your answers?'**
+  String get studentContestSubmitConfirmTitle;
+
+  /// studentContestSubmitConfirmBody
+  ///
+  /// In en, this message translates to:
+  /// **'You answered {answered}/{total} questions. You cannot change answers after submitting.'**
+  String studentContestSubmitConfirmBody(int answered, int total);
+
+  /// studentContestKeepWorking
+  ///
+  /// In en, this message translates to:
+  /// **'Keep working'**
+  String get studentContestKeepWorking;
+
+  /// studentContestSubmitFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Submission failed, your answers are kept. {reason}'**
+  String studentContestSubmitFailed(String reason);
+
+  /// studentContestRetrySubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Submit again'**
+  String get studentContestRetrySubmit;
+
+  /// studentContestTimeUp
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up. Submitting your answers…'**
+  String get studentContestTimeUp;
+
+  /// studentContestTimeUpRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up. Submit again before the grace period ends.'**
+  String get studentContestTimeUpRetry;
+
+  /// studentContestQuestionLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Question {index}'**
+  String studentContestQuestionLabel(int index);
+
+  /// studentContestPoints
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts'**
+  String studentContestPoints(String points);
+
+  /// studentContestHintSingle
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one answer'**
+  String get studentContestHintSingle;
+
+  /// studentContestHintMultiple
+  ///
+  /// In en, this message translates to:
+  /// **'Choose all correct answers'**
+  String get studentContestHintMultiple;
+
+  /// studentContestHintTrueFalse
+  ///
+  /// In en, this message translates to:
+  /// **'True or false'**
+  String get studentContestHintTrueFalse;
+
+  /// studentContestHintFill
+  ///
+  /// In en, this message translates to:
+  /// **'Type your answer'**
+  String get studentContestHintFill;
+
+  /// studentContestHintUnsupported
+  ///
+  /// In en, this message translates to:
+  /// **'This question type is not supported in the app and will be left blank.'**
+  String get studentContestHintUnsupported;
+
+  /// studentContestNoQuestions
+  ///
+  /// In en, this message translates to:
+  /// **'This contest has no questions.'**
+  String get studentContestNoQuestions;
+
+  /// studentContestAnswerPlaceholder
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer…'**
+  String get studentContestAnswerPlaceholder;
+
+  /// studentContestLeaveTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the contest?'**
+  String get studentContestLeaveTitle;
+
+  /// studentContestLeaveBody
+  ///
+  /// In en, this message translates to:
+  /// **'The timer keeps running on the server. You can come back while time remains.'**
+  String get studentContestLeaveBody;
+
+  /// studentContestLeave
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get studentContestLeave;
+
+  /// studentContestSubmittedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get studentContestSubmittedTitle;
+
+  /// studentContestAutoSubmittedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up, your answers were submitted'**
+  String get studentContestAutoSubmittedTitle;
+
+  /// studentContestServerScore
+  ///
+  /// In en, this message translates to:
+  /// **'Score from server: {score}/{total}'**
+  String studentContestServerScore(String score, String total);
+
+  /// studentContestAlreadySubmittedBody
+  ///
+  /// In en, this message translates to:
+  /// **'Each participant can submit only once.'**
+  String get studentContestAlreadySubmittedBody;
+
+  /// studentContestExpiredTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get studentContestExpiredTitle;
+
+  /// studentContestBackToContest
+  ///
+  /// In en, this message translates to:
+  /// **'Back to contest'**
+  String get studentContestBackToContest;
+
+  /// studentContestResultTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Your result'**
+  String get studentContestResultTitle;
+
+  /// studentContestResultScore
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get studentContestResultScore;
+
+  /// studentContestResultPercent
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get studentContestResultPercent;
+
+  /// studentContestResultTime
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get studentContestResultTime;
+
+  /// studentContestResultRank
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get studentContestResultRank;
+
+  /// studentContestRankPending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get studentContestRankPending;
+
+  /// studentContestSubmittedAt
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted at {time}'**
+  String studentContestSubmittedAt(String time);
+
+  /// studentContestNoResult
+  ///
+  /// In en, this message translates to:
+  /// **'You have not submitted this contest yet.'**
+  String get studentContestNoResult;
+
+  /// studentContestResultLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your result'**
+  String get studentContestResultLoadFailed;
+
+  /// studentContestAwardTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Your award'**
+  String get studentContestAwardTitle;
+
+  /// studentContestAwardCertificate
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate no. {number}'**
+  String studentContestAwardCertificate(String number);
+
+  /// studentContestAwardVoucherCode
+  ///
+  /// In en, this message translates to:
+  /// **'Code: {code}'**
+  String studentContestAwardVoucherCode(String code);
+
+  /// studentContestNoAwardFinalized
+  ///
+  /// In en, this message translates to:
+  /// **'Results are final. You did not win a prize this time.'**
+  String get studentContestNoAwardFinalized;
+
+  /// studentContestAwardPending
+  ///
+  /// In en, this message translates to:
+  /// **'Rank and prizes are available after results are finalized.'**
+  String get studentContestAwardPending;
+
+  /// studentContestReviewTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Answers and explanations'**
+  String get studentContestReviewTitle;
+
+  /// studentContestAnswersAt
+  ///
+  /// In en, this message translates to:
+  /// **'Answers will be published at {time}.'**
+  String studentContestAnswersAt(String time);
+
+  /// studentContestAnswersPending
+  ///
+  /// In en, this message translates to:
+  /// **'Answers are published after the contest ends.'**
+  String get studentContestAnswersPending;
+
+  /// studentContestReviewYourAnswer
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer: {answer}'**
+  String studentContestReviewYourAnswer(String answer);
+
+  /// studentContestReviewNoAnswer
+  ///
+  /// In en, this message translates to:
+  /// **'No answer'**
+  String get studentContestReviewNoAnswer;
+
+  /// studentContestReviewAccepted
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted answers: {answers}'**
+  String studentContestReviewAccepted(String answers);
+
+  /// studentContestReviewCorrect
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get studentContestReviewCorrect;
+
+  /// studentContestReviewWrong
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect'**
+  String get studentContestReviewWrong;
+
+  /// studentContestReviewExplanation
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation: {text}'**
+  String studentContestReviewExplanation(String text);
+
+  /// studentContestReviewCorrectOption
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get studentContestReviewCorrectOption;
+
+  /// studentContestReviewYourOption
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice'**
+  String get studentContestReviewYourOption;
+
+  /// studentContestLeaderboardTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get studentContestLeaderboardTitle;
+
+  /// studentContestLeaderboardEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No ranked participants yet'**
+  String get studentContestLeaderboardEmpty;
+
+  /// studentContestLeaderboardHidden
+  ///
+  /// In en, this message translates to:
+  /// **'The leaderboard is shown after the contest ends.'**
+  String get studentContestLeaderboardHidden;
+
+  /// studentContestLeaderboardLive
+  ///
+  /// In en, this message translates to:
+  /// **'Live ranking, not final yet'**
+  String get studentContestLeaderboardLive;
+
+  /// studentContestLeaderboardFinal
+  ///
+  /// In en, this message translates to:
+  /// **'Final ranking'**
+  String get studentContestLeaderboardFinal;
+
+  /// studentContestLeaderboardLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the leaderboard'**
+  String get studentContestLeaderboardLoadFailed;
+
+  /// studentContestYou
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get studentContestYou;
+
+  /// studentContestCertificateTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Contest certificate'**
+  String get studentContestCertificateTitle;
+
+  /// studentContestCertificateNone
+  ///
+  /// In en, this message translates to:
+  /// **'You have no certificate for this contest.'**
+  String get studentContestCertificateNone;
+
+  /// studentContestCertificateLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the certificate'**
+  String get studentContestCertificateLoadFailed;
+
+  /// studentContestCertificateAwarded
+  ///
+  /// In en, this message translates to:
+  /// **'is awarded this certificate for'**
+  String get studentContestCertificateAwarded;
+
+  /// studentContestCertificateRank
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}'**
+  String studentContestCertificateRank(int rank);
+
+  /// studentContestCertificateNumber
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate no.: {number}'**
+  String studentContestCertificateNumber(String number);
+
+  /// studentContestCertificateIssued
+  ///
+  /// In en, this message translates to:
+  /// **'Issued: {date}'**
+  String studentContestCertificateIssued(String date);
+
+  /// Drawer item
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get drawerNotifications;
+
+  /// Drawer item
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get drawerBookmarks;
+
+  /// Drawer item
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get drawerSearch;
+
+  /// Drawer item
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get drawerSettings;
+
+  /// Drawer item
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get drawerHelp;
+
+  /// Drawer item
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get drawerLogout;
+
+  /// Drawer section title for student extra features
+  ///
+  /// In en, this message translates to:
+  /// **'Study & community'**
+  String get drawerStudyCommunitySection;
+
+  /// Quiz bottom bar: skip unanswered question
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get studentQuizSkip;
+
+  /// Quiz bottom bar: go to next question after answering
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get studentQuizContinue;
+
+  /// Quiz confirm submit dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Submit quiz?'**
+  String get studentQuizConfirmSubmitTitle;
+
+  /// Quiz confirm submit: unanswered only
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} unanswered question(s).\n\nAre you sure you want to submit now?'**
+  String studentQuizConfirmUnanswered(int count);
+
+  /// Quiz confirm submit: unanswered and flagged
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} unanswered question(s) and {flagged} flagged for review.\n\nAre you sure you want to submit now?'**
+  String studentQuizConfirmUnansweredFlagged(int count, int flagged);
+
+  /// Quiz confirm submit: flagged only
+  ///
+  /// In en, this message translates to:
+  /// **'You have {flagged} question(s) flagged for review.\n\nAre you sure you want to submit now?'**
+  String studentQuizConfirmFlagged(int flagged);
+
+  /// Quiz confirm submit: cancel
+  ///
+  /// In en, this message translates to:
+  /// **'Keep working'**
+  String get studentQuizKeepWorking;
+
+  /// Quiz confirm submit: confirm
+  ///
+  /// In en, this message translates to:
+  /// **'Submit now'**
+  String get studentQuizSubmitNow;
+
+  /// Quiz header progress line
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current}/{total} • Answered {answered}/{total}'**
+  String studentQuizHeaderProgress(int current, int total, int answered);
+
+  /// Quiz header palette button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Question palette'**
+  String get studentQuizQuestionPalette;
+
+  /// studentLearningCategory
+  ///
+  /// In en, this message translates to:
+  /// **'MODULES & COURSES'**
+  String get studentLearningCategory;
+
+  /// studentLearningTitle
+  ///
+  /// In en, this message translates to:
+  /// **'My learning'**
+  String get studentLearningTitle;
+
+  /// studentLearningLoadError
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your learning content'**
+  String get studentLearningLoadError;
+
+  /// studentLearningRefreshFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh. Showing previously loaded courses.'**
+  String get studentLearningRefreshFailed;
+
+  /// studentLearningMyCourses
+  ///
+  /// In en, this message translates to:
+  /// **'My courses'**
+  String get studentLearningMyCourses;
+
+  /// studentLearningRecent
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get studentLearningRecent;
+
+  /// studentLearningRecommended
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for you'**
+  String get studentLearningRecommended;
+
+  /// studentLearningEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t joined any courses yet'**
+  String get studentLearningEmptyTitle;
+
+  /// studentLearningEmptyMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Explore courses that suit you.'**
+  String get studentLearningEmptyMessage;
+
+  /// studentLearningExploreCourses
+  ///
+  /// In en, this message translates to:
+  /// **'Explore courses'**
+  String get studentLearningExploreCourses;
+
+  /// studentLearningEmptyAll
+  ///
+  /// In en, this message translates to:
+  /// **'No courses.'**
+  String get studentLearningEmptyAll;
+
+  /// studentLearningEmptyInProgress
+  ///
+  /// In en, this message translates to:
+  /// **'No courses in progress.'**
+  String get studentLearningEmptyInProgress;
+
+  /// studentLearningEmptyCompleted
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t completed any courses yet.'**
+  String get studentLearningEmptyCompleted;
+
+  /// studentLearningEmptyUpcoming
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming courses.'**
+  String get studentLearningEmptyUpcoming;
+
+  /// studentCourseHeroCompleted
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get studentCourseHeroCompleted;
+
+  /// studentCourseHeroInProgress
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get studentCourseHeroInProgress;
+
+  /// studentCourseHeroNotStarted
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get studentCourseHeroNotStarted;
+
+  /// studentCourseHeroStudents
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students'**
+  String studentCourseHeroStudents(String count);
+
+  /// Tooltip nút đóng drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Close menu'**
+  String get drawerCloseMenu;
+
+  /// Achievement screen: badge section failed to load while other sections loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load badges. Please try again.'**
+  String get studentAchievementBadgesLoadFailed;
+
+  /// Nhãn checkbox đăng xuất thiết bị khác khi đổi mật khẩu
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of other devices'**
+  String get authChangePasswordRevokeOthers;
+
+  /// Mô tả checkbox đăng xuất thiết bị khác
+  ///
+  /// In en, this message translates to:
+  /// **'All other sign-in sessions will be signed out'**
+  String get authChangePasswordRevokeOthersHint;
+
+  /// Badge email đã xác thực trong màn sửa hồ sơ
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get authEditProfileEmailVerified;
 }
 
 class _AppLocalizationsDelegate

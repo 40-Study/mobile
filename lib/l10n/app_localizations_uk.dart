@@ -4261,4 +4261,1155 @@ class AppLocalizationsUk extends AppLocalizations {
   String studentHelpEmailOpenFailed(String email) {
     return 'Could not open an email app. Please email $email.';
   }
+
+  @override
+  String get studentCoinsTitle => 'My coins';
+
+  @override
+  String studentCoinsBalance(String amount) {
+    return 'Balance: $amount coins';
+  }
+
+  @override
+  String get studentCoinsHistory => 'Transaction history';
+
+  @override
+  String get studentCoinsTransaction => 'Coin transaction';
+
+  @override
+  String get studentCoinsEmpty => 'No transactions yet';
+
+  @override
+  String get studentCoinsRewards => 'Coin rewards';
+
+  @override
+  String get studentCoinsRewardsEmpty => 'No rewards available';
+
+  @override
+  String studentCoinsCost(String amount) {
+    return '$amount coins';
+  }
+
+  @override
+  String get studentCoinsRedeem => 'Redeem';
+
+  @override
+  String studentCoinsConfirm(String title, String amount) {
+    return 'Redeem $title for $amount coins?';
+  }
+
+  @override
+  String get studentCoinsCancel => 'Cancel';
+
+  @override
+  String get studentCoinsSuccess => 'Reward redeemed. View it in My vouchers.';
+
+  @override
+  String get studentCoinsInsufficient => 'Not enough coins';
+
+  @override
+  String get studentCoinsOutOfStock => 'Out of stock';
+
+  @override
+  String get studentCoinsOwned => 'You already own this voucher';
+
+  @override
+  String get studentCoinsUnavailable => 'Reward unavailable';
+
+  @override
+  String get studentCoinsMore => 'Load more';
+
+  @override
+  String get studentVoucherTitle => 'My vouchers';
+
+  @override
+  String get studentVoucherEmpty => 'No vouchers yet';
+
+  @override
+  String get studentVoucherWeb => 'Use when buying courses on the web.';
+
+  @override
+  String get studentVoucherActive => 'Eligible to use';
+
+  @override
+  String get studentVoucherInactive => 'Inactive';
+
+  @override
+  String get studentVoucherExpired => 'Expired';
+
+  @override
+  String get studentVoucherUnavailable => 'Currently unavailable';
+
+  @override
+  String get studentVoucherUsageNote =>
+      'Personal usage history is unavailable. Eligibility is checked by the server.';
+
+  @override
+  String studentVoucherDiscount(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String studentVoucherPoints(String amount) {
+    return '$amount points';
+  }
+
+  @override
+  String get studentVoucherNoData => 'Discount information unavailable';
+
+  @override
+  String studentVoucherExpiry(String date) {
+    return 'Expires: $date';
+  }
+
+  @override
+  String get studentVoucherNoExpiry => 'No expiry date';
+
+  @override
+  String get studentVoucherCopy => 'Copy code';
+
+  @override
+  String get studentVoucherCopied => 'Code copied';
+
+  @override
+  String get studentVoucherCopyFailed =>
+      'Could not copy. Select the code to copy manually.';
+
+  @override
+  String get studentLeaderboardTitle => 'Leaderboard';
+
+  @override
+  String get studentLeaderboardScope => 'Scope';
+
+  @override
+  String get studentLeaderboardGlobal => 'All students';
+
+  @override
+  String get studentLeaderboardWeekly => 'Week';
+
+  @override
+  String get studentLeaderboardMonthly => 'Month';
+
+  @override
+  String get studentLeaderboardAllTime => 'All time';
+
+  @override
+  String get studentLeaderboardMyRank => 'My rank';
+
+  @override
+  String get studentLeaderboardUnranked => 'No rank data for this period.';
+
+  @override
+  String get studentLeaderboardClassUnranked =>
+      'Your rank is unavailable in the top 100 for this class.';
+
+  @override
+  String get studentLeaderboardEmpty => 'No learners on this leaderboard yet.';
+
+  @override
+  String get studentLeaderboardAnonymous => 'Anonymous learner';
+
+  @override
+  String get studentLeaderboardTopLimit => 'Showing up to 100 learners.';
+
+  @override
+  String get studentLeaderboardClassesError => 'Could not load class choices.';
+
+  @override
+  String get studentLeaderboardMyRankError => 'Could not load your rank.';
+
+  @override
+  String get studentLeaderboardUnavailable =>
+      'This leaderboard is unavailable or you no longer have access.';
+
+  @override
+  String studentLeaderboardPoints(int points) {
+    return '$points points';
+  }
+
+  @override
+  String studentLeaderboardRank(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String studentLeaderboardPointsCount(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentPublicProfileTitle => 'Public profile';
+
+  @override
+  String get studentPublicProfilePrivate => 'This profile is private.';
+
+  @override
+  String get studentPublicProfileNotFound => 'Profile not found.';
+
+  @override
+  String studentPublicProfileJoined(String date) {
+    return 'Joined: $date';
+  }
+
+  @override
+  String get studentPublicProfileLevel => 'Level';
+
+  @override
+  String get studentPublicProfilePoints => 'Points';
+
+  @override
+  String get studentPublicProfileStreak => 'Daily streak';
+
+  @override
+  String get studentPublicProfileCourseCount => 'Courses completed';
+
+  @override
+  String get studentPublicProfileAchievements => 'Featured achievements';
+
+  @override
+  String get studentPublicProfileCourses => 'Completed courses';
+
+  @override
+  String get studentPublicProfileActivity => 'Learning activity';
+
+  @override
+  String studentPublicProfileActivityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentPublicProfileEmpty => 'No data yet.';
+
+  @override
+  String get studentCertVerifyTitle => 'Verify certificate';
+
+  @override
+  String get studentCertVerifyNumber => 'Certificate number';
+
+  @override
+  String get studentCertVerifySubmit => 'Verify';
+
+  @override
+  String get studentCertVerifyRequired => 'Enter a certificate number.';
+
+  @override
+  String get studentCertVerifyValid => 'Valid certificate';
+
+  @override
+  String get studentCertVerifyInvalid =>
+      'Invalid certificate or certificate not found.';
+
+  @override
+  String get studentCertVerifyRevoked => 'This certificate has been revoked.';
+
+  @override
+  String get studentCertVerifyName => 'Learner';
+
+  @override
+  String get studentCertVerifyCourse => 'Course';
+
+  @override
+  String studentCertVerifyIssued(String date) {
+    return 'Issued on: $date';
+  }
+
+  @override
+  String get studentDiscussionForumTitle => 'Discussion forum';
+
+  @override
+  String get studentDiscussionDetailTitle => 'Discussion';
+
+  @override
+  String get studentDiscussionLessonTab => 'Q&A';
+
+  @override
+  String get studentDiscussionCategoryAll => 'All';
+
+  @override
+  String get studentDiscussionCategoryProgramming => 'Programming';
+
+  @override
+  String get studentDiscussionCategoryDesign => 'Design';
+
+  @override
+  String get studentDiscussionCategoryLearningTips => 'Learning tips';
+
+  @override
+  String get studentDiscussionCategoryProject => 'Projects';
+
+  @override
+  String get studentDiscussionCategoryQna => 'Q&A';
+
+  @override
+  String get studentDiscussionCategoryGeneral => 'General';
+
+  @override
+  String get studentDiscussionForumEmpty => 'No posts yet.';
+
+  @override
+  String get studentDiscussionLessonEmpty =>
+      'No questions for this lesson yet. Ask the first one!';
+
+  @override
+  String get studentDiscussionNewPost => 'New post';
+
+  @override
+  String get studentDiscussionAskQuestion => 'Ask a question';
+
+  @override
+  String get studentDiscussionTitleLabel => 'Title';
+
+  @override
+  String get studentDiscussionContentLabel => 'Content';
+
+  @override
+  String get studentDiscussionCategoryLabel => 'Category';
+
+  @override
+  String studentDiscussionTitleTooShort(int min) {
+    return 'Title must be at least $min characters';
+  }
+
+  @override
+  String studentDiscussionTitleTooLong(int max) {
+    return 'Title must be at most $max characters';
+  }
+
+  @override
+  String get studentDiscussionContentRequired => 'Please enter content';
+
+  @override
+  String get studentDiscussionSubmit => 'Post';
+
+  @override
+  String get studentDiscussionPosted => 'Posted';
+
+  @override
+  String get studentDiscussionSubmitFailed =>
+      'Could not post. Please try again.';
+
+  @override
+  String studentDiscussionReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentDiscussionUpvote => 'Mark as helpful';
+
+  @override
+  String get studentDiscussionRemoveUpvote => 'Remove helpful mark';
+
+  @override
+  String get studentDiscussionAuthorUnknown => 'User';
+
+  @override
+  String studentDiscussionCommentsTitle(int count) {
+    return 'Comments ($count)';
+  }
+
+  @override
+  String get studentDiscussionCommentsEmpty => 'No comments yet.';
+
+  @override
+  String get studentDiscussionCommentHint => 'Write a comment...';
+
+  @override
+  String get studentDiscussionCommentSend => 'Send comment';
+
+  @override
+  String get studentDiscussionCommentFailed =>
+      'Could not send the comment. Please try again.';
+
+  @override
+  String get studentDiscussionDelete => 'Delete';
+
+  @override
+  String get studentDiscussionDeletePostTitle => 'Delete this post?';
+
+  @override
+  String get studentDiscussionDeletePostMessage =>
+      'The post and its comments will be removed. This cannot be undone.';
+
+  @override
+  String get studentDiscussionDeleteCommentTitle => 'Delete this comment?';
+
+  @override
+  String get studentDiscussionDeleteCommentMessage => 'This cannot be undone.';
+
+  @override
+  String get studentDiscussionDeleted => 'Deleted';
+
+  @override
+  String get studentDiscussionForbidden =>
+      'You don\'t have permission to do this.';
+
+  @override
+  String get studentDiscussionNotEnrolled =>
+      'Enroll in the course to view and ask questions.';
+
+  @override
+  String get studentDiscussionNotFound =>
+      'This post doesn\'t exist or has been removed.';
+
+  @override
+  String get studentDiscussionLessonNotFound => 'Lesson not found.';
+
+  @override
+  String get studentDiscussionLoadMore => 'Load more';
+
+  @override
+  String get studentDiscussionLoadMoreFailed => 'Could not load more.';
+
+  @override
+  String get studentDiscussionActionFailed =>
+      'Could not update. Please try again.';
+
+  @override
+  String get studentDiscussionRefreshFailed =>
+      'Could not refresh; showing previous data.';
+
+  @override
+  String get studentDiscussionOpenDetail => 'View discussion';
+
+  @override
+  String get studentCoinsPending =>
+      'Your previous redemption is still processing. Try again shortly.';
+
+  @override
+  String get studentLiveRoomTitle => 'Live class';
+
+  @override
+  String get studentLiveLoading => 'Joining the class…';
+
+  @override
+  String get studentLiveConnecting => 'Connecting to the classroom…';
+
+  @override
+  String get studentLiveReconnecting => 'Connection lost, reconnecting…';
+
+  @override
+  String get studentLiveDisconnected =>
+      'You were disconnected from the classroom.';
+
+  @override
+  String get studentLiveReconnectButton => 'Reconnect';
+
+  @override
+  String get studentLiveWaitingTeacher =>
+      'The teacher hasn\'t turned on the camera or shared the screen yet.';
+
+  @override
+  String get studentLiveAudioActive => 'You can hear the teacher\'s audio';
+
+  @override
+  String studentLiveScreenShareLabel(String name) {
+    return '$name · Screen';
+  }
+
+  @override
+  String get studentLiveViewOnlyHint =>
+      'You are watching and listening. Your mic and camera stay off.';
+
+  @override
+  String studentLiveParticipantCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other people in the room',
+      one: '1 other person in the room',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentLiveLeaveButton => 'Leave class';
+
+  @override
+  String get studentLiveBackButton => 'Go back';
+
+  @override
+  String get studentLiveErrorNotStarted =>
+      'The class hasn\'t started yet. Come back when the teacher starts it.';
+
+  @override
+  String get studentLiveErrorEnded => 'This class has ended.';
+
+  @override
+  String get studentLiveErrorNotMember =>
+      'You are not in the class for this session.';
+
+  @override
+  String get studentLiveErrorKicked =>
+      'The teacher removed you from this class.';
+
+  @override
+  String get studentLiveErrorFull =>
+      'The classroom is full. Please try again later.';
+
+  @override
+  String get studentLiveErrorNotFound => 'This class could not be found.';
+
+  @override
+  String get studentLiveErrorUnavailable =>
+      'Live classes are not available right now. Please try again later.';
+
+  @override
+  String get studentLiveErrorConnectFailed =>
+      'Couldn\'t connect to the classroom. Check your network and try again.';
+
+  @override
+  String get studentLiveErrorDuplicate =>
+      'You joined this class on another device.';
+
+  @override
+  String get studentLiveJoinButton => 'Join live class';
+
+  @override
+  String get studentLiveNowTitle => 'Live now';
+
+  @override
+  String get studentLiveSessionsError => 'Couldn\'t load live classes.';
+
+  @override
+  String get studentLiveUntitled => 'Live session';
+
+  @override
+  String get studentContestsTitle => 'Contests';
+
+  @override
+  String get studentContestTabAll => 'All';
+
+  @override
+  String get studentContestTabActive => 'Ongoing';
+
+  @override
+  String get studentContestTabUpcoming => 'Upcoming';
+
+  @override
+  String get studentContestTabEnded => 'Ended';
+
+  @override
+  String get studentContestTabFinalized => 'Results out';
+
+  @override
+  String get studentContestTabMine => 'My contests';
+
+  @override
+  String get studentContestEmpty => 'No contests yet';
+
+  @override
+  String get studentContestEmptyMine => 'You have not joined any contest yet';
+
+  @override
+  String get studentContestEmptyFiltered => 'No contests in this tab';
+
+  @override
+  String get studentContestLoadFailed => 'Could not load contests';
+
+  @override
+  String get studentContestLoadMore => 'Load more';
+
+  @override
+  String get studentContestTypeQuiz => 'Quiz';
+
+  @override
+  String get studentContestTypeCoding => 'Coding';
+
+  @override
+  String get studentContestPhaseUpcoming => 'Upcoming';
+
+  @override
+  String get studentContestPhaseActive => 'Ongoing';
+
+  @override
+  String get studentContestPhaseEnded => 'Ended';
+
+  @override
+  String get studentContestPhaseFinalized => 'Results out';
+
+  @override
+  String get studentContestPhaseOther => 'Unavailable';
+
+  @override
+  String studentContestStartsAt(String time) {
+    return 'Starts: $time';
+  }
+
+  @override
+  String studentContestEndsAt(String time) {
+    return 'Ends: $time';
+  }
+
+  @override
+  String studentContestDuration(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentContestQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentContestParticipants(int count) {
+    return '$count participants';
+  }
+
+  @override
+  String studentContestParticipantsMax(int count, int max) {
+    return '$count/$max participants';
+  }
+
+  @override
+  String studentContestCourse(String title) {
+    return 'Course: $title';
+  }
+
+  @override
+  String get studentContestDetailTitle => 'Contest';
+
+  @override
+  String get studentContestDescription => 'Description';
+
+  @override
+  String get studentContestSchedule => 'Schedule';
+
+  @override
+  String get studentContestPrizes => 'Prizes';
+
+  @override
+  String studentContestPrizeRank(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String studentContestPrizeRankRange(int from, int to) {
+    return 'Rank $from–$to';
+  }
+
+  @override
+  String get studentContestPrizeCertificate => 'Certificate';
+
+  @override
+  String studentContestPrizeVoucher(String name) {
+    return 'Voucher: $name';
+  }
+
+  @override
+  String studentContestCertificateMin(String percent) {
+    return 'Certificate for scores from $percent';
+  }
+
+  @override
+  String get studentContestCodingOnWeb =>
+      'Coding contests are done on the 40Study website.';
+
+  @override
+  String get studentContestJoin => 'Join contest';
+
+  @override
+  String get studentContestStart => 'Start';
+
+  @override
+  String get studentContestContinue => 'Continue';
+
+  @override
+  String get studentContestViewResult => 'View result';
+
+  @override
+  String get studentContestViewCertificate => 'View certificate';
+
+  @override
+  String get studentContestViewLeaderboard => 'Leaderboard';
+
+  @override
+  String studentContestRegisteredUpcoming(String time) {
+    return 'You are registered. The contest starts at $time.';
+  }
+
+  @override
+  String get studentContestRegisteredMissed =>
+      'You registered but did not take the contest in time.';
+
+  @override
+  String get studentContestExpiredInfo =>
+      'Your time ran out; this attempt was not counted.';
+
+  @override
+  String get studentContestBlockLogin => 'Sign in to join this contest.';
+
+  @override
+  String get studentContestBlockRole => 'Only students can join contests.';
+
+  @override
+  String get studentContestBlockOwner =>
+      'You created this contest so you cannot join it.';
+
+  @override
+  String get studentContestBlockCourse =>
+      'This contest is only for students of the linked course.';
+
+  @override
+  String get studentContestBlockFull => 'This contest is full.';
+
+  @override
+  String get studentContestBlockClosed => 'Registration is closed.';
+
+  @override
+  String get studentContestBlockUnknown =>
+      'You cannot join this contest right now.';
+
+  @override
+  String studentContestJoinFailed(String reason) {
+    return 'Could not join: $reason';
+  }
+
+  @override
+  String get studentContestNotFound => 'Contest not found.';
+
+  @override
+  String get studentContestErrorNotActive =>
+      'The contest is not open for taking right now.';
+
+  @override
+  String get studentContestErrorNotJoined =>
+      'You have not registered for this contest.';
+
+  @override
+  String get studentContestErrorAlreadySubmitted =>
+      'You have already submitted.';
+
+  @override
+  String get studentContestErrorDeadline => 'Time is up for this attempt.';
+
+  @override
+  String get studentContestErrorRateLimited =>
+      'Too many requests. Please wait a moment.';
+
+  @override
+  String get studentContestReadyTitle => 'Ready to start?';
+
+  @override
+  String get studentContestReadyBody =>
+      'The timer starts when you tap Start and the server keeps the time. When time runs out your answers are submitted automatically. You can submit only once.';
+
+  @override
+  String get studentContestPreparing => 'Preparing questions…';
+
+  @override
+  String get studentContestStartFailed => 'Could not start the contest';
+
+  @override
+  String studentContestAnswered(int answered, int total) {
+    return 'Answered $answered/$total';
+  }
+
+  @override
+  String get studentContestTimeLeft => 'Time left';
+
+  @override
+  String get studentContestSubmit => 'Submit';
+
+  @override
+  String get studentContestSubmitting => 'Submitting…';
+
+  @override
+  String get studentContestSubmitConfirmTitle => 'Submit your answers?';
+
+  @override
+  String studentContestSubmitConfirmBody(int answered, int total) {
+    return 'You answered $answered/$total questions. You cannot change answers after submitting.';
+  }
+
+  @override
+  String get studentContestKeepWorking => 'Keep working';
+
+  @override
+  String studentContestSubmitFailed(String reason) {
+    return 'Submission failed, your answers are kept. $reason';
+  }
+
+  @override
+  String get studentContestRetrySubmit => 'Submit again';
+
+  @override
+  String get studentContestTimeUp => 'Time is up. Submitting your answers…';
+
+  @override
+  String get studentContestTimeUpRetry =>
+      'Time is up. Submit again before the grace period ends.';
+
+  @override
+  String studentContestQuestionLabel(int index) {
+    return 'Question $index';
+  }
+
+  @override
+  String studentContestPoints(String points) {
+    return '$points pts';
+  }
+
+  @override
+  String get studentContestHintSingle => 'Choose one answer';
+
+  @override
+  String get studentContestHintMultiple => 'Choose all correct answers';
+
+  @override
+  String get studentContestHintTrueFalse => 'True or false';
+
+  @override
+  String get studentContestHintFill => 'Type your answer';
+
+  @override
+  String get studentContestHintUnsupported =>
+      'This question type is not supported in the app and will be left blank.';
+
+  @override
+  String get studentContestNoQuestions => 'This contest has no questions.';
+
+  @override
+  String get studentContestAnswerPlaceholder => 'Your answer…';
+
+  @override
+  String get studentContestLeaveTitle => 'Leave the contest?';
+
+  @override
+  String get studentContestLeaveBody =>
+      'The timer keeps running on the server. You can come back while time remains.';
+
+  @override
+  String get studentContestLeave => 'Leave';
+
+  @override
+  String get studentContestSubmittedTitle => 'Submitted';
+
+  @override
+  String get studentContestAutoSubmittedTitle =>
+      'Time is up, your answers were submitted';
+
+  @override
+  String studentContestServerScore(String score, String total) {
+    return 'Score from server: $score/$total';
+  }
+
+  @override
+  String get studentContestAlreadySubmittedBody =>
+      'Each participant can submit only once.';
+
+  @override
+  String get studentContestExpiredTitle => 'Time is up';
+
+  @override
+  String get studentContestBackToContest => 'Back to contest';
+
+  @override
+  String get studentContestResultTitle => 'Your result';
+
+  @override
+  String get studentContestResultScore => 'Score';
+
+  @override
+  String get studentContestResultPercent => 'Percent';
+
+  @override
+  String get studentContestResultTime => 'Time';
+
+  @override
+  String get studentContestResultRank => 'Rank';
+
+  @override
+  String get studentContestRankPending => 'Pending';
+
+  @override
+  String studentContestSubmittedAt(String time) {
+    return 'Submitted at $time';
+  }
+
+  @override
+  String get studentContestNoResult =>
+      'You have not submitted this contest yet.';
+
+  @override
+  String get studentContestResultLoadFailed => 'Could not load your result';
+
+  @override
+  String get studentContestAwardTitle => 'Your award';
+
+  @override
+  String studentContestAwardCertificate(String number) {
+    return 'Certificate no. $number';
+  }
+
+  @override
+  String studentContestAwardVoucherCode(String code) {
+    return 'Code: $code';
+  }
+
+  @override
+  String get studentContestNoAwardFinalized =>
+      'Results are final. You did not win a prize this time.';
+
+  @override
+  String get studentContestAwardPending =>
+      'Rank and prizes are available after results are finalized.';
+
+  @override
+  String get studentContestReviewTitle => 'Answers and explanations';
+
+  @override
+  String studentContestAnswersAt(String time) {
+    return 'Answers will be published at $time.';
+  }
+
+  @override
+  String get studentContestAnswersPending =>
+      'Answers are published after the contest ends.';
+
+  @override
+  String studentContestReviewYourAnswer(String answer) {
+    return 'Your answer: $answer';
+  }
+
+  @override
+  String get studentContestReviewNoAnswer => 'No answer';
+
+  @override
+  String studentContestReviewAccepted(String answers) {
+    return 'Accepted answers: $answers';
+  }
+
+  @override
+  String get studentContestReviewCorrect => 'Correct';
+
+  @override
+  String get studentContestReviewWrong => 'Incorrect';
+
+  @override
+  String studentContestReviewExplanation(String text) {
+    return 'Explanation: $text';
+  }
+
+  @override
+  String get studentContestReviewCorrectOption => 'Correct answer';
+
+  @override
+  String get studentContestReviewYourOption => 'Your choice';
+
+  @override
+  String get studentContestLeaderboardTitle => 'Leaderboard';
+
+  @override
+  String get studentContestLeaderboardEmpty => 'No ranked participants yet';
+
+  @override
+  String get studentContestLeaderboardHidden =>
+      'The leaderboard is shown after the contest ends.';
+
+  @override
+  String get studentContestLeaderboardLive => 'Live ranking, not final yet';
+
+  @override
+  String get studentContestLeaderboardFinal => 'Final ranking';
+
+  @override
+  String get studentContestLeaderboardLoadFailed =>
+      'Could not load the leaderboard';
+
+  @override
+  String get studentContestYou => 'You';
+
+  @override
+  String get studentContestCertificateTitle => 'Contest certificate';
+
+  @override
+  String get studentContestCertificateNone =>
+      'You have no certificate for this contest.';
+
+  @override
+  String get studentContestCertificateLoadFailed =>
+      'Could not load the certificate';
+
+  @override
+  String get studentContestCertificateAwarded =>
+      'is awarded this certificate for';
+
+  @override
+  String studentContestCertificateRank(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String studentContestCertificateNumber(String number) {
+    return 'Certificate no.: $number';
+  }
+
+  @override
+  String studentContestCertificateIssued(String date) {
+    return 'Issued: $date';
+  }
+
+  @override
+  String get drawerNotifications => 'Notifications';
+
+  @override
+  String get drawerBookmarks => 'Saved';
+
+  @override
+  String get drawerSearch => 'Search';
+
+  @override
+  String get drawerSettings => 'Settings';
+
+  @override
+  String get drawerHelp => 'Help';
+
+  @override
+  String get drawerLogout => 'Sign out';
+
+  @override
+  String get drawerStudyCommunitySection => 'Study & community';
+
+  @override
+  String get studentQuizSkip => 'Skip';
+
+  @override
+  String get studentQuizContinue => 'Continue';
+
+  @override
+  String get studentQuizConfirmSubmitTitle => 'Submit quiz?';
+
+  @override
+  String studentQuizConfirmUnanswered(int count) {
+    return 'You have $count unanswered question(s).\n\nAre you sure you want to submit now?';
+  }
+
+  @override
+  String studentQuizConfirmUnansweredFlagged(int count, int flagged) {
+    return 'You have $count unanswered question(s) and $flagged flagged for review.\n\nAre you sure you want to submit now?';
+  }
+
+  @override
+  String studentQuizConfirmFlagged(int flagged) {
+    return 'You have $flagged question(s) flagged for review.\n\nAre you sure you want to submit now?';
+  }
+
+  @override
+  String get studentQuizKeepWorking => 'Keep working';
+
+  @override
+  String get studentQuizSubmitNow => 'Submit now';
+
+  @override
+  String studentQuizHeaderProgress(int current, int total, int answered) {
+    return 'Question $current/$total • Answered $answered/$total';
+  }
+
+  @override
+  String get studentQuizQuestionPalette => 'Question palette';
+
+  @override
+  String get studentLearningCategory => 'MODULES & COURSES';
+
+  @override
+  String get studentLearningTitle => 'My learning';
+
+  @override
+  String get studentLearningLoadError => 'Couldn\'t load your learning content';
+
+  @override
+  String get studentLearningRefreshFailed =>
+      'Couldn\'t refresh. Showing previously loaded courses.';
+
+  @override
+  String get studentLearningMyCourses => 'My courses';
+
+  @override
+  String get studentLearningRecent => 'Recent';
+
+  @override
+  String get studentLearningRecommended => 'Recommended for you';
+
+  @override
+  String get studentLearningEmptyTitle => 'You haven\'t joined any courses yet';
+
+  @override
+  String get studentLearningEmptyMessage => 'Explore courses that suit you.';
+
+  @override
+  String get studentLearningExploreCourses => 'Explore courses';
+
+  @override
+  String get studentLearningEmptyAll => 'No courses.';
+
+  @override
+  String get studentLearningEmptyInProgress => 'No courses in progress.';
+
+  @override
+  String get studentLearningEmptyCompleted =>
+      'You haven\'t completed any courses yet.';
+
+  @override
+  String get studentLearningEmptyUpcoming => 'No upcoming courses.';
+
+  @override
+  String get studentCourseHeroCompleted => 'Completed';
+
+  @override
+  String get studentCourseHeroInProgress => 'In progress';
+
+  @override
+  String get studentCourseHeroNotStarted => 'Not started';
+
+  @override
+  String studentCourseHeroStudents(String count) {
+    return '$count students';
+  }
+
+  @override
+  String get drawerCloseMenu => 'Close menu';
+
+  @override
+  String get studentAchievementBadgesLoadFailed =>
+      'Couldn\'t load badges. Please try again.';
+
+  @override
+  String get authChangePasswordRevokeOthers => 'Sign out of other devices';
+
+  @override
+  String get authChangePasswordRevokeOthersHint =>
+      'All other sign-in sessions will be signed out';
+
+  @override
+  String get authEditProfileEmailVerified => 'Verified';
 }
