@@ -15,6 +15,7 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:study/data/bookmark_storage.dart' as _i830;
 import 'package:study/data/last_accessed_course_storage.dart' as _i340;
+import 'package:study/data/locale_storage.dart' as _i351;
 import 'package:study/data/onboarding_storage.dart' as _i38;
 import 'package:study/data/theme_storage.dart' as _i1013;
 import 'package:study/di/di_app_module.dart' as _i183;
@@ -22,16 +23,21 @@ import 'package:study/di/di_bloc_module.dart' as _i125;
 import 'package:study/di/di_data_module.dart' as _i207;
 import 'package:study/di/di_network_module.dart' as _i541;
 import 'package:study/di/di_repository_module.dart' as _i169;
+import 'package:study/di/modules/notes_reviews_module.dart' as _i808;
+import 'package:study/di/modules/student_records_module.dart' as _i551;
+import 'package:study/di/modules/teacher_profile_module.dart' as _i802;
 import 'package:study/features/auth/data/auth_api_client.dart' as _i384;
 import 'package:study/features/auth/data/auth_storage.dart' as _i450;
 import 'package:study/features/auth/data/session_expired_notifier.dart'
     as _i785;
 import 'package:study/features/auth/repository/auth_repository.dart' as _i584;
 import 'package:study/features/course/data/course_api_client.dart' as _i511;
+import 'package:study/features/course/data/note_api_client.dart' as _i618;
 import 'package:study/features/course/repository/course_repository.dart'
     as _i1065;
 import 'package:study/features/course/repository/course_repository_impl.dart'
     as _i38;
+import 'package:study/features/course/repository/note_repository.dart' as _i288;
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart' as _i661;
 import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart'
     as _i510;
@@ -58,6 +64,8 @@ import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart'
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart'
     as _i105;
 import 'package:study/features/student/bloc/home/home_bloc.dart' as _i144;
+import 'package:study/features/student/bloc/instructor/instructor_profile_cubit.dart'
+    as _i751;
 import 'package:study/features/student/bloc/learning/learning_bloc.dart'
     as _i264;
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart' as _i729;
@@ -69,9 +77,17 @@ import 'package:study/features/student/bloc/schedule/schedule_bloc.dart'
 import 'package:study/features/student/bloc/search/search_bloc.dart' as _i336;
 import 'package:study/features/student/data/quiz_result_storage.dart' as _i673;
 import 'package:study/features/student/data/student_api_client.dart' as _i583;
+import 'package:study/features/student/data/student_records_api_client.dart'
+    as _i175;
+import 'package:study/features/student/data/teacher_profile_api_client.dart'
+    as _i1004;
 import 'package:study/features/student/data/wishlist_api_client.dart' as _i625;
+import 'package:study/features/student/repository/student_records_repository.dart'
+    as _i970;
 import 'package:study/features/student/repository/student_repository.dart'
     as _i962;
+import 'package:study/features/student/repository/teacher_profile_repository.dart'
+    as _i466;
 import 'package:study/features/student/repository/wishlist_repository.dart'
     as _i691;
 import 'package:study/repository/onboarding_repository.dart' as _i812;
@@ -89,12 +105,16 @@ extension GetItInjectableX on _i174.GetIt {
     final dIDataModule = _$DIDataModule();
     final networkModule = _$NetworkModule();
     final repositoryModule = _$RepositoryModule();
+    final notesReviewsModule = _$NotesReviewsModule();
+    final studentRecordsModule = _$StudentRecordsModule();
+    final teacherProfileModule = _$TeacherProfileModule();
     final blocModule = _$BlocModule();
     gh.lazySingleton<_i409.GlobalKey<_i409.NavigatorState>>(
       () => dIAppModule.navigatorKey,
     );
     gh.lazySingleton<_i993.Talker>(() => dIAppModule.provideLogger());
     gh.lazySingleton<_i1013.ThemeStorage>(() => dIDataModule.themeStorage);
+    gh.lazySingleton<_i351.LocaleStorage>(() => dIDataModule.localeStorage);
     gh.lazySingleton<_i38.OnboardingStorage>(
       () => dIDataModule.onboardingStorage,
     );
@@ -122,6 +142,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i511.CourseApiClient>(
       () => networkModule.provideCourseApiClient(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i618.NoteApiClient>(
+      () => notesReviewsModule.provideNoteApiClient(gh<_i361.Dio>()),
+    );
     gh.factory<_i583.StudentApiClient>(
       () => repositoryModule.provideStudentApiClient(gh<_i361.Dio>()),
     );
@@ -130,6 +153,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i933.ParentHomeApiClient>(
       () => repositoryModule.provideParentHomeApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i175.StudentRecordsApiClient>(
+      () =>
+          studentRecordsModule.provideStudentRecordsApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i1004.TeacherProfileApiClient>(
+      () =>
+          teacherProfileModule.provideTeacherProfileApiClient(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i1065.CourseRepository>(
       () => _i38.CourseRepositoryImpl(gh<_i511.CourseApiClient>()),
@@ -162,11 +193,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i38.OnboardingStorage>(),
       ),
     );
+    gh.lazySingleton<_i466.TeacherProfileRepository>(
+      () => teacherProfileModule.provideTeacherProfileRepository(
+        gh<_i1004.TeacherProfileApiClient>(),
+      ),
+    );
     gh.lazySingleton<_i691.WishlistRepository>(
       () => repositoryModule.provideWishlistRepository(
         gh<_i625.WishlistApiClient>(),
         gh<_i830.BookmarkStorage>(),
       ),
+    );
+    gh.lazySingleton<_i970.StudentRecordsRepository>(
+      () => studentRecordsModule.provideStudentRecordsRepository(
+        gh<_i175.StudentRecordsApiClient>(),
+      ),
+    );
+    gh.lazySingleton<_i288.NoteRepository>(
+      () => notesReviewsModule.provideNoteRepository(gh<_i618.NoteApiClient>()),
     );
     gh.factory<_i661.ParentHomeBloc>(
       () => blocModule.parentHomeBloc(gh<_i90.ParentHomeRepository>()),
@@ -203,6 +247,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => blocModule.achievementBloc(
         gh<_i962.StudentRepository>(),
         gh<_i584.AuthRepository>(),
+      ),
+    );
+    gh.factory<_i751.InstructorProfileCubit>(
+      () => teacherProfileModule.provideInstructorProfileCubit(
+        gh<_i466.TeacherProfileRepository>(),
       ),
     );
     gh.factory<_i105.CourseDetailBloc>(
@@ -244,5 +293,11 @@ class _$DIDataModule extends _i207.DIDataModule {}
 class _$NetworkModule extends _i541.NetworkModule {}
 
 class _$RepositoryModule extends _i169.RepositoryModule {}
+
+class _$NotesReviewsModule extends _i808.NotesReviewsModule {}
+
+class _$StudentRecordsModule extends _i551.StudentRecordsModule {}
+
+class _$TeacherProfileModule extends _i802.TeacherProfileModule {}
 
 class _$BlocModule extends _i125.BlocModule {}

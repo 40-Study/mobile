@@ -8,8 +8,11 @@ import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
+import 'package:study/data/locale_storage.dart';
 import 'package:study/data/theme_storage.dart';
 import 'package:study/features/auth/bloc/account/account_cubit.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
@@ -71,7 +74,18 @@ import 'package:study/features/student/bloc/notification/notification_bloc.dart'
 import 'package:study/features/student/bloc/quiz/quiz_bloc.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/bloc/search/search_bloc.dart';
+import 'package:study/features/student/bloc/assignments/student_assignments_cubit.dart';
+import 'package:study/features/student/bloc/attendance/student_attendance_cubit.dart';
+import 'package:study/features/student/bloc/grades/student_grades_cubit.dart';
+import 'package:study/features/student/bloc/instructor/instructor_profile_cubit.dart';
+import 'package:study/features/student/data/models/student_attendance.dart';
+import 'package:study/features/student/presentation/attendance/student_attendance_screen.dart';
+import 'package:study/features/student/presentation/grades/student_grades_screen.dart';
+import 'package:study/features/student/repository/student_records_repository.dart';
+import 'package:study/features/student/repository/teacher_profile_repository.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
+import 'package:study/features/student/presentation/assignments/student_assignments_screen.dart';
 import 'package:study/features/student/presentation/achievement/achievement_screen.dart';
 import 'package:study/features/student/presentation/achievement/all_achievements_screen.dart';
 import 'package:study/features/student/presentation/achievement/all_certificates_screen.dart';
@@ -108,6 +122,12 @@ import 'package:study/theme/util.dart';
 class _AuthRepository extends Mock implements AuthRepository {}
 
 class _StudentRepository extends Mock implements StudentRepository {}
+
+class _TeacherProfileRepository extends Mock
+    implements TeacherProfileRepository {}
+
+class _StudentRecordsRepository extends Mock
+    implements StudentRecordsRepository {}
 
 class _CourseRepository extends Mock implements CourseRepository {}
 
@@ -240,6 +260,12 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const CertificateDetailScreen(certificate: _certificate),
   DailyGoalsScreen(date: DateTime(2026, 9, 27)),
   const SettingsScreen(),
+  const StudentAssignmentsScreen(),
+  const StudentGradesScreen(),
+  const StudentAttendanceScreen(),
+  const StudentAssignmentDetailScreen(
+    assignment: StudentAssignment(id: 'assignment', title: 'Bài tập lớp'),
+  ),
   const HelpCenterScreen(),
   const PortfolioScreen(),
   const PortfolioPreviewScreen(
@@ -254,6 +280,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
 
 late AuthRepository auth;
 late StudentRepository student;
+late StudentRecordsRepository records;
 late SharedPreferences prefs;
 
 Future<void> setUpScreenFixtures({int itemCount = 0}) async {
@@ -287,6 +314,9 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     () => student.getPendingAssignments(),
   ).thenAnswer((_) async => const Result.success([]));
   when(
+    () => student.getMyAssignments(),
+  ).thenAnswer((_) async => const Result.success([]));
+  when(
     () => student.getActiveEnrollments(),
   ).thenAnswer((_) async => const Result.success([]));
   when(
@@ -304,9 +334,13 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
   when(
     () => student.getContributions(any()),
   ).thenAnswer((_) async => const Result.success([]));
-  when(
-    () => student.getNotifications(page: any(named: 'page')),
-  ).thenAnswer((_) async => const Result.success((items: <NotificationModel>[], hasMore: false, unreadCount: 0)));
+  when(() => student.getNotifications(page: any(named: 'page'))).thenAnswer(
+    (_) async => const Result.success((
+      items: <NotificationModel>[],
+      hasMore: false,
+      unreadCount: 0,
+    )),
+  );
   when(
     () => student.notificationMutations,
   ).thenAnswer((_) => const Stream<void>.empty());
@@ -366,6 +400,26 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     )),
   );
   final di = GetIt.instance..registerSingleton<StudentRepository>(student);
+  // Hồ sơ giảng viên lỗi 404 → màn giảng viên hiện trạng thái không tìm thấy
+  final teacherProfile = _TeacherProfileRepository();
+  when(() => teacherProfile.getPublicProfile(any())).thenAnswer(
+    (_) async => const Result.failure(ServerFailure(statusCode: 404)),
+  );
+  di
+    ..registerSingleton<TeacherProfileRepository>(teacherProfile)
+    ..registerFactory<InstructorProfileCubit>(
+      () => InstructorProfileCubit(teacherProfile),
+    );
+  records = _StudentRecordsRepository();
+  when(
+    () => records.getMyGrades(classId: any(named: 'classId')),
+  ).thenAnswer((_) async => const Result.success([]));
+  when(() => records.getMyAttendances(page: any(named: 'page'))).thenAnswer(
+    (_) async => Result.success(
+      StudentAttendancePage(items: const [], page: 1, pageSize: 20, total: 0),
+    ),
+  );
+  di.registerSingleton<StudentRecordsRepository>(records);
   final parentLearning = _ParentLearningRepository();
   final familyInsights = _FamilyInsightsRepository();
   final parentHome = _ParentHomeRepository();
@@ -468,14 +522,14 @@ Future<void> pumpScreenFixture(
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (_) =>
-                AuthBloc(auth)..emit(
-                  // MainScreen cần profile, không còn default StudentShell
-                  const AuthAuthenticated(
-                    user: _user,
-                    activeProfile: ProfileModel(id: 'p', roleName: 'student'),
-                  ),
+            create: (_) => AuthBloc(auth)
+              ..emit(
+                // MainScreen cần profile, không còn default StudentShell
+                const AuthAuthenticated(
+                  user: _user,
+                  activeProfile: ProfileModel(id: 'p', roleName: 'student'),
                 ),
+              ),
           ),
           BlocProvider(
             create: (_) => ThemeCubit(
@@ -483,9 +537,15 @@ Future<void> pumpScreenFixture(
             ),
           ),
           BlocProvider(
+            create: (_) => LocaleCubit(SharedPreferencesLocaleStorage(prefs)),
+          ),
+          BlocProvider(
             create: (_) => AccountCubit(authRepository: auth)..loadAccount(),
           ),
           BlocProvider(create: (_) => HomeBloc(student)),
+          BlocProvider(create: (_) => StudentAssignmentsCubit(student)..load()),
+          BlocProvider(create: (_) => StudentGradesCubit(records)..load()),
+          BlocProvider(create: (_) => StudentAttendanceCubit(records)..load()),
           BlocProvider(
             create: (_) {
               final bloc = LearningBloc(student);
@@ -725,6 +785,12 @@ Future<void> _populateData(int count) async {
   when(
     () => student.getPendingAssignments(),
   ).thenAnswer((_) async => Result.success(assignments));
+  when(() => student.getMyAssignments()).thenAnswer(
+    (_) async => Result.success([
+      for (final a in assignments)
+        StudentAssignment(id: a.id, title: a.title, dueDate: a.dueDate),
+    ]),
+  );
   when(
     () => student.getActiveEnrollments(),
   ).thenAnswer((_) async => Result.success(enrollments));
@@ -800,8 +866,8 @@ Future<void> _populateData(int count) async {
   when(
     () => student.getUnreadNotificationCount(),
   ).thenAnswer((_) async => Result.success(count ~/ 2));
-  (GetIt.instance<WishlistRepository>() as _FakeWishlistRepository).items =
-      List.generate(
+  (GetIt.instance<WishlistRepository>() as _FakeWishlistRepository)
+      .items = List.generate(
     count,
     (i) => WishlistItemModel(
       id: 'wishlist-$i',

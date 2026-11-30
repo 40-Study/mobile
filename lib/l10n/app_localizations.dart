@@ -5978,6 +5978,1374 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sharing courses is not available in the app yet'**
   String get studentCourseShareUnavailable;
+
+  /// Language option: English
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// Language option that follows the device
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get settingsLanguageSystem;
+
+  /// Settings section title for family features
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get settingsFamily;
+
+  /// Settings item that opens the parent link screen
+  ///
+  /// In en, this message translates to:
+  /// **'Parent link'**
+  String get settingsFamilyLink;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  String get studentAssignmentsTitle;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments to complete'**
+  String get studentAssignmentsHomeTitle;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get studentAssignmentsSeeAll;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({count})'**
+  String studentAssignmentsTabLabel(String label, int count);
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get studentAssignmentStatusTodo;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get studentAssignmentStatusOverdue;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get studentAssignmentStatusSubmitted;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Graded'**
+  String get studentAssignmentStatusGraded;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting grade'**
+  String get studentAssignmentAwaitingGrade;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String studentAssignmentDaysLeft(int count);
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get studentAssignmentDueToday;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get studentAssignmentNoDue;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String studentAssignmentDueAt(String date);
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}/{max}'**
+  String studentAssignmentScore(String score, String max);
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted on the web at {time}'**
+  String studentAssignmentSubmittedAt(String time);
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted on the web'**
+  String get studentAssignmentSubmittedOnWeb;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Your teacher has not graded it yet.'**
+  String get studentAssignmentWaitingGrade;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Your teacher has graded this assignment.'**
+  String get studentAssignmentGradedMessage;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Submit this assignment on the 40Study website. The app does not support submitting yet.'**
+  String get studentAssignmentSubmitOnWeb;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline has passed, but late submissions are still accepted.'**
+  String get studentAssignmentLateAllowed;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline has passed.'**
+  String get studentAssignmentLateClosed;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get studentAssignmentTypeHomework;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get studentAssignmentTypeProject;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Live coding'**
+  String get studentAssignmentTypeLiveCoding;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get studentAssignmentDescription;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'No description yet.'**
+  String get studentAssignmentNoDescription;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Open course'**
+  String get studentAssignmentOpenCourse;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment details'**
+  String get studentAssignmentDetailTitle;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments here'**
+  String get studentAssignmentsEmptyTab;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'No pending assignments'**
+  String get studentAssignmentsEmptyHomeTitle;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Great! You have completed all assigned tasks.'**
+  String get studentAssignmentsEmptyHomeMessage;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load assignments'**
+  String get studentAssignmentsLoadFailed;
+
+  /// Student class assignments
+  ///
+  /// In en, this message translates to:
+  /// **'Class assignment'**
+  String get studentAssignmentCourseFallback;
+
+  /// studentSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search courses, lessons...'**
+  String get studentSearchHint;
+
+  /// studentSearchRecent
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get studentSearchRecent;
+
+  /// studentSearchClearAll
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get studentSearchClearAll;
+
+  /// studentSearchRecommended
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for you'**
+  String get studentSearchRecommended;
+
+  /// studentSearchPersonalized
+  ///
+  /// In en, this message translates to:
+  /// **'Personalized'**
+  String get studentSearchPersonalized;
+
+  /// studentSearchNoRecommendations
+  ///
+  /// In en, this message translates to:
+  /// **'No course recommendations yet'**
+  String get studentSearchNoRecommendations;
+
+  /// studentSearchNoResults
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get studentSearchNoResults;
+
+  /// studentSearchEmptyQuery
+  ///
+  /// In en, this message translates to:
+  /// **'No results for \"{query}\". Try another keyword.'**
+  String studentSearchEmptyQuery(String query);
+
+  /// studentSearchResultCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String studentSearchResultCount(int count);
+
+  /// studentSearchLessons
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String studentSearchLessons(int count);
+
+  /// studentSearchAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get studentSearchAll;
+
+  /// studentSearchCourse
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get studentSearchCourse;
+
+  /// studentSearchLesson
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get studentSearchLesson;
+
+  /// studentSearchQuiz
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get studentSearchQuiz;
+
+  /// studentSearchHistoryReason
+  ///
+  /// In en, this message translates to:
+  /// **'Related to your searches'**
+  String get studentSearchHistoryReason;
+
+  /// studentSearchLearningReason
+  ///
+  /// In en, this message translates to:
+  /// **'Related to your learning'**
+  String get studentSearchLearningReason;
+
+  /// studentSearchRatingReason
+  ///
+  /// In en, this message translates to:
+  /// **'Learner rating: {rating}'**
+  String studentSearchRatingReason(String rating);
+
+  /// studentSearchDiscoverReason
+  ///
+  /// In en, this message translates to:
+  /// **'Explore this course'**
+  String get studentSearchDiscoverReason;
+
+  /// studentHelpUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Live chat (Not available yet)'**
+  String get studentHelpUnavailable;
+
+  /// studentHelpUnavailableDescription
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is not available yet'**
+  String get studentHelpUnavailableDescription;
+
+  /// studentHelpEmailAddress
+  ///
+  /// In en, this message translates to:
+  /// **'support@fortex.edu.vn'**
+  String get studentHelpEmailAddress;
+
+  /// studentPortfolioDemo
+  ///
+  /// In en, this message translates to:
+  /// **'DEMO — Sample portfolio data'**
+  String get studentPortfolioDemo;
+
+  /// studentPortfolioUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio is not available yet'**
+  String get studentPortfolioUnavailable;
+
+  /// studentPortfolioAccountCategory
+  ///
+  /// In en, this message translates to:
+  /// **'STUDENT ACCOUNT'**
+  String get studentPortfolioAccountCategory;
+
+  /// studentPortfolioProfileTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get studentPortfolioProfileTitle;
+
+  /// studentGradesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'My grades'**
+  String get studentGradesTitle;
+
+  /// studentGradesEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No grades yet. Grades appear after your teacher marks your work.'**
+  String get studentGradesEmpty;
+
+  /// studentGradesNoData
+  ///
+  /// In en, this message translates to:
+  /// **'No data available'**
+  String get studentGradesNoData;
+
+  /// studentGradesGradedBy
+  ///
+  /// In en, this message translates to:
+  /// **'Graded by {name}'**
+  String studentGradesGradedBy(String name);
+
+  /// studentGradesScore
+  ///
+  /// In en, this message translates to:
+  /// **'{score}/{maxScore}'**
+  String studentGradesScore(String score, String maxScore);
+
+  /// studentAttendanceTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get studentAttendanceTitle;
+
+  /// studentAttendanceEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance records yet.'**
+  String get studentAttendanceEmpty;
+
+  /// studentAttendancePresent
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get studentAttendancePresent;
+
+  /// studentAttendanceAbsent
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get studentAttendanceAbsent;
+
+  /// studentAttendanceLate
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get studentAttendanceLate;
+
+  /// studentAttendanceExcused
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get studentAttendanceExcused;
+
+  /// studentAttendanceUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'No data available'**
+  String get studentAttendanceUnknown;
+
+  /// studentAttendanceLoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentAttendanceLoadMore;
+
+  /// studentAttendanceLateMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute late} other{{count} minutes late}}'**
+  String studentAttendanceLateMinutes(int count);
+
+  /// Lesson content tab: section and lesson position badge
+  ///
+  /// In en, this message translates to:
+  /// **'Section {section} • Lesson {lesson}'**
+  String studentLessonContentSectionLessonBadge(int section, int lesson);
+
+  /// Lesson content tab: lesson completed status
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get studentLessonContentStatusCompleted;
+
+  /// Lesson content tab: lesson not yet completed status
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get studentLessonContentStatusInProgress;
+
+  /// Lesson content tab: real lesson progress percentage
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson progress: {percent}%'**
+  String studentLessonContentProgressLabel(int percent);
+
+  /// Lesson content tab: sum of content durations
+  ///
+  /// In en, this message translates to:
+  /// **'Total duration: {duration}'**
+  String studentLessonContentTotalDuration(String duration);
+
+  /// Lesson content tab: lesson description block title
+  ///
+  /// In en, this message translates to:
+  /// **'About this lesson'**
+  String get studentLessonContentDescriptionTitle;
+
+  /// Lesson content tab: list of lesson contents title
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson outline'**
+  String get studentLessonContentOutlineTitle;
+
+  /// Lesson content tab: number of contents in lesson
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{count} parts}}'**
+  String studentLessonContentPartCount(int count);
+
+  /// Lesson content tab: no contents
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson has no content yet'**
+  String get studentLessonContentEmpty;
+
+  /// Lesson content type label: video
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get studentLessonContentTypeVideo;
+
+  /// Lesson content type label: article
+  ///
+  /// In en, this message translates to:
+  /// **'Article'**
+  String get studentLessonContentTypeArticle;
+
+  /// Lesson content type label: exercise
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get studentLessonContentTypeExercise;
+
+  /// Lesson content type label: quiz
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get studentLessonContentTypeQuiz;
+
+  /// Lesson content type label: livestream
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get studentLessonContentTypeLivestream;
+
+  /// Lesson content type label: unknown type
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get studentLessonContentTypeOther;
+
+  /// Lesson content item: content of a completed lesson
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed'**
+  String get studentLessonContentViewed;
+
+  /// Learning trend chart empty state
+  ///
+  /// In en, this message translates to:
+  /// **'No weekly study data yet'**
+  String get studentAchievementTrendNoData;
+
+  /// Total study time from total_study_time_minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Total study time: {minutes} min'**
+  String studentAchievementTotalStudyMinutes(int minutes);
+
+  /// Short weekday Monday
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get studentAchievementWeekdayMon;
+
+  /// Short weekday Tuesday
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get studentAchievementWeekdayTue;
+
+  /// Short weekday Wednesday
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get studentAchievementWeekdayWed;
+
+  /// Short weekday Thursday
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get studentAchievementWeekdayThu;
+
+  /// Short weekday Friday
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get studentAchievementWeekdayFri;
+
+  /// Short weekday Saturday
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get studentAchievementWeekdaySat;
+
+  /// Short weekday Sunday
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get studentAchievementWeekdaySun;
+
+  /// Uppercase level chip
+  ///
+  /// In en, this message translates to:
+  /// **'LEVEL {level}'**
+  String studentAchievementLevelBadge(int level);
+
+  /// Level label
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String studentAchievementLevelLabel(int level);
+
+  /// Progress bar caption towards next level
+  ///
+  /// In en, this message translates to:
+  /// **'Progress to level {level}'**
+  String studentAchievementLevelProgressTo(int level);
+
+  /// Percent progress within current level (backend level_progress)
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of level {level} completed'**
+  String studentAchievementLevelProgressHint(int percent, int level);
+
+  /// Shown when level_progress is 100
+  ///
+  /// In en, this message translates to:
+  /// **'Current level goal completed!'**
+  String get studentAchievementLevelProgressComplete;
+
+  /// Total XP (total_points)
+  ///
+  /// In en, this message translates to:
+  /// **'{xp} XP'**
+  String studentAchievementXpValue(String xp);
+
+  /// Total XP earned
+  ///
+  /// In en, this message translates to:
+  /// **'{xp} XP earned'**
+  String studentAchievementXpEarned(String xp);
+
+  /// Badge count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 badge} other{{count} badges}}'**
+  String studentAchievementBadgeCount(int count);
+
+  /// Unlocked badge count on home card
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 badge unlocked} other{{count} badges unlocked}}'**
+  String studentAchievementBadgesUnlocked(int count);
+
+  /// Home weekly card streak title
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1-day learning streak} other{{count}-day learning streak}}'**
+  String studentAchievementStreakTitle(int count);
+
+  /// Streak pod value
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String studentAchievementPodStreakValue(int count);
+
+  /// Streak pod label
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get studentAchievementPodStreakLabel;
+
+  /// Study hours pod value
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String studentAchievementPodHoursValue(String hours);
+
+  /// Study hours pod label
+  ///
+  /// In en, this message translates to:
+  /// **'Study time'**
+  String get studentAchievementPodHoursLabel;
+
+  /// Completed lessons pod value
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String studentAchievementPodLessonsValue(int count);
+
+  /// Completed lessons pod label
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get studentAchievementPodLessonsLabel;
+
+  /// Stats hero streak label
+  ///
+  /// In en, this message translates to:
+  /// **'day streak'**
+  String get studentAchievementHeroStreakLabel;
+
+  /// Stats hero completed courses label
+  ///
+  /// In en, this message translates to:
+  /// **'courses completed'**
+  String get studentAchievementHeroCoursesLabel;
+
+  /// Stats hero study hours label
+  ///
+  /// In en, this message translates to:
+  /// **'studied'**
+  String get studentAchievementHeroStudiedLabel;
+
+  /// Generic level progress caption
+  ///
+  /// In en, this message translates to:
+  /// **'Level progress'**
+  String get studentAchievementLevelProgress;
+
+  /// Continue learning card tag
+  ///
+  /// In en, this message translates to:
+  /// **'CONTINUE LEARNING'**
+  String get studentAchievementContinueTag;
+
+  /// Continue learning card when course title missing
+  ///
+  /// In en, this message translates to:
+  /// **'Your course'**
+  String get studentAchievementContinueCourseFallback;
+
+  /// Next lesson number on continue learning card
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number}'**
+  String studentAchievementContinueLesson(int number);
+
+  /// Section header for issued certificates
+  ///
+  /// In en, this message translates to:
+  /// **'Issued certificates'**
+  String get studentCertificateSectionIssued;
+
+  /// Empty category state
+  ///
+  /// In en, this message translates to:
+  /// **'No certificates in this category yet'**
+  String get studentCertificateEmptyCategory;
+
+  /// Certificate course title missing
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get studentCertificateCourseFallback;
+
+  /// Issued certificate count on hero banner
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 certificate issued} other{{count} certificates issued}}'**
+  String studentCertificateIssuedCount(int count);
+
+  /// Certificates hero overline
+  ///
+  /// In en, this message translates to:
+  /// **'ACADEMIC CREDENTIALS'**
+  String get studentCertificateHeroOverline;
+
+  /// Certificates hero title
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates & Diplomas'**
+  String get studentCertificateHeroTitle;
+
+  /// Certificates hero note
+  ///
+  /// In en, this message translates to:
+  /// **'Each certificate has a verifiable certificate number'**
+  String get studentCertificateHeroVerifyNote;
+
+  /// Certificate card tag
+  ///
+  /// In en, this message translates to:
+  /// **'COMPLETION CERTIFICATE'**
+  String get studentCertificateCardTag;
+
+  /// Certificate is_valid true badge
+  ///
+  /// In en, this message translates to:
+  /// **'VALID'**
+  String get studentCertificateValidBadge;
+
+  /// Certificate is_valid false badge
+  ///
+  /// In en, this message translates to:
+  /// **'NO LONGER VALID'**
+  String get studentCertificateInvalidBadge;
+
+  /// Certificate instructor line
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor: {name}'**
+  String studentCertificateInstructor(String name);
+
+  /// studentInstructorProfileTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor profile'**
+  String get studentInstructorProfileTitle;
+
+  /// studentInstructorFallbackName
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor'**
+  String get studentInstructorFallbackName;
+
+  /// studentInstructorVerified
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get studentInstructorVerified;
+
+  /// studentInstructorJoinedSince
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String studentInstructorJoinedSince(String date);
+
+  /// studentInstructorProfileHidden
+  ///
+  /// In en, this message translates to:
+  /// **'This instructor has hidden their personal information. You can still view their courses.'**
+  String get studentInstructorProfileHidden;
+
+  /// studentInstructorStatCourses
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get studentInstructorStatCourses;
+
+  /// studentInstructorStatStudents
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get studentInstructorStatStudents;
+
+  /// studentInstructorStatReviews
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get studentInstructorStatReviews;
+
+  /// studentInstructorStatRating
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. rating'**
+  String get studentInstructorStatRating;
+
+  /// studentInstructorNoRating
+  ///
+  /// In en, this message translates to:
+  /// **'N/A'**
+  String get studentInstructorNoRating;
+
+  /// studentInstructorAbout
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get studentInstructorAbout;
+
+  /// studentInstructorSpecialization
+  ///
+  /// In en, this message translates to:
+  /// **'Specialization'**
+  String get studentInstructorSpecialization;
+
+  /// studentInstructorEducation
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get studentInstructorEducation;
+
+  /// studentInstructorExperience
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get studentInstructorExperience;
+
+  /// studentInstructorExperienceYears
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year of experience} other{{count} years of experience}}'**
+  String studentInstructorExperienceYears(int count);
+
+  /// studentInstructorDepartment
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get studentInstructorDepartment;
+
+  /// studentInstructorCoursesOf
+  ///
+  /// In en, this message translates to:
+  /// **'Courses by {name}'**
+  String studentInstructorCoursesOf(String name);
+
+  /// studentInstructorCoursesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor\'s courses'**
+  String get studentInstructorCoursesTitle;
+
+  /// studentInstructorSeeAll
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get studentInstructorSeeAll;
+
+  /// studentInstructorNoCourses
+  ///
+  /// In en, this message translates to:
+  /// **'This instructor has no published courses yet.'**
+  String get studentInstructorNoCourses;
+
+  /// studentInstructorLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the instructor profile'**
+  String get studentInstructorLoadFailed;
+
+  /// studentInstructorNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This instructor could not be found.'**
+  String get studentInstructorNotFound;
+
+  /// studentInstructorLessons
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String studentInstructorLessons(int count);
+
+  /// studentInstructorCourseCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
+  String studentInstructorCourseCount(int count);
+
+  /// studentInstructorStudentCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 student} other{{count} students}}'**
+  String studentInstructorStudentCount(int count);
+
+  /// studentInstructorDurationHoursMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String studentInstructorDurationHoursMinutes(int hours, int minutes);
+
+  /// studentInstructorDurationMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String studentInstructorDurationMinutes(int minutes);
+
+  /// studentInstructorFree
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get studentInstructorFree;
+
+  /// studentInstructorPrice
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} ₫'**
+  String studentInstructorPrice(String amount);
+
+  /// studentInstructorLevelBeginner
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get studentInstructorLevelBeginner;
+
+  /// studentInstructorLevelIntermediate
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get studentInstructorLevelIntermediate;
+
+  /// studentInstructorLevelAdvanced
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get studentInstructorLevelAdvanced;
+
+  /// studentInstructorViewPage
+  ///
+  /// In en, this message translates to:
+  /// **'View instructor page'**
+  String get studentInstructorViewPage;
+
+  /// studentInstructorReviewsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Student reviews'**
+  String get studentInstructorReviewsTitle;
+
+  /// studentInstructorReviewsNoData
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet. Reviews are shown on each course page.'**
+  String get studentInstructorReviewsNoData;
+
+  /// studentInstructorReviewCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{(1 review)} other{({count} reviews)}}'**
+  String studentInstructorReviewCount(int count);
+
+  /// Lesson notes composer hint
+  ///
+  /// In en, this message translates to:
+  /// **'Write down what you just learned...'**
+  String get studentNotesComposerHint;
+
+  /// Note will be attached to the current video time
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}'**
+  String studentNotesAtTimestamp(String time);
+
+  /// Save note button
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get studentNotesSaveButton;
+
+  /// Note is being saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get studentNotesSaving;
+
+  /// Lesson notes list header
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes ({count})'**
+  String studentNotesHeader(int count);
+
+  /// Notes are stored on the server and shared with web
+  ///
+  /// In en, this message translates to:
+  /// **'Synced with web'**
+  String get studentNotesSyncedBadge;
+
+  /// Lesson notes empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get studentNotesEmptyTitle;
+
+  /// Lesson notes empty message
+  ///
+  /// In en, this message translates to:
+  /// **'Take notes to remember what you have learned!'**
+  String get studentNotesEmptyMessage;
+
+  /// Lesson notes load error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your notes.'**
+  String get studentNotesLoadFailed;
+
+  /// Note created snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved'**
+  String get studentNotesCreated;
+
+  /// Note updated snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Note updated'**
+  String get studentNotesUpdated;
+
+  /// Note deleted snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted'**
+  String get studentNotesDeleted;
+
+  /// Note copied snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Note copied to clipboard'**
+  String get studentNotesCopied;
+
+  /// Copy note tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Copy note'**
+  String get studentNotesCopyTooltip;
+
+  /// Edit note tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get studentNotesEditTooltip;
+
+  /// Delete note tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get studentNotesDeleteTooltip;
+
+  /// Delete note confirm title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this note?'**
+  String get studentNotesDeleteConfirmTitle;
+
+  /// Delete note confirm message
+  ///
+  /// In en, this message translates to:
+  /// **'This note will be permanently deleted.'**
+  String get studentNotesDeleteConfirmMessage;
+
+  /// Delete note confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get studentNotesDeleteButton;
+
+  /// Notes 403 error
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll in this course to use notes.'**
+  String get studentNotesForbidden;
+
+  /// Note create/update error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the note. Your text has been kept.'**
+  String get studentNotesSaveFailed;
+
+  /// Note delete error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the note.'**
+  String get studentNotesDeleteFailed;
+
+  /// Relative time under 1 minute
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get studentNotesJustNow;
+
+  /// Relative time in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
+  String studentNotesMinutesAgo(int count);
+
+  /// Relative time in hours
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
+  String studentNotesHoursAgo(int count);
+
+  /// Relative time in days
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String studentNotesDaysAgo(int count);
+
+  /// Course review total
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String studentReviewCount(int count);
+
+  /// Course reviews empty
+  ///
+  /// In en, this message translates to:
+  /// **'This course has no reviews yet.'**
+  String get studentReviewEmpty;
+
+  /// Course reviews load error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load reviews.'**
+  String get studentReviewLoadFailed;
+
+  /// Load next page of reviews
+  ///
+  /// In en, this message translates to:
+  /// **'Load more reviews'**
+  String get studentReviewLoadMore;
+
+  /// Review form title (create)
+  ///
+  /// In en, this message translates to:
+  /// **'Write your review'**
+  String get studentReviewWriteTitle;
+
+  /// Review form title (edit)
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your review'**
+  String get studentReviewEditTitle;
+
+  /// Label on the viewer's own review
+  ///
+  /// In en, this message translates to:
+  /// **'Your review'**
+  String get studentReviewYourReview;
+
+  /// Review comment hint
+  ///
+  /// In en, this message translates to:
+  /// **'Share your thoughts about the course (optional)'**
+  String get studentReviewCommentHint;
+
+  /// Create review button
+  ///
+  /// In en, this message translates to:
+  /// **'Submit review'**
+  String get studentReviewSubmit;
+
+  /// Update review button
+  ///
+  /// In en, this message translates to:
+  /// **'Update review'**
+  String get studentReviewUpdate;
+
+  /// Cancel editing review
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get studentReviewCancel;
+
+  /// Edit own review
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get studentReviewEdit;
+
+  /// Delete own review
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get studentReviewDelete;
+
+  /// Delete review confirm title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your review?'**
+  String get studentReviewDeleteConfirmTitle;
+
+  /// Delete review confirm message
+  ///
+  /// In en, this message translates to:
+  /// **'Your review will be removed from this course.'**
+  String get studentReviewDeleteConfirmMessage;
+
+  /// Star rating semantics label
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String studentReviewStarLabel(int count);
+
+  /// Rating required hint
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a star rating to submit.'**
+  String get studentReviewRatingRequired;
+
+  /// Helpful reaction button
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful ({count})'**
+  String studentReviewHelpful(int count);
+
+  /// Fallback reviewer name
+  ///
+  /// In en, this message translates to:
+  /// **'Learner'**
+  String get studentReviewAnonymous;
+
+  /// Review created snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Review submitted. Thank you!'**
+  String get studentReviewCreated;
+
+  /// Review updated snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Review updated'**
+  String get studentReviewUpdated;
+
+  /// Review deleted snackbar
+  ///
+  /// In en, this message translates to:
+  /// **'Review deleted'**
+  String get studentReviewDeleted;
+
+  /// Review 403 error
+  ///
+  /// In en, this message translates to:
+  /// **'Only enrolled learners who don\'t teach this course can review it.'**
+  String get studentReviewNotEnrolled;
+
+  /// Review 409 error
+  ///
+  /// In en, this message translates to:
+  /// **'You have already reviewed this course.'**
+  String get studentReviewAlreadyReviewed;
+
+  /// Review 404 error
+  ///
+  /// In en, this message translates to:
+  /// **'This review no longer exists.'**
+  String get studentReviewNotFound;
+
+  /// Generic review action error
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get studentReviewActionFailed;
+
+  /// Hint for signed-in learners not enrolled
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll in this course to write a review.'**
+  String get studentReviewEnrollToWrite;
+
+  /// Badge when the lesson video failed and a demo clip is shown (preview builds only)
+  ///
+  /// In en, this message translates to:
+  /// **'SAMPLE VIDEO (DEMO)'**
+  String get studentNotesVideoDemoBadge;
+
+  /// Note content exceeds backend limit
+  ///
+  /// In en, this message translates to:
+  /// **'Notes can be at most {max} characters.'**
+  String studentNotesTooLong(int max);
+
+  /// Note character counter
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max}'**
+  String studentNotesCharCount(int count, int max);
+
+  /// Shown when no email app can handle mailto
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open an email app. Please email {email}.'**
+  String studentHelpEmailOpenFailed(String email);
 }
 
 class _AppLocalizationsDelegate

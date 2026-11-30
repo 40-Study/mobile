@@ -154,6 +154,12 @@ const _legacyEnglishOnlyKeys = <String>{
   'wikipedia',
 };
 
+// Giống nhau ở cả 2 ngôn ngữ là đúng (từ mượn, địa chỉ email)
+const _sameInBothLocales = <String>{
+  'studentLessonContentTypeVideo',
+  'studentHelpEmailAddress',
+};
+
 // Prefixes added by the parity work; both locales must have them.
 // Prefix của đợt parity, bắt buộc có đủ hai ngôn ngữ.
 const _parityPrefixes = [
@@ -264,7 +270,13 @@ void main() {
               .intersection(viKeys)
               .where((k) => _parityPrefixes.any(k.startsWith))
               .where((k) => en[k] == vi[k])
-              .where((k) => RegExp('[a-z]{4,}').hasMatch('${en[k]}'))
+              .where((k) => !_sameInBothLocales.contains(k))
+              // Bỏ placeholder {x} trước khi xét: "{label} ({count})" không cần dịch
+              .where(
+                (k) => RegExp(
+                  '[a-z]{4,}',
+                ).hasMatch('${en[k]}'.replaceAll(RegExp(r'\{[^}]*\}'), '')),
+              )
               .toList()
             ..sort();
       expect(copies, isEmpty, reason: 'Translate these vi messages');

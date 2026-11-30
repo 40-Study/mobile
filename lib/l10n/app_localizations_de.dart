@@ -3320,4 +3320,943 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get studentCourseShareUnavailable =>
       'Sharing courses is not available in the app yet';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguageSystem => 'Device language';
+
+  @override
+  String get settingsFamily => 'Family';
+
+  @override
+  String get settingsFamilyLink => 'Parent link';
+
+  @override
+  String get studentAssignmentsTitle => 'Assignments';
+
+  @override
+  String get studentAssignmentsHomeTitle => 'Assignments to complete';
+
+  @override
+  String get studentAssignmentsSeeAll => 'See all';
+
+  @override
+  String studentAssignmentsTabLabel(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get studentAssignmentStatusTodo => 'To do';
+
+  @override
+  String get studentAssignmentStatusOverdue => 'Overdue';
+
+  @override
+  String get studentAssignmentStatusSubmitted => 'Submitted';
+
+  @override
+  String get studentAssignmentStatusGraded => 'Graded';
+
+  @override
+  String get studentAssignmentAwaitingGrade => 'Awaiting grade';
+
+  @override
+  String studentAssignmentDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentAssignmentDueToday => 'Due today';
+
+  @override
+  String get studentAssignmentNoDue => 'No due date';
+
+  @override
+  String studentAssignmentDueAt(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String studentAssignmentScore(String score, String max) {
+    return 'Score $score/$max';
+  }
+
+  @override
+  String studentAssignmentSubmittedAt(String time) {
+    return 'Submitted on the web at $time';
+  }
+
+  @override
+  String get studentAssignmentSubmittedOnWeb => 'Submitted on the web';
+
+  @override
+  String get studentAssignmentWaitingGrade =>
+      'Your teacher has not graded it yet.';
+
+  @override
+  String get studentAssignmentGradedMessage =>
+      'Your teacher has graded this assignment.';
+
+  @override
+  String get studentAssignmentSubmitOnWeb =>
+      'Submit this assignment on the 40Study website. The app does not support submitting yet.';
+
+  @override
+  String get studentAssignmentLateAllowed =>
+      'The deadline has passed, but late submissions are still accepted.';
+
+  @override
+  String get studentAssignmentLateClosed => 'The deadline has passed.';
+
+  @override
+  String get studentAssignmentTypeHomework => 'Homework';
+
+  @override
+  String get studentAssignmentTypeProject => 'Project';
+
+  @override
+  String get studentAssignmentTypeLiveCoding => 'Live coding';
+
+  @override
+  String get studentAssignmentDescription => 'Description';
+
+  @override
+  String get studentAssignmentNoDescription => 'No description yet.';
+
+  @override
+  String get studentAssignmentOpenCourse => 'Open course';
+
+  @override
+  String get studentAssignmentDetailTitle => 'Assignment details';
+
+  @override
+  String get studentAssignmentsEmptyTab => 'No assignments here';
+
+  @override
+  String get studentAssignmentsEmptyHomeTitle => 'No pending assignments';
+
+  @override
+  String get studentAssignmentsEmptyHomeMessage =>
+      'Great! You have completed all assigned tasks.';
+
+  @override
+  String get studentAssignmentsLoadFailed => 'Could not load assignments';
+
+  @override
+  String get studentAssignmentCourseFallback => 'Class assignment';
+
+  @override
+  String get studentSearchHint => 'Search courses, lessons...';
+
+  @override
+  String get studentSearchRecent => 'Recent searches';
+
+  @override
+  String get studentSearchClearAll => 'Clear all';
+
+  @override
+  String get studentSearchRecommended => 'Recommended for you';
+
+  @override
+  String get studentSearchPersonalized => 'Personalized';
+
+  @override
+  String get studentSearchNoRecommendations => 'No course recommendations yet';
+
+  @override
+  String get studentSearchNoResults => 'No results found';
+
+  @override
+  String studentSearchEmptyQuery(String query) {
+    return 'No results for \"$query\". Try another keyword.';
+  }
+
+  @override
+  String studentSearchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentSearchLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentSearchAll => 'All';
+
+  @override
+  String get studentSearchCourse => 'Course';
+
+  @override
+  String get studentSearchLesson => 'Lesson';
+
+  @override
+  String get studentSearchQuiz => 'Quiz';
+
+  @override
+  String get studentSearchHistoryReason => 'Related to your searches';
+
+  @override
+  String get studentSearchLearningReason => 'Related to your learning';
+
+  @override
+  String studentSearchRatingReason(String rating) {
+    return 'Learner rating: $rating';
+  }
+
+  @override
+  String get studentSearchDiscoverReason => 'Explore this course';
+
+  @override
+  String get studentHelpUnavailable => 'Live chat (Not available yet)';
+
+  @override
+  String get studentHelpUnavailableDescription =>
+      'This feature is not available yet';
+
+  @override
+  String get studentHelpEmailAddress => 'support@fortex.edu.vn';
+
+  @override
+  String get studentPortfolioDemo => 'DEMO — Sample portfolio data';
+
+  @override
+  String get studentPortfolioUnavailable => 'Portfolio is not available yet';
+
+  @override
+  String get studentPortfolioAccountCategory => 'STUDENT ACCOUNT';
+
+  @override
+  String get studentPortfolioProfileTitle => 'Personal information';
+
+  @override
+  String get studentGradesTitle => 'My grades';
+
+  @override
+  String get studentGradesEmpty =>
+      'No grades yet. Grades appear after your teacher marks your work.';
+
+  @override
+  String get studentGradesNoData => 'No data available';
+
+  @override
+  String studentGradesGradedBy(String name) {
+    return 'Graded by $name';
+  }
+
+  @override
+  String studentGradesScore(String score, String maxScore) {
+    return '$score/$maxScore';
+  }
+
+  @override
+  String get studentAttendanceTitle => 'Attendance';
+
+  @override
+  String get studentAttendanceEmpty => 'No attendance records yet.';
+
+  @override
+  String get studentAttendancePresent => 'Present';
+
+  @override
+  String get studentAttendanceAbsent => 'Absent';
+
+  @override
+  String get studentAttendanceLate => 'Late';
+
+  @override
+  String get studentAttendanceExcused => 'Excused';
+
+  @override
+  String get studentAttendanceUnknown => 'No data available';
+
+  @override
+  String get studentAttendanceLoadMore => 'Load more';
+
+  @override
+  String studentAttendanceLateMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes late',
+      one: '1 minute late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentLessonContentSectionLessonBadge(int section, int lesson) {
+    return 'Section $section • Lesson $lesson';
+  }
+
+  @override
+  String get studentLessonContentStatusCompleted => 'Completed';
+
+  @override
+  String get studentLessonContentStatusInProgress => 'In progress';
+
+  @override
+  String studentLessonContentProgressLabel(int percent) {
+    return 'Lesson progress: $percent%';
+  }
+
+  @override
+  String studentLessonContentTotalDuration(String duration) {
+    return 'Total duration: $duration';
+  }
+
+  @override
+  String get studentLessonContentDescriptionTitle => 'About this lesson';
+
+  @override
+  String get studentLessonContentOutlineTitle => 'Lesson outline';
+
+  @override
+  String studentLessonContentPartCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentLessonContentEmpty => 'This lesson has no content yet';
+
+  @override
+  String get studentLessonContentTypeVideo => 'Video';
+
+  @override
+  String get studentLessonContentTypeArticle => 'Article';
+
+  @override
+  String get studentLessonContentTypeExercise => 'Exercise';
+
+  @override
+  String get studentLessonContentTypeQuiz => 'Quiz';
+
+  @override
+  String get studentLessonContentTypeLivestream => 'Live';
+
+  @override
+  String get studentLessonContentTypeOther => 'Content';
+
+  @override
+  String get studentLessonContentViewed => 'Viewed';
+
+  @override
+  String get studentAchievementTrendNoData => 'No weekly study data yet';
+
+  @override
+  String studentAchievementTotalStudyMinutes(int minutes) {
+    return 'Total study time: $minutes min';
+  }
+
+  @override
+  String get studentAchievementWeekdayMon => 'Mon';
+
+  @override
+  String get studentAchievementWeekdayTue => 'Tue';
+
+  @override
+  String get studentAchievementWeekdayWed => 'Wed';
+
+  @override
+  String get studentAchievementWeekdayThu => 'Thu';
+
+  @override
+  String get studentAchievementWeekdayFri => 'Fri';
+
+  @override
+  String get studentAchievementWeekdaySat => 'Sat';
+
+  @override
+  String get studentAchievementWeekdaySun => 'Sun';
+
+  @override
+  String studentAchievementLevelBadge(int level) {
+    return 'LEVEL $level';
+  }
+
+  @override
+  String studentAchievementLevelLabel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String studentAchievementLevelProgressTo(int level) {
+    return 'Progress to level $level';
+  }
+
+  @override
+  String studentAchievementLevelProgressHint(int percent, int level) {
+    return '$percent% of level $level completed';
+  }
+
+  @override
+  String get studentAchievementLevelProgressComplete =>
+      'Current level goal completed!';
+
+  @override
+  String studentAchievementXpValue(String xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String studentAchievementXpEarned(String xp) {
+    return '$xp XP earned';
+  }
+
+  @override
+  String studentAchievementBadgeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count badges',
+      one: '1 badge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentAchievementBadgesUnlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count badges unlocked',
+      one: '1 badge unlocked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentAchievementStreakTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day learning streak',
+      one: '1-day learning streak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentAchievementPodStreakValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentAchievementPodStreakLabel => 'Streak';
+
+  @override
+  String studentAchievementPodHoursValue(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get studentAchievementPodHoursLabel => 'Study time';
+
+  @override
+  String studentAchievementPodLessonsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentAchievementPodLessonsLabel => 'Completed';
+
+  @override
+  String get studentAchievementHeroStreakLabel => 'day streak';
+
+  @override
+  String get studentAchievementHeroCoursesLabel => 'courses completed';
+
+  @override
+  String get studentAchievementHeroStudiedLabel => 'studied';
+
+  @override
+  String get studentAchievementLevelProgress => 'Level progress';
+
+  @override
+  String get studentAchievementContinueTag => 'CONTINUE LEARNING';
+
+  @override
+  String get studentAchievementContinueCourseFallback => 'Your course';
+
+  @override
+  String studentAchievementContinueLesson(int number) {
+    return 'Lesson $number';
+  }
+
+  @override
+  String get studentCertificateSectionIssued => 'Issued certificates';
+
+  @override
+  String get studentCertificateEmptyCategory =>
+      'No certificates in this category yet';
+
+  @override
+  String get studentCertificateCourseFallback => 'Course';
+
+  @override
+  String studentCertificateIssuedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count certificates issued',
+      one: '1 certificate issued',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentCertificateHeroOverline => 'ACADEMIC CREDENTIALS';
+
+  @override
+  String get studentCertificateHeroTitle => 'Certificates & Diplomas';
+
+  @override
+  String get studentCertificateHeroVerifyNote =>
+      'Each certificate has a verifiable certificate number';
+
+  @override
+  String get studentCertificateCardTag => 'COMPLETION CERTIFICATE';
+
+  @override
+  String get studentCertificateValidBadge => 'VALID';
+
+  @override
+  String get studentCertificateInvalidBadge => 'NO LONGER VALID';
+
+  @override
+  String studentCertificateInstructor(String name) {
+    return 'Instructor: $name';
+  }
+
+  @override
+  String get studentInstructorProfileTitle => 'Instructor profile';
+
+  @override
+  String get studentInstructorFallbackName => 'Instructor';
+
+  @override
+  String get studentInstructorVerified => 'Verified';
+
+  @override
+  String studentInstructorJoinedSince(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String get studentInstructorProfileHidden =>
+      'This instructor has hidden their personal information. You can still view their courses.';
+
+  @override
+  String get studentInstructorStatCourses => 'Courses';
+
+  @override
+  String get studentInstructorStatStudents => 'Students';
+
+  @override
+  String get studentInstructorStatReviews => 'Reviews';
+
+  @override
+  String get studentInstructorStatRating => 'Avg. rating';
+
+  @override
+  String get studentInstructorNoRating => 'N/A';
+
+  @override
+  String get studentInstructorAbout => 'About';
+
+  @override
+  String get studentInstructorSpecialization => 'Specialization';
+
+  @override
+  String get studentInstructorEducation => 'Education';
+
+  @override
+  String get studentInstructorExperience => 'Experience';
+
+  @override
+  String studentInstructorExperienceYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years of experience',
+      one: '1 year of experience',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentInstructorDepartment => 'Department';
+
+  @override
+  String studentInstructorCoursesOf(String name) {
+    return 'Courses by $name';
+  }
+
+  @override
+  String get studentInstructorCoursesTitle => 'Instructor\'s courses';
+
+  @override
+  String get studentInstructorSeeAll => 'See all';
+
+  @override
+  String get studentInstructorNoCourses =>
+      'This instructor has no published courses yet.';
+
+  @override
+  String get studentInstructorLoadFailed =>
+      'Couldn\'t load the instructor profile';
+
+  @override
+  String get studentInstructorNotFound => 'This instructor could not be found.';
+
+  @override
+  String studentInstructorLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentInstructorCourseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentInstructorStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentInstructorDurationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String studentInstructorDurationMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String get studentInstructorFree => 'Free';
+
+  @override
+  String studentInstructorPrice(String amount) {
+    return '$amount ₫';
+  }
+
+  @override
+  String get studentInstructorLevelBeginner => 'Beginner';
+
+  @override
+  String get studentInstructorLevelIntermediate => 'Intermediate';
+
+  @override
+  String get studentInstructorLevelAdvanced => 'Advanced';
+
+  @override
+  String get studentInstructorViewPage => 'View instructor page';
+
+  @override
+  String get studentInstructorReviewsTitle => 'Student reviews';
+
+  @override
+  String get studentInstructorReviewsNoData =>
+      'No data yet. Reviews are shown on each course page.';
+
+  @override
+  String studentInstructorReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count reviews)',
+      one: '(1 review)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentNotesComposerHint => 'Write down what you just learned...';
+
+  @override
+  String studentNotesAtTimestamp(String time) {
+    return 'At $time';
+  }
+
+  @override
+  String get studentNotesSaveButton => 'Save note';
+
+  @override
+  String get studentNotesSaving => 'Saving...';
+
+  @override
+  String studentNotesHeader(int count) {
+    return 'Your notes ($count)';
+  }
+
+  @override
+  String get studentNotesSyncedBadge => 'Synced with web';
+
+  @override
+  String get studentNotesEmptyTitle => 'No notes yet';
+
+  @override
+  String get studentNotesEmptyMessage =>
+      'Take notes to remember what you have learned!';
+
+  @override
+  String get studentNotesLoadFailed => 'Couldn\'t load your notes.';
+
+  @override
+  String get studentNotesCreated => 'Note saved';
+
+  @override
+  String get studentNotesUpdated => 'Note updated';
+
+  @override
+  String get studentNotesDeleted => 'Note deleted';
+
+  @override
+  String get studentNotesCopied => 'Note copied to clipboard';
+
+  @override
+  String get studentNotesCopyTooltip => 'Copy note';
+
+  @override
+  String get studentNotesEditTooltip => 'Edit note';
+
+  @override
+  String get studentNotesDeleteTooltip => 'Delete note';
+
+  @override
+  String get studentNotesDeleteConfirmTitle => 'Delete this note?';
+
+  @override
+  String get studentNotesDeleteConfirmMessage =>
+      'This note will be permanently deleted.';
+
+  @override
+  String get studentNotesDeleteButton => 'Delete';
+
+  @override
+  String get studentNotesForbidden => 'Enroll in this course to use notes.';
+
+  @override
+  String get studentNotesSaveFailed =>
+      'Couldn\'t save the note. Your text has been kept.';
+
+  @override
+  String get studentNotesDeleteFailed => 'Couldn\'t delete the note.';
+
+  @override
+  String get studentNotesJustNow => 'Just now';
+
+  @override
+  String studentNotesMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentNotesHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentNotesDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentReviewEmpty => 'This course has no reviews yet.';
+
+  @override
+  String get studentReviewLoadFailed => 'Couldn\'t load reviews.';
+
+  @override
+  String get studentReviewLoadMore => 'Load more reviews';
+
+  @override
+  String get studentReviewWriteTitle => 'Write your review';
+
+  @override
+  String get studentReviewEditTitle => 'Edit your review';
+
+  @override
+  String get studentReviewYourReview => 'Your review';
+
+  @override
+  String get studentReviewCommentHint =>
+      'Share your thoughts about the course (optional)';
+
+  @override
+  String get studentReviewSubmit => 'Submit review';
+
+  @override
+  String get studentReviewUpdate => 'Update review';
+
+  @override
+  String get studentReviewCancel => 'Cancel';
+
+  @override
+  String get studentReviewEdit => 'Edit';
+
+  @override
+  String get studentReviewDelete => 'Delete';
+
+  @override
+  String get studentReviewDeleteConfirmTitle => 'Delete your review?';
+
+  @override
+  String get studentReviewDeleteConfirmMessage =>
+      'Your review will be removed from this course.';
+
+  @override
+  String studentReviewStarLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentReviewRatingRequired => 'Pick a star rating to submit.';
+
+  @override
+  String studentReviewHelpful(int count) {
+    return 'Helpful ($count)';
+  }
+
+  @override
+  String get studentReviewAnonymous => 'Learner';
+
+  @override
+  String get studentReviewCreated => 'Review submitted. Thank you!';
+
+  @override
+  String get studentReviewUpdated => 'Review updated';
+
+  @override
+  String get studentReviewDeleted => 'Review deleted';
+
+  @override
+  String get studentReviewNotEnrolled =>
+      'Only enrolled learners who don\'t teach this course can review it.';
+
+  @override
+  String get studentReviewAlreadyReviewed =>
+      'You have already reviewed this course.';
+
+  @override
+  String get studentReviewNotFound => 'This review no longer exists.';
+
+  @override
+  String get studentReviewActionFailed =>
+      'Something went wrong. Please try again.';
+
+  @override
+  String get studentReviewEnrollToWrite =>
+      'Enroll in this course to write a review.';
+
+  @override
+  String get studentNotesVideoDemoBadge => 'SAMPLE VIDEO (DEMO)';
+
+  @override
+  String studentNotesTooLong(int max) {
+    return 'Notes can be at most $max characters.';
+  }
+
+  @override
+  String studentNotesCharCount(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String studentHelpEmailOpenFailed(String email) {
+    return 'Could not open an email app. Please email $email.';
+  }
 }

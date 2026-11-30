@@ -3282,4 +3282,814 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get studentCourseShareUnavailable =>
       'Chia sẻ khóa học chưa khả dụng trên ứng dụng';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguageSystem => 'Theo ngôn ngữ máy';
+
+  @override
+  String get settingsFamily => 'Gia đình';
+
+  @override
+  String get settingsFamilyLink => 'Liên kết phụ huynh';
+
+  @override
+  String get studentAssignmentsTitle => 'Bài tập';
+
+  @override
+  String get studentAssignmentsHomeTitle => 'Bài tập cần hoàn thành';
+
+  @override
+  String get studentAssignmentsSeeAll => 'Xem tất cả';
+
+  @override
+  String studentAssignmentsTabLabel(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get studentAssignmentStatusTodo => 'Cần làm';
+
+  @override
+  String get studentAssignmentStatusOverdue => 'Quá hạn';
+
+  @override
+  String get studentAssignmentStatusSubmitted => 'Đã nộp';
+
+  @override
+  String get studentAssignmentStatusGraded => 'Đã chấm';
+
+  @override
+  String get studentAssignmentAwaitingGrade => 'Chờ chấm';
+
+  @override
+  String studentAssignmentDaysLeft(int count) {
+    return 'Còn $count ngày';
+  }
+
+  @override
+  String get studentAssignmentDueToday => 'Hạn hôm nay';
+
+  @override
+  String get studentAssignmentNoDue => 'Chưa có hạn nộp';
+
+  @override
+  String studentAssignmentDueAt(String date) {
+    return 'Hạn nộp: $date';
+  }
+
+  @override
+  String studentAssignmentScore(String score, String max) {
+    return 'Điểm $score/$max';
+  }
+
+  @override
+  String studentAssignmentSubmittedAt(String time) {
+    return 'Đã nộp trên web lúc $time';
+  }
+
+  @override
+  String get studentAssignmentSubmittedOnWeb => 'Đã nộp trên web';
+
+  @override
+  String get studentAssignmentWaitingGrade => 'Giáo viên chưa chấm bài này.';
+
+  @override
+  String get studentAssignmentGradedMessage => 'Giáo viên đã chấm bài này.';
+
+  @override
+  String get studentAssignmentSubmitOnWeb =>
+      'Bài tập này nộp trên web 40Study. Ứng dụng chưa hỗ trợ nộp bài.';
+
+  @override
+  String get studentAssignmentLateAllowed =>
+      'Đã quá hạn nhưng vẫn được nộp muộn.';
+
+  @override
+  String get studentAssignmentLateClosed => 'Đã quá hạn nộp.';
+
+  @override
+  String get studentAssignmentTypeHomework => 'Bài tập về nhà';
+
+  @override
+  String get studentAssignmentTypeProject => 'Dự án';
+
+  @override
+  String get studentAssignmentTypeLiveCoding => 'Lập trình trực tiếp';
+
+  @override
+  String get studentAssignmentDescription => 'Đề bài';
+
+  @override
+  String get studentAssignmentNoDescription => 'Chưa có đề bài.';
+
+  @override
+  String get studentAssignmentOpenCourse => 'Mở khoá học';
+
+  @override
+  String get studentAssignmentDetailTitle => 'Chi tiết bài tập';
+
+  @override
+  String get studentAssignmentsEmptyTab => 'Không có bài tập nào';
+
+  @override
+  String get studentAssignmentsEmptyHomeTitle => 'Không còn bài tập tồn đọng';
+
+  @override
+  String get studentAssignmentsEmptyHomeMessage =>
+      'Tuyệt vời! Bạn đã hoàn thành tất cả nhiệm vụ được giao.';
+
+  @override
+  String get studentAssignmentsLoadFailed => 'Không tải được bài tập';
+
+  @override
+  String get studentAssignmentCourseFallback => 'Bài tập lớp';
+
+  @override
+  String get studentSearchHint => 'Tìm kiếm khóa học, bài học...';
+
+  @override
+  String get studentSearchRecent => 'Tìm kiếm gần đây';
+
+  @override
+  String get studentSearchClearAll => 'Xóa tất cả';
+
+  @override
+  String get studentSearchRecommended => 'Gợi ý riêng cho bạn';
+
+  @override
+  String get studentSearchPersonalized => 'Cá nhân hóa';
+
+  @override
+  String get studentSearchNoRecommendations => 'Chưa có gợi ý khóa học';
+
+  @override
+  String get studentSearchNoResults => 'Không tìm thấy kết quả';
+
+  @override
+  String studentSearchEmptyQuery(String query) {
+    return 'Không có kết quả cho \"$query\". Thử từ khóa khác.';
+  }
+
+  @override
+  String studentSearchResultCount(int count) {
+    return '$count kết quả';
+  }
+
+  @override
+  String studentSearchLessons(int count) {
+    return '$count bài';
+  }
+
+  @override
+  String get studentSearchAll => 'Tất cả';
+
+  @override
+  String get studentSearchCourse => 'Khóa học';
+
+  @override
+  String get studentSearchLesson => 'Bài học';
+
+  @override
+  String get studentSearchQuiz => 'Trắc nghiệm';
+
+  @override
+  String get studentSearchHistoryReason => 'Liên quan đến tìm kiếm của bạn';
+
+  @override
+  String get studentSearchLearningReason => 'Liên quan đến khóa học đang học';
+
+  @override
+  String studentSearchRatingReason(String rating) {
+    return 'Học viên đánh giá: $rating';
+  }
+
+  @override
+  String get studentSearchDiscoverReason => 'Khám phá khóa học này';
+
+  @override
+  String get studentHelpUnavailable => 'Trò chuyện trực tiếp (Chưa khả dụng)';
+
+  @override
+  String get studentHelpUnavailableDescription => 'Tính năng này chưa khả dụng';
+
+  @override
+  String get studentHelpEmailAddress => 'support@fortex.edu.vn';
+
+  @override
+  String get studentPortfolioDemo => 'DEMO — Dữ liệu portfolio mẫu';
+
+  @override
+  String get studentPortfolioUnavailable => 'Portfolio chưa khả dụng';
+
+  @override
+  String get studentPortfolioAccountCategory => 'TÀI KHOẢN HỌC VIÊN';
+
+  @override
+  String get studentPortfolioProfileTitle => 'Thông tin cá nhân';
+
+  @override
+  String get studentGradesTitle => 'Điểm của tôi';
+
+  @override
+  String get studentGradesEmpty =>
+      'Chưa có điểm. Điểm sẽ hiện sau khi giảng viên chấm bài.';
+
+  @override
+  String get studentGradesNoData => 'Chưa có dữ liệu';
+
+  @override
+  String studentGradesGradedBy(String name) {
+    return 'Chấm bởi $name';
+  }
+
+  @override
+  String studentGradesScore(String score, String maxScore) {
+    return '$score/$maxScore';
+  }
+
+  @override
+  String get studentAttendanceTitle => 'Chuyên cần';
+
+  @override
+  String get studentAttendanceEmpty => 'Chưa có buổi học nào được điểm danh.';
+
+  @override
+  String get studentAttendancePresent => 'Có mặt';
+
+  @override
+  String get studentAttendanceAbsent => 'Vắng';
+
+  @override
+  String get studentAttendanceLate => 'Muộn';
+
+  @override
+  String get studentAttendanceExcused => 'Có phép';
+
+  @override
+  String get studentAttendanceUnknown => 'Chưa có dữ liệu';
+
+  @override
+  String get studentAttendanceLoadMore => 'Xem thêm';
+
+  @override
+  String studentAttendanceLateMinutes(int count) {
+    return 'Muộn $count phút';
+  }
+
+  @override
+  String studentLessonContentSectionLessonBadge(int section, int lesson) {
+    return 'Buổi $section • Bài $lesson';
+  }
+
+  @override
+  String get studentLessonContentStatusCompleted => 'Đã hoàn thành';
+
+  @override
+  String get studentLessonContentStatusInProgress => 'Đang học';
+
+  @override
+  String studentLessonContentProgressLabel(int percent) {
+    return 'Tiến độ bài học: $percent%';
+  }
+
+  @override
+  String studentLessonContentTotalDuration(String duration) {
+    return 'Tổng thời lượng: $duration';
+  }
+
+  @override
+  String get studentLessonContentDescriptionTitle => 'Giới thiệu bài học';
+
+  @override
+  String get studentLessonContentOutlineTitle => 'Lộ trình chi tiết';
+
+  @override
+  String studentLessonContentPartCount(int count) {
+    return '$count phần học';
+  }
+
+  @override
+  String get studentLessonContentEmpty => 'Bài học chưa có nội dung';
+
+  @override
+  String get studentLessonContentTypeVideo => 'Video';
+
+  @override
+  String get studentLessonContentTypeArticle => 'Bài viết';
+
+  @override
+  String get studentLessonContentTypeExercise => 'Bài tập';
+
+  @override
+  String get studentLessonContentTypeQuiz => 'Quiz';
+
+  @override
+  String get studentLessonContentTypeLivestream => 'Trực tiếp';
+
+  @override
+  String get studentLessonContentTypeOther => 'Nội dung';
+
+  @override
+  String get studentLessonContentViewed => 'Đã xem';
+
+  @override
+  String get studentAchievementTrendNoData => 'Chưa có dữ liệu học theo tuần';
+
+  @override
+  String studentAchievementTotalStudyMinutes(int minutes) {
+    return 'Tổng thời gian học: $minutes phút';
+  }
+
+  @override
+  String get studentAchievementWeekdayMon => 'T2';
+
+  @override
+  String get studentAchievementWeekdayTue => 'T3';
+
+  @override
+  String get studentAchievementWeekdayWed => 'T4';
+
+  @override
+  String get studentAchievementWeekdayThu => 'T5';
+
+  @override
+  String get studentAchievementWeekdayFri => 'T6';
+
+  @override
+  String get studentAchievementWeekdaySat => 'T7';
+
+  @override
+  String get studentAchievementWeekdaySun => 'CN';
+
+  @override
+  String studentAchievementLevelBadge(int level) {
+    return 'CẤP ĐỘ $level';
+  }
+
+  @override
+  String studentAchievementLevelLabel(int level) {
+    return 'Cấp độ $level';
+  }
+
+  @override
+  String studentAchievementLevelProgressTo(int level) {
+    return 'Tiến độ lên cấp $level';
+  }
+
+  @override
+  String studentAchievementLevelProgressHint(int percent, int level) {
+    return 'Đã hoàn thành $percent% cấp $level';
+  }
+
+  @override
+  String get studentAchievementLevelProgressComplete =>
+      'Đã hoàn thành mốc mục tiêu của cấp độ hiện tại!';
+
+  @override
+  String studentAchievementXpValue(String xp) {
+    return '$xp XP';
+  }
+
+  @override
+  String studentAchievementXpEarned(String xp) {
+    return '$xp XP tích lũy';
+  }
+
+  @override
+  String studentAchievementBadgeCount(int count) {
+    return '$count huy hiệu';
+  }
+
+  @override
+  String studentAchievementBadgesUnlocked(int count) {
+    return '$count huy hiệu đã mở khóa';
+  }
+
+  @override
+  String studentAchievementStreakTitle(int count) {
+    return 'Chuỗi học $count ngày';
+  }
+
+  @override
+  String studentAchievementPodStreakValue(int count) {
+    return '$count Ngày';
+  }
+
+  @override
+  String get studentAchievementPodStreakLabel => 'Chuỗi kỷ luật';
+
+  @override
+  String studentAchievementPodHoursValue(String hours) {
+    return '$hours Giờ';
+  }
+
+  @override
+  String get studentAchievementPodHoursLabel => 'Tích lũy học';
+
+  @override
+  String studentAchievementPodLessonsValue(int count) {
+    return '$count Bài';
+  }
+
+  @override
+  String get studentAchievementPodLessonsLabel => 'Đã hoàn thành';
+
+  @override
+  String get studentAchievementHeroStreakLabel => 'ngày liên tục';
+
+  @override
+  String get studentAchievementHeroCoursesLabel => 'khóa hoàn tất';
+
+  @override
+  String get studentAchievementHeroStudiedLabel => 'đã học';
+
+  @override
+  String get studentAchievementLevelProgress => 'Tiến trình thăng cấp';
+
+  @override
+  String get studentAchievementContinueTag => 'TIẾP TỤC HỌC';
+
+  @override
+  String get studentAchievementContinueCourseFallback => 'Khóa học của bạn';
+
+  @override
+  String studentAchievementContinueLesson(int number) {
+    return 'Bài $number';
+  }
+
+  @override
+  String get studentCertificateSectionIssued => 'Chứng chỉ đã cấp';
+
+  @override
+  String get studentCertificateEmptyCategory =>
+      'Chưa có chứng chỉ nào trong danh mục này';
+
+  @override
+  String get studentCertificateCourseFallback => 'Khóa học';
+
+  @override
+  String studentCertificateIssuedCount(int count) {
+    return '$count chứng chỉ đã cấp';
+  }
+
+  @override
+  String get studentCertificateHeroOverline => 'HỒ SƠ NĂNG LỰC HỌC THUẬT';
+
+  @override
+  String get studentCertificateHeroTitle => 'Chứng chỉ & Văn bằng';
+
+  @override
+  String get studentCertificateHeroVerifyNote =>
+      'Mỗi chứng chỉ có mã số để tra cứu xác thực';
+
+  @override
+  String get studentCertificateCardTag => 'CHỨNG CHỈ HOÀN THÀNH';
+
+  @override
+  String get studentCertificateValidBadge => 'CÒN HIỆU LỰC';
+
+  @override
+  String get studentCertificateInvalidBadge => 'HẾT HIỆU LỰC';
+
+  @override
+  String studentCertificateInstructor(String name) {
+    return 'Giảng viên: $name';
+  }
+
+  @override
+  String get studentInstructorProfileTitle => 'Hồ sơ giảng viên';
+
+  @override
+  String get studentInstructorFallbackName => 'Giảng viên';
+
+  @override
+  String get studentInstructorVerified => 'Đã xác minh';
+
+  @override
+  String studentInstructorJoinedSince(String date) {
+    return 'Tham gia từ $date';
+  }
+
+  @override
+  String get studentInstructorProfileHidden =>
+      'Giảng viên đã ẩn thông tin cá nhân. Bạn vẫn có thể xem các khoá học của họ.';
+
+  @override
+  String get studentInstructorStatCourses => 'Khoá học';
+
+  @override
+  String get studentInstructorStatStudents => 'Học viên';
+
+  @override
+  String get studentInstructorStatReviews => 'Lượt đánh giá';
+
+  @override
+  String get studentInstructorStatRating => 'Điểm TB';
+
+  @override
+  String get studentInstructorNoRating => 'Chưa có';
+
+  @override
+  String get studentInstructorAbout => 'Giới thiệu';
+
+  @override
+  String get studentInstructorSpecialization => 'Chuyên môn';
+
+  @override
+  String get studentInstructorEducation => 'Học vấn';
+
+  @override
+  String get studentInstructorExperience => 'Kinh nghiệm';
+
+  @override
+  String studentInstructorExperienceYears(int count) {
+    return '$count năm kinh nghiệm';
+  }
+
+  @override
+  String get studentInstructorDepartment => 'Đơn vị';
+
+  @override
+  String studentInstructorCoursesOf(String name) {
+    return 'Khoá học của $name';
+  }
+
+  @override
+  String get studentInstructorCoursesTitle => 'Khoá học của giảng viên';
+
+  @override
+  String get studentInstructorSeeAll => 'Xem tất cả';
+
+  @override
+  String get studentInstructorNoCourses =>
+      'Giảng viên này chưa có khoá học nào được xuất bản.';
+
+  @override
+  String get studentInstructorLoadFailed => 'Không tải được hồ sơ giảng viên';
+
+  @override
+  String get studentInstructorNotFound => 'Không tìm thấy giảng viên này.';
+
+  @override
+  String studentInstructorLessons(int count) {
+    return '$count bài';
+  }
+
+  @override
+  String studentInstructorCourseCount(int count) {
+    return '$count khoá học';
+  }
+
+  @override
+  String studentInstructorStudentCount(int count) {
+    return '$count học viên';
+  }
+
+  @override
+  String studentInstructorDurationHoursMinutes(int hours, int minutes) {
+    return '$hours giờ $minutes phút';
+  }
+
+  @override
+  String studentInstructorDurationMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get studentInstructorFree => 'Miễn phí';
+
+  @override
+  String studentInstructorPrice(String amount) {
+    return '$amount ₫';
+  }
+
+  @override
+  String get studentInstructorLevelBeginner => 'Cơ bản';
+
+  @override
+  String get studentInstructorLevelIntermediate => 'Trung cấp';
+
+  @override
+  String get studentInstructorLevelAdvanced => 'Nâng cao';
+
+  @override
+  String get studentInstructorViewPage => 'Xem trang giảng viên';
+
+  @override
+  String get studentInstructorReviewsTitle => 'Đánh giá từ học viên';
+
+  @override
+  String get studentInstructorReviewsNoData =>
+      'Chưa có dữ liệu. Đánh giá được hiển thị trong trang của từng khoá học.';
+
+  @override
+  String studentInstructorReviewCount(int count) {
+    return '($count đánh giá)';
+  }
+
+  @override
+  String get studentNotesComposerHint => 'Ghi lại điều bạn vừa học...';
+
+  @override
+  String studentNotesAtTimestamp(String time) {
+    return 'Tại $time';
+  }
+
+  @override
+  String get studentNotesSaveButton => 'Lưu ghi chú';
+
+  @override
+  String get studentNotesSaving => 'Đang lưu...';
+
+  @override
+  String studentNotesHeader(int count) {
+    return 'Ghi chú của bạn ($count)';
+  }
+
+  @override
+  String get studentNotesSyncedBadge => 'Đồng bộ với web';
+
+  @override
+  String get studentNotesEmptyTitle => 'Chưa có ghi chú nào';
+
+  @override
+  String get studentNotesEmptyMessage =>
+      'Hãy ghi chép để nhớ những gì bạn đã học!';
+
+  @override
+  String get studentNotesLoadFailed => 'Không tải được ghi chú.';
+
+  @override
+  String get studentNotesCreated => 'Đã lưu ghi chú';
+
+  @override
+  String get studentNotesUpdated => 'Đã cập nhật ghi chú';
+
+  @override
+  String get studentNotesDeleted => 'Đã xoá ghi chú';
+
+  @override
+  String get studentNotesCopied => 'Đã sao chép ghi chú vào bộ nhớ tạm';
+
+  @override
+  String get studentNotesCopyTooltip => 'Sao chép ghi chú';
+
+  @override
+  String get studentNotesEditTooltip => 'Sửa ghi chú';
+
+  @override
+  String get studentNotesDeleteTooltip => 'Xoá ghi chú';
+
+  @override
+  String get studentNotesDeleteConfirmTitle => 'Xoá ghi chú này?';
+
+  @override
+  String get studentNotesDeleteConfirmMessage =>
+      'Ghi chú này sẽ bị xoá vĩnh viễn.';
+
+  @override
+  String get studentNotesDeleteButton => 'Xoá';
+
+  @override
+  String get studentNotesForbidden =>
+      'Bạn cần ghi danh khoá học để dùng ghi chú.';
+
+  @override
+  String get studentNotesSaveFailed =>
+      'Không lưu được ghi chú. Nội dung bạn gõ vẫn được giữ lại.';
+
+  @override
+  String get studentNotesDeleteFailed => 'Không xoá được ghi chú.';
+
+  @override
+  String get studentNotesJustNow => 'Vừa xong';
+
+  @override
+  String studentNotesMinutesAgo(int count) {
+    return '$count phút trước';
+  }
+
+  @override
+  String studentNotesHoursAgo(int count) {
+    return '$count giờ trước';
+  }
+
+  @override
+  String studentNotesDaysAgo(int count) {
+    return '$count ngày trước';
+  }
+
+  @override
+  String studentReviewCount(int count) {
+    return '$count đánh giá';
+  }
+
+  @override
+  String get studentReviewEmpty => 'Khoá học chưa có đánh giá nào.';
+
+  @override
+  String get studentReviewLoadFailed => 'Không tải được đánh giá.';
+
+  @override
+  String get studentReviewLoadMore => 'Xem thêm đánh giá';
+
+  @override
+  String get studentReviewWriteTitle => 'Viết đánh giá của bạn';
+
+  @override
+  String get studentReviewEditTitle => 'Sửa đánh giá của bạn';
+
+  @override
+  String get studentReviewYourReview => 'Đánh giá của bạn';
+
+  @override
+  String get studentReviewCommentHint =>
+      'Chia sẻ cảm nhận của bạn về khoá học (không bắt buộc)';
+
+  @override
+  String get studentReviewSubmit => 'Gửi đánh giá';
+
+  @override
+  String get studentReviewUpdate => 'Cập nhật đánh giá';
+
+  @override
+  String get studentReviewCancel => 'Huỷ';
+
+  @override
+  String get studentReviewEdit => 'Sửa';
+
+  @override
+  String get studentReviewDelete => 'Xoá';
+
+  @override
+  String get studentReviewDeleteConfirmTitle => 'Xoá đánh giá của bạn?';
+
+  @override
+  String get studentReviewDeleteConfirmMessage =>
+      'Đánh giá của bạn sẽ bị gỡ khỏi khoá học.';
+
+  @override
+  String studentReviewStarLabel(int count) {
+    return '$count sao';
+  }
+
+  @override
+  String get studentReviewRatingRequired => 'Chọn số sao để gửi đánh giá.';
+
+  @override
+  String studentReviewHelpful(int count) {
+    return 'Hữu ích ($count)';
+  }
+
+  @override
+  String get studentReviewAnonymous => 'Học viên';
+
+  @override
+  String get studentReviewCreated => 'Đã gửi đánh giá. Cảm ơn bạn!';
+
+  @override
+  String get studentReviewUpdated => 'Đã cập nhật đánh giá';
+
+  @override
+  String get studentReviewDeleted => 'Đã xoá đánh giá';
+
+  @override
+  String get studentReviewNotEnrolled =>
+      'Chỉ học viên đã ghi danh (không phải giảng viên của khoá) mới đánh giá được.';
+
+  @override
+  String get studentReviewAlreadyReviewed =>
+      'Bạn đã đánh giá khoá học này rồi.';
+
+  @override
+  String get studentReviewNotFound => 'Đánh giá này không còn tồn tại.';
+
+  @override
+  String get studentReviewActionFailed =>
+      'Không thực hiện được. Vui lòng thử lại.';
+
+  @override
+  String get studentReviewEnrollToWrite =>
+      'Ghi danh khoá học để viết đánh giá.';
+
+  @override
+  String get studentNotesVideoDemoBadge => 'VIDEO MẪU (DEMO)';
+
+  @override
+  String studentNotesTooLong(int max) {
+    return 'Ghi chú tối đa $max ký tự.';
+  }
+
+  @override
+  String studentNotesCharCount(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String studentHelpEmailOpenFailed(String email) {
+    return 'Không mở được ứng dụng email. Vui lòng gửi thư tới $email.';
+  }
 }
