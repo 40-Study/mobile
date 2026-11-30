@@ -11,6 +11,7 @@ import 'package:study/app/localization.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
 import 'package:study/core/error/failures.dart';
+import '../features/student/fixtures/contest_fixture.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/data/locale_storage.dart';
 import 'package:study/data/theme_storage.dart';
@@ -74,6 +75,42 @@ import 'package:study/features/student/bloc/notification/notification_bloc.dart'
 import 'package:study/features/student/bloc/quiz/quiz_bloc.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/bloc/search/search_bloc.dart';
+import 'package:study/features/student/bloc/contests/contest_certificate_cubit.dart';
+import 'package:study/features/student/bloc/contests/contest_detail_cubit.dart';
+import 'package:study/features/student/bloc/contests/contest_leaderboard_cubit.dart';
+import 'package:study/features/student/bloc/contests/contest_list_cubit.dart';
+import 'package:study/features/student/bloc/contests/contest_play_cubit.dart';
+import 'package:study/features/student/bloc/contests/contest_result_cubit.dart';
+import 'package:study/features/student/bloc/discussions/discussion_detail_cubit.dart';
+import 'package:study/features/student/bloc/discussions/discussion_list_cubit.dart';
+import 'package:study/features/student/bloc/leaderboard/leaderboard_cubit.dart';
+import 'package:study/features/student/bloc/live/student_live_room_cubit.dart';
+import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
+import 'package:study/features/student/bloc/public_profile/public_profile_cubit.dart';
+import 'package:study/features/student/bloc/wallet/wallet_cubit.dart';
+import 'package:study/features/student/data/contests/contest_models.dart';
+import 'package:study/features/student/data/contests/contest_repository.dart';
+import 'package:study/features/student/data/discussions/discussions_repository.dart';
+import 'package:study/features/student/data/leaderboard/leaderboard_models.dart';
+import 'package:study/features/student/data/leaderboard/leaderboard_repository.dart';
+import 'package:study/features/student/data/live/student_live_connector.dart';
+import 'package:study/features/student/data/live/student_live_repository.dart';
+import 'package:study/features/student/data/public_profile/public_profile_repository.dart';
+import 'package:study/features/student/data/wallet/wallet_repository.dart';
+import 'package:study/features/student/presentation/contests/student_contest_certificate_screen.dart';
+import 'package:study/features/student/presentation/contests/student_contest_detail_screen.dart';
+import 'package:study/features/student/presentation/contests/student_contest_leaderboard_screen.dart';
+import 'package:study/features/student/presentation/contests/student_contest_play_screen.dart';
+import 'package:study/features/student/presentation/contests/student_contest_result_screen.dart';
+import 'package:study/features/student/presentation/contests/student_contests_screen.dart';
+import 'package:study/features/student/presentation/discussions/discussion_detail_screen.dart';
+import 'package:study/features/student/presentation/discussions/discussion_forum_screen.dart';
+import 'package:study/features/student/presentation/leaderboard/leaderboard_screen.dart';
+import 'package:study/features/student/presentation/live/student_live_room_screen.dart';
+import 'package:study/features/student/presentation/public_profile/certificate_verify_screen.dart';
+import 'package:study/features/student/presentation/public_profile/public_profile_screen.dart';
+import 'package:study/features/student/presentation/wallet/coins_screen.dart';
+import 'package:study/features/student/presentation/wallet/my_vouchers_screen.dart';
 import 'package:study/features/student/bloc/assignments/student_assignments_cubit.dart';
 import 'package:study/features/student/bloc/attendance/student_attendance_cubit.dart';
 import 'package:study/features/student/bloc/grades/student_grades_cubit.dart';
@@ -128,6 +165,111 @@ class _TeacherProfileRepository extends Mock
 
 class _StudentRecordsRepository extends Mock
     implements StudentRecordsRepository {}
+
+class _LeaderboardRepository extends Mock implements LeaderboardRepository {}
+
+class _WalletRepository extends Mock implements WalletRepository {}
+
+class _PublicProfileRepository extends Mock
+    implements PublicProfileRepository {}
+
+class _DiscussionsRepository extends Mock implements DiscussionsRepository {}
+
+class _ContestRepository extends Mock implements ContestRepository {}
+
+class _StudentLiveRepository extends Mock implements StudentLiveRepository {}
+
+class _StudentLiveConnector extends Mock implements StudentLiveConnector {}
+
+// Phase C: mọi repo trả lỗi chung → màn render trạng thái lỗi, không gọi mạng
+late _LeaderboardRepository _leaderboardRepo;
+late _WalletRepository _walletRepo;
+late _PublicProfileRepository _publicProfileRepo;
+late _DiscussionsRepository _discussionsRepo;
+late _ContestRepository _contestRepo;
+late _StudentLiveRepository _liveRepo;
+late _StudentLiveConnector _liveConnector;
+
+void _setUpPhaseCRepositories(GetIt di) {
+  registerFallbackValue(LeaderboardPeriod.values.first);
+  registerFallbackValue(ContestListTab.values.first);
+  _leaderboardRepo = _LeaderboardRepository();
+  when(
+    () => _leaderboardRepo.getBoard(
+      period: any(named: 'period'),
+      classId: any(named: 'classId'),
+    ),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _leaderboardRepo.getClasses(),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _leaderboardRepo.getMyRank(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  _walletRepo = _WalletRepository();
+  when(
+    () => _walletRepo.balance(),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _walletRepo.transactions(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _walletRepo.rewards(),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _walletRepo.vouchers(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  _publicProfileRepo = _PublicProfileRepository();
+  when(
+    () => _publicProfileRepo.getProfile(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _publicProfileRepo.verifyCertificate(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  _discussionsRepo = _DiscussionsRepository();
+  when(
+    () => _discussionsRepo.listPosts(
+      category: any(named: 'category'),
+      page: any(named: 'page'),
+    ),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _discussionsRepo.listByLesson(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _discussionsRepo.getPost(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  _contestRepo = _ContestRepository();
+  when(
+    () => _contestRepo.list(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _contestRepo.detail(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _contestRepo.myResult(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _contestRepo.leaderboard(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _contestRepo.certificate(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  _liveRepo = _StudentLiveRepository();
+  when(
+    () => _liveRepo.getLiveSessions(page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  _liveConnector = _StudentLiveConnector();
+  when(() => _liveConnector.snapshots).thenAnswer((_) => const Stream.empty());
+  when(() => _liveConnector.disconnect()).thenAnswer((_) async {});
+  when(() => _liveConnector.dispose()).thenAnswer((_) async {});
+  di
+    ..registerSingleton<DiscussionsRepository>(_discussionsRepo)
+    ..registerSingleton<ContestRepository>(_contestRepo)
+    ..registerFactory<StudentLiveSessionsCubit>(
+      () => StudentLiveSessionsCubit(_liveRepo),
+    );
+}
 
 class _CourseRepository extends Mock implements CourseRepository {}
 
@@ -202,6 +344,8 @@ final _parentSession = ParentScheduleSession(
 
 // Each concrete screen has an explicit fixture. The inventory test below makes
 // adding a screen without adding its fixture a test failure.
+final _contest = ContestSummary.tryParse(contestSummaryJson())!;
+
 List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const SplashView(),
   const MainScreen(),
@@ -261,6 +405,20 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   DailyGoalsScreen(date: DateTime(2026, 9, 27)),
   const SettingsScreen(),
   const StudentAssignmentsScreen(),
+  const LeaderboardScreen(),
+  const CoinsScreen(),
+  const MyVouchersScreen(),
+  const PublicProfileScreen(userId: 'user-2'),
+  const CertificateVerifyScreen(),
+  const DiscussionForumScreen(),
+  const DiscussionDetailScreen(),
+  const StudentLiveRoomScreen(),
+  const StudentContestsScreen(),
+  const StudentContestDetailScreen(),
+  StudentContestPlayScreen(contest: _contest),
+  StudentContestResultScreen(contest: _contest),
+  StudentContestLeaderboardScreen(contest: _contest),
+  StudentContestCertificateScreen(contest: _contest),
   const StudentGradesScreen(),
   const StudentAttendanceScreen(),
   const StudentAssignmentDetailScreen(
@@ -420,6 +578,7 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     ),
   );
   di.registerSingleton<StudentRecordsRepository>(records);
+  _setUpPhaseCRepositories(di);
   final parentLearning = _ParentLearningRepository();
   final familyInsights = _FamilyInsightsRepository();
   final parentHome = _ParentHomeRepository();
@@ -545,6 +704,27 @@ Future<void> pumpScreenFixture(
           BlocProvider(create: (_) => HomeBloc(student)),
           BlocProvider(create: (_) => StudentAssignmentsCubit(student)..load()),
           BlocProvider(create: (_) => StudentGradesCubit(records)..load()),
+          BlocProvider(create: (_) => LeaderboardCubit(_leaderboardRepo)),
+          BlocProvider(
+            create: (_) => WalletCubit(_walletRepo, WalletMode.coins),
+          ),
+          BlocProvider(create: (_) => PublicProfileCubit(_publicProfileRepo)),
+          BlocProvider(
+            create: (_) => CertificateVerifyCubit(_publicProfileRepo),
+          ),
+          BlocProvider(create: (_) => DiscussionListCubit(_discussionsRepo)),
+          BlocProvider(
+            create: (_) => DiscussionDetailCubit(_discussionsRepo, 'slug'),
+          ),
+          BlocProvider(
+            create: (_) => StudentLiveRoomCubit(_liveRepo, _liveConnector),
+          ),
+          BlocProvider(create: (_) => ContestListCubit(_contestRepo)),
+          BlocProvider(create: (_) => ContestDetailCubit(_contestRepo)),
+          BlocProvider(create: (_) => ContestPlayCubit(_contestRepo)),
+          BlocProvider(create: (_) => ContestResultCubit(_contestRepo)),
+          BlocProvider(create: (_) => ContestLeaderboardCubit(_contestRepo)),
+          BlocProvider(create: (_) => ContestCertificateCubit(_contestRepo)),
           BlocProvider(create: (_) => StudentAttendanceCubit(records)..load()),
           BlocProvider(
             create: (_) {

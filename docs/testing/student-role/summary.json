@@ -1,0 +1,27 @@
+{
+  "total": 3405,
+  "by_level_priority": {
+    "E2E/P0": 69,
+    "E2E/P1": 80,
+    "IT/P0": 147,
+    "IT/P1": 584,
+    "UT/P0": 690,
+    "UT/P1": 1835
+  },
+  "by_type": {
+    "Error": 930,
+    "Security": 213,
+    "Concurrency": 161,
+    "Functional": 792,
+    "Boundary": 442,
+    "Offline": 75,
+    "Lifecycle": 153,
+    "L10n": 141,
+    "Layout": 429,
+    "A11y": 14,
+    "Sync": 55
+  },
+  "modules": 76,
+  "automated_refs": 1656,
+  "fail": 32
+}

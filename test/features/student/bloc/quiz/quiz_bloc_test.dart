@@ -252,10 +252,14 @@ void main() {
         const QuizLoading(),
         isA<QuizReady>(),
         const QuizSubmitting(),
-        const QuizFailure(
-          ServerFailure(message: 'Try again'),
-          submissionFailed: true,
-        ),
+        // Lỗi tạm thời: giữ bài làm để nộp lại
+        isA<QuizReady>()
+            .having((s) => s.attemptId, 'attemptId', 'attempt')
+            .having(
+              (s) => s.submitFailure,
+              'submitFailure',
+              const ServerFailure(message: 'Try again'),
+            ),
       ],
     );
 

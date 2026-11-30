@@ -1,5 +1,8 @@
 // test/features/student/presentation/student_shell_test.dart
 import 'package:flutter/material.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
+import 'package:study/features/student/data/live/student_live_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -20,6 +23,8 @@ import 'package:study/features/student/repository/student_repository.dart';
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockStudentRepository extends Mock implements StudentRepository {}
+
+class _MockLiveRepo extends Mock implements StudentLiveRepository {}
 
 void _stubMocks(
   _MockStudentRepository studentRepo,
@@ -110,6 +115,14 @@ void main() {
 
       // Register blocs as factories (match di_bloc_module.dart)
       di.registerFactory<HomeBloc>(() => HomeBloc(_mockStudentRepo));
+      // Lịch học có section "Đang học trực tiếp" lấy cubit từ DI
+      final liveRepo = _MockLiveRepo();
+      when(() => liveRepo.getLiveSessions(page: any(named: 'page'))).thenAnswer(
+        (_) async => const Result.failure(UnknownFailure()),
+      );
+      di.registerFactory<StudentLiveSessionsCubit>(
+        () => StudentLiveSessionsCubit(liveRepo),
+      );
       di.registerFactory<LearningBloc>(() => LearningBloc(_mockStudentRepo));
       di.registerFactory<ScheduleBloc>(() => ScheduleBloc(_mockStudentRepo));
       di.registerFactory<AchievementBloc>(

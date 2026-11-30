@@ -26,7 +26,7 @@ Future<QuizBloc> _startFailedBloc(Failure failure) async {
   return bloc;
 }
 
-// Bloc đã ở QuizFailure(submissionFailed: true) do nộp bài lỗi
+// Bloc đã báo lỗi nộp bài: QuizFailure (403/404) hoặc QuizReady.submitFailure
 Future<QuizBloc> _submitFailedBloc(Failure failure) async {
   final repository = _Repository();
   when(() => repository.startQuiz('quiz')).thenAnswer(
@@ -43,7 +43,9 @@ Future<QuizBloc> _submitFailedBloc(Failure failure) async {
   bloc.add(const QuizStarted('quiz'));
   await bloc.stream.firstWhere((s) => s is QuizReady);
   bloc.add(const QuizSubmitted());
-  await bloc.stream.firstWhere((s) => s is QuizFailure);
+  await bloc.stream.firstWhere(
+    (s) => s is QuizFailure || (s is QuizReady && s.submitFailure != null),
+  );
   return bloc;
 }
 
