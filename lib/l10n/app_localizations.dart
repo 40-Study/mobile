@@ -11444,6 +11444,1218 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} will be able to join again.'**
   String studentGroupUnbanMessage(String name);
+
+  /// parentP3AnalyticsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Learning analytics'**
+  String get parentP3AnalyticsTitle;
+
+  /// parentP3AnalyticsEntrySubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Study time and focus by period'**
+  String get parentP3AnalyticsEntrySubtitle;
+
+  /// parentP3StudyMinutesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Study time (minutes)'**
+  String get parentP3StudyMinutesTitle;
+
+  /// parentP3FocusScoreTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Focus score (0–100)'**
+  String get parentP3FocusScoreTitle;
+
+  /// parentP3TotalMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'Total study time'**
+  String get parentP3TotalMinutes;
+
+  /// parentP3AverageFocus
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. focus score'**
+  String get parentP3AverageFocus;
+
+  /// parentP3MinutesValue
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String parentP3MinutesValue(int minutes);
+
+  /// parentP3HoursMinutesValue
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String parentP3HoursMinutesValue(int hours, int minutes);
+
+  /// parentP3NoData
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get parentP3NoData;
+
+  /// parentP3NoFocusDataHint
+  ///
+  /// In en, this message translates to:
+  /// **'Data appears once your child studies video lessons on the platform.'**
+  String get parentP3NoFocusDataHint;
+
+  /// parentP3NoFocusScore
+  ///
+  /// In en, this message translates to:
+  /// **'No study session in this period was long enough to compute focus.'**
+  String get parentP3NoFocusScore;
+
+  /// parentP3FocusNote
+  ///
+  /// In en, this message translates to:
+  /// **'The 0–100 score is computed automatically by fixed rules from video-watching behaviour (watch time, tab switches, inactivity).'**
+  String get parentP3FocusNote;
+
+  /// parentP3Unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is temporarily unavailable. Please try again later.'**
+  String get parentP3Unavailable;
+
+  /// parentP3RateLimited
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again in a few seconds.'**
+  String get parentP3RateLimited;
+
+  /// parentP3StaleData
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh. Showing previous data.'**
+  String get parentP3StaleData;
+
+  /// parentP3ByBucketTitle
+  ///
+  /// In en, this message translates to:
+  /// **'BREAKDOWN'**
+  String get parentP3ByBucketTitle;
+
+  /// parentP3NoScore
+  ///
+  /// In en, this message translates to:
+  /// **'No score'**
+  String get parentP3NoScore;
+
+  /// parentP3PeriodLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get parentP3PeriodLabel;
+
+  /// parentP3AiReportTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Progress report'**
+  String get parentP3AiReportTitle;
+
+  /// parentP3AiReportEntrySubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic notes on attendance, focus and progress'**
+  String get parentP3AiReportEntrySubtitle;
+
+  /// parentP3AiReportRefresh
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get parentP3AiReportRefresh;
+
+  /// parentP3AiReportGenerating
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the report…'**
+  String get parentP3AiReportGenerating;
+
+  /// parentP3AiReportUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'No report for this period yet. It is created once your child has enough learning data.'**
+  String get parentP3AiReportUnavailable;
+
+  /// parentP3AiReportUpdatedAt
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String parentP3AiReportUpdatedAt(String time);
+
+  /// parentP3AiReportSourceRule
+  ///
+  /// In en, this message translates to:
+  /// **'Generated automatically by fixed rules from your child\'s scores, attendance and study time. Not written by a teacher.'**
+  String get parentP3AiReportSourceRule;
+
+  /// parentP3AiReportSourceOther
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String parentP3AiReportSourceOther(String source);
+
+  /// parentP3RiskLow
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off risk: low'**
+  String get parentP3RiskLow;
+
+  /// parentP3RiskMedium
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off risk: medium'**
+  String get parentP3RiskMedium;
+
+  /// parentP3RiskHigh
+  ///
+  /// In en, this message translates to:
+  /// **'Drop-off risk: high'**
+  String get parentP3RiskHigh;
+
+  /// parentP3MetricAttendance
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get parentP3MetricAttendance;
+
+  /// parentP3MetricAttitude
+  ///
+  /// In en, this message translates to:
+  /// **'Learning attitude'**
+  String get parentP3MetricAttitude;
+
+  /// parentP3MetricFocus
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get parentP3MetricFocus;
+
+  /// parentP3MetricProgress
+  ///
+  /// In en, this message translates to:
+  /// **'Progress vs. goal'**
+  String get parentP3MetricProgress;
+
+  /// parentP3FocusOutOf100
+  ///
+  /// In en, this message translates to:
+  /// **'{value}/100'**
+  String parentP3FocusOutOf100(String value);
+
+  /// Insights inbox subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly learning trends for each child'**
+  String get parentP1InsightsInboxSubtitle;
+
+  /// Parent schedule weekly timetable section title
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly timetable'**
+  String get parentP1TimetableTitle;
+
+  /// Timetable empty
+  ///
+  /// In en, this message translates to:
+  /// **'No timetable data yet'**
+  String get parentP1TimetableEmpty;
+
+  /// Timetable 403
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to view this child\'s schedule'**
+  String get parentP1TimetableDenied;
+
+  /// Timetable load failure
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the timetable'**
+  String get parentP1TimetableLoadFailed;
+
+  /// Retry
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get parentP1TimetableRetry;
+
+  /// Room label
+  ///
+  /// In en, this message translates to:
+  /// **'Room {room}'**
+  String parentP1TimetableRoom(String room);
+
+  /// Effective until
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String parentP1TimetableUntil(String date);
+
+  /// Effective from
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String parentP1TimetableFrom(String date);
+
+  /// parentP4HeaderCategory
+  ///
+  /// In en, this message translates to:
+  /// **'ACADEMICS & FINANCE'**
+  String get parentP4HeaderCategory;
+
+  /// parentP4HeaderTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Tuition'**
+  String get parentP4HeaderTitle;
+
+  /// parentP4SummaryTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Tuition overview'**
+  String get parentP4SummaryTitle;
+
+  /// parentP4SummaryPaid
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get parentP4SummaryPaid;
+
+  /// parentP4SummaryPending
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get parentP4SummaryPending;
+
+  /// parentP4SummaryOverdue
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get parentP4SummaryOverdue;
+
+  /// parentP4SummaryPartial
+  ///
+  /// In en, this message translates to:
+  /// **'Only recent orders are counted. See the full list on the web.'**
+  String get parentP4SummaryPartial;
+
+  /// parentP4SectionPending
+  ///
+  /// In en, this message translates to:
+  /// **'ORDERS AWAITING PAYMENT'**
+  String get parentP4SectionPending;
+
+  /// parentP4SectionRecent
+  ///
+  /// In en, this message translates to:
+  /// **'RECENT ORDERS'**
+  String get parentP4SectionRecent;
+
+  /// parentP4AllOrders
+  ///
+  /// In en, this message translates to:
+  /// **'All orders'**
+  String get parentP4AllOrders;
+
+  /// parentP4Empty
+  ///
+  /// In en, this message translates to:
+  /// **'No course orders yet.'**
+  String get parentP4Empty;
+
+  /// parentP4EmptyFiltered
+  ///
+  /// In en, this message translates to:
+  /// **'No orders with this status.'**
+  String get parentP4EmptyFiltered;
+
+  /// parentP4PayOnWeb
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on the web'**
+  String get parentP4PayOnWeb;
+
+  /// parentP4PayOnWebHint
+  ///
+  /// In en, this message translates to:
+  /// **'The app only shows tuition. Please sign in to 40Study on the web to pay.'**
+  String get parentP4PayOnWebHint;
+
+  /// parentP4ReceiptOnWeb
+  ///
+  /// In en, this message translates to:
+  /// **'Download receipt on the web'**
+  String get parentP4ReceiptOnWeb;
+
+  /// parentP4ReceiptHint
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF receipt is available on the 40Study website, in your child\'s Tuition tab.'**
+  String get parentP4ReceiptHint;
+
+  /// parentP4OpenWebFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser.'**
+  String get parentP4OpenWebFailed;
+
+  /// parentP4StatePending
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get parentP4StatePending;
+
+  /// parentP4StateSuccess
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get parentP4StateSuccess;
+
+  /// parentP4StateFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Unsuccessful'**
+  String get parentP4StateFailed;
+
+  /// parentP4StateUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciling'**
+  String get parentP4StateUnknown;
+
+  /// parentP4HintPending
+  ///
+  /// In en, this message translates to:
+  /// **'This order is awaiting payment. You can pay for your child on the web.'**
+  String get parentP4HintPending;
+
+  /// parentP4HintSuccess
+  ///
+  /// In en, this message translates to:
+  /// **'This order is paid and the course is in your child\'s account.'**
+  String get parentP4HintSuccess;
+
+  /// parentP4HintFailed
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled or expired. Your child needs to create a new order.'**
+  String get parentP4HintFailed;
+
+  /// parentP4HintUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'We are reconciling with the bank. If you already transferred, do not transfer again.'**
+  String get parentP4HintUnknown;
+
+  /// parentP4StatusPending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get parentP4StatusPending;
+
+  /// parentP4StatusProcessing
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting transfer'**
+  String get parentP4StatusProcessing;
+
+  /// parentP4StatusCompleted
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get parentP4StatusCompleted;
+
+  /// parentP4StatusCancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get parentP4StatusCancelled;
+
+  /// parentP4StatusRefunded
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get parentP4StatusRefunded;
+
+  /// parentP4StatusExpired
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get parentP4StatusExpired;
+
+  /// parentP4StatusUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get parentP4StatusUnknown;
+
+  /// parentP4FilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get parentP4FilterAll;
+
+  /// parentP4OrderDetail
+  ///
+  /// In en, this message translates to:
+  /// **'Order details'**
+  String get parentP4OrderDetail;
+
+  /// parentP4Detail
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get parentP4Detail;
+
+  /// parentP4Courses
+  ///
+  /// In en, this message translates to:
+  /// **'COURSES'**
+  String get parentP4Courses;
+
+  /// parentP4Class
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get parentP4Class;
+
+  /// parentP4Subtotal
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get parentP4Subtotal;
+
+  /// parentP4Discount
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get parentP4Discount;
+
+  /// parentP4Total
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get parentP4Total;
+
+  /// parentP4PaidAt
+  ///
+  /// In en, this message translates to:
+  /// **'Paid at'**
+  String get parentP4PaidAt;
+
+  /// parentP4HoldUntil
+  ///
+  /// In en, this message translates to:
+  /// **'Hold until'**
+  String get parentP4HoldUntil;
+
+  /// parentP4Reconciling
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciling with the bank. If you already transferred, do not transfer again.'**
+  String get parentP4Reconciling;
+
+  /// parentP4LatePayment
+  ///
+  /// In en, this message translates to:
+  /// **'Payment arrived after the deadline. Support will refund it; do not pay again.'**
+  String get parentP4LatePayment;
+
+  /// parentP4BankUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the bank. Please check again later.'**
+  String get parentP4BankUnavailable;
+
+  /// parentP4StaleDetail
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh the order; showing loaded data.'**
+  String get parentP4StaleDetail;
+
+  /// parentP4OrderNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This order was not found.'**
+  String get parentP4OrderNotFound;
+
+  /// parentP4NoData
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get parentP4NoData;
+
+  /// parentP4OrderNumber
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String parentP4OrderNumber(String number);
+
+  /// parentP4CreatedAt
+  ///
+  /// In en, this message translates to:
+  /// **'Created {time}'**
+  String parentP4CreatedAt(String time);
+
+  /// parentP4OrderCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders'**
+  String parentP4OrderCount(int count);
+
+  /// parentP4PermissionDenied
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not allowed parent payments yet, so tuition cannot be shown. Ask your child to enable \"Payments\" in the Family section of their account.'**
+  String parentP4PermissionDenied(String name);
+
+  /// parentP2SectionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Learning tracking'**
+  String get parentP2SectionTitle;
+
+  /// parentP2AttendanceEntrySubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions and attendance rate'**
+  String get parentP2AttendanceEntrySubtitle;
+
+  /// parentP2AbsenceEntrySubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Send and track absence requests'**
+  String get parentP2AbsenceEntrySubtitle;
+
+  /// parentP2AttendanceTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get parentP2AttendanceTitle;
+
+  /// parentP2AttendanceRate
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance rate'**
+  String get parentP2AttendanceRate;
+
+  /// parentP2AttendanceTotal
+  ///
+  /// In en, this message translates to:
+  /// **'Total sessions'**
+  String get parentP2AttendanceTotal;
+
+  /// parentP2AttendancePresent
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get parentP2AttendancePresent;
+
+  /// parentP2AttendanceLate
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get parentP2AttendanceLate;
+
+  /// parentP2AttendanceAbsent
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get parentP2AttendanceAbsent;
+
+  /// parentP2AttendanceExcused
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get parentP2AttendanceExcused;
+
+  /// parentP2AttendanceUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get parentP2AttendanceUnknown;
+
+  /// parentP2AttendanceLateMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min late'**
+  String parentP2AttendanceLateMinutes(int minutes);
+
+  /// parentP2AttendanceCheckIn
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in at {time}'**
+  String parentP2AttendanceCheckIn(String time);
+
+  /// parentP2SessionNumber
+  ///
+  /// In en, this message translates to:
+  /// **'Session {number}'**
+  String parentP2SessionNumber(int number);
+
+  /// parentP2AttendanceEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance data yet.'**
+  String get parentP2AttendanceEmpty;
+
+  /// parentP2NoData
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get parentP2NoData;
+
+  /// parentP2LoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get parentP2LoadMore;
+
+  /// parentP2ShowingCount
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {total} sessions'**
+  String parentP2ShowingCount(int shown, int total);
+
+  /// parentP2UnknownClass
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get parentP2UnknownClass;
+
+  /// parentP2ErrorNoPermission
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to view this for your child.'**
+  String get parentP2ErrorNoPermission;
+
+  /// parentP2ErrorNotLinked
+  ///
+  /// In en, this message translates to:
+  /// **'The link with this child is inactive or was removed.'**
+  String get parentP2ErrorNotLinked;
+
+  /// parentP2ErrorLoad
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load data. Please try again.'**
+  String get parentP2ErrorLoad;
+
+  /// parentP2ErrorSessionCancelled
+  ///
+  /// In en, this message translates to:
+  /// **'This session was cancelled, no request needed.'**
+  String get parentP2ErrorSessionCancelled;
+
+  /// parentP2ErrorDuplicate
+  ///
+  /// In en, this message translates to:
+  /// **'A pending request already exists for this session.'**
+  String get parentP2ErrorDuplicate;
+
+  /// parentP2ErrorAlreadyApproved
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher already approved an absence for this session.'**
+  String get parentP2ErrorAlreadyApproved;
+
+  /// parentP2ErrorNotPending
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already processed and can\'t be cancelled.'**
+  String get parentP2ErrorNotPending;
+
+  /// parentP2ErrorSessionNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This session wasn\'t found for your child.'**
+  String get parentP2ErrorSessionNotFound;
+
+  /// parentP2ErrorRequestNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'Absence request not found.'**
+  String get parentP2ErrorRequestNotFound;
+
+  /// parentP2ErrorValidation
+  ///
+  /// In en, this message translates to:
+  /// **'Some information is invalid, please check again.'**
+  String get parentP2ErrorValidation;
+
+  /// parentP2ErrorSubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the request, please try again.'**
+  String get parentP2ErrorSubmit;
+
+  /// parentP2ErrorCancel
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t cancel the request, please try again.'**
+  String get parentP2ErrorCancel;
+
+  /// parentP2AbsenceTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Absence requests'**
+  String get parentP2AbsenceTitle;
+
+  /// parentP2AbsenceCreate
+  ///
+  /// In en, this message translates to:
+  /// **'New request'**
+  String get parentP2AbsenceCreate;
+
+  /// parentP2AbsenceFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get parentP2AbsenceFilterAll;
+
+  /// parentP2AbsencePending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get parentP2AbsencePending;
+
+  /// parentP2AbsenceApproved
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get parentP2AbsenceApproved;
+
+  /// parentP2AbsenceRejected
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get parentP2AbsenceRejected;
+
+  /// parentP2AbsenceCancelledStatus
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get parentP2AbsenceCancelledStatus;
+
+  /// parentP2AbsenceUnknownStatus
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get parentP2AbsenceUnknownStatus;
+
+  /// parentP2AbsenceEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No absence requests yet.'**
+  String get parentP2AbsenceEmpty;
+
+  /// parentP2AbsenceEmptyFiltered
+  ///
+  /// In en, this message translates to:
+  /// **'No requests with this status.'**
+  String get parentP2AbsenceEmptyFiltered;
+
+  /// parentP2AbsenceReason
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String parentP2AbsenceReason(String reason);
+
+  /// parentP2AbsenceReviewNote
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher\'s note: {note}'**
+  String parentP2AbsenceReviewNote(String note);
+
+  /// parentP2AbsenceSentAt
+  ///
+  /// In en, this message translates to:
+  /// **'Sent at {time}'**
+  String parentP2AbsenceSentAt(String time);
+
+  /// parentP2AbsenceCancelAction
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get parentP2AbsenceCancelAction;
+
+  /// parentP2AbsenceCancelConfirmTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get parentP2AbsenceCancelConfirmTitle;
+
+  /// parentP2AbsenceCancelConfirmBody
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher won\'t review this request anymore. You can send a new one later.'**
+  String get parentP2AbsenceCancelConfirmBody;
+
+  /// parentP2AbsenceKeep
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get parentP2AbsenceKeep;
+
+  /// parentP2AbsenceCancelledNotice
+  ///
+  /// In en, this message translates to:
+  /// **'Absence request cancelled.'**
+  String get parentP2AbsenceCancelledNotice;
+
+  /// parentP2AbsenceCreatedNotice
+  ///
+  /// In en, this message translates to:
+  /// **'Absence request sent.'**
+  String get parentP2AbsenceCreatedNotice;
+
+  /// parentP2FormTitle
+  ///
+  /// In en, this message translates to:
+  /// **'New absence request'**
+  String get parentP2FormTitle;
+
+  /// parentP2FormSessionLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a session'**
+  String get parentP2FormSessionLabel;
+
+  /// parentP2FormNoSessions
+  ///
+  /// In en, this message translates to:
+  /// **'Your child has no upcoming sessions to request absence for.'**
+  String get parentP2FormNoSessions;
+
+  /// parentP2FormSessionRequested
+  ///
+  /// In en, this message translates to:
+  /// **'Already requested'**
+  String get parentP2FormSessionRequested;
+
+  /// parentP2FormReasonLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get parentP2FormReasonLabel;
+
+  /// parentP2FormReasonHint
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. My child has a fever and will miss this session.'**
+  String get parentP2FormReasonHint;
+
+  /// parentP2FormReasonRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a reason.'**
+  String get parentP2FormReasonRequired;
+
+  /// parentP2FormReasonTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Reason must be at most {max} characters.'**
+  String parentP2FormReasonTooLong(int max);
+
+  /// parentP2FormSessionRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a session.'**
+  String get parentP2FormSessionRequired;
+
+  /// parentP2FormSubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get parentP2FormSubmit;
+
+  /// parentP2FormHelper
+  ///
+  /// In en, this message translates to:
+  /// **'Only sessions that haven\'t started can be chosen. The class teacher will review it.'**
+  String get parentP2FormHelper;
+
+  /// parentP5MessageTeacher
+  ///
+  /// In en, this message translates to:
+  /// **'Message a teacher'**
+  String get parentP5MessageTeacher;
+
+  /// parentP5TeacherContactsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Your children\'s teachers'**
+  String get parentP5TeacherContactsTitle;
+
+  /// parentP5TeacherContactsHint
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a teacher to start a conversation.'**
+  String get parentP5TeacherContactsHint;
+
+  /// parentP5TeacherContactsNoCourses
+  ///
+  /// In en, this message translates to:
+  /// **'Your children have no courses yet, so there is no teacher to message.'**
+  String get parentP5TeacherContactsNoCourses;
+
+  /// parentP5TeacherContactsMissingInstructor
+  ///
+  /// In en, this message translates to:
+  /// **'Your children\'s courses have no teacher information yet.'**
+  String get parentP5TeacherContactsMissingInstructor;
+
+  /// parentP5TeacherContactsLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the teacher list.'**
+  String get parentP5TeacherContactsLoadFailed;
+
+  /// parentP5TeacherFallbackName
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get parentP5TeacherFallbackName;
+
+  /// parentP5TeacherContext
+  ///
+  /// In en, this message translates to:
+  /// **'{course} (child: {child})'**
+  String parentP5TeacherContext(String course, String child);
+
+  /// parentP5Retry
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get parentP5Retry;
+
+  /// parentP5InvitationsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations from your children'**
+  String get parentP5InvitationsTitle;
+
+  /// parentP5InvitationInvitesYou
+  ///
+  /// In en, this message translates to:
+  /// **'invites you to be their {relationship}'**
+  String parentP5InvitationInvitesYou(String relationship);
+
+  /// parentP5InvitationUnknownChild
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get parentP5InvitationUnknownChild;
+
+  /// parentP5InvitationAccept
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get parentP5InvitationAccept;
+
+  /// parentP5InvitationReject
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get parentP5InvitationReject;
+
+  /// parentP5InvitationRejectTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Decline invitation?'**
+  String get parentP5InvitationRejectTitle;
+
+  /// parentP5InvitationRejectContent
+  ///
+  /// In en, this message translates to:
+  /// **'Decline the invitation from {name}? They can invite you again later.'**
+  String parentP5InvitationRejectContent(String name);
+
+  /// parentP5InvitationAccepted
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation accepted. Your child is now linked.'**
+  String get parentP5InvitationAccepted;
+
+  /// parentP5InvitationRejected
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation declined.'**
+  String get parentP5InvitationRejected;
+
+  /// parentP5InvitationRespondFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not respond to the invitation. Please try again.'**
+  String get parentP5InvitationRespondFailed;
+
+  /// parentP5InvitationsLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load invitations from your children.'**
+  String get parentP5InvitationsLoadFailed;
+
+  /// parentP5InvitationExpired
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get parentP5InvitationExpired;
+
+  /// parentP5InvitationExpiresInDays
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String parentP5InvitationExpiresInDays(int count);
+
+  /// Home upcoming session happening now
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get parentP1ScheduleOngoing;
+
+  /// Starts in minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {count} min'**
+  String parentP1ScheduleStartsInMinutes(int count);
+
+  /// Starts in hours
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {count} h'**
+  String parentP1ScheduleStartsInHours(int count);
+
+  /// parentP5MsgNotAllowed
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t message this teacher. Check that your child is still linked and that teacher contact is allowed for the link.'**
+  String get parentP5MsgNotAllowed;
+
+  /// parentP5InvitationExpiresInHours
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour left} other{{count} hours left}}'**
+  String parentP5InvitationExpiresInHours(int count);
+
+  /// parentP2StaleData
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh, data may be out of date.'**
+  String get parentP2StaleData;
+
+  /// parentP2SessionPast
+  ///
+  /// In en, this message translates to:
+  /// **'Already held'**
+  String get parentP2SessionPast;
+
+  /// parentP2MessageTeacherSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with your child\'s teachers'**
+  String get parentP2MessageTeacherSubtitle;
+
+  /// parentP4LoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get parentP4LoadMore;
+
+  /// parentP4ReconcilingNote
+  ///
+  /// In en, this message translates to:
+  /// **'{count} orders are being reconciled with the bank and are counted as awaiting payment.'**
+  String parentP4ReconcilingNote(int count);
+
+  /// parentP4Tax
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get parentP4Tax;
+
+  /// Insight metric denied grades
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to view grades'**
+  String get parentP1InsightGradesDenied;
+
+  /// Insight metric denied attendance
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to view attendance'**
+  String get parentP1InsightAttendanceDenied;
+
+  /// Schedule room
+  ///
+  /// In en, this message translates to:
+  /// **'Room {room}'**
+  String parentP1ScheduleRoom(String room);
+
+  /// Offline session
+  ///
+  /// In en, this message translates to:
+  /// **'On campus'**
+  String get parentP1ScheduleAtCampus;
+
+  /// Online session
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get parentP1ScheduleOnline;
+
+  /// Home upcoming section title
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY / NEXT'**
+  String get parentP1UpcomingTitle;
+
+  /// Session count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sessions'**
+  String parentP1UpcomingSessionCount(int count);
+
+  /// Upcoming load failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the schedule right now'**
+  String get parentP1UpcomingLoadFailed;
+
+  /// Upcoming empty title
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming sessions'**
+  String get parentP1UpcomingEmptyTitle;
+
+  /// Upcoming empty message
+  ///
+  /// In en, this message translates to:
+  /// **'New sessions from your child\'s classes will appear here.'**
+  String get parentP1UpcomingEmptyMessage;
+
+  /// View full schedule link
+  ///
+  /// In en, this message translates to:
+  /// **'View full schedule'**
+  String get parentP1UpcomingViewFull;
+
+  /// Timetable livestream sub-section
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming online sessions'**
+  String get parentP1TimetableLiveTitle;
+
+  /// Timetable 403 not linked
+  ///
+  /// In en, this message translates to:
+  /// **'This child isn\'t linked or the link isn\'t active yet'**
+  String get parentP1TimetableNotLinked;
 }
 
 class _AppLocalizationsDelegate

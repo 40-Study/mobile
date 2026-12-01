@@ -6675,4 +6675,731 @@ class AppLocalizationsPt extends AppLocalizations {
   String studentGroupUnbanMessage(String name) {
     return '$name will be able to join again.';
   }
+
+  @override
+  String get parentP3AnalyticsTitle => 'Learning analytics';
+
+  @override
+  String get parentP3AnalyticsEntrySubtitle => 'Study time and focus by period';
+
+  @override
+  String get parentP3StudyMinutesTitle => 'Study time (minutes)';
+
+  @override
+  String get parentP3FocusScoreTitle => 'Focus score (0–100)';
+
+  @override
+  String get parentP3TotalMinutes => 'Total study time';
+
+  @override
+  String get parentP3AverageFocus => 'Avg. focus score';
+
+  @override
+  String parentP3MinutesValue(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String parentP3HoursMinutesValue(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get parentP3NoData => 'No data yet';
+
+  @override
+  String get parentP3NoFocusDataHint =>
+      'Data appears once your child studies video lessons on the platform.';
+
+  @override
+  String get parentP3NoFocusScore =>
+      'No study session in this period was long enough to compute focus.';
+
+  @override
+  String get parentP3FocusNote =>
+      'The 0–100 score is computed automatically by fixed rules from video-watching behaviour (watch time, tab switches, inactivity).';
+
+  @override
+  String get parentP3Unavailable =>
+      'This feature is temporarily unavailable. Please try again later.';
+
+  @override
+  String get parentP3RateLimited =>
+      'Too many requests. Please try again in a few seconds.';
+
+  @override
+  String get parentP3StaleData => 'Couldn\'t refresh. Showing previous data.';
+
+  @override
+  String get parentP3ByBucketTitle => 'BREAKDOWN';
+
+  @override
+  String get parentP3NoScore => 'No score';
+
+  @override
+  String get parentP3PeriodLabel => 'Period';
+
+  @override
+  String get parentP3AiReportTitle => 'Progress report';
+
+  @override
+  String get parentP3AiReportEntrySubtitle =>
+      'Automatic notes on attendance, focus and progress';
+
+  @override
+  String get parentP3AiReportRefresh => 'Refresh';
+
+  @override
+  String get parentP3AiReportGenerating => 'Preparing the report…';
+
+  @override
+  String get parentP3AiReportUnavailable =>
+      'No report for this period yet. It is created once your child has enough learning data.';
+
+  @override
+  String parentP3AiReportUpdatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get parentP3AiReportSourceRule =>
+      'Generated automatically by fixed rules from your child\'s scores, attendance and study time. Not written by a teacher.';
+
+  @override
+  String parentP3AiReportSourceOther(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get parentP3RiskLow => 'Drop-off risk: low';
+
+  @override
+  String get parentP3RiskMedium => 'Drop-off risk: medium';
+
+  @override
+  String get parentP3RiskHigh => 'Drop-off risk: high';
+
+  @override
+  String get parentP3MetricAttendance => 'Attendance';
+
+  @override
+  String get parentP3MetricAttitude => 'Learning attitude';
+
+  @override
+  String get parentP3MetricFocus => 'Focus';
+
+  @override
+  String get parentP3MetricProgress => 'Progress vs. goal';
+
+  @override
+  String parentP3FocusOutOf100(String value) {
+    return '$value/100';
+  }
+
+  @override
+  String get parentP1InsightsInboxSubtitle =>
+      'Weekly learning trends for each child';
+
+  @override
+  String get parentP1TimetableTitle => 'Weekly timetable';
+
+  @override
+  String get parentP1TimetableEmpty => 'No timetable data yet';
+
+  @override
+  String get parentP1TimetableDenied =>
+      'You don\'t have permission to view this child\'s schedule';
+
+  @override
+  String get parentP1TimetableLoadFailed => 'Couldn\'t load the timetable';
+
+  @override
+  String get parentP1TimetableRetry => 'Retry';
+
+  @override
+  String parentP1TimetableRoom(String room) {
+    return 'Room $room';
+  }
+
+  @override
+  String parentP1TimetableUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String parentP1TimetableFrom(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String get parentP4HeaderCategory => 'ACADEMICS & FINANCE';
+
+  @override
+  String get parentP4HeaderTitle => 'Tuition';
+
+  @override
+  String get parentP4SummaryTitle => 'Tuition overview';
+
+  @override
+  String get parentP4SummaryPaid => 'Paid';
+
+  @override
+  String get parentP4SummaryPending => 'Awaiting payment';
+
+  @override
+  String get parentP4SummaryOverdue => 'Overdue';
+
+  @override
+  String get parentP4SummaryPartial =>
+      'Only recent orders are counted. See the full list on the web.';
+
+  @override
+  String get parentP4SectionPending => 'ORDERS AWAITING PAYMENT';
+
+  @override
+  String get parentP4SectionRecent => 'RECENT ORDERS';
+
+  @override
+  String get parentP4AllOrders => 'All orders';
+
+  @override
+  String get parentP4Empty => 'No course orders yet.';
+
+  @override
+  String get parentP4EmptyFiltered => 'No orders with this status.';
+
+  @override
+  String get parentP4PayOnWeb => 'Pay on the web';
+
+  @override
+  String get parentP4PayOnWebHint =>
+      'The app only shows tuition. Please sign in to 40Study on the web to pay.';
+
+  @override
+  String get parentP4ReceiptOnWeb => 'Download receipt on the web';
+
+  @override
+  String get parentP4ReceiptHint =>
+      'The PDF receipt is available on the 40Study website, in your child\'s Tuition tab.';
+
+  @override
+  String get parentP4OpenWebFailed => 'Could not open the browser.';
+
+  @override
+  String get parentP4StatePending => 'Unpaid';
+
+  @override
+  String get parentP4StateSuccess => 'Paid';
+
+  @override
+  String get parentP4StateFailed => 'Unsuccessful';
+
+  @override
+  String get parentP4StateUnknown => 'Reconciling';
+
+  @override
+  String get parentP4HintPending =>
+      'This order is awaiting payment. You can pay for your child on the web.';
+
+  @override
+  String get parentP4HintSuccess =>
+      'This order is paid and the course is in your child\'s account.';
+
+  @override
+  String get parentP4HintFailed =>
+      'This order was cancelled or expired. Your child needs to create a new order.';
+
+  @override
+  String get parentP4HintUnknown =>
+      'We are reconciling with the bank. If you already transferred, do not transfer again.';
+
+  @override
+  String get parentP4StatusPending => 'Pending';
+
+  @override
+  String get parentP4StatusProcessing => 'Awaiting transfer';
+
+  @override
+  String get parentP4StatusCompleted => 'Completed';
+
+  @override
+  String get parentP4StatusCancelled => 'Cancelled';
+
+  @override
+  String get parentP4StatusRefunded => 'Refunded';
+
+  @override
+  String get parentP4StatusExpired => 'Expired';
+
+  @override
+  String get parentP4StatusUnknown => 'Unknown';
+
+  @override
+  String get parentP4FilterAll => 'All';
+
+  @override
+  String get parentP4OrderDetail => 'Order details';
+
+  @override
+  String get parentP4Detail => 'Details';
+
+  @override
+  String get parentP4Courses => 'COURSES';
+
+  @override
+  String get parentP4Class => 'Class';
+
+  @override
+  String get parentP4Subtotal => 'Subtotal';
+
+  @override
+  String get parentP4Discount => 'Discount';
+
+  @override
+  String get parentP4Total => 'Total';
+
+  @override
+  String get parentP4PaidAt => 'Paid at';
+
+  @override
+  String get parentP4HoldUntil => 'Hold until';
+
+  @override
+  String get parentP4Reconciling =>
+      'Reconciling with the bank. If you already transferred, do not transfer again.';
+
+  @override
+  String get parentP4LatePayment =>
+      'Payment arrived after the deadline. Support will refund it; do not pay again.';
+
+  @override
+  String get parentP4BankUnavailable =>
+      'Could not reach the bank. Please check again later.';
+
+  @override
+  String get parentP4StaleDetail =>
+      'Could not refresh the order; showing loaded data.';
+
+  @override
+  String get parentP4OrderNotFound => 'This order was not found.';
+
+  @override
+  String get parentP4NoData => 'No data yet';
+
+  @override
+  String parentP4OrderNumber(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String parentP4CreatedAt(String time) {
+    return 'Created $time';
+  }
+
+  @override
+  String parentP4OrderCount(int count) {
+    return '$count orders';
+  }
+
+  @override
+  String parentP4PermissionDenied(String name) {
+    return '$name has not allowed parent payments yet, so tuition cannot be shown. Ask your child to enable \"Payments\" in the Family section of their account.';
+  }
+
+  @override
+  String get parentP2SectionTitle => 'Learning tracking';
+
+  @override
+  String get parentP2AttendanceEntrySubtitle => 'Sessions and attendance rate';
+
+  @override
+  String get parentP2AbsenceEntrySubtitle => 'Send and track absence requests';
+
+  @override
+  String get parentP2AttendanceTitle => 'Attendance';
+
+  @override
+  String get parentP2AttendanceRate => 'Attendance rate';
+
+  @override
+  String get parentP2AttendanceTotal => 'Total sessions';
+
+  @override
+  String get parentP2AttendancePresent => 'Present';
+
+  @override
+  String get parentP2AttendanceLate => 'Late';
+
+  @override
+  String get parentP2AttendanceAbsent => 'Absent';
+
+  @override
+  String get parentP2AttendanceExcused => 'Excused';
+
+  @override
+  String get parentP2AttendanceUnknown => 'Unknown';
+
+  @override
+  String parentP2AttendanceLateMinutes(int minutes) {
+    return '$minutes min late';
+  }
+
+  @override
+  String parentP2AttendanceCheckIn(String time) {
+    return 'Checked in at $time';
+  }
+
+  @override
+  String parentP2SessionNumber(int number) {
+    return 'Session $number';
+  }
+
+  @override
+  String get parentP2AttendanceEmpty => 'No attendance data yet.';
+
+  @override
+  String get parentP2NoData => 'No data yet';
+
+  @override
+  String get parentP2LoadMore => 'Load more';
+
+  @override
+  String parentP2ShowingCount(int shown, int total) {
+    return 'Showing $shown of $total sessions';
+  }
+
+  @override
+  String get parentP2UnknownClass => 'Class';
+
+  @override
+  String get parentP2ErrorNoPermission =>
+      'You don\'t have permission to view this for your child.';
+
+  @override
+  String get parentP2ErrorNotLinked =>
+      'The link with this child is inactive or was removed.';
+
+  @override
+  String get parentP2ErrorLoad => 'Couldn\'t load data. Please try again.';
+
+  @override
+  String get parentP2ErrorSessionCancelled =>
+      'This session was cancelled, no request needed.';
+
+  @override
+  String get parentP2ErrorDuplicate =>
+      'A pending request already exists for this session.';
+
+  @override
+  String get parentP2ErrorAlreadyApproved =>
+      'The teacher already approved an absence for this session.';
+
+  @override
+  String get parentP2ErrorNotPending =>
+      'This request was already processed and can\'t be cancelled.';
+
+  @override
+  String get parentP2ErrorSessionNotFound =>
+      'This session wasn\'t found for your child.';
+
+  @override
+  String get parentP2ErrorRequestNotFound => 'Absence request not found.';
+
+  @override
+  String get parentP2ErrorValidation =>
+      'Some information is invalid, please check again.';
+
+  @override
+  String get parentP2ErrorSubmit =>
+      'Couldn\'t send the request, please try again.';
+
+  @override
+  String get parentP2ErrorCancel =>
+      'Couldn\'t cancel the request, please try again.';
+
+  @override
+  String get parentP2AbsenceTitle => 'Absence requests';
+
+  @override
+  String get parentP2AbsenceCreate => 'New request';
+
+  @override
+  String get parentP2AbsenceFilterAll => 'All';
+
+  @override
+  String get parentP2AbsencePending => 'Pending';
+
+  @override
+  String get parentP2AbsenceApproved => 'Approved';
+
+  @override
+  String get parentP2AbsenceRejected => 'Rejected';
+
+  @override
+  String get parentP2AbsenceCancelledStatus => 'Cancelled';
+
+  @override
+  String get parentP2AbsenceUnknownStatus => 'Unknown';
+
+  @override
+  String get parentP2AbsenceEmpty => 'No absence requests yet.';
+
+  @override
+  String get parentP2AbsenceEmptyFiltered => 'No requests with this status.';
+
+  @override
+  String parentP2AbsenceReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String parentP2AbsenceReviewNote(String note) {
+    return 'Teacher\'s note: $note';
+  }
+
+  @override
+  String parentP2AbsenceSentAt(String time) {
+    return 'Sent at $time';
+  }
+
+  @override
+  String get parentP2AbsenceCancelAction => 'Cancel request';
+
+  @override
+  String get parentP2AbsenceCancelConfirmTitle => 'Cancel this request?';
+
+  @override
+  String get parentP2AbsenceCancelConfirmBody =>
+      'The teacher won\'t review this request anymore. You can send a new one later.';
+
+  @override
+  String get parentP2AbsenceKeep => 'Keep';
+
+  @override
+  String get parentP2AbsenceCancelledNotice => 'Absence request cancelled.';
+
+  @override
+  String get parentP2AbsenceCreatedNotice => 'Absence request sent.';
+
+  @override
+  String get parentP2FormTitle => 'New absence request';
+
+  @override
+  String get parentP2FormSessionLabel => 'Choose a session';
+
+  @override
+  String get parentP2FormNoSessions =>
+      'Your child has no upcoming sessions to request absence for.';
+
+  @override
+  String get parentP2FormSessionRequested => 'Already requested';
+
+  @override
+  String get parentP2FormReasonLabel => 'Reason';
+
+  @override
+  String get parentP2FormReasonHint =>
+      'E.g. My child has a fever and will miss this session.';
+
+  @override
+  String get parentP2FormReasonRequired => 'Please enter a reason.';
+
+  @override
+  String parentP2FormReasonTooLong(int max) {
+    return 'Reason must be at most $max characters.';
+  }
+
+  @override
+  String get parentP2FormSessionRequired => 'Please choose a session.';
+
+  @override
+  String get parentP2FormSubmit => 'Send request';
+
+  @override
+  String get parentP2FormHelper =>
+      'Only sessions that haven\'t started can be chosen. The class teacher will review it.';
+
+  @override
+  String get parentP5MessageTeacher => 'Message a teacher';
+
+  @override
+  String get parentP5TeacherContactsTitle => 'Your children\'s teachers';
+
+  @override
+  String get parentP5TeacherContactsHint =>
+      'Choose a teacher to start a conversation.';
+
+  @override
+  String get parentP5TeacherContactsNoCourses =>
+      'Your children have no courses yet, so there is no teacher to message.';
+
+  @override
+  String get parentP5TeacherContactsMissingInstructor =>
+      'Your children\'s courses have no teacher information yet.';
+
+  @override
+  String get parentP5TeacherContactsLoadFailed =>
+      'Could not load the teacher list.';
+
+  @override
+  String get parentP5TeacherFallbackName => 'Teacher';
+
+  @override
+  String parentP5TeacherContext(String course, String child) {
+    return '$course (child: $child)';
+  }
+
+  @override
+  String get parentP5Retry => 'Retry';
+
+  @override
+  String get parentP5InvitationsTitle => 'Invitations from your children';
+
+  @override
+  String parentP5InvitationInvitesYou(String relationship) {
+    return 'invites you to be their $relationship';
+  }
+
+  @override
+  String get parentP5InvitationUnknownChild => 'Student';
+
+  @override
+  String get parentP5InvitationAccept => 'Accept';
+
+  @override
+  String get parentP5InvitationReject => 'Decline';
+
+  @override
+  String get parentP5InvitationRejectTitle => 'Decline invitation?';
+
+  @override
+  String parentP5InvitationRejectContent(String name) {
+    return 'Decline the invitation from $name? They can invite you again later.';
+  }
+
+  @override
+  String get parentP5InvitationAccepted =>
+      'Invitation accepted. Your child is now linked.';
+
+  @override
+  String get parentP5InvitationRejected => 'Invitation declined.';
+
+  @override
+  String get parentP5InvitationRespondFailed =>
+      'Could not respond to the invitation. Please try again.';
+
+  @override
+  String get parentP5InvitationsLoadFailed =>
+      'Could not load invitations from your children.';
+
+  @override
+  String get parentP5InvitationExpired => 'Expired';
+
+  @override
+  String parentP5InvitationExpiresInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get parentP1ScheduleOngoing => 'In progress';
+
+  @override
+  String parentP1ScheduleStartsInMinutes(int count) {
+    return 'Starts in $count min';
+  }
+
+  @override
+  String parentP1ScheduleStartsInHours(int count) {
+    return 'Starts in $count h';
+  }
+
+  @override
+  String get parentP5MsgNotAllowed =>
+      'You can\'t message this teacher. Check that your child is still linked and that teacher contact is allowed for the link.';
+
+  @override
+  String parentP5InvitationExpiresInHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours left',
+      one: '1 hour left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get parentP2StaleData => 'Couldn\'t refresh, data may be out of date.';
+
+  @override
+  String get parentP2SessionPast => 'Already held';
+
+  @override
+  String get parentP2MessageTeacherSubtitle =>
+      'Chat with your child\'s teachers';
+
+  @override
+  String get parentP4LoadMore => 'Load more';
+
+  @override
+  String parentP4ReconcilingNote(int count) {
+    return '$count orders are being reconciled with the bank and are counted as awaiting payment.';
+  }
+
+  @override
+  String get parentP4Tax => 'Tax';
+
+  @override
+  String get parentP1InsightGradesDenied =>
+      'You don\'t have permission to view grades';
+
+  @override
+  String get parentP1InsightAttendanceDenied =>
+      'You don\'t have permission to view attendance';
+
+  @override
+  String parentP1ScheduleRoom(String room) {
+    return 'Room $room';
+  }
+
+  @override
+  String get parentP1ScheduleAtCampus => 'On campus';
+
+  @override
+  String get parentP1ScheduleOnline => 'Online';
+
+  @override
+  String get parentP1UpcomingTitle => 'TODAY / NEXT';
+
+  @override
+  String parentP1UpcomingSessionCount(int count) {
+    return '$count sessions';
+  }
+
+  @override
+  String get parentP1UpcomingLoadFailed =>
+      'Couldn\'t load the schedule right now';
+
+  @override
+  String get parentP1UpcomingEmptyTitle => 'No upcoming sessions';
+
+  @override
+  String get parentP1UpcomingEmptyMessage =>
+      'New sessions from your child\'s classes will appear here.';
+
+  @override
+  String get parentP1UpcomingViewFull => 'View full schedule';
+
+  @override
+  String get parentP1TimetableLiveTitle => 'Upcoming online sessions';
+
+  @override
+  String get parentP1TimetableNotLinked =>
+      'This child isn\'t linked or the link isn\'t active yet';
 }
