@@ -151,7 +151,7 @@ void main() {
   });
   group('StudentLiveRoomScreen', () {
     testWidgets(
-      'should join via HTTP display name and leave without exposing token',
+      'should join with server display name and leave without exposing token',
       (tester) async {
         setViewport(tester, kStudentViewports['iphone-390']!);
         final backend = FakeBackend()
@@ -174,6 +174,7 @@ void main() {
             ok({
               'token': 'synthetic-t2-token',
               'server_url': 'wss://live.example.test',
+              'user_name': 'Học sinh T2',
             }),
           )
           ..reply('POST', '/api/livestream/s1/leave', 200, ok(null))
@@ -261,10 +262,13 @@ void main() {
         expect(cubit.state.toString(), isNot(contains('synthetic-t2-token')));
         expect(connector.token, 'synthetic-t2-token');
         expect(connector.url, 'wss://live.example.test');
-        expect(backend.callsTo('POST', '/api/livestream/s1/join').single.data, {
-          'name': 'Học sinh T2',
-        });
-        expect(backend.callsTo('GET', '/api/auth/me'), hasLength(1));
+        // Server lấy tên từ hồ sơ, client không tự khai name
+        final joinBody = backend
+            .callsTo('POST', '/api/livestream/s1/join')
+            .single
+            .data;
+        expect(joinBody is Map ? joinBody.containsKey('name') : false, isFalse);
+        expect(backend.callsTo('GET', '/api/auth/me'), isEmpty);
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.runAsync(() async {
           await cubit.close();

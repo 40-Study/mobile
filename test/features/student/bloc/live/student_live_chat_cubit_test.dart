@@ -116,6 +116,104 @@ void main() {
       },
     );
 
+    test('should show sender from full server push without refresh', () async {
+      await cubit.start('s1');
+      connector.pushData(StudentLiveTopics.chat, {
+        'id': 'n2',
+        'session_id': 's1',
+        'user_id': 'u9',
+        'user_name': 'Minh',
+        'is_pinned': false,
+        'created_at': '2026-12-01T02:05:00Z',
+        'timestamp': 1764554700000,
+        'message': 'Em chào cô',
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      final msg = cubit.state.messages.single;
+      expect(msg.userName, 'Minh');
+      expect(msg.userId, 'u9');
+      expect(msg.createdAt, DateTime.utc(2026, 12, 1, 2, 5).toLocal());
+      // Đủ trường → không gọi lại REST
+      expect(repository.chatCalls, [1]);
+    });
+
+    test('should apply pin, unpin and delete chat events realtime', () async {
+      repository.chatPages[1] = Result.success(
+        StudentLiveChatPage(
+          items: [_msg('b', minute: 2), _msg('a', minute: 1)],
+          total: 2,
+          page: 1,
+          pageSize: 50,
+        ),
+      );
+      await cubit.start('s1');
+      Map<String, Object?> event(String type, String id) => {
+        'type': type,
+        'message_id': id,
+        'session_id': 's1',
+        'is_pinned': type == 'message_pinned',
+        'is_deleted': type == 'message_deleted',
+        'actor_id': 't1',
+        'timestamp': 1764567890123,
+      };
+
+      connector.pushData(
+        StudentLiveTopics.chatEvent,
+        event('message_pinned', 'a'),
+      );
+      await _flush();
+      expect(cubit.state.pinned.map((m) => m.id), ['a']);
+
+      connector.pushData(
+        StudentLiveTopics.chatEvent,
+        event('message_unpinned', 'a'),
+      );
+      await _flush();
+      expect(cubit.state.pinned, isEmpty);
+
+      connector.pushData(
+        StudentLiveTopics.chatEvent,
+        event('message_deleted', 'b'),
+      );
+      await _flush();
+      expect(cubit.state.messages.map((m) => m.id), ['a']);
+
+      // REST về muộn vẫn còn tin đã xoá → không hồi sinh
+      await cubit.retry();
+      expect(cubit.state.messages.map((m) => m.id), ['a']);
+    });
+
+    test(
+      'should ignore chat events from participants or other session',
+      () async {
+        repository.chatPages[1] = Result.success(
+          StudentLiveChatPage(
+            items: [_msg('a')],
+            total: 1,
+            page: 1,
+            pageSize: 50,
+          ),
+        );
+        await cubit.start('s1');
+        connector
+          ..pushData(StudentLiveTopics.chatEvent, {
+            'type': 'message_deleted',
+            'message_id': 'a',
+          }, sender: 'u2')
+          ..pushData(StudentLiveTopics.chatEvent, {
+            'type': 'message_deleted',
+            'message_id': 'a',
+            'session_id': 'other',
+          })
+          ..pushData(StudentLiveTopics.chatEvent, {
+            'type': 'message_edited',
+            'message_id': 'a',
+          });
+        await _flush();
+        expect(cubit.state.messages.map((m) => m.id), ['a']);
+      },
+    );
+
     test(
       'should ignore chat push sent by a participant on server topic',
       () async {

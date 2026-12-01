@@ -349,6 +349,32 @@ void main() {
       }
 
       blocTest<CourseDetailBloc, CourseDetailState>(
+        'should map 409 COURSE_NO_OPEN_CLASS to noOpenClass not notForSale',
+        build: () {
+          when(
+            () => courseRepo.enrollCourse(_id),
+          ).thenThrow(_http(409, code: 'COURSE_NO_OPEN_CLASS'));
+          return build();
+        },
+        seed: () => _preview(_freeCourse),
+        act: (b) => b.add(const CourseDetailEnrollRequested()),
+        skip: 1,
+        expect: () => [
+          isA<CourseDetailSuccess>()
+              .having(
+                (s) => s.accessStatus,
+                'access',
+                CourseAccessStatus.noOpenClass,
+              )
+              .having(
+                (s) => s.enrollError?.code,
+                'code',
+                'COURSE_NO_OPEN_CLASS',
+              ),
+        ],
+      );
+
+      blocTest<CourseDetailBloc, CourseDetailState>(
         'should reload existing enrollment when server says already enrolled',
         build: () {
           when(

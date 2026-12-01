@@ -411,8 +411,69 @@ void main() {
       );
       expect(
         (await repo.unbanMember(_g1, _notBanned)).errorOrNull!.groupError,
-        GroupErrorKind.memberGone,
+        GroupErrorKind.memberNotBanned,
       );
     });
+
+    test('should cancel join request and map not-found code', () async {
+      backend.reply('DELETE', '/api/groups/$_g1/join-request', 200, {
+        'message': 'Join request cancelled',
+      });
+      expect((await repo.cancelJoinRequest(_g1)).isSuccess, isTrue);
+      expect(
+        backend.callsTo('DELETE', '/api/groups/$_g1/join-request'),
+        hasLength(1),
+      );
+
+      backend.reply(
+        'DELETE',
+        '/api/groups/$_g2/join-request',
+        404,
+        err('GROUP_JOIN_REQUEST_NOT_FOUND', 'join request not found'),
+      );
+      final failure = (await repo.cancelJoinRequest(_g2)).errorOrNull!;
+      expect(failure.groupError, GroupErrorKind.requestNotFound);
+      expect(failure.isGroupStale, isTrue);
+      // id hỏng → không gọi API
+      expect((await repo.cancelJoinRequest('bad')).isFailure, isTrue);
+      expect(
+        backend.callsTo('DELETE', '/api/groups/bad/join-request'),
+        isEmpty,
+      );
+    });
+  });
+
+  group('groupErrorOf', () {
+    // Message cố ý lệch để chắc chắn map theo `code`, không theo câu
+    const cases = <String, GroupErrorKind>{
+      'GROUP_NOT_FOUND': GroupErrorKind.notFound,
+      'GROUP_NOT_MEMBER': GroupErrorKind.notMember,
+      'ERR_FORBIDDEN': GroupErrorKind.forbidden,
+      'GROUP_OWNER_CANNOT_LEAVE': GroupErrorKind.ownerCannotLeave,
+      'GROUP_MEMBER_NOT_FOUND': GroupErrorKind.memberGone,
+      'GROUP_OWNER_ROLE_LOCKED': GroupErrorKind.cannotTargetOwner,
+      'GROUP_CANNOT_REMOVE_OWNER': GroupErrorKind.cannotTargetOwner,
+      'GROUP_CANNOT_BAN_OWNER': GroupErrorKind.cannotTargetOwner,
+      'GROUP_MEMBER_NOT_BANNED': GroupErrorKind.memberNotBanned,
+      'GROUP_JOIN_REQUEST_NOT_FOUND': GroupErrorKind.requestNotFound,
+      'GROUP_JOIN_REQUEST_NOT_PENDING': GroupErrorKind.requestGone,
+      'ERR_VALIDATION': GroupErrorKind.validation,
+      'GROUP_ALREADY_MEMBER': GroupErrorKind.alreadyMember,
+      'GROUP_BANNED': GroupErrorKind.banned,
+      'GROUP_FULL': GroupErrorKind.full,
+      'GROUP_JOIN_REQUEST_EXISTS': GroupErrorKind.requestExists,
+      'GROUP_INVITE_NOT_ALLOWED': GroupErrorKind.inviteNotAllowed,
+      'ERR_INTERNAL': GroupErrorKind.unknown,
+    };
+    for (final entry in cases.entries) {
+      test('should map ${entry.key} by code', () {
+        final failure = ServerFailure(
+          statusCode: 400,
+          code: entry.key,
+          message: 'group is full',
+        );
+        expect(groupErrorOf(failure), entry.value);
+      });
+    }
   });
 }

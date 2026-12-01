@@ -22,6 +22,7 @@ final _todo = StudentAssignment(
   description: 'In ra bảng cửu chương',
   dueDate: _now.add(const Duration(days: 3)),
   courseName: 'Flutter Mobile',
+  className: 'Lớp 10A1',
 );
 final _overdueLate = StudentAssignment(
   id: 'overdue',
@@ -98,6 +99,7 @@ void main() {
       expect(find.text('Đã chấm'), findsOneWidget);
       expect(find.text('Điểm 9.5/10'), findsOneWidget);
       expect(find.text('Chưa có hạn nộp'), findsOneWidget);
+      expect(find.byKey(const Key('assignment_detail_class')), findsNothing);
     });
 
     testWidgets('should explain submitting on the web when not submitted', (
@@ -107,6 +109,7 @@ void main() {
       await pump(tester, _todo, onOpenCourse: () => opened++);
 
       expect(find.text('Cần làm'), findsOneWidget);
+      expect(find.text('Lớp 10A1'), findsOneWidget);
       expect(
         find.text(
           'Bài tập này nộp trên web 40Study. Ứng dụng chưa hỗ trợ nộp bài.',
@@ -166,6 +169,8 @@ void main() {
       expect(find.text('Còn 3 ngày'), findsOneWidget);
       expect(find.text('Chờ chấm'), findsOneWidget);
       expect(find.text('Đã nộp trên web · Dự án'), findsOneWidget);
+      // Có tên lớp → "khoá · lớp"; không có thì như cũ (loại bài)
+      expect(find.text('Flutter Mobile · Lớp 10A1'), findsOneWidget);
 
       await tester.tap(find.text('Bài đã nộp'));
       expect(tapped, _submitted);

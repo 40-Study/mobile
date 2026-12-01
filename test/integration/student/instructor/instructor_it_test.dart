@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:network_image_mock/network_image_mock.dart';
 import 'package:study/features/student/bloc/instructor/instructor_profile_cubit.dart';
+import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.dart';
 import 'package:study/features/student/data/teacher_profile_api_client.dart';
 import 'package:study/features/student/presentation/learning/instructor_courses_screen.dart';
 import 'package:study/features/student/presentation/learning/instructor_detail_screen.dart';
@@ -24,8 +25,24 @@ void main() {
     final repo = TeacherProfileRepositoryImpl(
       TeacherProfileApiClient(fakeDio(backend)),
     );
-    GetIt.instance.registerFactory<InstructorProfileCubit>(
-      () => InstructorProfileCubit(repo),
+    GetIt.instance
+      ..registerFactory<InstructorProfileCubit>(
+        () => InstructorProfileCubit(repo),
+      )
+      ..registerFactory<InstructorReviewsCubit>(
+        () => InstructorReviewsCubit(repo),
+      );
+    backend.reply(
+      'GET',
+      '/api/teachers/:id/reviews',
+      200,
+      ok({
+        'data': <Object?>[],
+        'total': 0,
+        'page': 1,
+        'page_size': 10,
+        'average_rating': 0,
+      }),
     );
   });
 

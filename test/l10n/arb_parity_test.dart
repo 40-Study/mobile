@@ -159,7 +159,6 @@ const _sameInBothLocales = <String>{
   'studentLessonContentTypeVideo',
   'studentHelpEmailAddress',
   // Từ mượn / thuật ngữ kỹ thuật giữ nguyên trên UI tiếng Việt
-  'studentAchievementFilterLabel',
   'studentScheduleTypeVideo',
   'teacherContentLivestream',
   'teacherContentVideo',

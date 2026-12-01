@@ -15,8 +15,8 @@ void main() {
     expect(m.levelProgressPercent, 70);
     expect(m.levelProgressRatio, closeTo(0.7, 1e-9));
     expect(m.totalStudyMinutes, 125);
-    // Backend không trả weekly_study_hours → null (UI hiện trạng thái rỗng).
-    expect(m.weeklyStudyHours, isNull);
+    // Thiếu weekly_study_minutes → rỗng (UI hiện trạng thái rỗng).
+    expect(m.weeklyStudyMinutes, isEmpty);
   });
 
   test('clamp % và level mặc định', () {

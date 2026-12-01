@@ -34,6 +34,27 @@ void main() {
       expect(find.text('VIDEO MẪU (DEMO)'), findsNothing);
     });
 
+    testWidgets('should report load error to parent once', (tester) async {
+      var errors = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: Scaffold(
+            body: LessonVideoPlayer(
+              videoUrl: 'https://minio.test/r.mp4',
+              allowSampleVideo: false,
+              attachAuth: false,
+              onLoadError: () => errors++,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(errors, 1);
+    });
+
     testWidgets('should localize error in English', (tester) async {
       await pump(tester, url: '/x.m3u8', locale: const Locale('en'));
 

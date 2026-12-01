@@ -111,4 +111,125 @@ void main() {
       expect(retried, 1);
     });
   });
+
+  group('ChatComposer attachments', () {
+    testWidgets(
+      'should block send while uploading and send blank text with ready file',
+      (tester) async {
+        final sent = <String>[];
+        final removed = <String>[];
+        var attached = 0;
+        var uploading = true;
+        late StateSetter setOuter;
+        await tester.pumpWidget(
+          studentApp(
+            Scaffold(
+              body: StatefulBuilder(
+                builder: (context, setState) {
+                  setOuter = setState;
+                  return Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ChatComposer(
+                      onSend: sent.add,
+                      onAttach: () => attached++,
+                      onRemoveAttachment: removed.add,
+                      attachments: [
+                        ChatComposerAttachment(
+                          id: 'k1',
+                          name: 'de-cuong.pdf',
+                          sizeBytes: 1536,
+                          uploading: uploading,
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        expect(find.text('de-cuong.pdf'), findsOneWidget);
+        expect(find.text('Đang tải lên…'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.send));
+        expect(sent, isEmpty);
+
+        setOuter(() => uploading = false);
+        await tester.pump();
+        expect(find.text('1.5 KB'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.send));
+        expect(sent, ['']);
+
+        await tester.tap(find.byKey(const Key('chat-attach')));
+        expect(attached, 1);
+        await tester.tap(find.byTooltip('Bỏ tệp de-cuong.pdf'));
+        expect(removed, ['k1']);
+      },
+    );
+  });
+
+  group('ChatBubble attachments', () {
+    testWidgets('should show file name, size and open on tap', (tester) async {
+      final tapped = <String>[];
+      await tester.pumpWidget(
+        studentApp(
+          Scaffold(
+            body: ChatBubble(
+              text: '',
+              isMine: false,
+              attachments: const [
+                ChatAttachmentView(
+                  id: 'f1',
+                  name: 'bai-tap.pdf',
+                  sizeBytes: 3 * 1024 * 1024,
+                ),
+                ChatAttachmentView(id: 'i1', name: 'anh.png', isImage: true),
+              ],
+              onAttachmentTap: tapped.add,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('bai-tap.pdf'), findsOneWidget);
+      expect(find.text('3.0 MB'), findsOneWidget);
+      // Ảnh chưa có link → ô giữ chỗ, vẫn chạm được để lấy link
+      expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+      await tester.tap(find.text('bai-tap.pdf'));
+      await tester.tap(find.bySemanticsLabel('anh.png'));
+      expect(tapped, ['f1', 'i1']);
+    });
+  });
+
+  group('ChatBubble image errors', () {
+    testWidgets('should report broken thumbnail and show custom failed text', (
+      tester,
+    ) async {
+      final errors = <String>[];
+      await tester.pumpWidget(
+        studentApp(
+          Scaffold(
+            body: ChatBubble(
+              text: '',
+              isMine: true,
+              status: ChatBubbleStatus.failed,
+              failedText: 'Tệp không còn',
+              attachments: [
+                ChatAttachmentView(
+                  id: 'i1',
+                  name: 'a.png',
+                  isImage: true,
+                  imageUrl: Uri.parse('https://img.example.com/expired.png'),
+                ),
+              ],
+              onImageError: errors.add,
+            ),
+          ),
+        ),
+      );
+      // flutter_test trả HTTP 400 cho mọi ảnh mạng → errorBuilder chạy
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+      expect(errors, contains('i1'));
+      expect(find.text('Tệp không còn'), findsOneWidget);
+    });
+  });
 }

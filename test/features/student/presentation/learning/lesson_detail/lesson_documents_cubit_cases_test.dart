@@ -40,7 +40,7 @@ void main() {
         );
 
     for (final url in [
-      'http://files.test/a.pdf',
+      'file:///etc/passwd',
       'javascript:alert(1)',
       'ftp://files.test/a.pdf',
       'https:///nohost',

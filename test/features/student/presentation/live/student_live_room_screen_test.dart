@@ -4,12 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/student/bloc/live/student_live_chat_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_participants_cubit.dart';
+import 'package:study/features/student/bloc/live/student_live_recordings_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_state.dart';
 import 'package:study/features/student/bloc/live/student_live_whiteboard_cubit.dart';
 import 'package:study/features/student/data/live/student_live_errors.dart';
+import 'package:study/features/student/data/live/student_live_models.dart';
 import 'package:study/features/student/presentation/live/student_live_room_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -23,6 +26,7 @@ Future<void> _pump(
   _MockCubit cubit,
   StudentLiveRoomState state, {
   Locale locale = const Locale('vi'),
+  FakeStudentLiveRepository? live,
 }) async {
   when(() => cubit.state).thenReturn(state);
   when(() => cubit.retry()).thenAnswer((_) async {});
@@ -45,6 +49,11 @@ Future<void> _pump(
           ),
           BlocProvider(
             create: (_) => StudentLiveParticipantsCubit(collab, connector),
+          ),
+          BlocProvider(
+            create: (_) =>
+                StudentLiveRecordingsCubit(live ?? FakeStudentLiveRepository())
+                  ..load('s1'),
           ),
         ],
         child: const StudentLiveRoomScreen(),
@@ -110,6 +119,68 @@ void main() {
       expect(find.text(l10n.studentLiveEndedBody), findsOneWidget);
       expect(find.text(l10n.tryAgainButton), findsNothing);
       expect(find.text(l10n.studentLiveBackButton), findsOneWidget);
+    });
+
+    testWidgets('should show empty recordings text when class ended', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        cubit,
+        const StudentLiveRoomState(
+          status: StudentLiveRoomStatus.failure,
+          failure: ServerFailure(code: StudentLiveErrorCodes.ended),
+        ),
+      );
+      await tester.pump();
+      final l10n = lookupAppLocalizations(const Locale('vi'));
+      expect(find.text(l10n.studentLiveRecordingsEmpty), findsOneWidget);
+    });
+
+    testWidgets('should list recordings and only enable completed ones', (
+      tester,
+    ) async {
+      final live = FakeStudentLiveRepository()
+        ..recordings = [
+          Result.success([
+            StudentLiveRecording(
+              id: 'r2',
+              status: StudentLiveRecordingStatus.active,
+              startedAt: DateTime(2026, 12, 1, 10),
+            ),
+            StudentLiveRecording(
+              id: 'r1',
+              status: StudentLiveRecordingStatus.completed,
+              startedAt: DateTime(2026, 12, 1, 9),
+              durationSeconds: 3725,
+              playbackUrl: 'https://minio.example.test/r1.mp4?sig=x',
+            ),
+            const StudentLiveRecording(
+              id: 'r0',
+              status: StudentLiveRecordingStatus.failed,
+            ),
+          ]),
+        ];
+      await _pump(
+        tester,
+        cubit,
+        const StudentLiveRoomState(
+          status: StudentLiveRoomStatus.failure,
+          failure: ServerFailure(code: StudentLiveErrorCodes.ended),
+        ),
+        live: live,
+      );
+      await tester.pump();
+      final l10n = lookupAppLocalizations(const Locale('vi'));
+      expect(find.text('Bản ghi 09:00 01/12/2026'), findsOneWidget);
+      expect(find.text('1:02:05'), findsOneWidget);
+      expect(find.text(l10n.studentLiveRecordingProcessing), findsOneWidget);
+      expect(find.text(l10n.studentLiveRecordingFailed), findsOneWidget);
+      ListTile tile(String id) =>
+          tester.widget<ListTile>(find.byKey(Key('live_recording_$id')));
+      expect(tile('r1').enabled, isTrue);
+      expect(tile('r2').enabled, isFalse);
+      expect(tile('r0').enabled, isFalse);
     });
 
     testWidgets('should show network error text for NetworkFailure', (

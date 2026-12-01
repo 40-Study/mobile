@@ -36,29 +36,52 @@ void main() {
         expect(item.statusAt(due), StudentAssignmentStatus.todo);
       },
     );
+    test(
+      'should read class_name and course_id, keep them through withCourse',
+      () {
+        final item = StudentAssignment.tryParse({
+          'id': 'a',
+          'title': 'A',
+          'class_name': ' Lớp 10A1 ',
+          'course_id': 'c1',
+        })!;
+        expect(item.className, 'Lớp 10A1');
+        expect(item.courseId, 'c1');
+        final merged = item.withCourse(courseName: 'Toán', enrollmentId: 'e1');
+        expect(merged.className, 'Lớp 10A1');
+        expect(merged.courseId, 'c1');
+        expect(merged.courseName, 'Toán');
+      },
+    );
+    test('should leave class fields null when absent or blank', () {
+      final item = StudentAssignment.tryParse({
+        'id': 'a',
+        'title': 'A',
+        'class_name': '  ',
+      })!;
+      expect(item.className, isNull);
+      expect(item.courseId, isNull);
+    });
     for (final field in ['score', 'max_score']) {
-      test(
-        'should ignore malformed submission $field without throwing',
-        () {
-          final item = StudentAssignment.tryParse({
-            'id': 'a',
-            'title': 'A',
-            'my_submission': {
-              'id': 's',
-              'status': 'graded',
-              field: 'invalid-number',
-            },
-          });
-          expect(item, isNotNull);
-          final submission = item!.submission;
-          expect(submission, isNotNull);
-          expect(submission!.isGraded, isTrue);
-          expect(
-            field == 'score' ? submission.score : submission.maxScore,
-            isNull,
-          );
-        },
-      );
+      test('should ignore malformed submission $field without throwing', () {
+        final item = StudentAssignment.tryParse({
+          'id': 'a',
+          'title': 'A',
+          'my_submission': {
+            'id': 's',
+            'status': 'graded',
+            field: 'invalid-number',
+          },
+        });
+        expect(item, isNotNull);
+        final submission = item!.submission;
+        expect(submission, isNotNull);
+        expect(submission!.isGraded, isTrue);
+        expect(
+          field == 'score' ? submission.score : submission.maxScore,
+          isNull,
+        );
+      });
       test('should parse numeric string submission $field', () {
         final item = StudentAssignment.tryParse({
           'id': 'a',
@@ -66,10 +89,7 @@ void main() {
           'my_submission': {'id': 's', 'status': 'graded', field: ' 8.5 '},
         });
         final submission = item!.submission!;
-        expect(
-          field == 'score' ? submission.score : submission.maxScore,
-          8.5,
-        );
+        expect(field == 'score' ? submission.score : submission.maxScore, 8.5);
       });
     }
   });

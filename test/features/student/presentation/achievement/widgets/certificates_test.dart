@@ -46,7 +46,7 @@ void main() {
         expect(find.text('1 chứng chỉ đã cấp'), findsOneWidget);
         expect(find.text('Chứng chỉ đã cấp (1)'), findsOneWidget);
         expect(find.textContaining('Giảng viên:'), findsNothing);
-        // Không có certificate_url → không có nút chia sẻ giả.
+        // Không có mã chứng chỉ → không có nút chia sẻ giả.
         expect(find.byIcon(Icons.share_outlined), findsNothing);
         // Nút "Tải PDF" giả đã bị bỏ.
         expect(find.text('Tải PDF'), findsNothing);
@@ -116,7 +116,7 @@ void main() {
       expect(find.text('Khóa học'), findsOneWidget);
     });
 
-    testWidgets('chia sẻ copy certificate_url thật vào clipboard', (
+    testWidgets('should copy certificate number, not presigned pdf url', (
       tester,
     ) async {
       String? copied;
@@ -142,7 +142,8 @@ void main() {
             certificate: data(
               const CertificateModel(
                 id: 'x',
-                certificateUrl: 'https://example.com/c/1',
+                certificateNumber: 'CERT-9',
+                certificateUrl: 'https://s3.example/c.pdf?X-Amz-Signature=s',
               ),
             ),
             onTap: () {},
@@ -151,8 +152,8 @@ void main() {
       );
       await tester.tap(find.byIcon(Icons.share_outlined));
       await tester.pump();
-      expect(copied, 'https://example.com/c/1');
-      expect(find.text('Đã sao chép liên kết để chia sẻ'), findsOneWidget);
+      expect(copied, 'CERT-9');
+      expect(find.text('Đã sao chép mã chứng chỉ'), findsOneWidget);
     });
   });
 }

@@ -36,6 +36,7 @@ void main() {
               },
               {
                 'id': 's2',
+                'class_id': 'cls-2',
                 'class_name': 'Toán',
                 'topic': 'Phân số',
                 'date': _day(in2Days),
@@ -70,6 +71,8 @@ void main() {
       // Không gắn cứng "Sắp bắt đầu"
       expect(first.statusLabel, isEmpty);
       expect(first.toSession().startTime, first.startAt);
+      expect(first.toSession().classId, 'cls-2');
+      expect(items.last.toSession().classId, isNull);
     });
   });
 

@@ -16,6 +16,7 @@ void main() {
         'upcoming_sessions': [
           {
             'id': 'sess-1',
+            'class_id': 'cls-1',
             'class_name': 'Toán 6',
             'topic': 'Phân số',
             'date': '2027-03-10T00:00:00Z',
@@ -43,6 +44,8 @@ void main() {
       expect(sessions.single.startTime, DateTime(2027, 3, 10, 19));
       expect(sessions.single.endTime, DateTime(2027, 3, 10, 20, 30));
       expect(sessions.single.lessonTopic, 'Phân số');
+      // class_id dùng để tìm giáo viên của lớp
+      expect(sessions.single.classId, 'cls-1');
     });
 
     test(

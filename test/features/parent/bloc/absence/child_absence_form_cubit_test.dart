@@ -100,6 +100,40 @@ void main() {
       },
     );
 
+    test('should preselect initial session only when not past', () async {
+      Future<String?> selectedFor(String initial) async {
+        final cubit = ChildAbsenceFormCubit(
+          repo,
+          childId: 'c1',
+          initialSessionId: initial,
+          clock: () => _now,
+        );
+        addTearDown(cubit.close);
+        await cubit.loadSessions();
+        return cubit.state.selectedSessionId;
+      }
+
+      expect(await selectedFor('later'), 'later');
+      // Buổi đã bắt đầu, buổi đã có đơn, id lạ → không chọn sẵn
+      expect(await selectedFor('past'), isNull);
+      expect(await selectedFor('tomorrow'), isNull);
+      expect(await selectedFor('unknown'), isNull);
+    });
+
+    test('should not reselect initial session after user clears it', () async {
+      final cubit = ChildAbsenceFormCubit(
+        repo,
+        childId: 'c1',
+        initialSessionId: 'later',
+        clock: () => _now,
+      );
+      addTearDown(cubit.close);
+      await cubit.loadSessions();
+      cubit.selectSession(null);
+      await cubit.loadSessions();
+      expect(cubit.state.selectedSessionId, isNull);
+    });
+
     test('should send one request when submit is tapped twice', () async {
       final completer = Completer<ApiResult<AbsenceRequest>>();
       when(

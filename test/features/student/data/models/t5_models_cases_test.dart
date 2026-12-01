@@ -8,13 +8,13 @@ import 'package:study/features/student/data/models/student_stats_model.dart';
 
 void main() {
   group('StudentStatsModel', () {
-    test('should preserve fractional weekly hours and large study totals', () {
+    test('should map weekly study minutes and large study totals', () {
       final stats = StudentStatsModel.fromJson({
         'total_study_time_minutes': 1000000001,
-        'weekly_study_hours': [0, 0.25, 1.5, 0, 2, 3, 4],
+        'weekly_study_minutes': [0, 15, 90, 0, 120, 180, 240],
       });
       expect(stats.totalStudyHours, closeTo(16666666.683333, 0.00001));
-      expect(stats.weeklyStudyHours, [0, 0.25, 1.5, 0, 2, 3, 4]);
+      expect(stats.weeklyStudyMinutes, [0, 15, 90, 0, 120, 180, 240]);
       expect(stats.toJson()['total_study_time_minutes'], 1000000001);
     });
     test(
@@ -27,7 +27,14 @@ void main() {
         });
         expect(stats.currentXp, 0);
         expect(stats.totalStudyHours, 0);
-        expect(stats.weeklyStudyHours, isNull);
+        expect(stats.weeklyStudyMinutes, isEmpty);
+        // Sai shape (không đủ 7 ngày) → rỗng, không parse lỗi.
+        expect(
+          StudentStatsModel.fromJson({
+            'weekly_study_minutes': [1, 2],
+          }).weeklyStudyMinutes,
+          isEmpty,
+        );
       },
     );
   });

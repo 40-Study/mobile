@@ -39,15 +39,15 @@ void main() {
   group('QuizScreen', () {
     late FakeBackend backend;
 
-    setUp(() async {
-      backend = FakeBackend();
-      final repository = await t4Repository(backend);
-      GetIt.instance.registerFactory<QuizBloc>(() => QuizBloc(repository));
-    });
+    setUp(() => backend = FakeBackend());
 
     tearDown(() => GetIt.instance.reset());
 
     Future<void> pumpQuiz(WidgetTester tester) async {
+      // Tạo repository trong zone của test: secure storage queue (nhớ lượt
+      // dở) phải chạy trên microtask của fake async
+      final repository = await t4Repository(backend);
+      GetIt.instance.registerFactory<QuizBloc>(() => QuizBloc(repository));
       await tester.pumpWidget(
         studentApp(const QuizScreen(quizId: 't4-quiz', title: 'Kiểm tra T4')),
       );

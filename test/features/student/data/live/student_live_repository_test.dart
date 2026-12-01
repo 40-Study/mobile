@@ -48,9 +48,6 @@ class _Adapter implements HttpClientAdapter {
 }
 
 const _id = '6f1c2b8e-0000-4000-8000-000000000001';
-const _me = _Reply(200, {
-  'data': {'id': 'u1', 'full_name': 'Nguyễn An', 'username': 'an'},
-});
 
 void main() {
   group('StudentLiveRepositoryImpl', () {
@@ -86,8 +83,7 @@ void main() {
       expect(session.scheduledAt, DateTime.utc(2026, 11, 30, 8).toLocal());
     });
 
-    test('should send display name and parse token + server_url', () async {
-      adapter.routes['GET /api/auth/me'] = _me;
+    test('should join without name and parse token + user_name', () async {
       adapter.routes['POST /api/livestream/$_id/join'] = const _Reply(200, {
         'message': 'Joined session',
         'data': {
@@ -95,6 +91,7 @@ void main() {
           'server_url': 'wss://live.example.test',
           'room_name': 'room-1',
           'role': 'student',
+          'user_name': 'Nguyễn An',
         },
       });
 
@@ -104,14 +101,16 @@ void main() {
       expect(info.token, 'jwt-token');
       expect(info.serverUrl, 'wss://live.example.test');
       expect(info.roomName, 'room-1');
+      expect(info.userName, 'Nguyễn An');
       expect(info.toString(), isNot(contains('jwt-token')));
-      final join = adapter.requests.last;
+      // Server lấy tên từ hồ sơ → không còn gọi /auth/me, không gửi `name`
+      expect(adapter.requests, hasLength(1));
+      final join = adapter.requests.single;
       expect(join.path, '/api/livestream/$_id/join');
-      expect(join.data, {'name': 'Nguyễn An'});
+      expect(join.data, isEmpty);
     });
 
     test('should fail when join response misses server_url', () async {
-      adapter.routes['GET /api/auth/me'] = _me;
       adapter.routes['POST /api/livestream/$_id/join'] = const _Reply(200, {
         'data': {'token': 'jwt-token'},
       });
@@ -155,6 +154,38 @@ void main() {
         const _Reply(404, {'error': 'session not found'}),
         StudentLiveErrorKind.notFound,
       ),
+      'SESSION_NOT_LIVE (409)': (
+        const _Reply(409, {
+          'code': 'SESSION_NOT_LIVE',
+          'error': 'session is not live',
+        }),
+        StudentLiveErrorKind.notStarted,
+      ),
+      'SESSION_ENDED (409)': (
+        const _Reply(409, {
+          'code': 'SESSION_ENDED',
+          'error': 'session has ended',
+        }),
+        StudentLiveErrorKind.ended,
+      ),
+      'SESSION_CANCELLED (409)': (
+        const _Reply(409, {
+          'code': 'SESSION_CANCELLED',
+          'error': 'session was cancelled',
+        }),
+        StudentLiveErrorKind.cancelled,
+      ),
+      'SESSION_FULL (409)': (
+        const _Reply(409, {'code': 'SESSION_FULL', 'error': 'session is full'}),
+        StudentLiveErrorKind.full,
+      ),
+      'ERR_NOT_FOUND (404)': (
+        const _Reply(404, {
+          'code': 'ERR_NOT_FOUND',
+          'message': 'Không tìm thấy buổi học.',
+        }),
+        StudentLiveErrorKind.notFound,
+      ),
       'other 500': (
         const _Reply(500, {'error': 'boom'}),
         StudentLiveErrorKind.unknown,
@@ -162,15 +193,65 @@ void main() {
     };
     for (final MapEntry(key: name, :value) in cases.entries) {
       test('should map join error $name', () async {
-        adapter.routes
-          ..['GET /api/auth/me'] = _me
-          ..['POST /api/livestream/$_id/join'] = value.$1;
+        adapter.routes['POST /api/livestream/$_id/join'] = value.$1;
 
         final failure = (await repository.join(_id)).errorOrNull!;
 
         expect(studentLiveErrorKindOf(failure), value.$2);
       });
     }
+
+    test('should map recordings and keep only https completed links', () async {
+      adapter.routes['GET /api/livestream/$_id/recordings'] = const _Reply(
+        200,
+        {
+          'message': 'success',
+          'data': [
+            {
+              'id': 'r3',
+              'status': 'completed',
+              'started_at': '2026-12-01T02:00:00Z',
+              'ended_at': '2026-12-01T03:00:00Z',
+              'duration_seconds': 3600,
+              'playback_url': 'https://minio.test/r3.mp4?sig=1',
+            },
+            {
+              'id': 'r2',
+              'status': 'completed',
+              'playback_url': 'ftp://minio.test/r2.mp4',
+            },
+            {
+              'id': 'r1',
+              'status': 'active',
+              'playback_url': 'https://minio.test/r1.mp4',
+            },
+            {'status': 'failed'},
+          ],
+        },
+      );
+
+      final items = (await repository.getRecordings(_id)).valueOrNull!;
+
+      expect(items.map((r) => r.id), ['r3', 'r2', 'r1']);
+      expect(items[0].canPlay, isTrue);
+      expect(items[0].durationSeconds, 3600);
+      expect(items[0].startedAt, DateTime.utc(2026, 12, 1, 2).toLocal());
+      // http bị bỏ; bản ghi chưa xong không lấy link
+      expect(items[1].playbackUrl, isNull);
+      expect(items[2].playbackUrl, isNull);
+      expect(items[2].status.name, 'active');
+    });
+
+    test('should map recordings 403 not member', () async {
+      adapter.routes['GET /api/livestream/$_id/recordings'] = const _Reply(
+        403,
+        {'message': 'NOT_SESSION_MEMBER', 'error': 'forbidden'},
+      );
+
+      final failure = (await repository.getRecordings(_id)).errorOrNull!;
+
+      expect(studentLiveErrorKindOf(failure), StudentLiveErrorKind.notMember);
+    });
 
     test('should map 401 to UnauthorizedFailure', () async {
       adapter.routes['GET /api/livestream/$_id'] = const _Reply(401, {
