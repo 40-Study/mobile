@@ -24,18 +24,24 @@ class TeacherClassScreen extends StatefulWidget {
     required this.classId,
     required this.workplaceLabel,
     this.onChanged,
+    this.openRecurringSchedules = false,
   });
   final TeacherApi api;
   final String classId;
   final String workplaceLabel;
   final VoidCallback? onChanged;
+  final bool openRecurringSchedules;
   @override
   State<TeacherClassScreen> createState() => _TeacherClassScreenState();
 }
 
 class _TeacherClassScreenState extends State<TeacherClassScreen>
     with SingleTickerProviderStateMixin {
-  late final _tabs = TabController(length: 5, vsync: this);
+  late final _tabs = TabController(
+    length: 5,
+    initialIndex: widget.openRecurringSchedules ? 1 : 0,
+    vsync: this,
+  );
   int _detailsRevision = 0;
   int _teachersRevision = 0;
   int _studentsRevision = 0;
@@ -43,7 +49,8 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
   int _schedulesRevision = 0;
   int _sessionsRevision = 0;
   bool _deletingSchedule = false;
-  bool _showRecurring = false;
+  late bool _showRecurring = widget.openRecurringSchedules;
+  bool _editingClass = false;
   bool get _preview => widget.api is TeacherPreviewApi;
 
   @override
@@ -68,10 +75,16 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
     widget.onChanged?.call();
   }
 
-  void _editClass(TeacherClassData detail) => _edit(
-    TeacherClassEditor(api: widget.api, classData: detail),
-    () => _detailsRevision++,
-  );
+  void _editClass() {
+    setState(() => _editingClass = true);
+    _tabs.animateTo(0);
+  }
+
+  void _classSaved() {
+    _editingClass = false;
+    _reload();
+    widget.onChanged?.call();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -104,7 +117,7 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
             detail: detail,
             workplaceLabel: widget.workplaceLabel,
             preview: _preview,
-            onEdit: () => _editClass(detail),
+            onEdit: _editingClass ? null : _editClass,
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -141,34 +154,42 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
             child: TabBarView(
               controller: _tabs,
               children: [
-                TeacherClassOverview(
-                  detail: detail,
-                  onEditClass: () => _editClass(detail),
-                  teachersRevision: _teachersRevision,
-                  loadTeachers: () => teacherAllPages(
-                    widget.api,
-                    '/classes/${detail.id}/teachers',
-                    'teachers',
-                  ),
-                  onManageTeachers: () => _edit(
-                    TeacherClassPeopleScreen(
-                      api: widget.api,
-                      classId: detail.id,
-                      teachers: true,
-                      personalClass: detail.organizationId == null,
-                      className: detail.name,
-                      canWrite: detail.canAssignTeachers,
+                if (_editingClass && detail.canManage)
+                  TeacherClassEditor(
+                    api: widget.api,
+                    classData: detail,
+                    onSaved: _classSaved,
+                    onCancel: () => setState(() => _editingClass = false),
+                  )
+                else
+                  TeacherClassOverview(
+                    detail: detail,
+                    onEditClass: detail.canManage ? _editClass : null,
+                    teachersRevision: _teachersRevision,
+                    loadTeachers: () => teacherAllPages(
+                      widget.api,
+                      '/classes/${detail.id}/teachers',
+                      'teachers',
                     ),
-                    () {
-                      _detailsRevision++;
-                      _teachersRevision++;
+                    onManageTeachers: () => _edit(
+                      TeacherClassPeopleScreen(
+                        api: widget.api,
+                        classId: detail.id,
+                        teachers: true,
+                        personalClass: detail.organizationId == null,
+                        className: detail.name,
+                        canWrite: detail.canAssignTeachers,
+                      ),
+                      () {
+                        _detailsRevision++;
+                        _teachersRevision++;
+                      },
+                    ),
+                    onOpenSchedules: () {
+                      setState(() => _showRecurring = true);
+                      _tabs.animateTo(1);
                     },
                   ),
-                  onOpenSchedules: () {
-                    setState(() => _showRecurring = true);
-                    _tabs.animateTo(1);
-                  },
-                ),
                 _scheduleTab(detail),
                 Column(
                   children: [
@@ -365,7 +386,10 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
     try {
       await widget.api.delete('/classes/$classId/schedules/$scheduleId');
       if (mounted) {
-        setState(() => _schedulesRevision++);
+        setState(() {
+          _schedulesRevision++;
+          _sessionsRevision++;
+        });
         widget.onChanged?.call();
       }
     } catch (error) {

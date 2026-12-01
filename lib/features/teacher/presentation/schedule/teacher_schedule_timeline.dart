@@ -197,6 +197,7 @@ class TeacherTimelineCard extends StatelessWidget {
     required this.onDetails,
     required this.onPreview,
     this.onAttendance,
+    this.onComplete,
     this.onJoin,
     this.heroLabel,
   });
@@ -208,6 +209,7 @@ class TeacherTimelineCard extends StatelessWidget {
   final VoidCallback onDetails;
   final VoidCallback onPreview;
   final VoidCallback? onAttendance;
+  final VoidCallback? onComplete;
   final VoidCallback? onJoin;
 
   @override
@@ -306,7 +308,10 @@ class TeacherTimelineCard extends StatelessWidget {
                   ],
                 ),
               ],
-              if (hero) ...[const SizedBox(height: 8), _actions(theme)],
+              if (hero || onComplete != null) ...[
+                const SizedBox(height: 8),
+                _actions(theme),
+              ],
             ],
           ),
         ),
@@ -334,6 +339,8 @@ class TeacherTimelineCard extends StatelessWidget {
       spacing: 12,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        if (onComplete != null)
+          FilledButton(onPressed: onComplete, child: const Text('Hoàn tất')),
         if (onAttendance != null)
           FilledButton(
             onPressed: onAttendance,

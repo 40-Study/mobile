@@ -26,14 +26,22 @@ class TeacherLeaveApi extends TeacherApi {
         simulated = true;
         final now = DateTime.now();
         final date = teacherDate(now.add(const Duration(days: 3)));
-        _requests.add({
-          'id': 'sample-leave',
-          'from_date': date,
-          'to_date': date,
-          'reason': 'Ví dụ đơn xin nghỉ cá nhân',
-          'status': 'pending',
-          'created_at': now.toIso8601String(),
-        });
+        for (final sample in [
+          ('pending', null),
+          ('approved', 'Đã sắp xếp giáo viên dạy thay.'),
+          ('rejected', 'Vui lòng chọn một khoảng nghỉ khác.'),
+          ('withdrawn', null),
+        ]) {
+          _requests.add({
+            'id': 'sample-leave-${sample.$1}',
+            'from_date': date,
+            'to_date': date,
+            'reason': 'Ví dụ đơn xin nghỉ cá nhân',
+            'status': sample.$1,
+            'feedback': sample.$2,
+            'created_at': now.toIso8601String(),
+          });
+        }
       }
     }
     final page = query?['page'] as int? ?? 1;

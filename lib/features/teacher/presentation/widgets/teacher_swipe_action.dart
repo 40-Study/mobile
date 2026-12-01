@@ -51,8 +51,8 @@ class TeacherSwipeActionWrapper extends StatelessWidget {
       onDismissed: (_) => onDismissed?.call(),
       background: leftAction != null
           ? _buildBackground(context, leftAction!, Alignment.centerLeft)
-          : null,
-      secondaryBackground: rightAction != null
+          : _buildBackground(context, rightAction!, Alignment.centerRight),
+      secondaryBackground: leftAction != null && rightAction != null
           ? _buildBackground(context, rightAction!, Alignment.centerRight)
           : null,
       child: child,
@@ -69,7 +69,10 @@ class TeacherSwipeActionWrapper extends StatelessWidget {
     }
   }
 
-  Future<bool> _handleSwipe(BuildContext context, DismissDirection direction) async {
+  Future<bool> _handleSwipe(
+    BuildContext context,
+    DismissDirection direction,
+  ) async {
     final action = direction == DismissDirection.startToEnd
         ? leftAction
         : rightAction;
@@ -90,9 +93,7 @@ class TeacherSwipeActionWrapper extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              style: FilledButton.styleFrom(
-                backgroundColor: action.color,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: action.color),
               child: const Text('Xác nhận'),
             ),
           ],
@@ -115,10 +116,7 @@ class TeacherSwipeActionWrapper extends StatelessWidget {
 
     return Container(
       alignment: alignment,
-      padding: EdgeInsets.only(
-        left: isLeft ? 24 : 0,
-        right: isLeft ? 0 : 24,
-      ),
+      padding: EdgeInsets.only(left: isLeft ? 24 : 0, right: isLeft ? 0 : 24),
       decoration: BoxDecoration(
         color: action.color,
         borderRadius: AppRadius.borderLg,
@@ -186,12 +184,12 @@ class TeacherSwipeToAction extends StatelessWidget {
       key: itemKey,
       direction: direction,
       confirmDismiss: (_) => _handleSwipe(context),
-      background: direction == DismissDirection.startToEnd
-          ? _buildBackground(context, Alignment.centerLeft)
-          : null,
-      secondaryBackground: direction == DismissDirection.endToStart
-          ? _buildBackground(context, Alignment.centerRight)
-          : null,
+      background: _buildBackground(
+        context,
+        direction == DismissDirection.startToEnd
+            ? Alignment.centerLeft
+            : Alignment.centerRight,
+      ),
       child: child,
     );
   }
@@ -227,14 +225,8 @@ class TeacherSwipeToAction extends StatelessWidget {
 
     return Container(
       alignment: alignment,
-      padding: EdgeInsets.only(
-        left: isLeft ? 24 : 0,
-        right: isLeft ? 0 : 24,
-      ),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: AppRadius.borderLg,
-      ),
+      padding: EdgeInsets.only(left: isLeft ? 24 : 0, right: isLeft ? 0 : 24),
+      decoration: BoxDecoration(color: color, borderRadius: AppRadius.borderLg),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: isLeft

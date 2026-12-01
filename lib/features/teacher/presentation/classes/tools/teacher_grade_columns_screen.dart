@@ -151,7 +151,7 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Cột điểm'),
+      title: const Text('Quản lý cột điểm'),
       actions: [
         if (widget.canWrite)
           IconButton(
@@ -183,50 +183,78 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
                           : 'Chưa có cột điểm.',
                     ),
                   )
-                : ListView.separated(
-                    itemCount: columns.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      final column = columns[index];
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.screenPadding,
-                          vertical: AppSpacing.sm,
-                        ),
-                        title: Text('${column['name']}'),
-                        subtitle: Text(
-                          'Thang điểm ${column['max_score']} · Trọng số ${column['weight']}',
-                        ),
-                        trailing: widget.canWrite
-                            ? PopupMenuButton<String>(
-                                tooltip: 'Thao tác cột ${column['name']}',
-                                enabled: !busy,
-                                onSelected: (action) =>
-                                    change(action, index, columns),
-                                itemBuilder: (_) => [
-                                  const PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text('Sửa cột'),
+                : ListView(
+                    padding: AppSpacing.paddingHorizontalLg,
+                    children: [
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: DataTable(
+                          dataRowMaxHeight: double.infinity,
+                          columns: [
+                            const DataColumn(label: Text('Cột điểm')),
+                            const DataColumn(
+                              label: Text('Thang điểm'),
+                              numeric: true,
+                            ),
+                            const DataColumn(
+                              label: Text('Trọng số'),
+                              numeric: true,
+                            ),
+                            if (widget.canWrite)
+                              const DataColumn(label: Text('Thao tác')),
+                          ],
+                          rows: [
+                            for (final (index, column) in columns.indexed)
+                              DataRow(
+                                cells: [
+                                  DataCell(
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 160,
+                                      ),
+                                      child: Text('${column['name']}'),
+                                    ),
                                   ),
-                                  PopupMenuItem(
-                                    value: 'up',
-                                    enabled: index > 0,
-                                    child: const Text('Di chuyển lên'),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'down',
-                                    enabled: index < columns.length - 1,
-                                    child: const Text('Di chuyển xuống'),
-                                  ),
-                                  const PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text('Xóa cấu hình cột'),
-                                  ),
+                                  DataCell(Text('${column['max_score']}')),
+                                  DataCell(Text('${column['weight']}')),
+                                  if (widget.canWrite)
+                                    DataCell(
+                                      PopupMenuButton<String>(
+                                        tooltip:
+                                            'Thao tác cột ${column['name']}',
+                                        enabled: !busy,
+                                        onSelected: (action) =>
+                                            change(action, index, columns),
+                                        itemBuilder: (_) => [
+                                          const PopupMenuItem(
+                                            value: 'edit',
+                                            child: Text('Sửa cột'),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'up',
+                                            enabled: index > 0,
+                                            child: const Text('Di chuyển lên'),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'down',
+                                            enabled: index < columns.length - 1,
+                                            child: const Text(
+                                              'Di chuyển xuống',
+                                            ),
+                                          ),
+                                          const PopupMenuItem(
+                                            value: 'delete',
+                                            child: Text('Xóa cấu hình cột'),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                 ],
-                              )
-                            : null,
-                      );
-                    },
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ),

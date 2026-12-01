@@ -9,10 +9,21 @@ class TeacherPreviewApi extends TeacherApi {
 
   static const enabled =
       !kReleaseMode && bool.fromEnvironment('TEACHER_UI_PREVIEW');
+  static const organizationId = 'teacher-preview-org';
+  static const organizationName = 'Trung tâm ABC · Mẫu';
   static const _writeError = FormatException(
     'Dữ liệu mẫu chỉ dùng để xem giao diện, không lưu thay đổi.',
   );
-  String get _today => DateTime.now().toIso8601String().substring(0, 10);
+  String _date(int offset) {
+    final now = DateTime.now();
+    return DateTime(
+      now.year,
+      now.month,
+      now.day + offset,
+    ).toIso8601String().substring(0, 10);
+  }
+
+  String get _today => _date(0);
   String get _timestamp => '${_today}T08:00:00+07:00';
 
   List<Map<String, dynamic>> get _classes => [
@@ -38,6 +49,14 @@ class TeacherPreviewApi extends TeacherApi {
         'start_date': '2026-09-01',
         'end_date': '2026-12-31',
       },
+    {
+      'id': 'report-sample',
+      'name': 'Xác nhận giờ dạy · Mẫu',
+      'organization_id': organizationId,
+      'status': 'active',
+      'can_manage': true,
+      'student_count': 3,
+    },
   ];
 
   List<Map<String, dynamic>> get _sessions => [
@@ -58,6 +77,39 @@ class TeacherPreviewApi extends TeacherApi {
         'room': 'Phòng học trực tuyến',
         'notes': 'Chuẩn bị học liệu trước buổi học.',
       },
+    for (final row in [
+      ('confirmed', '09:00', '10:00', 'Giờ dạy đã được xác nhận'),
+      ('pending', '10:00', '11:00', 'Giờ dạy đang chờ xác nhận'),
+      ('needs_info', '14:00', '15:00', 'Giờ dạy cần bổ sung thông tin'),
+      ('unknown', '15:00', '16:00', 'Chưa có thông tin xác nhận'),
+    ])
+      {
+        'id': 'session-${row.$1}',
+        'session_id': 'session-${row.$1}',
+        'class_id': 'report-sample',
+        'date': _date(-1),
+        'start_time': row.$2,
+        'end_time': row.$3,
+        'status': 'completed',
+        if (row.$1 != 'unknown') 'hour_confirmation_status': row.$1,
+        'topic': row.$4,
+        if (row.$1 == 'needs_info') ...{
+          'rejection_reason': 'Vui lòng bổ sung nội dung đã dạy.',
+          'rejected_at': _timestamp,
+        },
+      },
+    {
+      'id': 'session-substitute',
+      'session_id': 'session-substitute',
+      'class_id': 'report-sample',
+      'date': _date(1),
+      'start_time': '18:00',
+      'end_time': '19:00',
+      'status': 'scheduled',
+      'topic': 'Buổi dạy thay · Mẫu',
+      'teacher_role': 'substitute',
+      'room_link': 'https://example.com/',
+    },
   ];
 
   List<Map<String, dynamic>> get _courses => [
@@ -182,6 +234,28 @@ class TeacherPreviewApi extends TeacherApi {
         'is_read': true,
         'payload': {'session_id': 'session-python', 'class_id': 'python'},
       },
+      {
+        'id': 'notif-org-feedback',
+        'notification_type': 'confirmation_feedback',
+        'title': 'Trung tâm yêu cầu bổ sung giờ dạy',
+        'content': 'Mở buổi mẫu thuộc Trung tâm ABC để xem phản hồi.',
+        'created_at': _timestamp,
+        'is_read': false,
+        'payload': {
+          'session_id': 'session-needs_info',
+          'class_id': 'report-sample',
+          'organization_id': organizationId,
+        },
+      },
+      {
+        'id': 'notif-missing-session',
+        'notification_type': 'schedule_changed',
+        'title': 'Buổi mẫu đã bị xóa',
+        'content': 'Dùng thông báo này để kiểm tra đích không còn tồn tại.',
+        'created_at': _timestamp,
+        'is_read': false,
+        'payload': {'session_id': 'session-missing', 'class_id': 'python'},
+      },
     ];
   }
 
@@ -243,6 +317,21 @@ class TeacherPreviewApi extends TeacherApi {
           },
         ],
       },
+      for (final row in [
+        ('leave-3', 'rejected', 'Cần đề xuất ngày nghỉ khác.'),
+        ('leave-4', 'withdrawn', null),
+      ])
+        {
+          'id': row.$1,
+          'organization_id': organizationId,
+          'from_date': _date(12),
+          'to_date': _date(13),
+          'reason': 'Đơn mẫu để kiểm tra trạng thái xin nghỉ',
+          'status': row.$2,
+          'feedback': row.$3,
+          'created_at': _timestamp,
+          'affected_sessions': <dynamic>[],
+        },
     ];
   }
 
@@ -328,10 +417,16 @@ class TeacherPreviewApi extends TeacherApi {
           .where((s) => s['class_id'] == parts[1])
           .toList();
       if (parts[2] == 'students') return _page(_students, 'students', query);
-      if (parts[2] == 'sessions')
-        return parts.length == 3
-            ? _page(sessions, 'data', query)
-            : _data(sessions.first);
+      if (parts[2] == 'sessions') {
+        if (parts.length == 3) return _page(sessions, 'data', query);
+        final session = sessions
+            .where((row) => row['id'] == parts[3])
+            .firstOrNull;
+        if (session == null) {
+          throw const FormatException('Buổi dạy không còn trong dữ liệu mẫu.');
+        }
+        return _data(session);
+      }
       if (parts[2] == 'teachers')
         return _data([
           {

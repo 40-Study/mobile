@@ -4,7 +4,7 @@ import 'package:study/features/teacher/presentation/classes/widgets/teacher_clas
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
 
-class TeacherClassSessionsPanel extends StatelessWidget {
+class TeacherClassSessionsPanel extends StatefulWidget {
   const TeacherClassSessionsPanel({
     super.key,
     required this.detail,
@@ -19,15 +19,22 @@ class TeacherClassSessionsPanel extends StatelessWidget {
   final ValueChanged<Map<String, dynamic>> onOpen;
   final Object? refreshToken;
   @override
+  State<TeacherClassSessionsPanel> createState() =>
+      _TeacherClassSessionsPanelState();
+}
+
+class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel> {
+  String? _status;
+  @override
   Widget build(BuildContext context) => Column(
     children: [
-      if (detail.canManage)
+      if (widget.detail.canManage)
         Padding(
           padding: AppSpacing.paddingHorizontalLg,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: onCreate,
+              onPressed: widget.onCreate,
               icon: const Icon(Icons.add),
               label: const Text('Tạo buổi lẻ'),
             ),
@@ -35,10 +42,10 @@ class TeacherClassSessionsPanel extends StatelessWidget {
         ),
       Expanded(
         child: TeacherAsyncView<List<Map<String, dynamic>>>(
-          load: load,
-          refreshToken: refreshToken,
+          load: widget.load,
+          refreshToken: widget.refreshToken,
           builder: (context, sessions) {
-            if (sessions.isEmpty) {
+            if (sessions.isEmpty && _status == null) {
               return const Padding(
                 padding: AppSpacing.paddingLg,
                 child: TeacherClassPanel(
@@ -53,6 +60,7 @@ class TeacherClassSessionsPanel extends StatelessWidget {
             final upcoming = <Map<String, dynamic>>[];
             final history = <Map<String, dynamic>>[];
             for (final session in sessions) {
+              if (_status != null && session['status'] != _status) continue;
               (_isUpcoming(session, now) ? upcoming : history).add(session);
             }
             upcoming.sort((a, b) => _sortKey(a).compareTo(_sortKey(b)));
@@ -62,12 +70,41 @@ class TeacherClassSessionsPanel extends StatelessWidget {
               if (history.isNotEmpty) ...['Đã qua và đã hủy', ...history],
             ];
             return ListView.separated(
-              key: PageStorageKey('class-sessions-${detail.id}'),
+              key: PageStorageKey('class-sessions-${widget.detail.id}'),
               padding: AppSpacing.paddingLg,
-              itemCount: items.length,
+              itemCount: items.isEmpty ? 2 : items.length + 1,
               separatorBuilder: (_, _) => AppSpacing.vGap12,
               itemBuilder: (context, index) {
-                final item = items[index];
+                if (index == 0) {
+                  return DropdownButtonFormField<String>(
+                    initialValue: _status ?? '',
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Trạng thái buổi học',
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                        value: '',
+                        child: Text('Tất cả trạng thái'),
+                      ),
+                      for (final status in [
+                        'scheduled',
+                        'in_progress',
+                        'completed',
+                        'cancelled',
+                      ])
+                        DropdownMenuItem(
+                          value: status,
+                          child: Text(teacherStatus(status)),
+                        ),
+                    ],
+                    onChanged: (value) =>
+                        setState(() => _status = value == '' ? null : value),
+                  );
+                }
+                if (items.isEmpty)
+                  return const Text('Không có buổi ở trạng thái này.');
+                final item = items[index - 1];
                 if (item is String) {
                   return Text(
                     item,
@@ -110,7 +147,7 @@ class TeacherClassSessionsPanel extends StatelessWidget {
                       ),
                     ),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => onOpen(session),
+                    onTap: () => widget.onOpen(session),
                   ),
                   padding: EdgeInsets.zero,
                 );

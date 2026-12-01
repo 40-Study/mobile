@@ -17,6 +17,7 @@ class TeacherAttendanceScreen extends StatefulWidget {
     this.startTime,
     this.endTime,
     this.onSaved,
+    this.now = DateTime.now,
   });
   final TeacherApi api;
   final String classId;
@@ -26,6 +27,7 @@ class TeacherAttendanceScreen extends StatefulWidget {
   final String? startTime;
   final String? endTime;
   final VoidCallback? onSaved;
+  final DateTime Function() now;
   @override
   State<TeacherAttendanceScreen> createState() =>
       _TeacherAttendanceScreenState();
@@ -39,6 +41,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   final _saved = <String, Map<String, dynamic>>{};
   bool get _dirty => _edits().isNotEmpty;
   bool _saving = false;
+  bool _leavePromptOpen = false;
   Object? _error;
   String _search = '';
 
@@ -54,6 +57,26 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     );
     if (!detail.canManage) {
       throw StateError('Lớp chỉ đọc hoặc bạn không có quyền điểm danh.');
+    }
+    final session = teacherPayload(
+      await widget.api.get(
+        '/classes/${widget.classId}/sessions/${widget.sessionId}',
+      ),
+    );
+    final start = teacherSessionTime(
+      session['date'] ?? widget.sessionDate,
+      session['start_time'] ?? widget.startTime,
+    );
+    if (start == null || widget.now().isBefore(start)) {
+      throw const FormatException(
+        'Chỉ có thể điểm danh từ giờ bắt đầu buổi học.',
+      );
+    }
+    if (!['scheduled', 'in_progress'].contains(session['status']) ||
+        session['teacher_role'] == 'assistant') {
+      throw const FormatException(
+        'Buổi học hiện không cho phép sửa điểm danh.',
+      );
     }
     final students = await teacherAllPages(
       widget.api,
@@ -96,13 +119,13 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     return changes;
   }
 
-  Future<void> _save(List<Map<String, dynamic>> students) async {
-    if (_saving) return;
+  Future<bool> _save(List<Map<String, dynamic>> students) async {
+    if (_saving) return false;
     if (!_dirty) {
       ScaffoldMessenger.of(context)
         ..removeCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Điểm danh đã được lưu.')));
-      return;
+      return true;
     }
     final ids = students.map((s) => s['student_id']?.toString()).toSet();
     setState(() {
@@ -113,7 +136,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     try {
       final path = '/sessions/${widget.sessionId}/attendances';
       await _reconcile();
-      if (!mounted) return;
+      if (!mounted) return false;
       final pending = _edits().entries.where(
         (entry) => ids.contains(entry.key),
       );
@@ -142,15 +165,16 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         await widget.api.put('$path/$id', data: entry.value);
       }
 
-      if (!mounted) return;
+      if (!mounted) return false;
       await _reconcile();
-      if (!mounted) return;
+      if (!mounted) return false;
       if (_dirty) {
         throw const FormatException('Máy chủ chưa xác nhận tất cả thay đổi.');
       }
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Đã lưu điểm danh.')));
+      return true;
     } catch (error) {
       if (writeAttempted && mounted) {
         try {
@@ -160,6 +184,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         }
       }
       if (mounted) setState(() => _error = error);
+      return false;
     } finally {
       if (mounted) {
         setState(() => _saving = false);
@@ -199,21 +224,24 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   Future<void> _leave() async {
-    if (_saving) return;
+    if (_saving || _leavePromptOpen) return;
+    _leavePromptOpen = true;
     final decision = await showDialog<String>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (context) => const _UnsavedAttendanceDialog(),
     );
-    if (decision == 'save' && mounted) {
-      await _save(await _future);
-      if (!mounted || _dirty) return;
-    }
-    if ((decision == 'discard' || decision == 'save') && mounted) {
-      setState(_draft.clear);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.pop(context);
+    _leavePromptOpen = false;
+    if (!mounted) return;
+    if (decision == 'discard') {
+      setState(() {
+        _draft
+          ..clear()
+          ..addAll(_saved);
+        _error = null;
       });
+    } else if (decision == 'save' && await _save(await _future) && mounted) {
+      Navigator.pop(context);
     }
   }
 
@@ -672,7 +700,7 @@ class _UnsavedAttendanceDialog extends StatelessWidget {
             AppSpacing.vGap8,
             Text(
               'Bạn có muốn lưu lại kết quả điểm danh trước khi '
-              'rời khỏi buổi học này không?',
+              'quay lại chi tiết buổi học không?',
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
                 fontSize: 13.5,

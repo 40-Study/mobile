@@ -51,10 +51,18 @@ class TeacherReportSession {
 }
 
 class TeacherReportData {
-  const TeacherReportData(this.classes, this.sessions);
+  const TeacherReportData(this.classes, this.sessions, this.planned);
 
   final List<TeacherClassData> classes;
   final List<TeacherReportSession> sessions;
+  final List<TeacherReportSession> planned;
+
+  int? plannedMinutes(String? classId) {
+    final scoped = planned.where(
+      (row) => classId == null || row.occurrence.classId == classId,
+    );
+    return scoped.isEmpty ? 0 : teacherReportTotalMinutes(scoped);
+  }
 
   List<TeacherReportSession> group(
     String? classId,
@@ -72,48 +80,38 @@ class TeacherReportData {
     DateTime month,
   ) async {
     final lastDay = DateTime(month.year, month.month + 1, 0);
-    final results = await Future.wait([
-      teacherAssignedClasses(api),
-      api.get(
-        '/me/timetable',
-        query: {
-          'sessions_from': month.toIso8601String().substring(0, 10),
-          'sessions_to': lastDay.toIso8601String().substring(0, 10),
-          if (organizationId == null)
-            'scope': 'personal'
-          else
-            'organization_id': organizationId,
-        },
-      ),
-    ]);
-    final classes = (results[0] as List<TeacherClassData>)
+    final assigned = await teacherAssignedClasses(api);
+    final classes = assigned
         .where((row) => row.inScope(organizationId))
         .toList();
-    final classesById = {for (final row in classes) row.id: row};
-    final seenIds = <String>{};
-    final sessions = <TeacherReportSession>[];
-    for (final row in teacherList(
-      teacherPayload(results[1]),
-      keys: const ['entries'],
-    )) {
-      final id = row['session_id']?.toString();
-      final date = DateTime.tryParse(row['date']?.toString() ?? '');
-      final classData = classesById[row['class_id']?.toString()];
-      if (row['status'] != 'completed' ||
-          id == null ||
-          id.isEmpty ||
-          date == null ||
-          date.year != month.year ||
-          date.month != month.month ||
-          classData == null ||
-          !seenIds.add(id))
-        continue;
-      sessions.add(
-        TeacherReportSession(
-          TeacherOccurrence(json: row, date: date, classData: classData),
-        ),
-      );
-    }
+    final occurrences = await teacherLoadTimetable(
+      api,
+      organizationId,
+      DateTime(month.year, month.month),
+      lastDay,
+      assignedClasses: assigned,
+    );
+    final seen = <Object>{};
+    final planned = [
+      for (final occurrence in occurrences)
+        if (seen.add(
+          occurrence.sessionId ??
+              (
+                occurrence.classId,
+                occurrence.json['schedule_id'],
+                occurrence.date,
+                occurrence.start,
+                occurrence.end,
+              ),
+        ))
+          TeacherReportSession(occurrence),
+    ];
+    final sessions = planned
+        .where(
+          (row) =>
+              !row.occurrence.projected && row.occurrence.status == 'completed',
+        )
+        .toList();
     sessions.sort((a, b) {
       final left = a.occurrence;
       final right = b.occurrence;
@@ -122,7 +120,7 @@ class TeacherReportData {
       final byTime = right.start.compareTo(left.start);
       return byTime != 0 ? byTime : left.sessionId!.compareTo(right.sessionId!);
     });
-    return TeacherReportData(classes, sessions);
+    return TeacherReportData(classes, sessions, planned);
   }
 }
 
@@ -133,7 +131,7 @@ String teacherReportDuration(int? minutes) {
   return '${minutes ~/ 60} giờ${remainder == 0 ? '' : ' $remainder phút'}';
 }
 
-int? teacherReportTotalMinutes(List<TeacherReportSession> sessions) {
+int? teacherReportTotalMinutes(Iterable<TeacherReportSession> sessions) {
   final values = sessions.map((row) => row.minutes).whereType<int>();
   return values.isEmpty
       ? null

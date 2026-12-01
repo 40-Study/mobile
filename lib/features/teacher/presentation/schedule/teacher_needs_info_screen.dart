@@ -122,7 +122,9 @@ class _TeacherNeedsInfoScreenState extends State<TeacherNeedsInfoScreen> {
           if (snapshot.hasError) {
             return TeacherErrorView(
               error: snapshot.error!,
-              onRetry: () => setState(() => _future = _load()),
+              onRetry: () => setState(() {
+                _future = _load();
+              }),
             );
           }
           if (!snapshot.hasData) {

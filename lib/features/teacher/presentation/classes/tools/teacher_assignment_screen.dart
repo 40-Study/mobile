@@ -184,43 +184,53 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
             builder: (context, rows) => rows.isEmpty
                 ? const Center(child: Text('Chưa có bài tập lập trình.'))
                 : ListView.separated(
+                    padding: AppSpacing.paddingLg,
                     itemCount: rows.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => AppSpacing.vGap8,
                     itemBuilder: (context, i) {
                       final row = rows[i];
                       final published = row['is_published'] == true;
                       final scheme = Theme.of(context).colorScheme;
-                      return ListTile(
-                        contentPadding: AppSpacing.paddingHorizontalLg,
-                        title: Text('${row['title'] ?? 'Bài tập'}'),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              published ? 'Đã công bố' : 'Bản nháp',
-                              style: TextStyle(
-                                color: published
-                                    ? scheme.primary
-                                    : scheme.onSurfaceVariant,
+                      return Card(
+                        margin: EdgeInsets.zero,
+                        child: ListTile(
+                          leading: const Icon(Icons.assignment_outlined),
+                          contentPadding: AppSpacing.paddingHorizontalMd,
+                          title: Text(
+                            '${row['title'] ?? 'Bài tập'}',
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                published ? 'Đã công bố' : 'Bản nháp',
+                                style: TextStyle(
+                                  color: published
+                                      ? scheme.primary
+                                      : scheme.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                            Text(teacherAssignmentDeadline(row['end_time'])),
-                          ],
+                              Text(teacherAssignmentDeadline(row['end_time'])),
+                            ],
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () async {
+                            final changed = await teacherPush<bool>(
+                              context,
+                              TeacherAssignmentDetail(
+                                api: widget.api,
+                                id: '${row['id']}',
+                                canWrite: canWrite,
+                              ),
+                            );
+                            if (changed == true && mounted) {
+                              setState(() => revision++);
+                            }
+                          },
                         ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () async {
-                          final changed = await teacherPush<bool>(
-                            context,
-                            TeacherAssignmentDetail(
-                              api: widget.api,
-                              id: '${row['id']}',
-                              canWrite: canWrite,
-                            ),
-                          );
-                          if (changed == true && mounted) {
-                            setState(() => revision++);
-                          }
-                        },
                       );
                     },
                   ),

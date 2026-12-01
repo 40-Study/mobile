@@ -5,9 +5,17 @@ import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherClassEditor extends StatefulWidget {
-  const TeacherClassEditor({super.key, required this.api, this.classData});
+  const TeacherClassEditor({
+    super.key,
+    required this.api,
+    this.classData,
+    this.onSaved,
+    this.onCancel,
+  });
   final TeacherApi api;
   final TeacherClassData? classData;
+  final VoidCallback? onSaved;
+  final VoidCallback? onCancel;
   @override
   State<TeacherClassEditor> createState() => _TeacherClassEditorState();
 }
@@ -102,9 +110,13 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
           _dirty = false;
           _saving = false;
         });
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) Navigator.pop(context, result);
-        });
+        if (widget.onSaved case final onSaved?) {
+          onSaved();
+        } else {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) Navigator.pop(context, result);
+          });
+        }
       }
     } catch (error) {
       if (mounted) {
@@ -136,6 +148,10 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
       ),
     );
     if (discard == true && mounted) {
+      if (widget.onCancel case final onCancel?) {
+        onCancel();
+        return;
+      }
       setState(() => _dirty = false);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.pop(context);
@@ -150,11 +166,13 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
       if (!didPop) _leave();
     },
     child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.classData == null ? 'Tạo lớp cá nhân' : 'Chỉnh sửa lớp',
-        ),
-      ),
+      appBar: widget.onCancel != null
+          ? null
+          : AppBar(
+              title: Text(
+                widget.classData == null ? 'Tạo lớp cá nhân' : 'Chỉnh sửa lớp',
+              ),
+            ),
       body: Column(
         children: [
           Expanded(
@@ -261,6 +279,11 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                       ),
                       AppSpacing.vGap8,
                     ],
+                    if (widget.onCancel != null)
+                      TextButton(
+                        onPressed: _saving ? null : widget.onCancel,
+                        child: const Text('Hủy'),
+                      ),
                     FilledButton(
                       onPressed: _saving ? null : _save,
                       child: Text(

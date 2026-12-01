@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Giáo viên'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Thêm giáo viên'), findsNothing);
+    expect(find.text('Thêm giáo viên'), findsNothing);
   });
   testWidgets(
     'explicit teacher assignment capability shows add member action',
@@ -72,7 +72,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Giáo viên'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Thêm giáo viên'), findsOneWidget);
+      expect(find.text('Thêm giáo viên'), findsOneWidget);
     },
   );
   testWidgets('archived classes suppress student management writes', (

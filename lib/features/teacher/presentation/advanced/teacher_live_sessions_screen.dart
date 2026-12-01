@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_room_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/widgets/empty_state.dart';
@@ -18,8 +20,35 @@ class TeacherLiveSessionsScreen extends StatefulWidget {
 class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
   late final api = widget.api ?? TeacherApi();
   int revision = 0, page = 1;
+
+  Future<({List<Map<String, dynamic>> rooms, bool hasNext})>
+  _loadRooms() async {
+    final classId = widget.classId;
+    if (classId != null) {
+      final rooms = await teacherAllPages(api, '/livestream', 'data');
+      return (
+        rooms: rooms.where((room) => room['class_id'] == classId).toList(),
+        hasNext: false,
+      );
+    }
+    const pageSize = 20;
+    final raw = await api.get(
+      '/livestream',
+      query: {'page': page, 'page_size': pageSize},
+    );
+    final rooms = teacherList(raw);
+    final total = teacherPayload(raw)['total'];
+    return (
+      rooms: rooms,
+      hasNext: total is num
+          ? page * pageSize < total
+          : rooms.length == pageSize,
+    );
+  }
+
   Future<void> create() async {
     final title = TextEditingController();
+    String? createdId;
     String? classId = widget.classId, error;
     bool saving = false;
     final route = DialogRoute<void>(
@@ -95,17 +124,24 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                       }
                       update(() => saving = true);
                       try {
-                        await api.post(
-                          '/livestream',
-                          data: {
-                            'title': title.text.trim(),
-                            'class_id': classId,
-                            'max_viewers': 100,
-                            'is_recorded': false,
-                          },
+                        final created = teacherPayload(
+                          await api.post(
+                            '/livestream',
+                            data: {
+                              'title': title.text.trim(),
+                              'class_id': classId,
+                              'max_viewers': 100,
+                              'is_recorded': false,
+                            },
+                          ),
                         );
+                        createdId = created['id']?.toString();
                         if (dialog.mounted) Navigator.pop(dialog);
-                        if (mounted) setState(() => revision++);
+                        if (mounted)
+                          setState(() {
+                            page = 1;
+                            revision++;
+                          });
                       } catch (e) {
                         if (dialog.mounted) {
                           update(() {
@@ -124,6 +160,30 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
     await Navigator.of(context, rootNavigator: true).push(route);
     await route.completed;
     title.dispose();
+    final id = createdId;
+    if (mounted && id != null && id.isNotEmpty) await _openRoom(id);
+  }
+
+  Future<void> _openRoom(String id) async {
+    await teacherPush<void>(
+      context,
+      TeacherLiveSessionScreen(api: api, sessionId: id),
+    );
+    if (mounted) setState(() => revision++);
+  }
+
+  String? _roomTime(Map<String, dynamic> room) {
+    final start = DateTime.tryParse(
+      '${room['started_at'] ?? room['scheduled_at'] ?? ''}',
+    )?.toLocal();
+    final end = DateTime.tryParse(
+      '${room['ended_at'] ?? room['scheduled_end_at'] ?? ''}',
+    )?.toLocal();
+    if (start == null) return null;
+    final full = DateFormat('dd/MM/yyyy HH:mm');
+    return end == null
+        ? full.format(start)
+        : '${full.format(start)} – ${DateUtils.isSameDay(start, end) ? DateFormat('HH:mm').format(end) : full.format(end)}';
   }
 
   @override
@@ -143,78 +203,78 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
       icon: const Icon(Icons.add),
       label: const Text('Tạo phòng'),
     ),
-    body: TeacherAsyncView<dynamic>(
-      refreshToken: revision,
+    body: TeacherAsyncView<({List<Map<String, dynamic>> rooms, bool hasNext})>(
+      refreshToken: (revision, widget.classId),
       loading: const TeacherListPlaceholder(),
-      load: () =>
-          api.get('/livestream', query: {'page': page, 'page_size': 20}),
-      builder: (context, raw) {
-        final all = teacherList(raw);
-        final items = widget.classId == null
-            ? all
-            : all.where((e) => e['class_id'] == widget.classId).toList();
-        final total = (teacherMap(raw)['total'] as num?)?.toInt() ?? all.length;
+      load: _loadRooms,
+      builder: (context, result) {
+        final items = result.rooms;
         return ListView(
-          padding: const EdgeInsets.only(bottom: 90),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
           children: [
             if (items.isEmpty)
               EmptyState(
                 style: EmptyStateStyle.inline,
-                title: 'Chưa có buổi trực tuyến trong trang này',
-                message:
-                    'Tạo phòng cho lớp của bạn hoặc xem các trang còn lại.',
+                title: widget.classId == null && page > 1
+                    ? 'Trang này chưa có phòng học'
+                    : 'Chưa có phòng học trực tuyến',
+                message: 'Bạn có thể tạo phòng học cho lớp.',
                 actionLabel: 'Tạo phòng học',
                 onAction: create,
               ),
             ...items.map(
-              (e) => ListTile(
-                leading: Icon(
-                  e['status'] == 'live'
-                      ? Icons.videocam
-                      : Icons.videocam_outlined,
+              (e) => Card(
+                child: ListTile(
+                  leading: Icon(
+                    e['status'] == 'live'
+                        ? Icons.videocam
+                        : Icons.videocam_outlined,
+                  ),
+                  title: Text('${e['title']}'),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(switch (e['status']) {
+                        'live' => 'Đang diễn ra',
+                        'ended' => 'Đã kết thúc',
+                        _ =>
+                          e['is_overdue'] == true
+                              ? 'Chưa bắt đầu · Đã quá giờ'
+                              : 'Chưa bắt đầu',
+                      }),
+                      if (_roomTime(e) case final time?) Text(time),
+                    ],
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openRoom('${e['id']}'),
                 ),
-                title: Text('${e['title']}'),
-                subtitle: Text(switch (e['status']) {
-                  'live' => 'Đang diễn ra',
-                  'ended' => 'Đã kết thúc',
-                  _ =>
-                    e['is_overdue'] == true
-                        ? 'Chưa bắt đầu · Đã quá giờ'
-                        : 'Chưa bắt đầu',
-                }),
-                onTap: () async {
-                  await teacherPush<void>(
-                    context,
-                    TeacherLiveSessionScreen(api: api, sessionId: '${e['id']}'),
-                  );
-                  if (mounted) setState(() => revision++);
-                },
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: page > 1
-                      ? () => setState(() {
-                          page--;
-                          revision++;
-                        })
-                      : null,
-                  child: const Text('Trước'),
-                ),
-                Text('Trang $page'),
-                TextButton(
-                  onPressed: page * 20 < total
-                      ? () => setState(() {
-                          page++;
-                          revision++;
-                        })
-                      : null,
-                  child: const Text('Tiếp'),
-                ),
-              ],
-            ),
+            if (widget.classId == null && (page > 1 || result.hasNext))
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: page > 1
+                        ? () => setState(() {
+                            page--;
+                            revision++;
+                          })
+                        : null,
+                    child: const Text('Trước'),
+                  ),
+                  Text('Trang $page'),
+                  TextButton(
+                    onPressed: result.hasNext
+                        ? () => setState(() {
+                            page++;
+                            revision++;
+                          })
+                        : null,
+                    child: const Text('Tiếp'),
+                  ),
+                ],
+              ),
           ],
         );
       },

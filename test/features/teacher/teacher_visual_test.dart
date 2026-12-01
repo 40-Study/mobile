@@ -208,7 +208,8 @@ void main() {
             ),
             size: Size(width.toDouble(), 844),
           );
-          expect(find.text('Hôm nay'), findsWidgets);
+          expect(find.byTooltip('Mở rộng lịch tháng'), findsOneWidget);
+          expect(find.widgetWithText(TextButton, 'Hôm nay'), findsNothing);
           expect(tester.takeException(), isNull);
           if (const bool.fromEnvironment('TEACHER_CAPTURE'))
             await _capture(tester, 'phone-$width-${dark ? 'dark' : 'light'}');

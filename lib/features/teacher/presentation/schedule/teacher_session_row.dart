@@ -8,7 +8,10 @@ import 'package:study/theme/theme.dart';
 
 String teacherSessionStateLabel(TeacherOccurrence session, {DateTime? now}) {
   if (session.projected) return 'Dự kiến · chưa tạo buổi';
-  final end = DateTime.tryParse('${teacherDate(session.date)} ${session.end}');
+  final end = teacherSessionTime(
+    teacherDate(session.date),
+    session.json['end_time'],
+  );
   final ended = end != null && !end.isAfter(now ?? DateTime.now());
   return switch (session.status) {
     'scheduled' when ended => 'Quá giờ · Chưa bắt đầu',
@@ -26,6 +29,7 @@ class TeacherSessionRow extends StatelessWidget {
     this.compact = false,
     this.includeDate = false,
     this.onChanged,
+    this.onComplete,
   });
   final TeacherOccurrence session;
   final TeacherApi api;
@@ -33,6 +37,7 @@ class TeacherSessionRow extends StatelessWidget {
   final bool compact;
   final bool includeDate;
   final VoidCallback? onChanged;
+  final VoidCallback? onComplete;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +84,15 @@ class TeacherSessionRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        session.classData.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      AppSpacing.vGap4,
                       Wrap(
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.xs,
@@ -102,13 +116,6 @@ class TeacherSessionRow extends StatelessWidget {
                             ),
                         ],
                       ),
-                      AppSpacing.vGap4,
-                      Text(
-                        session.classData.name,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
                       if (!compact && session.topic.isNotEmpty) ...[
                         AppSpacing.vGap4,
                         Text(
@@ -120,6 +127,11 @@ class TeacherSessionRow extends StatelessWidget {
                           ),
                         ),
                       ],
+                      if (onComplete != null)
+                        TextButton(
+                          onPressed: onComplete,
+                          child: const Text('Hoàn tất'),
+                        ),
                       if (role != null || studentCount > 0) ...[
                         AppSpacing.vGap4,
                         Wrap(

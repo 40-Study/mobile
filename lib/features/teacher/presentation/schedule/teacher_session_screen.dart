@@ -34,8 +34,6 @@ class TeacherSessionScreen extends StatefulWidget {
 
 class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
   late Future<(TeacherClassData, Map<String, dynamic>)> _future;
-  late String? _sessionId = widget.sessionId;
-  bool _createdWithoutId = false;
   bool _saving = false;
   bool _changed = false;
   Object? _error;
@@ -49,11 +47,11 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     final detail = TeacherClassData(
       teacherPayload(await widget.api.get('/classes/${widget.classId}')),
     );
-    final session = _sessionId == null
+    final session = widget.sessionId == null
         ? widget.occurrence!.json
         : teacherPayload(
             await widget.api.get(
-              '/classes/${widget.classId}/sessions/${_sessionId}',
+              '/classes/${widget.classId}/sessions/${widget.sessionId}',
             ),
           );
     return (detail, session);
@@ -106,7 +104,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     });
     try {
       await widget.api.delete(
-        '/classes/${widget.classId}/sessions/${_sessionId}',
+        '/classes/${widget.classId}/sessions/${widget.sessionId}',
         data: {'cancel_reason': reason},
       );
       if (mounted) _markChanged();
@@ -143,7 +141,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
           final (detail, session) = snapshot.data!;
           final canManage =
               detail.canManage && widget.api is! TeacherPreviewApi;
-          final sessionId = _sessionId;
+          final sessionId = widget.sessionId;
           final projected = sessionId == null;
           final rawDate = widget.occurrence != null && projected
               ? teacherDate(widget.occurrence!.date)
@@ -193,10 +191,16 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               !cancelled && (livestreamId.isNotEmpty || roomLink.isNotEmpty);
           final canEdit =
               canManage && !cancelled && !isAssistant && sessionId != null;
-          final ended = _hasEnded(date, end);
+          final endsAt = teacherSessionTime(date, session['end_time']);
+          final ended = endsAt != null && !DateTime.now().isBefore(endsAt);
+          final startsAt = teacherSessionTime(date, session['start_time']);
+          final canAttend =
+              canEdit &&
+              !completed &&
+              startsAt != null &&
+              !DateTime.now().isBefore(startsAt);
           final canComplete = canEdit && !completed && ended && !needsInfo;
-          final canCreate =
-              !_createdWithoutId && projected && canManage && !isAssistant;
+          final canOpenRecurring = projected && canManage && !isAssistant;
           final cs = Theme.of(context).colorScheme;
           final tt = Theme.of(context).textTheme;
           final topic = session['topic']?.toString().trim() ?? '';
@@ -205,7 +209,6 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
           final cancelReason =
               session['cancel_reason']?.toString().trim() ?? '';
           final statusLabel = switch (status) {
-            _ when _createdWithoutId => 'Đã tạo buổi học',
             _ when projected => 'Lịch dự kiến · chưa tạo buổi',
             'scheduled' when ended => 'Quá giờ · Chưa bắt đầu',
             'in_progress' when ended => 'Quá giờ · Chưa hoàn tất',
@@ -213,25 +216,16 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
           };
 
           Future<void> openEditor() async {
-            final result = await teacherPush<Object?>(
+            final result = await teacherPush<bool>(
               context,
               TeacherScheduleEditor(
                 api: widget.api,
                 classId: detail.id,
                 sessionId: sessionId,
-                initialDate: projected ? widget.occurrence?.date : null,
                 initial: session,
               ),
             );
-            if (!mounted) return;
-            if (result is String) {
-              _sessionId = result;
-            } else if (result == true && projected) {
-              _createdWithoutId = true;
-            } else if (result != true) {
-              return;
-            }
-            _markChanged();
+            if (mounted && result == true) _markChanged();
           }
 
           final actions = <(IconData, String, VoidCallback)>[
@@ -289,9 +283,22 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                   }
                 },
               ),
-            if (canCreate)
-              (Icons.event_available_outlined, 'Tạo buổi học', openEditor),
-            if (canEdit)
+            if (canOpenRecurring)
+              (
+                Icons.calendar_month_outlined,
+                'Mở lịch định kỳ',
+                () => teacherPush<void>(
+                  context,
+                  TeacherClassScreen(
+                    api: widget.api,
+                    classId: detail.id,
+                    workplaceLabel: widget.workplaceLabel,
+                    openRecurringSchedules: true,
+                    onChanged: _markChanged,
+                  ),
+                ),
+              ),
+            if (canAttend)
               (
                 Icons.fact_check_outlined,
                 'Điểm danh',
@@ -322,7 +329,6 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
             if (detail.archived) 'Lớp đã lưu trữ · Chỉ xem',
             if (!projected && !cancelled && !completed && isAssistant)
               'Chờ giáo viên chính hoàn tất',
-            if (_createdWithoutId) 'Quay lại Lịch để xem buổi mới.',
             if (role == 'substitute')
               'Người dạy thay chỉ xem được buổi được giao.',
           ];
@@ -338,6 +344,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                     api: widget.api,
                     classId: detail.id,
                     workplaceLabel: widget.workplaceLabel,
+                    onChanged: _markChanged,
                   ),
                 ),
               ),
@@ -591,9 +598,4 @@ class _SessionMeta extends StatelessWidget {
       ],
     );
   }
-}
-
-bool _hasEnded(String date, String end) {
-  final time = DateTime.tryParse('$date $end');
-  return time != null && !time.isAfter(DateTime.now());
 }

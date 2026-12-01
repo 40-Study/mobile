@@ -50,12 +50,12 @@ class _TeacherClassStudentsPanelState extends State<TeacherClassStudentsPanel> {
         load: widget.load,
         refreshToken: widget.refreshToken,
         builder: (context, students) => students.isEmpty
-            ? const Padding(
-                padding: AppSpacing.paddingLg,
-                child: TeacherClassPanel(
-                  TeacherClassEmpty(
-                    Icons.people_outline,
-                    'Lớp chưa có học viên.',
+            ? const Center(
+                child: SingleChildScrollView(
+                  padding: AppSpacing.paddingLg,
+                  child: TeacherEmptyState(
+                    icon: Icons.people_outline,
+                    title: 'Lớp chưa có học viên',
                   ),
                 ),
               )

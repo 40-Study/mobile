@@ -90,96 +90,108 @@ class TeacherExpandableCalendar extends StatelessWidget {
 
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-      decoration: BoxDecoration(
-        color: teacherScheduleCardColor(context),
-        border: Border.all(color: teacherScheduleBorder(context)),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _arrow(-1),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              _arrow(1),
-              const SizedBox(width: 4),
-              Flexible(
-                child: TextButton(
-                  onPressed: onToday,
-                  style: TextButton.styleFrom(
-                    backgroundColor: dark
-                        ? theme.colorScheme.primaryContainer
-                        : teacherSchedulePaleBlue,
-                    foregroundColor: dark
-                        ? theme.colorScheme.onPrimaryContainer
-                        : teacherScheduleBlue,
-                    minimumSize: const Size(0, 32),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  child: const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('Hôm nay', maxLines: 1),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 44,
-                child: IconButton(
-                  onPressed: onToggleExpand,
-                  tooltip: isExpanded
-                      ? 'Thu gọn về tuần'
-                      : 'Mở rộng lịch tháng',
-                  icon: Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              for (final day in _weekdays)
-                Expanded(
-                  child: Center(
-                    child: Text(day, style: theme.textTheme.labelSmall),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          for (var week = 0; week < weeks; week++)
+    var drag = 0.0;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragStart: (_) => drag = 0,
+      onHorizontalDragUpdate: (details) => drag += details.delta.dx,
+      onHorizontalDragEnd: (details) {
+        final movement = drag.abs() >= 35 ? drag : details.primaryVelocity ?? 0;
+        if (drag.abs() >= 35 || movement.abs() >= 100) {
+          onWeekChanged(movement < 0 ? 1 : -1);
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        decoration: BoxDecoration(
+          color: teacherScheduleCardColor(context),
+          border: Border.all(color: teacherScheduleBorder(context)),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
             Row(
               children: [
-                for (var column = 0; column < 7; column++)
-                  Expanded(
-                    child: _day(
-                      context,
-                      DateTime(
-                        first.year,
-                        first.month,
-                        first.day + week * 7 + column,
+                _arrow(-1),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                _arrow(1),
+                if (!DateUtils.isSameDay(selectedDate, now))
+                  Flexible(
+                    child: TextButton(
+                      onPressed: onToday,
+                      style: TextButton.styleFrom(
+                        backgroundColor: dark
+                            ? theme.colorScheme.primaryContainer
+                            : teacherSchedulePaleBlue,
+                        foregroundColor: dark
+                            ? theme.colorScheme.onPrimaryContainer
+                            : teacherScheduleBlue,
+                        minimumSize: const Size(0, 32),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
-                      dotsByDay,
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Hôm nay', maxLines: 1),
+                      ),
+                    ),
+                  ),
+                SizedBox(
+                  width: 44,
+                  child: IconButton(
+                    onPressed: onToggleExpand,
+                    tooltip: isExpanded
+                        ? 'Thu gọn về tuần'
+                        : 'Mở rộng lịch tháng',
+                    icon: Icon(
+                      isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                for (final day in _weekdays)
+                  Expanded(
+                    child: Center(
+                      child: Text(day, style: theme.textTheme.labelSmall),
                     ),
                   ),
               ],
             ),
-        ],
+            const SizedBox(height: 4),
+            for (var week = 0; week < weeks; week++)
+              Row(
+                children: [
+                  for (var column = 0; column < 7; column++)
+                    Expanded(
+                      child: _day(
+                        context,
+                        DateTime(
+                          first.year,
+                          first.month,
+                          first.day + week * 7 + column,
+                        ),
+                        dotsByDay,
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

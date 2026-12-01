@@ -175,6 +175,7 @@ class _TeacherClassPeopleScreenState extends State<TeacherClassPeopleScreen> {
   bool _canRemove(Map<String, dynamic> row) {
     if (!canWrite) return false;
     if (!widget.teachers || !widget.personalClass) return true;
+    if (row['role'] == 'primary') return false;
     final auth = context.read<AuthBloc?>()?.state;
     final teacherId = row['teacher_id']?.toString();
     return auth is AuthAuthenticated &&

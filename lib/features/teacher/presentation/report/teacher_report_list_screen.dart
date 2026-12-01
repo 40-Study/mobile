@@ -37,6 +37,8 @@ class TeacherReportListScreen extends StatefulWidget {
 
 class _TeacherReportListScreenState extends State<TeacherReportListScreen> {
   late TeacherReportData _data = widget.data;
+  late TeacherReportStatus? _status = widget.status;
+  late String? _classId = widget.classId;
   bool _refreshing = false;
   Object? _refreshError;
   bool _opening = false;
@@ -87,7 +89,7 @@ class _TeacherReportListScreenState extends State<TeacherReportListScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final rows = _data.group(widget.classId, widget.status);
+    final rows = _data.group(_classId, _status);
     final noConfirmations =
         rows.isNotEmpty &&
         rows.every((row) => row.confirmation == TeacherReportStatus.unknown);
@@ -109,13 +111,48 @@ class _TeacherReportListScreenState extends State<TeacherReportListScreen> {
                   ),
                   AppSpacing.vGap4,
                   Text(
-                    '${widget.workplaceLabel} · ${widget.classLabel}',
+                    '${widget.workplaceLabel} · ${_classId == null ? 'Tất cả lớp' : widget.classLabel}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
+            ),
+          ),
+          Padding(
+            padding: AppSpacing.paddingHorizontalLg,
+            child: Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<TeacherReportStatus?>(
+                    key: ValueKey(_status),
+                    initialValue: _status,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Trạng thái'),
+                    items: [
+                      const DropdownMenuItem(child: Text('Tất cả trạng thái')),
+                      for (final status in TeacherReportStatus.values)
+                        DropdownMenuItem(
+                          value: status,
+                          child: Text(
+                            status.label,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _status = value),
+                  ),
+                ),
+                if (_status != null || _classId != null)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _status = null;
+                      _classId = null;
+                    }),
+                    child: const Text('Xóa bộ lọc'),
+                  ),
+              ],
             ),
           ),
           SizedBox(

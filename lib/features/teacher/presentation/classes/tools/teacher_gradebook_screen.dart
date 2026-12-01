@@ -21,6 +21,150 @@ typedef _GradeBook = ({
   Object? rosterError,
 });
 
+class _GradeTable extends StatelessWidget {
+  const _GradeTable({
+    required this.students,
+    required this.columns,
+    required this.buildScores,
+  });
+
+  final List<Map<String, dynamic>> students, columns;
+  final Widget Function(
+    Map<String, dynamic>,
+    List<Map<String, dynamic>>,
+    double,
+  )
+  buildScores;
+
+  @override
+  Widget build(BuildContext context) {
+    final displayed = <Map<String, dynamic>>[...columns];
+    final known = {
+      for (final column in columns) (column['name'], column['grade_type']),
+    };
+    for (final student in students) {
+      final occurrences = <(Object?, Object?), int>{};
+      for (final grade in teacherList(student['grades'])) {
+        final key = (grade['title'], grade['grade_type']);
+        final index = occurrences.update(
+          key,
+          (count) => count + 1,
+          ifAbsent: () => 0,
+        );
+        if (index == 0 && known.add(key)) {
+          displayed.add({
+            'name': grade['title'],
+            'grade_type': grade['grade_type'],
+          });
+        } else if (index > 0 &&
+            !displayed.any(
+              (column) =>
+                  (
+                    column['name'],
+                    column['grade_type'],
+                    column['occurrence'],
+                  ) ==
+                  (key.$1, key.$2, index),
+            )) {
+          displayed.add({
+            'name': grade['title'],
+            'grade_type': grade['grade_type'],
+            'occurrence': index,
+          });
+        }
+      }
+    }
+    final height = MediaQuery.textScalerOf(
+      context,
+    ).scale(84).clamp(84, 160).toDouble();
+    final theme = Theme.of(context);
+    const scoreWidth = 156.0;
+    Widget cell(
+      String label,
+      double width,
+      double height, {
+      bool heading = false,
+    }) => Container(
+      alignment: AlignmentDirectional.centerStart,
+      width: width,
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: heading
+            ? theme.colorScheme.surfaceContainerHigh
+            : theme.colorScheme.surfaceContainerLow,
+        border: Border(
+          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      child: Text(
+        label,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: heading
+            ? theme.textTheme.labelLarge
+            : theme.textTheme.bodyMedium,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final nameWidth = (constraints.maxWidth * .36)
+            .clamp(90, 200)
+            .toDouble();
+        return SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                children: [
+                  cell('Học viên', nameWidth, height, heading: true),
+                  for (final student in students)
+                    cell(
+                      '${student['student_name'] ?? 'Học viên'}',
+                      nameWidth,
+                      height,
+                    ),
+                ],
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (displayed.isEmpty)
+                            cell(
+                              'Chưa có cột điểm',
+                              scoreWidth,
+                              height,
+                              heading: true,
+                            ),
+                          for (final column in displayed)
+                            cell(
+                              '${column['name'] ?? 'Điểm'}',
+                              scoreWidth,
+                              height,
+                              heading: true,
+                            ),
+                        ],
+                      ),
+                      for (final student in students)
+                        buildScores(student, displayed, height),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class TeacherGradebookScreen extends StatefulWidget {
   const TeacherGradebookScreen({
     super.key,
@@ -105,7 +249,9 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
     );
   }
 
-  void reload() => setState(() => bookFuture = load());
+  void reload() => setState(() {
+    bookFuture = load();
+  });
 
   Future<void> manageColumns() async {
     await teacherPush<void>(
@@ -280,16 +426,37 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
       },
       validate: (v) => teacherScoreError(v['Điểm']!, grade['max_score']),
       save: (v) async {
-        await widget.api.put(
-          '/grades/${grade['id']}',
-          data: {'score': num.parse(v['Điểm']!), 'feedback': v['Nhận xét']},
+        final score = num.parse(v['Điểm']!);
+        final feedback = v['Nhận xét']!;
+        final id = grade['id']?.toString();
+        final response = teacherPayload(
+          await widget.api.put(
+            '/grades/$id',
+            data: {'score': score, 'feedback': feedback},
+          ),
         );
+        final fresh = await load();
+        final current = fresh.students
+            .expand((row) => teacherList(row['grades']))
+            .where((row) => row['id']?.toString() == id)
+            .firstOrNull;
+        bool matches(Map<String, dynamic>? row) =>
+            num.tryParse('${row?['score']}') == score &&
+            (row?['feedback']?.toString() ?? '') == feedback;
+        if (mounted)
+          setState(() {
+            bookFuture = Future.value(fresh);
+          });
+        if (!matches(current)) {
+          throw FormatException(
+            matches(response)
+                ? 'Máy chủ xác nhận lưu nhưng bảng điểm tải lại vẫn hiển thị giá trị khác.'
+                : 'Phản hồi lưu và bảng điểm tải lại chưa xác nhận giá trị mới.',
+          );
+        }
       },
     );
-    if (saved && mounted) {
-      reload();
-      widget.onGradesChanged?.call();
-    }
+    if (saved && mounted) widget.onGradesChanged?.call();
   }
 
   @override
@@ -351,7 +518,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                 columns
                     .where((row) => '${row['id']}' == columnId)
                     .firstOrNull ??
-                (hasDrafts ? null : columns.firstOrNull);
+                (columnId == null && !hasDrafts ? columns.firstOrNull : null);
             final activeColumnId = selectedColumn?['id']?.toString();
             final students = book.students.where((student) {
               return [student['student_name'], student['user_name']].any(
@@ -420,6 +587,17 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                     error = null;
                   }),
                 ),
+                if (hasDrafts && selectedColumn == null && !savingBlocked)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      drafts.clear();
+                      rowErrors.clear();
+                      conflictingIds.clear();
+                      retryIds.clear();
+                      error = null;
+                    }),
+                    child: const Text('Bỏ bản nháp của cột'),
+                  ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenPadding,
@@ -451,10 +629,10 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                                 : 'Không tìm thấy học viên phù hợp.',
                           ),
                         )
-                      : ListView.builder(
-                          itemCount: students.length,
-                          itemBuilder: (context, index) {
-                            final student = students[index];
+                      : _GradeTable(
+                          students: students,
+                          columns: columns,
+                          buildScores: (student, displayedColumns, height) {
                             final id = '${student['student_id']}';
                             final conflict = conflictingIds.contains(id);
                             return TeacherGradeStudentRow(
@@ -462,6 +640,8 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                               student: student,
                               columnId: activeColumnId,
                               selectedColumn: selectedColumn,
+                              columns: displayedColumns,
+                              height: height,
                               canWrite: canWrite,
                               canEnterScore: book.activeStudentIds.contains(id),
                               busy: savingBlocked,

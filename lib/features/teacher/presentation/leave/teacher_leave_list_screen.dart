@@ -63,7 +63,9 @@ class _TeacherLeaveListScreenState extends State<TeacherLeaveListScreen>
     }
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() {
+    _future = _load();
+  });
 
   String _workplaceLabel(TeacherLeaveRequest request) {
     final name = request.organizationName;

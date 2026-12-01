@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/report/teacher_report_data.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 
@@ -15,7 +16,15 @@ TeacherApi apiWith(Future<dynamic> Function(RequestOptions) respond) {
           handler.resolve(
             Response<dynamic>(
               requestOptions: options,
-              data: await respond(options),
+              data: options.path == '/api/classes/class/sessions/session'
+                  ? {
+                      'data': {
+                        'date': '2026-11-27',
+                        'start_time': '17:00:00',
+                        'status': 'scheduled',
+                      },
+                    }
+                  : await respond(options),
               statusCode: 200,
             ),
           );
@@ -35,7 +44,101 @@ TeacherApi apiWith(Future<dynamic> Function(RequestOptions) respond) {
 }
 
 void main() {
-  testWidgets('projected timetable creates a real session before attendance', (
+  test(
+    'monthly hours count generated and projected occurrences once',
+    () async {
+      final generated = {
+        'class_id': 'class',
+        'session_id': 'generated',
+        'schedule_id': 'recurring',
+        'date': '2026-11-02',
+        'status': 'completed',
+        'start_time': '09:00',
+        'end_time': '10:30',
+        'hour_confirmation_status': 'needs_info',
+      };
+      final api = apiWith((request) async {
+        if (request.path.endsWith('/classes/me')) {
+          return {
+            'data': {
+              'classes': [
+                {'id': 'class'},
+              ],
+            },
+          };
+        }
+        return {
+          'data': {
+            'entries': [
+              generated,
+              generated,
+              {
+                ...generated,
+                'session_id': 'cancelled',
+                'date': '2026-11-09',
+                'status': 'cancelled',
+              },
+              {
+                'class_id': 'class',
+                'schedule_id': 'recurring',
+                'day_of_week': 1,
+                'start_time': '09:00',
+                'end_time': '10:00',
+              },
+              {
+                'class_id': 'class',
+                'session_id': 'single',
+                'date': '2026-11-27',
+                'status': 'scheduled',
+                'start_time': '09:00',
+                'end_time': '09:45',
+              },
+            ],
+            'cancelled_occurrences': [
+              {'schedule_id': 'recurring', 'date': '2026-11-16'},
+            ],
+          },
+        };
+      });
+      final data = await TeacherReportData.load(api, null, DateTime(2026, 11));
+      expect(data.plannedMinutes(null), 255);
+      expect(data.plannedMinutes('class'), 255);
+      expect(data.plannedMinutes('other'), 0);
+      expect(teacherReportTotalMinutes(data.sessions), 90);
+      expect(data.group('class', TeacherReportStatus.needsInfo), hasLength(1));
+    },
+  );
+
+  testWidgets('attendance screen blocks before the server start time', (
+    tester,
+  ) async {
+    final reads = <String>[];
+    final api = apiWith((request) async {
+      reads.add(request.path);
+      return {
+        'data': {'can_manage': true},
+      };
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherAttendanceScreen(
+          api: api,
+          classId: 'class',
+          sessionId: 'session',
+          title: 'Toán',
+          now: () => DateTime(2026, 11, 27, 16, 59, 59),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Chỉ có thể điểm danh từ giờ bắt đầu buổi học.'),
+      findsOneWidget,
+    );
+    expect(reads, ['/api/classes/class']);
+  });
+
+  testWidgets('projected timetable opens class recurring generation', (
     tester,
   ) async {
     final requests = <String>[];
@@ -46,15 +149,20 @@ void main() {
           'data': {'id': 'class', 'name': 'Toán', 'can_manage': true},
         };
       }
-      return {
-        'data': {
-          'id': 'created-session',
-          'date': '2026-10-14',
-          'start_time': '08:00',
-          'end_time': '09:00',
-          'status': 'scheduled',
-        },
-      };
+      if (request.path.endsWith('/schedules')) {
+        return {
+          'data': [
+            {
+              'id': 'weekly',
+              'day_of_week': 3,
+              'start_time': '08:00',
+              'end_time': '09:00',
+              'is_active': true,
+            },
+          ],
+        };
+      }
+      return {'data': <Map<String, dynamic>>[]};
     });
     await tester.pumpWidget(
       MaterialApp(
@@ -73,16 +181,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Điểm danh'), findsNothing);
-    await tester.tap(find.text('Tạo buổi học'));
+    await tester.tap(find.text('Mở lịch định kỳ'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lưu lịch'));
-    await tester.pumpAndSettle();
-    expect(requests, contains('POST /api/classes/class/sessions'));
-    expect(
-      requests,
-      contains('GET /api/classes/class/sessions/created-session'),
-    );
-    expect(find.text('Điểm danh'), findsOneWidget);
+    expect(find.text('Tạo các buổi từ lịch định kỳ'), findsOneWidget);
+    expect(requests, contains('GET /api/classes/class/schedules'));
+    expect(requests.where((request) => request.startsWith('POST ')), isEmpty);
     expect(tester.takeException(), isNull);
   });
   test('weekly timetable excludes generated and cancelled occurrences', () {
@@ -283,6 +386,7 @@ void main() {
             sessionDate: '2026-11-27',
             startTime: '17:00:00',
             endTime: '18:00:00',
+            now: () => DateTime(2026, 11, 27, 17),
           ),
         ),
       );
@@ -405,7 +509,12 @@ void main() {
       return {
         'data': [
           if (writes > 0)
-            {'id': 'record', 'student_id': 'one', 'status': 'present'},
+            {
+              'id': 'record',
+              'student_id': 'one',
+              'status': 'present',
+              'note': 'Đã lưu',
+            },
         ],
       };
     });
@@ -480,11 +589,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Vắng'));
     await tester.pump();
+    await tester.tap(find.byTooltip('Sửa ghi chú điểm danh của An'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Ghi chú nháp');
+    await tester.tap(find.text('Áp dụng'));
+    await tester.pumpAndSettle();
     await tester.tap(back);
     await tester.pumpAndSettle();
     await tester.tap(discard);
     await tester.pumpAndSettle();
-    expect(open, findsOneWidget);
+    expect(open, findsNothing);
+    expect(find.text('Đã lưu'), findsOneWidget);
+    expect(find.text('Ghi chú nháp'), findsNothing);
+    expect(find.textContaining('Chưa lưu'), findsNothing);
     expect(writes, 1);
     expect(tester.takeException(), isNull);
   });

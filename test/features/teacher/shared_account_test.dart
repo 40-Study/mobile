@@ -23,6 +23,10 @@ class _NoTeacherRequests extends TeacherApi {
   int reads = 0;
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
+    if (path == '/notifications/unread-count')
+      return {
+        'data': {'unread_count': 0},
+      };
     reads++;
     throw StateError('Account must not request $path');
   }

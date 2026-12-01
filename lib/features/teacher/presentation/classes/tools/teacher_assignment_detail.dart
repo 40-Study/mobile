@@ -135,22 +135,35 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
           return ListView(
             padding: AppSpacing.paddingLg,
             children: [
-              Text(
-                '${a['title'] ?? 'Bài tập'}',
-                style: theme.textTheme.headlineSmall,
-              ),
-              AppSpacing.vGap8,
-              Text(
-                published ? 'Đã công bố' : 'Bản nháp',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: published
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.onSurfaceVariant,
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: AppSpacing.paddingLg,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${a['title'] ?? 'Bài tập'}',
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                      AppSpacing.vGap8,
+                      Text(
+                        published ? 'Đã công bố' : 'Bản nháp',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: published
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(teacherAssignmentDeadline(a['end_time'])),
+                      if (a['start_time'] != null)
+                        Text(
+                          'Bắt đầu: ${teacherAssignmentLocalTime(a['start_time'])}',
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              Text(teacherAssignmentDeadline(a['end_time'])),
-              if (a['start_time'] != null)
-                Text('Bắt đầu: ${teacherAssignmentLocalTime(a['start_time'])}'),
               if (!canWrite)
                 Text(
                   widget.api is TeacherPreviewApi

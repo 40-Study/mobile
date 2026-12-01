@@ -7,6 +7,7 @@ import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_complete_session_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_timeline.dart';
 import 'package:study/features/teacher/presentation/leave/teacher_leave_list_screen.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_reminders_screen.dart';
@@ -29,6 +30,7 @@ class TeacherScheduleScreen extends StatefulWidget {
     this.onNeedsAttentionCountChanged,
     this.onSessionChanged,
     this.now = DateTime.now,
+    this.refreshToken,
   });
   final TeacherApi api;
   final TeacherApi? leaveApi;
@@ -43,6 +45,7 @@ class TeacherScheduleScreen extends StatefulWidget {
   final void Function(int count)? onNeedsAttentionCountChanged;
   final VoidCallback? onSessionChanged;
   final DateTime Function() now;
+  final Object? refreshToken;
 
   @override
   State<TeacherScheduleScreen> createState() => _TeacherScheduleScreenState();
@@ -57,6 +60,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
   bool _showOnlyNeedsAttention = false;
   final _agendaKey = GlobalKey();
   int _loadRevision = 0;
+  (int, Offset)? _backSwipe;
   int _attendanceEpoch = 0;
   int _attendanceRunning = 0;
   final _attendance = <String, bool?>{};
@@ -64,6 +68,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
   final _attendancePermissions = <String, Future<bool>>{};
   late final AppLifecycleListener _lifecycle;
   Timer? _minuteTimer;
+  DateTime? _nextSessionBoundary;
 
   @override
   void initState() {
@@ -90,6 +95,9 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
       _showOnlyNeedsAttention = false;
       _invalidateAttendance();
       _future = _load();
+    } else if (oldWidget.refreshToken != widget.refreshToken) {
+      _invalidateAttendance();
+      _future = _load();
     }
   }
 
@@ -110,9 +118,21 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
       now.hour,
       now.minute + 1,
     );
-    _minuteTimer = Timer(nextMinute.difference(now), () {
+    final boundary = _nextSessionBoundary;
+    final tick =
+        boundary != null &&
+            boundary.isAfter(now) &&
+            boundary.isBefore(nextMinute)
+        ? boundary
+        : nextMinute;
+    _minuteTimer = Timer(tick.difference(now), () {
       if (!mounted) return;
-      setState(() {});
+      if (boundary != null && !widget.now().isBefore(boundary)) {
+        _nextSessionBoundary = null;
+        _reload();
+      } else {
+        setState(() {});
+      }
       _scheduleMinuteTick();
     });
   }
@@ -237,8 +257,24 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
       }
     }
 
-    // Sync needsAttention count lên WorkplaceController
     if (mounted && revision == _loadRevision) {
+      DateTime? boundary;
+      for (final session in [...sessions, ...todaySessions]) {
+        if (!_isOpenSession(session) || session.projected) continue;
+        for (final field in ['start_time', 'end_time']) {
+          final time = teacherSessionTime(
+            teacherDate(session.date),
+            session.json[field],
+          );
+          if (time != null &&
+              time.isAfter(now) &&
+              (boundary == null || time.isBefore(boundary))) {
+            boundary = time;
+          }
+        }
+      }
+      _nextSessionBoundary = boundary;
+      _scheduleMinuteTick();
       widget.onNeedsAttentionCountChanged?.call(needsAttention.length);
     }
 
@@ -262,23 +298,35 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
     _future = _load();
   });
 
-  DateTime _sessionEnd(TeacherOccurrence session) {
-    final endParts = session.end.split(':');
-    return DateTime(
-      session.date.year,
-      session.date.month,
-      session.date.day,
-      int.tryParse(endParts.first) ?? 23,
-      endParts.length > 1 ? int.tryParse(endParts[1]) ?? 59 : 59,
+  bool _isOverdue(TeacherOccurrence session, DateTime now) {
+    final end = teacherSessionTime(
+      teacherDate(session.date),
+      session.json['end_time'],
     );
+    return !session.projected &&
+        session.json['teacher_role'] != 'assistant' &&
+        session.json['hour_confirmation_status'] != 'needs_info' &&
+        (session.status == 'scheduled' || session.status == 'in_progress') &&
+        end != null &&
+        !now.isBefore(end);
   }
 
-  bool _isOverdue(TeacherOccurrence session, DateTime now) =>
-      !session.projected &&
-      session.json['teacher_role'] != 'assistant' &&
-      session.json['hour_confirmation_status'] != 'needs_info' &&
-      (session.status == 'scheduled' || session.status == 'in_progress') &&
-      !_sessionEnd(session).isAfter(now);
+  void _showCalendar() => setState(() => _showOnlyNeedsAttention = false);
+
+  Future<void> _completeSession(TeacherOccurrence session) async {
+    final result = await teacherPush<bool>(
+      context,
+      TeacherCompleteSessionScreen(
+        api: widget.api,
+        classId: session.classId,
+        sessionId: session.sessionId!,
+        className: session.classData.name,
+        date: teacherDate(session.date),
+        onAttendanceSaved: _sessionChanged,
+      ),
+    );
+    if (result == true) _sessionChanged();
+  }
 
   /// Quick start session via swipe (navigate to complete screen)
   Future<bool> _quickStartSession(TeacherOccurrence session) async {
@@ -345,6 +393,8 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                       children: [
                         Text(
                           session.classData.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: tt.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -358,9 +408,12 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                       ],
                     ),
                   ),
-                  if (role != null) TeacherRoleBadge(role: role),
                 ],
               ),
+              if (role != null) ...[
+                AppSpacing.vGap8,
+                TeacherRoleBadge(role: role),
+              ],
               AppSpacing.vGap16,
               // Info rows
               _PreviewInfoRow(
@@ -549,209 +602,247 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: teacherScheduleBackground(context),
-      body: Column(
-        children: [
-          Expanded(
-            child: FutureBuilder<_ScheduleData>(
-              future: _future,
-              builder: (context, snapshot) {
-                final done = snapshot.connectionState == ConnectionState.done;
-                final ready = done && snapshot.hasData;
-                final data = ready
-                    ? snapshot.data!
-                    : const _ScheduleData.empty();
-                final sessions = data.sessions;
-                if (ready) {
-                  _classNames
-                    ..clear()
-                    ..addEntries(
-                      data.classes.map((c) => MapEntry(c.id, c.name)),
-                    );
-                }
-
-                final daySessions = sessions
-                    .where(
-                      (session) => DateUtils.isSameDay(session.date, _selected),
-                    )
-                    .toList();
-                final rows = _showOnlyNeedsAttention
-                    ? data.needsAttention
-                    : daySessions
-                          .where(
-                            (session) =>
-                                _classId == null || session.classId == _classId,
-                          )
-                          .toList();
-                final now = widget.now();
-                final next = !_showOnlyNeedsAttention && _isToday
-                    ? _heroSession(rows, now)
-                    : null;
-                if (ready && !_showOnlyNeedsAttention) {
-                  _scheduleAttendanceReads(
-                    _month ? daySessions : sessions,
-                    now,
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    _reload();
-                    await _future;
-                  },
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: [
-                      if (!_showOnlyNeedsAttention) ...[
-                        // Expandable Calendar (week/month)
-                        TeacherExpandableCalendar(
-                          selectedDate: _selected,
-                          weekStart: _weekStart,
-                          isExpanded: _month,
-                          sessions: sessions,
-                          classFilter: _classId,
-                          now: now,
-                          onToday: _today,
-                          dotFor: (session) => _dotFor(session, now),
-                          onDateSelected: _selectDay,
-                          onToggleExpand: () =>
-                              setState(() => _month = !_month),
-                          onWeekChanged: (delta) => _move(delta),
-                        ),
-                        AppSpacing.vGap12,
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                          ),
-                          child: Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.xs,
-                            children: [
-                              if (_classNames.length > 1 || _classId != null)
-                                OutlinedButton.icon(
-                                  onPressed: ready ? _filter : null,
-                                  icon: const Icon(Icons.filter_list),
-                                  label: Text(
-                                    _classId == null
-                                        ? 'Tất cả lớp'
-                                        : _classNames[_classId] ??
-                                              'Lớp đã chọn',
-                                  ),
-                                ),
-                              if (data.needsAttention.isNotEmpty)
-                                TextButton.icon(
-                                  onPressed: () => setState(
-                                    () => _showOnlyNeedsAttention = true,
-                                  ),
-                                  icon: const Icon(Icons.chevron_right),
-                                  label: Text(
-                                    'Cần xử lý · ${data.needsAttention.length} buổi',
-                                  ),
-                                ),
-                              _calendarMenu(context),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          key: _agendaKey,
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                          child: Text(
-                            ready && rows.isNotEmpty
-                                ? '${rows.length} buổi dạy · ${_formatSelectedDate()}'
-                                : _formatSelectedDate(),
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ],
-
-                      if (done && snapshot.hasError)
-                        _buildErrorState(context, snapshot.error!)
-                      else if (!ready)
-                        const Center(child: CircularProgressIndicator())
-                      else if (rows.isEmpty && !_showOnlyNeedsAttention)
-                        _buildEmptyDayState(data),
-                      if (_showOnlyNeedsAttention) ...[
-                        Padding(
-                          padding: AppSpacing.paddingHorizontalLg,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${data.needsAttention.length} buổi cần xử lý',
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () => setState(() {
-                                  _showOnlyNeedsAttention = false;
-                                }),
-                                child: const Text('Xem lịch'),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Empty state khi không còn buổi cần xử lý
-                        if (ready && data.needsAttention.isEmpty)
-                          const TeacherEmptyStateInline(
-                            icon: Icons.check_circle_outline,
-                            message:
-                                'Không còn buổi nào cần xử lý.\nTất cả đã hoàn tất!',
-                          ),
-                      ],
-
-                      if (_showOnlyNeedsAttention)
-                        for (final session in rows)
-                          Padding(
-                            padding: AppSpacing.paddingHorizontalLg,
-                            child: _swipeSession(
-                              session,
-                              data,
-                              now,
-                              GestureDetector(
-                                onLongPress: () =>
-                                    _showSessionPreview(context, session),
-                                child: TeacherSessionRow(
-                                  onChanged: _sessionChanged,
-                                  includeDate: true,
-                                  session: session,
-                                  api: widget.api,
-                                  workplaceLabel: widget.workplaceLabel,
-                                ),
-                              ),
-                            ),
-                          )
-                      else if (rows.isNotEmpty)
-                        TeacherScheduleTimeline(
-                          rows: rows,
-                          daySessions: daySessions,
-                          dotFor: (session) => _dotFor(session, now),
-                          buildCard: (session) => _swipeSession(
-                            session,
-                            data,
-                            now,
-                            _timelineCard(session, now, hero: session == next),
-                          ),
-                        ),
-
-                      // Dòng tổng tháng cuối danh sách
-                      if (!_showOnlyNeedsAttention &&
-                          data.monthCompletedSessions > 0)
-                        _buildMonthlySummary(context, data),
-
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+    return PopScope(
+      canPop: !_showOnlyNeedsAttention,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _showOnlyNeedsAttention) _showCalendar();
+      },
+      child: Listener(
+        onPointerDown: (event) {
+          if (_showOnlyNeedsAttention && event.localPosition.dx < 24) {
+            _backSwipe = (event.pointer, event.localPosition);
+          }
+        },
+        onPointerCancel: (_) => _backSwipe = null,
+        onPointerUp: (event) {
+          final swipe = _backSwipe;
+          if (swipe == null || swipe.$1 != event.pointer) return;
+          _backSwipe = null;
+          final movement = event.localPosition - swipe.$2;
+          if (_showOnlyNeedsAttention &&
+              movement.dx > 55 &&
+              movement.dx > movement.dy.abs() * 2)
+            _showCalendar();
+        },
+        child: _schedulePage(context),
       ),
     );
   }
+
+  Widget _schedulePage(BuildContext context) => Scaffold(
+    backgroundColor: teacherScheduleBackground(context),
+    body: Column(
+      children: [
+        Expanded(
+          child: FutureBuilder<_ScheduleData>(
+            future: _future,
+            builder: (context, snapshot) {
+              final done = snapshot.connectionState == ConnectionState.done;
+              final ready = done && snapshot.hasData;
+              final data = ready ? snapshot.data! : const _ScheduleData.empty();
+              final sessions = data.sessions;
+              if (ready) {
+                _classNames
+                  ..clear()
+                  ..addEntries(data.classes.map((c) => MapEntry(c.id, c.name)));
+              }
+
+              final daySessions = sessions
+                  .where(
+                    (session) => DateUtils.isSameDay(session.date, _selected),
+                  )
+                  .toList();
+              final rows = _showOnlyNeedsAttention
+                  ? data.needsAttention
+                  : daySessions
+                        .where(
+                          (session) =>
+                              _classId == null || session.classId == _classId,
+                        )
+                        .toList();
+              final now = widget.now();
+              final next = !_showOnlyNeedsAttention && _isToday
+                  ? _heroSession(rows, now)
+                  : null;
+              if (ready && !_showOnlyNeedsAttention) {
+                _scheduleAttendanceReads(_month ? daySessions : sessions, now);
+              }
+
+              return RefreshIndicator(
+                onRefresh: () async {
+                  _reload();
+                  await _future;
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    if (!_showOnlyNeedsAttention) ...[
+                      // Expandable Calendar (week/month)
+                      TeacherExpandableCalendar(
+                        selectedDate: _selected,
+                        weekStart: _weekStart,
+                        isExpanded: _month,
+                        sessions: sessions,
+                        classFilter: _classId,
+                        now: now,
+                        onToday: _today,
+                        dotFor: (session) => _dotFor(session, now),
+                        onDateSelected: _selectDay,
+                        onToggleExpand: () => setState(() => _month = !_month),
+                        onWeekChanged: (delta) => _move(delta),
+                      ),
+                      AppSpacing.vGap12,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child:
+                                    _classNames.length > 1 || _classId != null
+                                    ? OutlinedButton.icon(
+                                        onPressed: ready ? _filter : null,
+                                        icon: const Icon(Icons.filter_list),
+                                        label: Text(
+                                          _classId == null
+                                              ? 'Tất cả lớp'
+                                              : _classNames[_classId] ??
+                                                    'Lớp đã chọn',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                            ),
+                            if (data.needsAttention.isNotEmpty)
+                              Flexible(
+                                child: TextButton(
+                                  onPressed: () => setState(
+                                    () => _showOnlyNeedsAttention = true,
+                                  ),
+                                  child: Text(
+                                    'Cần xử lý (${data.needsAttention.length})',
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            _calendarMenu(context),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        key: _agendaKey,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        child: Text(
+                          ready && rows.isNotEmpty
+                              ? '${rows.length} buổi dạy · ${_formatSelectedDate()}'
+                              : _formatSelectedDate(),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+
+                    if (done && snapshot.hasError)
+                      _buildErrorState(context, snapshot.error!)
+                    else if (!ready)
+                      const Center(child: CircularProgressIndicator())
+                    else if (rows.isEmpty && !_showOnlyNeedsAttention)
+                      _buildEmptyDayState(data),
+                    if (_showOnlyNeedsAttention) ...[
+                      Padding(
+                        padding: AppSpacing.paddingHorizontalLg,
+                        child: Row(
+                          children: [
+                            BackButton(onPressed: _showCalendar),
+                            Expanded(
+                              child: Text(
+                                '${data.needsAttention.length} buổi cần xử lý',
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _showCalendar,
+                              child: const Text('Xem lịch'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Empty state khi không còn buổi cần xử lý
+                      if (ready && data.needsAttention.isEmpty)
+                        const TeacherEmptyStateInline(
+                          icon: Icons.check_circle_outline,
+                          message:
+                              'Không còn buổi nào cần xử lý.\nTất cả đã hoàn tất!',
+                        ),
+                    ],
+
+                    if (_showOnlyNeedsAttention)
+                      for (final session in rows)
+                        Padding(
+                          padding: AppSpacing.paddingHorizontalLg,
+                          child: _swipeSession(
+                            session,
+                            data,
+                            now,
+                            GestureDetector(
+                              onLongPress: () =>
+                                  _showSessionPreview(context, session),
+                              child: TeacherSessionRow(
+                                onChanged: _sessionChanged,
+                                includeDate: true,
+                                session: session,
+                                api: widget.api,
+                                workplaceLabel: widget.workplaceLabel,
+                                onComplete: _isOverdue(session, now)
+                                    ? () => _completeSession(session)
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        )
+                    else if (rows.isNotEmpty)
+                      TeacherScheduleTimeline(
+                        rows: rows,
+                        daySessions: daySessions,
+                        dotFor: (session) => _dotFor(session, now),
+                        buildCard: (session) => _swipeSession(
+                          session,
+                          data,
+                          now,
+                          _timelineCard(
+                            session,
+                            now,
+                            hero: session == next,
+                            canComplete:
+                                data.needsAttention.any(
+                                  (row) => row.sessionId == session.sessionId,
+                                ) &&
+                                _isOverdue(session, now),
+                          ),
+                        ),
+                      ),
+
+                    // Dòng tổng tháng cuối danh sách
+                    if (!_showOnlyNeedsAttention &&
+                        data.monthCompletedSessions > 0)
+                      _buildMonthlySummary(context, data),
+
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildEmptyDayState(_ScheduleData data) {
     final weekEnd = DateTime(
@@ -933,6 +1024,11 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
   }
 
   void _openAttendance(TeacherOccurrence session) {
+    final start = teacherSessionTime(
+      teacherDate(session.date),
+      session.json['start_time'],
+    );
+    if (start == null || widget.now().isBefore(start)) return;
     teacherPush<Object?>(
       context,
       TeacherAttendanceScreen(
@@ -944,6 +1040,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
         startTime: session.start,
         endTime: session.end,
         onSaved: _sessionChanged,
+        now: widget.now,
       ),
     );
   }
@@ -952,6 +1049,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
     TeacherOccurrence session,
     DateTime now, {
     required bool hero,
+    required bool canComplete,
   }) {
     final liveId =
         session.json['livestream_session_id']?.toString().trim() ?? '';
@@ -964,6 +1062,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
       onDetails: () => _navigateToSession(session),
       onPreview: () => _showSessionPreview(context, session),
       onAttendance: canAttend ? () => _openAttendance(session) : null,
+      onComplete: canComplete ? () => _completeSession(session) : null,
       onJoin: hero && (liveId.isNotEmpty || roomLink.isNotEmpty)
           ? () {
               if (liveId.isNotEmpty) {
@@ -978,7 +1077,13 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
           : null,
     );
     final id = session.sessionId;
+    final start = teacherSessionTime(
+      teacherDate(session.date),
+      session.json['start_time'],
+    );
     if (!hero ||
+        start == null ||
+        now.isBefore(start) ||
         id == null ||
         id.isEmpty ||
         widget.api is TeacherPreviewApi ||

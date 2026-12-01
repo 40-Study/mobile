@@ -134,11 +134,17 @@ Future<bool> teacherToolForm(
                                     : 1,
                                 decoration: InputDecoration(
                                   labelText: field.key,
-                                  suffixIcon:
+                                  suffixIcon: dateFields.contains(field.key)
+                                      ? const Icon(
+                                          Icons.calendar_today_outlined,
+                                        )
+                                      : null,
+                                  prefixIcon:
                                       dateFields.contains(field.key) &&
                                           !requiredExistingDates.contains(
                                             field.key,
-                                          )
+                                          ) &&
+                                          dates[field.key] != null
                                       ? IconButton(
                                           tooltip: 'Xóa thời điểm',
                                           icon: const Icon(Icons.clear),

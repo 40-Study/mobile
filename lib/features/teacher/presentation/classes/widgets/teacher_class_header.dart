@@ -13,7 +13,7 @@ class TeacherClassHeader extends StatelessWidget {
   });
   final TeacherClassData detail;
   final String workplaceLabel;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
   final bool preview;
   @override
   Widget build(BuildContext context) => Padding(
@@ -40,7 +40,7 @@ class TeacherClassHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (detail.canManage)
+            if (detail.canManage && onEdit != null)
               IconButton(
                 tooltip: 'Chỉnh sửa lớp',
                 onPressed: onEdit,

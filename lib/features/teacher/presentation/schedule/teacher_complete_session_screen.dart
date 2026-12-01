@@ -225,7 +225,9 @@ class _TeacherCompleteSessionScreenState
             if (snapshot.hasError) {
               return TeacherErrorView(
                 error: snapshot.error!,
-                onRetry: () => setState(() => _future = _load()),
+                onRetry: () => setState(() {
+                  _future = _load();
+                }),
               );
             }
             if (snapshot.connectionState != ConnectionState.done ||
@@ -376,7 +378,9 @@ class _TeacherCompleteSessionScreenState
                                     ),
                                   );
                                   if (mounted)
-                                    setState(() => _future = _load());
+                                    setState(() {
+                                      _future = _load();
+                                    });
                                 },
                           child: const Text('Điểm danh'),
                         ),

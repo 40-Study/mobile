@@ -70,23 +70,73 @@ class _TeacherLeaveCreateScreenState extends State<TeacherLeaveCreateScreen> {
   Future<void> _selectDateRange() async {
     final now = DateUtils.dateOnly(DateTime.now());
     final lastDate = DateTime(now.year, now.month, now.day + 365);
-    final from = _fromDate;
-    final to = _toDate;
-    final picked = await showDateRangePicker(
+    DateTime start = _fromDate != null && !_fromDate!.isBefore(now)
+        ? _fromDate!
+        : now;
+    DateTime end = _toDate != null && !_toDate!.isBefore(start)
+        ? _toDate!
+        : start;
+    final picked = await showDialog<DateTimeRange>(
       context: context,
-      firstDate: now,
-      lastDate: lastDate,
-      initialDateRange:
-          from != null &&
-              to != null &&
-              !from.isBefore(now) &&
-              !to.isAfter(lastDate)
-          ? DateTimeRange(start: from, end: to)
-          : null,
-      helpText: 'Chọn ngày xin nghỉ',
-      cancelText: 'Hủy',
-      confirmText: 'Chọn',
-      saveText: 'Lưu',
+      builder: (dialog) => StatefulBuilder(
+        builder: (context, update) {
+          Future<void> choose(bool isStart) async {
+            final day = await showDatePicker(
+              context: context,
+              firstDate: isStart ? now : start,
+              lastDate: lastDate,
+              initialDate: isStart ? start : end,
+              helpText: isStart ? 'Ngày bắt đầu' : 'Ngày kết thúc',
+              cancelText: 'Hủy',
+              confirmText: 'Chọn',
+            );
+            if (day == null || !context.mounted) return;
+            update(() {
+              if (isStart) {
+                start = day;
+                if (end.isBefore(start)) end = start;
+              } else {
+                end = day;
+              }
+            });
+          }
+
+          final format = DateFormat('dd/MM/yyyy');
+          return AlertDialog(
+            scrollable: true,
+            title: const Text('Chọn ngày xin nghỉ'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => choose(true),
+                  icon: const Icon(Icons.calendar_today_outlined),
+                  label: Text('Bắt đầu · ${format.format(start)}'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => choose(false),
+                  icon: const Icon(Icons.event_outlined),
+                  label: Text('Kết thúc · ${format.format(end)}'),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog),
+                child: const Text('Hủy'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(
+                  dialog,
+                  DateTimeRange(start: start, end: end),
+                ),
+                child: const Text('Chọn'),
+              ),
+            ],
+          );
+        },
+      ),
     );
     if (picked != null && mounted && !_submitting) {
       setState(() {

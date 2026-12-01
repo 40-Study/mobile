@@ -195,26 +195,25 @@ class _TeacherNotificationsScreenState
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(_title(notification)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (notification.content.isNotEmpty)
-                  SelectableText(notification.content),
-                if (notification.createdAt case final time?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: Text(DateFormat('dd/MM/yyyy · HH:mm').format(time)),
-                  ),
-                if (errorMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: Text(errorMessage),
-                  ),
-              ],
-            ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (notification.content.isNotEmpty)
+                SelectableText(notification.content),
+              if (notification.createdAt case final time?)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Text(DateFormat('dd/MM/yyyy · HH:mm').format(time)),
+                ),
+              if (errorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Text(errorMessage),
+                ),
+            ],
           ),
           actions: [
             TextButton(
@@ -269,6 +268,8 @@ class _TeacherNotificationsScreenState
           leading: Icon(_icon(notification.type), color: cs.primary),
           title: Text(
             _title(notification),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: tt.titleSmall?.copyWith(
               fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
             ),

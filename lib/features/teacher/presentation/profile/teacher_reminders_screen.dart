@@ -37,8 +37,16 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
         },
       );
       final saved = teacherMap(response);
-      if (saved['is_enabled'] is! bool) {
-        throw const FormatException('Chưa xác nhận được cài đặt nhắc lịch.');
+      final settings = teacherList(await widget.api.get('/reminders/settings'));
+      final current = settings
+          .where((setting) => setting['event_type'] == key)
+          .firstOrNull;
+      if (current == null || current['is_enabled'] != enabled) {
+        throw FormatException(
+          saved['is_enabled'] == enabled
+              ? 'Trạng thái nhắc lịch khi tải lại khác với trạng thái đã lưu.'
+              : 'Máy chủ chưa lưu trạng thái nhắc lịch mới.',
+        );
       }
       if (mounted) {
         setState(() {
@@ -47,7 +55,7 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
             'remind_before_minutes',
             'channels',
           ]) {
-            if (saved.containsKey(field)) row[field] = saved[field];
+            if (current.containsKey(field)) row[field] = current[field];
           }
         });
       }

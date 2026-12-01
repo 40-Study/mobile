@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/report/teacher_report_data.dart';
@@ -78,7 +79,9 @@ class _TeacherReportScreenState extends State<TeacherReportScreen>
     });
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() {
+    _future = _load();
+  });
 
   Future<void> _refresh() async {
     _reload();
@@ -163,7 +166,9 @@ class _TeacherReportScreenState extends State<TeacherReportScreen>
               widget.organizationId == organizationId &&
               _month == month &&
               _future == previous) {
-            setState(() => _future = Future.value(next));
+            setState(() {
+              _future = Future.value(next);
+            });
           }
           return next;
         },
@@ -182,81 +187,101 @@ class _TeacherReportScreenState extends State<TeacherReportScreen>
       builder: (context, snapshot) {
         final loading = snapshot.connectionState != ConnectionState.done;
         final data = snapshot.data;
-        return Column(
-          children: [
-            Padding(
-              padding: AppSpacing.paddingHorizontalLg,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: before.year < 1
-                            ? null
-                            : () => _selectMonth(before),
-                        tooltip: 'Tháng trước',
-                        icon: const Icon(Icons.chevron_left),
-                      ),
-                      Expanded(
-                        child: TextButton.icon(
-                          onPressed: _pickMonth,
-                          icon: const Icon(Icons.calendar_month_outlined),
-                          label: Text(
-                            teacherReportMonthLabel(_month),
-                            textAlign: TextAlign.center,
+        var drag = 0.0;
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragStart: (_) => drag = 0,
+          onHorizontalDragUpdate: (details) => drag += details.delta.dx,
+          onHorizontalDragEnd: (details) {
+            final movement = drag.abs() >= 35
+                ? drag
+                : details.primaryVelocity ?? 0;
+            if (drag.abs() < 35 && movement.abs() < 100) return;
+            if (movement < 0 && after.year <= 9999) _selectMonth(after);
+            if (movement > 0 && before.year >= 1) _selectMonth(before);
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: AppSpacing.paddingHorizontalLg,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: before.year < 1
+                              ? null
+                              : () => _selectMonth(before),
+                          tooltip: 'Tháng trước',
+                          icon: const Icon(Icons.chevron_left),
+                        ),
+                        Expanded(
+                          child: TextButton.icon(
+                            onPressed: _pickMonth,
+                            icon: const Icon(Icons.calendar_month_outlined),
+                            label: Text(
+                              teacherReportMonthLabel(_month),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        onPressed: after.year > 9999
-                            ? null
-                            : () => _selectMonth(after),
-                        tooltip: 'Tháng sau',
-                        icon: const Icon(Icons.chevron_right),
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: data == null ? null : () => _filter(data),
-                        icon: const Icon(Icons.filter_list),
-                        label: Text(
-                          _classLabel(data),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                        IconButton(
+                          onPressed: after.year > 9999
+                              ? null
+                              : () => _selectMonth(after),
+                          tooltip: 'Tháng sau',
+                          icon: const Icon(Icons.chevron_right),
                         ),
-                      ),
-                      if (_month != _currentMonth)
-                        TextButton(
-                          onPressed: () => _selectMonth(_currentMonth),
-                          child: const Text('Về tháng hiện tại'),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: 2,
-              child: loading && data != null
-                  ? const LinearProgressIndicator()
-                  : null,
-            ),
-            Expanded(
-              child: data != null
-                  ? _reportBody(data)
-                  : loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : TeacherErrorView(
-                      error:
-                          snapshot.error ?? StateError('Chưa tải được báo cáo'),
-                      onRetry: _reload,
+                      ],
                     ),
-            ),
-          ],
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: data == null ? null : () => _filter(data),
+                          icon: const Icon(Icons.filter_list),
+                          label: Text(
+                            _classLabel(data),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (_classId != null)
+                          TextButton(
+                            onPressed: _clearClass,
+                            child: const Text('Xóa bộ lọc'),
+                          ),
+                        if (_month != _currentMonth)
+                          TextButton(
+                            onPressed: () => _selectMonth(_currentMonth),
+                            child: const Text('Về tháng hiện tại'),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 2,
+                child: loading && data != null
+                    ? const LinearProgressIndicator()
+                    : null,
+              ),
+              Expanded(
+                child: data != null
+                    ? _reportBody(data)
+                    : loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : TeacherErrorView(
+                        error:
+                            snapshot.error ??
+                            StateError('Chưa tải được báo cáo'),
+                        onRetry: _reload,
+                      ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -265,122 +290,89 @@ class _TeacherReportScreenState extends State<TeacherReportScreen>
   Widget _reportBody(TeacherReportData data) {
     final rows = data.group(_classId, null);
     final totalMinutes = teacherReportTotalMinutes(rows);
-    final groups = <TeacherReportStatus, List<TeacherReportSession>>{
-      for (final status in TeacherReportStatus.values)
-        status: data.group(_classId, status),
-    };
-    final unknown = groups[TeacherReportStatus.unknown]!.length;
+    final plannedMinutes = data.plannedMinutes(_classId);
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AppSpacing.paddingLg,
         children: [
-          if (rows.isEmpty)
-            TeacherEmptyState(
-              icon: Icons.bar_chart_outlined,
-              title: _classId == null
-                  ? 'Không có buổi hoàn tất trong tháng ${_month.month}/${_month.year}'
-                  : 'Lớp đã chọn chưa có buổi hoàn tất',
-              actionLabel: _classId == null ? null : 'Xóa bộ lọc',
-              onAction: _classId == null ? null : _clearClass,
-            )
-          else ...[
-            Card(
-              margin: EdgeInsets.zero,
-              color: Theme.of(context).colorScheme.surfaceContainerLow,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.borderLg,
-                side: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-              ),
-              child: Padding(
-                padding: AppSpacing.paddingLg,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Buổi đã hoàn tất',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    AppSpacing.vGap12,
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final count = _metric(
-                          context,
-                          'Số buổi',
-                          '${rows.length}',
-                        );
-                        final duration = _metric(
-                          context,
-                          'Tổng thời lượng',
-                          totalMinutes == null
-                              ? 'Chưa có dữ liệu'
-                              : teacherReportDuration(totalMinutes),
-                        );
-                        if (constraints.maxWidth < 260 ||
-                            MediaQuery.textScalerOf(context).scale(14) > 20) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [count, AppSpacing.vGap8, duration],
-                          );
-                        }
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: count),
-                            AppSpacing.hGap12,
-                            Expanded(child: duration),
-                          ],
-                        );
-                      },
-                    ),
-                    AppSpacing.vGap8,
-                    if (totalMinutes != null &&
-                        rows.any((row) => row.minutes == null))
-                      Text(
-                        'Tổng chỉ gồm các buổi có thời lượng.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    if (unknown == rows.length)
-                      Text(
-                        'Chưa có thông tin xác nhận giờ.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    TextButton.icon(
-                      onPressed: () => _openGroup(data, null),
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Xem danh sách'),
-                    ),
-                  ],
-                ),
+          Card(
+            margin: EdgeInsets.zero,
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadius.borderLg,
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
               ),
             ),
-            if (unknown != rows.length)
-              TeacherCollapsibleSection(
-                title: 'Chi tiết theo trạng thái',
-                icon: Icons.pie_chart_outline,
-                child: Column(
-                  children: [
-                    for (final entry in groups.entries)
-                      if (entry.value.isNotEmpty)
-                        ListTile(
-                          title: Text(entry.key.label),
-                          subtitle: Text(
-                            '${entry.value.length} buổi · ${teacherReportDuration(teacherReportTotalMinutes(entry.value))}',
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _openGroup(data, entry.key),
-                        ),
-                  ],
-                ),
+            child: Padding(
+              padding: AppSpacing.paddingLg,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Giờ dạy trong tháng',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  AppSpacing.vGap12,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final count = _metric(
+                        context,
+                        'Giờ dạy dự kiến',
+                        teacherReportDuration(plannedMinutes),
+                      );
+                      final duration = _metric(
+                        context,
+                        'Giờ đã hoàn tất',
+                        teacherReportDuration(rows.isEmpty ? 0 : totalMinutes),
+                      );
+                      if (constraints.maxWidth < 260 ||
+                          MediaQuery.textScalerOf(context).scale(14) > 20) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [count, AppSpacing.vGap8, duration],
+                        );
+                      }
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: count),
+                          AppSpacing.hGap12,
+                          Expanded(child: duration),
+                        ],
+                      );
+                    },
+                  ),
+                  AppSpacing.vGap8,
+                  if (totalMinutes != null &&
+                      rows.any((row) => row.minutes == null))
+                    Text(
+                      'Tổng chỉ gồm các buổi có thời lượng.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  if (rows.isNotEmpty &&
+                      rows.every(
+                        (row) =>
+                            row.confirmation == TeacherReportStatus.unknown,
+                      ))
+                    Text(
+                      'Chưa có thông tin xác nhận giờ.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  TextButton.icon(
+                    onPressed: () => _openGroup(data, null),
+                    icon: const Icon(Icons.arrow_forward),
+                    label: const Text('Xem chi tiết'),
+                  ),
+                ],
               ),
-            _roleBreakdown(rows),
-          ],
+            ),
+          ),
         ],
       ),
     );
@@ -406,28 +398,6 @@ class _TeacherReportScreenState extends State<TeacherReportScreen>
       ],
     );
   }
-
-  Widget _roleBreakdown(List<TeacherReportSession> rows) {
-    const labels = {
-      'main': 'Giáo viên chính',
-      'substitute': 'Dạy thay',
-      'assistant': 'Trợ giảng',
-    };
-    final counts = <String, int>{};
-    for (final row in rows) {
-      final label =
-          labels[row.occurrence.json['teacher_role']] ?? 'Chưa rõ vai trò';
-      counts.update(label, (count) => count + 1, ifAbsent: () => 1);
-    }
-    if (counts.length <= 1) return const SizedBox.shrink();
-    return Wrap(
-      spacing: AppSpacing.sm,
-      children: [
-        for (final entry in counts.entries)
-          Chip(label: Text('${entry.key} · ${entry.value} buổi')),
-      ],
-    );
-  }
 }
 
 class _ReportMonthPicker extends StatefulWidget {
@@ -439,13 +409,13 @@ class _ReportMonthPicker extends StatefulWidget {
 }
 
 class _ReportMonthPickerState extends State<_ReportMonthPicker> {
-  final _form = GlobalKey<FormState>();
-  late final _year = TextEditingController(text: '${widget.initialMonth.year}');
+  late int _year = widget.initialMonth.year;
+  late final _years = FixedExtentScrollController(initialItem: _year - 1);
   late int _month = widget.initialMonth.month;
 
   @override
   void dispose() {
-    _year.dispose();
+    _years.dispose();
     super.dispose();
   }
 
@@ -453,36 +423,33 @@ class _ReportMonthPickerState extends State<_ReportMonthPicker> {
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Chọn tháng báo cáo'),
     scrollable: true,
-    content: Form(
-      key: _form,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextFormField(
-            controller: _year,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Năm'),
-            validator: (value) {
-              final year = int.tryParse(value?.trim() ?? '');
-              return year == null || year < 1 || year > 9999
-                  ? 'Nhập năm hợp lệ.'
-                  : null;
-            },
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('Năm'),
+        SizedBox(
+          height: 126,
+          child: CupertinoPicker.builder(
+            scrollController: _years,
+            itemExtent: 42,
+            childCount: 9999,
+            onSelectedItemChanged: (index) => _year = index + 1,
+            itemBuilder: (_, index) => Center(child: Text('${index + 1}')),
           ),
-          AppSpacing.vGap12,
-          DropdownButtonFormField<int>(
-            initialValue: _month,
-            decoration: const InputDecoration(labelText: 'Tháng'),
-            items: [
-              for (var i = 1; i <= 12; i++)
-                DropdownMenuItem(value: i, child: Text('Tháng $i')),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _month = value);
-            },
-          ),
-        ],
-      ),
+        ),
+        AppSpacing.vGap12,
+        DropdownButtonFormField<int>(
+          initialValue: _month,
+          decoration: const InputDecoration(labelText: 'Tháng'),
+          items: [
+            for (var i = 1; i <= 12; i++)
+              DropdownMenuItem(value: i, child: Text('Tháng $i')),
+          ],
+          onChanged: (value) {
+            if (value != null) setState(() => _month = value);
+          },
+        ),
+      ],
     ),
     actions: [
       TextButton(
@@ -490,14 +457,7 @@ class _ReportMonthPickerState extends State<_ReportMonthPicker> {
         child: const Text('Hủy'),
       ),
       FilledButton(
-        onPressed: () {
-          if (_form.currentState!.validate()) {
-            Navigator.pop(
-              context,
-              DateTime(int.parse(_year.text.trim()), _month),
-            );
-          }
-        },
+        onPressed: () => Navigator.pop(context, DateTime(_year, _month)),
         child: const Text('Xem báo cáo'),
       ),
     ],

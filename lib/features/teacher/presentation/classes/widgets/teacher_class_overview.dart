@@ -40,11 +40,6 @@ class TeacherClassOverview extends StatelessWidget {
                     onPressed: onOpenSchedules,
                     child: const Text('Mở lịch định kỳ'),
                   ),
-                  if (onEditClass != null)
-                    TextButton(
-                      onPressed: onEditClass,
-                      child: const Text('Chỉnh sửa lớp'),
-                    ),
                 ],
               ),
             ],
@@ -72,7 +67,29 @@ class TeacherClassOverview extends StatelessWidget {
                   ),
                 ),
               ),
-            AppSpacing.vGap16,
+            AppSpacing.vGap12,
+            _classFact(
+              context,
+              Icons.info_outline,
+              'Trạng thái',
+              teacherStatus(detail.json['status']),
+            ),
+            _classFact(
+              context,
+              Icons.event_seat_outlined,
+              'Sức chứa',
+              '${detail.json['max_students'] ?? 'Chưa đặt'}',
+            ),
+            if (onEditClass != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: onEditClass,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Chỉnh sửa lớp'),
+                ),
+              ),
+            AppSpacing.vGap12,
             Wrap(
               spacing: AppSpacing.xl,
               runSpacing: AppSpacing.md,

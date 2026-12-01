@@ -66,6 +66,43 @@ Map<String, dynamic> _row(
 };
 
 void main() {
+  testWidgets('manual completion appears at the exact session end', (
+    tester,
+  ) async {
+    final start = DateTime(2026, 11, 28, 14);
+    final api = _ScheduleApi([
+      _row('unmarked', start, '14:00', '15:00', status: 'in_progress'),
+    ]);
+    var now = start.subtract(const Duration(seconds: 1));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherScheduleScreen(
+          api: api,
+          organizationId: null,
+          workplaceLabel: 'Cá nhân',
+          now: () => now,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Điểm danh ngay'), findsNothing);
+
+    now = start;
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Điểm danh ngay'), findsOneWidget);
+
+    now = DateTime(2026, 11, 28, 14, 59, 59);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Hoàn tất'), findsNothing);
+
+    now = DateTime(2026, 11, 28, 15);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Hoàn tất'), findsOneWidget);
+  });
+
   testWidgets('only a confirmed empty attendance list is orange', (
     tester,
   ) async {
