@@ -1,147 +1,143 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:study/app/localization.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
-import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
+
+import '../../../../integration/student/support/student_it_harness.dart';
 
 class _Repo extends Mock implements ParentPaymentRepository {}
 
 class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
+final _now = DateTime(2026, 12, 1, 9);
+
+ParentChildOrder _pending() => ParentChildOrder(
+  id: 'o1',
+  orderNumber: 'ORD-1',
+  childId: 'c1',
+  childName: 'An',
+  status: ParentOrderStatus.pending,
+  paymentState: ParentPaymentState.pending,
+  items: const [
+    ParentOrderItem(id: 'i1', courseName: 'Toán 6', finalPrice: 1400000),
+  ],
+  totalAmount: 1400000,
+  createdAt: DateTime(2026, 11, 30),
+  expiresAt: _now.add(const Duration(hours: 5)),
+);
+
 void main() {
   group('ParentPaymentScreen', () {
     late _AuthBloc authBloc;
+    late _Repo repo;
+    late List<Uri> opened;
 
     setUp(() {
-      // Header cần AuthBloc
       authBloc = _AuthBloc();
       whenListen(
         authBloc,
         const Stream<AuthState>.empty(),
         initialState: AuthUnauthenticated(),
       );
+      repo = _Repo();
+      opened = [];
+      when(() => repo.isDemoMode).thenReturn(false);
+      when(repo.getChildren).thenAnswer(
+        (_) async => Result.success([
+          FamilyScopeChild.sample(id: 'c1', name: 'An', className: '6A'),
+        ]),
+      );
     });
 
-    Future<void> pumpScreen(
-      WidgetTester tester,
-      ParentPaymentRepository repo, {
-      Locale locale = const Locale('vi'),
-    }) async {
+    Future<void> pump(WidgetTester tester, {String? webBaseUrl}) async {
       await tester.pumpWidget(
         BlocProvider<AuthBloc>.value(
           value: authBloc,
-          child: MaterialApp(
-            locale: locale,
-            supportedLocales: appSupportedLocales,
-            localizationsDelegates: appLocalizationsDelegates,
-            home: ParentPaymentScreen(repository: repo),
+          child: studentApp(
+            ParentPaymentScreen(
+              repository: repo,
+              webBaseUrl: webBaseUrl ?? '',
+              clock: () => _now,
+              launcher: (uri) async {
+                opened.add(uri);
+                return true;
+              },
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
     }
 
-    _Repo realRepoWithChild() {
-      final repo = _Repo();
-      when(() => repo.isDemoMode).thenReturn(false);
-      when(() => repo.isOnlinePaymentAvailable).thenReturn(false);
-      when(repo.getChildren).thenAnswer(
-        (_) async => [
-          FamilyScopeChild.sample(id: 'c1', name: 'An', className: '6A'),
-        ],
-      );
-      return repo;
-    }
+    void stubOrders(ApiResult<ParentOrderPage> result) => when(
+      () => repo.getChildOrders('c1', childName: any(named: 'childName')),
+    ).thenAnswer((_) async => result);
 
-    testWidgets('should show unavailable state instead of all-paid', (
+    testWidgets('should show real summary and open web tuition to pay', (
       tester,
     ) async {
-      final repo = realRepoWithChild();
-      when(
-        () => repo.getPaymentSummary(
-          childId: any(named: 'childId'),
-          mockAllPaid: any(named: 'mockAllPaid'),
-        ),
-      ).thenThrow(const PaymentUnavailableException());
+      stubOrders(Result.success(ParentOrderPage(orders: [_pending()])));
 
-      await pumpScreen(tester, repo);
+      await pump(tester, webBaseUrl: 'https://web.test');
 
-      expect(find.text('Thanh toán trực tuyến chưa khả dụng.'), findsOneWidget);
-      expect(find.textContaining('Hoàn tất 100%'), findsNothing);
-      expect(find.textContaining('Chưa có thông tin học phí'), findsNothing);
-      expect(find.textContaining('DỮ LIỆU DEMO'), findsNothing);
-      // Nút thanh toán bị khóa
-      final payButton = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Thanh toán (chưa khả dụng)'),
-      );
-      expect(payButton.onPressed, isNull);
-    });
-
-    testWidgets('should render unavailable state in English for en locale', (
-      tester,
-    ) async {
-      final repo = realRepoWithChild();
-      when(
-        () => repo.getPaymentSummary(
-          childId: any(named: 'childId'),
-          mockAllPaid: any(named: 'mockAllPaid'),
-        ),
-      ).thenThrow(const PaymentUnavailableException());
-
-      await pumpScreen(tester, repo, locale: const Locale('en'));
-
-      expect(find.text("Online payment isn't available yet."), findsOneWidget);
+      expect(find.text('Tổng quan học phí'), findsOneWidget);
+      expect(find.text('Toán 6'), findsOneWidget);
+      expect(find.text('DỮ LIỆU DEMO'), findsNothing);
+      await tester.tap(find.text('Thanh toán trên web'));
+      await tester.pumpAndSettle();
       expect(
-        find.widgetWithText(FilledButton, 'Pay (unavailable)'),
-        findsOneWidget,
+        opened.single.toString(),
+        'https://web.test/parent/children/c1?tab=tuition',
       );
-      expect(find.textContaining('chưa khả dụng'), findsNothing);
-      expect(find.textContaining('học phí'), findsNothing);
     });
 
-    testWidgets('should show retry error when invoice loading fails', (
+    testWidgets('should show sign-in hint when WEB_URL missing', (
       tester,
     ) async {
-      final repo = realRepoWithChild();
-      when(
-        () => repo.getPaymentSummary(
-          childId: any(named: 'childId'),
-          mockAllPaid: any(named: 'mockAllPaid'),
-        ),
-      ).thenAnswer(
-        (_) => ParentPaymentRepositoryImpl(
-          enablePreviewFallback: true,
-        ).getPaymentSummary(),
-      );
-      when(
-        () => repo.getInvoices(
-          childId: any(named: 'childId'),
-          status: any(named: 'status'),
-        ),
-      ).thenThrow(DioException(requestOptions: RequestOptions()));
+      stubOrders(Result.success(ParentOrderPage(orders: [_pending()])));
 
-      await pumpScreen(tester, repo);
+      await pump(tester);
+
+      expect(find.text('Thanh toán trên web'), findsNothing);
+      expect(find.textContaining('đăng nhập 40Study trên web'), findsOneWidget);
+    });
+
+    testWidgets('should explain permission denied instead of zero totals', (
+      tester,
+    ) async {
+      stubOrders(
+        const Result.failure(
+          ServerFailure(
+            statusCode: 403,
+            code: kChildPaymentPermissionDeniedCode,
+          ),
+        ),
+      );
+
+      await pump(tester);
+
+      expect(find.textContaining('chưa bật quyền'), findsOneWidget);
+      expect(find.text('Tổng quan học phí'), findsNothing);
+    });
+
+    testWidgets('should show retry on load failure', (tester) async {
+      stubOrders(const Result.failure(ServerFailure(statusCode: 500)));
+
+      await pump(tester);
 
       expect(find.text('Không tải được dữ liệu học phí.'), findsOneWidget);
-      expect(find.text('Thử lại'), findsOneWidget);
-      expect(find.textContaining('Hoàn tất 100%'), findsNothing);
-    });
-
-    testWidgets('should label sample data as demo when preview enabled', (
-      tester,
-    ) async {
-      final repo = ParentPaymentRepositoryImpl(enablePreviewFallback: true);
-
-      await pumpScreen(tester, repo);
-
-      expect(find.textContaining('DỮ LIỆU DEMO'), findsOneWidget);
+      stubOrders(const Result.success(ParentOrderPage(orders: [])));
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Con chưa có đơn khoá học nào.'), findsOneWidget);
     });
   });
 }
