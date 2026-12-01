@@ -32,12 +32,16 @@ class _AchievementScreenState extends State<AchievementScreen> {
         bottom: false,
         child: Column(
           children: [
-            const StudentAppHeader(
-              categoryLabel: 'BẢNG VÀNG THÀNH TÍCH',
-              title: 'Thành tích & Điểm thưởng',
+            StudentAppHeader(
+              categoryLabel: AppLocalizations.of(
+                context,
+              )!.studentW2AchievementHeaderLabel,
+              title: AppLocalizations.of(
+                context,
+              )!.studentW2AchievementHeaderTitle,
               icon: Icons.emoji_events_rounded,
-              iconBackgroundColor: Color(0xFFFEF3C7),
-              iconColor: Color(0xFFD97706),
+              iconBackgroundColor: const Color(0xFFFEF3C7),
+              iconColor: const Color(0xFFD97706),
               iconBorderColor: Color(0xFFFDE68A),
               showNotification: false,
               showAvatar: false,
@@ -86,7 +90,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
             ),
             AppSpacing.vGap16,
             Text(
-              'Không thể tải thành tích',
+              AppLocalizations.of(context)!.studentW2AchievementLoadFailed,
               style: tt.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -102,7 +106,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
                 const AchievementStarted(),
               ),
               icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),

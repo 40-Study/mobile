@@ -160,7 +160,7 @@ class BadgeCard extends StatelessWidget {
                       const SizedBox(width: 2),
                       Flexible(
                         child: Text(
-                          'Đã đạt',
+                          AppLocalizations.of(context)!.studentW2BadgeEarned,
                           style: TextStyle(
                             color: badge.color,
                             fontSize: 10.5,
@@ -189,7 +189,7 @@ class BadgeCard extends StatelessWidget {
                 ),
               ] else ...[
                 Text(
-                  'Chưa mở khóa',
+                  AppLocalizations.of(context)!.studentW2BadgeLocked,
                   style: TextStyle(color: cs.slate400, fontSize: 10),
                 ),
               ],

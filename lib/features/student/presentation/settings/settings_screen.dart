@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/app_theme.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
@@ -8,23 +9,13 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/app_header_bar.dart';
 
-class SettingsScreen extends StatefulWidget {
+// Chỉ giữ mục có tác dụng thật; switch thông báo/autoplay/Wi-Fi chưa có
+// nơi đọc giá trị (backend không dùng notification settings khi gửi) nên ẩn.
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
-
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool _pushNotifications = true;
-  bool _emailNotifications = false;
-  bool _scheduleReminders = true;
-  bool _autoplay = false;
-  bool _wifiDownloads = true;
-
-  @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -69,85 +60,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           AppSpacing.vGap24,
 
-          _SectionTitle(title: l10n.settingsNotifications),
-          _SettingsCard(
-            children: [
-              _SettingsSwitch(
-                icon: Icons.notifications_active,
-                title: l10n.settingsPushNotifications,
-                value: _pushNotifications,
-                onChanged: (value) =>
-                    setState(() => _pushNotifications = value),
-              ),
-              const Divider(height: 1),
-              _SettingsSwitch(
-                icon: Icons.email,
-                title: l10n.settingsEmailNotifications,
-                value: _emailNotifications,
-                onChanged: (value) =>
-                    setState(() => _emailNotifications = value),
-              ),
-              const Divider(height: 1),
-              _SettingsSwitch(
-                icon: Icons.calendar_today,
-                title: l10n.settingsScheduleReminders,
-                value: _scheduleReminders,
-                onChanged: (value) =>
-                    setState(() => _scheduleReminders = value),
-              ),
-            ],
-          ),
-          AppSpacing.vGap24,
-
-          _SectionTitle(title: l10n.settingsLearning),
-          _SettingsCard(
-            children: [
-              _SettingsSwitch(
-                icon: Icons.play_circle,
-                title: l10n.settingsAutoplayVideo,
-                value: _autoplay,
-                onChanged: (value) => setState(() => _autoplay = value),
-              ),
-              const Divider(height: 1),
-              _SettingsTile(
-                icon: Icons.speed,
-                title: l10n.settingsPlaybackSpeed,
-                trailing: Text('1.0x', style: tt.bodySmall),
-                onTap: () {},
-              ),
-              const Divider(height: 1),
-              _SettingsSwitch(
-                icon: Icons.download,
-                title: l10n.settingsWifiDownload,
-                value: _wifiDownloads,
-                onChanged: (value) => setState(() => _wifiDownloads = value),
-              ),
-            ],
-          ),
-          AppSpacing.vGap24,
-
           _SectionTitle(title: l10n.settingsOther),
-          _SettingsCard(
-            children: [
-              _SettingsTile(
-                icon: Icons.storage,
-                title: l10n.settingsClearCache,
-                trailing: Text('24 MB', style: tt.bodySmall),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.settingsCacheCleared)),
-                  );
-                },
-              ),
-              const Divider(height: 1),
-              _SettingsTile(
-                icon: Icons.info_outline,
-                title: l10n.settingsVersion,
-                trailing: Text('1.0.0', style: tt.bodySmall),
-                onTap: () {},
-              ),
-            ],
-          ),
+          const _SettingsCard(children: [_VersionTile()]),
           AppSpacing.vGap32,
         ],
       ),
@@ -240,8 +154,11 @@ class _SettingsTile extends StatelessWidget {
                   child: trailing!,
                 ),
               ),
-            AppSpacing.hGap8,
-            Icon(Icons.chevron_right, color: cs.onSurfaceVariant, size: 20),
+            // Không có action thì không hiện chevron
+            if (onTap != null) ...[
+              AppSpacing.hGap8,
+              Icon(Icons.chevron_right, color: cs.onSurfaceVariant, size: 20),
+            ],
           ],
         ),
       ),
@@ -250,28 +167,43 @@ class _SettingsTile extends StatelessWidget {
   }
 }
 
-class _SettingsSwitch extends StatelessWidget {
-  const _SettingsSwitch({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-  });
+// Version thật từ package_info (version + build number)
+class _VersionTile extends StatefulWidget {
+  const _VersionTile();
 
-  final IconData icon;
-  final String title;
-  final bool value;
-  final ValueChanged<bool> onChanged;
+  @override
+  State<_VersionTile> createState() => _VersionTileState();
+}
+
+class _VersionTileState extends State<_VersionTile> {
+  late final Future<PackageInfo> _info = PackageInfo.fromPlatform();
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
-    return ListTile(
-      leading: Icon(icon, color: cs.onSurfaceVariant, size: 22),
-      title: Text(title, style: tt.bodyMedium),
-      trailing: Switch.adaptive(value: value, onChanged: onChanged),
+    return FutureBuilder<PackageInfo>(
+      future: _info,
+      builder: (context, snapshot) {
+        final info = snapshot.data;
+        return _SettingsTile(
+          key: const Key('settings_version'),
+          icon: Icons.info_outline,
+          title: l10n.settingsVersion,
+          trailing: info == null
+              ? null
+              : Text(
+                  info.buildNumber.isEmpty
+                      ? info.version
+                      : l10n.studentW2AppVersion(
+                          info.version,
+                          info.buildNumber,
+                        ),
+                  style: tt.bodySmall,
+                ),
+        );
+      },
     );
   }
 }

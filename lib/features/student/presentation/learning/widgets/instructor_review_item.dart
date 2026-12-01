@@ -59,26 +59,28 @@ class InstructorReviewItem extends StatelessWidget {
                       children: [
                         Text(
                           name,
-                          style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                          style: tt.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         if (isVerified) ...[
                           const SizedBox(width: 4),
-                          Icon(Icons.verified_rounded, size: 14, color: cs.primary),
+                          Icon(
+                            Icons.verified_rounded,
+                            size: 14,
+                            color: cs.primary,
+                          ),
                         ],
                       ],
                     ),
                     Text(
                       date,
-                      style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.more_vert_rounded, color: cs.onSurfaceVariant),
-                constraints: const BoxConstraints(),
-                padding: EdgeInsets.zero,
               ),
             ],
           ),

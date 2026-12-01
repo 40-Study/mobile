@@ -68,6 +68,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     LessonModel lesson,
     List<LessonModel> allLessons,
     List<SectionModel> sections, {
+    required String courseId,
     bool previousCompleted = false,
   }) async {
     final index = allLessons.indexWhere((l) => l.id == lesson.id);
@@ -105,6 +106,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
           create: (_) =>
               diContainer<LessonBloc>()..add(LessonStarted(lesson.id)),
           child: LessonDetailScreen(
+            // Cho nút bookmark khóa ở header bài học
+            courseId: courseId,
             currentIndex: index >= 0 ? index : 0,
             totalLessons: allLessons.length,
             sectionNumber: sectionNumber,
@@ -119,6 +122,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                   allLessons[newIndex],
                   allLessons,
                   sections,
+                  courseId: courseId,
                   previousCompleted: direction > 0,
                 );
               }
@@ -334,11 +338,14 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     );
   }
 
+  String _courseIdOf(CourseDetailSuccess state) =>
+      state.course?.id ?? state.enrollment.courseId ?? '';
+
   // Cubit theo course + user, lazy nên chỉ gọi API khi mở tab Đánh giá
   Widget _buildReviewsTab(BuildContext context, CourseDetailSuccess state) {
     final auth = context.read<AuthBloc?>()?.state;
     final viewerId = auth is AuthAuthenticated ? auth.user.id : null;
-    final courseId = state.course?.id ?? state.enrollment.courseId ?? '';
+    final courseId = _courseIdOf(state);
     return BlocProvider<CourseReviewsCubit>(
       key: ValueKey('reviews-$courseId-$viewerId'),
       create: (_) => CourseReviewsCubit(
@@ -410,6 +417,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                         nextLesson,
                         allLessons,
                         state.sections,
+                        courseId: _courseIdOf(state),
                       );
                     }
                   },
@@ -436,6 +444,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                     lesson,
                     allLessons,
                     state.sections,
+                    courseId: _courseIdOf(state),
                   ),
                 ),
                 CourseContentTab(
@@ -445,6 +454,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                     lesson,
                     allLessons,
                     state.sections,
+                    courseId: _courseIdOf(state),
                   ),
                 ),
                 CourseInstructorTab(state: state),

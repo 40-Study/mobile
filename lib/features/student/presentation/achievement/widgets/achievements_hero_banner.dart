@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Hero Banner cho màn hình Tất cả Huy hiệu (AllAchievementsScreen)
@@ -24,12 +25,14 @@ class AchievementsHeroBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
     final progressVal = totalBadges > 0
         ? (earnedCount / totalBadges).clamp(0.0, 1.0)
         : 0.0;
 
     // Xác định cấp bậc học thuật (Academic Standing Tier)
     final (tierLabel, tierColor, tierBg, tierBorder) = _resolveTier(
+      l10n,
       earnedCount,
       isDark,
     );
@@ -89,7 +92,7 @@ class AchievementsHeroBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'PHÒNG TRUYỀN THỐNG',
+                      l10n.studentW2HallOfFameLabel,
                       style: TextStyle(
                         color: isDark ? cs.primary : cs.brandBlueDark,
                         fontSize: 11,
@@ -99,7 +102,7 @@ class AchievementsHeroBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Bảng Vàng Danh Dự Học Viên',
+                      l10n.studentW2HallOfFameTitle,
                       style: TextStyle(
                         color: cs.slate900,
                         fontSize: 15,
@@ -155,7 +158,7 @@ class AchievementsHeroBanner extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  'Đã mở khóa $earnedCount/$totalBadges huy hiệu',
+                  l10n.studentW2BadgesUnlocked(earnedCount, totalBadges),
                   style: TextStyle(
                     color: cs.slate700,
                     fontSize: 12,
@@ -165,7 +168,7 @@ class AchievementsHeroBanner extends StatelessWidget {
               ),
               Flexible(
                 child: Text(
-                  '${(progressVal * 100).round()}% hoàn thành',
+                  l10n.studentW2PercentComplete((progressVal * 100).round()),
                   style: TextStyle(
                     color: isDark ? cs.primary : cs.brandBlue,
                     fontSize: 12,
@@ -200,11 +203,26 @@ class AchievementsHeroBanner extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                _buildStatPill('📚 Học tập', learningCount!, cs, isDark),
+                _buildStatPill(
+                  l10n.studentW2BadgePillLearning,
+                  learningCount!,
+                  cs,
+                  isDark,
+                ),
                 AppSpacing.hGap8,
-                _buildStatPill('⚡ Thói quen', habitCount!, cs, isDark),
+                _buildStatPill(
+                  l10n.studentW2BadgePillHabit,
+                  habitCount!,
+                  cs,
+                  isDark,
+                ),
                 AppSpacing.hGap8,
-                _buildStatPill('⭐ Kỳ tích', achievementCount!, cs, isDark),
+                _buildStatPill(
+                  l10n.studentW2BadgePillFeat,
+                  achievementCount!,
+                  cs,
+                  isDark,
+                ),
               ],
             ),
           ],
@@ -242,10 +260,14 @@ class AchievementsHeroBanner extends StatelessWidget {
     );
   }
 
-  (String, Color, Color, Color) _resolveTier(int count, bool isDark) {
+  (String, Color, Color, Color) _resolveTier(
+    AppLocalizations l10n,
+    int count,
+    bool isDark,
+  ) {
     if (count >= 18) {
       return (
-        'Hạng Bạch Kim',
+        l10n.studentW2TierPlatinum,
         isDark ? const Color(0xFF818CF8) : const Color(0xFF6366F1),
         isDark
             ? const Color(0xFF312E81).withValues(alpha: 0.4)
@@ -256,7 +278,7 @@ class AchievementsHeroBanner extends StatelessWidget {
       );
     } else if (count >= 12) {
       return (
-        'Hạng Vàng',
+        l10n.studentW2TierGold,
         isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706),
         isDark
             ? const Color(0xFF78350F).withValues(alpha: 0.4)
@@ -267,7 +289,7 @@ class AchievementsHeroBanner extends StatelessWidget {
       );
     } else if (count >= 6) {
       return (
-        'Hạng Bạc',
+        l10n.studentW2TierSilver,
         isDark ? const Color(0xFFE2E8F0) : const Color(0xFF475569),
         isDark
             ? const Color(0xFF334155).withValues(alpha: 0.5)
@@ -278,7 +300,7 @@ class AchievementsHeroBanner extends StatelessWidget {
       );
     } else {
       return (
-        'Hạng Đồng',
+        l10n.studentW2TierBronze,
         isDark ? const Color(0xFFFDBA74) : const Color(0xFFB45309),
         isDark
             ? const Color(0xFF7C2D12).withValues(alpha: 0.4)

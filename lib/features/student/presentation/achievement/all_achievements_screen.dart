@@ -378,8 +378,8 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
             children: [
               Icon(Icons.emoji_events_outlined, size: 48, color: cs.slate400),
               const SizedBox(height: 12),
-              const Text(
-                'Chưa có huy hiệu nào trong danh mục này',
+              Text(
+                AppLocalizations.of(context)!.studentW2BadgeCategoryEmpty,
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ],

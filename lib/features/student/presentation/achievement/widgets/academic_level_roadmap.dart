@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:study/features/student/data/models/student_stats_model.dart';
+import 'package:study/features/student/presentation/achievement/widgets/academic_titles.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -30,29 +32,12 @@ class LevelProgressData {
   }
 
   /// Danh hiệu học thuật đầy đủ
-  static String resolveAcademicTitle(int level) {
-    if (level <= 1) return 'Tân Khoa Nhập Môn';
-    if (level <= 2) return 'Tân Khoa Tinh Thông';
-    if (level <= 3) return 'Học Giả Tiến Bộ';
-    if (level <= 4) return 'Học Giả Vững Vàng';
-    if (level <= 5) return 'Học Giả Tinh Hoa';
-    if (level <= 6) return 'Học Viện Danh Dự';
-    if (level <= 7) return 'Học Sĩ Uyên Bác';
-    if (level <= 8) return 'Học Sĩ Tinh Thông';
-    return 'Đại Học Sĩ ForteX';
-  }
+  static String resolveAcademicTitle(AppLocalizations l10n, int level) =>
+      academicTitleForLevel(l10n, level);
 
   /// Danh xưng rút gọn cho Node bản đồ
-  static String resolveShortTitle(int level) {
-    if (level <= 1) return 'Tân Khoa';
-    if (level <= 2) return 'Tinh Thông';
-    if (level <= 3) return 'Tiến Bộ';
-    if (level <= 4) return 'Vững Vàng';
-    if (level <= 5) return 'Tinh Hoa';
-    if (level <= 6) return 'Danh Dự';
-    if (level <= 7) return 'Uyên Bác';
-    return 'Học Sĩ';
-  }
+  static String resolveShortTitle(AppLocalizations l10n, int level) =>
+      academicShortTitleForLevel(l10n, level);
 }
 
 /// Thông tin 1 Waypoint trên Bản đồ Con đường Tiến hóa Cấp bậc
@@ -178,7 +163,9 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'HÀNH TRÌNH HỌC THUẬT',
+                      AppLocalizations.of(
+                        context,
+                      )!.studentW2AcademicJourneyLabel,
                       style: TextStyle(
                         color: cs.brandBlueDark,
                         fontSize: 11,
@@ -188,7 +175,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Bản Đồ Tiến Hóa Cấp Bậc',
+                      AppLocalizations.of(context)!.studentW2LevelRoadmapTitle,
                       style: tt.titleMedium?.copyWith(
                         fontWeight: FontWeight.w900,
                         fontSize: 17,
@@ -235,7 +222,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          'Đang diễn ra',
+                          AppLocalizations.of(context)!.studentW2InProgress,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: tt.labelSmall?.copyWith(
@@ -351,6 +338,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
     // Nếu Level > 4: Hiển thị trượt [current-3, current-2, current-1, current, current+1]
     final startLevel = currentLevel <= 4 ? 1 : (currentLevel - 3);
     final list = <_RoadmapWaypoint>[];
+    final l10n = AppLocalizations.of(context)!;
 
     for (int i = 0; i < 5; i++) {
       final lvl = startLevel + i;
@@ -361,7 +349,7 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
       list.add(
         _RoadmapWaypoint(
           level: lvl,
-          title: LevelProgressData.resolveShortTitle(lvl),
+          title: LevelProgressData.resolveShortTitle(l10n, lvl),
           isCompleted: isCompleted,
           isActive: isActive,
           isLocked: isLocked,
@@ -703,10 +691,11 @@ class _HeroZenithEmblem extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
+    final l10n = AppLocalizations.of(context)!;
     final currentTitle = LevelProgressData.resolveAcademicTitle(
+      l10n,
       progress.currentLevel,
     );
-    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       children: [

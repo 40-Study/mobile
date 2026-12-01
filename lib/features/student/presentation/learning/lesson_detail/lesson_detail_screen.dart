@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/repository/note_repository.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
 import 'package:study/features/student/bloc/discussions/discussion_list_cubit.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
@@ -339,7 +340,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
             AppSpacing.vGap24,
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Quay lại'),
+              child: Text(AppLocalizations.of(context)!.goBack),
             ),
             const Spacer(),
           ],
@@ -377,9 +378,25 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     );
   }
 
+  // Bookmark theo khóa của bài, wishlist gắn với user nên key theo viewer
+  Widget? _buildBookmark(BuildContext context, LessonSuccess state) {
+    final courseId = widget.courseId?.trim() ?? '';
+    if (courseId.isEmpty) return null;
+    final viewerId = context.select<AuthBloc?, String>((bloc) {
+      final auth = bloc?.state;
+      return auth is AuthAuthenticated ? auth.user.id : '';
+    });
+    return BlocProvider<CourseWishlistCubit>(
+      key: ValueKey('bookmark-$courseId-$viewerId'),
+      create: (_) => diContainer<CourseWishlistCubit>()..load(),
+      child: LessonBookmarkButton(courseId: courseId),
+    );
+  }
+
   Widget _buildContent(BuildContext context, LessonSuccess state) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final bookmark = _buildBookmark(context, state);
 
     return Column(
       children: [
@@ -396,7 +413,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 ),
                 Expanded(
                   child: Text(
-                    'Bài ${widget.currentIndex + 1}. ${state.lesson.title}',
+                    AppLocalizations.of(context)!.studentW1LessonHeaderTitle(
+                      widget.currentIndex + 1,
+                      state.lesson.title,
+                    ),
                     style: tt.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: cs.slate900,
@@ -406,17 +426,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                     textAlign: TextAlign.center,
                   ),
                 ),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.bookmark_outline_rounded,
-                    color: cs.slate600,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.more_horiz_rounded, color: cs.slate600),
-                ),
+                // Ghi chú/Hỏi đáp đã có tab riêng nên không cần menu more
+                ?bookmark,
               ],
             ),
           ),

@@ -92,7 +92,9 @@ class RecentBadges extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Chưa mở khóa huy hiệu nào',
+                        AppLocalizations.of(
+                          context,
+                        )!.studentW2RecentBadgesEmptyTitle,
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -100,7 +102,9 @@ class RecentBadges extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Hoàn thành bài học để rinh về huy hiệu đầu tiên!',
+                        AppLocalizations.of(
+                          context,
+                        )!.studentW2RecentBadgesEmptyHint,
                         style: tt.bodySmall?.copyWith(color: cs.slate500),
                       ),
                     ],

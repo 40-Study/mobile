@@ -15,6 +15,7 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
     this.hasUnreadNotifications = false,
     this.actions,
     this.onNotificationTap,
+    this.onSearchTap,
     this.backgroundColor,
     this.leadingBackgroundColor,
   });
@@ -30,6 +31,8 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   final bool hasUnreadNotifications;
   final List<Widget>? actions;
   final VoidCallback? onNotificationTap;
+  // Nút search chỉ hiện khi caller truyền action thật
+  final VoidCallback? onSearchTap;
   final Color? backgroundColor;
   final Color? leadingBackgroundColor;
 
@@ -88,10 +91,11 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
-        if (showSearch)
+        if (showSearch && onSearchTap != null)
           IconButton(
+            key: const Key('app_header_search'),
             icon: Icon(Icons.search, color: titleColor),
-            onPressed: () {},
+            onPressed: onSearchTap,
           ),
         if (showNotification)
           IconButton(

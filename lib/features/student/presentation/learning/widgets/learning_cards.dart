@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
 import 'package:study/features/student/presentation/learning/widgets/thumbnail_placeholder.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class ContinueLearningCard extends StatelessWidget {
@@ -27,6 +28,7 @@ class ContinueLearningCard extends StatelessWidget {
     final course = enrollment.course;
     final progress = (enrollment.progressPercentage / 100).clamp(0.0, 1.0);
     final isCompleted = enrollment.progressPercentage >= 100;
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,17 +38,14 @@ class ContinueLearningCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Tiếp tục học',
+                l10n.continueLearning,
                 style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 6,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: isCompleted
                     ? Colors.green.withValues(alpha: 0.08)
@@ -62,7 +61,11 @@ class ContinueLearningCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isCompleted)
-                    const Icon(Icons.check_rounded, size: 14, color: Colors.green)
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 14,
+                      color: Colors.green,
+                    )
                   else
                     Container(
                       width: 6,
@@ -74,7 +77,9 @@ class ContinueLearningCard extends StatelessWidget {
                     ),
                   const SizedBox(width: 6),
                   Text(
-                    isCompleted ? 'Hoàn thành' : 'Đang học',
+                    isCompleted
+                        ? l10n.studentCourseHeroCompleted
+                        : l10n.studentCourseHeroInProgress,
                     style: tt.labelSmall?.copyWith(
                       color: isCompleted ? Colors.green : cs.primary,
                       fontWeight: FontWeight.w600,
@@ -127,7 +132,7 @@ class ContinueLearningCard extends StatelessWidget {
                     children: [
                       // Category
                       Text(
-                        course?.categoryName ?? 'Khóa học',
+                        course?.categoryName ?? l10n.course,
                         style: tt.labelMedium?.copyWith(
                           color: cs.primary,
                           fontWeight: FontWeight.w600,
@@ -137,7 +142,7 @@ class ContinueLearningCard extends StatelessWidget {
 
                       // Title
                       Text(
-                        course?.title ?? 'Khóa học',
+                        course?.title ?? l10n.course,
                         style: tt.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -151,8 +156,10 @@ class ContinueLearningCard extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              'Bài ${enrollment.completedLessons + 1} · '
-                              '${course?.totalDurationMins ?? 0} phút',
+                              l10n.studentW1ContinueLessonMeta(
+                                enrollment.completedLessons + 1,
+                                course?.totalDurationMins ?? 0,
+                              ),
                               style: tt.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
@@ -181,7 +188,8 @@ class ContinueLearningCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              course?.instructorName ?? 'Giảng viên',
+                              course?.instructorName ??
+                                  l10n.studentInstructorFallbackName,
                               style: tt.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                                 fontWeight: FontWeight.w500,
@@ -198,12 +206,15 @@ class ContinueLearningCard extends StatelessWidget {
                       if (isCompleted)
                         Row(
                           children: [
-                            Icon(Icons.check_circle_rounded,
-                                size: 18, color: Colors.green),
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              size: 18,
+                              color: Colors.green,
+                            ),
                             AppSpacing.hGap8,
                             Flexible(
                               child: Text(
-                                'Đã hoàn thành khóa học',
+                                l10n.studentW1ContinueCourseCompleted,
                                 style: tt.labelMedium?.copyWith(
                                   color: Colors.green,
                                   fontWeight: FontWeight.w600,
@@ -244,8 +255,9 @@ class ContinueLearningCard extends StatelessWidget {
                             Expanded(
                               child: Container(
                                 decoration: BoxDecoration(
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadius.sm),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
                                       color: cs.primary.withValues(alpha: 0.2),
@@ -256,10 +268,12 @@ class ContinueLearningCard extends StatelessWidget {
                                 ),
                                 child: FilledButton.icon(
                                   onPressed: onContinue,
-                                  icon: const Icon(Icons.play_arrow_rounded,
-                                      size: 18),
-                                  label: const Text(
-                                    'Tiếp tục học',
+                                  icon: const Icon(
+                                    Icons.play_arrow_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    l10n.continueLearning,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -270,33 +284,11 @@ class ContinueLearningCard extends StatelessWidget {
                                       vertical: 12,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(AppRadius.sm),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.sm,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            ),
-                            AppSpacing.hGap8,
-                            Container(
-                              decoration: BoxDecoration(
-                                color: cs.surfaceContainerLowest,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.sm),
-                                border: Border.all(
-                                  color:
-                                      cs.outlineVariant.withValues(alpha: 0.5),
-                                ),
-                              ),
-                              child: IconButton(
-                                onPressed: () {},
-                                icon: Icon(
-                                  Icons.more_horiz_rounded,
-                                  color: cs.onSurfaceVariant,
-                                ),
-                                constraints: const BoxConstraints(
-                                  minWidth: 44,
-                                  minHeight: 44,
                                 ),
                               ),
                             ),
