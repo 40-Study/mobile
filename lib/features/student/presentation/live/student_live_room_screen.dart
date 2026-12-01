@@ -12,6 +12,7 @@ import 'package:study/features/student/data/live/student_live_errors.dart';
 import 'package:study/features/student/presentation/live/student_live_failure_text.dart';
 import 'package:study/features/student/presentation/live/widgets/live_chat_panel.dart';
 import 'package:study/features/student/presentation/live/widgets/live_participants_panel.dart';
+import 'package:study/features/student/presentation/live/widgets/live_recordings_section.dart';
 import 'package:study/features/student/presentation/live/widgets/live_whiteboard_panel.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -195,6 +196,8 @@ class _StatusView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
           ),
+          const SizedBox(height: 24),
+          const LiveRecordingsSection(),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => Navigator.of(context).maybePop(),

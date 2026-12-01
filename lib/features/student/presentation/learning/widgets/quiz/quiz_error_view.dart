@@ -9,11 +9,15 @@ class QuizErrorView extends StatelessWidget {
     required this.title,
     required this.message,
     required this.isMaxAttempts,
+    this.onRetry,
   });
 
   final String title;
   final String message;
   final bool isMaxAttempts;
+
+  /// Có → hiện nút "Thử lại" (lỗi tạm thời khi mở lại lượt dở)
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +133,28 @@ class QuizErrorView extends StatelessWidget {
             ),
 
             const Spacer(),
+
+            if (onRetry != null) ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('quiz_error_retry'),
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                  label: Text(AppLocalizations.of(context)!.tryAgainButton),
+                ),
+              ),
+              AppSpacing.vGap8,
+            ],
 
             // Button
             SizedBox(

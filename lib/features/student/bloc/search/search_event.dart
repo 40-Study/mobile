@@ -42,6 +42,26 @@ final class SearchFilterChanged extends SearchEvent {
   List<Object?> get props => [filter];
 }
 
+/// Tải trang kế của tab bài học / quiz.
+final class SearchMoreRequested extends SearchEvent {
+  const SearchMoreRequested(this.filter);
+
+  final SearchFilter filter;
+
+  @override
+  List<Object?> get props => [filter];
+}
+
+/// Thử lại trang đầu của tab bài học / quiz bị lỗi.
+final class SearchSectionRetried extends SearchEvent {
+  const SearchSectionRetried(this.filter);
+
+  final SearchFilter filter;
+
+  @override
+  List<Object?> get props => [filter];
+}
+
 final class SearchCleared extends SearchEvent {
   const SearchCleared();
 }

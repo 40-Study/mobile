@@ -22,7 +22,7 @@ abstract class ContestApiClient {
     @Query('limit') int? limit,
   });
 
-  /// Chỉ nhận slug (backend `GetBySlug`)
+  /// Nhận slug hoặc id (UUID); không thấy → 404 `CONTEST_NOT_FOUND`
   @GET('/api/contests/{slug}')
   Future<HttpResponse<dynamic>> getContest(@Path('slug') String slug);
 

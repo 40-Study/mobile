@@ -10,7 +10,8 @@ abstract class ContestRepository {
     int page = 1,
   });
 
-  Future<ApiResult<ContestDetail>> detail(String slug);
+  /// [slugOrId]: slug hoặc id (UUID) của cuộc thi.
+  Future<ApiResult<ContestDetail>> detail(String slugOrId);
 
   Future<ApiResult<void>> join(String contestId);
 

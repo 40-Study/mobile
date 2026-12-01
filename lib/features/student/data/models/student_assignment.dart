@@ -56,6 +56,8 @@ class StudentAssignment extends Equatable {
     this.submission,
     this.courseName,
     this.enrollmentId,
+    this.className,
+    this.courseId,
   });
 
   final String id;
@@ -70,6 +72,12 @@ class StudentAssignment extends Equatable {
   /// Chỉ có khi bài nằm trong `pending_assignments` của ghi danh.
   final String? courseName;
   final String? enrollmentId;
+
+  /// Lớp của bài (`class_name`); vắng khi backend không xác định được.
+  final String? className;
+
+  /// Khoá của phiên/lớp (`course_id`); vắng khi lớp không gắn khoá.
+  final String? courseId;
 
   static StudentAssignment? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -88,7 +96,14 @@ class StudentAssignment extends Equatable {
       dueDate: DateTime.tryParse(raw['end_time']?.toString() ?? ''),
       allowLateSubmission: raw['allow_late_submission'] == true,
       submission: StudentAssignmentSubmission.tryParse(raw['my_submission']),
+      className: _nonEmpty(raw['class_name']),
+      courseId: _nonEmpty(raw['course_id']),
     );
+  }
+
+  static String? _nonEmpty(Object? value) {
+    final text = value is String ? value.trim() : null;
+    return text == null || text.isEmpty ? null : text;
   }
 
   StudentAssignmentStatus statusAt(DateTime now) {
@@ -116,6 +131,8 @@ class StudentAssignment extends Equatable {
         submission: submission,
         courseName: courseName ?? this.courseName,
         enrollmentId: enrollmentId ?? this.enrollmentId,
+        className: className,
+        courseId: courseId,
       );
 
   @override
@@ -130,6 +147,8 @@ class StudentAssignment extends Equatable {
     submission,
     courseName,
     enrollmentId,
+    className,
+    courseId,
   ];
 }
 

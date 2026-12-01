@@ -10,29 +10,61 @@ DateTime? profileDate(Object? value) {
 
 int? _count(Object? value) => value is int && value >= 0 ? value : null;
 
+/// `stats.weekly_study_minutes`: đúng 7 số không âm (phần tử cuối là hôm nay,
+/// giờ VN). Sai shape hoặc hồ sơ rút gọn (`[]`) → rỗng, không vẽ số giả.
+List<int> weeklyStudyMinutesFrom(Object? value) {
+  if (value is! List || value.length != 7) return const [];
+  final minutes = value.map(_count).toList();
+  return minutes.contains(null)
+      ? const []
+      : List<int>.unmodifiable(minutes.cast<int>());
+}
+
 class PublicProfileStats extends Equatable {
   const PublicProfileStats({
     this.level,
+    this.levelProgress,
     this.points,
     this.streak,
     this.courses,
+    this.weeklyStudyMinutes = const [],
   });
 
   factory PublicProfileStats.fromJson(Map<String, dynamic> json) =>
       PublicProfileStats(
         level: _count(json['level']),
+        levelProgress: switch (_count(json['level_progress'])) {
+          final value? when value <= 100 => value,
+          _ => null,
+        },
         points: _count(json['total_points']),
         streak: _count(json['current_streak']),
         courses: _count(json['courses_completed']),
+        weeklyStudyMinutes: weeklyStudyMinutesFrom(
+          json['weekly_study_minutes'],
+        ),
       );
 
   final int? level;
+
+  /// % trong cấp hiện tại (0–99), backend suy từ `total_points`.
+  final int? levelProgress;
   final int? points;
   final int? streak;
   final int? courses;
 
+  /// 7 ngày gần nhất, phần tử cuối là hôm nay; rỗng khi không có dữ liệu.
+  final List<int> weeklyStudyMinutes;
+
   @override
-  List<Object?> get props => [level, points, streak, courses];
+  List<Object?> get props => [
+    level,
+    levelProgress,
+    points,
+    streak,
+    courses,
+    List.of(weeklyStudyMinutes),
+  ];
 }
 
 class PublicProfileEntry extends Equatable {

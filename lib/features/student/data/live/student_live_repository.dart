@@ -18,6 +18,9 @@ abstract interface class StudentLiveRepository {
 
   /// GET `/api/livestream?status=live` — buổi đang diễn ra của các lớp mình học.
   Future<ApiResult<StudentLiveSessionPage>> getLiveSessions({int page = 1});
+
+  /// GET `/api/livestream/:id/recordings` — bản ghi mới nhất trước.
+  Future<ApiResult<List<StudentLiveRecording>>> getRecordings(String sessionId);
 }
 
 class StudentLiveRepositoryImpl implements StudentLiveRepository {
@@ -44,13 +47,11 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
   @override
   Future<ApiResult<StudentLiveJoinInfo>> join(String sessionId) async {
     try {
-      // Backend bắt buộc `name` (display name); identity lấy từ token
-      final me = await _dio.get<dynamic>('/api/auth/me');
-      final name = _displayName(_data(me.data));
-      if (name == null) return Result.failure(_invalidResponse());
+      // Tên hiển thị server lấy từ hồ sơ; `name` trong body bị bỏ qua.
+      // Body JSON rỗng để BodyParser của backend nhận đúng content-type.
       final response = await _dio.post<dynamic>(
         '/api/livestream/${Uri.encodeComponent(sessionId)}/join',
-        data: {'name': name},
+        data: const <String, Object?>{},
       );
       final info = StudentLiveJoinInfo.tryParse(_data(response.data));
       if (info == null) return Result.failure(_invalidResponse());
@@ -107,17 +108,30 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
     }
   }
 
+  @override
+  Future<ApiResult<List<StudentLiveRecording>>> getRecordings(
+    String sessionId,
+  ) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        '/api/livestream/${Uri.encodeComponent(sessionId)}/recordings',
+      );
+      final body = response.data;
+      final raw = body is Map ? body['data'] : body;
+      if (raw is! List) return Result.failure(_invalidResponse());
+      return Result.success(
+        raw
+            .map(StudentLiveRecording.tryParse)
+            .whereType<StudentLiveRecording>()
+            .toList(),
+      );
+    } catch (e) {
+      return Result.failure(liveFailureOf(e));
+    }
+  }
+
   static Object? _data(Object? body) =>
       body is Map && body['data'] is Map ? body['data'] : body;
-
-  static String? _displayName(Object? user) {
-    if (user is! Map) return null;
-    for (final key in const ['full_name', 'username', 'email']) {
-      final value = user[key];
-      if (value is String && value.trim().isNotEmpty) return value.trim();
-    }
-    return null;
-  }
 
   static int? _int(Object? value) => switch (value) {
     final int v => v,
@@ -147,6 +161,19 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
       }
       if (code == StudentLiveErrorCodes.unavailable) {
         return ServerFailure(code: code as String, statusCode: status);
+      }
+      // Mã ổn định của join (12/2026); chuỗi `error` cũ chỉ còn là fallback
+      final byCode = switch (code) {
+        StudentLiveJoinCodes.ended => StudentLiveErrorCodes.ended,
+        StudentLiveJoinCodes.cancelled => StudentLiveErrorCodes.cancelled,
+        // Chưa live (chưa tới giờ / chưa có giờ hẹn) → câu chung
+        StudentLiveJoinCodes.notLive => StudentLiveErrorCodes.notStarted,
+        StudentLiveJoinCodes.full => StudentLiveErrorCodes.full,
+        StudentLiveJoinCodes.notFound => StudentLiveErrorCodes.notFound,
+        _ => null,
+      };
+      if (byCode != null) {
+        return ServerFailure(code: byCode, statusCode: status);
       }
       final text = error is String ? error.toLowerCase() : '';
       if (text.contains('not live') || status == 409) {

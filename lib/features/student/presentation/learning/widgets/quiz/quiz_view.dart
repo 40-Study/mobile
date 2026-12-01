@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/quiz/quiz_bloc.dart';
+import 'package:study/features/student/bloc/quiz/quiz_event.dart';
 import 'package:study/features/student/bloc/quiz/quiz_state.dart';
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
@@ -79,6 +80,9 @@ class _QuizViewState extends State<QuizView> {
                   submissionFailed: state.submissionFailed,
                 ),
                 isMaxAttempts: isMaxAttempts,
+                onRetry: state.retryable
+                    ? () => context.read<QuizBloc>().add(QuizStarted(quizId))
+                    : null,
               );
             }
 

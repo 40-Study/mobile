@@ -470,10 +470,12 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
         402 => CourseAccessStatus.paid,
         403 => CourseAccessStatus.notEligible,
         404 => CourseAccessStatus.unavailable,
+        409 when failure.code == 'COURSE_NO_OPEN_CLASS' =>
+          CourseAccessStatus.noOpenClass,
         409 => CourseAccessStatus.notForSale,
         _ => null,
       };
-      _emitEnrollError(emit, routeVersion, _failureOf(error), access: access);
+      _emitEnrollError(emit, routeVersion, failure, access: access);
     } finally {
       _enrolling = false;
     }

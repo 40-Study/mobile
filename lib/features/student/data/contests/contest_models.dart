@@ -633,6 +633,7 @@ class ContestLeaderboardEntry extends Equatable {
   const ContestLeaderboardEntry({
     required this.rank,
     required this.userName,
+    this.userId,
     this.avatarUrl,
     this.score,
     this.totalPoints,
@@ -643,6 +644,9 @@ class ContestLeaderboardEntry extends Equatable {
 
   final int rank;
   final String userName;
+
+  /// Mở hồ sơ công khai; null = thí sinh ẩn danh (backend che, trừ chính mình).
+  final String? userId;
   final String? avatarUrl;
   final double? score;
   final double? totalPoints;
@@ -657,6 +661,7 @@ class ContestLeaderboardEntry extends Equatable {
     return ContestLeaderboardEntry(
       rank: rank,
       userName: raw['user_name']?.toString() ?? '',
+      userId: _contestUserId(raw['user_id']),
       avatarUrl: _text(raw['avatar_url']),
       score: _toDouble(raw['score']),
       totalPoints: _toDouble(raw['total_points']),
@@ -670,6 +675,7 @@ class ContestLeaderboardEntry extends Equatable {
   List<Object?> get props => [
     rank,
     userName,
+    userId,
     avatarUrl,
     score,
     totalPoints,
@@ -677,6 +683,12 @@ class ContestLeaderboardEntry extends Equatable {
     timeSpentSeconds,
     isMe,
   ];
+}
+
+// Nil UUID là id ẩn danh (cùng quy ước diễn đàn/đánh giá) → coi như null.
+String? _contestUserId(Object? raw) {
+  final id = _text(raw);
+  return id == null || id == '00000000-0000-0000-0000-000000000000' ? null : id;
 }
 
 class ContestLeaderboardPage extends Equatable {

@@ -14,11 +14,7 @@ import 'quiz_progress.dart';
 /// Main content khi quiz đang active
 /// Thiết kế mở thoáng đãng, Slim Progress Bar ở Header, loại bỏ Container Fatigue
 class QuizContent extends StatefulWidget {
-  const QuizContent({
-    super.key,
-    required this.state,
-    required this.title,
-  });
+  const QuizContent({super.key, required this.state, required this.title});
 
   final QuizReady state;
   final String title;
@@ -67,6 +63,7 @@ class _QuizContentState extends State<QuizContent> {
         QuizHeader(
           title: widget.title,
           duration: state.timeLimitMinutes,
+          elapsedSeconds: state.elapsedSeconds,
           totalQuestions: state.questions.length,
           currentIndex: state.currentIndex,
           answeredCount: state.answers.length,
@@ -119,9 +116,9 @@ class _QuizContentState extends State<QuizContent> {
                       question: question.question,
                       isFlagged: isFlagged,
                       isMultipleChoice: question.isMultipleChoice,
-                      onToggleFlag: () => context
-                          .read<QuizBloc>()
-                          .add(QuizQuestionFlagToggled(qIndex)),
+                      onToggleFlag: () => context.read<QuizBloc>().add(
+                        QuizQuestionFlagToggled(qIndex),
+                      ),
                     ),
                     const SizedBox(height: 28),
 
@@ -129,7 +126,9 @@ class _QuizContentState extends State<QuizContent> {
                     ...question.options.asMap().entries.map((entry) {
                       final optIndex = entry.key;
                       final option = entry.value;
-                      final isSelected = selectedAnswerIndices.contains(optIndex);
+                      final isSelected = selectedAnswerIndices.contains(
+                        optIndex,
+                      );
 
                       return AnswerOption(
                         index: optIndex,
@@ -137,15 +136,14 @@ class _QuizContentState extends State<QuizContent> {
                         isSelected: isSelected,
                         isMultipleChoice: question.isMultipleChoice,
                         onTap: () => context.read<QuizBloc>().add(
-                              QuizAnswerSelected(qIndex, optIndex),
-                            ),
+                          QuizAnswerSelected(qIndex, optIndex),
+                        ),
                       );
                     }),
                   ],
                 ),
               );
             },
-
           ),
         ),
 

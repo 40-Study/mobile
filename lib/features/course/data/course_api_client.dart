@@ -174,6 +174,32 @@ abstract class CourseApiClient {
     @Path('courseId') String courseId,
   );
 
+  // INTAKE (khoá học theo lớp)
+
+  /// Lớp đang mở của khoá (công khai, đăng nhập tuỳ chọn)
+  @GET('/api/courses/{courseId}/open-classes')
+  Future<HttpResponse<dynamic>> getOpenClasses(
+    @Path('courseId') String courseId,
+  );
+
+  /// Trạng thái đăng ký nhận thông báo khai giảng: `{data: {subscribed}}`
+  @GET('/api/courses/{courseId}/intake-subscription')
+  Future<HttpResponse<dynamic>> getIntakeSubscription(
+    @Path('courseId') String courseId,
+  );
+
+  /// Bật nhận thông báo khai giảng (idempotent)
+  @POST('/api/courses/{courseId}/intake-subscription')
+  Future<HttpResponse<dynamic>> subscribeIntake(
+    @Path('courseId') String courseId,
+  );
+
+  /// Tắt nhận thông báo khai giảng
+  @DELETE('/api/courses/{courseId}/intake-subscription')
+  Future<HttpResponse<dynamic>> unsubscribeIntake(
+    @Path('courseId') String courseId,
+  );
+
   /// Lấy danh sách ghi danh của khóa học
   @GET('/api/courses/{courseId}/enrollments')
   Future<HttpResponse<dynamic>> getCourseEnrollments(

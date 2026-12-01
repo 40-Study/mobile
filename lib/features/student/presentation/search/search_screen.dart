@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
@@ -8,6 +9,8 @@ import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/student/bloc/search/search_bloc.dart';
 import 'package:study/features/student/bloc/search/search_event.dart';
 import 'package:study/features/student/bloc/search/search_state.dart';
+import 'package:study/features/student/data/search/content_search_models.dart';
+import 'package:study/features/student/data/search/content_search_repository.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -26,7 +29,11 @@ class SearchScreen extends StatelessWidget {
         final userId = authState is AuthAuthenticated
             ? authState.user.id
             : null;
-        return SearchBloc(diContainer<StudentRepository>(), userId: userId);
+        return SearchBloc(
+          diContainer<StudentRepository>(),
+          userId: userId,
+          contentSearch: diContainer<ContentSearchRepository>(),
+        );
       },
       // Đổi tài khoản / đăng xuất → bloc nạp lại lịch sử đúng user
       child: BlocListener<AuthBloc, AuthState>(
@@ -109,6 +116,10 @@ class _SearchViewState extends State<_SearchView> {
               controller: _controller,
               focusNode: _focusNode,
               textInputAction: TextInputAction.search,
+              // Backend giới hạn keyword 100 ký tự (400 ERR_VALIDATION)
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(searchKeywordMaxLength),
+              ],
               style: tt.bodyMedium?.copyWith(color: cs.slate900),
               decoration: InputDecoration(
                 hintText: l10n.studentSearchHint,
@@ -239,9 +250,7 @@ class _SearchViewState extends State<_SearchView> {
                     child: Row(
                       children: [
                         Text(
-                          l10n.studentSearchResultCount(
-                            state.filteredResults.length,
-                          ),
+                          l10n.studentSearchResultCount(state.resultCount),
                           style: tt.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -249,26 +258,7 @@ class _SearchViewState extends State<_SearchView> {
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screenPadding,
-                        AppSpacing.sm,
-                        AppSpacing.screenPadding,
-                        32,
-                      ),
-                      itemCount: state.filteredResults.length,
-                      itemBuilder: (context, index) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: SearchResultItem(
-                          result: state.filteredResults[index],
-                          onOpen: () => context.read<SearchBloc>().add(
-                            SearchQuerySubmitted(state.query),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: _SearchResults(state: state)),
                 ],
               );
             }
@@ -290,6 +280,7 @@ class _SearchFailureView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final message = switch (failure) {
       NetworkFailure f => networkFailureText(l10n, f),
+      ServerFailure(code: 'ERR_VALIDATION') => l10n.studentSearchKeywordInvalid,
       UnauthorizedFailure() => l10n.studentSessionExpired,
       _ => l10n.errorUnknown,
     };
@@ -304,6 +295,124 @@ class _SearchFailureView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// List kết quả theo tab: rỗng/lỗi riêng từng loại, phân trang bài học/quiz.
+class _SearchResults extends StatelessWidget {
+  const _SearchResults({required this.state});
+
+  final SearchSuccess state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final bloc = context.read<SearchBloc>();
+    final items = state.filteredResults;
+    final section = state.currentSection;
+    final failure = state.currentFailure;
+
+    if (items.isEmpty) {
+      if (section != null && section.isLoadingMore) {
+        return const Center(child: CircularProgressIndicator(strokeWidth: 2.5));
+      }
+      if (failure != null) {
+        return _SearchFailureView(
+          failure: failure,
+          onRetry: () => bloc.add(
+            section != null
+                ? SearchSectionRetried(state.filter)
+                : SearchQueryChanged(state.query),
+          ),
+        );
+      }
+      return EmptyResult(query: state.query);
+    }
+
+    Widget tile(SearchResult result) => Padding(
+      key: ValueKey('search-${result.type.name}-${result.id}'),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: SearchResultItem(
+        result: result,
+        onOpen: () => bloc.add(SearchQuerySubmitted(state.query)),
+      ),
+    );
+
+    Widget seeAll(SearchFilter filter, String label) => Align(
+      alignment: Alignment.centerRight,
+      child: TextButton(
+        key: ValueKey('search-see-all-${filter.name}'),
+        onPressed: () => bloc.add(SearchFilterChanged(filter)),
+        child: Text(label),
+      ),
+    );
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenPadding,
+        AppSpacing.sm,
+        AppSpacing.screenPadding,
+        32,
+      ),
+      children: [
+        // Tab Tất cả: báo phần nào tải lỗi, thử lại cả lượt tìm
+        if (state.filter == SearchFilter.all && state.hasPartialFailure)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.studentSearchPartialFailed,
+                    style: tt.bodySmall?.copyWith(color: cs.error),
+                  ),
+                ),
+                TextButton(
+                  key: const ValueKey('search-partial-retry'),
+                  onPressed: () => bloc.add(SearchQueryChanged(state.query)),
+                  child: Text(l10n.tryAgainButton),
+                ),
+              ],
+            ),
+          ),
+        if (state.filter == SearchFilter.all) ...[
+          ...state.results.map(tile),
+          ...state.lessons.items.map(tile),
+          // Tab Tất cả chỉ có trang đầu → lối sang tab đầy đủ
+          if (state.lessons.hasMore)
+            seeAll(
+              SearchFilter.lesson,
+              l10n.studentSearchSeeAllLessons(state.lessons.total),
+            ),
+          ...state.quizzes.items.map(tile),
+          if (state.quizzes.hasMore)
+            seeAll(
+              SearchFilter.quiz,
+              l10n.studentSearchSeeAllQuizzes(state.quizzes.total),
+            ),
+        ] else
+          ...items.map(tile),
+        if (section != null)
+          if (section.isLoadingMore)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.md),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            )
+          else if (section.loadMoreFailure case final f?)
+            _SearchFailureView(
+              failure: f,
+              onRetry: () => bloc.add(SearchMoreRequested(state.filter)),
+            )
+          else if (section.hasMore)
+            TextButton(
+              key: const ValueKey('search-load-more'),
+              onPressed: () => bloc.add(SearchMoreRequested(state.filter)),
+              child: Text(l10n.studentSearchLoadMore),
+            ),
+      ],
     );
   }
 }

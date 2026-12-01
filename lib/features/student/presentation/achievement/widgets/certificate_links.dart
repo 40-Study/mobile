@@ -71,7 +71,8 @@ class CertificateLinks {
     final name = certificate.courseTitle?.trim();
     if (name == null || name.isEmpty) return null;
     final issued = certificate.issueDate;
-    final certUrl = verifyUri ?? pdfUri;
+    // Không dùng PDF presigned (hết hạn sau 15 phút)
+    final certUrl = verifyUri;
     final number = _number;
     return Uri.https('www.linkedin.com', '/profile/add', {
       'startTask': 'CERTIFICATION_NAME',

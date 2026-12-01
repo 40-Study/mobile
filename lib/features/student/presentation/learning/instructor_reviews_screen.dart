@@ -2,9 +2,8 @@
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Backend chưa có API review theo giảng viên → chỉ hiện "Chưa có dữ liệu".
-///
-/// Trang giảng viên đã ẩn lối vào; giữ class cho call site/fixture cũ.
+/// Không còn lối vào: đánh giá theo giảng viên hiện ngay trong
+/// `InstructorDetailScreen` (`/teachers/:id/reviews`). Giữ cho fixture cũ.
 class InstructorReviewsScreen extends StatelessWidget {
   const InstructorReviewsScreen({
     super.key,

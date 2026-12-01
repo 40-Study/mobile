@@ -9,10 +9,16 @@ import 'package:study/features/student/data/groups/groups_repository.dart';
 enum GroupDetailStatus { initial, loading, success, failure }
 
 /// Thao tác thành viên đang chạy.
-enum GroupMembershipAction { join, leave, delete }
+enum GroupMembershipAction { join, cancelRequest, leave, delete }
 
 /// Kết quả thao tác thành viên để UI báo snackbar.
-enum GroupMembershipOutcome { joined, requested, left, deleted }
+enum GroupMembershipOutcome {
+  joined,
+  requested,
+  requestCancelled,
+  left,
+  deleted,
+}
 
 @immutable
 class GroupDetailState extends Equatable {
@@ -155,6 +161,31 @@ class GroupDetailCubit extends Cubit<GroupDetailState> {
     );
   }
 
+  /// Huỷ yêu cầu xin vào đang chờ; 404 (đã duyệt/từ chối) → tải lại trạng thái.
+  Future<void> cancelRequest() async {
+    final group = state.group;
+    if (group == null || state.isBusy || !group.hasPendingRequest) return;
+    emit(state.copyWith(running: () => GroupMembershipAction.cancelRequest));
+    final result = await _repository.cancelJoinRequest(group.id);
+    if (isClosed) return;
+    await result.when(
+      success: (_) async {
+        final current = state.group;
+        emit(
+          state.copyWith(
+            // Bỏ "Đã gửi yêu cầu" ngay, không chờ tải lại
+            group: current != null ? () => _withoutPending(current) : null,
+            outcome: GroupMembershipOutcome.requestCancelled,
+            outcomeSeq: state.outcomeSeq + 1,
+          ),
+        );
+        await load();
+        _finish();
+      },
+      failure: _actionFailed,
+    );
+  }
+
   /// OWNER bị backend chặn ("owner cannot leave") → báo lỗi rõ.
   Future<void> leave() async {
     final group = state.group;
@@ -241,5 +272,19 @@ class GroupDetailCubit extends Cubit<GroupDetailState> {
     maxMembers: g.maxMembers,
     memberCount: g.memberCount,
     pendingRequestId: 'pending',
+  );
+
+  static StudyGroup _withoutPending(StudyGroup g) => StudyGroup(
+    id: g.id,
+    name: g.name,
+    slug: g.slug,
+    privacy: g.privacy,
+    description: g.description,
+    avatarUrl: g.avatarUrl,
+    type: g.type,
+    maxMembers: g.maxMembers,
+    memberCount: g.memberCount,
+    myRole: g.myRole,
+    conversationId: g.conversationId,
   );
 }

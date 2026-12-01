@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 import '../all_certificates_screen.dart';
+import 'certificate_links.dart';
 
 /// Card chứng chỉ đã cấp. Chỉ hiển thị field thật của CertificateModel;
 /// thiếu giảng viên / ngày cấp / mã số thì ẩn dòng tương ứng.
@@ -30,7 +30,11 @@ class CertificateListCard extends StatelessWidget {
     final issueDateStr = issueDate == null
         ? null
         : DateFormat.yMMMd(locale).format(issueDate.toLocal());
-    final shareUrl = certificate.certificateUrl;
+    // Share link verify/mã chứng chỉ, không share PDF presigned (hết hạn 15 phút)
+    final links = CertificateLinks(
+      certificate.source,
+      webBaseUrl: CertificateLinks.envWebBaseUrl(),
+    );
     final isValid = certificate.isValid;
     final hasMetaLine = issueDateStr != null || certId != null;
 
@@ -303,27 +307,15 @@ class CertificateListCard extends StatelessWidget {
                   // Bottom Action Buttons
                   Row(
                     children: [
-                      // Share: chỉ hiện khi có certificate_url thật; copy link.
-                      if (shareUrl != null)
+                      // Share: chỉ hiện khi có link verify / mã chứng chỉ thật
+                      if (links.canShare)
                         Material(
                           color: isDark
                               ? cs.surfaceContainerHigh
                               : const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(AppRadius.full),
                           child: InkWell(
-                            onTap: () async {
-                              final messenger = ScaffoldMessenger.of(context);
-                              final copiedText = l10n.linkCopiedToShare;
-                              await Clipboard.setData(
-                                ClipboardData(text: shareUrl),
-                              );
-                              messenger.showSnackBar(
-                                SnackBar(
-                                  content: Text(copiedText),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
+                            onTap: () => links.copyShareText(context),
                             borderRadius: BorderRadius.circular(AppRadius.full),
                             child: Container(
                               width: 32,

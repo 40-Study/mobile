@@ -5,6 +5,7 @@ export 'family_link_model.dart';
 export 'wishlist_item_model.dart';
 export 'contribution_model.dart';
 export 'notification_model.dart';
+export 'quiz_attempt_draft.dart';
 export 'quiz_model.dart';
 export 'quiz_question_model.dart';
 export 'quiz_review_item_model.dart';

@@ -68,6 +68,20 @@ abstract class CourseRepository {
 
   Future<void> unenrollCourse(String courseId);
 
+  // INTAKE (khoá theo lớp)
+
+  /// true khi khoá còn ít nhất một lớp đang mở còn chỗ (`open-classes`).
+  Future<ApiResult<bool>> hasOpenClassSeat(String courseId);
+
+  /// `subscribed` hiện tại của đăng ký nhận thông báo khai giảng.
+  Future<ApiResult<bool>> getIntakeSubscription(String courseId);
+
+  /// Bật/tắt nhận thông báo khai giảng; trả `subscribed` server xác nhận.
+  Future<ApiResult<bool>> setIntakeSubscription(
+    String courseId, {
+    required bool subscribed,
+  });
+
   Future<List<EnrollmentModel>> getCourseEnrollments(
     String courseId, {
     int page = 1,

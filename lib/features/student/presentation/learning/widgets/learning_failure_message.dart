@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/features/student/data/models/quiz_attempt_draft.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 String learningFailureMessage(
@@ -14,6 +15,8 @@ String learningFailureMessage(
     UnauthorizedFailure() => l10n.studentSessionExpired,
     ServerFailure(code: 'QUIZ_EMPTY') => l10n.studentQuizNoQuestions,
     ServerFailure(code: 'QUIZ_MAX_ATTEMPTS') => l10n.studentQuizMaxAttempts,
+    ServerFailure(code: quizLockedByContestCode) =>
+      l10n.studentQuizLockedByContest,
     // Submit 403/404 khác lúc tải bài: lượt làm/quyền mất giữa chừng
     ServerFailure(statusCode: 403) when submissionFailed =>
       l10n.studentQuizSubmitForbidden,

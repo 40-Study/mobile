@@ -10,6 +10,8 @@ import 'package:study/features/course/repository/course_repository.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
+import 'package:study/features/student/bloc/course_intake/course_intake_cubit.dart';
+import 'package:study/features/student/bloc/course_intake/course_intake_state.dart';
 import 'package:study/features/student/bloc/course_reviews/course_reviews_cubit.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
@@ -242,7 +244,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
           }
           if (error != null) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(learningFailureMessage(context, error))),
+              SnackBar(content: Text(_failureMessage(context, error))),
             );
             return;
           }
@@ -338,6 +340,116 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     );
   }
 
+  // Map mã lỗi riêng của khoá cohort trước khi fallback
+  String _failureMessage(BuildContext context, Failure failure) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (failure) {
+      ServerFailure(code: 'COURSE_NO_OPEN_CLASS') =>
+        l10n.courseEnrollNoOpenClass,
+      _ => learningFailureMessage(context, failure),
+    };
+  }
+
+  String _intakeFailureMessage(BuildContext context, Failure failure) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (failure) {
+      ServerFailure(code: 'COURSE_HAS_OPEN_CLASS') =>
+        l10n.courseIntakeHasOpenClass,
+      ServerFailure(code: 'ALREADY_ENROLLED') =>
+        l10n.courseIntakeAlreadyEnrolled,
+      ServerFailure(code: 'COURSE_NOT_COHORT') => l10n.courseIntakeNotCohort,
+      ServerFailure(statusCode: 404) => l10n.courseIntakeCourseUnavailable,
+      NetworkFailure() => l10n.errorNetworkError,
+      UnauthorizedFailure() => l10n.studentSessionExpired,
+      _ => l10n.courseIntakeUpdateFailed,
+    };
+  }
+
+  /// Thẻ giá + nút "Nhận thông báo khai giảng" cho khoá cohort (học sinh đã login).
+  Widget _buildAccessCard(
+    BuildContext context,
+    CourseDetailSuccess state, {
+    required VoidCallback onContinue,
+    required VoidCallback? onEnroll,
+  }) {
+    final access = state.accessStatus;
+    final course = state.course;
+    final auth = context.watch<AuthBloc?>()?.state;
+    final student =
+        auth is AuthAuthenticated && !auth.isParent && auth.roleName != null
+        ? auth
+        : null;
+    final courseId = course?.id ?? '';
+    final canSubscribe =
+        student != null &&
+        courseId.isNotEmpty &&
+        (course?.isCohort == true ||
+            access == CourseAccessStatus.noOpenClass) &&
+        (access == CourseAccessStatus.free ||
+            access == CourseAccessStatus.paid ||
+            access == CourseAccessStatus.noOpenClass);
+
+    CourseProgressCard card({
+      bool noOpenClass = false,
+      bool enrollPending = false,
+      Widget? toggle,
+    }) => CourseProgressCard(
+      state: state,
+      onContinue: onContinue,
+      onViewCertificate: () => _onViewCertificate(context, state),
+      onEnroll: onEnroll,
+      noOpenClass: noOpenClass,
+      enrollPending: enrollPending,
+      intakeToggle: toggle,
+    );
+
+    if (!canSubscribe) return card();
+    final knownNoOpenClass = access == CourseAccessStatus.noOpenClass;
+    return BlocProvider<CourseIntakeCubit>(
+      // Recreate khi enroll vừa báo COURSE_NO_OPEN_CLASS để bỏ check open-classes
+      key: ValueKey('intake-$courseId-${student.user.id}-$knownNoOpenClass'),
+      create: (_) =>
+          CourseIntakeCubit(diContainer<CourseRepository>(), courseId: courseId)
+            ..load(knownNoOpenClass: knownNoOpenClass),
+      child: BlocConsumer<CourseIntakeCubit, CourseIntakeState>(
+        listenWhen: (prev, curr) => prev.updateRevision != curr.updateRevision,
+        listener: (context, intake) {
+          final l10n = AppLocalizations.of(context)!;
+          final failure = intake.updateFailure;
+          final message = failure != null
+              ? _intakeFailureMessage(context, failure)
+              : intake.subscribed
+              ? l10n.courseIntakeSubscribed
+              : l10n.courseIntakeUnsubscribed;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(message)));
+          // Đã mở lớp / đã ghi danh → tải lại khoá để hiện nút đúng
+          if (intake.status == CourseIntakeStatus.hidden) {
+            context.read<CourseDetailBloc>().add(const CourseDetailRefreshed());
+          }
+        },
+        builder: (context, intake) {
+          final cubit = context.read<CourseIntakeCubit>();
+          // Chỉ ẩn ghi danh khi đã biết chắc chưa mở lớp; lỗi → giữ nút
+          return card(
+            noOpenClass: intake.noOpenClass,
+            enrollPending: intake.isResolving,
+            toggle: intake.isVisible
+                ? CourseIntakeToggle(
+                    subscribed: intake.subscribed,
+                    isBusy: intake.status == CourseIntakeStatus.updating,
+                    hasLoadError: intake.status == CourseIntakeStatus.failure,
+                    onToggle: cubit.toggle,
+                    onRetry: () => cubit.load(knownNoOpenClass: true),
+                  )
+                : null,
+          );
+        },
+      ),
+    );
+  }
+
   String _courseIdOf(CourseDetailSuccess state) =>
       state.course?.id ?? state.enrollment.courseId ?? '';
 
@@ -408,8 +520,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverToBoxAdapter(child: CourseHero(state: state)),
               SliverToBoxAdapter(
-                child: CourseProgressCard(
-                  state: state,
+                child: _buildAccessCard(
+                  context,
+                  state,
                   onContinue: () {
                     if (nextLesson != null) {
                       _navigateToLesson(
@@ -421,7 +534,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                       );
                     }
                   },
-                  onViewCertificate: () => _onViewCertificate(context, state),
                   onEnroll: allowEnroll ? () => _enroll(context, state) : null,
                 ),
               ),

@@ -25,6 +25,8 @@ abstract class CourseModel with _$CourseModel {
     double? discountPrice,
     @JsonKey(name: 'discount_expires_at') DateTime? discountExpiresAt,
     String? level,
+    // `self_paced` | `cohort`; thiếu (backend cũ) → null, UI không gắn nhãn
+    @JsonKey(name: 'delivery_mode') String? deliveryMode,
     String? language,
     @JsonKey(name: 'is_free') @Default(false) bool isFree,
     @JsonKey(name: 'is_published') @Default(false) bool isPublished,
@@ -54,6 +56,20 @@ abstract class CourseModel with _$CourseModel {
 
   factory CourseModel.fromJson(Map<String, dynamic> json) =>
       _$CourseModelFromJson(json);
+}
+
+/// Hình thức học của khoá (`delivery_mode`).
+enum CourseDeliveryMode { selfPaced, cohort }
+
+extension CourseDeliveryModeX on CourseModel {
+  /// null khi server không trả hoặc trả giá trị lạ.
+  CourseDeliveryMode? get deliveryModeKind => switch (deliveryMode) {
+    'self_paced' => CourseDeliveryMode.selfPaced,
+    'cohort' => CourseDeliveryMode.cohort,
+    _ => null,
+  };
+
+  bool get isCohort => deliveryModeKind == CourseDeliveryMode.cohort;
 }
 
 @freezed

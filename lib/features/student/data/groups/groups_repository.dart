@@ -30,6 +30,9 @@ abstract class GroupsRepository {
 
   Future<ApiResult<void>> leave(String groupId);
 
+  /// Huỷ yêu cầu xin vào đang chờ (PRIVATE/SECRET).
+  Future<ApiResult<void>> cancelJoinRequest(String groupId);
+
   /// [banned] = danh sách bị cấm (OWNER/ADMIN).
   Future<ApiResult<GroupPage<GroupMember>>> members(
     String groupId, {
@@ -145,6 +148,13 @@ class GroupsRepositoryImpl implements GroupsRepository {
     await _api.leave(id);
     return const Result.success(null);
   });
+
+  @override
+  Future<ApiResult<void>> cancelJoinRequest(String groupId) =>
+      _withId(groupId, (id) async {
+        await _api.cancelJoinRequest(id);
+        return const Result.success(null);
+      });
 
   @override
   Future<ApiResult<GroupPage<GroupMember>>> members(

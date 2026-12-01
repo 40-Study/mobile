@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/contests/contest_leaderboard_cubit.dart';
 import 'package:study/features/student/data/contests/contest_models.dart';
+import 'package:study/features/student/presentation/public_profile/open_public_profile.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -10,7 +11,7 @@ import 'widgets/contest_status_views.dart';
 
 /// BXH cuộc thi; cần [ContestLeaderboardCubit] trong context.
 ///
-/// Backend không trả user_id trong dòng BXH nên chưa mở được hồ sơ công khai.
+/// Bấm dòng có `user_id` → hồ sơ công khai; ẩn danh (null) chỉ để xem.
 class StudentContestLeaderboardScreen extends StatelessWidget {
   const StudentContestLeaderboardScreen({super.key, required this.contest});
 
@@ -114,17 +115,27 @@ class _Row extends StatelessWidget {
     final name = entry.isMe
         ? '${entry.userName} (${l10n.studentContestYou})'
         : entry.userName;
+    final userId = entry.userId;
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       color: entry.isMe ? cs.primaryContainer : null,
-      child: ListTile(
-        leading: CircleAvatar(child: Text('${entry.rank}')),
-        title: Text(name),
-        subtitle: Text(
-          '${ContestFormat.score(l10n, entry.score)}/'
-          '${ContestFormat.score(l10n, entry.totalPoints)} · '
-          '${ContestFormat.percent(l10n, entry.percentage)} · '
-          '${ContestFormat.seconds(entry.timeSpentSeconds)}',
+      child: Semantics(
+        hint: userId == null
+            ? null
+            : l10n.studentContestLeaderboardOpenProfile(entry.userName),
+        child: ListTile(
+          leading: CircleAvatar(child: Text('${entry.rank}')),
+          title: Text(name),
+          trailing: userId == null ? null : const Icon(Icons.chevron_right),
+          onTap: userId == null
+              ? null
+              : () => openPublicProfile(context, userId),
+          subtitle: Text(
+            '${ContestFormat.score(l10n, entry.score)}/'
+            '${ContestFormat.score(l10n, entry.totalPoints)} · '
+            '${ContestFormat.percent(l10n, entry.percentage)} · '
+            '${ContestFormat.seconds(entry.timeSpentSeconds)}',
+          ),
         ),
       ),
     );

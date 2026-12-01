@@ -47,19 +47,21 @@ class StudentLiveChatMessage extends Equatable {
     );
   }
 
-  /// Push của backend topic `lk-chat-message`: `{id, timestamp(ms), message}`.
+  /// Push của backend topic `lk-chat-message`: `{id, message, timestamp(ms)}`
+  /// và (12/2026) đủ trường như REST: `user_id`, `user_name`, `is_pinned`,
+  /// `parent_id`, `created_at`. Thiếu `created_at` thì lấy `timestamp`.
   static StudentLiveChatMessage? tryParseServerPush(Object? raw) {
-    if (raw is! Map) return null;
-    final id = raw['id'];
-    final message = raw['message'];
-    if (id is! String || id.isEmpty || message is! String) return null;
-    final ts = raw['timestamp'];
+    final parsed = tryParse(raw);
+    if (parsed == null || parsed.createdAt != null) return parsed;
+    final ts = (raw as Map)['timestamp'];
+    if (ts is! num) return parsed;
     return StudentLiveChatMessage(
-      id: id,
-      message: message,
-      createdAt: ts is num
-          ? DateTime.fromMillisecondsSinceEpoch(ts.toInt()).toLocal()
-          : null,
+      id: parsed.id,
+      message: parsed.message,
+      userId: parsed.userId,
+      userName: parsed.userName,
+      isPinned: parsed.isPinned,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(ts.toInt()).toLocal(),
     );
   }
 
@@ -91,6 +93,44 @@ class StudentLiveChatMessage extends Equatable {
   // Không in nội dung tin nhắn ra log
   @override
   String toString() => 'StudentLiveChatMessage(id: $id, pending: $isPending)';
+}
+
+enum StudentLiveChatEventType { pinned, unpinned, deleted }
+
+/// Gói topic `lk-chat-event` (server phát sau khi ghim / bỏ ghim / xoá).
+class StudentLiveChatEvent extends Equatable {
+  const StudentLiveChatEvent({
+    required this.type,
+    required this.messageId,
+    this.sessionId,
+  });
+
+  final StudentLiveChatEventType type;
+  final String messageId;
+  final String? sessionId;
+
+  /// Loại lạ / thiếu `message_id` → null (bỏ qua, không đoán).
+  static StudentLiveChatEvent? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['message_id'];
+    if (id is! String || id.isEmpty) return null;
+    final type = switch (raw['type']) {
+      'message_pinned' => StudentLiveChatEventType.pinned,
+      'message_unpinned' => StudentLiveChatEventType.unpinned,
+      'message_deleted' => StudentLiveChatEventType.deleted,
+      _ => null,
+    };
+    if (type == null) return null;
+    final session = raw['session_id'];
+    return StudentLiveChatEvent(
+      type: type,
+      messageId: id,
+      sessionId: session is String && session.isNotEmpty ? session : null,
+    );
+  }
+
+  @override
+  List<Object?> get props => [type, messageId, sessionId];
 }
 
 class StudentLiveChatPage extends Equatable {
@@ -127,15 +167,19 @@ class StudentLiveWhiteboardSnapshot extends Equatable {
   List<Object?> get props => [elements, version];
 }
 
-/// Một dòng roster `GET /livestream/:id/participants` — chỉ giữ vai trò.
+/// Một dòng roster `GET /livestream/:id/participants` — vai trò + tên hiển thị.
 class StudentLiveRosterEntry extends Equatable {
   const StudentLiveRosterEntry({
     required this.userId,
     required this.role,
     required this.isActive,
+    this.userName,
   });
 
   final String userId;
+
+  /// Tên hiển thị từ hồ sơ (`user_name`, 12/2026)
+  final String? userName;
 
   /// `teacher` | `assistant` | `student` | `viewer`
   final String role;
@@ -146,13 +190,17 @@ class StudentLiveRosterEntry extends Equatable {
     final userId = raw['user_id'];
     if (userId is! String || userId.isEmpty) return null;
     final role = raw['role'];
+    final userName = raw['user_name'];
     return StudentLiveRosterEntry(
       userId: userId,
       role: role is String ? role : 'viewer',
       isActive: raw['is_active'] != false && raw['is_kicked'] != true,
+      userName: userName is String && userName.trim().isNotEmpty
+          ? userName.trim()
+          : null,
     );
   }
 
   @override
-  List<Object?> get props => [userId, role, isActive];
+  List<Object?> get props => [userId, role, isActive, userName];
 }

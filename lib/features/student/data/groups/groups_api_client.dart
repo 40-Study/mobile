@@ -122,4 +122,9 @@ abstract class GroupsApiClient {
     @Path('requestId') String requestId,
     @Body() Map<String, dynamic> body,
   );
+
+  /// Người xin tự huỷ yêu cầu đang chờ
+  /// 404 GROUP_JOIN_REQUEST_NOT_FOUND khi không còn yêu cầu
+  @DELETE('/api/groups/{id}/join-request')
+  Future<HttpResponse<dynamic>> cancelJoinRequest(@Path('id') String id);
 }

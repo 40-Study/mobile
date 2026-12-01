@@ -1,3 +1,4 @@
+import 'package:study/core/utils/server_file_url.dart';
 import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
@@ -98,12 +99,16 @@ class StudentLiveJoinInfo {
     required this.serverUrl,
     this.roomName,
     this.role,
+    this.userName,
   });
 
   final String token;
   final String serverUrl;
   final String? roomName;
   final String? role;
+
+  /// Tên hiển thị trong token LiveKit (`full_name`, thiếu thì `user_name`)
+  final String? userName;
 
   static StudentLiveJoinInfo? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -113,11 +118,15 @@ class StudentLiveJoinInfo {
     if (url is! String || url.isEmpty) return null;
     final room = raw['room_name'];
     final role = raw['role'];
+    final userName = raw['user_name'];
     return StudentLiveJoinInfo(
       token: token,
       serverUrl: url,
       roomName: room is String ? room : null,
       role: role is String ? role : null,
+      userName: userName is String && userName.trim().isNotEmpty
+          ? userName.trim()
+          : null,
     );
   }
 
@@ -144,4 +153,78 @@ class StudentLiveSessionPage extends Equatable {
 
   @override
   List<Object?> get props => [items, total, page, pageSize];
+}
+
+enum StudentLiveRecordingStatus { active, completed, failed, unknown }
+
+/// Bản ghi buổi live (`GET /api/livestream/:id/recordings`).
+class StudentLiveRecording extends Equatable {
+  const StudentLiveRecording({
+    required this.id,
+    required this.status,
+    this.startedAt,
+    this.endedAt,
+    this.durationSeconds,
+    this.playbackUrl,
+  });
+
+  final String id;
+  final StudentLiveRecordingStatus status;
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+  final int? durationSeconds;
+
+  /// Presigned MinIO (hạn 1 giờ), chỉ nhận https; null khi chưa xong / lỗi
+  final String? playbackUrl;
+
+  bool get canPlay =>
+      status == StudentLiveRecordingStatus.completed && playbackUrl != null;
+
+  static StudentLiveRecording? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['id'];
+    if (id is! String || id.isEmpty) return null;
+    final status = switch (raw['status']) {
+      'active' => StudentLiveRecordingStatus.active,
+      'completed' => StudentLiveRecordingStatus.completed,
+      'failed' => StudentLiveRecordingStatus.failed,
+      _ => StudentLiveRecordingStatus.unknown,
+    };
+    final duration = raw['duration_seconds'];
+    return StudentLiveRecording(
+      id: id,
+      status: status,
+      startedAt: _time(raw['started_at']),
+      endedAt: _time(raw['ended_at']),
+      durationSeconds: duration is num && duration >= 0
+          ? duration.toInt()
+          : null,
+      playbackUrl: status == StudentLiveRecordingStatus.completed
+          ? _httpsUrl(raw['playback_url'])
+          : null,
+    );
+  }
+
+  static DateTime? _time(Object? value) =>
+      value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+  // Link file từ server: release chỉ https, dev cho thêm http (MinIO dev)
+  static String? _httpsUrl(Object? value) =>
+      value is String ? safeServerFileUri(value)?.toString() : null;
+
+  @override
+  List<Object?> get props => [
+    id,
+    status,
+    startedAt,
+    endedAt,
+    durationSeconds,
+    playbackUrl,
+  ];
+
+  // Không in URL ký ra log
+  @override
+  String toString() =>
+      'StudentLiveRecording(id: $id, status: ${status.name}, '
+      'playable: $canPlay)';
 }

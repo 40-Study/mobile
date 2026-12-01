@@ -28,14 +28,14 @@ Future<void> openContests(BuildContext context) {
   );
 }
 
-/// Chi tiết cuộc thi theo slug (backend `GET /contests/:slug` chỉ nhận slug).
+/// Chi tiết cuộc thi theo slug hoặc id (backend nhận cả hai).
 Future<void> openContest(BuildContext context, String slugOrId) {
-  final slug = slugOrId.trim();
-  if (slug.isEmpty) return Future.value();
+  final key = slugOrId.trim();
+  if (key.isEmpty) return Future.value();
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => BlocProvider(
-        create: (_) => diContainer<ContestDetailCubit>()..load(slug),
+        create: (_) => diContainer<ContestDetailCubit>()..load(key),
         child: const StudentContestDetailScreen(),
       ),
     ),

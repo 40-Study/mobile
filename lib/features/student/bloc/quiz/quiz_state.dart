@@ -27,6 +27,7 @@ final class QuizReady extends QuizState {
     required this.timeLimitMinutes,
     this.flaggedQuestions = const {},
     this.submitFailure,
+    this.elapsedSeconds = 0,
   });
 
   final String quizId;
@@ -39,6 +40,9 @@ final class QuizReady extends QuizState {
 
   /// Lỗi nộp bài gần nhất; giữ nguyên bài làm để học sinh nộp lại cùng lượt
   final Failure? submitFailure;
+
+  /// Số giây đã trôi qua của lượt làm tiếp (timer đếm phần còn lại)
+  final int elapsedSeconds;
 
   QuizQuestionModel get currentQuestion => questions[currentIndex];
   Set<int> get currentAnswers => answers[currentIndex] ?? const {};
@@ -68,6 +72,7 @@ final class QuizReady extends QuizState {
       timeLimitMinutes: timeLimitMinutes,
       flaggedQuestions: flaggedQuestions ?? this.flaggedQuestions,
       submitFailure: submitFailure,
+      elapsedSeconds: elapsedSeconds,
     );
   }
 
@@ -81,6 +86,7 @@ final class QuizReady extends QuizState {
     timeLimitMinutes,
     flaggedQuestions,
     submitFailure,
+    elapsedSeconds,
   ];
 }
 
@@ -126,11 +132,18 @@ final class QuizCompleted extends QuizState {
 }
 
 final class QuizFailure extends QuizState {
-  const QuizFailure(this.failure, {this.submissionFailed = false});
+  const QuizFailure(
+    this.failure, {
+    this.submissionFailed = false,
+    this.retryable = false,
+  });
 
   final Failure failure;
   final bool submissionFailed;
 
+  /// Lỗi tạm thời khi mở lại lượt dở → UI cho thử lại cùng lượt
+  final bool retryable;
+
   @override
-  List<Object?> get props => [failure, submissionFailed];
+  List<Object?> get props => [failure, submissionFailed, retryable];
 }

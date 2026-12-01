@@ -7,6 +7,7 @@ import 'package:study/features/student/presentation/friends/friend_relationship_
 import 'package:study/features/student/presentation/friends/open_friends.dart';
 import 'package:study/features/student/presentation/messages/open_messages.dart';
 import 'package:study/features/student/presentation/public_profile/public_profile_widgets.dart';
+import 'package:study/features/student/presentation/public_profile/weekly_study_chart.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 class PublicProfileScreen extends StatelessWidget {
@@ -94,18 +95,36 @@ class _ProfileContent extends StatelessWidget {
               runSpacing: 8,
               children: [
                 if (stats.level case final value?)
-                  _Stat(label: l10n.studentPublicProfileLevel, value: value),
+                  _Stat(
+                    label: l10n.studentPublicProfileLevel,
+                    value: switch (stats.levelProgress) {
+                      final progress? => l10n.studentPublicProfileLevelValue(
+                        value,
+                        progress,
+                      ),
+                      null => '$value',
+                    },
+                  ),
                 if (stats.points case final value?)
-                  _Stat(label: l10n.studentPublicProfilePoints, value: value),
+                  _Stat(
+                    label: l10n.studentPublicProfilePoints,
+                    value: '$value',
+                  ),
                 if (stats.streak case final value?)
-                  _Stat(label: l10n.studentPublicProfileStreak, value: value),
+                  _Stat(
+                    label: l10n.studentPublicProfileStreak,
+                    value: '$value',
+                  ),
                 if (stats.courses case final value?)
                   _Stat(
                     label: l10n.studentPublicProfileCourseCount,
-                    value: value,
+                    value: '$value',
                   ),
               ],
             ),
+          // Hồ sơ rút gọn trả [] → ẩn biểu đồ
+          if (stats != null && stats.weeklyStudyMinutes.isNotEmpty)
+            WeeklyStudyMinutesChart(minutes: stats.weeklyStudyMinutes),
           _Entries(
             title: l10n.studentPublicProfileAchievements,
             entries: profile.achievements,
@@ -140,7 +159,7 @@ class _ProfileContent extends StatelessWidget {
 class _Stat extends StatelessWidget {
   const _Stat({required this.label, required this.value});
   final String label;
-  final int value;
+  final String value;
 
   @override
   Widget build(BuildContext context) => Chip(label: Text('$label: $value'));

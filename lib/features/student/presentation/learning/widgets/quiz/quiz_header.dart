@@ -14,6 +14,7 @@ class QuizHeader extends StatefulWidget {
     this.currentIndex = 0,
     this.answeredCount = 0,
     this.onOpenPalette,
+    this.elapsedSeconds = 0,
   });
 
   final String title;
@@ -23,6 +24,9 @@ class QuizHeader extends StatefulWidget {
   final int currentIndex;
   final int answeredCount;
   final VoidCallback? onOpenPalette;
+
+  /// Làm tiếp lượt dở → chỉ đếm phần thời gian còn lại
+  final int elapsedSeconds;
 
   @override
   State<QuizHeader> createState() => _QuizHeaderState();
@@ -35,7 +39,8 @@ class _QuizHeaderState extends State<QuizHeader> {
   @override
   void initState() {
     super.initState();
-    _remainingSeconds = widget.duration * 60;
+    final remaining = widget.duration * 60 - widget.elapsedSeconds;
+    _remainingSeconds = remaining < 0 ? 0 : remaining;
     _startTimer();
   }
 

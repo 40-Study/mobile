@@ -56,6 +56,9 @@ class StudentLiveChatCubit extends Cubit<StudentLiveChatState> {
   bool _refreshPending = false;
   int _views = 0;
 
+  // Tin đã bị xoá (sự kiện `message_deleted`)
+  final _deleted = <String>{};
+
   // Đã mất kết nối sau khi tải lịch sử → cần đồng bộ lại khi connected
   bool _lostLink = false;
 
@@ -82,7 +85,7 @@ class StudentLiveChatCubit extends Cubit<StudentLiveChatState> {
     result.when(
       success: (page) {
         _page = 1;
-        final merged = merge(state.messages, page.items);
+        final merged = _merge(state.messages, page.items);
         emit(
           state.copyWith(
             status: StudentLiveChatStatus.success,
@@ -112,7 +115,7 @@ class StudentLiveChatCubit extends Cubit<StudentLiveChatState> {
     result.when(
       success: (page) {
         _page = next;
-        final merged = merge(state.messages, page.items);
+        final merged = _merge(state.messages, page.items);
         emit(
           state.copyWith(
             isLoadingMore: false,
@@ -247,9 +250,20 @@ class StudentLiveChatCubit extends Cubit<StudentLiveChatState> {
       )) {
         return;
       }
-      // Nội dung server là thật; tên/ghim bù bằng REST
-      emit(state.copyWith(messages: merge(state.messages, [incoming])));
-      _requestRefresh();
+      emit(state.copyWith(messages: _merge(state.messages, [incoming])));
+      // Push cũ chỉ có id/nội dung → bù tên/ghim bằng REST; push mới đủ trường
+      if (incoming.userName == null) _requestRefresh();
+    } else if (packet.topic == StudentLiveTopics.chatEvent) {
+      // Chỉ tin sự kiện do server phát (không có participant gửi)
+      if (packet.senderIdentity != null) return;
+      final event = StudentLiveChatEvent.tryParse(decoded);
+      if (event == null) return;
+      if (event.sessionId != null &&
+          _sessionId != null &&
+          event.sessionId != _sessionId) {
+        return;
+      }
+      _applyEvent(event);
     } else if (packet.topic == StudentLiveTopics.whiteboard) {
       // Web tự phát `chat_message` → chỉ là TÍN HIỆU (client tự khai), không
       // lấy nội dung/tên/ghim từ gói; tin thật lấy qua REST
@@ -261,6 +275,45 @@ class StudentLiveChatCubit extends Cubit<StudentLiveChatState> {
       _requestRefresh();
     }
   }
+
+  void _applyEvent(StudentLiveChatEvent event) {
+    final id = event.messageId;
+    if (event.type == StudentLiveChatEventType.deleted) {
+      _deleted.add(id);
+      if (!_known(id)) return;
+      emit(
+        state.copyWith(
+          messages: state.messages.where((m) => m.id != id).toList(),
+        ),
+      );
+      return;
+    }
+    final pinned = event.type == StudentLiveChatEventType.pinned;
+    if (!_known(id)) {
+      // Tin ghim nằm ngoài trang đã tải → lấy lại trang mới nhất
+      if (pinned) _requestRefresh();
+      return;
+    }
+    emit(
+      state.copyWith(
+        messages: [
+          for (final m in state.messages)
+            m.id == id ? m.copyWith(isPinned: pinned) : m,
+        ],
+      ),
+    );
+  }
+
+  /// [merge] nhưng bỏ tin đã nhận sự kiện xoá (REST/push về muộn không hồi sinh).
+  List<StudentLiveChatMessage> _merge(
+    List<StudentLiveChatMessage> existing,
+    Iterable<StudentLiveChatMessage> incoming,
+  ) => merge(
+    existing,
+    _deleted.isEmpty
+        ? incoming
+        : incoming.where((m) => !_deleted.contains(m.id)),
+  );
 
   // Đủ giới hạn bộ nhớ thì ẩn "tin cũ hơn" (tải thêm sẽ bị cắt ngay)
   static bool _canLoadMore(
@@ -300,7 +353,7 @@ class StudentLiveChatCubit extends Cubit<StudentLiveChatState> {
     if (isClosed || token != _loadToken) return;
     final page = result.valueOrNull;
     if (page == null) return;
-    emit(state.copyWith(messages: merge(state.messages, page.items)));
+    emit(state.copyWith(messages: _merge(state.messages, page.items)));
   }
 
   /// Gộp theo id (chống trùng), bản mới có thêm thông tin thay bản cũ;

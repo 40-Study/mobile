@@ -68,6 +68,7 @@ class StudentLiveParticipantsCubit extends Cubit<StudentLiveParticipantsState> {
   String? _hostId;
   bool _loadingRoster = false;
   final _roles = <String, String>{};
+  final _names = <String, String>{};
   final _asked = <String>{};
   StudentLiveRoomSnapshot? _last;
   Failure? _rosterFailure;
@@ -96,6 +97,8 @@ class StudentLiveParticipantsCubit extends Cubit<StudentLiveParticipantsState> {
         _rosterFailure = null;
         for (final entry in entries) {
           _roles[entry.userId] = entry.role;
+          final name = entry.userName;
+          if (name != null) _names[entry.userId] = name;
         }
       },
       failure: (failure) => _rosterFailure = failure,
@@ -140,7 +143,7 @@ class StudentLiveParticipantsCubit extends Cubit<StudentLiveParticipantsState> {
       list.add(
         StudentLiveParticipant(
           key: me,
-          name: snapshot.localName ?? '',
+          name: _names[me] ?? snapshot.localName ?? '',
           role: _roleOf(me),
           isMe: true,
         ),
@@ -152,7 +155,8 @@ class StudentLiveParticipantsCubit extends Cubit<StudentLiveParticipantsState> {
             if (peer.identity != me)
               StudentLiveParticipant(
                 key: peer.identity,
-                name: peer.name,
+                // Tên hồ sơ từ roster; chưa có thì tên trong token LiveKit
+                name: _names[peer.identity] ?? peer.name,
                 role: _roleOf(peer.identity),
               ),
         ]..sort((a, b) {

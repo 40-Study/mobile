@@ -69,6 +69,12 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
               icon: Icons.menu_book_outlined,
               text: assignment.courseName!,
             ),
+          if (assignment.className != null)
+            _InfoRow(
+              key: const Key('assignment_detail_class'),
+              icon: Icons.groups_outlined,
+              text: assignment.className!,
+            ),
           AppSpacing.vGap16,
           _StatusCard(assignment: assignment, status: status, color: color),
           AppSpacing.vGap24,
@@ -210,7 +216,7 @@ class _Chip extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text});
+  const _InfoRow({super.key, required this.icon, required this.text});
 
   final IconData icon;
   final String text;

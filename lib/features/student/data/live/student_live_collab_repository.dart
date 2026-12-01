@@ -24,7 +24,7 @@ abstract interface class StudentLiveCollabRepository {
     String sessionId,
   );
 
-  /// GET `/api/livestream/:id/participants` — chỉ dùng vai trò.
+  /// GET `/api/livestream/:id/participants` — vai trò + `user_name`.
   Future<ApiResult<List<StudentLiveRosterEntry>>> getRoster(String sessionId);
 }
 
