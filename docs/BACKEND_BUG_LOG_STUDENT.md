@@ -18,7 +18,7 @@
 | 7 | 🟠 | Link tải tài liệu bài học là `http://localhost:9000` | Tài liệu bài học / MinIO |
 | 8 | 🟠 | `pending_assignments` vẫn tính bài đã nộp nhưng chưa chấm | Bài tập lớp |
 | 9 | 🟠 | Lỗi 403 khi viết đánh giá không có mã để phân biệt nguyên nhân | Đánh giá khoá học |
-| 10 | 🟢 | Không có API lưu nháp đáp án bài thi | Cuộc thi |
+| 10 | 🟢 | Bài thi cuộc thi không khôi phục được đáp án đang làm | Cuộc thi |
 | 11 | 🟢 | Thiếu số giờ học theo tuần trong thống kê học sinh | Gamification |
 | 12 | 🟢 | `/me/assignments` không trả tên lớp | Bài tập lớp |
 | 13 | 🟢 | Danh sách diễn đàn không trả trạng thái vote của người đang xem | Diễn đàn |
@@ -146,14 +146,14 @@
 - **Mobile hiện tại:** Hiện chung một câu "Cần ghi danh hoặc không thể đánh giá khoá của bạn".
 - **Ảnh:**
 
-## 10. 🟢 [Đề xuất API] Không có API lưu nháp đáp án bài thi
+## 10. 🟢 [API] Bài thi cuộc thi không khôi phục được đáp án đang làm
 
 - **Nền tảng:** API (cuộc thi QUIZ)
 - **Tài khoản & vai trò:** Học sinh đang làm bài thi
 - **Trình duyệt:** Không áp dụng
 - **Các bước:** Bắt đầu bài thi → chọn đáp án → đổi thiết bị hoặc đóng app.
-- **Kết quả mong đợi:** Có endpoint lưu nháp theo attempt, khôi phục được trên thiết bị khác.
-- **Kết quả thực tế:** Chỉ có `start` và `submit` một lần.
+- **Kết quả mong đợi:** Lấy lại được đáp án đã lưu theo attempt, kể cả trên thiết bị khác.
+- **Kết quả thực tế:** Có `POST /api/attempts/:attemptId/save-answer` (`internal/router/quiz_router.go:61`) ghi đáp án vào Redis, nhưng không có code đọc lại: `GetAttemptProgress` chỉ gọi `GetAttemptByID` (`internal/service/quiz_service.go`). Route cuộc thi chỉ có `start` và `submit`; cần BE xác nhận `save-answer` có dùng cho attempt của cuộc thi không. (Đối chiếu bằng đọc code `46641e2`, chưa gọi API.)
 - **Mobile hiện tại:** Lưu nháp trên máy theo user + attempt (mất khi đổi thiết bị), xoá khi nộp hoặc đăng xuất.
 - **Ảnh:**
 

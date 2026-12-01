@@ -27,12 +27,12 @@
 | **Trang chủ** | Lời chào, live đang diễn ra, học tiếp, việc hôm nay (lịch, bài tập sắp hạn, mục tiêu ngày), lưới lối tắt, gợi ý khoá học | `home_screen`, `LiveNowSection` |
 | **Học tập** | Thanh phân đoạn: **Khoá học · Bài tập · Điểm · Đã lưu** | `learning_screen`, `student_assignments_screen`, `student_grades_screen`, `bookmark_screen` (+ khám phá, tất cả khoá học, chi tiết khoá, bài học, quiz) |
 | **Lịch** | Lịch tháng/ngày, buổi live, mục tiêu ngày, **Điểm danh** thành mục rõ ràng | `schedule_screen`, `daily_goals_screen`, `student_attendance_screen` |
-| **Cộng đồng** | Thanh phân đoạn: **Diễn đàn · Bảng xếp hạng · Cuộc thi** | `discussion_forum_screen`, `leaderboard_screen`, `student_contests_screen` |
+| **Cộng đồng** | Thanh phân đoạn cuộn ngang: **Diễn đàn · Nhóm · Bạn bè · Xếp hạng · Cuộc thi** | `discussion_forum_screen`, `groups_screen`, `friends_screen`, `leaderboard_screen`, `student_contests_screen` |
 | **Tôi** | Thẻ hồ sơ + cấp độ; nhóm **Thành tích** (thành tích, chứng chỉ, huy hiệu); **Ví** (xu, voucher); **Tài khoản** (sửa hồ sơ, bảo mật, gia đình, hồ sơ công khai); **Ứng dụng** (cài đặt, ngôn ngữ, giao diện, trợ giúp, xác thực chứng chỉ); Đăng xuất | `profile_screen`, `achievement_screen`, `all_*`, `coins_screen`, `my_vouchers_screen`, `family_link_screen`, `settings_screen`, `help_center_screen`, `certificate_verify_screen` |
 
 ### 2.2 Header chung (`StudentAppHeader`)
 - Bỏ nút mở drawer.
-- Bên phải: **Tìm kiếm** + **Thông báo** (có badge). Avatar mở tab Tôi.
+- Bên phải: **Tìm kiếm** + **Tin nhắn** (badge chưa đọc) + **Thông báo** (có badge). Avatar mở tab Tôi.
 - Mỗi tab có tiêu đề riêng, cùng kiểu.
 
 ### 2.3 Điều hướng giữa tab
@@ -45,7 +45,7 @@ Rút component của role Giáo viên (`teacher_surface.dart`, `teacher_widgets.
 
 | Component | Dùng cho |
 |---|---|
-| `AppSurface` (từ `TeacherSurface`) | Thẻ nền mềm theo Design.md |
+| `AppSurface` (từ `TeacherSurface`) | Thẻ nền mềm — chỉ dùng cho nội dung trọng tâm, không bọc mọi section |
 | `AppActionTile` (từ `TeacherActionTile`) | Dòng menu có icon, tiêu đề, phụ đề, mũi tên |
 | `AppSectionTitle` | Tiêu đề nhóm |
 | `AppAsyncView` / `AppErrorView` / `EmptyState` | Trạng thái tải / lỗi / rỗng thống nhất, có nút Thử lại |
@@ -54,27 +54,32 @@ Rút component của role Giáo viên (`teacher_surface.dart`, `teacher_widgets.
 | `StatPill`, `StatusChip` (mới) | Số liệu nhỏ, trạng thái (đã nộp, quá hạn, đang live…) |
 
 Quy tắc giao diện (áp cho mọi màn được sửa):
+- **Hạn chế card** (tránh giao diện "kiểu AI"): mặc định list phẳng trên nền trang, ngăn bằng divider/khoảng trắng; card chỉ cho 1–2 nội dung trọng tâm mỗi màn; không card lồng card, không mỗi dòng một card; không gradient trang trí, emoji, vòng tròn màu sau mọi icon; phân cấp bằng typography và khoảng trắng.
 - Màu chỉ lấy từ `ColorScheme`/token; không `Colors.white`, không `slate*` cứng.
 - Khoảng cách từ `AppSpacing`; bo góc, đổ bóng theo Design.md.
 - Vùng bấm ≥ 48dp; không tràn ở 320px và text scale 2.0; dark mode đủ tương phản.
 - Mọi chuỗi mới hoặc chuỗi nằm trong màn đang sửa đều qua l10n (vi + en).
 - Mọi danh sách có kéo làm mới; lỗi khi làm mới giữ dữ liệu cũ.
 
+### 3.1 Phong cách mềm và animation dùng chung (chốt 01/12/2026)
+- Wireframe chuẩn: https://claude.ai/artifact/Wombw4te2AKAiLnfMydC3i — nhóm nội dung bo 20 trên nền tông, chip/nút viên thuốc, header lớn thu gọn khi cuộn, **giữ Drawer làm menu phụ** (mở từ avatar).
+- Bộ motion dùng chung `lib/widgets/motion/`: token thời lượng/curve, `AppFadeSlideIn`, `AppPressable`, `AppAnimatedSwitcher`, chuyển trang fade-through/shared-axis, header co giãn, badge bật, checkbox gạch chữ, skeleton shimmer; tôn trọng reduce motion.
+
 ## 4. Thiết kế từng tab (tóm tắt)
 
-**Trang chủ**
+**Trang chủ** (bỏ lưới lối tắt; thêm "Việc cần làm hôm nay")
 1. Lời chào + chuỗi ngày học (streak) + điểm xu.
 2. `LiveNowSection` (ẩn khi không có).
 3. Thẻ "Học tiếp" (hoặc "Khám phá khoá học" khi chưa có).
 4. "Hôm nay": lịch học, bài tập sắp hạn (tối đa 3), mục tiêu ngày; mỗi mục có "Xem tất cả" sang đúng tab/phân đoạn.
-5. Lưới lối tắt 4×2: Bài tập, Điểm, Điểm danh, Diễn đàn, Cuộc thi, Bảng xếp hạng, Ví xu, Đã lưu.
+5. Lưới lối tắt 4×2: Bài tập, Điểm, Điểm danh, Diễn đàn, Cuộc thi, Bạn bè, Ví xu, Đã lưu.
 6. Thành tích gần đây (rút gọn).
 
 **Học tập**: phân đoạn trên cùng; "Khoá học" giữ bộ lọc hiện có; "Bài tập" dùng lại màn danh sách bài tập (lọc cần làm / đã nộp / đã chấm, báo bài nộp trên web); "Điểm"; "Đã lưu".
 
 **Lịch**: lịch + danh sách buổi trong ngày; mục "Điểm danh" thành thẻ có tỉ lệ chuyên cần, bấm vào xem chi tiết; mục tiêu ngày giữ nguyên.
 
-**Cộng đồng**: phân đoạn; Diễn đàn có nút tạo bài nổi; Cuộc thi chia "Đang diễn ra / Sắp tới / Đã tham gia".
+**Cộng đồng**: phân đoạn cuộn ngang; Diễn đàn có nút tạo bài nổi; Nhóm có nút tạo nhóm; Bạn bè có badge lời mời trên nhãn; Cuộc thi chia "Đang diễn ra / Sắp tới / Đã tham gia".
 
 **Tôi**: thẻ hồ sơ (avatar, tên, cấp độ, xu) → các nhóm menu như mục 2.1.
 
@@ -86,9 +91,9 @@ Chia gói song song (Claude agent làm, Codex review chéo từng gói, như đ�
 |---|---|---|---|
 | 0 | U0 (làm trước, 1 agent) | Bộ component dùng chung + `StudentTab` mới + shell 5 tab + header mới, bỏ drawer | `lib/widgets/app_surface/**`, `teacher_surface.dart`, `teacher_widgets.dart`, `student_shell.dart`, `student_app_header.dart`, `app_drawer.dart` |
 | 1 | U1 | Trang chủ | `presentation/home/**` |
-| 1 | U2 | Học tập (phân đoạn + bài tập, điểm, đã lưu) | `presentation/{learning,assignments,grades,bookmark}/**` |
+| 1 | U2 | Học tập (phân đoạn + bài tập, điểm, đã lưu) | `presentation/{learning,assignments,grades,bookmark}/**` (live room giữ nguyên) |
 | 1 | U3 | Lịch + điểm danh | `presentation/{schedule,attendance}/**` |
-| 1 | U4 | Cộng đồng | `presentation/{discussions,leaderboard,contests}/**` |
+| 1 | U4 | Cộng đồng | `presentation/{discussions,groups,friends,leaderboard,contests}/**` |
 | 1 | U5 | Tôi | `presentation/{profile,achievement,wallet,family,settings,public_profile,portfolio}/**` |
 | 2 | Review | Codex review chéo từng gói → sửa | — |
 | 3 | Kiểm thử | Cập nhật test bị ảnh hưởng, chạy toàn bộ test, analyze, thêm ca test điều hướng mới vào bộ test case, chạy app kiểm tay | `test/**`, `docs/testing/student-role/**` |
@@ -114,6 +119,8 @@ Quy tắc: không đổi bloc/repository/API trừ khi cần cho giao diện; ch
 - [ ] Màn được sửa không còn chuỗi tiếng Việt viết cứng (chuyển English hiển thị đúng).
 - [ ] `flutter analyze` 0 error/warning; toàn bộ test pass; Codex review không còn blocker/major.
 
-## 8. Câu hỏi còn mở
-- Có giữ lại màn Portfolio (hiện chỉ có dữ liệu mẫu, ẩn ở QA/prod) trong tab Tôi không, hay chờ backend có API?
-- Lưới lối tắt Trang chủ: 8 mục như trên có đúng ưu tiên của bạn chưa?
+## 8. Quyết định đã chốt (01/12/2026)
+- Portfolio: giữ hành vi hiện tại (ẩn ở QA/prod vì backend chưa có API).
+- Lối tắt Trang chủ: Bài tập, Điểm, Điểm danh, Diễn đàn, Cuộc thi, Bạn bè, Ví xu, Đã lưu (Tin nhắn ở header).
+- Không thanh toán, không AI, không chia sẻ màn hình trên mobile (giữ như cũ).
+- Review bằng Claude review agent; test commit trong commit `test(...)` riêng.
