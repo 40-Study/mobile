@@ -35,18 +35,31 @@ class ContributionGrid extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(l10n.learningActivity,
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  l10n.learningActivity,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: cs.primaryContainer,
                   borderRadius: AppRadius.borderSm,
                 ),
-                child: Text(l10n.daysLearned(totalDays),
-                    style: tt.labelMedium
-                        ?.copyWith(color: cs.primary, fontWeight: FontWeight.w600)),
+                child: Text(
+                  l10n.daysLearned(totalDays),
+                  style: tt.labelMedium?.copyWith(
+                    color: cs.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -83,7 +96,8 @@ class ContributionGrid extends StatelessWidget {
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           final cellSize =
-                              (constraints.maxWidth - (_weeks - 1) * 3) / _weeks;
+                              (constraints.maxWidth - (_weeks - 1) * 3) /
+                              _weeks;
                           final size = cellSize.clamp(12.0, 18.0);
 
                           return Column(
@@ -94,13 +108,18 @@ class ContributionGrid extends StatelessWidget {
                                   child: Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
-                                    children: List.generate(_weeks, (weekIndex) {
+                                    children: List.generate(_weeks, (
+                                      weekIndex,
+                                    ) {
                                       final index = weekIndex * 7 + dayIndex;
                                       final level = index < contributions.length
                                           ? contributions[index]
                                           : 0;
                                       return ContributionCell(
-                                          level: level, size: size, cs: cs);
+                                        level: level,
+                                        size: size,
+                                        cs: cs,
+                                      );
                                     }),
                                   ),
                                 );
@@ -119,16 +138,23 @@ class ContributionGrid extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(l10n.less, style: tt.labelSmall?.copyWith(color: cs.onSurface)),
+              Text(
+                l10n.less,
+                style: tt.labelSmall?.copyWith(color: cs.onSurface),
+              ),
               AppSpacing.hGap8,
               ...List.generate(
-                  5,
-                  (i) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: ContributionCell(level: i, size: 14, cs: cs),
-                      )),
+                5,
+                (i) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: ContributionCell(level: i, size: 14, cs: cs),
+                ),
+              ),
               AppSpacing.hGap8,
-              Text(l10n.more, style: tt.labelSmall?.copyWith(color: cs.onSurface)),
+              Text(
+                l10n.more,
+                style: tt.labelSmall?.copyWith(color: cs.onSurface),
+              ),
             ],
           ),
         ],

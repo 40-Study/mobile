@@ -2,6 +2,7 @@ export 'family_insight_item.dart';
 export 'family_scope_child.dart';
 export 'parent_alert_item.dart';
 export 'parent_analytics_data.dart';
+export 'parent_child_api_models.dart';
 export 'parent_class_detail_model.dart';
 export 'parent_course_progress_model.dart';
 export 'parent_course_recommendation_models.dart';

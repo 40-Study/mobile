@@ -102,7 +102,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SectionHeader(title: l10n.whereYouLoggedIn),
+                    // Flexible để header xuống dòng khi màn hẹp / text scale lớn
+                    Flexible(
+                      child: SectionHeader(title: l10n.whereYouLoggedIn),
+                    ),
                     if (devices.length > 1)
                       TextButton(
                         onPressed: _showLogoutAllDialog,
@@ -193,14 +196,14 @@ class _SecurityScreenState extends State<SecurityScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     if (state is SecurityPasswordChanged) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.passwordChangedSuccess)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.passwordChangedSuccess)));
     }
     if (state is SecurityLoggedOutAll) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loggedOutAllDevices)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.loggedOutAllDevices)));
       _authBloc?.add(AuthLoggedOut());
     }
     if (state is SecurityAccountUnlinked) {
@@ -211,9 +214,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
       );
     }
     if (state is SecurityFailure) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(state.message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(state.message)));
     }
   }
 

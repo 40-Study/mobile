@@ -53,6 +53,7 @@ class ParentLearningInsightsModel {
     required this.strengthContent,
     this.teacherName = 'Cô Lan',
     this.teacherSubject = 'GV Toán',
+    this.isPreview = false,
   });
 
   final String childId;
@@ -94,4 +95,7 @@ class ParentLearningInsightsModel {
   // Thông tin liên hệ GV
   final String teacherName;
   final String teacherSubject;
+
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
 }

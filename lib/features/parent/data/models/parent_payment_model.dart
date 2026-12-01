@@ -156,6 +156,7 @@ class PaymentTransactionResult {
     this.receiptPdfUrl,
     this.errorMessage,
     this.vatInfo,
+    this.isDemo = false,
   });
 
   final String transactionId; // VD: "TXN-2026-99120"
@@ -170,4 +171,6 @@ class PaymentTransactionResult {
   final String? receiptPdfUrl;
   final String? errorMessage;
   final VatInvoiceRequestInfo? vatInfo;
+  // true = kết quả mô phỏng preview, không phải giao dịch thật từ server
+  final bool isDemo;
 }

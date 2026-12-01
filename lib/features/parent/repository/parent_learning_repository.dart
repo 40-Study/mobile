@@ -1,4 +1,5 @@
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
 import 'package:study/features/parent/data/models/parent_course_recommendation_models.dart';
@@ -24,8 +25,14 @@ abstract class ParentLearningRepository {
     String? childId,
   });
 
-  /// Lấy báo cáo phân tích sư phạm chuyên sâu của con (Learning Insights)
+  /// Báo cáo insight mẫu (chỉ con demo khi preview); null = dùng API thật
   Future<ParentLearningInsightsModel?> getLearningInsights(String childId);
+
+  /// Insight thật `GET /insights?period=` của con; lỗi API ném ra
+  Future<ParentChildInsightsModel> getChildInsights(
+    String childId, {
+    String period = 'week',
+  });
 
   /// Lấy danh sách khóa học đề xuất cá nhân hoá cho con
   Future<List<ParentRecommendedCourseItem>> getRecommendedCourses(
@@ -38,8 +45,8 @@ abstract class ParentLearningRepository {
     String? childId,
   });
 
-  /// Lấy danh sách bài tập về nhà của con
-  Future<List<ParentHomeworkItem>> getHomeworkList(String childId);
+  /// Lấy danh sách bài tập về nhà của con, kèm cờ tải đủ/thiếu trang
+  Future<ParentHomeworkListData> getHomeworkList(String childId);
 
   /// Lấy thông tin chi tiết một bài tập về nhà cụ thể
   Future<ParentHomeworkDetailModel?> getHomeworkDetail(

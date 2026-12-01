@@ -40,55 +40,69 @@ class QuestionCard extends StatelessWidget {
           // Minimalist Meta Strip
           Row(
             children: [
-              // 1. Text Tracking Chữ hoa: Câu X / Y
-              Text(
-                'Câu $questionNumber / $totalQuestions',
-                style: tt.labelSmall?.copyWith(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.6,
-                  color: cs.slate500,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-
-              // 2. Micro-badge "Chọn nhiều đáp án" (Indigo Slate thanh nhã)
-              if (isMultipleChoice) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEEF2FF), // Indigo 50
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: const Color(0xFFC7D2FE).withValues(alpha: 0.6),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.checklist_rounded,
-                        size: 13,
-                        color: Color(0xFF4F46E5), // Indigo 600
+              // Số câu + badge co giãn/xuống dòng khi màn hẹp, chữ lớn
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    // 1. Text Tracking Chữ hoa: Câu X / Y
+                    Text(
+                      'Câu $questionNumber / $totalQuestions',
+                      style: tt.labelSmall?.copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                        color: cs.slate500,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                      const SizedBox(width: 3),
-                      Text(
-                        'Chọn nhiều đáp án',
-                        style: tt.labelSmall?.copyWith(
-                          color: const Color(0xFF4F46E5),
-                          fontWeight: FontWeight.w700,
-                          fontSize: 10.5,
+                    ),
+
+                    // 2. Micro-badge "Chọn nhiều đáp án" (Indigo Slate thanh nhã)
+                    if (isMultipleChoice)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEEF2FF), // Indigo 50
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: const Color(
+                              0xFFC7D2FE,
+                            ).withValues(alpha: 0.6),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.checklist_rounded,
+                              size: 13,
+                              color: Color(0xFF4F46E5), // Indigo 600
+                            ),
+                            const SizedBox(width: 3),
+                            // Màn hẹp + chữ lớn: nhãn xuống dòng thay vì tràn
+                            Flexible(
+                              child: Text(
+                                'Chọn nhiều đáp án',
+                                style: tt.labelSmall?.copyWith(
+                                  color: const Color(0xFF4F46E5),
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 10.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-              ],
-
-              const Spacer(),
+              ),
+              const SizedBox(width: 8),
 
               // 3. Squircle Bookmark Button
               if (onToggleFlag != null)
@@ -98,7 +112,9 @@ class QuestionCard extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 5),
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: isFlagged
                           ? const Color(0xFFFFFBEB) // Amber 50

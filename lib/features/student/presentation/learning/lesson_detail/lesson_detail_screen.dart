@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/course/repository/note_repository.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
+import 'package:study/features/student/bloc/discussions/discussion_list_cubit.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/lesson/lesson_state.dart';
-import 'package:study/features/student/data/models/models.dart';
-import 'package:study/features/student/data/quiz_result_storage.dart';
+import 'package:study/features/student/bloc/lesson_notes/lesson_notes_cubit.dart';
+import 'package:study/features/student/data/discussions/discussions_repository.dart';
+import 'package:study/features/student/presentation/discussions/lesson_qna_section.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail/widgets/widgets.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
+import 'package:study/features/student/presentation/learning/widgets/open_lesson_certificate.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class LessonDetailScreen extends StatefulWidget {
@@ -17,8 +26,14 @@ class LessonDetailScreen extends StatefulWidget {
     this.sectionNumber = 1,
     this.lessonInSection = 1,
     this.onNavigate,
+    this.courseId,
+    this.enrollmentId,
+    this.returnCertificateRequest = false,
   });
 
+  final String? courseId;
+  final String? enrollmentId;
+  final bool returnCertificateRequest;
   final int currentIndex;
   final int totalLessons;
   final int sectionNumber;
@@ -33,16 +48,24 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   bool _videoWatched = false;
+  List<List<int>>? _playedRanges;
+  int? _videoDurationSeconds;
+  bool _navigateAfterCompletion = false;
+  bool _refreshQuizOnReturn = false;
+
+  // Giây video cho mốc ghi chú; player chưa expose position nên còn null
+  final ValueNotifier<int?> _videoPosition = ValueNotifier<int?>(null);
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _videoPosition.dispose();
     super.dispose();
   }
 
@@ -53,53 +76,73 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     int? durationSeconds,
   }) {
     // Bloc handles repo call, state update triggers dialog via BlocConsumer listener
-    context.read<LessonBloc>().add(LessonCompleted(
-      playedRanges: playedRanges,
-      durationSeconds: durationSeconds,
-    ));
+    context.read<LessonBloc>().add(
+      LessonCompleted(
+        playedRanges: playedRanges,
+        durationSeconds: durationSeconds,
+      ),
+    );
   }
 
-  void _showCourseCompletedDialog() {
+  void _showCourseCompletedDialog(LessonSuccess state) {
+    // Mở từ Course Detail thì chỉ pop(true), course detail tự có enrollment
+    final canOpenCertificate =
+        widget.returnCertificateRequest ||
+        (widget.courseId?.trim().isNotEmpty ?? false) ||
+        (widget.enrollmentId?.trim().isNotEmpty ?? false);
     showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Chúc mừng!'),
-        content: const Text(
-            'Bạn đã hoàn thành khóa học!\n\nChứng chỉ của bạn đã sẵn sàng.'),
+        title: Text(AppLocalizations.of(ctx)!.studentLessonCongratsTitle),
+        content: Text(
+          canOpenCertificate
+              ? AppLocalizations.of(
+                  ctx,
+                )!.studentLessonCourseCompletedWithCertificate
+              : AppLocalizations.of(ctx)!.studentLessonCourseCompleted,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Đóng'),
+            child: Text(AppLocalizations.of(ctx)!.studentLessonCloseButton),
           ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pop(context);
-              // TODO: Navigate to certificate screen
-            },
-            child: const Text('Xem chứng chỉ'),
-          ),
+          if (canOpenCertificate)
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                if (widget.returnCertificateRequest) {
+                  Navigator.pop(context, true);
+                } else {
+                  openLessonCertificate(
+                    context,
+                    state.lesson,
+                    courseId: widget.courseId,
+                    enrollmentId: widget.enrollmentId,
+                  );
+                }
+              },
+              child: Text(AppLocalizations.of(ctx)!.viewCertificateButton),
+            ),
         ],
       ),
     );
   }
 
-  Future<int> _countCompletedQuizzes(List<QuizModel> quizzes) async {
-    var count = 0;
-    for (final quiz in quizzes) {
-      if (await QuizResultStorage.hasResult(quiz.id)) count++;
+  void _onQuizFinished() {
+    setState(() => _refreshQuizOnReturn = true);
+  }
+
+  Future<void> _onNextPressed(
+    BuildContext context,
+    LessonSuccess state,
+    bool hasNext,
+  ) async {
+    if (state.quizzesUnavailable) {
+      _tabController.animateTo(2);
+      return;
     }
-    return count;
-  }
-
-  Future<void> _checkAllQuizzesComplete(BuildContext context, String lessonId, List<QuizModel> quizzes) async {
-    if (quizzes.isEmpty) return;
-    final completed = await _countCompletedQuizzes(quizzes);
-    if (completed >= quizzes.length) _markComplete(context, lessonId);
-  }
-
-  Future<void> _onNextPressed(BuildContext context, LessonSuccess state, bool hasNext) async {
+    if (state.isCompleting) return;
     if (!_videoWatched && state.videoUrl != null) {
       final confirm = await _showSkipVideoDialog();
       if (confirm != true) return;
@@ -107,85 +150,167 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
 
     final quizzes = state.quizzes;
     if (quizzes.isNotEmpty) {
-      final completed = await _countCompletedQuizzes(quizzes);
+      if (!context.mounted) return;
+      // Chỉ đếm quiz server đã xác nhận đạt, không tin cache
+      final latest = context.read<LessonBloc>().state;
+      final completed = latest is LessonSuccess
+          ? latest.verifiedCompletedQuizCount
+          : 0;
       if (completed < quizzes.length) {
         final confirm = await _showSkipQuizDialog(quizzes.length - completed);
         if (confirm != true) return;
       }
     }
 
-    _markComplete(context, state.lesson.id);
-    if (hasNext) widget.onNavigate?.call(1);
+    if (!context.mounted) return;
+    final latest = context.read<LessonBloc>().state;
+    if (latest is! LessonSuccess || latest.lesson.id != state.lesson.id) return;
+    if (latest.isCompleted) {
+      if (hasNext) widget.onNavigate?.call(1);
+      return;
+    }
+    if (latest.isCompleting || latest.quizzesUnavailable) return;
+    _navigateAfterCompletion = hasNext;
+    _markComplete(
+      context,
+      state.lesson.id,
+      playedRanges: _playedRanges,
+      durationSeconds: _videoDurationSeconds,
+    );
   }
 
   Future<bool?> _showSkipVideoDialog() {
     return showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Chưa xem hết video'),
-        content: const Text(
-            'Bạn chưa xem đủ 80% thời lượng video bài học.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx, false);
-              _tabController.animateTo(0);
-            },
-            child: const Text('Xem tiếp'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Bỏ qua'),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx)!;
+        return AlertDialog(
+          title: Text(l10n.studentLessonVideoUnwatchedTitle),
+          content: Text(l10n.studentLessonVideoUnwatchedMessage),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx, false);
+                _tabController.animateTo(0);
+              },
+              child: Text(l10n.studentLessonKeepWatching),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.studentLessonSkip),
+            ),
+          ],
+        );
+      },
     );
   }
 
   Future<bool?> _showSkipQuizDialog(int remaining) {
     return showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Chưa hoàn thành bài tập'),
-        content: Text(
-            'Bạn còn $remaining bài tập chưa hoàn thành.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx, false);
-              _tabController.animateTo(2);
-            },
-            child: const Text('Làm bài tập'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Bỏ qua'),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx)!;
+        return AlertDialog(
+          title: Text(l10n.studentLessonQuizIncompleteTitle),
+          content: Text(l10n.studentLessonQuizIncompleteMessage(remaining)),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx, false);
+                _tabController.animateTo(2);
+              },
+              child: Text(l10n.studentLessonDoExercises),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.studentLessonSkip),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    if (isCurrent && _refreshQuizOnReturn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            !_refreshQuizOnReturn ||
+            ModalRoute.of(context)?.isCurrent == false) {
+          return;
+        }
+        _refreshQuizOnReturn = false;
+        context.read<LessonBloc>().add(
+          const LessonQuizProgressRefreshed(completeIfAllPassed: true),
+        );
+      });
+    }
+    final auth = context.read<AuthBloc?>();
+    final page = Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: BlocConsumer<LessonBloc, LessonState>(
         listenWhen: (prev, curr) =>
             curr is LessonSuccess &&
-            curr.courseCompleted &&
-            (prev is! LessonSuccess || !prev.courseCompleted),
-        listener: (context, state) => _showCourseCompletedDialog(),
+            ((prev is LessonSuccess &&
+                    prev.isCompleting &&
+                    !curr.isCompleting) ||
+                (curr.courseCompleted &&
+                    (prev is! LessonSuccess || !prev.courseCompleted))),
+        listener: (context, state) {
+          if (state is! LessonSuccess) return;
+          final navigate = _navigateAfterCompletion;
+          _navigateAfterCompletion = false;
+          final error = state.completionError;
+          if (error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(learningFailureMessage(context, error))),
+            );
+            return;
+          }
+          if (state.courseCompleted) {
+            _showCourseCompletedDialog(state);
+          } else if (navigate && state.isCompleted) {
+            widget.onNavigate?.call(1);
+          } else if (navigate && !state.isCompleted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  AppLocalizations.of(context)!.studentLessonNotCompleted,
+                ),
+              ),
+            );
+          }
+        },
         builder: (context, state) {
           return switch (state) {
             LessonInitial() || LessonInProgress() => const Center(
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            LessonFailure(:final message) => _buildError(context, message),
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            LessonFailure(:final failure) => _buildError(
+              context,
+              learningFailureMessage(context, failure),
+            ),
             LessonSuccess() => _buildContent(context, state),
           };
         },
       ),
+    );
+    if (auth == null) return page;
+    return BlocListener<AuthBloc, AuthState>(
+      bloc: auth,
+      listenWhen: (previous, current) =>
+          previous is AuthAuthenticated &&
+          (current is! AuthAuthenticated ||
+              previous.user.id != current.user.id ||
+              previous.activeProfile?.id != current.activeProfile?.id),
+      listener: (context, _) {
+        _navigateAfterCompletion = false;
+        _refreshQuizOnReturn = false;
+        context.read<LessonBloc>().add(const LessonSessionChanged());
+      },
+      child: page,
     );
   }
 
@@ -208,11 +333,14 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
             const Spacer(),
             Icon(Icons.error_outline_rounded, size: 48, color: cs.error),
             AppSpacing.vGap16,
-            Text(message, style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            Text(
+              message,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
             AppSpacing.vGap24,
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Quay lại'),
+              child: Text(AppLocalizations.of(context)!.goBack),
             ),
             const Spacer(),
           ],
@@ -221,9 +349,54 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     );
   }
 
+  // Cubit theo lesson + user, lazy nên chỉ gọi API khi mở tab Ghi chú
+  Widget _buildNotesTab(BuildContext context, LessonSuccess state) {
+    final auth = context.read<AuthBloc?>()?.state;
+    final viewerId = auth is AuthAuthenticated ? auth.user.id : '';
+    return BlocProvider<LessonNotesCubit>(
+      key: ValueKey('notes-${state.lesson.id}-$viewerId'),
+      create: (_) =>
+          LessonNotesCubit(diContainer<NoteRepository>(), state.lesson.id)
+            ..load(),
+      child: LessonNotesSection(
+        positionSeconds: state.videoUrl != null ? _videoPosition : null,
+      ),
+    );
+  }
+
+  // Hỏi đáp theo lesson + user, lazy như tab Ghi chú
+  Widget _buildQnaTab(BuildContext context, LessonSuccess state) {
+    final auth = context.read<AuthBloc?>()?.state;
+    final viewerId = auth is AuthAuthenticated ? auth.user.id : '';
+    return BlocProvider<DiscussionListCubit>(
+      key: ValueKey('qna-${state.lesson.id}-$viewerId'),
+      create: (_) => DiscussionListCubit(
+        diContainer<DiscussionsRepository>(),
+        lessonId: state.lesson.id,
+      )..load(),
+      child: const LessonQnaSection(),
+    );
+  }
+
+  // Bookmark theo khóa của bài, wishlist gắn với user nên key theo viewer
+  Widget? _buildBookmark(BuildContext context, LessonSuccess state) {
+    final courseId = widget.courseId?.trim() ?? '';
+    if (courseId.isEmpty) return null;
+    final viewerId = context.select<AuthBloc?, String>((bloc) {
+      final auth = bloc?.state;
+      return auth is AuthAuthenticated ? auth.user.id : '';
+    });
+    return BlocProvider<CourseWishlistCubit>(
+      key: ValueKey('bookmark-$courseId-$viewerId'),
+      create: (_) => diContainer<CourseWishlistCubit>()..load(),
+      child: LessonBookmarkButton(courseId: courseId),
+    );
+  }
+
   Widget _buildContent(BuildContext context, LessonSuccess state) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final bookmark = _buildBookmark(context, state);
 
     return Column(
       children: [
@@ -240,7 +413,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 ),
                 Expanded(
                   child: Text(
-                    'Bài ${widget.currentIndex + 1}. ${state.lesson.title}',
+                    AppLocalizations.of(context)!.studentW1LessonHeaderTitle(
+                      widget.currentIndex + 1,
+                      state.lesson.title,
+                    ),
                     style: tt.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: cs.slate900,
@@ -250,14 +426,8 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                     textAlign: TextAlign.center,
                   ),
                 ),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.bookmark_outline_rounded, color: cs.slate600),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.more_horiz_rounded, color: cs.slate600),
-                ),
+                // Ghi chú/Hỏi đáp đã có tab riêng nên không cần menu more
+                ?bookmark,
               ],
             ),
           ),
@@ -265,12 +435,23 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
 
         // Video player
         ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.4),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.4,
+          ),
           child: LessonVideoPlayer(
             videoUrl: state.videoUrl,
+            // Cập nhật mốc cho ghi chú (ValueNotifier, không rebuild màn)
+            onPositionChanged: (seconds) => _videoPosition.value = seconds,
             onProgressThreshold: (ranges, duration) {
               _videoWatched = true;
-              _markComplete(context, state.lesson.id, playedRanges: ranges, durationSeconds: duration);
+              _playedRanges = ranges;
+              _videoDurationSeconds = duration;
+              _markComplete(
+                context,
+                state.lesson.id,
+                playedRanges: ranges,
+                durationSeconds: duration,
+              );
             },
           ),
         ),
@@ -278,7 +459,11 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
         // Tabs
         Container(
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3))),
+            border: Border(
+              bottom: BorderSide(
+                color: cs.outlineVariant.withValues(alpha: 0.3),
+              ),
+            ),
           ),
           child: TabBar(
             controller: _tabController,
@@ -288,11 +473,27 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
             indicatorWeight: 3,
             labelStyle: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
             unselectedLabelStyle: tt.labelMedium,
-            tabs: const [
-              Tab(icon: Icon(Icons.menu_book_outlined, size: 20), text: 'Nội dung'),
-              Tab(icon: Icon(Icons.description_outlined, size: 20), text: 'Tài liệu'),
-              Tab(icon: Icon(Icons.edit_outlined, size: 20), text: 'Bài tập'),
-              Tab(icon: Icon(Icons.sticky_note_2_outlined, size: 20), text: 'Ghi chú'),
+            tabs: [
+              Tab(
+                icon: const Icon(Icons.menu_book_outlined, size: 20),
+                text: AppLocalizations.of(context)!.studentLessonTabContent,
+              ),
+              Tab(
+                icon: const Icon(Icons.description_outlined, size: 20),
+                text: AppLocalizations.of(context)!.studentLessonTabDocuments,
+              ),
+              Tab(
+                icon: const Icon(Icons.edit_outlined, size: 20),
+                text: AppLocalizations.of(context)!.studentLessonTabExercises,
+              ),
+              Tab(
+                icon: const Icon(Icons.sticky_note_2_outlined, size: 20),
+                text: AppLocalizations.of(context)!.studentLessonTabNotes,
+              ),
+              Tab(
+                icon: const Icon(Icons.forum_outlined, size: 20),
+                text: AppLocalizations.of(context)!.studentDiscussionLessonTab,
+              ),
             ],
           ),
         ),
@@ -307,12 +508,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 sectionNumber: widget.sectionNumber,
                 lessonInSection: widget.lessonInSection,
               ),
-              const LessonDocumentsSection(),
+              LessonDocumentsSection(lessonId: state.lesson.id),
               LessonExerciseSection(
                 state: state,
-                onQuizComplete: () => _checkAllQuizzesComplete(context, state.lesson.id, state.quizzes),
+                onQuizComplete: _onQuizFinished,
               ),
-              const LessonNotesSection(),
+              _buildNotesTab(context, state),
+              _buildQnaTab(context, state),
             ],
           ),
         ),
@@ -322,7 +524,11 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
           currentIndex: widget.currentIndex,
           totalLessons: widget.totalLessons,
           onPrevious: () => widget.onNavigate?.call(-1),
-          onNext: () => _onNextPressed(context, state, widget.currentIndex < widget.totalLessons - 1),
+          onNext: () => _onNextPressed(
+            context,
+            state,
+            widget.currentIndex < widget.totalLessons - 1,
+          ),
         ),
       ],
     );

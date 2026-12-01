@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
+import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 
 class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
@@ -11,11 +12,14 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     on<ParentHomeStarted>(_onStarted);
     on<ParentHomeChildSelected>(_onChildSelected);
     on<ParentHomeRefreshed>(_onRefreshed);
+    on<ParentHomeChildrenChanged>(_onChildrenChanged);
     on<ParentHomeSectionRetried>(_onSectionRetried);
   }
 
   final ParentHomeRepository _repository;
   String? _selectedChildId;
+  // Phiên tải theo con đang chọn; response của phiên cũ bị bỏ
+  int _loadSeq = 0;
 
   Future<void> _onStarted(
     ParentHomeStarted event,
@@ -31,6 +35,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     _selectedChildId = event.childId;
     final currentState = state;
     if (currentState is ParentHomeSuccess) {
+      final seq = ++_loadSeq;
       emit(
         currentState.copyWith(
           selectedChildId: _selectedChildId,
@@ -40,7 +45,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           analyticsStatus: HomeSectionStatus.loading,
         ),
       );
-      await _loadSectionsIndependently(emit);
+      await _loadSectionsIndependently(emit, seq);
     } else {
       await _initializeDashboard(emit);
     }
@@ -52,6 +57,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
   ) async {
     final currentState = state;
     if (currentState is ParentHomeSuccess) {
+      final seq = ++_loadSeq;
       emit(
         currentState.copyWith(
           alertsStatus: HomeSectionStatus.loading,
@@ -59,10 +65,48 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           analyticsStatus: HomeSectionStatus.loading,
         ),
       );
-      await _loadSectionsIndependently(emit);
+      // Kéo làm mới cũng sync list con (vd. con vừa accept trên web)
+      try {
+        final children = await _repository.getChildren();
+        if (seq != _loadSeq) return;
+        _resolveSelectedChild(children);
+        final current = state;
+        if (current is ParentHomeSuccess) {
+          emit(
+            current.copyWith(
+              children: children,
+              selectedChildId: _selectedChildId,
+              clearSelectedChild: _selectedChildId == null,
+              clearChildrenSyncFailure: true,
+            ),
+          );
+        }
+      } catch (e) {
+        if (seq != _loadSeq) return;
+        // Lỗi list con: giữ list cũ nhưng lưu Failure để UI báo + retry
+        final current = state;
+        if (current is ParentHomeSuccess) {
+          emit(
+            current.copyWith(
+              childrenSyncFailure: e is Failure ? e : const UnknownFailure(),
+            ),
+          );
+        }
+      }
+      if (seq != _loadSeq) return;
+      await _loadSectionsIndependently(emit, seq);
     } else {
       await _initializeDashboard(emit);
     }
+  }
+
+  Future<void> _onChildrenChanged(
+    ParentHomeChildrenChanged event,
+    Emitter<ParentHomeState> emit,
+  ) async {
+    // Chưa Started thì để Started tự load, tránh gọi API thừa
+    if (state is ParentHomeInitial) return;
+    await _initializeDashboard(emit);
   }
 
   Future<void> _onSectionRetried(
@@ -71,6 +115,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
   ) async {
     final currentState = state;
     if (currentState is! ParentHomeSuccess) return;
+    // Retry thuộc phiên hiện tại, không mở phiên mới
+    final seq = _loadSeq;
 
     switch (event.section) {
       case ParentHomeSection.alerts:
@@ -80,7 +126,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
             alertsErrorMessage: null,
           ),
         );
-        await _fetchAlerts(emit);
+        await _fetchAlerts(emit, seq);
       case ParentHomeSection.schedules:
         emit(
           currentState.copyWith(
@@ -88,7 +134,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
             schedulesErrorMessage: null,
           ),
         );
-        await _fetchSchedules(emit);
+        await _fetchSchedules(emit, seq);
       case ParentHomeSection.analytics:
         emit(
           currentState.copyWith(
@@ -96,14 +142,17 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
             analyticsErrorMessage: null,
           ),
         );
-        await _fetchAnalytics(emit);
+        await _fetchAnalytics(emit, seq);
     }
   }
 
   Future<void> _initializeDashboard(Emitter<ParentHomeState> emit) async {
+    final seq = ++_loadSeq;
     emit(const ParentHomeLoading());
     try {
       final children = await _repository.getChildren();
+      if (seq != _loadSeq) return;
+      _resolveSelectedChild(children);
       emit(
         ParentHomeSuccess(
           children: children,
@@ -113,24 +162,38 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           analyticsStatus: HomeSectionStatus.loading,
         ),
       );
-      await _loadSectionsIndependently(emit);
+      await _loadSectionsIndependently(emit, seq);
     } catch (e) {
+      if (seq != _loadSeq) return;
       emit(ParentHomeFailure(_formatErrorMessage(e)));
     }
   }
 
-  Future<void> _loadSectionsIndependently(Emitter<ParentHomeState> emit) async {
+  // Con đang chọn đã bị gỡ → fallback con đầu tiên (hoặc null nếu hết con)
+  void _resolveSelectedChild(List<FamilyScopeChild> children) {
+    if (_selectedChildId != null &&
+        !children.any((c) => c.id == _selectedChildId)) {
+      _selectedChildId = children.firstOrNull?.id;
+    }
+  }
+
+  Future<void> _loadSectionsIndependently(
+    Emitter<ParentHomeState> emit,
+    int seq,
+  ) async {
     // Tải song song cả 3 khối, lỗi ở khối nào xử lý riêng ở khối đó
     await Future.wait([
-      _fetchAlerts(emit),
-      _fetchSchedules(emit),
-      _fetchAnalytics(emit),
+      _fetchAlerts(emit, seq),
+      _fetchSchedules(emit, seq),
+      _fetchAnalytics(emit, seq),
     ]);
   }
 
-  Future<void> _fetchAlerts(Emitter<ParentHomeState> emit) async {
+  Future<void> _fetchAlerts(Emitter<ParentHomeState> emit, int seq) async {
     try {
       final alerts = await _repository.getAlerts(childId: _selectedChildId);
+      // Response của con/phiên cũ → bỏ
+      if (seq != _loadSeq) return;
       final current = state;
       if (current is ParentHomeSuccess) {
         emit(
@@ -142,6 +205,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         );
       }
     } catch (e) {
+      // Response của con/phiên cũ → bỏ
+      if (seq != _loadSeq) return;
       final current = state;
       if (current is ParentHomeSuccess) {
         emit(
@@ -154,10 +219,12 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     }
   }
 
-  Future<void> _fetchSchedules(Emitter<ParentHomeState> emit) async {
+  Future<void> _fetchSchedules(Emitter<ParentHomeState> emit, int seq) async {
     try {
       final schedules =
           await _repository.getSchedules(childId: _selectedChildId);
+      // Response của con/phiên cũ → bỏ
+      if (seq != _loadSeq) return;
       final current = state;
       if (current is ParentHomeSuccess) {
         emit(
@@ -169,6 +236,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         );
       }
     } catch (e) {
+      // Response của con/phiên cũ → bỏ
+      if (seq != _loadSeq) return;
       final current = state;
       if (current is ParentHomeSuccess) {
         emit(
@@ -181,11 +250,13 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     }
   }
 
-  Future<void> _fetchAnalytics(Emitter<ParentHomeState> emit) async {
+  Future<void> _fetchAnalytics(Emitter<ParentHomeState> emit, int seq) async {
     try {
       final analyticsList =
           await _repository.getAnalyticsList(childId: _selectedChildId);
       final singleAnalytics = analyticsList.firstOrNull;
+      // Response của con/phiên cũ → bỏ
+      if (seq != _loadSeq) return;
       final current = state;
       if (current is ParentHomeSuccess) {
         emit(
@@ -198,6 +269,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         );
       }
     } catch (e) {
+      // Response của con/phiên cũ → bỏ
+      if (seq != _loadSeq) return;
       final current = state;
       if (current is ParentHomeSuccess) {
         emit(

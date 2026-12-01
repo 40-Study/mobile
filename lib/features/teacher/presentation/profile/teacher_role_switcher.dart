@@ -51,7 +51,7 @@ class TeacherRoleSwitcher extends StatelessWidget {
               .map(
                 (profile) => ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(RoleUtils.getLabel(profile.roleName)),
+                  title: Text(RoleUtils.labelOf(context, profile.roleName)),
                   subtitle: profile.organizationName == null
                       ? null
                       : Text(profile.organizationName!),

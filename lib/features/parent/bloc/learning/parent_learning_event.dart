@@ -23,3 +23,8 @@ class ParentLearningChildSelected extends ParentLearningEvent {
 class ParentLearningRefreshed extends ParentLearningEvent {
   const ParentLearningRefreshed();
 }
+
+/// Danh sách con đổi (unlink / con mới accept) → reload hub.
+class ParentLearningChildrenChanged extends ParentLearningEvent {
+  const ParentLearningChildrenChanged();
+}

@@ -1,0 +1,174 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/parent/bloc/parent_link/parent_link_state.dart';
+import 'package:study/features/parent/repository/parent_link_repository.dart';
+import 'package:study/features/student/data/family_link_errors.dart';
+
+class ParentLinkCubit extends Cubit<ParentLinkState> {
+  ParentLinkCubit(this._repository) : super(const ParentLinkState());
+
+  final ParentLinkRepository _repository;
+  int _noticeSeq = 0;
+  // Bỏ response GET cũ khi có lần load mới hơn
+  int _loadSeq = 0;
+
+  Future<void> loadSentRequests() async {
+    final seq = ++_loadSeq;
+    // Giữ list cũ khi refresh, chỉ loading lần đầu
+    if (state.status != ParentLinkStatus.success) {
+      emit(
+        state.copyWith(
+          status: ParentLinkStatus.loading,
+          loadFailure: () => null,
+        ),
+      );
+    }
+    final result = await _repository.getSentRequests();
+    if (isClosed || seq != _loadSeq) return;
+    result.when(
+      success: (requests) => emit(
+        state.copyWith(
+          status: ParentLinkStatus.success,
+          sentRequests: requests,
+          loadFailure: () => null,
+        ),
+      ),
+      failure: (failure) => emit(
+        state.copyWith(
+          status: state.status == ParentLinkStatus.success
+              ? ParentLinkStatus.success
+              : ParentLinkStatus.failure,
+          loadFailure: () => failure,
+        ),
+      ),
+    );
+  }
+
+  Future<void> submit({
+    required String studentEmail,
+    required String relationship,
+    String? message,
+  }) async {
+    // Prevent duplicate request khi đang gửi/hủy
+    if (state.isBusy) return;
+
+    final validationError = _validate(studentEmail, relationship, message);
+    if (validationError != null) {
+      emit(
+        state.copyWith(
+          submitStatus: ParentLinkSubmitStatus.failure,
+          submitValidationError: () => validationError,
+          submitFailure: () => null,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        submitStatus: ParentLinkSubmitStatus.inProgress,
+        submitValidationError: () => null,
+        submitFailure: () => null,
+        notice: () => null,
+      ),
+    );
+
+    final result = await _repository.createRequest(
+      studentEmail: studentEmail.trim(),
+      relationship: relationship,
+      message: message,
+    );
+    if (isClosed) return;
+
+    final failure = result.errorOrNull;
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          submitStatus: ParentLinkSubmitStatus.failure,
+          submitFailure: () => failure,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        submitStatus: ParentLinkSubmitStatus.success,
+        notice: () => _notice(ParentLinkNoticeKind.requestSent),
+      ),
+    );
+    // Reload từ server, không tự chèn item local
+    await loadSentRequests();
+  }
+
+  Future<void> cancelRequest(String requestId) async {
+    if (state.isBusy) return;
+
+    emit(
+      state.copyWith(cancellingRequestId: () => requestId, notice: () => null),
+    );
+
+    final result = await _repository.cancelRequest(requestId);
+    if (isClosed) return;
+    final failure = result.errorOrNull;
+
+    emit(
+      state.copyWith(
+        cancellingRequestId: () => null,
+        notice: () => failure == null
+            ? _notice(ParentLinkNoticeKind.requestCancelled)
+            : _notice(ParentLinkNoticeKind.cancelFailed, failure: failure),
+      ),
+    );
+
+    // Success hoặc request đã bị xử lý ở nơi khác → sync lại list
+    if (failure == null || familyLinkFailureIsStale(failure)) {
+      await loadSentRequests();
+    }
+  }
+
+  Future<void> unlinkChild(String childId) async {
+    // Prevent duplicate request khi đang có thao tác ghi khác
+    if (state.isBusy) return;
+
+    emit(state.copyWith(unlinkingChildId: () => childId, notice: () => null));
+
+    final result = await _repository.unlinkChild(childId);
+    // Route bị đóng giữa chừng (PopScope chặn back nhưng vẫn guard)
+    if (isClosed) return;
+    final failure = result.errorOrNull;
+    // Chỉ reload khi server đã gỡ hoặc liên kết không còn active
+    final shouldSync = failure == null || familyLinkFailureIsStale(failure);
+
+    emit(
+      state.copyWith(
+        unlinkingChildId: () => null,
+        childrenSyncSeq: shouldSync ? state.childrenSyncSeq + 1 : null,
+        notice: () => failure == null
+            ? _notice(ParentLinkNoticeKind.childUnlinked)
+            : _notice(ParentLinkNoticeKind.unlinkFailed, failure: failure),
+      ),
+    );
+  }
+
+  ParentLinkValidationError? _validate(
+    String email,
+    String relationship,
+    String? message,
+  ) {
+    if (email.trim().isEmpty) return ParentLinkValidationError.emailRequired;
+    if (!isValidFamilyLinkEmail(email)) {
+      return ParentLinkValidationError.emailInvalid;
+    }
+    if (!kFamilyLinkRelationships.contains(relationship)) {
+      return ParentLinkValidationError.relationshipRequired;
+    }
+    if ((message?.trim().length ?? 0) > kFamilyLinkMessageMaxLength) {
+      return ParentLinkValidationError.messageTooLong;
+    }
+    return null;
+  }
+
+  ParentLinkNotice _notice(ParentLinkNoticeKind kind, {Failure? failure}) =>
+      ParentLinkNotice(id: ++_noticeSeq, kind: kind, failure: failure);
+}

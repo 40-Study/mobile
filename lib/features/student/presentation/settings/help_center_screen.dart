@@ -13,10 +13,7 @@ class HelpCenterScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.helpCenterTitle),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: Text(l10n.helpCenterTitle), centerTitle: false),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [
@@ -33,7 +30,11 @@ class HelpCenterScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Icon(Icons.support_agent_rounded, size: 48, color: cs.onPrimary),
+                Icon(
+                  Icons.support_agent_rounded,
+                  size: 48,
+                  color: cs.onPrimary,
+                ),
                 AppSpacing.vGap12,
                 Text(
                   l10n.helpCenterQuestion,
@@ -57,24 +58,15 @@ class HelpCenterScreen extends StatelessWidget {
           _ContactCard(
             icon: Icons.email_outlined,
             title: l10n.helpEmail,
-            subtitle: 'support@40study.com',
+            subtitle: l10n.studentHelpEmailAddress,
             onTap: () => _launchEmail(context),
           ),
           AppSpacing.vGap8,
           _ContactCard(
-            icon: Icons.phone_outlined,
-            title: l10n.helpHotline,
-            subtitle: '1900 xxxx xx',
-            onTap: () => _launchPhone(context),
-          ),
-          AppSpacing.vGap8,
-          _ContactCard(
             icon: Icons.chat_outlined,
-            title: l10n.helpLiveChat,
-            subtitle: l10n.helpLiveChatResponse,
-            onTap: () {
-              // TODO: Open chat
-            },
+            title: l10n.studentHelpUnavailable,
+            subtitle: l10n.studentHelpUnavailableDescription,
+            onTap: null,
           ),
           AppSpacing.vGap24,
 
@@ -116,16 +108,26 @@ class HelpCenterScreen extends StatelessWidget {
   }
 
   Future<void> _launchEmail(BuildContext context) async {
-    final uri = Uri(scheme: 'mailto', path: 'support@40study.com');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final uri = Uri(scheme: 'mailto', path: l10n.studentHelpEmailAddress);
+    var opened = false;
+    try {
+      opened = await launchUrl(uri);
+    } catch (_) {
+      opened = false;
     }
-  }
-
-  Future<void> _launchPhone(BuildContext context) async {
-    final uri = Uri(scheme: 'tel', path: '1900000000');
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri);
+    // Máy không có app email → báo rõ, không im lặng
+    if (!opened) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n.studentHelpEmailOpenFailed(l10n.studentHelpEmailAddress),
+            ),
+          ),
+        );
     }
   }
 }
@@ -141,7 +143,7 @@ class _ContactCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +180,9 @@ class _ContactCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      style: tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       subtitle,
@@ -187,7 +191,8 @@ class _ContactCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+              if (onTap != null)
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
             ],
           ),
         ),
@@ -233,7 +238,9 @@ class _FaqItemState extends State<_FaqItem> {
                   Expanded(
                     child: Text(
                       widget.question,
-                      style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+                      style: tt.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   Icon(

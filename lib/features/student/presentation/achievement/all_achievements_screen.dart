@@ -123,8 +123,9 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     final totalBadges = _allBadges.length;
-    final earnedCount =
-        _allBadges.where((b) => b.status == BadgeStatus.earned).length;
+    final earnedCount = _allBadges
+        .where((b) => b.status == BadgeStatus.earned)
+        .length;
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -134,7 +135,11 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
             // Top App Bar (Always visible)
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.xs,
+              ),
               child: Row(
                 children: [
                   AchievementBackButton(onTap: () => Navigator.pop(context)),
@@ -158,12 +163,8 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
                       child: AchievementsHeroBanner(
                         earnedCount: earnedCount,
                         totalBadges: totalBadges,
-                        learningCount: _countByCategory(
-                          BadgeCategory.learning,
-                        ),
-                        habitCount: _countByCategory(
-                          BadgeCategory.habit,
-                        ),
+                        learningCount: _countByCategory(BadgeCategory.learning),
+                        habitCount: _countByCategory(BadgeCategory.habit),
                         achievementCount: _countByCategory(
                           BadgeCategory.achievement,
                         ),
@@ -247,12 +248,11 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
         ? _allBadges
         : _allBadges.where((b) => b.category == cat).toList();
 
-    final earned =
-        badges.where((b) => b.status == BadgeStatus.earned).toList();
-    final inProgress =
-        badges.where((b) => b.status == BadgeStatus.inProgress).toList();
-    final locked =
-        badges.where((b) => b.status == BadgeStatus.locked).toList();
+    final earned = badges.where((b) => b.status == BadgeStatus.earned).toList();
+    final inProgress = badges
+        .where((b) => b.status == BadgeStatus.inProgress)
+        .toList();
+    final locked = badges.where((b) => b.status == BadgeStatus.locked).toList();
 
     if (badges.isEmpty) {
       return _buildEmptyState(cs);
@@ -260,6 +260,9 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
 
     return Builder(
       builder: (context) {
+        // Ô cao thêm theo text scale để thẻ huy hiệu không tràn khi chữ lớn
+        final aspect =
+            0.72 / MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
         return CustomScrollView(
           key: PageStorageKey<String>('achievements_page_${cat.name}'),
           slivers: [
@@ -268,19 +271,16 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
             // Earned Badges Section (Grid 3 Columns)
             if (earned.isNotEmpty) ...[
               SliverToBoxAdapter(
-                child: SectionHeader(
-                  title: l10n.earned,
-                  count: earned.length,
-                ),
+                child: SectionHeader(title: l10n.earned, count: earned.length),
               ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 0.72,
+                    childAspectRatio: aspect,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -305,17 +305,16 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 0.72,
+                    childAspectRatio: aspect,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
                       badge: inProgress[index],
-                      onTap: () =>
-                          _showBadgeDetail(context, inProgress[index]),
+                      onTap: () => _showBadgeDetail(context, inProgress[index]),
                     ),
                     childCount: inProgress.length,
                   ),
@@ -335,11 +334,11 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 0.72,
+                    childAspectRatio: aspect,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -379,8 +378,8 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
             children: [
               Icon(Icons.emoji_events_outlined, size: 48, color: cs.slate400),
               const SizedBox(height: 12),
-              const Text(
-                'Chưa có huy hiệu nào trong danh mục này',
+              Text(
+                AppLocalizations.of(context)!.studentW2BadgeCategoryEmpty,
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ],
@@ -438,8 +437,7 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
       final i = entry.key;
       final badge = entry.value;
 
-      final status =
-          badge.isEarned ? BadgeStatus.earned : BadgeStatus.locked;
+      final status = badge.isEarned ? BadgeStatus.earned : BadgeStatus.locked;
 
       final category = _mapCategory(badge.category);
 
@@ -452,7 +450,8 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
         icon: icons[i % icons.length],
         color: colors[i % colors.length],
         earnedAt: badge.earnedAt,
-        isNew: badge.earnedAt != null &&
+        isNew:
+            badge.earnedAt != null &&
             DateTime.now().difference(badge.earnedAt!).inDays < 7,
       );
     }).toList();

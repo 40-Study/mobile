@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Hero Banner cho màn hình Tất cả Chứng chỉ (AllCertificatesScreen)
 /// Thiết kế phẳng sáng (Flat Light Surface), không sử dụng gradient,
 /// mang phong cách công nghệ học thuật và chứng nhận năng lực số.
 class CertificatesHeroBanner extends StatelessWidget {
-  const CertificatesHeroBanner({
-    super.key,
-    required this.completedCount,
-    required this.inProgressCount,
-  });
+  const CertificatesHeroBanner({super.key, required this.issuedCount});
 
-  final int completedCount;
-  final int inProgressCount;
+  /// Số chứng chỉ đã cấp (API chỉ trả chứng chỉ đã cấp).
+  final int issuedCount;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -47,10 +45,14 @@ class CertificatesHeroBanner extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: isDark ? cs.primary.withValues(alpha: 0.15) : const Color(0xFFEFF6FF),
+                  color: isDark
+                      ? cs.primary.withValues(alpha: 0.15)
+                      : const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: isDark ? cs.primary.withValues(alpha: 0.3) : const Color(0xFFDBEAFE),
+                    color: isDark
+                        ? cs.primary.withValues(alpha: 0.3)
+                        : const Color(0xFFDBEAFE),
                     width: 0.8,
                   ),
                 ),
@@ -66,7 +68,7 @@ class CertificatesHeroBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'HỒ SƠ NĂNG LỰC HỌC THUẬT',
+                      l10n.studentCertificateHeroOverline,
                       style: TextStyle(
                         color: isDark ? cs.primary : cs.brandBlueDark,
                         fontSize: 11,
@@ -76,7 +78,7 @@ class CertificatesHeroBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Chứng Chỉ & Văn Bằng ForteX',
+                      l10n.studentCertificateHeroTitle,
                       style: TextStyle(
                         color: cs.slate900,
                         fontSize: 15,
@@ -89,34 +91,51 @@ class CertificatesHeroBanner extends StatelessWidget {
                 ),
               ),
               AppSpacing.hGap8,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.4) : const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF059669).withValues(alpha: 0.5) : const Color(0xFFA7F3D0),
-                    width: 0.8,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.verified_rounded,
-                      size: 13,
-                      color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF064E3B).withValues(alpha: 0.4)
+                        : const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFF059669).withValues(alpha: 0.5)
+                          : const Color(0xFFA7F3D0),
+                      width: 0.8,
                     ),
-                    const SizedBox(width: 3),
-                    Text(
-                      'Đã xác thực',
-                      style: TextStyle(
-                        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 13,
+                        color: isDark
+                            ? const Color(0xFF34D399)
+                            : const Color(0xFF059669),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          l10n.verified,
+                          style: TextStyle(
+                            color: isDark
+                                ? const Color(0xFF34D399)
+                                : const Color(0xFF059669),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -132,7 +151,9 @@ class CertificatesHeroBanner extends StatelessWidget {
               color: isDark ? cs.surfaceContainerLow : const Color(0xFFF8FAFC),
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
-                color: isDark ? cs.outlineVariant.withValues(alpha: 0.25) : const Color(0xFFE2E8F0),
+                color: isDark
+                    ? cs.outlineVariant.withValues(alpha: 0.25)
+                    : const Color(0xFFE2E8F0),
                 width: 0.8,
               ),
             ),
@@ -147,23 +168,22 @@ class CertificatesHeroBanner extends StatelessWidget {
                       color: isDark ? cs.primary : const Color(0xFF2563EB),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      '$completedCount đã cấp • $inProgressCount đang học',
-                      style: TextStyle(
-                        color: cs.slate800,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                    Flexible(
+                      child: Text(
+                        l10n.studentCertificateIssuedCount(issuedCount),
+                        style: TextStyle(
+                          color: cs.slate800,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Mã định danh bảo mật điện tử tích hợp trên hệ thống ForteX',
-                  style: TextStyle(
-                    color: cs.slate500,
-                    fontSize: 11,
-                  ),
+                  l10n.studentCertificateHeroVerifyNote,
+                  style: TextStyle(color: cs.slate500, fontSize: 11),
                 ),
               ],
             ),

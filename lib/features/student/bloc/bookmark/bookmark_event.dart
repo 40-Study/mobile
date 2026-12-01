@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/repository/wishlist_repository.dart';
 
 sealed class BookmarkEvent extends Equatable {
   const BookmarkEvent();
@@ -8,33 +8,27 @@ sealed class BookmarkEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Load (hoặc reload) wishlist từ server
 final class BookmarkStarted extends BookmarkEvent {
   const BookmarkStarted();
 }
 
-final class BookmarkFilterChanged extends BookmarkEvent {
-  const BookmarkFilterChanged(this.filter);
-
-  final BookmarkType? filter;
-
-  @override
-  List<Object?> get props => [filter];
-}
-
+/// Bỏ lưu khóa [courseId], optimistic rồi rollback nếu server lỗi
 final class BookmarkRemoved extends BookmarkEvent {
-  const BookmarkRemoved(this.id);
+  const BookmarkRemoved(this.courseId);
 
-  final String id;
+  final String courseId;
 
   @override
-  List<Object?> get props => [id];
+  List<Object?> get props => [courseId];
 }
 
-final class BookmarkAdded extends BookmarkEvent {
-  const BookmarkAdded(this.bookmark);
+/// Internal: repository báo server đã đổi wishlist (từ màn khác)
+final class BookmarkWishlistSynced extends BookmarkEvent {
+  const BookmarkWishlistSynced(this.change);
 
-  final BookmarkModel bookmark;
+  final WishlistChange change;
 
   @override
-  List<Object?> get props => [bookmark];
+  List<Object?> get props => [change];
 }

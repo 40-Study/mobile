@@ -142,22 +142,22 @@ class _MonthHeader extends StatelessWidget {
           onTap: onPrevMonth,
           tooltip: 'Tháng trước',
         ),
-        Column(
-          children: [
-            Text(
-              _monthName(currentMonth.month),
-              style: tt.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: cs.onSurface,
+        Flexible(
+          child: Column(
+            children: [
+              Text(
+                _monthName(currentMonth.month),
+                style: tt.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: cs.onSurface,
+                ),
               ),
-            ),
-            Text(
-              '${currentMonth.year}',
-              style: tt.bodySmall?.copyWith(
-                color: cs.onSurfaceVariant,
+              Text(
+                '${currentMonth.year}',
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         _NavButton(
           icon: Icons.chevron_right_rounded,
@@ -212,11 +212,7 @@ class _NavButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.sm),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Icon(
-              icon,
-              size: 22,
-              color: cs.onSurfaceVariant,
-            ),
+            child: Icon(icon, size: 22, color: cs.onSurfaceVariant),
           ),
         ),
       ),
@@ -291,41 +287,53 @@ class _DayCell extends StatelessWidget {
           color: isSelected
               ? cs.primary
               : isToday
-                  ? cs.primaryContainer.withValues(alpha: 0.5)
-                  : null,
+              ? cs.primaryContainer.withValues(alpha: 0.5)
+              : null,
           borderRadius: BorderRadius.circular(AppRadius.sm),
           border: isToday && !isSelected
               ? Border.all(color: cs.primary, width: 1.5)
               : null,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '${date.day}',
-              style: tt.bodyMedium?.copyWith(
-                color: _textColor(cs, isSelected, isCurrentMonth, isWeekend),
-                fontWeight: isToday || isSelected ? FontWeight.w700 : FontWeight.w500,
+        // FittedBox: ô ngày cao cố định, chữ lớn thì thu nhỏ thay vì tràn
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '${date.day}',
+                style: tt.bodyMedium?.copyWith(
+                  color: _textColor(cs, isSelected, isCurrentMonth, isWeekend),
+                  fontWeight: isToday || isSelected
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                ),
               ),
-            ),
-            if ((hasEvent || hasNote) && isCurrentMonth) ...[
-              const SizedBox(height: 2),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (hasEvent) _EventDot(isSelected: isSelected),
-                  if (hasEvent && hasNote) const SizedBox(width: 2),
-                  if (hasNote) _NoteDot(isSelected: isSelected),
-                ],
-              ),
+              if ((hasEvent || hasNote) && isCurrentMonth) ...[
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (hasEvent) _EventDot(isSelected: isSelected),
+                    if (hasEvent && hasNote) const SizedBox(width: 2),
+                    if (hasNote) _NoteDot(isSelected: isSelected),
+                  ],
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Color _textColor(ColorScheme cs, bool isSelected, bool isCurrentMonth, bool isWeekend) {
+  Color _textColor(
+    ColorScheme cs,
+    bool isSelected,
+    bool isCurrentMonth,
+    bool isWeekend,
+  ) {
     if (isSelected) return cs.onPrimary;
     if (!isCurrentMonth) return cs.onSurfaceVariant.withValues(alpha: 0.3);
     if (isWeekend) return cs.primary.withValues(alpha: 0.8);

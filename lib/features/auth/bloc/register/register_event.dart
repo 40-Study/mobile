@@ -25,12 +25,12 @@ final class RegisterSubmitted extends RegisterEvent {
 
   @override
   List<Object?> get props => [
-        email,
-        password,
-        confirmPassword,
-        userName,
-        fullName,
-      ];
+    email,
+    password,
+    confirmPassword,
+    userName,
+    fullName,
+  ];
 }
 
 /// Xác thực OTP (bước 2).

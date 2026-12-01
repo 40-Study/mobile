@@ -97,11 +97,15 @@ class ScheduleTimeline extends StatelessWidget {
                         color: cs.primary,
                       ),
                       AppSpacing.hGap8,
-                      Text(
-                        'Quote hôm nay',
-                        style: tt.labelSmall?.copyWith(
-                          color: cs.primary,
-                          fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Text(
+                          'Quote hôm nay',
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

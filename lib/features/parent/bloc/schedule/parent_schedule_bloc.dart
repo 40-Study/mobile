@@ -11,74 +11,50 @@ import 'package:study/features/parent/repository/parent_schedule_repository.dart
 class ParentScheduleBloc
     extends Bloc<ParentScheduleEvent, ParentScheduleState> {
   ParentScheduleBloc(this._repository)
-      : super(
-          ParentScheduleState(
-            selectedDate: DateTime.now(),
-            currentMonth: DateTime(
-              DateTime.now().year,
-              DateTime.now().month,
-              1,
-            ),
-          ),
-        ) {
+    : super(
+        ParentScheduleState(
+          selectedDate: DateTime.now(),
+          currentMonth: DateTime(DateTime.now().year, DateTime.now().month, 1),
+        ),
+      ) {
     on<ParentScheduleStarted>(_onStarted);
     on<ParentScheduleChildChanged>(_onChildChanged);
     on<ParentScheduleDateSelected>(_onDateSelected);
     on<ParentScheduleMonthChanged>(_onMonthChanged);
     on<ParentScheduleCalendarModeToggled>(_onCalendarModeToggled);
     on<ParentScheduleRefreshed>(_onRefreshed);
+    on<ParentScheduleChildrenChanged>(_onChildrenChanged);
   }
 
   final ParentScheduleRepository _repository;
+  // Mỗi lần tải mới tăng seq → response của con/phiên cũ bị bỏ
+  int _loadSeq = 0;
+  // Phần data chưa khớp scope hiện tại; request mới phải tải bù phần này
+  bool _childrenStale = false;
+  bool _dayStale = false;
+  bool _monthStale = false;
 
   Future<void> _onStarted(
     ParentScheduleStarted event,
     Emitter<ParentScheduleState> emit,
   ) async {
-    emit(state.copyWith(status: ParentScheduleStatus.loading));
-    try {
-      final now = DateTime.now();
-      final targetDate = event.initialDate ?? now;
-      final currentMonth = DateTime(targetDate.year, targetDate.month, 1);
-      final children = await _repository.getChildren();
-
-      final effectiveChildId = event.childId;
-
-      final results = await Future.wait([
-        _repository.getSessionsForDate(
-          childId: effectiveChildId,
-          date: targetDate,
-        ),
-        _repository.getEventsMapByMonth(
-          childId: effectiveChildId,
-          month: currentMonth,
-        ),
-        _repository.getSessionCountForWeek(
-          childId: effectiveChildId,
-          anchorDate: targetDate,
-        ),
-      ]);
-
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.success,
-          children: children,
-          selectedChildId: effectiveChildId,
-          selectedDate: targetDate,
-          currentMonth: currentMonth,
-          sessions: results[0] as List<ParentScheduleSession>,
-          eventsMap: results[1] as Map<DateTime, List<String>>,
-          totalSessionsInWeek: results[2] as int,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.failure,
-          errorMessage: _formatErrorMessage(e),
-        ),
-      );
-    }
+    final targetDate = event.initialDate ?? DateTime.now();
+    emit(
+      state.copyWith(
+        status: ParentScheduleStatus.loading,
+        selectedChildId: event.childId,
+        clearSelectedChild: event.childId == null,
+        selectedDate: targetDate,
+        currentMonth: DateTime(targetDate.year, targetDate.month, 1),
+      ),
+    );
+    await _load(
+      emit,
+      children: true,
+      day: true,
+      month: true,
+      resolveChild: false,
+    );
   }
 
   Future<void> _onChildChanged(
@@ -92,38 +68,7 @@ class ParentScheduleBloc
         clearSelectedChild: event.childId == null,
       ),
     );
-    try {
-      final results = await Future.wait([
-        _repository.getSessionsForDate(
-          childId: event.childId,
-          date: state.selectedDate,
-        ),
-        _repository.getEventsMapByMonth(
-          childId: event.childId,
-          month: state.currentMonth,
-        ),
-        _repository.getSessionCountForWeek(
-          childId: event.childId,
-          anchorDate: state.selectedDate,
-        ),
-      ]);
-
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.success,
-          sessions: results[0] as List<ParentScheduleSession>,
-          eventsMap: results[1] as Map<DateTime, List<String>>,
-          totalSessionsInWeek: results[2] as int,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.failure,
-          errorMessage: _formatErrorMessage(e),
-        ),
-      );
-    }
+    await _load(emit, day: true, month: true);
   }
 
   Future<void> _onDateSelected(
@@ -131,88 +76,99 @@ class ParentScheduleBloc
     Emitter<ParentScheduleState> emit,
   ) async {
     final newDate = event.date;
-    final isMonthChanged = newDate.year != state.currentMonth.year ||
+    final isMonthChanged =
+        newDate.year != state.currentMonth.year ||
         newDate.month != state.currentMonth.month;
-    final updatedMonth = isMonthChanged
-        ? DateTime(newDate.year, newDate.month, 1)
-        : state.currentMonth;
-
     emit(
       state.copyWith(
         status: ParentScheduleStatus.loading,
         selectedDate: newDate,
-        currentMonth: updatedMonth,
+        currentMonth: isMonthChanged
+            ? DateTime(newDate.year, newDate.month, 1)
+            : null,
       ),
     );
-
-    try {
-      final futures = <Future<dynamic>>[
-        _repository.getSessionsForDate(
-          childId: state.selectedChildId,
-          date: newDate,
-        ),
-        _repository.getSessionCountForWeek(
-          childId: state.selectedChildId,
-          anchorDate: newDate,
-        ),
-      ];
-
-      if (isMonthChanged) {
-        futures.add(
-          _repository.getEventsMapByMonth(
-            childId: state.selectedChildId,
-            month: updatedMonth,
-          ),
-        );
-      }
-
-      final results = await Future.wait(futures);
-
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.success,
-          sessions: results[0] as List<ParentScheduleSession>,
-          totalSessionsInWeek: results[1] as int,
-          eventsMap: isMonthChanged
-              ? (results[2] as Map<DateTime, List<String>>)
-              : null,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.failure,
-          errorMessage: _formatErrorMessage(e),
-        ),
-      );
-    }
+    await _load(emit, day: true, month: isMonthChanged);
   }
 
   Future<void> _onMonthChanged(
     ParentScheduleMonthChanged event,
     Emitter<ParentScheduleState> emit,
   ) async {
-    final newMonth = DateTime(event.month.year, event.month.month, 1);
     emit(
       state.copyWith(
         status: ParentScheduleStatus.loading,
-        currentMonth: newMonth,
+        currentMonth: DateTime(event.month.year, event.month.month, 1),
       ),
     );
+    await _load(emit, month: true);
+  }
 
+  // Tải các phần được yêu cầu + phần còn stale do request trước bị thay thế
+  Future<void> _load(
+    Emitter<ParentScheduleState> emit, {
+    bool children = false,
+    bool day = false,
+    bool month = false,
+    bool resolveChild = true,
+  }) async {
+    final seq = ++_loadSeq;
+    _childrenStale |= children;
+    _dayStale |= day;
+    _monthStale |= month;
+    final loadChildren = _childrenStale;
+    final loadDay = _dayStale;
+    final loadMonth = _monthStale;
+    final date = state.selectedDate;
+    final monthStart = state.currentMonth;
     try {
-      final eventsMap = await _repository.getEventsMapByMonth(
-        childId: state.selectedChildId,
-        month: newMonth,
-      );
+      var childId = state.selectedChildId;
+      List<FamilyScopeChild>? childList;
+      if (loadChildren) {
+        childList = await _repository.getChildren();
+        if (seq != _loadSeq) return;
+        if (resolveChild) childId = _resolveSelectedChildId(childList);
+        // Con đổi → cả lịch ngày lẫn tháng phải theo con mới
+        if (childId != state.selectedChildId) {
+          _dayStale = _monthStale = true;
+        }
+      }
+      final fetchDay = loadDay || _dayStale;
+      final fetchMonth = loadMonth || _monthStale;
 
+      final results = await Future.wait<Object?>([
+        fetchDay
+            ? _repository.getSessionsForDate(childId: childId, date: date)
+            : Future.value(),
+        fetchDay
+            ? _repository.getSessionCountForWeek(
+                childId: childId,
+                anchorDate: date,
+              )
+            : Future.value(),
+        fetchMonth
+            ? _repository.getEventsMapByMonth(
+                childId: childId,
+                month: monthStart,
+              )
+            : Future.value(),
+      ]);
+      if (seq != _loadSeq) return;
+
+      _childrenStale = _dayStale = _monthStale = false;
       emit(
         state.copyWith(
           status: ParentScheduleStatus.success,
-          eventsMap: eventsMap,
+          children: childList,
+          selectedChildId: childId,
+          clearSelectedChild: childId == null,
+          sessions: results[0] as List<ParentScheduleSession>?,
+          totalSessionsInWeek: results[1] as int?,
+          eventsMap: results[2] as Map<DateTime, List<String>>?,
         ),
       );
     } catch (e) {
+      if (seq != _loadSeq) return;
       emit(
         state.copyWith(
           status: ParentScheduleStatus.failure,
@@ -226,51 +182,39 @@ class ParentScheduleBloc
     ParentScheduleCalendarModeToggled event,
     Emitter<ParentScheduleState> emit,
   ) {
-    emit(
-      state.copyWith(
-        isCalendarExpanded: !state.isCalendarExpanded,
-      ),
-    );
+    emit(state.copyWith(isCalendarExpanded: !state.isCalendarExpanded));
   }
 
   Future<void> _onRefreshed(
     ParentScheduleRefreshed event,
     Emitter<ParentScheduleState> emit,
-  ) async {
-    try {
-      final results = await Future.wait([
-        _repository.getChildren(),
-        _repository.getSessionsForDate(
-          childId: state.selectedChildId,
-          date: state.selectedDate,
-        ),
-        _repository.getEventsMapByMonth(
-          childId: state.selectedChildId,
-          month: state.currentMonth,
-        ),
-        _repository.getSessionCountForWeek(
-          childId: state.selectedChildId,
-          anchorDate: state.selectedDate,
-        ),
-      ]);
+  ) => _load(emit, children: true, day: true, month: true);
 
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.success,
-          children: results[0] as List<FamilyScopeChild>,
-          sessions: results[1] as List<ParentScheduleSession>,
-          eventsMap: results[2] as Map<DateTime, List<String>>,
-          totalSessionsInWeek: results[3] as int,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          status: ParentScheduleStatus.failure,
-          errorMessage: _formatErrorMessage(e),
-        ),
-      );
+  Future<void> _onChildrenChanged(
+    ParentScheduleChildrenChanged event,
+    Emitter<ParentScheduleState> emit,
+  ) async {
+    // Chưa Started thì để Started tự load, tránh gọi API thừa
+    if (state.status == ParentScheduleStatus.initial) return;
+    // Clear lịch cũ để không hiện data của con đã gỡ trong lúc reload
+    emit(
+      state.copyWith(
+        status: ParentScheduleStatus.loading,
+        sessions: const [],
+        eventsMap: const {},
+        totalSessionsInWeek: 0,
+      ),
+    );
+    await _load(emit, children: true, day: true, month: true);
+  }
+
+  // Con đang chọn đã bị gỡ → fallback con đầu tiên; null = tất cả các con
+  String? _resolveSelectedChildId(List<FamilyScopeChild> children) {
+    final current = state.selectedChildId;
+    if (current == null || children.any((c) => c.id == current)) {
+      return current;
     }
+    return children.firstOrNull?.id;
   }
 
   /// Chuyển đổi lỗi thành thông báo thân thiện bằng tiếng Việt trên UI

@@ -7,7 +7,7 @@ import 'package:study/features/student/repository/student_repository.dart';
 
 class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
   AchievementBloc(this._repository, this._authRepository)
-      : super(const AchievementInitial()) {
+    : super(const AchievementInitial()) {
     on<AchievementStarted>(_onStarted);
     on<AchievementTabChanged>(_onTabChanged);
   }
@@ -41,12 +41,15 @@ class AchievementBloc extends Bloc<AchievementEvent, AchievementState> {
         ? (await _repository.getContributions(userId)).valueOrNull ?? []
         : <ContributionModel>[];
 
-    emit(AchievementSuccess(
-      stats: stats.valueOrNull ?? const StudentStatsModel(),
-      badges: badges.valueOrNull ?? [],
-      certificates: certificates.valueOrNull ?? [],
-      contributions: contributions,
-    ));
+    emit(
+      AchievementSuccess(
+        stats: stats.valueOrNull ?? const StudentStatsModel(),
+        badges: badges.valueOrNull ?? [],
+        certificates: certificates.valueOrNull ?? [],
+        contributions: contributions,
+        badgesFailure: badges.errorOrNull,
+      ),
+    );
   }
 
   void _onTabChanged(

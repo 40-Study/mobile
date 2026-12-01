@@ -8,20 +8,17 @@ void main() {
   group('SearchRecommendationEngine', () {
     const engine = SearchRecommendationEngine();
 
-    test('generates curated fallback recommendations when allCourses is empty', () {
+    test('should return no recommendations when allCourses is empty', () {
       final results = engine.generateRecommendations(
         allCourses: const [],
         activeEnrollments: const [],
         recentSearches: const [],
       );
 
-      expect(results, isNotEmpty);
-      expect(results.length, lessThanOrEqualTo(5));
-      expect(results.first.course.title, isNotEmpty);
-      expect(results.first.reason, isNotEmpty);
+      expect(results, isEmpty);
     });
 
-    test('prioritizes courses matching recent search history', () {
+    test('should prioritize courses matching recent search history', () {
       const courseA = CourseModel(
         id: 'c1',
         title: 'Lập trình Flutter cơ bản',
@@ -44,11 +41,14 @@ void main() {
       );
 
       expect(results.first.course.id, equals('c1'));
-      expect(results.first.matchType, equals(RecommendationMatchType.searchHistory));
-      expect(results.first.reason, contains('Flutter'));
+      expect(
+        results.first.matchType,
+        equals(RecommendationMatchType.searchHistory),
+      );
+      expect(results.map((item) => item.course.id), containsAll(['c1', 'c2']));
     });
 
-    test('prioritizes courses in the same category as active enrollments', () {
+    test('should prioritize category matching active enrollments', () {
       const activeEnrollment = EnrollmentModel(
         id: 'e1',
         courseId: 'c_existing',
@@ -82,7 +82,22 @@ void main() {
       );
 
       expect(results.first.course.id, equals('c_web2'));
-      expect(results.first.matchType, equals(RecommendationMatchType.learningTrack));
+      expect(
+        results.first.matchType,
+        equals(RecommendationMatchType.learningTrack),
+      );
+    });
+    test('should not invent ratings for courses without metadata', () {
+      final results = engine.generateRecommendations(
+        allCourses: const [CourseModel(id: 'real', title: 'Real course')],
+        activeEnrollments: const [],
+        recentSearches: const [],
+      );
+      expect(results.single.course.id, 'real');
+      expect(results.single.course.averageRating, 0);
+      expect(results.single.course.totalStudents, 0);
+      expect(results.single.matchType, RecommendationMatchType.trending);
+      expect(results.single.reason, 'discovery');
     });
   });
 }

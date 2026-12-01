@@ -30,7 +30,8 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
   Future<void> _configure(Map<String, dynamic>? quiz) async {
     final result = await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
+      teacherRoute(
+        context,
         builder: (_) => TeacherQuizSettings(
           api: widget.api,
           courseId: widget.courseId,
@@ -50,7 +51,8 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
   Future<void> _question({Map<String, dynamic>? initial, int order = 0}) async {
     await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
+      teacherRoute(
+        context,
         builder: (_) => TeacherQuestionEditor(
           api: widget.api,
           quizId: _id!,

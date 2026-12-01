@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/auth/data/device_info_helper.dart';
 import 'package:study/features/auth/data/error_handler.dart';
 import 'package:study/features/auth/data/models/models.dart';
@@ -13,9 +14,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   LoginBloc({
     required AuthRepository authRepository,
     required DeviceInfoHelper deviceInfoHelper,
-  })  : _authRepository = authRepository,
-        _deviceInfoHelper = deviceInfoHelper,
-        super(LoginInitial()) {
+  }) : _authRepository = authRepository,
+       _deviceInfoHelper = deviceInfoHelper,
+       super(LoginInitial()) {
     on<LoginSubmitted>(_onSubmitted);
     on<LoginRoleSelected>(_onRoleSelected);
   }
@@ -43,37 +44,51 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       if (response.completed && response.accessToken != null) {
         // Case 1: Login thành công (1 role)
-        emit(LoginSuccess(AuthResponse(
-          accessToken: response.accessToken,
-          refreshToken: response.refreshToken,
-          user: response.user,
-          activeRole: response.activeRole,
-          entryContext: response.entryContext,
-          currentDevice: response.currentDevice,
-        )));
+        if (_isOrgRole(response.activeRole)) {
+          await _logoutUnsupportedRole();
+          emit(const LoginRoleUnsupported());
+          return;
+        }
+        emit(
+          LoginSuccess(
+            AuthResponse(
+              accessToken: response.accessToken,
+              refreshToken: response.refreshToken,
+              user: response.user,
+              activeRole: response.activeRole,
+              entryContext: response.entryContext,
+              currentDevice: response.currentDevice,
+            ),
+          ),
+        );
       } else if (response.sessionToken != null) {
         // Case 2: Cần chọn role
         if (response.roles.isEmpty) {
           // Không có role nào - cần đăng ký role mới
-          emit(LoginNeedsRoleRegistration(
-            sessionToken: response.sessionToken!,
-            user: response.user,
-          ));
+          emit(
+            LoginNeedsRoleRegistration(
+              sessionToken: response.sessionToken!,
+              user: response.user,
+            ),
+          );
         } else {
           // Có nhiều roles - cần chọn 1
-          emit(LoginNeedsRoleSelection(
-            sessionToken: response.sessionToken!,
-            roles: response.roles,
-            requiresOrgSelection: response.requiresOrgSelection,
-          ));
+          emit(
+            LoginNeedsRoleSelection(
+              sessionToken: response.sessionToken!,
+              roles: response.roles,
+              requiresOrgSelection: response.requiresOrgSelection,
+            ),
+          );
         }
       } else {
         emit(const LoginFailure('Có lỗi xảy ra khi đăng nhập'));
       }
     } on DioException catch (e) {
-      emit(LoginFailure(AuthErrorHandler.extractMessage(e)));
-    } catch (e) {
-      emit(LoginFailure('Có lỗi xảy ra: $e'));
+      emit(_dioFailure(e));
+    } catch (_) {
+      // Không lộ exception kỹ thuật; UI map sang l10n errorUnknown
+      emit(const LoginFailure('Đã có lỗi xảy ra', failure: UnknownFailure()));
     }
   }
 
@@ -90,11 +105,38 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         roleType: event.roleType,
         organizationId: event.organizationId,
       );
+      if (_isOrgRole(response.activeRole)) {
+        await _logoutUnsupportedRole();
+        emit(const LoginRoleUnsupported());
+        return;
+      }
       emit(LoginSuccess(response));
     } on DioException catch (e) {
-      emit(LoginFailure(AuthErrorHandler.extractMessage(e)));
-    } catch (e) {
-      emit(LoginFailure('Có lỗi xảy ra: $e'));
+      emit(_dioFailure(e));
+    } catch (_) {
+      // Không lộ exception kỹ thuật; UI map sang l10n errorUnknown
+      emit(const LoginFailure('Đã có lỗi xảy ra', failure: UnknownFailure()));
+    }
+  }
+
+  // Giữ Failure để UI chọn câu l10n theo locale
+  static LoginFailure _dioFailure(DioException e) {
+    final failure = e.error;
+    return LoginFailure(
+      AuthErrorHandler.extractMessage(e),
+      failure: failure is Failure ? failure : null,
+    );
+  }
+
+  // Mobile chưa có shell cho org role (backend chặn org role trùng tên system role)
+  static bool _isOrgRole(RoleModel? role) => role?.type == 'organization';
+
+  // Revoke phiên server vừa cấp thay vì để session không dùng được trong storage
+  Future<void> _logoutUnsupportedRole() async {
+    try {
+      await _authRepository.logout();
+    } catch (_) {
+      await _authRepository.clearSession();
     }
   }
 }

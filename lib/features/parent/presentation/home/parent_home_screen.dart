@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
-import 'package:study/features/parent/presentation/children/manage_children_screen.dart';
+import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/widgets.dart';
 import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Trang chủ Phụ huynh - dashboard giám sát học tập của con.
@@ -17,11 +18,16 @@ class ParentHomeScreen extends StatefulWidget {
     this.onNavigateToProfile,
     this.onNavigateToSchedule,
     this.onNavigateToLearning,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
   });
 
   final VoidCallback? onNavigateToProfile;
   final VoidCallback? onNavigateToSchedule;
   final VoidCallback? onNavigateToLearning;
+  // Shell truyền unread từ server + handler để refresh badge khi quay lại
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
   @override
   State<ParentHomeScreen> createState() => _ParentHomeScreenState();
@@ -40,6 +46,8 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
       onNavigateToProfile: widget.onNavigateToProfile,
       onNavigateToSchedule: widget.onNavigateToSchedule,
       onNavigateToLearning: widget.onNavigateToLearning,
+      hasUnreadNotifications: widget.hasUnreadNotifications,
+      onNotificationTap: widget.onNotificationTap,
     );
   }
 }
@@ -49,11 +57,15 @@ class _HomeContent extends StatelessWidget {
     this.onNavigateToProfile,
     this.onNavigateToSchedule,
     this.onNavigateToLearning,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
   });
 
   final VoidCallback? onNavigateToProfile;
   final VoidCallback? onNavigateToSchedule;
   final VoidCallback? onNavigateToLearning;
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +99,8 @@ class _HomeContent extends StatelessWidget {
                 onNavigateToProfile: onNavigateToProfile,
                 onNavigateToSchedule: onNavigateToSchedule,
                 onNavigateToLearning: onNavigateToLearning,
+                hasUnreadNotifications: hasUnreadNotifications,
+                onNotificationTap: onNotificationTap,
                 onChildSelected: (id) => context.read<ParentHomeBloc>().add(
                   ParentHomeChildSelected(id),
                 ),
@@ -106,6 +120,9 @@ class _HomeContent extends StatelessWidget {
                 onRetryAnalytics: () => context.read<ParentHomeBloc>().add(
                   const ParentHomeSectionRetried(ParentHomeSection.analytics),
                 ),
+                onRetryChildrenSync: () => context.read<ParentHomeBloc>().add(
+                  const ParentHomeRefreshed(),
+                ),
               ),
             },
           ),
@@ -124,9 +141,12 @@ class _HomeSuccess extends StatelessWidget {
     required this.onRetryAlerts,
     required this.onRetrySchedules,
     required this.onRetryAnalytics,
+    required this.onRetryChildrenSync,
     this.onNavigateToProfile,
     this.onNavigateToSchedule,
     this.onNavigateToLearning,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
   });
 
   final ParentHomeSuccess state;
@@ -136,14 +156,24 @@ class _HomeSuccess extends StatelessWidget {
   final VoidCallback onRetryAlerts;
   final VoidCallback onRetrySchedules;
   final VoidCallback onRetryAnalytics;
+  final VoidCallback onRetryChildrenSync;
   final VoidCallback? onNavigateToProfile;
   final VoidCallback? onNavigateToSchedule;
   final VoidCallback? onNavigateToLearning;
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final hasChildren = state.children.isNotEmpty;
+    // Sync list con lỗi → báo để phụ huynh biết list có thể chưa cập nhật
+    final childrenSyncError = state.childrenSyncFailure == null
+        ? null
+        : SectionErrorCard(
+            message: AppLocalizations.of(context)!.parentHomeChildrenSyncFailed,
+            onRetry: onRetryChildrenSync,
+          );
 
     if (!hasChildren) {
       return RefreshIndicator(
@@ -155,10 +185,17 @@ class _HomeSuccess extends StatelessWidget {
               color: Colors.white,
               child: ParentHomeHeader(
                 titleOverride: 'Trang chủ Phụ huynh',
+                hasUnreadNotifications: hasUnreadNotifications,
                 onNotificationTap: () => _openNotifications(context),
                 onAvatarTap: onNavigateToProfile,
               ),
             ),
+            if (childrenSyncError != null)
+              Container(
+                color: surfaceBg,
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: childrenSyncError,
+              ),
             Container(
               decoration: BoxDecoration(
                 color: surfaceBg,
@@ -194,6 +231,7 @@ class _HomeSuccess extends StatelessWidget {
               color: Colors.white,
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: ParentHomeHeader(
+                hasUnreadNotifications: hasUnreadNotifications,
                 onNotificationTap: () => _openNotifications(context),
                 onAvatarTap: onNavigateToProfile,
               ),
@@ -217,6 +255,15 @@ class _HomeSuccess extends StatelessWidget {
               ),
             ),
           ),
+
+          if (childrenSyncError != null)
+            SliverToBoxAdapter(
+              child: Container(
+                color: surfaceBg,
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: childrenSyncError,
+              ),
+            ),
 
           // 3. Khối nội dung chính
           SliverToBoxAdapter(
@@ -271,18 +318,15 @@ class _HomeSuccess extends StatelessWidget {
   }
 
   void _openNotifications(BuildContext context) {
+    final onTap = onNotificationTap;
+    if (onTap != null) return onTap();
     Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => const NotificationScreen()),
     );
   }
 
-  void _openManageChildren(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const ManageChildrenScreen()),
-    );
-  }
+  void _openManageChildren(BuildContext context) => openManageChildren(context);
 
   // Tên con để render câu giải thích empty state, VD "Minh & Lan" / "các con".
   String _childrenNamesText() {

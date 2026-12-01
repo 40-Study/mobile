@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 import '../../data/teacher_api.dart';
@@ -39,10 +40,26 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: '', label: Text('Tất cả')),
-                ButtonSegment(value: 'income', label: Text('Thu nhập')),
-                ButtonSegment(value: 'expense', label: Text('Hoàn tiền')),
+              segments: [
+                ButtonSegment(
+                  value: '',
+                  label: Text(
+                    AppLocalizations.of(context)!.teacherWalletFilterAll,
+                  ),
+                ),
+                ButtonSegment(
+                  value: 'income',
+                  label: Text(
+                    AppLocalizations.of(context)!.teacherWalletFilterIncome,
+                  ),
+                ),
+                // Backend filter nhận income/refund, giá trị khác trả mọi giao dịch
+                ButtonSegment(
+                  value: 'refund',
+                  label: Text(
+                    AppLocalizations.of(context)!.teacherWalletRefund,
+                  ),
+                ),
               ],
               selected: {filter},
               onSelectionChanged: (v) => setState(() {

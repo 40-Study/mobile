@@ -13,9 +13,9 @@ class FamilyInsightsInboxBloc
   FamilyInsightsInboxBloc({
     required FamilyInsightsRepository insightsRepository,
     required ParentHomeRepository homeRepository,
-  })  : _insightsRepo = insightsRepository,
-        _homeRepo = homeRepository,
-        super(const FamilyInsightsInboxInitial()) {
+  }) : _insightsRepo = insightsRepository,
+       _homeRepo = homeRepository,
+       super(const FamilyInsightsInboxInitial()) {
     on<FamilyInsightsInboxStarted>(_onStarted);
     on<FamilyInsightsInboxChildFilterChanged>(_onFilterChanged);
     on<FamilyInsightsInboxMarkAllAsRead>(_onMarkAllAsRead);
@@ -34,7 +34,6 @@ class FamilyInsightsInboxBloc
     _currentChildId = event.initialChildId;
     await _loadData(emit);
   }
-
 
   Future<void> _onRefreshed(
     FamilyInsightsInboxRefreshed event,
@@ -73,19 +72,16 @@ class FamilyInsightsInboxBloc
 
     try {
       await _insightsRepo.markAllAsRead();
-      final updatedAll = currentState.allInsights
+      final latest = state;
+      if (latest is! FamilyInsightsInboxSuccess) return;
+      final updatedAll = latest.allInsights
           .map((i) => i.copyWith(isRead: true))
           .toList();
-      final updatedFiltered = currentState.insights
+      final updatedFiltered = latest.insights
           .map((i) => i.copyWith(isRead: true))
           .toList();
 
-      emit(
-        currentState.copyWith(
-          allInsights: updatedAll,
-          insights: updatedFiltered,
-        ),
-      );
+      emit(latest.copyWith(allInsights: updatedAll, insights: updatedFiltered));
     } catch (_) {}
   }
 
@@ -95,38 +91,67 @@ class FamilyInsightsInboxBloc
   ) async {
     final currentState = state;
     if (currentState is! FamilyInsightsInboxSuccess) return;
+    // Prevent duplicate simulation cho cùng insight.
+    if (currentState.encouragingIds.contains(event.insightId) ||
+        currentState.encouragedIds.contains(event.insightId) ||
+        !currentState.allInsights.any(
+          (item) =>
+              item.id == event.insightId &&
+              item.isPreview &&
+              !item.hasEncouraged,
+        )) {
+      return;
+    }
+
+    emit(
+      currentState.copyWith(
+        encouragingIds: {...currentState.encouragingIds, event.insightId},
+        clearEncourageError: true,
+      ),
+    );
 
     try {
       await _insightsRepo.sendEncouragement(event.insightId);
-      final newEncouraged = Set<String>.from(currentState.encouragedIds)
-        ..add(event.insightId);
-
-      final updatedAll = currentState.allInsights.map((item) {
-        if (item.id == event.insightId) {
-          return item.copyWith(hasEncouraged: true);
-        }
-        return item;
-      }).toList();
-
-      final updatedFiltered = currentState.insights.map((item) {
-        if (item.id == event.insightId) {
-          return item.copyWith(hasEncouraged: true);
-        }
-        return item;
-      }).toList();
-
+    } catch (e) {
+      final latest = state;
+      if (latest is! FamilyInsightsInboxSuccess) return;
       emit(
-        currentState.copyWith(
-          encouragedIds: newEncouraged,
-          allInsights: updatedAll,
-          insights: updatedFiltered,
+        latest.copyWith(
+          encouragingIds: Set<String>.of(latest.encouragingIds)
+            ..remove(event.insightId),
+          encourageFailure: _toFailure(e),
         ),
       );
-    } catch (_) {}
+      return;
+    }
+
+    // Chỉ đánh dấu simulation sau khi repository hoàn tất
+    final latest = state;
+    if (latest is! FamilyInsightsInboxSuccess) return;
+    FamilyInsightItem markSent(FamilyInsightItem item) =>
+        item.id == event.insightId ? item.copyWith(hasEncouraged: true) : item;
+
+    emit(
+      latest.copyWith(
+        encouragedIds: {...latest.encouragedIds, event.insightId},
+        clearEncourageError: true,
+        encouragingIds: Set<String>.of(latest.encouragingIds)
+          ..remove(event.insightId),
+        allInsights: latest.allInsights.map(markSent).toList(),
+        insights: latest.insights.map(markSent).toList(),
+      ),
+    );
   }
 
   Future<void> _loadData(Emitter<FamilyInsightsInboxState> emit) async {
-    emit(const FamilyInsightsInboxLoading());
+    final current = state;
+    if (current is FamilyInsightsInboxLoading) return;
+    if (current is FamilyInsightsInboxSuccess) {
+      if (current.isRefreshing) return;
+      emit(current.copyWith(isRefreshing: true, clearRefreshFailure: true));
+    } else {
+      emit(const FamilyInsightsInboxLoading());
+    }
     try {
       final results = await Future.wait([
         _homeRepo.getChildren(),
@@ -136,18 +161,40 @@ class FamilyInsightsInboxBloc
       final childrenList = results[0] as List<FamilyScopeChild>;
       final insightsList = results[1] as List<FamilyInsightItem>;
 
-      final filtered = _filterInsights(insightsList, _currentChildId);
+      final latest = state;
+      final previous = latest is FamilyInsightsInboxSuccess ? latest : null;
+      final simulatedIds = previous?.encouragedIds ?? const <String>{};
+      final merged = insightsList
+          .map(
+            (item) => simulatedIds.contains(item.id) && item.isPreview
+                ? item.copyWith(hasEncouraged: true)
+                : item,
+          )
+          .toList();
+      final filtered = _filterInsights(merged, _currentChildId);
 
       emit(
-        FamilyInsightsInboxSuccess(
-          allInsights: insightsList,
-          insights: filtered,
-          children: childrenList,
-          selectedChildId: _currentChildId,
-        ),
+        previous?.copyWith(
+              allInsights: merged,
+              insights: filtered,
+              children: childrenList,
+              isRefreshing: false,
+            ) ??
+            FamilyInsightsInboxSuccess(
+              allInsights: merged,
+              insights: filtered,
+              children: childrenList,
+              selectedChildId: _currentChildId,
+            ),
       );
     } catch (e) {
-      emit(FamilyInsightsInboxFailure(_formatErrorMessage(e)));
+      final latest = state;
+      final failure = _toFailure(e);
+      emit(
+        latest is FamilyInsightsInboxSuccess
+            ? latest.copyWith(isRefreshing: false, refreshFailure: failure)
+            : FamilyInsightsInboxFailure(failure),
+      );
     }
   }
 
@@ -159,13 +206,12 @@ class FamilyInsightsInboxBloc
     return all.where((item) => item.childId == childId).toList();
   }
 
-  String _formatErrorMessage(Object error) {
-    if (error is TimeoutException) {
-      return 'Kết nối mạng quá thời gian. Vui lòng thử lại.';
-    }
-    if (error is Failure) {
-      return error.message ?? 'Đã có lỗi xảy ra. Vui lòng thử lại.';
-    }
-    return 'Không thể tải danh sách phân tích. Vui lòng thử lại.';
-  }
+  Failure _toFailure(Object error) => switch (error) {
+    Failure failure => failure,
+    TimeoutException() => const NetworkFailure(),
+    UnsupportedError() => const ServerFailure(
+      code: familyInsightsUnavailableCode,
+    ),
+    _ => const UnknownFailure(),
+  };
 }

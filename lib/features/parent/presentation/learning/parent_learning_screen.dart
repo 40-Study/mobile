@@ -4,7 +4,7 @@ import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart';
 import 'package:study/features/parent/bloc/learning/parent_learning_event.dart';
 import 'package:study/features/parent/bloc/learning/parent_learning_state.dart';
 import 'package:study/features/parent/data/models/parent_learning_hub_data.dart';
-import 'package:study/features/parent/presentation/children/manage_children_screen.dart';
+import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/parent_no_child_view.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
@@ -14,6 +14,7 @@ import 'package:study/features/parent/presentation/learning/recommended_courses/
 import 'package:study/features/parent/presentation/learning/widgets/learning_hub_navigation_card.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình chính của Tab Học tập dành cho Phụ huynh (Learning Root Hub).
@@ -25,9 +26,17 @@ import 'package:study/theme/theme.dart';
 /// 4. Tiến độ khóa học (% hoàn thành học phần theo thời gian)
 /// 5. Gợi ý cho con (Khóa học và chuyên đề bổ trợ cá nhân hoá do AI đề xuất)
 class ParentLearningScreen extends StatefulWidget {
-  const ParentLearningScreen({super.key, this.onNavigateToProfile});
+  const ParentLearningScreen({
+    super.key,
+    this.onNavigateToProfile,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
+  });
 
   final VoidCallback? onNavigateToProfile;
+  // Shell truyền unread từ server + handler để refresh badge khi quay lại
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
   @override
   State<ParentLearningScreen> createState() => _ParentLearningScreenState();
@@ -42,22 +51,30 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return _LearningView(onNavigateToProfile: widget.onNavigateToProfile);
+    return _LearningView(
+      onNavigateToProfile: widget.onNavigateToProfile,
+      hasUnreadNotifications: widget.hasUnreadNotifications,
+      onNotificationTap: widget.onNotificationTap,
+    );
   }
 }
 
 class _LearningView extends StatelessWidget {
-  const _LearningView({this.onNavigateToProfile});
+  const _LearningView({
+    this.onNavigateToProfile,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
+  });
 
   final VoidCallback? onNavigateToProfile;
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
-  void _openManageChildren(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ManageChildrenScreen()),
-    );
-  }
+  void _openManageChildren(BuildContext context) => openManageChildren(context);
 
   void _openNotifications(BuildContext context) {
+    final onTap = onNotificationTap;
+    if (onTap != null) return onTap();
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
@@ -84,7 +101,7 @@ class _LearningView extends StatelessWidget {
 
             if (state.isFailure && state.children.isEmpty) {
               return _LearningError(
-                message: state.errorMessage ?? 'Không thể tải dữ liệu học tập',
+                message: AppLocalizations.of(context)!.parentLearningLoadFailed,
                 onRetry: () => context.read<ParentLearningBloc>().add(
                   const ParentLearningRefreshed(),
                 ),
@@ -107,6 +124,7 @@ class _LearningView extends StatelessWidget {
                       icon: Icons.school_rounded,
                       categoryLabel: 'HỌC VỤ & TIẾN ĐỘ',
                       title: 'Học tập của con',
+                      hasUnreadNotifications: hasUnreadNotifications,
                       onNotificationTap: () => _openNotifications(context),
                       onAvatarTap: onNavigateToProfile,
                     ),
@@ -139,6 +157,7 @@ class _LearningView extends StatelessWidget {
                       icon: Icons.school_rounded,
                       categoryLabel: 'HỌC VỤ & TIẾN ĐỘ',
                       title: 'Học tập của con',
+                      hasUnreadNotifications: hasUnreadNotifications,
                       onNotificationTap: () => _openNotifications(context),
                       onAvatarTap: onNavigateToProfile,
                     ),
@@ -170,6 +189,19 @@ class _LearningView extends StatelessWidget {
                     ),
                   ),
 
+                  // Refresh lỗi nhưng còn data cũ -> báo lỗi + retry
+                  if (state.isFailure)
+                    SliverToBoxAdapter(
+                      child: _LearningInlineError(
+                        message: AppLocalizations.of(
+                          context,
+                        )!.parentLearningLoadFailed,
+                        onRetry: () => context.read<ParentLearningBloc>().add(
+                          const ParentLearningRefreshed(),
+                        ),
+                      ),
+                    ),
+
                   // 3. Nội dung 5 Navigation Cards (cho con đang chọn)
                   SliverToBoxAdapter(
                     child: Padding(
@@ -199,7 +231,7 @@ class _LearningView extends StatelessWidget {
     ParentLearningHubData data,
   ) {
     final hasClass = data.activeClassCount > 0;
-    final hasProgress = hasClass || data.courseProgressPercent > 0;
+    final progress = data.courseProgressPercent;
 
     return Column(
       children: [
@@ -256,14 +288,17 @@ class _LearningView extends StatelessWidget {
           iconColor: const Color(0xFF0284C7),
           iconBgColor: const Color(0xFFE0F2FE),
           title: 'Lớp học',
+          // Số lớp thật từ /classes.total, không phải số khóa ghi danh
           inlineBadgeText: hasClass
-              ? '${data.activeClassCount} lớp đang học'
+              ? AppLocalizations.of(
+                  context,
+                )!.parentLearningClassCount(data.activeClassCount)
               : null,
           inlineBadgeBgColor: const Color(0xFFE0F2FE),
           inlineBadgeTextColor: const Color(0xFF0369A1),
           subtitle: hasClass
-              ? '${data.activeClassCount} lớp đang tham gia học tập'
-              : 'Chưa tham gia lớp học nào',
+              ? AppLocalizations.of(context)!.parentLearningFollowClasses
+              : AppLocalizations.of(context)!.parentLearningNoClasses,
           extraContent: data.activeClassNames.isNotEmpty
               ? Row(
                   children: [
@@ -341,19 +376,20 @@ class _LearningView extends StatelessWidget {
           iconColor: const Color(0xFF7C3AED),
           iconBgColor: const Color(0xFFF5F3FF),
           title: 'Tiến độ khóa học',
-          subtitle: hasProgress
-              ? 'Đã hoàn thành '
-                    '${(data.courseProgressPercent * 100).toInt()}% '
-                    'khối lượng học phần'
+          // TB progress_percent các khóa, không phải tỷ lệ khóa hoàn thành
+          subtitle: progress != null
+              ? AppLocalizations.of(
+                  context,
+                )!.parentLearningAverageProgress((progress * 100).round())
               : 'Chưa có tiến độ khóa học',
-          extraContent: hasProgress
+          extraContent: progress != null
               ? Row(
                   children: [
                     Expanded(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(6),
                         child: LinearProgressIndicator(
-                          value: data.courseProgressPercent,
+                          value: progress,
                           minHeight: 7,
                           backgroundColor: const Color(0xFFF1F5F9),
                           valueColor: const AlwaysStoppedAnimation<Color>(
@@ -364,7 +400,7 @@ class _LearningView extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      '${(data.courseProgressPercent * 100).toInt()}%',
+                      '${(progress * 100).round()}%',
                       style: const TextStyle(
                         color: Color(0xFF7C3AED),
                         fontWeight: FontWeight.w700,
@@ -412,14 +448,56 @@ class _LearningView extends StatelessWidget {
     );
   }
 
-  void _openClassDetail(BuildContext context, ParentLearningHubData data) {
-    Navigator.push(
+  Future<void> _openClassDetail(
+    BuildContext context,
+    ParentLearningHubData data,
+  ) async {
+    final classes = data.classes;
+    var classId = classes.isEmpty ? null : classes.first.id;
+    // Nhiều lớp => cho phụ huynh chọn lớp trước khi mở chi tiết
+    if (classes.length > 1) {
+      classId = await showModalBottomSheet<String>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text(
+                  AppLocalizations.of(sheetContext)!.parentLearningPickClass,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              for (final c in classes)
+                ListTile(
+                  leading: const Icon(Icons.menu_book_rounded),
+                  title: Text(c.name),
+                  subtitle: c.scheduleSummary == null
+                      ? null
+                      : Text(c.scheduleSummary!),
+                  onTap: () => Navigator.of(sheetContext).pop(c.id),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (classId == null) return;
+    }
+    if (!context.mounted) return;
+    await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => ParentClassDetailScreen(
-          childId: data.childId,
-          childName: data.childName,
-        ),
+        builder: (_) => classId == null && data.activeClassNames.isNotEmpty
+            // Preview: hub mẫu không có classId => giữ lớp mẫu mặc định
+            ? ParentClassDetailScreen(
+                childId: data.childId,
+                childName: data.childName,
+              )
+            : ParentClassDetailScreen(
+                classId: classId ?? '',
+                childId: data.childId,
+                childName: data.childName,
+              ),
       ),
     );
   }
@@ -470,6 +548,50 @@ class _LearningLoading extends StatelessWidget {
   }
 }
 
+class _LearningInlineError extends StatelessWidget {
+  const _LearningInlineError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFECACA)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 18,
+            color: Color(0xFFDC2626),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFB91C1C),
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(AppLocalizations.of(context)!.tryAgainButton),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _LearningError extends StatelessWidget {
   const _LearningError({required this.message, required this.onRetry});
 
@@ -502,7 +624,7 @@ class _LearningError extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),

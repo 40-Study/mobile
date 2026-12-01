@@ -4,7 +4,11 @@ import 'package:study/features/auth/presentation/utils/role_utils.dart';
 import 'package:study/theme/theme.dart';
 
 class AddProfileRoleCard extends StatelessWidget {
-  const AddProfileRoleCard({super.key, required this.role, required this.onTap});
+  const AddProfileRoleCard({
+    super.key,
+    required this.role,
+    required this.onTap,
+  });
 
   final RoleModel role;
   final VoidCallback? onTap;
@@ -61,7 +65,7 @@ class AddProfileRoleCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      RoleUtils.getLabel(role.name),
+                      RoleUtils.labelOf(context, role.name),
                       style: tt.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: cs.onSurface,

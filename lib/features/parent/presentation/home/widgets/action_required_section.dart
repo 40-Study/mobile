@@ -4,6 +4,7 @@ import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/home/widgets/home_section_skeletons.dart';
 import 'package:study/features/parent/presentation/home/widgets/section_error_card.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Mục "Cần xử lý": phân loại theo 4 mức ưu tiên (Tier 1 -> Tier 4).
@@ -87,9 +88,7 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: AppRadius.borderLg,
-            border: Border.all(
-              color: const Color(0xFFA7F3D0),
-            ),
+            border: Border.all(color: const Color(0xFFA7F3D0)),
             boxShadow: [
               BoxShadow(
                 color: cs.shadow.withValues(alpha: 0.05),
@@ -98,9 +97,7 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
               ),
             ],
           ),
-          child: _EmptyAlertCard(
-            childrenNames: widget.childrenNames,
-          ),
+          child: _EmptyAlertCard(childrenNames: widget.childrenNames),
         ),
       );
     }
@@ -213,7 +210,6 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
     );
   }
 
-
   Widget _buildHeader(BuildContext context, bool isEmpty, bool hasEmergency) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -250,8 +246,10 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
                   child: Container(
                     width: 8.5,
                     height: 8.5,
-                    decoration:
-                        BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: dotColor,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ),
@@ -268,8 +266,10 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
               const Spacer(),
               if (widget.status == HomeSectionStatus.success)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeBg,
                     borderRadius: AppRadius.borderFull,
@@ -378,36 +378,35 @@ class _AlertItemCard extends StatelessWidget {
     // Màu sắc và Icon trực quan theo 4 Tiers
     final (Color accent, Color bg, IconData iconData) = switch (alert.tier) {
       ParentAlertTier.emergency => (
-          AchievementColors.red,
-          const Color(0xFFFEE2E2),
-          alert.type == ParentAlertType.overdue
-              ? Icons.assignment_late_outlined
-              : Icons.update_rounded,
-        ),
+        AchievementColors.red,
+        const Color(0xFFFEE2E2),
+        alert.type == ParentAlertType.overdue
+            ? Icons.assignment_late_outlined
+            : Icons.update_rounded,
+      ),
       ParentAlertTier.dueToday => (
-          const Color(0xFFD97706),
-          const Color(0xFFFEF3C7),
-          Icons.alarm_rounded,
-        ),
+        const Color(0xFFD97706),
+        const Color(0xFFFEF3C7),
+        Icons.alarm_rounded,
+      ),
       ParentAlertTier.nextEvent => (
-          const Color(0xFF2563EB),
-          const Color(0xFFEFF6FF),
-          Icons.event_note_rounded,
-        ),
+        const Color(0xFF2563EB),
+        const Color(0xFFEFF6FF),
+        Icons.event_note_rounded,
+      ),
       ParentAlertTier.generalInfo => (
-          const Color(0xFF475569),
-          const Color(0xFFF1F5F9),
-          Icons.info_outline_rounded,
-        ),
+        const Color(0xFF475569),
+        const Color(0xFFF1F5F9),
+        Icons.info_outline_rounded,
+      ),
     };
+    final texts = _alertTexts(AppLocalizations.of(context)!, alert);
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: cs.shadow.withValues(alpha: 0.05),
@@ -433,11 +432,7 @@ class _AlertItemCard extends StatelessWidget {
                     color: bg,
                     borderRadius: AppRadius.borderMd,
                   ),
-                  child: Icon(
-                    iconData,
-                    color: accent,
-                    size: 22,
-                  ),
+                  child: Icon(iconData, color: accent, size: 22),
                 ),
                 AppSpacing.hGap12,
                 Expanded(
@@ -445,7 +440,7 @@ class _AlertItemCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${alert.childName} • ${alert.subjectName}',
+                        texts.title,
                         style: tt.titleSmall?.copyWith(
                           color: cs.slate900,
                           fontWeight: FontWeight.w700,
@@ -454,7 +449,7 @@ class _AlertItemCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        alert.detail,
+                        texts.detail,
                         style: tt.bodySmall?.copyWith(
                           color: cs.slate600,
                           fontSize: 12.5,
@@ -463,15 +458,11 @@ class _AlertItemCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(
-                            Icons.schedule_rounded,
-                            size: 13,
-                            color: accent,
-                          ),
+                          Icon(Icons.schedule_rounded, size: 13, color: accent),
                           AppSpacing.hGap4,
                           Expanded(
                             child: Text(
-                              alert.metaText,
+                              texts.meta,
                               style: tt.labelSmall?.copyWith(
                                 color: accent,
                                 fontWeight: FontWeight.w600,
@@ -498,7 +489,7 @@ class _AlertItemCard extends StatelessWidget {
                         borderRadius: AppRadius.borderFull,
                       ),
                       child: Text(
-                        alert.tagLabel,
+                        texts.tag,
                         style: tt.labelSmall?.copyWith(
                           color: accent,
                           fontWeight: FontWeight.w700,
@@ -521,4 +512,30 @@ class _AlertItemCard extends StatelessWidget {
       ),
     );
   }
+}
+
+// Thông báo list chưa tải đủ: dựng text theo locale; alert khác giữ text sẵn
+({String title, String detail, String meta, String tag}) _alertTexts(
+  AppLocalizations l10n,
+  ParentAlertItem alert,
+) {
+  final partial = alert.partialNotice;
+  if (partial == null) {
+    return (
+      title: '${alert.childName} • ${alert.subjectName}',
+      detail: alert.detail,
+      meta: alert.metaText,
+      tag: alert.tagLabel,
+    );
+  }
+  final total = partial.total;
+  final scope = total != null && total > partial.loaded
+      ? '${partial.loaded}/$total'
+      : l10n.parentAlertPartialFirst(partial.loaded);
+  return (
+    title: '${l10n.parentChildDefaultName} • ${l10n.parentAlertHomework}',
+    detail: l10n.parentAlertPartialDetail(scope),
+    meta: l10n.parentAlertPartialMeta,
+    tag: l10n.parentAlertPartialTag,
+  );
 }

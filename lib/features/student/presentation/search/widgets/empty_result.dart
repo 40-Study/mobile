@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Empty state khi search khong co ket qua
@@ -33,12 +34,12 @@ class EmptyResult extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'Không tìm thấy kết quả',
+              AppLocalizations.of(context)!.studentSearchNoResults,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Không có kết quả cho "$query"\nThử từ khóa khác nhé!',
+              AppLocalizations.of(context)!.studentSearchEmptyQuery(query),
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),

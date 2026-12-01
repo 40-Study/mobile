@@ -35,39 +35,57 @@ class EditProfileEmailField extends StatelessWidget {
                   children: [
                     Text(
                       l10n.emailLabel,
-                      style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
-                    const SizedBox(height: 2), // ponytail: no token for 2px, keep literal
+                    const SizedBox(
+                      height: 2,
+                    ), // ponytail: no token for 2px, keep literal
                     Text(
                       email,
-                      style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                      style: tt.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-                decoration: BoxDecoration(
-                  color: AchievementColors.green.withValues(alpha: 0.1),
-                  borderRadius: AppRadius.borderMd,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.check_circle,
-                      size: 14,
-                      color: AchievementColors.green,
-                    ),
-                    AppSpacing.hGap4,
-                    Text(
-                      'Đã xác thực',
-                      style: tt.labelSmall?.copyWith(
+              // Badge co lại khi màn hẹp / text scale lớn
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AchievementColors.green.withValues(alpha: 0.1),
+                    borderRadius: AppRadius.borderMd,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.check_circle,
+                        size: 14,
                         color: AchievementColors.green,
-                        fontWeight: FontWeight.w600,
                       ),
-                    ),
-                  ],
+                      AppSpacing.hGap4,
+                      Flexible(
+                        child: Text(
+                          l10n.authEditProfileEmailVerified,
+                          style: tt.labelSmall?.copyWith(
+                            color: AchievementColors.green,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

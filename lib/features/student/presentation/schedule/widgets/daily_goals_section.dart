@@ -134,7 +134,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: !isLight ? cs.primary.withValues(alpha: 0.15) : const Color(0xFFEFF6FF),
+                  color: !isLight
+                      ? cs.primary.withValues(alpha: 0.15)
+                      : const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
@@ -169,22 +171,36 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: !isLight ? cs.primary.withValues(alpha: 0.15) : const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(
-                    color: !isLight ? cs.primary.withValues(alpha: 0.3) : const Color(0xFFBFDBFE),
-                    width: 0.8,
+              // Flexible để badge co lại khi màn hẹp/chữ lớn
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
                   ),
-                ),
-                child: Text(
-                  goals.isEmpty ? '0 mục tiêu' : 'Đã xong $completedCount/${goals.length}',
-                  style: TextStyle(
-                    color: !isLight ? cs.primary : const Color(0xFF3D5FC4),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  decoration: BoxDecoration(
+                    color: !isLight
+                        ? cs.primary.withValues(alpha: 0.15)
+                        : const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    border: Border.all(
+                      color: !isLight
+                          ? cs.primary.withValues(alpha: 0.3)
+                          : const Color(0xFFBFDBFE),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Text(
+                    goals.isEmpty
+                        ? '0 mục tiêu'
+                        : 'Đã xong $completedCount/${goals.length}',
+                    style: TextStyle(
+                      color: !isLight ? cs.primary : const Color(0xFF3D5FC4),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -197,7 +213,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
             borderRadius: BorderRadius.circular(AppRadius.full),
             child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: isLight ? const Color(0xFFF1F5F9) : cs.surfaceContainerHigh,
+              backgroundColor: isLight
+                  ? const Color(0xFFF1F5F9)
+                  : cs.surfaceContainerHigh,
               valueColor: AlwaysStoppedAnimation<Color>(
                 isLight ? const Color(0xFF3D5FC4) : cs.primary,
               ),
@@ -226,10 +244,7 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
 
             // 3. Add Goal Section
             AppSpacing.vGap12,
-            if (_isAdding)
-              _buildAddInput(cs, tt)
-            else
-              _buildAddButton(cs, tt),
+            if (_isAdding) _buildAddInput(cs, tt) else _buildAddButton(cs, tt),
           ],
         ],
       ),
@@ -276,7 +291,10 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 2,
+                vertical: 4,
+              ),
             ),
             onSubmitted: (_) => _addGoal(),
           ),
@@ -312,16 +330,23 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                     borderRadius: BorderRadius.circular(AppRadius.full),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4.5,
+                      ),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? color.withValues(alpha: isLight ? 0.12 : 0.22)
-                            : (isLight ? const Color(0xFFF8FAFC) : cs.surfaceContainerHigh),
+                            : (isLight
+                                  ? const Color(0xFFF8FAFC)
+                                  : cs.surfaceContainerHigh),
                         borderRadius: BorderRadius.circular(AppRadius.full),
                         border: Border.all(
                           color: isSelected
                               ? color.withValues(alpha: isLight ? 0.7 : 0.85)
-                              : (isLight ? const Color(0xFFE2E8F0) : cs.outlineVariant.withValues(alpha: 0.4)),
+                              : (isLight
+                                    ? const Color(0xFFE2E8F0)
+                                    : cs.outlineVariant.withValues(alpha: 0.4)),
                           width: isSelected ? 1.2 : 0.8,
                         ),
                       ),
@@ -340,7 +365,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                             name,
                             style: TextStyle(
                               fontSize: 11,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               color: isSelected
                                   ? color
                                   : (isLight ? cs.slate600 : cs.slate200),
@@ -363,9 +390,14 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                 ? Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
-                        color: isLight ? const Color(0xFFF8FAFC) : cs.surfaceContainerHigh,
+                        color: isLight
+                            ? const Color(0xFFF8FAFC)
+                            : cs.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: const Color(0xFF6366F1).withValues(alpha: 0.4),
@@ -381,7 +413,8 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                           fontSize: 12,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Nhập tên phân loại riêng (VD: Đọc sách, Dự án...)',
+                          hintText:
+                              'Nhập tên phân loại riêng (VD: Đọc sách, Dự án...)',
                           hintStyle: tt.bodySmall?.copyWith(
                             color: cs.slate400,
                             fontSize: 11.5,
@@ -394,7 +427,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                             size: 14,
                             color: Color(0xFF6366F1),
                           ),
-                          contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 6,
+                          ),
                         ),
                         onSubmitted: (_) => _addGoal(),
                       ),
@@ -447,7 +482,10 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                 }),
                 borderRadius: BorderRadius.circular(AppRadius.full),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   child: Text(
                     'Hủy',
                     style: TextStyle(
@@ -517,7 +555,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
-              color: isLight ? const Color(0xFFEFF6FF) : cs.surfaceContainerHigh,
+              color: isLight
+                  ? const Color(0xFFEFF6FF)
+                  : cs.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(AppRadius.full),
               border: Border.all(
                 color: isLight
@@ -554,7 +594,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
-              color: isLight ? const Color(0xFFE2E8F0) : cs.outlineVariant.withValues(alpha: 0.3),
+              color: isLight
+                  ? const Color(0xFFE2E8F0)
+                  : cs.outlineVariant.withValues(alpha: 0.3),
               width: 0.8,
             ),
           ),
@@ -565,7 +607,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                 width: 20,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: isLight ? const Color(0xFFEFF6FF) : cs.primary.withValues(alpha: 0.15),
+                  color: isLight
+                      ? const Color(0xFFEFF6FF)
+                      : cs.primary.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -575,12 +619,16 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                'Thêm mục tiêu mới cho hôm nay',
-                style: TextStyle(
-                  color: isLight ? const Color(0xFF3D5FC4) : cs.primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12.5,
+              Flexible(
+                child: Text(
+                  'Thêm mục tiêu mới cho hôm nay',
+                  style: TextStyle(
+                    color: isLight ? const Color(0xFF3D5FC4) : cs.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

@@ -5,6 +5,7 @@ import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
 import 'package:study/features/student/bloc/achievement/achievement_event.dart';
 import 'package:study/features/student/bloc/achievement/achievement_state.dart';
+import 'package:study/features/student/bloc/assignments/student_assignments_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/home/home_bloc.dart';
@@ -12,12 +13,16 @@ import 'package:study/features/student/bloc/home/home_event.dart';
 import 'package:study/features/student/bloc/home/home_state.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
-import 'package:study/features/student/data/models/schedule_item_model.dart';
+import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
+import 'package:study/features/student/presentation/assignments/student_assignments_screen.dart';
 import 'package:study/features/student/presentation/home/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/features/student/presentation/schedule/widgets/live_now_section.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
+import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/section_header.dart';
@@ -28,17 +33,25 @@ class HomeScreen extends StatefulWidget {
     this.userName,
     this.onDrawerTap,
     this.onNavigateToTab,
+    this.onNotificationTap,
+    this.hasUnreadNotifications = false,
   });
 
   final String? userName;
   final VoidCallback? onDrawerTap;
   final void Function(int tabIndex)? onNavigateToTab;
+  // Shell truyền vào để badge theo unread_count server và refresh khi quay lại
+  final VoidCallback? onNotificationTap;
+  final bool hasUnreadNotifications;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  // Đổi key khi kéo làm mới → tạo lại cubit live, load lại danh sách
+  int _liveReload = 0;
+
   @override
   void initState() {
     super.initState();
@@ -61,12 +74,15 @@ class _HomeScreenState extends State<HomeScreen> {
             StudentHomeTopBar(
               backgroundColor: topSurfaceColor,
               onDrawerTap: widget.onDrawerTap,
-              onNotificationTap: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => const NotificationScreen(),
-                ),
-              ),
+              hasUnreadNotifications: widget.hasUnreadNotifications,
+              onNotificationTap:
+                  widget.onNotificationTap ??
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NotificationScreen(),
+                    ),
+                  ),
               onAvatarTap: () => widget.onNavigateToTab?.call(4),
             ),
             Expanded(
@@ -92,10 +108,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 builder: (context, state) {
                   return switch (state) {
                     HomeInitial() || HomeInProgress() => const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    HomeFailure(:final message) =>
-                      _buildError(context, message),
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                    HomeFailure(:final message) => _buildError(
+                      context,
+                      message,
+                    ),
                     HomeSuccess() => _buildContent(context, state),
                   };
                 },
@@ -161,6 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         context.read<HomeBloc>().add(const HomeRefreshed());
+        setState(() => _liveReload++);
         await Future<void>.delayed(const Duration(milliseconds: 600));
       },
       child: ListView(
@@ -188,9 +207,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 AppSpacing.vGap12,
                 TodaySummary(
                   scheduleCount: state.scheduleItems.length,
-                  assignmentCount: state.assignments.length,
+                  assignmentCount: state.openAssignmentCount,
                 ),
                 AppSpacing.vGap16,
+                // Buổi live đang diễn ra → vào lớp ngay (ẩn khi không có)
+                LiveNowSection(key: ValueKey('home-live-$_liveReload')),
                 if (state.continueLearning != null)
                   ContinueLearningCard(
                     enrollment: state.continueLearning!,
@@ -218,39 +239,41 @@ class _HomeScreenState extends State<HomeScreen> {
     String? activeScheduleId,
   ) {
     final cs = Theme.of(context).colorScheme;
-    final hasGoals =
-        DailyGoalsStorage.instance.getGoals(DateTime.now()).isNotEmpty;
+    final hasGoals = DailyGoalsStorage.instance
+        .getGoals(DateTime.now())
+        .isNotEmpty;
 
     // Build section widgets with hasData flag
-    final sections = <({int order, bool hasData, Widget widget})>[
-      // Schedule section
-      (
-        order: 0,
-        hasData: state.scheduleItems.isNotEmpty,
-        widget: _buildScheduleSection(context, state, activeScheduleId),
-      ),
-      // Daily goals section
-      (
-        order: 1,
-        hasData: hasGoals,
-        widget: _buildGoalsSection(context, cs),
-      ),
-      // Assignments section
-      (
-        order: 2,
-        hasData: state.assignments.isNotEmpty,
-        widget: _buildAssignmentsSection(context, state, cs),
-      ),
-      // Achievements section
-      (
-        order: 3,
-        hasData: true, // Achievements always has stats
-        widget: _buildAchievementsSection(context, cs),
-      ),
-    ]..sort((a, b) {
-        if (a.hasData != b.hasData) return a.hasData ? -1 : 1;
-        return a.order.compareTo(b.order);
-      });
+    final sections =
+        <({int order, bool hasData, Widget widget})>[
+          // Schedule section
+          (
+            order: 0,
+            hasData: state.scheduleItems.isNotEmpty,
+            widget: _buildScheduleSection(context, state, activeScheduleId),
+          ),
+          // Daily goals section
+          (
+            order: 1,
+            hasData: hasGoals,
+            widget: _buildGoalsSection(context, cs),
+          ),
+          // Assignments section
+          (
+            order: 2,
+            hasData: state.assignments.isNotEmpty,
+            widget: _buildAssignmentsSection(context, state, cs),
+          ),
+          // Achievements section
+          (
+            order: 3,
+            hasData: true, // Achievements always has stats
+            widget: _buildAchievementsSection(context, cs),
+          ),
+        ]..sort((a, b) {
+          if (a.hasData != b.hasData) return a.hasData ? -1 : 1;
+          return a.order.compareTo(b.order);
+        });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,11 +297,12 @@ class _HomeScreenState extends State<HomeScreen> {
         AppSpacing.vGap12,
         ScheduleTimeline(
           items: state.scheduleItems.map((item) {
-            final subtitle = (item.instructorName != null && item.instructorName!.isNotEmpty)
+            final subtitle =
+                (item.instructorName != null && item.instructorName!.isNotEmpty)
                 ? 'GV: ${item.instructorName}'
                 : (item.location != null && item.location!.isNotEmpty
-                    ? item.location!
-                    : 'Tự học trực tuyến');
+                      ? item.location!
+                      : 'Tự học trực tuyến');
             return ScheduleTimelineItemData(
               time: _formatTimeRange(item.startTime, item.endTime),
               title: item.title,
@@ -320,21 +344,15 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Bài tập cần hoàn thành',
+          title: AppLocalizations.of(context)!.studentAssignmentsHomeTitle,
           iconColor: cs.tertiary,
-          actionLabel: 'Xem tất cả',
-          onActionTap: () => widget.onNavigateToTab?.call(1),
+          actionLabel: AppLocalizations.of(context)!.studentAssignmentsSeeAll,
+          onActionTap: () => _openAllAssignments(context),
         ),
         AppSpacing.vGap12,
         AssignmentList(
           assignments: state.assignments,
-          onItemTap: (assignment) {
-            if (assignment.lessonId != null) {
-              _navigateToLesson(context, assignment.lessonId!);
-            } else if (assignment.enrollmentId != null) {
-              _navigateToCourse(context, assignment.enrollmentId!);
-            }
-          },
+          onItemTap: (assignment) => _openAssignment(context, assignment),
         ),
         AppSpacing.vGap24,
       ],
@@ -356,13 +374,13 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, achievementState) {
             return switch (achievementState) {
               AchievementSuccess() => WeeklyAchievementCard(
-                  stats: achievementState.stats,
-                  earnedBadgeCount: achievementState.earnedBadges.length,
-                  onTap: () => widget.onNavigateToTab?.call(3),
-                ),
+                stats: achievementState.stats,
+                earnedBadgeCount: achievementState.earnedBadges.length,
+                onTap: () => widget.onNavigateToTab?.call(3),
+              ),
               AchievementFailure() => AchievementPlaceholder(
-                  onTap: () => widget.onNavigateToTab?.call(3),
-                ),
+                onTap: () => widget.onNavigateToTab?.call(3),
+              ),
               _ => const AchievementLoadingCard(),
             };
           },
@@ -381,9 +399,9 @@ class _HomeScreenState extends State<HomeScreen> {
         context,
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
-            create: (_) => diContainer<LessonBloc>()
-              ..add(LessonStarted(item.lessonId!)),
-            child: const LessonDetailScreen(),
+            create: (_) =>
+                diContainer<LessonBloc>()..add(LessonStarted(item.lessonId!)),
+            child: LessonDetailScreen(courseId: item.courseId),
           ),
         ),
       );
@@ -392,8 +410,9 @@ class _HomeScreenState extends State<HomeScreen> {
         context,
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
-            create: (_) => diContainer<CourseDetailBloc>()
-              ..add(CourseDetailStarted(item.courseId!)),
+            create: (_) =>
+                diContainer<CourseDetailBloc>()
+                  ..add(CourseDetailStarted(item.courseId!)),
             child: const CourseDetailScreen(),
           ),
         ),
@@ -440,8 +459,9 @@ class _HomeScreenState extends State<HomeScreen> {
           context,
           MaterialPageRoute<void>(
             builder: (_) => BlocProvider(
-              create: (_) => diContainer<CourseDetailBloc>()
-                ..add(CourseDetailStarted(enrollment.id)),
+              create: (_) =>
+                  diContainer<CourseDetailBloc>()
+                    ..add(CourseDetailStarted(enrollment.id)),
               child: const CourseDetailScreen(),
             ),
           ),
@@ -465,14 +485,42 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _navigateToLesson(BuildContext context, String lessonId) async {
+  // Bài tập lớp nộp trên web → mở chi tiết (trạng thái nộp/chấm), không nhảy thẳng vào khoá
+  Future<void> _openAssignment(
+    BuildContext context,
+    StudentAssignment assignment,
+  ) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (pageContext) => StudentAssignmentDetailScreen(
+          assignment: assignment,
+          onOpenCourse: assignment.enrollmentId == null
+              ? null
+              : () => _navigateToCourse(pageContext, assignment.enrollmentId!),
+        ),
+      ),
+    );
+    if (context.mounted) {
+      context.read<HomeBloc>().add(const HomeRefreshed());
+    }
+  }
+
+  Future<void> _openAllAssignments(BuildContext context) async {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => diContainer<LessonBloc>()
-            ..add(LessonStarted(lessonId)),
-          child: const LessonDetailScreen(),
+          create: (_) =>
+              StudentAssignmentsCubit(diContainer<StudentRepository>())..load(),
+          child: StudentAssignmentsScreen(
+            onOpenAssignment: (ctx, a) => Navigator.push(
+              ctx,
+              MaterialPageRoute<void>(
+                builder: (_) => StudentAssignmentDetailScreen(assignment: a),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -489,8 +537,9 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => diContainer<CourseDetailBloc>()
-            ..add(CourseDetailStarted(enrollmentId)),
+          create: (_) =>
+              diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(enrollmentId)),
           child: const CourseDetailScreen(),
         ),
       ),
@@ -539,7 +588,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return current?.id ?? next?.id;
   }
-
 
   String _greeting() {
     final hour = DateTime.now().hour;

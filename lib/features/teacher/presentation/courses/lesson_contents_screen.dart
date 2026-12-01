@@ -1,31 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
-import 'package:study/theme/theme.dart';
-import 'package:study/widgets/empty_state.dart';
 
+import 'course_form_widgets.dart';
+import 'content/lesson_content_editor.dart';
 import 'content/article_preview.dart';
 
-const _contentTypes = {
-  'article': ('Bài đọc', Icons.article_outlined),
-  'video': ('Video', Icons.play_circle_outline),
-  'quiz': ('Bài kiểm tra', Icons.quiz_outlined),
-  'exercise': ('Bài lập trình', Icons.code),
-  'livestream': ('Buổi trực tuyến', Icons.videocam_outlined),
-};
-
-/// View-only: màn này không có request ghi.
 class TeacherLessonContentsScreen extends StatefulWidget {
   const TeacherLessonContentsScreen({
     super.key,
     required this.api,
+    required this.courseId,
     required this.lessonId,
     required this.title,
+    required this.writable,
   });
   final TeacherApi api;
+  final String courseId;
   final String lessonId;
   final String title;
+  final bool writable;
   @override
   State<TeacherLessonContentsScreen> createState() =>
       _TeacherLessonContentsScreenState();
@@ -34,77 +29,185 @@ class TeacherLessonContentsScreen extends StatefulWidget {
 class _TeacherLessonContentsScreenState
     extends State<TeacherLessonContentsScreen> {
   int _revision = 0;
-
-  // Quiz có thể gắn thẳng vào bài, không có dòng lesson_contents
-  Future<(List<Map<String, dynamic>>, Object?)> _load() async {
-    final contents = teacherList(
-      await widget.api.get('/lessons/${widget.lessonId}/contents/'),
-      keys: const ['contents'],
+  bool _busy = false;
+  Object? _error;
+  String get _path => '/lessons/${widget.lessonId}/contents/';
+  Future<void> _edit(
+    String type, {
+    Map<String, dynamic>? initial,
+    int order = 0,
+  }) async {
+    await Navigator.push<dynamic>(
+      context,
+      teacherRoute(
+        context,
+        builder: (_) => TeacherLessonContentEditor(
+          api: widget.api,
+          courseId: widget.courseId,
+          lessonId: widget.lessonId,
+          type: type,
+          initial: initial,
+          order: order,
+        ),
+      ),
     );
+    if (mounted) setState(() => _revision++);
+  }
+
+  Future<void> _mutate(Future<dynamic> Function() action) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
-      final quizzes = teacherList(
-        await widget.api.get('/lessons/${widget.lessonId}/quizzes'),
-        keys: const ['quizzes'],
-      );
-      final linked = {for (final item in contents) item['quiz_id']};
-      return (
-        [
-          ...contents,
-          for (final quiz in quizzes)
-            if (!linked.contains(quiz['id'])) {...quiz, 'type': 'quiz'},
-        ],
-        null,
-      );
+      await action();
+      if (mounted) setState(() => _revision++);
     } catch (error) {
-      return (contents, error);
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _move(
+    List<Map<String, dynamic>> items,
+    int index,
+    int offset,
+  ) async {
+    final reordered = List<Map<String, dynamic>>.of(items);
+    reordered.insert(index + offset, reordered.removeAt(index));
+    await _mutate(
+      () => widget.api.put(
+        '${_path}reorder',
+        data: teacherCourseReorder(reordered),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.title)),
-    body: TeacherAsyncView<(List<Map<String, dynamic>>, Object?)>(
-      refreshToken: _revision,
-      loading: const TeacherListPlaceholder(),
-      load: _load,
-      builder: (context, data) {
-        final (items, quizError) = data;
-        if (items.isEmpty && quizError == null) {
-          return const EmptyState(
-            style: EmptyStateStyle.fullPage,
-            icon: Icons.menu_book_outlined,
-            title: 'Bài học chưa có nội dung',
-            message: 'Mở 40Study trên trình duyệt để thêm nội dung.',
-          );
-        }
+    body: TeacherAsyncView<dynamic>(
+      key: ValueKey(_revision),
+      load: () => widget.api.get(_path),
+      builder: (context, raw) {
+        final items = teacherList(raw, keys: const ['contents']);
         return ListView(
-          padding: AppSpacing.paddingLg,
+          padding: const EdgeInsets.all(20),
           children: [
-            Text(
-              'Xem trên ứng dụng · Chỉnh sửa trên web',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            AppSpacing.vGap12,
-            if (quizError != null) ...[
-              const Text('Chưa tải được bài kiểm tra gắn với bài học.'),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => setState(() => _revision++),
-                  child: const Text('Thử lại'),
+            if (!widget.writable)
+              const Text('Chỉ đọc: trạng thái khóa không cho phép chỉnh sửa.'),
+            if (_busy) const LinearProgressIndicator(),
+            if (_error != null)
+              TeacherErrorView(
+                error: _error!,
+                onRetry: () => setState(() => _revision++),
+              ),
+            if (items.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  'Chưa có nội dung. Thêm bài đọc, video, quiz hoặc bài lập trình.',
                 ),
               ),
-            ],
-            if (items.isNotEmpty)
-              TeacherSurface(
-                padding: EdgeInsets.zero,
-                showShadow: false,
-                child: Column(
-                  children: [
-                    for (final (index, item) in items.indexed) ...[
-                      if (index > 0) const Divider(height: 1),
-                      _ContentRow(item: item),
+            for (var index = 0; index < items.length; index++)
+              Builder(
+                builder: (context) {
+                  final item = items[index];
+                  final type = '${item['type']}';
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          '${item['title'] ?? teacherContentNames[type]}',
+                        ),
+                        subtitle: Text(teacherContentNames[type] ?? type),
+                        onTap: widget.writable
+                            ? () => _edit(type, initial: item)
+                            : type == 'article'
+                            ? () => showDialog<void>(
+                                context: context,
+                                builder: (_) => AlertDialog(
+                                  title: Text('${item['title'] ?? 'Bài đọc'}'),
+                                  content: SingleChildScrollView(
+                                    child: TeacherArticlePreview(
+                                      body: '${item['article_body'] ?? ''}',
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : null,
+                        trailing: widget.writable
+                            ? PopupMenuButton<String>(
+                                enabled: !_busy,
+                                tooltip: 'Thao tác nội dung',
+                                itemBuilder: (_) => [
+                                  const PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text('Chỉnh sửa'),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'up',
+                                    enabled: index > 0,
+                                    child: const Text('Di chuyển lên'),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'down',
+                                    enabled: index + 1 < items.length,
+                                    child: const Text('Di chuyển xuống'),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text('Xóa nội dung'),
+                                  ),
+                                ],
+                                onSelected: (v) async {
+                                  if (v == 'edit') {
+                                    await _edit(type, initial: item);
+                                  }
+                                  if (v == 'up') await _move(items, index, -1);
+                                  if (v == 'down') await _move(items, index, 1);
+                                  if (v == 'delete' &&
+                                      await courseConfirm(
+                                        context,
+                                        'Xóa nội dung?',
+                                        'Gỡ nội dung khỏi bài học. Quiz/bài lập trình liên kết vẫn được giữ lại.',
+                                        confirm: 'Xóa',
+                                      ) &&
+                                      mounted) {
+                                    await _mutate(
+                                      () => widget.api.delete(
+                                        '$_path${item['id']}',
+                                      ),
+                                    );
+                                  }
+                                },
+                              )
+                            : null,
+                      ),
+                      const Divider(height: 1),
                     ],
+                  );
+                },
+              ),
+            if (widget.writable)
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final type in teacherContentNames.keys)
+                      OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => _edit(type, order: items.length),
+                        icon: const Icon(Icons.add),
+                        label: Text(teacherContentNames[type]!),
+                      ),
                   ],
                 ),
               ),
@@ -113,45 +216,4 @@ class _TeacherLessonContentsScreenState
       },
     ),
   );
-}
-
-class _ContentRow extends StatelessWidget {
-  const _ContentRow({required this.item});
-  final Map<String, dynamic> item;
-
-  @override
-  Widget build(BuildContext context) {
-    final (label, icon) =
-        _contentTypes[item['type']] ??
-        ('Nội dung', Icons.insert_drive_file_outlined);
-    final isArticle = item['type'] == 'article';
-    final rawTitle = item['title']?.toString().trim() ?? '';
-    final title = rawTitle.isEmpty ? label : rawTitle;
-    return ListTile(
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-      title: Text(title),
-      subtitle: Text(
-        [
-          label,
-          if (item['is_mandatory'] == true) 'Bắt buộc',
-          if (!isArticle) 'Xem trên web',
-        ].join(' · '),
-      ),
-      trailing: isArticle ? const Icon(Icons.chevron_right_rounded) : null,
-      onTap: !isArticle
-          ? null
-          : () => teacherPush<void>(
-              context,
-              Scaffold(
-                appBar: AppBar(title: Text(title)),
-                body: SingleChildScrollView(
-                  padding: AppSpacing.paddingScreenAll,
-                  child: TeacherArticlePreview(
-                    body: '${item['article_body'] ?? ''}',
-                  ),
-                ),
-              ),
-            ),
-    );
-  }
 }

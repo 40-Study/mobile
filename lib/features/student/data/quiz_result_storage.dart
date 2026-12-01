@@ -1,65 +1,95 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study/features/student/data/models/quiz_progress.dart';
 
-/// Lưu kết quả quiz vào local storage
+@lazySingleton
 class QuizResultStorage {
-  static const _prefix = 'quiz_result_';
+  static const _prefix = 'quiz_attempts_v3_';
+  static const _secure = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    iOptions: IOSOptions(
+      accountName: 'quiz_attempts',
+      accessibility: KeychainAccessibility.unlocked_this_device,
+    ),
+  );
 
-  static Future<void> saveResult({
-    required String quizId,
-    required int correctCount,
-    required int totalCount,
-    required double score,
-    String? attemptId,
-    int timeSpentSeconds = 0,
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final data = {
-      'correctCount': correctCount,
-      'totalCount': totalCount,
-      'score': score,
-      if (attemptId != null) 'attemptId': attemptId,
-      'timeSpentSeconds': timeSpentSeconds,
-      'completedAt': DateTime.now().toIso8601String(),
-    };
-    await prefs.setString('$_prefix$quizId', jsonEncode(data));
+  Future<void> _pending = Future.value();
+
+  String _key(String userId, String quizId) => '$_prefix${userId}_$quizId';
+
+  Future<void> saveProgress(String userId, QuizProgress progress) async {
+    if (userId.isEmpty) return;
+    await _enqueue(() async {
+      await _dropPlaintext();
+      await _secure.write(
+        key: _key(userId, progress.quizId),
+        value: jsonEncode({
+          'user_id': userId,
+          'attempts': progress.attempts
+              .map((attempt) => attempt.toJson())
+              .toList(),
+        }),
+      );
+    });
   }
 
-  static Future<QuizResultData?> getResult(String quizId) async {
-    final prefs = await SharedPreferences.getInstance();
-    final json = prefs.getString('$_prefix$quizId');
-    if (json == null) return null;
-
-    final data = jsonDecode(json) as Map<String, dynamic>;
-    return QuizResultData(
-      correctCount: data['correctCount'] as int,
-      totalCount: data['totalCount'] as int,
-      score: (data['score'] as num).toDouble(),
-      attemptId: data['attemptId'] as String?,
-      timeSpentSeconds: data['timeSpentSeconds'] as int? ?? 0,
-    );
+  Future<QuizProgress?> getProgress(String userId, String quizId) async {
+    if (userId.isEmpty) return null;
+    QuizProgress? progress;
+    await _enqueue(() async {
+      await _dropPlaintext();
+      final key = _key(userId, quizId);
+      final raw = await _secure.read(key: key);
+      if (raw == null) return;
+      try {
+        final data = jsonDecode(raw) as Map<String, dynamic>;
+        if (data['user_id'] == userId) {
+          progress = QuizProgress.fromAttempts(
+            quizId,
+            data['attempts'] as List<dynamic>,
+            isVerified: false,
+          );
+          return;
+        }
+      } catch (_) {
+        // Xóa cache hỏng.
+      }
+      await _secure.delete(key: key);
+    });
+    return progress;
   }
 
-  static Future<bool> hasResult(String quizId) async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.containsKey('$_prefix$quizId');
-  }
-}
-
-class QuizResultData {
-  const QuizResultData({
-    required this.correctCount,
-    required this.totalCount,
-    required this.score,
-    this.attemptId,
-    this.timeSpentSeconds = 0,
+  Future<void> clear() => _enqueue(() async {
+    await _dropPlaintext();
+    final entries = await _secure.readAll();
+    // Copy keys trước khi delete, tránh concurrent modification
+    for (final key
+        in entries.keys.where((key) => key.startsWith(_prefix)).toList()) {
+      await _secure.delete(key: key);
+    }
   });
 
-  final int correctCount;
-  final int totalCount;
-  final double score;
-  final String? attemptId;
-  final int timeSpentSeconds;
-}
+  Future<void> _dropPlaintext() async {
+    await removeLegacyResults(await SharedPreferences.getInstance());
+  }
 
+  static Future<void> removeLegacyResults(SharedPreferences prefs) async {
+    final keys = prefs.getKeys().where(
+      (key) =>
+          key.startsWith('quiz_result_') || key.startsWith('quiz_attempts_v2_'),
+    );
+    for (final key in keys) {
+      await prefs.remove(key);
+    }
+  }
+
+  // Serialize cache I/O để logout không bị write cũ ghi lại sau clear.
+  Future<void> _enqueue(Future<void> Function() operation) {
+    final next = _pending.then((_) => operation());
+    _pending = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return next;
+  }
+}

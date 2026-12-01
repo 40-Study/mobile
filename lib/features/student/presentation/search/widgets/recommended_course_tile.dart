@@ -6,13 +6,11 @@ import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dar
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/data/models/recommended_course_item.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class RecommendedCourseTile extends StatelessWidget {
-  const RecommendedCourseTile({
-    super.key,
-    required this.item,
-  });
+  const RecommendedCourseTile({super.key, required this.item});
 
   final RecommendedCourseItem item;
 
@@ -20,8 +18,9 @@ class RecommendedCourseTile extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => diContainer<CourseDetailBloc>()
-            ..add(CourseDetailStarted(item.course.id, isEnrollment: false)),
+          create: (_) =>
+              diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(item.course.id, isEnrollment: false)),
           child: const CourseDetailScreen(),
         ),
       ),
@@ -87,7 +86,26 @@ class RecommendedCourseTile extends StatelessWidget {
                         Icon(reasonIcon, size: 12, color: reasonColor),
                         const SizedBox(width: 4),
                         Text(
-                          item.reason,
+                          switch (item.matchType) {
+                            RecommendationMatchType.searchHistory =>
+                              AppLocalizations.of(
+                                context,
+                              )!.studentSearchHistoryReason,
+                            RecommendationMatchType.learningTrack =>
+                              AppLocalizations.of(
+                                context,
+                              )!.studentSearchLearningReason,
+                            RecommendationMatchType.topRated =>
+                              AppLocalizations.of(
+                                context,
+                              )!.studentSearchRatingReason(
+                                course.averageRating.toStringAsFixed(1),
+                              ),
+                            RecommendationMatchType.trending =>
+                              AppLocalizations.of(
+                                context,
+                              )!.studentSearchDiscoverReason,
+                          },
                           style: TextStyle(
                             color: reasonColor,
                             fontSize: 10.5,
@@ -165,7 +183,7 @@ class RecommendedCourseTile extends StatelessWidget {
                                 ],
                                 Expanded(
                                   child: Text(
-                                    course.instructorName ?? 'ForteX Academy',
+                                    course.instructorName ?? '',
                                     style: TextStyle(
                                       color: cs.slate500,
                                       fontSize: 11.5,
@@ -176,7 +194,11 @@ class RecommendedCourseTile extends StatelessWidget {
                                 ),
                                 if (course.totalLessons > 0) ...[
                                   Text(
-                                    '${course.totalLessons} bài',
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.studentSearchLessons(
+                                      course.totalLessons,
+                                    ),
                                     style: TextStyle(
                                       color: cs.slate400,
                                       fontSize: 11,
@@ -214,11 +236,7 @@ class RecommendedCourseTile extends StatelessWidget {
         color: cs.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Icon(
-        Icons.school_rounded,
-        color: cs.primary,
-        size: 24,
-      ),
+      child: Icon(Icons.school_rounded, color: cs.primary, size: 24),
     );
   }
 
@@ -228,21 +246,21 @@ class RecommendedCourseTile extends StatelessWidget {
   ) {
     return switch (type) {
       RecommendationMatchType.learningTrack => (
-          Icons.auto_stories_rounded,
-          cs.primary,
-        ),
+        Icons.auto_stories_rounded,
+        cs.primary,
+      ),
       RecommendationMatchType.searchHistory => (
-          Icons.manage_search_rounded,
-          const Color(0xFF6366F1),
-        ),
+        Icons.manage_search_rounded,
+        const Color(0xFF6366F1),
+      ),
       RecommendationMatchType.topRated => (
-          Icons.workspace_premium_rounded,
-          const Color(0xFFD97706),
-        ),
+        Icons.workspace_premium_rounded,
+        const Color(0xFFD97706),
+      ),
       RecommendationMatchType.trending => (
-          Icons.local_fire_department_rounded,
-          const Color(0xFFEA580C),
-        ),
+        Icons.local_fire_department_rounded,
+        const Color(0xFFEA580C),
+      ),
     };
   }
 }

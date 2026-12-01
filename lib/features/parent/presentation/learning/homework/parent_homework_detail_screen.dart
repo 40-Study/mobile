@@ -2,22 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
+import 'package:study/features/parent/presentation/learning/homework/homework_l10n.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Màn hình Chi tiết bài tập về nhà dành cho phụ huynh (View-only)
-/// Tuân thủ quy tắc phụ huynh chỉ theo dõi, hỗ trợ nhắc nhở,
-/// tuyệt đối không có tính năng làm bài hay nộp thay con.
+/// Phụ huynh chỉ theo dõi, không làm bài hay nộp thay con.
 class ParentHomeworkDetailScreen extends StatefulWidget {
   const ParentHomeworkDetailScreen({
     super.key,
     required this.homeworkId,
     this.childId,
+    this.initialItem,
     this.repository,
   });
 
   final String homeworkId;
   final String? childId;
+  // Giữ để tương thích call site; detail luôn lấy từ /assignments/:id
+  final ParentHomeworkItem? initialItem;
   final ParentLearningRepository? repository;
 
   @override
@@ -29,25 +34,30 @@ class _ParentHomeworkDetailScreenState
     extends State<ParentHomeworkDetailScreen> {
   late final ParentLearningRepository _repo;
   bool _isLoading = true;
+  Object? _error;
   ParentHomeworkDetailModel? _detail;
 
   @override
   void initState() {
     super.initState();
-    _repo = widget.repository ??
+    _repo =
+        widget.repository ??
         (diContainer.isRegistered<ParentLearningRepository>()
             ? diContainer<ParentLearningRepository>()
             : ParentLearningRepositoryImpl(
                 apiClient: diContainer.isRegistered<ParentHomeApiClient>()
                     ? diContainer<ParentHomeApiClient>()
                     : null,
-                enablePreviewFallback: true,
               ));
     _loadDetail();
   }
 
+  // Luôn gọi /assignments/:id để có đề, điểm, nhận xét, GV; 404 => null
   Future<void> _loadDetail() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final detail = await _repo.getHomeworkDetail(
         widget.homeworkId,
@@ -55,6 +65,8 @@ class _ParentHomeworkDetailScreenState
       );
       if (!mounted) return;
       setState(() => _detail = detail);
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -62,105 +74,13 @@ class _ParentHomeworkDetailScreenState
     }
   }
 
-  void _handleRemindChild() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.notifications_active, color: Colors.white, size: 20),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text('Đã gửi thông báo nhắc con nộp bài tập đúng hạn!'),
-            ),
-          ],
-        ),
-        backgroundColor: Color(0xFF16A34A),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _handleContactTeacher() {
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        final teacherName = _detail?.teacherName ?? 'Giáo viên';
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Liên hệ $teacherName',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E293B),
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Phụ huynh có thể gửi tin nhắn trao đổi về tình hình làm '
-                'bài tập của con với giáo viên bộ môn qua hòm thư hỗ trợ.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF64748B),
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFEFF6FF),
-                  child: Icon(Icons.chat_bubble_outline,
-                      color: Color(0xFF2563EB)),
-                ),
-                title: const Text('Gửi tin nhắn nội bộ'),
-                subtitle: const Text('Phản hồi trong vòng 24 giờ'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Tính năng nhắn tin đang kết nối GV...'),
-                    ),
-                  );
-                },
-              ),
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFF0FDF4),
-                  child: Icon(Icons.phone_outlined,
-                      color: Color(0xFF16A34A)),
-                ),
-                title: const Text('Đặt lịch trao đổi trực tiếp'),
-                subtitle: const Text('15 phút qua Google Meet'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Đã mở form đặt lịch trao đổi.'),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -172,26 +92,57 @@ class _ParentHomeworkDetailScreenState
       );
     }
 
+    if (_error case final error?) {
+      return Scaffold(
+        backgroundColor: surfaceBg,
+        appBar: AppBar(
+          backgroundColor: surfaceBg,
+          title: Text(l10n.parentHomeworkDetailTitle),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  parentApiErrorMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.parentHomeworkDetailLoadFailed,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: _loadDetail,
+                child: Text(l10n.tryAgainButton),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final detail = _detail;
     if (detail == null) {
       return Scaffold(
         backgroundColor: surfaceBg,
         appBar: AppBar(
           backgroundColor: surfaceBg,
-          title: const Text('Chi tiết bài tập'),
+          title: Text(l10n.parentHomeworkDetailTitle),
         ),
-        body: const Center(
-          child: Text('Không tìm thấy thông tin bài tập'),
-        ),
+        body: Center(child: Text(l10n.parentHomeworkDetailNotFound)),
       );
     }
 
     return Scaffold(
       backgroundColor: surfaceBg,
       appBar: AppBar(
-        title: const Text(
-          'Chi tiết bài tập',
-          style: TextStyle(
+        title: Text(
+          l10n.parentHomeworkDetailTitle,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: Color(0xFF1E293B),
@@ -202,85 +153,27 @@ class _ParentHomeworkDetailScreenState
         centerTitle: false,
         iconTheme: const IconThemeData(color: Color(0xFF1E293B)),
       ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(15),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Row(
-            children: [
-              // Nút nhắc con nộp bài (nếu chưa nộp hoặc cần nộp gấp)
-              if (detail.status == ParentHomeworkStatus.urgent ||
-                  detail.status == ParentHomeworkStatus.inProgress)
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _handleRemindChild,
-                    icon: const Icon(
-                      Icons.notifications_active_outlined,
-                      size: 18,
-                      color: Color(0xFFDC2626),
-                    ),
-                    label: const Text(
-                      'Nhắc con nộp',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFDC2626),
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      side: const BorderSide(color: Color(0xFFFECACA)),
-                      backgroundColor: const Color(0xFFFEF2F2),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-              if (detail.status == ParentHomeworkStatus.urgent ||
-                  detail.status == ParentHomeworkStatus.inProgress)
-                const SizedBox(width: 12),
-
-              // Nút nhắn tin giáo viên
-              Expanded(
-                flex: detail.status == ParentHomeworkStatus.graded ? 2 : 1,
-                child: ElevatedButton.icon(
-                  onPressed: _handleContactTeacher,
-                  icon: const Icon(Icons.chat_outlined, size: 18),
-                  label: const Text(
-                    'Nhắn giáo viên',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    backgroundColor: const Color(0xFF2563EB),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (detail.isPreview) ...[
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                l10n.parentHomeworkDemoBanner,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFB45309),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           // Thẻ tổng quan bài tập
           Container(
             padding: const EdgeInsets.all(16),
@@ -305,7 +198,7 @@ class _ParentHomeworkDetailScreenState
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        detail.statusLabel,
+                        l10n.parentHomeworkDetailStatus(detail),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -322,7 +215,7 @@ class _ParentHomeworkDetailScreenState
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          detail.timeRemainingText,
+                          l10n.parentHomeworkDetailTime(detail),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -335,7 +228,7 @@ class _ParentHomeworkDetailScreenState
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  detail.title,
+                  l10n.parentHomeworkTitleOf(detail.title),
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
@@ -343,14 +236,17 @@ class _ParentHomeworkDetailScreenState
                     height: 1.3,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Môn: ${detail.subjectName} · GV: ${detail.teacherName}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF64748B),
+                // Chỉ hiện lớp/GV khi API có trả
+                if (_subjectLine(l10n, detail) != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _subjectLine(l10n, detail)!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF64748B),
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 12),
                 const Divider(height: 1, color: Color(0xFFF1F5F9)),
                 const SizedBox(height: 10),
@@ -362,12 +258,16 @@ class _ParentHomeworkDetailScreenState
                       color: Color(0xFF64748B),
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Hạn nộp: ${detail.dueDateText}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF1E293B),
+                    Expanded(
+                      child: Text(
+                        l10n.parentHomeworkDueDateLabel(
+                          l10n.parentHomeworkDetailDueDate(detail),
+                        ),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF1E293B),
+                        ),
                       ),
                     ),
                   ],
@@ -377,9 +277,8 @@ class _ParentHomeworkDetailScreenState
           ),
           const SizedBox(height: 16),
 
-          // Khối điểm số và nhận xét của giáo viên (nếu đã chấm điểm)
-          if (detail.status == ParentHomeworkStatus.graded &&
-              detail.score != null) ...[
+          // Khối điểm số và nhận xét (API: chỉ khi đã chấm + có quyền xem điểm)
+          if (detail.score != null) ...[
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -393,17 +292,17 @@ class _ParentHomeworkDetailScreenState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.stars_rounded,
                             color: Color(0xFF16A34A),
                             size: 20,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Text(
-                            'KẾT QUẢ ĐÃ CHẤM',
-                            style: TextStyle(
+                            l10n.parentHomeworkGradedResult,
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                               color: Color(0xFF15803D),
@@ -413,7 +312,7 @@ class _ParentHomeworkDetailScreenState
                         ],
                       ),
                       Text(
-                        '${detail.score!.toStringAsFixed(1)} / ${detail.maxScore.toInt()}',
+                        '${_formatScore(detail.score!)} / ${_formatScore(detail.maxScore)}',
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
@@ -426,8 +325,8 @@ class _ParentHomeworkDetailScreenState
                     const SizedBox(height: 10),
                     const Divider(height: 1, color: Color(0xFFDCFCE7)),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Lời phê của giáo viên:',
+                    Text(
+                      l10n.parentHomeworkTeacherFeedback,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -461,8 +360,8 @@ class _ParentHomeworkDetailScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'YÊU CẦU ĐỀ BÀI',
+                Text(
+                  l10n.parentHomeworkRequirements,
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -472,17 +371,19 @@ class _ParentHomeworkDetailScreenState
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  detail.description,
-                  style: const TextStyle(
+                  detail.description ?? l10n.parentHomeworkNoRequirements,
+                  style: TextStyle(
                     fontSize: 14,
-                    color: Color(0xFF334155),
+                    color: detail.description != null
+                        ? const Color(0xFF334155)
+                        : const Color(0xFF94A3B8),
                     height: 1.5,
                   ),
                 ),
                 if (detail.attachments.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  const Text(
-                    'Tài liệu đính kèm từ giáo viên:',
+                  Text(
+                    l10n.parentHomeworkTeacherAttachments,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -533,6 +434,12 @@ class _ParentHomeworkDetailScreenState
           ),
           const SizedBox(height: 16),
 
+          // Thông tin nộp bài thật (list: số lần nộp; detail: bài mới nhất)
+          if (detail.submissionCount != null || !detail.isPreview) ...[
+            _SubmissionInfoCard(detail: detail),
+            const SizedBox(height: 16),
+          ],
+
           // Bài nộp của con (nếu có)
           if (detail.submittedFiles.isNotEmpty ||
               detail.studentSubmissionNote != null) ...[
@@ -549,8 +456,8 @@ class _ParentHomeworkDetailScreenState
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'BÀI NỘP CỦA CON',
+                      Text(
+                        l10n.parentHomeworkChildSubmission,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -558,9 +465,10 @@ class _ParentHomeworkDetailScreenState
                           letterSpacing: 0.5,
                         ),
                       ),
-                      if (detail.submittedAtText != null)
+                      if (l10n.parentHomeworkDetailSubmittedAt(detail)
+                          case final submittedAt?)
                         Text(
-                          detail.submittedAtText!,
+                          submittedAt,
                           style: const TextStyle(
                             fontSize: 11,
                             color: Color(0xFF94A3B8),
@@ -629,8 +537,28 @@ class _ParentHomeworkDetailScreenState
     );
   }
 
+  static String _formatScore(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+  String? _subjectLine(
+    AppLocalizations l10n,
+    ParentHomeworkDetailModel detail,
+  ) {
+    final parts = [
+      if (detail.subjectName != null)
+        l10n.parentHomeworkClassLabel(detail.subjectName!),
+      if (detail.teacherName != null)
+        l10n.parentHomeworkTeacherShort(detail.teacherName!),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   Color _getStatusBgColor(ParentHomeworkStatus status) {
     switch (status) {
+      case ParentHomeworkStatus.notStarted:
+        return const Color(0xFFF1F5F9);
+      case ParentHomeworkStatus.completed:
+        return const Color(0xFFDCFCE7);
       case ParentHomeworkStatus.urgent:
         return const Color(0xFFFEE2E2);
       case ParentHomeworkStatus.inProgress:
@@ -646,6 +574,10 @@ class _ParentHomeworkDetailScreenState
 
   Color _getStatusTextColor(ParentHomeworkStatus status) {
     switch (status) {
+      case ParentHomeworkStatus.notStarted:
+        return const Color(0xFF475569);
+      case ParentHomeworkStatus.completed:
+        return const Color(0xFF15803D);
       case ParentHomeworkStatus.urgent:
         return const Color(0xFFDC2626);
       case ParentHomeworkStatus.inProgress:
@@ -657,5 +589,59 @@ class _ParentHomeworkDetailScreenState
       case ParentHomeworkStatus.overdue:
         return const Color(0xFFDC2626);
     }
+  }
+}
+
+class _SubmissionInfoCard extends StatelessWidget {
+  const _SubmissionInfoCard({required this.detail});
+
+  final ParentHomeworkDetailModel detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final submittedAt = l10n.parentHomeworkDetailSubmittedAt(detail);
+    final testCases = l10n.parentHomeworkDetailTestCases(detail);
+    final count = detail.submissionCount;
+    final rows = <String>[
+      if (count != null)
+        l10n.parentHomeworkSubmissionCount(count)
+      else if (!detail.hasSubmission)
+        l10n.parentHomeworkNoSubmission,
+      if (submittedAt != null) submittedAt,
+      if (testCases != null) testCases,
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.parentHomeworkSubmissionStatus,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF64748B),
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...rows.map(
+            (row) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                row,
+                style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

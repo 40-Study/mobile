@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/insights_inbox/family_insights_inbox_bloc.dart';
 import 'package:study/features/parent/bloc/insights_inbox/family_insights_inbox_event.dart';
 import 'package:study/features/parent/bloc/insights_inbox/family_insights_inbox_state.dart';
+import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/insights_inbox/widgets/widgets.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/family_insights_repository.dart';
 import 'package:study/features/parent/repository/family_insights_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Family Insights Inbox - Hộp thư phân tích học tập định kỳ
@@ -24,9 +28,8 @@ class FamilyInsightsInboxScreen extends StatelessWidget {
     return Navigator.push<void>(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => FamilyInsightsInboxScreen(
-          initialChildId: initialChildId,
-        ),
+        builder: (_) =>
+            FamilyInsightsInboxScreen(initialChildId: initialChildId),
       ),
     );
   }
@@ -37,8 +40,8 @@ class FamilyInsightsInboxScreen extends StatelessWidget {
       create: (_) {
         final insightsRepo =
             diContainer.isRegistered<FamilyInsightsRepository>()
-                ? diContainer<FamilyInsightsRepository>()
-                : FamilyInsightsRepositoryImpl();
+            ? diContainer<FamilyInsightsRepository>()
+            : FamilyInsightsRepositoryImpl();
         final homeRepo = diContainer<ParentHomeRepository>();
 
         return FamilyInsightsInboxBloc(
@@ -50,7 +53,6 @@ class FamilyInsightsInboxScreen extends StatelessWidget {
     );
   }
 }
-
 
 class _FamilyInsightsInboxContent extends StatelessWidget {
   const _FamilyInsightsInboxContent();
@@ -69,22 +71,84 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
       backgroundColor: surfaceBg,
       body: SafeArea(
         child: BlocConsumer<FamilyInsightsInboxBloc, FamilyInsightsInboxState>(
-          listener: (context, state) {},
+          listenWhen: (prev, curr) =>
+              prev is FamilyInsightsInboxSuccess &&
+              curr is FamilyInsightsInboxSuccess &&
+              (curr.encouragedIds.length > prev.encouragedIds.length ||
+                  (curr.encourageFailure != null &&
+                      curr.encouragingIds.length < prev.encouragingIds.length)),
+          listener: _onEncourageResult,
           builder: (context, state) {
             return switch (state) {
               FamilyInsightsInboxInitial() ||
-              FamilyInsightsInboxLoading() =>
-                _buildLoadingState(context),
-              FamilyInsightsInboxFailure(:final message) =>
-                _buildErrorState(context, message),
-              FamilyInsightsInboxSuccess() =>
-                _buildSuccessState(context, state, surfaceBg),
+              FamilyInsightsInboxLoading() => _buildLoadingState(context),
+              FamilyInsightsInboxFailure(:final failure) => _buildErrorState(
+                context,
+                _failureMessage(
+                  context,
+                  failure,
+                  fallback: AppLocalizations.of(context)!.parentPleaseTryAgain,
+                ),
+              ),
+              FamilyInsightsInboxSuccess() => _buildSuccessState(
+                context,
+                state,
+                surfaceBg,
+              ),
             };
           },
         ),
       ),
     );
   }
+
+  // Báo kết quả chỉ sau khi repository trả về
+  void _onEncourageResult(
+    BuildContext context,
+    FamilyInsightsInboxState state,
+  ) {
+    if (state is! FamilyInsightsInboxSuccess) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final error = state.encourageFailure;
+    if (error != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFDC2626),
+          content: Text(
+            _failureMessage(
+              context,
+              error,
+              fallback:
+                  error is ServerFailure &&
+                      error.code == familyInsightsUnavailableCode
+                  ? AppLocalizations.of(context)!.parentInboxPraiseUnavailable
+                  : AppLocalizations.of(
+                      context,
+                    )!.parentInboxPraiseSimulationFailed,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        backgroundColor: const Color(0xFF16A34A),
+        content: Text(AppLocalizations.of(context)!.parentInboxPraiseSimulated),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  String _failureMessage(
+    BuildContext context,
+    Failure failure, {
+    required String fallback,
+  }) => switch (failure) {
+    NetworkFailure() => AppLocalizations.of(context)!.parentNetworkErrorRetry,
+    UnauthorizedFailure() => AppLocalizations.of(context)!.parentSessionExpired,
+    ServerFailure() || CacheFailure() || UnknownFailure() => fallback,
+  };
 
   Widget _buildLoadingState(BuildContext context) {
     return ListView(
@@ -114,7 +178,7 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
             Icon(Icons.error_outline_rounded, size: 48, color: cs.error),
             AppSpacing.vGap12,
             Text(
-              'Không thể tải phân tích học tập',
+              AppLocalizations.of(context)!.parentAnalyticsLoadFailed,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             AppSpacing.vGap8,
@@ -125,11 +189,11 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
             ),
             AppSpacing.vGap16,
             FilledButton.icon(
-              onPressed: () => context
-                  .read<FamilyInsightsInboxBloc>()
-                  .add(const FamilyInsightsInboxRefreshed()),
+              onPressed: () => context.read<FamilyInsightsInboxBloc>().add(
+                const FamilyInsightsInboxRefreshed(),
+              ),
               icon: const Icon(Icons.refresh_rounded, size: 16),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),
@@ -143,13 +207,15 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
     Color surfaceBg,
   ) {
     final bloc = context.read<FamilyInsightsInboxBloc>();
+    final isPreview =
+        state.insights.isNotEmpty && state.insights.every((i) => i.isPreview);
 
     return RefreshIndicator(
       onRefresh: () async {
         bloc.add(const FamilyInsightsInboxRefreshed());
         await bloc.stream.firstWhere(
           (s) =>
-              s is FamilyInsightsInboxSuccess ||
+              (s is FamilyInsightsInboxSuccess && !s.isRefreshing) ||
               s is FamilyInsightsInboxFailure,
         );
       },
@@ -163,7 +229,6 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
               onBack: () => Navigator.pop(context),
             ),
           ),
-
 
           // 2. GHIM THANH CHỌN CON (Sticky Header đồng bộ FamilyScopeSelector)
           SliverPersistentHeader(
@@ -192,22 +257,41 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
               children: [
                 const SizedBox(height: 10),
 
-                // Weekly summary banner
-                InsightsWeeklySummaryCard(
-                  weekNumber: 42,
-                  needAttentionCount: 2,
-                  positiveMilestoneCount: 1,
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Đang mở chi tiết báo cáo tuần 42...'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  },
-                ),
+                // Chưa có API báo cáo tuần => summary chỉ hiện với demo
+                if (isPreview) ...[
+                  const ParentPreviewDataBanner(
+                    margin: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  ),
+                  const SizedBox(height: 10),
+                  InsightsWeeklySummaryCard(
+                    weekNumber: 42,
+                    needAttentionCount: state.insights
+                        .where(
+                          (i) => i.category == FamilyInsightCategory.attention,
+                        )
+                        .length,
+                    positiveMilestoneCount: state.insights
+                        .where(
+                          (i) => i.category != FamilyInsightCategory.attention,
+                        )
+                        .length,
+                  ),
+                  const SizedBox(height: 14),
+                ],
 
-                const SizedBox(height: 14),
+                if (state.refreshFailure case final failure?)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Text(
+                      _failureMessage(
+                        context,
+                        failure,
+                        fallback: AppLocalizations.of(
+                          context,
+                        )!.parentInboxRefreshFailed,
+                      ),
+                    ),
+                  ),
 
                 if (state.insights.isEmpty)
                   _buildEmptyState(context)
@@ -216,32 +300,19 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
                     if (i > 0) const SizedBox(height: 14),
                     InsightCardItem(
                       item: state.insights[i],
-                      onActionTap: () {
-                        final item = state.insights[i];
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Mở: ${item.actionLabel ?? item.title}',
-                            ),
-                            duration: const Duration(seconds: 1),
-                          ),
-                        );
-                      },
-                      onEncourageTap: () {
-                        final item = state.insights[i];
-                        bloc.add(FamilyInsightsInboxSendEncouraged(item.id));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: const Color(0xFF16A34A),
-                            content: Text(
-                              'Đã gửi lời khen & khích lệ đến '
-                              '${item.childName}! 🎉',
-                            ),
-
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      },
+                      // Chưa có màn chi tiết insight => không mở giả
+                      onActionTap: null,
+                      isEncouraging: state.encouragingIds.contains(
+                        state.insights[i].id,
+                      ),
+                      // Chưa có API gửi lời khen thật => chỉ bật cho demo
+                      onEncourageTap: state.insights[i].isPreview
+                          ? () => bloc.add(
+                              FamilyInsightsInboxSendEncouraged(
+                                state.insights[i].id,
+                              ),
+                            )
+                          : null,
                     ),
                   ],
 
@@ -270,16 +341,14 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: AppRadius.borderLg,
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         ),
         child: Column(
           children: [
             Icon(Icons.inbox_outlined, size: 48, color: cs.slate300),
             AppSpacing.vGap12,
             Text(
-              'Chưa có phân tích mới cho con',
+              AppLocalizations.of(context)!.parentInboxEmptyTitle,
               style: tt.titleSmall?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w700,
@@ -287,8 +356,7 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
             ),
             AppSpacing.vGap8,
             Text(
-              'Dữ liệu phân tích học tập sẽ được cập nhật định kỳ '
-              'khi có kết quả từ giáo viên hoặc hệ thống.',
+              AppLocalizations.of(context)!.parentInboxEmptyMessage,
               style: tt.bodySmall?.copyWith(color: cs.slate500),
               textAlign: TextAlign.center,
             ),

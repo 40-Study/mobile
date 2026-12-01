@@ -11,12 +11,15 @@ class ParentHomeHeader extends StatelessWidget {
     this.titleOverride,
     this.onNotificationTap,
     this.onAvatarTap,
+    this.hasUnreadNotifications = false,
   });
 
   /// Tiêu đề ghi đè (ví dụ "Trang chủ Phụ huynh" khi chưa có con).
   final String? titleOverride;
   final VoidCallback? onNotificationTap;
   final VoidCallback? onAvatarTap;
+  // Badge theo unread_count server, mặc định tắt
+  final bool hasUnreadNotifications;
 
   static String getDynamicGreeting(String? fullName) {
     final hour = DateTime.now().hour;
@@ -101,6 +104,7 @@ class ParentHomeHeader extends StatelessWidget {
                 ),
               ),
               Badge(
+                isLabelVisible: hasUnreadNotifications,
                 backgroundColor: AchievementColors.red,
                 smallSize: 8,
                 child: IconButton(

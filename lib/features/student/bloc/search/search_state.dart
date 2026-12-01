@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/search/search_event.dart';
 import 'package:study/features/student/data/models/recommended_course_item.dart';
 
@@ -18,6 +20,7 @@ class SearchResult {
   final String? imageUrl;
 }
 
+@immutable
 sealed class SearchState extends Equatable {
   const SearchState();
 
@@ -27,33 +30,27 @@ sealed class SearchState extends Equatable {
 
 final class SearchInitial extends SearchState {
   const SearchInitial({
-    this.recentSearches = const ['Flutter', 'Bloc', 'UI Design'],
+    this.recentSearches = const [],
     this.recommendedCourses = const [],
-    this.trendingKeywords = const [
-      'React Native',
-      'Clean Architecture',
-      'Figma UI/UX',
-      'Python AI',
-      'DevOps Docker',
-    ],
+    this.failure,
     this.isLoadingRecommendations = false,
   });
 
   final List<String> recentSearches;
   final List<RecommendedCourseItem> recommendedCourses;
-  final List<String> trendingKeywords;
+  final Failure? failure;
   final bool isLoadingRecommendations;
 
   SearchInitial copyWith({
     List<String>? recentSearches,
     List<RecommendedCourseItem>? recommendedCourses,
-    List<String>? trendingKeywords,
+    Failure? failure,
     bool? isLoadingRecommendations,
   }) {
     return SearchInitial(
       recentSearches: recentSearches ?? this.recentSearches,
       recommendedCourses: recommendedCourses ?? this.recommendedCourses,
-      trendingKeywords: trendingKeywords ?? this.trendingKeywords,
+      failure: failure ?? this.failure,
       isLoadingRecommendations:
           isLoadingRecommendations ?? this.isLoadingRecommendations,
     );
@@ -61,11 +58,11 @@ final class SearchInitial extends SearchState {
 
   @override
   List<Object?> get props => [
-        recentSearches,
-        recommendedCourses,
-        trendingKeywords,
-        isLoadingRecommendations,
-      ];
+    recentSearches,
+    recommendedCourses,
+    failure,
+    isLoadingRecommendations,
+  ];
 }
 
 final class SearchInProgress extends SearchState {
@@ -105,4 +102,12 @@ final class SearchEmpty extends SearchState {
 
   @override
   List<Object?> get props => [query];
+}
+
+final class SearchFailure extends SearchState {
+  const SearchFailure({required this.failure, required this.query});
+  final Failure failure;
+  final String query;
+  @override
+  List<Object?> get props => [failure, query];
 }

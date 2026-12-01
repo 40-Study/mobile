@@ -2,18 +2,25 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
 import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_event.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
 import 'package:study/features/student/presentation/learning/explore_courses_screen.dart';
+import 'package:study/features/student/repository/wishlist_repository.dart';
+
+class _MockWishlistRepository extends Mock implements WishlistRepository {}
 
 class MockLearningBloc extends MockBloc<LearningEvent, LearningState>
     implements LearningBloc {}
 
 void main() {
   late MockLearningBloc mockLearningBloc;
+  late _MockWishlistRepository wishlist;
 
   final testCourses = [
     const CourseModel(
@@ -59,10 +66,23 @@ void main() {
 
   setUp(() {
     mockLearningBloc = MockLearningBloc();
+    wishlist = _MockWishlistRepository();
+    when(() => wishlist.changes).thenAnswer((_) => const Stream.empty());
+    when(() => wishlist.getWishlistIds()).thenAnswer((_) async => {});
+    when(() => wishlist.add(any())).thenAnswer((_) async {});
+    when(() => wishlist.remove(any())).thenAnswer((_) async {});
+    GetIt.instance.registerFactory<CourseWishlistCubit>(
+      () => CourseWishlistCubit(wishlist),
+    );
   });
+
+  tearDown(() => GetIt.instance.reset());
 
   Widget buildTestWidget() {
     return MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       home: BlocProvider<LearningBloc>.value(
         value: mockLearningBloc,
         child: const ExploreCoursesScreen(),
@@ -216,31 +236,63 @@ void main() {
       // Verify toggled back
       expect(find.byIcon(Icons.bookmark_rounded), findsNothing);
       expect(find.byIcon(Icons.bookmark_border_rounded), findsWidgets);
+      // Card gọi wishlist server thay vì set local
+      verify(() => wishlist.add(any())).called(1);
+      verify(() => wishlist.remove(any())).called(1);
     });
 
-    testWidgets('renders tinted level badges with distinct styling for each level', (
+    testWidgets('should show saved heart from server and rollback on error', (
       tester,
     ) async {
       when(
         () => mockLearningBloc.state,
       ).thenReturn(LearningSuccess(recommendedCourses: testCourses));
+      when(
+        () => wishlist.getWishlistIds(),
+      ).thenAnswer((_) async => {'course_2'});
+      when(
+        () => wishlist.remove(any()),
+      ).thenThrow(const WishlistException(WishlistErrorType.unauthorized));
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
 
-      // Course 1 is beginner -> 'Cơ bản'
-      expect(find.text('Cơ bản'), findsWidgets);
+      await tester.tap(find.byIcon(Icons.bookmark_rounded));
+      await tester.pumpAndSettle();
 
-      // Course 2 is intermediate -> 'Trung cấp'
-      expect(find.text('Trung cấp'), findsOneWidget);
-
-      // Scroll to Course 3 (advanced -> 'Nâng cao')
-      await tester.scrollUntilVisible(
-        find.text('Nâng cao'),
-        200,
-        scrollable: find.byType(Scrollable).first,
+      verify(() => wishlist.remove('course_2')).called(1);
+      expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
+      expect(
+        find.text('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'),
+        findsOneWidget,
       );
-      expect(find.text('Nâng cao'), findsOneWidget);
     });
+
+    testWidgets(
+      'renders tinted level badges with distinct styling for each level',
+      (tester) async {
+        when(
+          () => mockLearningBloc.state,
+        ).thenReturn(LearningSuccess(recommendedCourses: testCourses));
+
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+
+        // Course 1 is beginner -> 'Cơ bản'
+        expect(find.text('Cơ bản'), findsWidgets);
+
+        // Course 2 is intermediate -> 'Trung cấp'
+        expect(find.text('Trung cấp'), findsOneWidget);
+
+        // Scroll to Course 3 (advanced -> 'Nâng cao')
+        await tester.scrollUntilVisible(
+          find.text('Nâng cao'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Nâng cao'), findsOneWidget);
+      },
+    );
   });
 }

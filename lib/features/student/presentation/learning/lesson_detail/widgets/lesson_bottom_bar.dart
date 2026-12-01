@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Bottom navigation bar cho lesson detail
@@ -23,6 +24,7 @@ class LessonBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -54,8 +56,10 @@ class LessonBottomBar extends StatelessWidget {
                 onTap: hasPrev ? onPrevious : null,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: cs.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(AppRadius.md),
@@ -78,14 +82,16 @@ class LessonBottomBar extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Bài trước',
+                              l10n.studentLessonPrevious,
                               style: tt.labelSmall?.copyWith(
                                 color: cs.slate500,
                                 fontSize: 10,
                               ),
                             ),
                             Text(
-                              hasPrev ? 'Bài học trước' : 'Đầu khóa',
+                              hasPrev
+                                  ? l10n.studentLessonPreviousLesson
+                                  : l10n.studentLessonCourseStart,
                               style: tt.bodySmall?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: cs.slate800,
@@ -116,7 +122,7 @@ class LessonBottomBar extends StatelessWidget {
                 ),
               ),
               Text(
-                'Bài học',
+                l10n.studentLessonCounterLabel,
                 style: tt.labelSmall?.copyWith(
                   color: cs.slate500,
                   fontSize: 10,
@@ -133,8 +139,10 @@ class LessonBottomBar extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: cs.primary,
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 14,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
@@ -144,7 +152,9 @@ class LessonBottomBar extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      hasNext ? 'Bài tiếp theo' : 'Hoàn thành',
+                      hasNext
+                          ? l10n.studentLessonNextLesson
+                          : l10n.studentLessonFinish,
                       style: tt.labelMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,

@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 import '../widgets/payment_formatters.dart';
 import 'widgets/checkout_order_summary_card.dart';
 import 'widgets/payment_method_selector.dart';
 import 'widgets/vat_invoice_form.dart';
-import 'widgets/viet_qr_display_card.dart';
 
 class PaymentCheckoutScreen extends StatefulWidget {
   const PaymentCheckoutScreen({
@@ -30,27 +31,29 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
   PaymentMethodType _selectedMethod = PaymentMethodType.vietQr;
   VatInvoiceRequestInfo? _vatInfo;
   bool _isSubmitting = false;
+  // Một key cho cả phiên checkout: retry sau lỗi không tạo giao dịch mới
+  late final String _idempotencyKey;
 
   @override
   void initState() {
     super.initState();
     _repository = widget.repository ?? ParentPaymentRepositoryImpl();
+    _idempotencyKey =
+        'attempt-${widget.invoice.id}-'
+        '${DateTime.now().microsecondsSinceEpoch}';
   }
 
   Future<void> _handleSubmitPayment() async {
-    if (_isSubmitting) return; // Bảo toàn Idempotency: chống double-click
+    // Prevent double submit + chặn khi chưa có API thật
+    if (_isSubmitting || !_repository.isOnlinePaymentAvailable) return;
 
     setState(() => _isSubmitting = true);
 
     try {
-      // Tạo Idempotency Key duy nhất cho attempt này
-      final idempotencyKey = 'attempt-${widget.invoice.id}-'
-          '${DateTime.now().millisecondsSinceEpoch}';
-
       final result = await _repository.submitPayment(
         invoiceId: widget.invoice.id,
         method: _selectedMethod,
-        idempotencyKey: idempotencyKey,
+        idempotencyKey: _idempotencyKey,
         vatInfo: _vatInfo,
       );
 
@@ -73,7 +76,11 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
       setState(() => _isSubmitting = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Lỗi xử lý giao dịch: $e'),
+          content: Text(
+            e is PaymentUnavailableException
+                ? '$e'
+                : 'Lỗi xử lý giao dịch, vui lòng thử lại.',
+          ),
           backgroundColor: const Color(0xFFDC2626),
         ),
       );
@@ -90,6 +97,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
       cs.surfaceContainer,
     );
     final invoice = widget.invoice;
+    final canPay = _repository.isOnlinePaymentAvailable;
     final shortName = invoice.childName.split(' ').last;
 
     return Scaffold(
@@ -126,24 +134,23 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (!canPay || _repository.isDemoMode) ...[
+                _buildNoticeBanner(isDemo: canPay),
+                const SizedBox(height: 14),
+              ],
               // 1. Tóm tắt thông tin khoản nộp
               CheckoutOrderSummaryCard(invoice: invoice),
 
               const SizedBox(height: 18),
 
-              // 2. Bộ chọn 4 phương thức thanh toán
-              PaymentMethodSelector(
-                selectedMethod: _selectedMethod,
-                onChanged: (method) {
-                  setState(() => _selectedMethod = method);
-                },
-              ),
-
-              const SizedBox(height: 18),
-
-              // 3. Khối VietQR động tương tác nếu chọn VietQR
-              if (_selectedMethod == PaymentMethodType.vietQr) ...[
-                VietQrDisplayCard(invoice: invoice),
+              if (canPay) ...[
+                PaymentMethodSelector(
+                  selectedMethod: _selectedMethod,
+                  isDemo: _repository.isDemoMode,
+                  onChanged: (method) {
+                    setState(() => _selectedMethod = method);
+                  },
+                ),
                 const SizedBox(height: 18),
               ],
 
@@ -211,7 +218,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
             const SizedBox(width: 16),
             Expanded(
               child: FilledButton(
-                onPressed: _isSubmitting ? null : _handleSubmitPayment,
+                onPressed: _isSubmitting || !canPay
+                    ? null
+                    : _handleSubmitPayment,
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF1D4ED8),
                   padding: const EdgeInsets.symmetric(vertical: 13),
@@ -232,7 +241,15 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            _selectedMethod == PaymentMethodType.vietQr
+                            !canPay
+                                ? AppLocalizations.of(
+                                    context,
+                                  )!.parentUnavailable
+                                : _repository.isDemoMode
+                                ? AppLocalizations.of(
+                                    context,
+                                  )!.parentPaymentSimulate
+                                : _selectedMethod == PaymentMethodType.vietQr
                                 ? 'Xác nhận đã chuyển khoản'
                                 : 'Tiến hành thanh toán',
                             style: const TextStyle(
@@ -252,6 +269,29 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  // Banner demo / chưa khả dụng để không nhầm với thanh toán thật
+  Widget _buildNoticeBanner({required bool isDemo}) {
+    final color = isDemo ? const Color(0xFFC2410C) : const Color(0xFF475569);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDemo ? const Color(0xFFFFF7ED) : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        isDemo
+            ? AppLocalizations.of(context)!.parentPaymentCheckoutDemoBanner
+            : AppLocalizations.of(context)!.parentPaymentUnavailable,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: color,
         ),
       ),
     );

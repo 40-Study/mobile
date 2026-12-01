@@ -5,6 +5,7 @@ import 'package:study/features/student/bloc/achievement/achievement_event.dart';
 import 'package:study/features/student/bloc/achievement/achievement_state.dart';
 import 'package:study/features/student/presentation/achievement/widgets/widgets.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class AchievementScreen extends StatefulWidget {
@@ -31,12 +32,16 @@ class _AchievementScreenState extends State<AchievementScreen> {
         bottom: false,
         child: Column(
           children: [
-            const StudentAppHeader(
-              categoryLabel: 'BẢNG VÀNG THÀNH TÍCH',
-              title: 'Thành tích & Điểm thưởng',
+            StudentAppHeader(
+              categoryLabel: AppLocalizations.of(
+                context,
+              )!.studentW2AchievementHeaderLabel,
+              title: AppLocalizations.of(
+                context,
+              )!.studentW2AchievementHeaderTitle,
               icon: Icons.emoji_events_rounded,
-              iconBackgroundColor: Color(0xFFFEF3C7),
-              iconColor: Color(0xFFD97706),
+              iconBackgroundColor: const Color(0xFFFEF3C7),
+              iconColor: const Color(0xFFD97706),
               iconBorderColor: Color(0xFFFDE68A),
               showNotification: false,
               showAvatar: false,
@@ -46,12 +51,13 @@ class _AchievementScreenState extends State<AchievementScreen> {
                 builder: (context, state) {
                   return switch (state) {
                     AchievementInitial() ||
-                    AchievementInProgress() =>
-                      const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    AchievementFailure(:final message) =>
-                      _buildError(context, message),
+                    AchievementInProgress() => const Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    AchievementFailure(:final message) => _buildError(
+                      context,
+                      message,
+                    ),
                     AchievementSuccess() => _buildContent(context, state),
                   };
                 },
@@ -84,7 +90,7 @@ class _AchievementScreenState extends State<AchievementScreen> {
             ),
             AppSpacing.vGap16,
             Text(
-              'Không thể tải thành tích',
+              AppLocalizations.of(context)!.studentW2AchievementLoadFailed,
               style: tt.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -96,11 +102,11 @@ class _AchievementScreenState extends State<AchievementScreen> {
             ),
             AppSpacing.vGap16,
             FilledButton.icon(
-              onPressed: () => context
-                  .read<AchievementBloc>()
-                  .add(const AchievementStarted()),
+              onPressed: () => context.read<AchievementBloc>().add(
+                const AchievementStarted(),
+              ),
               icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),
@@ -128,7 +134,14 @@ class _AchievementScreenState extends State<AchievementScreen> {
             totalBadgesCount: state.badges.length,
           ),
           AppSpacing.vGap24,
-          RecentBadges(badges: state.earnedBadges),
+          if (state.badgesFailure != null)
+            _BadgesLoadError(
+              onRetry: () => context.read<AchievementBloc>().add(
+                const AchievementStarted(),
+              ),
+            )
+          else
+            RecentBadges(badges: state.earnedBadges),
           AppSpacing.vGap24,
           if (state.certificates.isNotEmpty) ...[
             CertificateCarousel(certificates: state.certificates),
@@ -138,6 +151,30 @@ class _AchievementScreenState extends State<AchievementScreen> {
           AppSpacing.vGap24,
           LearningTrendChart(stats: state.stats),
           const SizedBox(height: 80),
+        ],
+      ),
+    );
+  }
+}
+
+/// Phần huy hiệu tải lỗi; các phần khác vẫn hiển thị
+class _BadgesLoadError extends StatelessWidget {
+  const _BadgesLoadError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, color: cs.error),
+          const SizedBox(width: 8),
+          Expanded(child: Text(l10n.studentAchievementBadgesLoadFailed)),
+          TextButton(onPressed: onRetry, child: Text(l10n.tryAgainButton)),
         ],
       ),
     );

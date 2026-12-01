@@ -73,13 +73,17 @@ class _PillBadge extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: iconColor),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: tt.labelMedium?.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 12.5,
-              height: 1.1,
+          Flexible(
+            child: Text(
+              label,
+              style: tt.labelMedium?.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 12.5,
+                height: 1.1,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

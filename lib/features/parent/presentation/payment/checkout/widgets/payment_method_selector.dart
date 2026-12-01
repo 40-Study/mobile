@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class PaymentMethodItem {
   const PaymentMethodItem({
@@ -22,9 +23,11 @@ class PaymentMethodSelector extends StatelessWidget {
     super.key,
     required this.selectedMethod,
     required this.onChanged,
+    required this.isDemo,
   });
 
   final PaymentMethodType selectedMethod;
+  final bool isDemo;
   final ValueChanged<PaymentMethodType> onChanged;
 
   static const List<PaymentMethodItem> methods = [
@@ -62,9 +65,11 @@ class PaymentMethodSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'PHƯƠNG THỨC THANH TOÁN',
-          style: TextStyle(
+        Text(
+          isDemo
+              ? AppLocalizations.of(context)!.parentPaymentMethodsDemo
+              : AppLocalizations.of(context)!.parentPaymentMethods,
+          style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
             color: Color(0xFF64748B),
@@ -78,9 +83,7 @@ class PaymentMethodSelector extends StatelessWidget {
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? const Color(0xFFEFF6FF)
-                  : cs.surface,
+              color: isSelected ? const Color(0xFFEFF6FF) : cs.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: isSelected
@@ -125,7 +128,13 @@ class PaymentMethodSelector extends StatelessWidget {
                             Row(
                               children: [
                                 Text(
-                                  method.title,
+                                  isDemo &&
+                                          method.type ==
+                                              PaymentMethodType.vietQr
+                                      ? AppLocalizations.of(
+                                          context,
+                                        )!.parentPaymentVietQrDemo
+                                      : method.title,
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: isSelected
@@ -134,7 +143,7 @@ class PaymentMethodSelector extends StatelessWidget {
                                     color: const Color(0xFF0F172A),
                                   ),
                                 ),
-                                if (method.badgeText != null) ...[
+                                if (!isDemo && method.badgeText != null) ...[
                                   const SizedBox(width: 8),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -157,14 +166,16 @@ class PaymentMethodSelector extends StatelessWidget {
                                 ],
                               ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              method.subtitle,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                color: Color(0xFF64748B),
+                            if (!isDemo) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                method.subtitle,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFF64748B),
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),

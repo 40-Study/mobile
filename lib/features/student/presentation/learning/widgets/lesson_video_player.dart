@@ -1,7 +1,11 @@
 import 'package:chewie/chewie.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:study/config/preview_flags.dart';
+import 'package:study/core/network/api_origin.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:video_player/video_player.dart';
 
@@ -10,12 +14,23 @@ class LessonVideoPlayer extends StatefulWidget {
     super.key,
     this.videoUrl,
     this.onProgressThreshold,
-    this.progressThreshold = 0.8,
-  });
+    this.onPositionChanged,
+    bool? allowSampleVideo,
+    // Backend mặc định chốt bài ở watched_pct >= 90
+    this.progressThreshold = 0.9,
+  }) : allowSampleVideo = allowSampleVideo ?? kPreviewDataEnabled;
   final String? videoUrl;
+
   /// Called when threshold reached. Params: playedRanges, durationSeconds
-  final void Function(List<List<int>> playedRanges, int durationSeconds)? onProgressThreshold;
+  final void Function(List<List<int>> playedRanges, int durationSeconds)?
+  onProgressThreshold;
   final double progressThreshold;
+
+  /// Vị trí phát (giây) để ghi chú gắn mốc; chỉ gọi khi giây thay đổi
+  final ValueChanged<int>? onPositionChanged;
+
+  /// Video mẫu khi URL lỗi/thiếu chỉ cho preview build (nhãn DEMO)
+  final bool allowSampleVideo;
 
   @override
   State<LessonVideoPlayer> createState() => _LessonVideoPlayerState();
@@ -25,12 +40,14 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
   VideoPlayerController? _videoController;
   ChewieController? _chewieController;
   bool _isInitialized = false;
-  String? _error;
+  bool _hasError = false;
   bool _usedFallback = false;
   bool _thresholdTriggered = false;
+  bool _endTriggered = false;
 
   // Track played ranges
   final List<List<int>> _playedRanges = [];
+  int? _lastReportedSecond;
   int? _currentRangeStart;
   bool _wasPlaying = false;
 
@@ -41,31 +58,30 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_videoController == null) {
+    if (_videoController == null && _hasSource) {
       _initializeVideo();
     }
   }
 
+  bool get _hasSource => widget.videoUrl != null || widget.allowSampleVideo;
+
   Future<void> _initializeVideo({bool useFallback = false}) async {
     try {
-      final url = useFallback
+      final lessonUrl = widget.videoUrl;
+      final url = useFallback || lessonUrl == null
           ? _fallbackVideoUrl
-          : (widget.videoUrl ?? _fallbackVideoUrl);
+          : lessonUrl;
 
-      // Only add auth headers for our API domain
-      final headers = <String, String>{};
-      final uri = Uri.parse(url);
-      final isOurApi = uri.host.contains('40study') ||
-          uri.host.contains('api.') ||
-          uri.host.contains('localhost');
-
-      if (isOurApi) {
-        final authStorage = diContainer<AuthStorage>();
-        final token = await authStorage.getAccessToken();
-        if (token != null) {
-          headers['Authorization'] = 'Bearer $token';
-        }
-      }
+      final apiBase = Uri.parse(diContainer<Dio>().options.baseUrl);
+      // Backend trả URL HLS tương đối → resolve theo API base
+      final uri = apiBase.resolve(url);
+      final headers = isSameOrigin(uri, apiBase)
+          ? videoAuthHeaders(
+              uri,
+              apiBase: apiBase,
+              token: await diContainer<AuthStorage>().getAccessToken(),
+            )
+          : const <String, String>{};
 
       final controller = VideoPlayerController.networkUrl(
         uri,
@@ -102,7 +118,8 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
             children: [
               const Icon(Icons.error_outline, color: Colors.red, size: 48),
               AppSpacing.vGap8,
-              Text('Không thể tải video\n$errorMessage',
+              Text(
+                AppLocalizations.of(ctx)!.videoLoadError,
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
@@ -117,17 +134,17 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
       if (mounted) {
         setState(() {
           _isInitialized = true;
-          _usedFallback = useFallback;
+          _usedFallback = useFallback || widget.videoUrl == null;
         });
       }
     } catch (e) {
-      // Try fallback nếu chưa dùng
-      if (!useFallback && widget.videoUrl != null) {
+      // Fallback video mẫu chỉ khi preview bật
+      if (!useFallback && widget.videoUrl != null && widget.allowSampleVideo) {
         await _initializeVideo(useFallback: true);
         return;
       }
 
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) setState(() => _hasError = true);
     }
   }
 
@@ -141,6 +158,12 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
 
     final isPlaying = controller.value.isPlaying;
     final positionSec = controller.value.position.inSeconds;
+    // Video mẫu không phải video bài học → không gắn mốc ghi chú
+    final isLessonVideo = !_usedFallback && widget.videoUrl != null;
+    if (isLessonVideo && positionSec != _lastReportedSecond) {
+      _lastReportedSecond = positionSec;
+      widget.onPositionChanged?.call(positionSec);
+    }
 
     // Track play/pause để build played ranges
     if (isPlaying && !_wasPlaying) {
@@ -151,15 +174,30 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
     }
     _wasPlaying = isPlaying;
 
-    // Check threshold
-    if (_thresholdTriggered) return;
+    // Clip fallback không tính tiến độ bài học
+    if (!isLessonVideo) return;
     final progress = positionMs / durationMs;
-    if (progress >= widget.progressThreshold) {
+    // Báo 2 mốc: threshold và cuối video
+    final reachedThreshold =
+        !_thresholdTriggered && progress >= widget.progressThreshold;
+    // Mốc cuối: video thực sự phát hết (course có thể yêu cầu min_video_pct = 100)
+    final reachedEnd = !_endTriggered && positionMs >= durationMs - 300;
+    if (reachedThreshold || reachedEnd) {
       _thresholdTriggered = true;
-      // Close current range nếu đang play
+      if (reachedEnd) _endTriggered = true;
+      // Close current range, mở range mới nếu vẫn đang play
+      // Ở mốc cuối, đóng range tại duration để không bị cắt xuống giây trước đó
+      final endSec = reachedEnd
+          ? controller.value.duration.inSeconds
+          : positionSec;
       if (_currentRangeStart != null) {
-        _playedRanges.add([_currentRangeStart!, positionSec]);
-        _currentRangeStart = null;
+        _playedRanges.add([_currentRangeStart!, endSec]);
+        _currentRangeStart = isPlaying ? endSec : null;
+      } else if (reachedEnd &&
+          _playedRanges.isNotEmpty &&
+          _playedRanges.last[1] >= positionSec) {
+        // Vừa pause sát cuối (range đã đóng ở giây trước) → kéo tới duration
+        _playedRanges.last[1] = endSec;
       }
       widget.onProgressThreshold?.call(
         List.from(_playedRanges),
@@ -178,7 +216,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
 
   void _retry() {
     setState(() {
-      _error = null;
+      _hasError = false;
       _isInitialized = false;
       _usedFallback = false;
     });
@@ -191,7 +229,10 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    if (_error != null) {
+    final l10n = AppLocalizations.of(context)!;
+    // Bài không có video và không preview: không hiện video giả
+    if (!_hasSource) return const SizedBox.shrink();
+    if (_hasError) {
       return Container(
         color: const Color(0xFF1a1a2e),
         child: AspectRatio(
@@ -206,15 +247,16 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
                   size: 48,
                 ),
                 AppSpacing.vGap12,
-                const Text(
-                  'Không thể tải video',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                Text(
+                  l10n.videoLoadError,
+                  style: const TextStyle(color: Colors.white70, fontSize: 14),
                 ),
                 AppSpacing.vGap16,
                 OutlinedButton.icon(
+                  key: const Key('lesson_video_retry'),
                   onPressed: _retry,
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Thử lại'),
+                  label: Text(l10n.tryAgainButton),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white70,
                     side: const BorderSide(color: Colors.white30),
@@ -253,9 +295,9 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
                   color: Colors.black54,
                   borderRadius: AppRadius.borderXs,
                 ),
-                child: const Text(
-                  'Video mẫu',
-                  style: TextStyle(color: Colors.white70, fontSize: 10),
+                child: Text(
+                  l10n.studentNotesVideoDemoBadge,
+                  style: const TextStyle(color: Colors.white70, fontSize: 10),
                 ),
               ),
             ),

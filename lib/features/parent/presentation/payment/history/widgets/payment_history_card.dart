@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 import '../../widgets/payment_formatters.dart';
 
 class PaymentHistoryCard extends StatelessWidget {
@@ -7,12 +9,13 @@ class PaymentHistoryCard extends StatelessWidget {
     super.key,
     required this.invoice,
     required this.onTapDetail,
-    required this.onDownloadReceipt,
+    this.onDownloadReceipt,
   });
 
   final ParentInvoiceModel invoice;
   final VoidCallback onTapDetail;
-  final VoidCallback onDownloadReceipt;
+  // null = chưa có API biên lai PDF → nút disable
+  final VoidCallback? onDownloadReceipt;
 
   Color _getAvatarBg(String initials) {
     if (initials == 'QM') {
@@ -150,7 +153,13 @@ class PaymentHistoryCard extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onDownloadReceipt,
                       icon: const Icon(Icons.download_rounded, size: 14),
-                      label: const Text('Biên lai PDF'),
+                      label: Text(
+                        onDownloadReceipt == null
+                            ? AppLocalizations.of(context)!.parentUnavailable
+                            : AppLocalizations.of(
+                                context,
+                              )!.parentPaymentReceiptPdf,
+                      ),
                       style: OutlinedButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         padding: const EdgeInsets.symmetric(

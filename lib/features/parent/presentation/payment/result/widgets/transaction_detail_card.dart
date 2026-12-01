@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 import '../../widgets/payment_formatters.dart';
 
 class TransactionDetailCard extends StatelessWidget {
-  const TransactionDetailCard({
-    super.key,
-    required this.result,
-  });
+  const TransactionDetailCard({super.key, required this.result});
 
   final PaymentTransactionResult result;
 
@@ -24,13 +23,20 @@ class TransactionDetailCard extends StatelessWidget {
     }
   }
 
-  void _copyToClipboard(BuildContext context, String text, String label) {
-    Clipboard.setData(ClipboardData(text: text));
+  Future<void> _copyToClipboard(BuildContext context, String text) async {
+    final l10n = AppLocalizations.of(context)!;
+    String message;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      message = l10n.parentCopied;
+    } on PlatformException {
+      message = l10n.parentCopyFailed;
+    } on MissingPluginException {
+      message = l10n.parentCopyFailed;
+    }
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Đã sao chép $label: $text'),
-        duration: const Duration(seconds: 2),
-      ),
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
     );
   }
 
@@ -50,10 +56,7 @@ class TransactionDetailCard extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF64748B),
-            ),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
           ),
           const SizedBox(width: 12),
           Flexible(
@@ -74,7 +77,7 @@ class TransactionDetailCard extends StatelessWidget {
                 if (canCopy) ...[
                   const SizedBox(width: 4),
                   InkWell(
-                    onTap: () => _copyToClipboard(context, value, label),
+                    onTap: () => _copyToClipboard(context, value),
                     borderRadius: BorderRadius.circular(4),
                     child: const Padding(
                       padding: EdgeInsets.all(2),
@@ -97,7 +100,8 @@ class TransactionDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final timeStr = '${result.timestamp.hour.toString().padLeft(2, '0')}:'
+    final timeStr =
+        '${result.timestamp.hour.toString().padLeft(2, '0')}:'
         '${result.timestamp.minute.toString().padLeft(2, '0')} - '
         '${result.timestamp.day.toString().padLeft(2, '0')}/'
         '${result.timestamp.month.toString().padLeft(2, '0')}/'
@@ -162,7 +166,7 @@ class TransactionDetailCard extends StatelessWidget {
             const Divider(height: 1, thickness: 0.5),
             _buildRow(
               context,
-              'Hóa đơn VAT (MST)',
+              AppLocalizations.of(context)!.parentPaymentVatInvoiceTaxCode,
               result.vatInfo!.taxCode,
             ),
           ],

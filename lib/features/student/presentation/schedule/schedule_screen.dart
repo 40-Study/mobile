@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/student/bloc/attendance/student_attendance_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
+import 'package:study/features/student/bloc/grades/student_grades_cubit.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/bloc/schedule/schedule_event.dart';
 import 'package:study/features/student/bloc/schedule/schedule_state.dart';
 import 'package:study/features/student/data/models/schedule_item_model.dart';
+import 'package:study/features/student/presentation/attendance/student_attendance_screen.dart';
+import 'package:study/features/student/presentation/grades/student_grades_screen.dart';
 import 'package:study/features/student/presentation/home/widgets/schedule_timeline.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
 import 'package:study/features/student/presentation/schedule/widgets/widgets.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
+import 'package:study/features/student/repository/student_records_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class ScheduleScreen extends StatefulWidget {
@@ -24,6 +30,9 @@ class ScheduleScreen extends StatefulWidget {
 }
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
+  // Đổi key khi kéo làm mới → load lại danh sách live
+  int _liveReload = 0;
+
   @override
   void initState() {
     super.initState();
@@ -53,9 +62,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () {
-                    context
-                        .read<ScheduleBloc>()
-                        .add(ScheduleDateSelected(DateTime.now()));
+                    context.read<ScheduleBloc>().add(
+                      ScheduleDateSelected(DateTime.now()),
+                    );
                   },
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
@@ -85,6 +94,55 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 ),
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    icon: const Icon(Icons.school_outlined),
+                    label: Text(
+                      AppLocalizations.of(context)!.studentGradesTitle,
+                    ),
+                    onPressed: () {
+                      final repository =
+                          diContainer<StudentRecordsRepository>();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => RepositoryProvider.value(
+                            value: repository,
+                            child: BlocProvider(
+                              create: (_) =>
+                                  StudentGradesCubit(repository)..load(),
+                              child: const StudentGradesScreen(),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  TextButton.icon(
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: Text(
+                      AppLocalizations.of(context)!.studentAttendanceTitle,
+                    ),
+                    onPressed: () {
+                      final repository =
+                          diContainer<StudentRecordsRepository>();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => BlocProvider(
+                            create: (_) =>
+                                StudentAttendanceCubit(repository)..load(),
+                            child: const StudentAttendanceScreen(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: BlocConsumer<ScheduleBloc, ScheduleState>(
                 listenWhen: (prev, curr) =>
@@ -100,13 +158,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 },
                 builder: (context, state) {
                   return switch (state) {
-                    ScheduleInitial() ||
-                    ScheduleInProgress() =>
-                      const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    ScheduleFailure(:final message) =>
-                      _buildError(context, message),
+                    ScheduleInitial() || ScheduleInProgress() => const Center(
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ),
+                    ScheduleFailure(:final message) => _buildError(
+                      context,
+                      message,
+                    ),
                     ScheduleSuccess() => _buildContent(context, state),
                   };
                 },
@@ -166,6 +224,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         context.read<ScheduleBloc>().add(const ScheduleStarted());
+        setState(() => _liveReload++);
         await Future<void>.delayed(const Duration(milliseconds: 600));
       },
       child: ListView(
@@ -182,6 +241,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             currentMonth: state.currentMonth,
           ),
           AppSpacing.vGap16,
+
+          // Buổi học đang diễn ra → nút vào lớp trực tiếp (ẩn khi không có)
+          LiveNowSection(key: ValueKey('schedule-live-$_liveReload')),
 
           // Calendar Widget dạng Card độc lập
           CalendarWidget(
@@ -212,7 +274,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           else
             ScheduleTimeline(
               items: state.selectedDateItems.map((item) {
-                final hasInstructor = item.instructorName != null &&
+                final hasInstructor =
+                    item.instructorName != null &&
                     item.instructorName!.isNotEmpty;
                 final hasLocation =
                     item.location != null && item.location!.isNotEmpty;
@@ -245,9 +308,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         context,
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
-            create: (_) => diContainer<LessonBloc>()
-              ..add(LessonStarted(item.lessonId!)),
-            child: const LessonDetailScreen(),
+            create: (_) =>
+                diContainer<LessonBloc>()..add(LessonStarted(item.lessonId!)),
+            child: LessonDetailScreen(courseId: item.courseId),
           ),
         ),
       );
@@ -256,16 +319,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         context,
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
-            create: (_) => diContainer<CourseDetailBloc>()
-              ..add(CourseDetailStarted(item.courseId!)),
+            create: (_) =>
+                diContainer<CourseDetailBloc>()
+                  ..add(CourseDetailStarted(item.courseId!)),
             child: const CourseDetailScreen(),
           ),
         ),
       );
     } else if (item.classId != null) {
-      context
-          .read<ScheduleBloc>()
-          .add(ScheduleClassCourseRequested(item.classId!));
+      context.read<ScheduleBloc>().add(
+        ScheduleClassCourseRequested(item.classId!),
+      );
     }
   }
 
@@ -284,24 +348,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         );
       case ScheduleClassCourseNavigationSuccess(:final enrollment):
         Navigator.of(context, rootNavigator: true).pop();
-        context
-            .read<ScheduleBloc>()
-            .add(const ScheduleClassCourseNavigationHandled());
+        context.read<ScheduleBloc>().add(
+          const ScheduleClassCourseNavigationHandled(),
+        );
         Navigator.push(
           context,
           MaterialPageRoute<void>(
             builder: (_) => BlocProvider(
-              create: (_) => diContainer<CourseDetailBloc>()
-                ..add(CourseDetailStarted(enrollment.id)),
+              create: (_) =>
+                  diContainer<CourseDetailBloc>()
+                    ..add(CourseDetailStarted(enrollment.id)),
               child: const CourseDetailScreen(),
             ),
           ),
         );
       case ScheduleClassCourseNavigationError(:final message):
         Navigator.of(context, rootNavigator: true).pop();
-        context
-            .read<ScheduleBloc>()
-            .add(const ScheduleClassCourseNavigationHandled());
+        context.read<ScheduleBloc>().add(
+          const ScheduleClassCourseNavigationHandled(),
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(

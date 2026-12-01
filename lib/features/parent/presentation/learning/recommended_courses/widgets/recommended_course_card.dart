@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_course_recommendation_models.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thẻ hiển thị khóa học đề xuất cá nhân hoá cho học sinh
@@ -15,6 +16,13 @@ class RecommendedCourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final match = course.matchPercent;
+    final sessionInfo =
+        course.sessionInfo ??
+        (course.totalLessons != null
+            ? l10n.parentRecommendedLessons(course.totalLessons!)
+            : null);
     return Container(
       padding: AppSpacing.paddingLg,
       decoration: BoxDecoration(
@@ -38,49 +46,54 @@ class RecommendedCourseCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: course.tagBgColor,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    course.tagLabel,
-                    style: TextStyle(
-                      color: course.tagTextColor,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
+              if (course.tagLabel.isNotEmpty)
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    decoration: BoxDecoration(
+                      color: course.tagBgColor,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      course.tagLabel,
+                      style: TextStyle(
+                        color: course.tagTextColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(width: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF16A34A),
-                      shape: BoxShape.circle,
+              // API không có % phù hợp => ẩn, không dựng số
+              if (match != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF16A34A),
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    '${course.matchPercent}% Phù hợp',
-                    style: const TextStyle(
-                      color: Color(0xFF16A34A),
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12.5,
+                    const SizedBox(width: 5),
+                    Text(
+                      '$match% Phù hợp',
+                      style: const TextStyle(
+                        color: Color(0xFF16A34A),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12.5,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
           const SizedBox(height: 10),
@@ -111,39 +124,43 @@ class RecommendedCourseCard extends StatelessWidget {
           // 4. Metadata: Buổi học & Giáo viên
           Row(
             children: [
-              const Icon(
-                Icons.access_time_rounded,
-                size: 15,
-                color: Color(0xFF94A3B8),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                course.sessionInfo,
-                style: const TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
+              if (sessionInfo != null) ...[
+                const Icon(
+                  Icons.access_time_rounded,
+                  size: 15,
+                  color: Color(0xFF94A3B8),
                 ),
-              ),
-              const SizedBox(width: 14),
-              const Icon(
-                Icons.person_outline_rounded,
-                size: 16,
-                color: Color(0xFF94A3B8),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  course.teacherName,
+                const SizedBox(width: 5),
+                Text(
+                  sessionInfo,
                   style: const TextStyle(
                     color: Color(0xFF64748B),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
+                const SizedBox(width: 14),
+              ],
+              if (course.teacherName != null) ...[
+                const Icon(
+                  Icons.person_outline_rounded,
+                  size: 16,
+                  color: Color(0xFF94A3B8),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    course.teacherName!,
+                    style: const TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 14),
@@ -157,13 +174,12 @@ class RecommendedCourseCard extends StatelessWidget {
                   children: [
                     const TextSpan(
                       text: 'Học phí: ',
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
                     ),
                     TextSpan(
-                      text: _formatCurrency(course.tuitionFee),
+                      text: course.isFree
+                          ? l10n.parentRecommendedFree
+                          : _formatCurrency(course.tuitionFee),
                       style: const TextStyle(
                         color: Color(0xFF0F172A),
                         fontWeight: FontWeight.w800,

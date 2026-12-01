@@ -7,8 +7,11 @@ import 'package:study/features/parent/presentation/learning/recommended_courses/
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_consultation_card.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_filter_chips.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/recommended_course_card.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Gợi ý Khóa học (Recommended Courses) dành cho Phụ huynh.
@@ -21,11 +24,13 @@ class ParentRecommendedCoursesScreen extends StatefulWidget {
     required this.childId,
     required this.childName,
     this.className = '10A1',
+    this.repository,
   });
 
   final String childId;
   final String childName;
   final String className;
+  final ParentLearningRepository? repository;
 
   @override
   State<ParentRecommendedCoursesScreen> createState() =>
@@ -37,27 +42,28 @@ class _ParentRecommendedCoursesScreenState
   late final ParentLearningRepository _repo;
   List<ParentRecommendedCourseItem> _courses = [];
   bool _isLoading = true;
-  String? _errorMessage;
+  Object? _error;
   String _selectedFilter = 'all';
 
   @override
   void initState() {
     super.initState();
-    _repo = diContainer.isRegistered<ParentLearningRepository>()
-        ? diContainer<ParentLearningRepository>()
-        : ParentLearningRepositoryImpl(
-            apiClient: diContainer.isRegistered<ParentHomeApiClient>()
-                ? diContainer<ParentHomeApiClient>()
-                : null,
-            enablePreviewFallback: true,
-          );
+    _repo =
+        widget.repository ??
+        (diContainer.isRegistered<ParentLearningRepository>()
+            ? diContainer<ParentLearningRepository>()
+            : ParentLearningRepositoryImpl(
+                apiClient: diContainer.isRegistered<ParentHomeApiClient>()
+                    ? diContainer<ParentHomeApiClient>()
+                    : null,
+              ));
     _fetchCourses();
   }
 
   Future<void> _fetchCourses() async {
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
+      _error = null;
     });
 
     try {
@@ -71,7 +77,7 @@ class _ParentRecommendedCoursesScreenState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _error = e;
           _isLoading = false;
         });
       }
@@ -81,7 +87,7 @@ class _ParentRecommendedCoursesScreenState
   List<ParentRecommendedCourseItem> get _filteredCourses {
     if (_selectedFilter == 'all') return _courses;
     if (_selectedFilter == 'best_match') {
-      return _courses.where((c) => c.matchPercent >= 90).toList();
+      return _courses.where((c) => (c.matchPercent ?? 0) >= 90).toList();
     }
     return _courses.where((c) => c.categoryFilter == _selectedFilter).toList();
   }
@@ -92,8 +98,7 @@ class _ParentRecommendedCoursesScreenState
     final tt = Theme.of(context).textTheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -114,18 +119,25 @@ class _ParentRecommendedCoursesScreenState
           children: [
             Row(
               children: [
-                Text(
-                  'Gợi ý khóa học · ${widget.childName}',
-                  style: tt.titleMedium?.copyWith(
-                    color: const Color(0xFF0F172A),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16.5,
+                // Tên con dài → cắt bằng ellipsis thay vì tràn khỏi AppBar
+                Flexible(
+                  child: Text(
+                    'Gợi ý khóa học · ${widget.childName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.titleMedium?.copyWith(
+                      color: const Color(0xFF0F172A),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16.5,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(6),
@@ -142,26 +154,22 @@ class _ParentRecommendedCoursesScreenState
               ],
             ),
             Text(
-              'Dựa trên phân tích năng lực học tập',
-              style: tt.bodySmall?.copyWith(
-                color: cs.slate500,
-                fontSize: 12,
-              ),
+              _courses.isNotEmpty && _courses.every((c) => !c.isPreview)
+                  ? AppLocalizations.of(context)!.parentRecommendedRuleSubtitle
+                  : 'Dựa trên phân tích năng lực học tập',
+              style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
             ),
           ],
         ),
         actions: [
+          // Chưa có bộ lọc học phí / lịch học => disable thay vì báo giả
           IconButton(
             icon: const Icon(Icons.tune_rounded, size: 22),
             color: const Color(0xFF0F172A),
-            tooltip: 'Bộ lọc nâng cao',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Tính năng lọc theo học phí và lịch học.'),
-                ),
-              );
-            },
+            tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
+              AppLocalizations.of(context)!.parentAdvancedFilter,
+            ),
+            onPressed: null,
           ),
           const SizedBox(width: 4),
         ],
@@ -175,7 +183,7 @@ class _ParentRecommendedCoursesScreenState
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_errorMessage != null) {
+    if (_error case final error?) {
       return Center(
         child: Padding(
           padding: AppSpacing.paddingXl,
@@ -189,14 +197,14 @@ class _ParentRecommendedCoursesScreenState
               ),
               const SizedBox(height: 12),
               Text(
-                _errorMessage!,
+                parentApiErrorMessage(AppLocalizations.of(context)!, error),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _fetchCourses,
-                child: const Text('Thử lại'),
+                child: Text(AppLocalizations.of(context)!.tryAgainButton),
               ),
             ],
           ),
@@ -204,7 +212,19 @@ class _ParentRecommendedCoursesScreenState
       );
     }
 
+    // API trả rỗng => empty state, không dựng banner AI/học kỳ mẫu
+    if (_courses.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _fetchCourses,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+          children: [_buildNoSourceState()],
+        ),
+      );
+    }
+
     final courses = _filteredCourses;
+    final isPreview = _courses.every((c) => c.isPreview);
 
     return RefreshIndicator(
       onRefresh: _fetchCourses,
@@ -214,21 +234,28 @@ class _ParentRecommendedCoursesScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Banner Cố vấn AI & Giáo viên
-            AiAdvisorBanner(childName: widget.childName),
-            const SizedBox(height: 16),
+            if (isPreview) ...[
+              const ParentPreviewDataBanner(),
+              const SizedBox(height: 12),
+            ],
+            // Banner AI + chip danh mục mẫu chỉ cho preview; API gợi ý theo luật
+            if (isPreview) ...[
+              // 1. Banner Cố vấn AI & Giáo viên
+              AiAdvisorBanner(childName: widget.childName),
+              const SizedBox(height: 16),
 
-            // 2. Filter chips cuộn ngang
-            CourseFilterChips(
-              selectedFilter: _selectedFilter,
-              childName: widget.childName,
-              onSelected: (key) {
-                setState(() {
-                  _selectedFilter = key;
-                });
-              },
-            ),
-            const SizedBox(height: 20),
+              // 2. Filter chips cuộn ngang
+              CourseFilterChips(
+                selectedFilter: _selectedFilter,
+                childName: widget.childName,
+                onSelected: (key) {
+                  setState(() {
+                    _selectedFilter = key;
+                  });
+                },
+              ),
+              const SizedBox(height: 20),
+            ],
 
             // 3. Tiêu đề danh sách đề xuất
             Row(
@@ -244,14 +271,15 @@ class _ParentRecommendedCoursesScreenState
                     fontSize: 12,
                   ),
                 ),
-                const Text(
-                  'Học kỳ II · 2024',
-                  style: TextStyle(
-                    color: Color(0xFF94A3B8),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                if (isPreview)
+                  const Text(
+                    'Học kỳ II · 2024',
+                    style: TextStyle(
+                      color: Color(0xFF94A3B8),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -277,12 +305,11 @@ class _ParentRecommendedCoursesScreenState
             const SizedBox(height: 24),
 
             // 5. Khối tư vấn 1-1 + Gọi Hotline
-            CourseConsultationCard(
-              childName: widget.childName,
-              onBookConsultation: () => _handleBookConsultation(context),
-              onCallHotline: () => _handleCallHotline(context),
-            ),
-            const SizedBox(height: 28),
+            // Chưa có API đặt lịch tư vấn / hotline thật => không truyền callback
+            if (isPreview) ...[
+              CourseConsultationCard(childName: widget.childName),
+              const SizedBox(height: 28),
+            ],
 
             // 6. Footer thương hiệu
             const Center(
@@ -297,6 +324,45 @@ class _ParentRecommendedCoursesScreenState
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildNoSourceState() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.lightbulb_outline_rounded,
+            size: 40,
+            color: Color(0xFF64748B),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            AppLocalizations.of(
+              context,
+            )!.parentRecommendedEmptyTitle(widget.childName),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14.5,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            AppLocalizations.of(context)!.parentRecommendedEmptyMessage,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+          ),
+        ],
       ),
     );
   }
@@ -331,10 +397,7 @@ class _ParentRecommendedCoursesScreenState
           const Text(
             'Chưa có chuyên đề bổ trợ nào cần thiết trong danh mục này.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Color(0xFF64748B),
-              fontSize: 13,
-            ),
+            style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
           ),
         ],
       ),
@@ -348,26 +411,8 @@ class _ParentRecommendedCoursesScreenState
         builder: (_) => ParentCourseDetailScreen(
           courseId: courseId,
           childName: widget.childName,
+          childId: widget.childId,
         ),
-      ),
-    );
-  }
-
-  void _handleBookConsultation(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Đã đặt lịch tư vấn 1-1 cho ${widget.childName}. '
-          'Cố vấn sẽ liên hệ trong 24h.',
-        ),
-      ),
-    );
-  }
-
-  void _handleCallHotline(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Đang kết nối Hotline tư vấn 40Study: 1900 6868...'),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/bloc/init/init_bloc.dart';
+import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/app_theme.dart';
 import 'package:study/di/app_bloc_providers.dart';
 import 'package:study/di/app_repository_providers.dart';
@@ -45,10 +46,13 @@ class _AppState extends State<App> {
             builder: (context, themeMode) {
               final textTheme = createTextTheme(context: context);
               final theme = MaterialTheme(textTheme);
+              // null → theo ngôn ngữ máy
+              final locale = context.watch<LocaleCubit>().state;
 
               return MaterialApp(
                 debugShowCheckedModeBanner: kDebugMode,
                 restorationScopeId: 'app',
+                locale: locale,
                 localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: appSupportedLocales,
                 onGenerateTitle: (BuildContext context) => context.appTitle,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/config/preview_flags.dart';
 import 'package:study/features/account/presentation/shared_account_content.dart';
 import 'package:study/features/student/presentation/portfolio/portfolio_screen.dart';
 import 'package:study/features/student/presentation/profile/widgets/widgets.dart';
@@ -11,23 +12,26 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SharedAccountContent(
-    header: const StudentAppHeader(
-      categoryLabel: 'TÀI KHOẢN HỌC VIÊN',
-      title: 'Thông tin cá nhân',
+    header: StudentAppHeader(
+      categoryLabel: AppLocalizations.of(
+        context,
+      )!.studentPortfolioAccountCategory,
+      title: AppLocalizations.of(context)!.studentPortfolioProfileTitle,
       icon: Icons.person_rounded,
       showNotification: false,
       showAvatar: false,
     ),
     roleSettings: (context) => [
-      SettingItem(
-        icon: Icons.web_rounded,
-        iconColor: AchievementColors.purple,
-        title: AppLocalizations.of(context)!.portfolio,
-        subtitle: AppLocalizations.of(context)!.viewPortfolio,
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(builder: (_) => const PortfolioScreen()),
+      if (kPreviewDataEnabled)
+        SettingItem(
+          icon: Icons.web_rounded,
+          iconColor: AchievementColors.purple,
+          title: AppLocalizations.of(context)!.portfolio,
+          subtitle: AppLocalizations.of(context)!.viewPortfolio,
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(builder: (_) => const PortfolioScreen()),
+          ),
         ),
-      ),
     ],
   );
 }

@@ -5,10 +5,11 @@ import 'package:study/features/auth/repository/auth_repository.dart';
 
 class SecurityCubit extends Cubit<SecurityState> {
   SecurityCubit({required AuthRepository authRepository})
-      : _authRepository = authRepository,
-        super(const SecurityInitial());
+    : _authRepository = authRepository,
+      super(const SecurityInitial());
 
   final AuthRepository _authRepository;
+  bool _changingPassword = false;
 
   Future<void> loadDevices() async {
     emit(const SecurityLoading());
@@ -32,12 +33,17 @@ class SecurityCubit extends Cubit<SecurityState> {
     required DeviceInfoModel deviceInfo,
     bool revokeOthers = false,
   }) async {
+    // Prevent duplicate request khi đang đổi mật khẩu
+    if (_changingPassword) return;
+    _changingPassword = true;
     final currentDevices = _getCurrentDevices();
     final currentLinkedAccounts = _getCurrentLinkedAccounts();
-    emit(SecurityChangingPassword(
-      devices: currentDevices,
-      linkedAccounts: currentLinkedAccounts,
-    ));
+    emit(
+      SecurityChangingPassword(
+        devices: currentDevices,
+        linkedAccounts: currentLinkedAccounts,
+      ),
+    );
 
     try {
       await _authRepository.changePassword(
@@ -47,64 +53,83 @@ class SecurityCubit extends Cubit<SecurityState> {
         deviceInfo: deviceInfo,
         revokeOthers: revokeOthers,
       );
-      emit(SecurityPasswordChanged(
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      // Màn đã pop khi request đang chờ → không emit sau close
+      if (isClosed) return;
+      emit(
+        SecurityPasswordChanged(
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
     } catch (e) {
-      emit(SecurityFailure(
-        message: _parseError(e),
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      if (isClosed) return;
+      emit(
+        SecurityFailure(
+          message: _parseError(e),
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
+    } finally {
+      _changingPassword = false;
     }
   }
 
   Future<void> unlinkAccount(String provider) async {
     final currentDevices = _getCurrentDevices();
     final currentLinkedAccounts = _getCurrentLinkedAccounts();
-    emit(SecurityUnlinkingAccount(
-      devices: currentDevices,
-      linkedAccounts: currentLinkedAccounts,
-      provider: provider,
-    ));
+    emit(
+      SecurityUnlinkingAccount(
+        devices: currentDevices,
+        linkedAccounts: currentLinkedAccounts,
+        provider: provider,
+      ),
+    );
 
     try {
       await _authRepository.unlinkAccount(provider: provider);
       final updatedAccounts = currentLinkedAccounts
           .where((a) => a.provider != provider)
           .toList();
-      emit(SecurityAccountUnlinked(
-        devices: currentDevices,
-        linkedAccounts: updatedAccounts,
-        provider: provider,
-      ));
+      emit(
+        SecurityAccountUnlinked(
+          devices: currentDevices,
+          linkedAccounts: updatedAccounts,
+          provider: provider,
+        ),
+      );
     } catch (e) {
-      emit(SecurityFailure(
-        message: _parseError(e),
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      emit(
+        SecurityFailure(
+          message: _parseError(e),
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
     }
   }
 
   Future<void> logoutAllDevices() async {
     final currentDevices = _getCurrentDevices();
     final currentLinkedAccounts = _getCurrentLinkedAccounts();
-    emit(SecurityLoggingOutAll(
-      devices: currentDevices,
-      linkedAccounts: currentLinkedAccounts,
-    ));
+    emit(
+      SecurityLoggingOutAll(
+        devices: currentDevices,
+        linkedAccounts: currentLinkedAccounts,
+      ),
+    );
 
     try {
       await _authRepository.logoutAll();
       emit(const SecurityLoggedOutAll());
     } catch (e) {
-      emit(SecurityFailure(
-        message: _parseError(e),
-        devices: currentDevices,
-        linkedAccounts: currentLinkedAccounts,
-      ));
+      emit(
+        SecurityFailure(
+          message: _parseError(e),
+          devices: currentDevices,
+          linkedAccounts: currentLinkedAccounts,
+        ),
+      );
     }
   }
 

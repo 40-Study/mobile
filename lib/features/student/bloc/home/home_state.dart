@@ -22,22 +22,35 @@ final class HomeSuccess extends HomeState {
     this.continueLearning,
     this.scheduleItems = const [],
     this.assignments = const [],
+    this.openAssignmentCount = 0,
     this.classCourseNavigation,
   });
 
   final EnrollmentModel? continueLearning;
   final List<ScheduleItemModel> scheduleItems;
-  final List<AssignmentModel> assignments;
+
+  /// Bài tập chưa chấm (cần làm / quá hạn / đã nộp chờ chấm), đã sắp xếp.
+  final List<StudentAssignment> assignments;
+
+  /// Tổng bài chưa nộp (cần làm + quá hạn), không bị cắt theo giới hạn Home.
+  final int openAssignmentCount;
   // Navigation intent: enrollment to navigate to, or error message
   final ClassCourseNavigation? classCourseNavigation;
 
   @override
-  List<Object?> get props => [continueLearning, scheduleItems, assignments, classCourseNavigation];
+  List<Object?> get props => [
+    continueLearning,
+    scheduleItems,
+    assignments,
+    openAssignmentCount,
+    classCourseNavigation,
+  ];
 
   HomeSuccess copyWith({
     EnrollmentModel? continueLearning,
     List<ScheduleItemModel>? scheduleItems,
-    List<AssignmentModel>? assignments,
+    List<StudentAssignment>? assignments,
+    int? openAssignmentCount,
     ClassCourseNavigation? classCourseNavigation,
     bool clearNavigation = false,
   }) {
@@ -45,7 +58,10 @@ final class HomeSuccess extends HomeState {
       continueLearning: continueLearning ?? this.continueLearning,
       scheduleItems: scheduleItems ?? this.scheduleItems,
       assignments: assignments ?? this.assignments,
-      classCourseNavigation: clearNavigation ? null : (classCourseNavigation ?? this.classCourseNavigation),
+      openAssignmentCount: openAssignmentCount ?? this.openAssignmentCount,
+      classCourseNavigation: clearNavigation
+          ? null
+          : (classCourseNavigation ?? this.classCourseNavigation),
     );
   }
 }

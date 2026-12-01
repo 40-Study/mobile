@@ -7,6 +7,7 @@ import 'package:study/features/auth/bloc/auth_animation_cubit.dart';
 import 'package:study/features/auth/bloc/login/login_bloc.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/device_info_helper.dart';
+import 'package:study/features/auth/presentation/utils/login_failure_message.dart';
 import 'package:study/features/auth/presentation/utils/validators.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animated_submit_button.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
@@ -111,20 +112,27 @@ class _LoginScreenState extends State<LoginScreen> {
                     'roles': roles,
                   });
                 });
-              case LoginNeedsRoleRegistration():
+              case LoginNeedsRoleRegistration(:final sessionToken):
                 anim.succeed();
-                // TODO: Navigate to role registration screen
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Bạn chưa có vai trò, vui lòng đăng ký'),
-                  ),
-                );
-              case LoginFailure(:final message):
+                _bearKey.currentState?.triggerSuccess();
+                Future<void>.delayed(AppDurations.authRolePickerDelay, () {
+                  if (!mounted) return;
+                  navigator.navigateTo(Routes.roleRegistration, {
+                    'sessionToken': sessionToken,
+                  });
+                });
+              case LoginRoleUnsupported():
                 anim.fail();
                 _bearKey.currentState?.triggerFail();
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(message)));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.authOrgRoleUnsupported)),
+                );
+              case LoginFailure():
+                anim.fail();
+                _bearKey.currentState?.triggerFail();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(loginFailureMessage(l10n, state))),
+                );
               case LoginInitial():
                 break;
             }
@@ -222,8 +230,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               isLoading: (state) => state is LoginInProgress,
                               onPressed: _onSubmit,
                             ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            // Wrap để xuống dòng khi màn hẹp / text scale lớn
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
                                   '${l10n.dontHaveAccount} ',
@@ -253,15 +263,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                 Expanded(
                                   child: Divider(color: cs.outlineVariant),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.md,
-                                  ),
-                                  child: Text(
-                                    l10n.orContinueWith,
-                                    style: TextStyle(
-                                      color: cs.onSurfaceVariant,
-                                      fontSize: 12,
+                                Flexible(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.md,
+                                    ),
+                                    child: Text(
+                                      l10n.orContinueWith,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: cs.onSurfaceVariant,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                 ),

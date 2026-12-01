@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 import '../../widgets/payment_formatters.dart';
 
 class InvoiceStickyBottomBar extends StatelessWidget {
@@ -9,7 +11,7 @@ class InvoiceStickyBottomBar extends StatelessWidget {
     required this.isOverdue,
     this.isOffline = false,
     required this.onPayNow,
-    required this.onDownloadReceipt,
+    this.onDownloadReceipt,
   });
 
   final double amount;
@@ -17,7 +19,8 @@ class InvoiceStickyBottomBar extends StatelessWidget {
   final bool isOverdue;
   final bool isOffline;
   final VoidCallback onPayNow;
-  final VoidCallback onDownloadReceipt;
+  // null = chưa có API biên lai → nút disable
+  final VoidCallback? onDownloadReceipt;
 
   @override
   Widget build(BuildContext context) {
@@ -104,8 +107,8 @@ class InvoiceStickyBottomBar extends StatelessWidget {
                       color: isPaid
                           ? const Color(0xFF15803D)
                           : (isOverdue
-                              ? const Color(0xFFDC2626)
-                              : const Color(0xFF0F172A)),
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFF0F172A)),
                     ),
                   ),
                 ],
@@ -119,7 +122,19 @@ class InvoiceStickyBottomBar extends StatelessWidget {
                     ? OutlinedButton.icon(
                         onPressed: onDownloadReceipt,
                         icon: const Icon(Icons.download_rounded, size: 16),
-                        label: const Text('Biên lai thu tiền'),
+                        label: Text(
+                          onDownloadReceipt == null
+                              ? AppLocalizations.of(
+                                  context,
+                                )!.parentLabelUnavailable(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.parentPaymentReceipt,
+                                )
+                              : AppLocalizations.of(
+                                  context,
+                                )!.parentPaymentReceiptOfPayment,
+                        ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           shape: RoundedRectangleBorder(

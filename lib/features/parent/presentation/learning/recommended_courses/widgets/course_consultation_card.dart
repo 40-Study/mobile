@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Khối tư vấn định hướng lộ trình 1-1 và gọi điện trực tiếp
@@ -6,13 +7,15 @@ class CourseConsultationCard extends StatelessWidget {
   const CourseConsultationCard({
     super.key,
     required this.childName,
-    required this.onBookConsultation,
-    required this.onCallHotline,
+    this.onBookConsultation,
+    this.onCallHotline,
   });
 
   final String childName;
-  final VoidCallback onBookConsultation;
-  final VoidCallback onCallHotline;
+
+  // null => chưa khả dụng, nút disable kèm nhãn
+  final VoidCallback? onBookConsultation;
+  final VoidCallback? onCallHotline;
 
   @override
   Widget build(BuildContext context) {
@@ -84,9 +87,15 @@ class CourseConsultationCard extends StatelessWidget {
                     size: 16,
                     color: Colors.white,
                   ),
-                  label: const Text(
-                    'Tư vấn lộ trình học cho con',
-                    style: TextStyle(
+                  label: Text(
+                    onBookConsultation == null
+                        ? AppLocalizations.of(context)!.parentLabelUnavailable(
+                            AppLocalizations.of(
+                              context,
+                            )!.parentRoadmapConsultShort,
+                          )
+                        : AppLocalizations.of(context)!.parentRoadmapConsult,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
@@ -94,6 +103,7 @@ class CourseConsultationCard extends StatelessWidget {
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0F172A),
+                    disabledBackgroundColor: const Color(0xFF94A3B8),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -104,21 +114,30 @@ class CourseConsultationCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               // Nút gọi điện
-              InkWell(
-                onTap: onCallHotline,
-                borderRadius: AppRadius.borderMd,
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    borderRadius: AppRadius.borderMd,
-                  ),
-                  child: const Icon(
-                    Icons.phone_outlined,
-                    color: Color(0xFF0F172A),
-                    size: 20,
+              Tooltip(
+                message: onCallHotline == null
+                    ? AppLocalizations.of(context)!.parentLabelUnavailable(
+                        AppLocalizations.of(context)!.parentCallHotline,
+                      )
+                    : AppLocalizations.of(context)!.parentCallHotline,
+                child: InkWell(
+                  onTap: onCallHotline,
+                  borderRadius: AppRadius.borderMd,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      borderRadius: AppRadius.borderMd,
+                    ),
+                    child: Icon(
+                      Icons.phone_outlined,
+                      color: onCallHotline == null
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF0F172A),
+                      size: 20,
+                    ),
                   ),
                 ),
               ),
