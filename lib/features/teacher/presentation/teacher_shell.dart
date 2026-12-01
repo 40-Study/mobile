@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
@@ -40,12 +41,12 @@ class _TeacherShellState extends State<TeacherShell> {
   final Set<int> _visited = {0};
   int _seenRevision = 0;
   bool _scopeLoaded = false;
-  static List<String> _labels(AppLocalizations l10n) => [
-    l10n.teacherNavToday,
-    l10n.teacherNavSchedule,
-    l10n.teacherNavClasses,
-    l10n.teacherNavCourses,
-    l10n.teacherNavAccount,
+  List<String> get _labels => [
+    context.l10n.teacherNavToday,
+    context.l10n.teacherNavSchedule,
+    context.l10n.teacherNavClasses,
+    context.l10n.teacherNavCourses,
+    context.l10n.teacherNavAccount,
   ];
   static const _icons = [
     Icons.today_outlined,
@@ -93,71 +94,67 @@ class _TeacherShellState extends State<TeacherShell> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, update) {
-          final l10n = AppLocalizations.of(context)!;
-          return SafeArea(
-            child: SizedBox(
-              height: MediaQuery.sizeOf(context).height * .65,
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l10n.teacherWorkplaceTitle,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        Text(l10n.teacherWorkplaceScopeHint),
-                        if (_workplace.organizations.length > 5)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: TextField(
-                              decoration: InputDecoration(
-                                labelText: l10n.teacherWorkplaceSearchLabel,
-                              ),
-                              onChanged: (text) => update(() => search = text),
+        builder: (context, update) => SafeArea(
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * .65,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        context.l10n.teacherWorkplaceTitle,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      Text(context.l10n.teacherWorkplaceScopeHint),
+                      if (_workplace.organizations.length > 5)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              labelText:
+                                  context.l10n.teacherWorkplaceSearchLabel,
                             ),
+                            onChanged: (text) => update(() => search = text),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
-                  Expanded(
-                    child: ListView(
-                      children: [
-                        if (l10n.teacherWorkplacePersonal
-                            .toLowerCase()
-                            .contains(search.toLowerCase()))
-                          ListTile(
-                            title: Text(l10n.teacherWorkplacePersonal),
-                            leading: const Icon(Icons.person_outline),
-                            trailing: _workplace.activeOrg == null
-                                ? const Icon(Icons.check)
-                                : null,
-                            onTap: () => Navigator.pop(context, (null,)),
-                          ),
-                        for (final org in _workplace.organizations.where(
-                          (org) => org.name.toLowerCase().contains(
-                            search.toLowerCase(),
-                          ),
-                        ))
-                          ListTile(
-                            title: Text(org.name),
-                            leading: const Icon(Icons.business_outlined),
-                            trailing: _workplace.activeOrg?.id == org.id
-                                ? const Icon(Icons.check)
-                                : null,
-                            onTap: () => Navigator.pop(context, (org,)),
-                          ),
-                      ],
-                    ),
+                ),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      if ('cá nhân'.contains(search.toLowerCase()))
+                        ListTile(
+                          title: Text(context.l10n.teacherWorkplacePersonal),
+                          leading: const Icon(Icons.person_outline),
+                          trailing: _workplace.activeOrg == null
+                              ? const Icon(Icons.check)
+                              : null,
+                          onTap: () => Navigator.pop(context, (null,)),
+                        ),
+                      for (final org in _workplace.organizations.where(
+                        (org) => org.name.toLowerCase().contains(
+                          search.toLowerCase(),
+                        ),
+                      ))
+                        ListTile(
+                          title: Text(org.name),
+                          leading: const Icon(Icons.business_outlined),
+                          trailing: _workplace.activeOrg?.id == org.id
+                              ? const Icon(Icons.check)
+                              : null,
+                          onTap: () => Navigator.pop(context, (org,)),
+                        ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
     if (selection == null || !mounted) return;
@@ -171,8 +168,8 @@ class _TeacherShellState extends State<TeacherShell> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(context)!.teacherWorkplaceSwitchFailed(
-                teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+              context.l10n.teacherWorkplaceSwitchFailed(
+                '${teacherErrorMessage(error)}',
               ),
             ),
           ),
@@ -186,22 +183,24 @@ class _TeacherShellState extends State<TeacherShell> {
       return const Center(child: CircularProgressIndicator());
     }
     if (!_scopeLoaded) {
-      final l10n = AppLocalizations.of(context)!;
       return ListView(
         padding: const EdgeInsets.all(24),
         children: [
           TeacherErrorView(
-            error:
-                _workplace.failure ??
-                FormatException(l10n.teacherWorkplaceLoadFailed),
+            error: FormatException(
+              _workplace.error ?? context.l10n.teacherWorkplaceLoadFailed,
+            ),
             onRetry: _initialize,
           ),
           if (_workplace.activeOrg != null)
             OutlinedButton(
               onPressed: _workplace.busy ? null : _selectWorkplace,
-              child: Text(l10n.teacherWorkplaceReselect),
+              child: Text(context.l10n.teacherWorkplaceReselect),
             ),
-          Text(l10n.teacherWorkplaceErrorHint, textAlign: TextAlign.center),
+          Text(
+            context.l10n.teacherWorkplaceErrorHint,
+            textAlign: TextAlign.center,
+          ),
         ],
       );
     }
@@ -260,9 +259,8 @@ class _TeacherShellState extends State<TeacherShell> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _workplace,
     builder: (context, _) {
-      final l10n = AppLocalizations.of(context)!;
-      final labels = _labels(l10n);
-      final label = _workplace.activeOrg?.name ?? l10n.teacherWorkplacePersonal;
+      final label =
+          _workplace.activeOrg?.name ?? context.l10n.teacherWorkplacePersonal;
       // The account subtree has a stable position outside organization revision:
       // scope changes never recreate ProfileCubit or reset account scroll.
       final content = IndexedStack(
@@ -298,64 +296,89 @@ class _TeacherShellState extends State<TeacherShell> {
               bottom: wide,
               child: Column(
                 children: [
-                  RoleAppHeader(
-                    icon: _selectedIcons[_index],
-                    categoryLabel: l10n.teacherCategoryLabel,
-                    title: labels[_index],
-                    showNotification: false,
-                    onAvatarTap: () => _tab(4),
-                  ),
-                  if (_api is TeacherPreviewApi && _index != 4)
-                    const TeacherPreviewBanner(),
-                  if (_index < 3)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Material(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerLow,
-                        borderRadius: AppRadius.borderMd,
-                        child: InkWell(
-                          borderRadius: AppRadius.borderMd,
-                          onTap: !_workplace.initialized || _workplace.busy
-                              ? null
-                              : _selectWorkplace,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  _workplace.activeOrg == null
-                                      ? Icons.person_outline_rounded
-                                      : Icons.business_outlined,
-                                  size: 20,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                AppSpacing.hGap8,
-                                Expanded(
-                                  child: Text(
-                                    l10n.teacherWorkplaceWithLabel(label),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.labelLarge,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                  // Header area with swipe gesture for tab navigation (mobile only)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onHorizontalDragEnd: wide
+                        ? null
+                        : (details) {
+                            final velocity = details.primaryVelocity ?? 0;
+                            if (velocity > 300 && _index > 0) {
+                              _tab(_index - 1);
+                            } else if (velocity < -300 && _index < 4) {
+                              _tab(_index + 1);
+                            }
+                          },
+                    child: Column(
+                      children: [
+                        RoleAppHeader(
+                          icon: _selectedIcons[_index],
+                          categoryLabel: AppLocalizations.of(
+                            context,
+                          )!.teacherCategoryLabel,
+                          title: _labels[_index],
+                          showNotification: false,
+                          onAvatarTap: () => _tab(4),
+                        ),
+                        if (_api is TeacherPreviewApi && _index != 4)
+                          const TeacherPreviewBanner(),
+                        if (_index < 3)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Material(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerLow,
+                              borderRadius: AppRadius.borderMd,
+                              child: InkWell(
+                                borderRadius: AppRadius.borderMd,
+                                onTap:
+                                    !_workplace.initialized || _workplace.busy
+                                    ? null
+                                    : _selectWorkplace,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 12,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        _workplace.activeOrg == null
+                                            ? Icons.person_outline_rounded
+                                            : Icons.business_outlined,
+                                        size: 20,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                      ),
+                                      AppSpacing.hGap8,
+                                      Expanded(
+                                        child: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.teacherWorkplaceWithLabel(label),
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.labelLarge,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      AppSpacing.hGap8,
+                                      const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 20,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                AppSpacing.hGap8,
-                                const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 20,
-                                ),
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
+                      ],
                     ),
+                  ),
                   Expanded(
                     child: wide
                         ? Row(
@@ -369,7 +392,7 @@ class _TeacherShellState extends State<TeacherShell> {
                                   (i) => NavigationRailDestination(
                                     icon: Icon(_icons[i]),
                                     selectedIcon: Icon(_selectedIcons[i]),
-                                    label: Text(labels[i]),
+                                    label: Text(_labels[i]),
                                   ),
                                 ),
                               ),
@@ -392,7 +415,7 @@ class _TeacherShellState extends State<TeacherShell> {
                       (i) => NavigationDestination(
                         icon: Icon(_icons[i]),
                         selectedIcon: Icon(_selectedIcons[i]),
-                        label: labels[i],
+                        label: _labels[i],
                       ),
                     ),
                   ),

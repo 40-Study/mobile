@@ -9,6 +9,22 @@ String teacherTime(dynamic value) {
   return text.length >= 5 ? text.substring(0, 5) : text;
 }
 
+DateTime? teacherSessionTime(Object? date, Object? time) {
+  final day = DateTime.tryParse(date?.toString().split('T').first ?? '');
+  final clock = RegExp(
+    r'^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$',
+  ).firstMatch(time?.toString().trim() ?? '');
+  if (day == null || clock == null) return null;
+  return DateTime(
+    day.year,
+    day.month,
+    day.day,
+    int.parse(clock[1]!),
+    int.parse(clock[2]!),
+    int.parse(clock[3] ?? '0'),
+  );
+}
+
 Map<String, dynamic> teacherPayload(dynamic value) {
   final map = teacherMap(value);
   return map['data'] is Map ? teacherMap(map['data']) : map;
@@ -104,10 +120,17 @@ List<TeacherOccurrence> teacherOccurrences({
   for (final row in rows) {
     final classData = byId[row['class_id']];
     if (classData == null || row['status'] == 'cancelled') continue;
+    if (row['session_id'] == null && row['is_active'] == false) continue;
     final rawDate = row['date']?.toString();
     if (rawDate != null) {
       final date = DateTime.tryParse(rawDate);
-      if (date != null && !date.isBefore(from) && !date.isAfter(to)) {
+      if (date != null &&
+          !date.isBefore(from) &&
+          !date.isAfter(to) &&
+          (row['session_id'] != null ||
+              !excluded.contains(
+                '${row['schedule_id']}/${teacherDate(date)}',
+              ))) {
         result.add(
           TeacherOccurrence(json: row, date: date, classData: classData),
         );
@@ -141,30 +164,30 @@ Future<List<TeacherOccurrence>> teacherLoadTimetable(
   TeacherApi api,
   String? organizationId,
   DateTime from,
-  DateTime to,
-) async {
-  final classes = await teacherAssignedClasses(api);
+  DateTime to, {
+  List<TeacherClassData>? assignedClasses,
+}) async {
+  final classes = assignedClasses ?? await teacherAssignedClasses(api);
+  final scopedClasses = classes
+      .where((c) => c.inScope(organizationId))
+      .toList();
+  if (scopedClasses.isEmpty) return [];
   final raw = teacherPayload(
     await api.get(
       '/me/timetable',
       query: {
         'sessions_from': teacherDate(from),
         'sessions_to': teacherDate(to),
+        if (organizationId == null)
+          'scope': 'personal'
+        else
+          'organization_id': organizationId,
       },
     ),
   );
-  final ids = {for (final c in classes) c.id};
-  if (teacherList(
-    raw,
-    keys: const ['entries'],
-  ).map(teacherMap).any((row) => !ids.contains(row['class_id']))) {
-    throw StateError(
-      'Chưa xác định được phạm vi của lịch dạy. Vui lòng tải lại.',
-    );
-  }
   return teacherOccurrences(
     timetable: raw,
-    classes: classes.where((c) => c.inScope(organizationId)).toList(),
+    classes: scopedClasses,
     from: from,
     to: to,
   );

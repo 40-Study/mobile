@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
-import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
@@ -12,7 +12,6 @@ class CourseDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
     final status = '${course['status'] ?? ''}';
     final description =
         '${course['short_description'] ?? course['description'] ?? ''}'.trim();
@@ -21,15 +20,15 @@ class CourseDetailHeader extends StatelessWidget {
       if (course['total_lessons'] != null)
         (
           Icons.menu_book_outlined,
-          l10n.teacherCourseLessonCount('${course['total_lessons']}'),
+          context.l10n.teacherCourseLessonCount('${course['total_lessons']}'),
         ),
       if (course['total_students'] != null)
         (
           Icons.people_outline,
-          l10n.teacherCourseStudentCount('${course['total_students']}'),
+          context.l10n.teacherCourseStudentCount('${course['total_students']}'),
         ),
-      if (course['is_free'] == true)
-        (Icons.sell_outlined, l10n.freeCourse)
+      if (course['is_free'] == true || price == 0)
+        (Icons.sell_outlined, context.l10n.freeCourse)
       else if (price != null && price.isFinite)
         (
           Icons.sell_outlined,
@@ -38,19 +37,20 @@ class CourseDetailHeader extends StatelessWidget {
     ];
     return TeacherSurface(
       padding: EdgeInsets.zero,
+      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CourseCover(course: course),
           Padding(
-            padding: AppSpacing.paddingXl,
+            padding: AppSpacing.paddingLg,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CourseStatusBadge(status: status),
                 AppSpacing.vGap12,
                 Text(
-                  '${course['title'] ?? l10n.course}',
+                  '${course['title'] ?? 'Khóa học'}',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:study/l10n/app_localizations.dart';
+import 'package:study/utils/string_resources.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_bottom_bar.dart';
 
 class TeacherGradeSaveBar extends StatelessWidget {
   const TeacherGradeSaveBar({
@@ -8,29 +9,37 @@ class TeacherGradeSaveBar extends StatelessWidget {
     required this.uncertain,
     required this.hasDrafts,
     required this.changedCount,
+    required this.draftCount,
     required this.onSave,
+    required this.onCheck,
   });
   final bool busy, uncertain, hasDrafts;
-  final int changedCount;
-  final VoidCallback onSave;
+  final int changedCount, draftCount;
+  final VoidCallback? onSave;
+  final VoidCallback onCheck;
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          onPressed: busy || uncertain || !hasDrafts ? null : onSave,
+  Widget build(BuildContext context) => TeacherBottomBar(
+    children: [
+      Text(
+        '$draftCount điểm nháp',
+        style: Theme.of(context).textTheme.labelMedium,
+      ),
+      if (uncertain)
+        OutlinedButton(
+          onPressed: busy ? null : onCheck,
+          child: const Text('Kiểm tra điểm đã lưu'),
+        )
+      else
+        FilledButton(
+          onPressed: busy || !hasDrafts ? null : onSave,
           child: Text(
             busy
-                ? AppLocalizations.of(context)!.teacherSaving
-                : AppLocalizations.of(
-                    context,
-                  )!.teacherGradeSaveNew(changedCount),
+                ? context.l10n.teacherProcessing
+                : changedCount == 0
+                ? 'Lưu điểm'
+                : 'Lưu $changedCount điểm',
           ),
         ),
-      ),
-    ),
+    ],
   );
 }

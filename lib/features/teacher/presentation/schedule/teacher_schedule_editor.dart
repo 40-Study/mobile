@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 class TeacherScheduleEditor extends StatefulWidget {
   const TeacherScheduleEditor({
@@ -39,7 +41,30 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
   late TextEditingController _room;
   bool _dirty = false;
   bool _saving = false;
+  bool _showValidation = false;
   Object? _error;
+
+  String? get _dateError {
+    if (widget.generate && _until == null) return 'Chọn ngày kết thúc.';
+    if (_until?.isBefore(_date) == true) {
+      return 'Ngày kết thúc phải từ ngày bắt đầu trở đi.';
+    }
+    return null;
+  }
+
+  String? get _timeError =>
+      !widget.generate &&
+          _end.hour * 60 + _end.minute <= _start.hour * 60 + _start.minute
+      ? 'Giờ kết thúc phải sau giờ bắt đầu.'
+      : null;
+
+  String get _title => widget.generate
+      ? 'Sinh buổi từ lịch định kỳ'
+      : widget.recurring
+      ? (widget.scheduleId == null ? 'Thêm lịch định kỳ' : 'Sửa lịch định kỳ')
+      : (widget.sessionId == null
+            ? context.l10n.teacherClassCreateSession
+            : 'Sửa buổi học');
   @override
   void initState() {
     super.initState();
@@ -67,12 +92,18 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
 
   TimeOfDay _parseTime(dynamic value, TimeOfDay fallback) {
     final parts = teacherTime(value).split(':');
-    return parts.length == 2
-        ? TimeOfDay(
-            hour: int.tryParse(parts[0]) ?? fallback.hour,
-            minute: int.tryParse(parts[1]) ?? fallback.minute,
-          )
-        : fallback;
+    if (parts.length != 2) return fallback;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null ||
+        hour < 0 ||
+        hour > 23 ||
+        minute == null ||
+        minute < 0 ||
+        minute > 59) {
+      return fallback;
+    }
+    return TimeOfDay(hour: hour, minute: minute);
   }
 
   String _time(TimeOfDay time) =>
@@ -123,12 +154,11 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final l10n = AppLocalizations.of(context)!;
-    if ((!widget.generate &&
-            _end.hour * 60 + _end.minute <= _start.hour * 60 + _start.minute) ||
-        (_until != null && _until!.isBefore(_date)) ||
-        (widget.generate && _until == null)) {
-      setState(() => _error = StateError(l10n.teacherScheduleCheckRange));
+    if (_dateError != null || _timeError != null) {
+      setState(() {
+        _showValidation = true;
+        _error = null;
+      });
       return;
     }
     setState(() {
@@ -140,7 +170,7 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
         teacherPayload(await widget.api.get('/classes/${widget.classId}')),
       );
       if (!detail.canManage) {
-        throw StateError(l10n.teacherScheduleReadOnly);
+        throw FormatException(context.l10n.teacherScheduleReadOnly);
       }
       final base = '/classes/${widget.classId}';
       Object result = true;
@@ -174,7 +204,8 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
         if (id == null) {
           final response = await widget.api.post(path, data: data);
           if (!widget.recurring) {
-            result = teacherPayload(response)['id']?.toString() ?? true;
+            final createdId = teacherPayload(response)['id']?.toString().trim();
+            if (createdId != null && createdId.isNotEmpty) result = createdId;
           }
         } else {
           await widget.api.put('$path/$id', data: data);
@@ -203,23 +234,20 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
     if (_saving) return;
     final discard = await showDialog<bool>(
       context: context,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context)!;
-        return AlertDialog(
-          title: Text(l10n.teacherScheduleUnsavedTitle),
-          content: Text(l10n.teacherScheduleUnsavedMessage),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.teacherScheduleKeepEditing),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.teacherScheduleDiscard),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.teacherScheduleUnsavedTitle),
+        content: Text(context.l10n.teacherScheduleUnsavedMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.teacherScheduleKeepEditing),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.teacherScheduleDiscard),
+          ),
+        ],
+      ),
     );
     if (discard == true && mounted) {
       setState(() => _dirty = false);
@@ -230,145 +258,164 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return PopScope(
-      canPop: !_dirty && !_saving,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) _discard();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.generate
-                ? l10n.teacherScheduleGenerateTitle
-                : widget.recurring
-                ? l10n.teacherScheduleRecurringTitle
-                : l10n.teacherScheduleSessionInfoTitle,
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_dirty && !_saving,
+    onPopInvokedWithResult: (didPop, result) {
+      if (!didPop) _discard();
+    },
+    child: Scaffold(
+      appBar: AppBar(title: Text(_title)),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: AppSpacing.paddingLg,
+          child: FilledButton(
+            onPressed: _saving ? null : _save,
+            child: Text(
+              _saving
+                  ? context.l10n.teacherSaving
+                  : widget.generate
+                  ? context.l10n.teacherScheduleGenerate
+                  : widget.recurring
+                  ? 'Lưu lịch định kỳ'
+                  : widget.sessionId == null
+                  ? context.l10n.teacherClassCreateSession
+                  : 'Lưu buổi học',
+            ),
           ),
         ),
-        body: Form(
-          key: _form,
-          onChanged: () => setState(() => _dirty = true),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (widget.recurring)
-                DropdownButtonFormField<int>(
-                  initialValue: _weekday,
-                  decoration: InputDecoration(
-                    labelText: l10n.teacherScheduleWeekdayLabel,
-                  ),
-                  items: List.generate(
-                    7,
-                    (i) => DropdownMenuItem(
-                      value: i,
-                      child: Text(
-                        [
-                          l10n.teacherScheduleSunday,
-                          l10n.teacherScheduleMonday,
-                          l10n.teacherScheduleTuesday,
-                          l10n.teacherScheduleWednesday,
-                          l10n.teacherScheduleThursday,
-                          l10n.teacherScheduleFriday,
-                          l10n.teacherScheduleSaturday,
-                        ][i],
-                      ),
-                    ),
-                  ),
-                  onChanged: _saving
-                      ? null
-                      : (day) => setState(() {
-                          _weekday = day!;
-                          _dirty = true;
-                        }),
-                ),
-              ListTile(
-                title: Text(
-                  widget.recurring || widget.generate
-                      ? l10n.teacherScheduleFromDate
-                      : l10n.teacherScheduleSessionDate,
-                ),
-                subtitle: Text(teacherDate(_date)),
-                trailing: const Icon(Icons.calendar_today),
-                onTap: _saving ? null : () => _pickDate(false),
+      ),
+      body: Form(
+        key: _form,
+        onChanged: () => setState(() => _dirty = true),
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (widget.generate) ...[
+              const Text(
+                'Chọn khoảng ngày để tạo buổi học từ các lịch định kỳ đang áp dụng.',
               ),
-              if (widget.recurring || widget.generate)
-                ListTile(
-                  title: Text(l10n.teacherScheduleToDate),
-                  subtitle: Text(
-                    _until == null
-                        ? (widget.generate
-                              ? l10n.teacherScheduleRequired
-                              : l10n.teacherScheduleNoLimit)
-                        : teacherDate(_until!),
-                  ),
-                  trailing: const Icon(Icons.calendar_today),
-                  onTap: _saving ? null : () => _pickDate(true),
+              AppSpacing.vGap16,
+            ],
+            if (widget.recurring)
+              DropdownButtonFormField<int>(
+                initialValue: _weekday,
+                decoration: InputDecoration(
+                  labelText: context.l10n.teacherScheduleWeekdayLabel,
                 ),
-              if (!widget.generate) ...[
-                ListTile(
-                  title: Text(l10n.teacherScheduleStart),
-                  subtitle: Text(_time(_start)),
-                  onTap: _saving ? null : () => _pickTime(false),
-                ),
-                ListTile(
-                  title: Text(l10n.teacherScheduleEnd),
-                  subtitle: Text(_time(_end)),
-                  onTap: _saving ? null : () => _pickTime(true),
-                ),
-                if (widget.recurring)
-                  TextFormField(
-                    controller: _room,
-                    enabled: !_saving,
-                    decoration: InputDecoration(
-                      labelText: l10n.teacherScheduleRoom,
-                    ),
-                  )
-                else ...[
-                  TextFormField(
-                    controller: _topic,
-                    enabled: !_saving,
-                    decoration: InputDecoration(
-                      labelText: l10n.teacherScheduleTopic,
+                items: List.generate(
+                  7,
+                  (i) => DropdownMenuItem(
+                    value: i,
+                    child: Text(
+                      i == 0
+                          ? context.l10n.teacherScheduleSunday
+                          : context.l10n.teacherWeekdayNumber('${i + 1}'),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _notes,
-                    enabled: !_saving,
-                    maxLines: 4,
-                    decoration: InputDecoration(
-                      labelText: l10n.teacherScheduleNotes,
-                    ),
-                  ),
-                ],
-              ],
-              if (_error != null)
+                ),
+                onChanged: _saving
+                    ? null
+                    : (day) => setState(() {
+                        _weekday = day!;
+                        _dirty = true;
+                      }),
+              ),
+            ListTile(
+              title: Text(
+                widget.recurring || widget.generate
+                    ? context.l10n.teacherScheduleFromDate
+                    : context.l10n.teacherScheduleSessionDate,
+              ),
+              subtitle: Text(DateFormat('dd/MM/yyyy').format(_date)),
+              trailing: const Icon(Icons.calendar_today_outlined),
+              onTap: _saving ? null : () => _pickDate(false),
+            ),
+            if (widget.recurring || widget.generate)
+              ListTile(
+                title: Text(context.l10n.teacherScheduleToDate),
+                subtitle: Text(
+                  _until == null
+                      ? (widget.generate
+                            ? context.l10n.teacherScheduleRequired
+                            : context.l10n.teacherScheduleNoLimit)
+                      : DateFormat('dd/MM/yyyy').format(_until!),
+                ),
+                trailing: const Icon(Icons.calendar_today_outlined),
+                onTap: _saving ? null : () => _pickDate(true),
+              ),
+            if (_showValidation && _dateError != null)
+              Padding(
+                padding: AppSpacing.paddingHorizontalLg,
+                child: Text(
+                  _dateError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            if (!widget.generate) ...[
+              ListTile(
+                title: Text(context.l10n.teacherScheduleStart),
+                subtitle: Text(_time(_start)),
+                trailing: const Icon(Icons.schedule_outlined),
+                onTap: _saving ? null : () => _pickTime(false),
+              ),
+              ListTile(
+                title: Text(context.l10n.teacherScheduleEnd),
+                subtitle: Text(_time(_end)),
+                trailing: const Icon(Icons.schedule_outlined),
+                onTap: _saving ? null : () => _pickTime(true),
+              ),
+              if (_showValidation && _timeError != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: AppSpacing.paddingHorizontalLg,
                   child: Text(
-                    l10n.teacherScheduleSaveFailed('$_error'),
+                    _timeError!,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _saving ? null : _save,
+              AppSpacing.vGap12,
+              if (widget.recurring)
+                TextFormField(
+                  controller: _room,
+                  enabled: !_saving,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.teacherScheduleRoom,
+                  ),
+                )
+              else ...[
+                TextFormField(
+                  controller: _topic,
+                  enabled: !_saving,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.teacherScheduleTopic,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _notes,
+                  enabled: !_saving,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.teacherScheduleNotes,
+                  ),
+                ),
+              ],
+            ],
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
-                  _saving
-                      ? l10n.teacherSaving
-                      : widget.generate
-                      ? l10n.teacherScheduleGenerate
-                      : l10n.teacherScheduleSave,
+                  context.l10n.teacherScheduleSaveFailed(
+                    '${teacherErrorMessage(_error!)}',
+                  ),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

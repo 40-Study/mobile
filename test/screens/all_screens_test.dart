@@ -64,6 +64,8 @@ void main() {
               'TeacherScheduleScreen',
               'TeacherClassesScreen',
               'TeacherProfileScreen',
+              // Thân báo cáo giờ dạy, không tự có Scaffold.
+              'TeacherReportScreen',
             }.contains(screen.runtimeType.toString());
             await pumpScreenFixture(
               tester,

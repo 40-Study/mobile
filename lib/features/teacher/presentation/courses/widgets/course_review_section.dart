@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
-import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 
@@ -21,10 +21,9 @@ class CourseReviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
     final status = '${course['status'] ?? ''}';
     return TeacherSurface(
-      padding: AppSpacing.paddingXl,
+      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -39,7 +38,7 @@ class CourseReviewSection extends StatelessWidget {
               AppSpacing.hGap8,
               Expanded(
                 child: Text(
-                  l10n.teacherReviewTitle,
+                  context.l10n.teacherReviewTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface,
@@ -51,7 +50,7 @@ class CourseReviewSection extends StatelessWidget {
           AppSpacing.vGap12,
           if (course['rejection_reason'] != null) ...[
             Text(
-              l10n.teacherReviewRejectionReason(
+              context.l10n.teacherReviewRejectionReason(
                 '${course['rejection_reason']}',
               ),
               style: theme.textTheme.bodyMedium?.copyWith(color: cs.error),
@@ -60,10 +59,10 @@ class CourseReviewSection extends StatelessWidget {
           ],
           Text(
             status == 'pending_review'
-                ? l10n.teacherReviewPendingHint
+                ? context.l10n.teacherReviewPendingHint
                 : status == 'archived'
-                ? l10n.teacherReviewArchivedHint
-                : l10n.teacherReviewDraftHint,
+                ? 'Khóa đã lưu trữ.'
+                : 'Chỉnh sửa trên web, gửi duyệt tại đây. Khóa chỉ được xuất bản sau khi được duyệt.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurfaceVariant,
             ),
@@ -71,19 +70,26 @@ class CourseReviewSection extends StatelessWidget {
           if (error != null) TeacherErrorView(error: error!, onRetry: onRetry),
           if (['draft', 'rejected', 'pending_review'].contains(status)) ...[
             AppSpacing.vGap16,
-            OutlinedButton.icon(
-              onPressed: busy ? null : onReview,
-              icon: Icon(
-                status == 'pending_review' ? Icons.undo : Icons.send_outlined,
+            if (status == 'pending_review')
+              OutlinedButton.icon(
+                onPressed: busy ? null : onReview,
+                icon: const Icon(Icons.undo),
+                label: Text(
+                  busy
+                      ? context.l10n.teacherProcessing
+                      : context.l10n.teacherReviewWithdraw,
+                ),
+              )
+            else
+              FilledButton.icon(
+                onPressed: busy ? null : onReview,
+                icon: const Icon(Icons.send_outlined),
+                label: Text(
+                  busy
+                      ? context.l10n.teacherProcessing
+                      : context.l10n.teacherContestSubmit,
+                ),
               ),
-              label: Text(
-                busy
-                    ? l10n.teacherProcessing
-                    : status == 'pending_review'
-                    ? l10n.teacherReviewWithdraw
-                    : l10n.teacherReviewSubmit,
-              ),
-            ),
           ],
         ],
       ),

@@ -1,20 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
-import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseOutlineAction extends StatelessWidget {
-  const CourseOutlineAction({
-    super.key,
-    required this.writable,
-    required this.onOpen,
-  });
-  final bool writable;
+  const CourseOutlineAction({super.key, required this.onOpen});
   final VoidCallback onOpen;
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
     return TeacherSurface(
       padding: AppSpacing.paddingXl,
       child: Column(
@@ -40,7 +34,7 @@ class CourseOutlineAction extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.teacherCourseOutline,
+                      context.l10n.teacherCourseOutline,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: cs.onSurface,
@@ -48,9 +42,7 @@ class CourseOutlineAction extends StatelessWidget {
                     ),
                     AppSpacing.vGap4,
                     Text(
-                      writable
-                          ? l10n.teacherCourseOutlineWritable
-                          : l10n.teacherCourseOutlineReadOnly,
+                      context.l10n.teacherCourseOutlineReadOnly,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -64,7 +56,7 @@ class CourseOutlineAction extends StatelessWidget {
           FilledButton.icon(
             onPressed: onOpen,
             icon: const Icon(Icons.arrow_forward_rounded),
-            label: Text(l10n.teacherCourseOpenOutline),
+            label: Text(context.l10n.teacherCourseOpenOutline),
           ),
         ],
       ),

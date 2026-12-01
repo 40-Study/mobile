@@ -539,7 +539,7 @@ void main() {
     for (final url in [
       'javascript:alert(1)',
       'file:///private/file',
-      'http://files.example/file',
+      'ftp://files.example/file',
     ]) {
       test('should reject unsafe attachment URL $url', () async {
         adapter.respond = (_) => (

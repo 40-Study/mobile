@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/l10n/app_localizations.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
+import 'package:study/theme/theme.dart';
 
 Future<Map<String, dynamic>> teacherLoadApplication(TeacherApi api) async {
   try {
@@ -32,24 +35,24 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   bool _dirty = false;
   bool _saving = false;
   Object? _error;
-  static const _fields = [
+  static const _fieldKeys = [
     'specialization',
     'education',
     'experience_years',
     'department',
     'certificate_info',
   ];
-  static Map<String, String> _labels(AppLocalizations l10n) => {
-    'specialization': l10n.teacherFieldSpecialization,
-    'education': l10n.teacherFieldEducationLevel,
-    'experience_years': l10n.teacherFieldExperienceYears,
-    'department': l10n.teacherFieldDepartment,
-    'certificate_info': l10n.teacherFieldCertificateInfo,
+  Map<String, String> get _labels => {
+    'specialization': context.l10n.teacherFieldSpecialization,
+    'education': context.l10n.teacherFieldEducationLevel,
+    'experience_years': context.l10n.teacherFieldExperienceYears,
+    'department': context.l10n.teacherFieldDepartment,
+    'certificate_info': context.l10n.teacherFieldCertificateInfo,
   };
   @override
   void initState() {
     super.initState();
-    for (final key in _fields) {
+    for (final key in _fieldKeys) {
       _controllers[key] = TextEditingController(
         text: '${widget.application[key] ?? ''}',
       );
@@ -65,7 +68,7 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
+    if (_saving || !_form.currentState!.validate()) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -108,23 +111,20 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
     if (_saving) return;
     final discard = await showDialog<bool>(
       context: context,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context)!;
-        return AlertDialog(
-          title: Text(l10n.teacherProfessionalUnsavedTitle),
-          content: Text(l10n.teacherDiscardChangesPrompt),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.teacherKeepEditing),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.teacherDiscardChanges),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.teacherProfessionalUnsavedTitle),
+        content: Text(context.l10n.teacherDiscardChangesPrompt),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.teacherKeepEditing),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.teacherDiscardChanges),
+          ),
+        ],
+      ),
     );
     if (discard == true && mounted) {
       setState(() => _dirty = false);
@@ -135,84 +135,113 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return PopScope(
-      canPop: !_dirty && !_saving,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) _leave();
-      },
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.teacherProfessionalTitle)),
-        body: Form(
-          key: _form,
-          onChanged: () => setState(() => _dirty = true),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (widget.application.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: Text(l10n.teacherProfessionalIntro),
-                ),
-              for (final entry in _labels(l10n).entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: TextFormField(
-                    controller: _controllers[entry.key],
-                    enabled: !_saving,
-                    decoration: InputDecoration(labelText: entry.value),
-                    maxLines: entry.key == 'certificate_info' ? 4 : 1,
-                    maxLength:
-                        entry.key == 'experience_years' ||
-                            entry.key == 'certificate_info'
-                        ? null
-                        : 255,
-                    keyboardType: entry.key == 'experience_years'
-                        ? TextInputType.number
-                        : null,
-                    validator: (value) {
-                      if (entry.key == 'experience_years' &&
-                          value != null &&
-                          value.isNotEmpty &&
-                          (int.tryParse(value) == null ||
-                              int.parse(value) < 0)) {
-                        return l10n.teacherProfessionalExperienceInvalid;
-                      }
-                      if ((entry.key == 'specialization' ||
-                              entry.key == 'education') &&
-                          (value?.trim().isEmpty ?? true)) {
-                        return l10n.teacherProfessionalFieldRequired;
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-              if (_error != null)
-                Text(
-                  l10n.teacherSaveFailed(
-                    teacherErrorMessage(
-                      _error!,
-                      l10n: AppLocalizations.of(context),
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_dirty && !_saving,
+    onPopInvokedWithResult: (didPop, result) {
+      if (!didPop) _leave();
+    },
+    child: Scaffold(
+      appBar: AppBar(title: Text(context.l10n.teacherProfessionalTitle)),
+      body: Column(
+        children: [
+          Expanded(
+            child: Form(
+              key: _form,
+              onChanged: () => setState(() => _dirty = true),
+              child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: AppSpacing.paddingLg,
+                children: [
+                  if (widget.application.isEmpty)
+                    Text(context.l10n.teacherProfessionalIntro),
+                  if (widget.application['approval_status'] == 'rejected')
+                    const TeacherSurface(
+                      showShadow: false,
+                      child: Text(
+                        'Sau khi lưu, quay lại trang trạng thái và chọn '
+                        'Nộp lại hồ sơ để gửi xét duyệt.',
+                      ),
+                    ),
+                  const TeacherSectionTitle(title: 'Thông tin chuyên môn'),
+                  _field('specialization'),
+                  _field('education'),
+                  _field('experience_years'),
+                  _field('department'),
+                  const TeacherSectionTitle(title: 'Chứng chỉ'),
+                  _field('certificate_info'),
+                ],
+              ),
+            ),
+          ),
+          Material(
+            child: SafeArea(
+              top: false,
+              minimum: AppSpacing.paddingLg,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_error case final error?) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        teacherErrorMessage(error),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                    AppSpacing.vGap8,
+                  ],
+                  FilledButton(
+                    onPressed: _saving ? null : _save,
+                    child: Text(
+                      _saving
+                          ? context.l10n.teacherSaving
+                          : widget.application.isEmpty
+                          ? context.l10n.teacherProfessionalSubmit
+                          : context.l10n.teacherProfessionalSave,
                     ),
                   ),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(
-                  _saving
-                      ? l10n.teacherSaving
-                      : widget.application.isEmpty
-                      ? l10n.teacherProfessionalSubmit
-                      : l10n.teacherProfessionalSave,
-                ),
+                ],
               ),
-              if (widget.application['approval_status'] == 'rejected')
-                Text(l10n.teacherProfessionalRejectedNote),
-            ],
+            ),
           ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _field(String key) {
+    final isYears = key == 'experience_years';
+    final isCertificate = key == 'certificate_info';
+    final required = key == 'specialization' || key == 'education';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: TextFormField(
+        controller: _controllers[key],
+        enabled: !_saving,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        decoration: InputDecoration(
+          labelText: _labels[key],
+          helperText: required ? null : 'Tùy chọn',
         ),
+        maxLines: isCertificate ? 4 : 1,
+        maxLength: isYears || isCertificate ? null : 255,
+        textInputAction: isCertificate
+            ? TextInputAction.newline
+            : TextInputAction.next,
+        keyboardType: isYears ? TextInputType.number : null,
+        validator: (value) {
+          final text = value?.trim() ?? '';
+          if (required && text.isEmpty) {
+            return context.l10n.teacherProfessionalFieldRequired;
+          }
+          if (isYears && text.isNotEmpty && (int.tryParse(text) ?? -1) < 0) {
+            return context.l10n.teacherProfessionalExperienceInvalid;
+          }
+          return null;
+        },
       ),
     );
   }

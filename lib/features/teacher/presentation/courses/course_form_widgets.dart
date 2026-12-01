@@ -185,6 +185,7 @@ Future<bool> courseConfirm(
   String title,
   String body, {
   String? confirm,
+  String? cancel,
 }) async {
   final l10n = AppLocalizations.of(context)!;
   return await showDialog<bool>(
@@ -195,7 +196,7 @@ Future<bool> courseConfirm(
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
+              child: Text(cancel ?? l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),

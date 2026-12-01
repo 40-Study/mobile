@@ -74,7 +74,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Buổi học'), findsOneWidget);
-      expect(find.textContaining('Trước 15 phút'), findsOneWidget);
+      expect(find.textContaining('Nhắc trước 15 phút'), findsOneWidget);
     });
   });
 }

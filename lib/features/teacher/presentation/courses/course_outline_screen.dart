@@ -1,27 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:study/features/teacher/data/course_rules.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
-import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-import 'course_form_widgets.dart';
-import 'editors/outline_item_editor.dart';
 import 'lesson_contents_screen.dart';
 import 'widgets/course_section_card.dart';
 import 'widgets/course_lesson_row.dart';
 
+/// Read-only outline screen for mobile
 class TeacherCourseOutlineScreen extends StatefulWidget {
   const TeacherCourseOutlineScreen({
     super.key,
     required this.api,
     required this.courseId,
-    required this.writable,
   });
   final TeacherApi api;
   final String courseId;
-  final bool writable;
   @override
   State<TeacherCourseOutlineScreen> createState() =>
       _TeacherCourseOutlineScreenState();
@@ -30,81 +26,7 @@ class TeacherCourseOutlineScreen extends StatefulWidget {
 class _TeacherCourseOutlineScreenState
     extends State<TeacherCourseOutlineScreen> {
   int _revision = 0;
-  bool _busy = false;
-  Object? _error;
   String get _path => '/courses/${widget.courseId}/sections/';
-  Future<void> _mutate(Future<dynamic> Function() action) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await action();
-      if (mounted) setState(() => _revision++);
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _edit({
-    Map<String, dynamic>? section,
-    Map<String, dynamic>? lesson,
-    String? sectionId,
-    int count = 0,
-  }) async {
-    final isLesson = sectionId != null;
-    final existing = isLesson ? lesson : section;
-    await Navigator.push<dynamic>(
-      context,
-      teacherRoute(
-        context,
-        builder: (_) => OutlineItemEditor(
-          api: widget.api,
-          path: isLesson ? '/sections/$sectionId/lessons/' : _path,
-          updatePath: isLesson
-              ? '/lessons/${lesson?['id']}'
-              : '$_path${section?['id']}',
-          lesson: isLesson,
-          initial: existing,
-          order: count,
-        ),
-      ),
-    );
-    if (mounted) setState(() => _revision++);
-  }
-
-  Future<void> _delete(String path, String name, bool section) async {
-    final l10n = AppLocalizations.of(context)!;
-    if (await courseConfirm(
-          context,
-          section
-              ? l10n.teacherOutlineDeleteSectionTitle
-              : l10n.teacherOutlineDeleteLessonTitle,
-          section
-              ? l10n.teacherOutlineDeleteSectionBody(name)
-              : l10n.teacherOutlineDeleteLessonBody(name),
-          confirm: l10n.teacherDelete,
-        ) &&
-        mounted) {
-      await _mutate(() => widget.api.delete(path));
-    }
-  }
-
-  Future<void> _move(
-    List<Map<String, dynamic>> items,
-    int from,
-    int to,
-    String path,
-  ) async {
-    final reordered = List<Map<String, dynamic>>.of(items);
-    reordered.insert(to, reordered.removeAt(from));
-    await _mutate(
-      () => widget.api.put(path, data: teacherCourseReorder(reordered)),
-    );
-  }
 
   Future<void> _openLesson(Map<String, dynamic> lesson) async {
     await Navigator.push<dynamic>(
@@ -116,60 +38,21 @@ class _TeacherCourseOutlineScreenState
           courseId: widget.courseId,
           lessonId: '${lesson['id']}',
           title: '${lesson['title']}',
-          writable: widget.writable,
+          writable: false,
         ),
       ),
     );
     if (mounted) setState(() => _revision++);
   }
 
-  Widget _controls({
-    required VoidCallback edit,
-    required VoidCallback remove,
-    VoidCallback? up,
-    VoidCallback? down,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    return PopupMenuButton<String>(
-      tooltip: l10n.teacherOutlineActions,
-      enabled: !_busy,
-      onSelected: (v) {
-        switch (v) {
-          case 'edit':
-            edit();
-          case 'delete':
-            remove();
-          case 'up':
-            up?.call();
-          case 'down':
-            down?.call();
-        }
-      },
-      itemBuilder: (_) => [
-        PopupMenuItem(value: 'edit', child: Text(l10n.teacherOutlineEditInfo)),
-        PopupMenuItem(
-          value: 'up',
-          enabled: up != null,
-          child: Text(l10n.teacherMoveUp),
-        ),
-        PopupMenuItem(
-          value: 'down',
-          enabled: down != null,
-          child: Text(l10n.teacherMoveDown),
-        ),
-        PopupMenuItem(value: 'delete', child: Text(l10n.teacherDelete)),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
     appBar: AppBar(
-      title: Text(AppLocalizations.of(context)!.teacherCourseOutline),
+      title: Text(context.l10n.teacherCourseOutline),
       actions: [
         IconButton(
-          tooltip: AppLocalizations.of(context)!.reload,
+          tooltip: context.l10n.reload,
           onPressed: () => setState(() => _revision++),
           icon: const Icon(Icons.refresh),
         ),
@@ -182,46 +65,44 @@ class _TeacherCourseOutlineScreenState
         final sections = teacherList(raw, keys: const ['sections']);
         final cs = Theme.of(context).colorScheme;
         final tt = Theme.of(context).textTheme;
-        final l10n = AppLocalizations.of(context)!;
         return ListView(
           padding: AppSpacing.paddingScreenAll,
           children: [
-            if (!widget.writable) ...[
-              TeacherSurface(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.lock_outline, color: cs.primary),
-                    AppSpacing.hGap12,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.teacherOutlineReadOnlyTitle,
-                            style: tt.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: cs.onSurface,
-                            ),
+            // Read-only banner
+            TeacherSurface(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lock_outline, color: cs.primary),
+                  AppSpacing.hGap12,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.teacherOutlineReadOnlyTitle,
+                          style: tt.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
                           ),
-                          AppSpacing.vGap4,
-                          Text(
-                            l10n.teacherOutlineReadOnlyBody,
-                            style: tt.bodyMedium?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
+                        ),
+                        AppSpacing.vGap4,
+                        Text(
+                          'Chỉnh sửa nội dung trên web.',
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              AppSpacing.vGap24,
-            ],
+            ),
+            AppSpacing.vGap24,
             if (sections.isNotEmpty) ...[
               Text(
-                l10n.teacherOutlineSummary(
+                context.l10n.teacherOutlineSummary(
                   sections.length,
                   sections.fold<int>(
                     0,
@@ -236,23 +117,15 @@ class _TeacherCourseOutlineScreenState
               ),
               AppSpacing.vGap8,
               Text(
-                widget.writable
-                    ? l10n.teacherOutlineHintWritable
-                    : l10n.teacherOutlineHintReadOnly,
+                context.l10n.teacherOutlineHintReadOnly,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
               AppSpacing.vGap24,
             ],
-            if (_busy) const LinearProgressIndicator(),
-            if (_error != null)
-              TeacherErrorView(
-                error: _error!,
-                onRetry: () => setState(() => _revision++),
-              ),
             if (sections.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(l10n.teacherOutlineEmpty),
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('Chưa có chương. Tạo giáo trình trên web.'),
               ),
             for (var index = 0; index < sections.length; index++)
               Builder(
@@ -262,39 +135,6 @@ class _TeacherCourseOutlineScreenState
                   return CourseSectionCard(
                     section: section,
                     index: index,
-                    lessonCount: lessons.length,
-                    writable: widget.writable,
-                    busy: _busy,
-                    onAddLesson: () => _edit(
-                      sectionId: '${section['id']}',
-                      count: lessons.length,
-                    ),
-                    controls: widget.writable
-                        ? _controls(
-                            edit: () => _edit(section: section),
-                            remove: () => _delete(
-                              '$_path${section['id']}',
-                              '${section['title']}',
-                              true,
-                            ),
-                            up: index > 0
-                                ? () => _move(
-                                    sections,
-                                    index,
-                                    index - 1,
-                                    '${_path}reorder',
-                                  )
-                                : null,
-                            down: index + 1 < sections.length
-                                ? () => _move(
-                                    sections,
-                                    index,
-                                    index + 1,
-                                    '${_path}reorder',
-                                  )
-                                : null,
-                          )
-                        : null,
                     lessonRows: [
                       for (
                         var lessonIndex = 0;
@@ -305,48 +145,10 @@ class _TeacherCourseOutlineScreenState
                           lesson: lessons[lessonIndex],
                           index: lessonIndex,
                           onOpen: () => _openLesson(lessons[lessonIndex]),
-                          controls: widget.writable
-                              ? _controls(
-                                  edit: () => _edit(
-                                    lesson: lessons[lessonIndex],
-                                    sectionId: '${section['id']}',
-                                  ),
-                                  remove: () => _delete(
-                                    '/lessons/${lessons[lessonIndex]['id']}',
-                                    '${lessons[lessonIndex]['title']}',
-                                    false,
-                                  ),
-                                  up: lessonIndex > 0
-                                      ? () => _move(
-                                          lessons,
-                                          lessonIndex,
-                                          lessonIndex - 1,
-                                          '/sections/${section['id']}/lessons/reorder',
-                                        )
-                                      : null,
-                                  down: lessonIndex + 1 < lessons.length
-                                      ? () => _move(
-                                          lessons,
-                                          lessonIndex,
-                                          lessonIndex + 1,
-                                          '/sections/${section['id']}/lessons/reorder',
-                                        )
-                                      : null,
-                                )
-                              : null,
                         ),
                     ],
                   );
                 },
-              ),
-            if (widget.writable)
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _edit(count: sections.length),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.teacherOutlineAddSection),
-                ),
               ),
           ],
         );

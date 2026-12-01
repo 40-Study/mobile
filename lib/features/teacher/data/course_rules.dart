@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -25,7 +26,31 @@ String teacherCourseStatus(dynamic value, {AppLocalizations? l10n}) {
     'published' => t.teacherCourseStatusPublished,
     'rejected' => t.teacherCourseStatusRejected,
     'archived' => t.teacherCourseStatusArchived,
-    _ => '$value',
+    _ => 'Chưa rõ trạng thái',
+  };
+}
+
+const _courseMissingLabels = {
+  'thumbnail_url': 'Ảnh bìa',
+  'description': 'Mô tả khóa học',
+  'price': 'Giá bán',
+};
+
+/// Mục còn thiếu theo server; null nếu không phải lỗi thiếu nội dung.
+List<String>? teacherCourseReviewGaps(Object error) {
+  if (error is! DioException) return null;
+  final body = teacherMap(error.response?.data);
+  return switch (body['code']) {
+    'COURSE_EMPTY' => const ['Khóa học chưa có bài học nào'],
+    'COURSE_LESSON_NO_CONTENT' => [
+      for (final lesson in teacherList(body['lessons']))
+        'Bài “${lesson['title']}” chưa có nội dung',
+    ],
+    'COURSE_INCOMPLETE' => [
+      for (final key in body['missing'] as List? ?? const <dynamic>[])
+        _courseMissingLabels[key] ?? 'Thông tin bắt buộc khác',
+    ],
+    _ => null,
   };
 }
 

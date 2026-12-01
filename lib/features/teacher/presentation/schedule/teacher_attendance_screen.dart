@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_session_phase.dart';
+import 'package:study/features/teacher/presentation/widgets/student_attendance_tile.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_attendance_strip.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_bottom_bar.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
-import 'package:study/l10n/app_localizations.dart';
-import 'package:study/theme/app_spacing.dart';
-
-Map<String, String> teacherAttendanceLabels(AppLocalizations l10n) => {
-  'present': l10n.teacherAttendancePresent,
-  'absent': l10n.teacherAttendanceAbsent,
-  'late': l10n.teacherAttendanceLate,
-  'excused': l10n.teacherAttendanceExcused,
-};
+import 'package:study/theme/theme.dart';
 
 class TeacherAttendanceScreen extends StatefulWidget {
   const TeacherAttendanceScreen({
@@ -19,22 +17,37 @@ class TeacherAttendanceScreen extends StatefulWidget {
     required this.classId,
     required this.sessionId,
     required this.title,
+    this.sessionDate,
+    this.startTime,
+    this.endTime,
+    this.onSaved,
+    this.now = DateTime.now,
   });
   final TeacherApi api;
   final String classId;
   final String sessionId;
   final String title;
+  final String? sessionDate;
+  final String? startTime;
+  final String? endTime;
+  final VoidCallback? onSaved;
+  final DateTime Function() now;
   @override
   State<TeacherAttendanceScreen> createState() =>
       _TeacherAttendanceScreenState();
 }
 
 class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
+  static const _searchThreshold = 8;
+
   late Future<List<Map<String, dynamic>>> _future;
   final _draft = <String, Map<String, dynamic>>{};
   final _saved = <String, Map<String, dynamic>>{};
-  bool _dirty = false;
+  bool get _dirty => _edits().isNotEmpty;
   bool _saving = false;
+  bool _leavePromptOpen = false;
+  // Dòng server đổi khi đang sửa; phải chọn trước khi ghi
+  final _conflicts = <String>{};
   Object? _error;
   String _search = '';
 
@@ -49,7 +62,33 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       teacherPayload(await widget.api.get('/classes/${widget.classId}')),
     );
     if (!detail.canManage) {
-      throw StateError('Lớp chỉ đọc hoặc bạn không có quyền điểm danh.');
+      throw const FormatException(
+        'Lớp chỉ đọc hoặc bạn không có quyền điểm danh.',
+      );
+    }
+    final session = teacherPayload(
+      await widget.api.get(
+        '/classes/${widget.classId}/sessions/${widget.sessionId}',
+      ),
+    );
+    final start = teacherSessionTime(
+      session['date'] ?? widget.sessionDate,
+      session['start_time'] ?? widget.startTime,
+    );
+    if (start == null || widget.now().isBefore(start)) {
+      throw const FormatException(
+        'Chỉ có thể điểm danh từ giờ bắt đầu buổi học.',
+      );
+    }
+    if (![
+          'scheduled',
+          'in_progress',
+          'completed',
+        ].contains(session['status']) ||
+        session['teacher_role'] == 'assistant') {
+      throw const FormatException(
+        'Buổi học hiện không cho phép sửa điểm danh.',
+      );
     }
     final students = await teacherAllPages(
       widget.api,
@@ -66,6 +105,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       if (id != null) {
         final value = <String, dynamic>{
           'student_id': id,
+          'id': row['id'],
           'status': row['status'],
           'note': row['note'] ?? '',
         };
@@ -76,100 +116,224 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     return students;
   }
 
-  Future<void> _save(List<Map<String, dynamic>> students) async {
+  Map<String, Map<String, dynamic>> _edits() {
+    final changes = <String, Map<String, dynamic>>{};
+    for (final entry in _draft.entries) {
+      final saved = _saved[entry.key];
+      final patch = <String, dynamic>{
+        if (saved?['status'] != entry.value['status'])
+          'status': entry.value['status'],
+        if ((saved?['note'] ?? '') != entry.value['note'])
+          'note': entry.value['note'],
+      };
+      if (patch.isNotEmpty) changes[entry.key] = patch;
+    }
+    return changes;
+  }
+
+  Future<bool> _save(List<Map<String, dynamic>> students) async {
+    if (_saving) return false;
+    if (!_dirty) {
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Điểm danh đã được lưu.')));
+      return true;
+    }
     final ids = students.map((s) => s['student_id']?.toString()).toSet();
-    final changes = _draft.entries
-        .where(
-          (entry) =>
-              ids.contains(entry.key) &&
-              (_saved[entry.key]?['status'] != entry.value['status'] ||
-                  _saved[entry.key]?['note'] != entry.value['note']),
-        )
-        .map((entry) => Map<String, dynamic>.of(entry.value))
-        .toList();
-    if (changes.isEmpty) return;
     setState(() {
       _saving = true;
       _error = null;
     });
+    var writeAttempted = false;
     try {
-      await widget.api.post(
-        '/sessions/${widget.sessionId}/attendances/bulk',
-        data: {'attendances': changes},
+      final path = '/sessions/${widget.sessionId}/attendances';
+      await _reconcile(detectConflicts: true);
+      if (!mounted) return false;
+      if (_conflicts.isNotEmpty) {
+        throw FormatException(
+          '${_conflicts.length} học viên vừa được cập nhật ở nơi khác. '
+          'Chọn kết quả muốn giữ rồi lưu lại.',
+        );
+      }
+      final pending = _edits().entries.where(
+        (entry) => ids.contains(entry.key),
       );
-      if (!mounted) return;
-      // A successful write is followed by a server read, never a fabricated
-      // attendance count. On read failure retain the draft for reconciliation.
-      final fresh = teacherList(
-        await widget.api.get('/sessions/${widget.sessionId}/attendances'),
-      ).map(teacherMap).toList();
-      if (!mounted) return;
-      setState(() {
-        _saved.clear();
-        for (final row in fresh) {
-          final id = row['student_id'].toString();
-          _saved[id] = {
-            'student_id': id,
-            'status': row['status'],
-            'note': row['note'] ?? '',
-          };
-        }
-        _draft
-          ..clear()
-          ..addEntries(
-            _saved.entries.map(
-              (e) => MapEntry(e.key, Map<String, dynamic>.of(e.value)),
-            ),
+      final newRows = [
+        for (final entry in pending)
+          if (!_saved.containsKey(entry.key))
+            {
+              'student_id': entry.key,
+              'status': _draft[entry.key]?['status'],
+              'note': _draft[entry.key]?['note'] ?? '',
+            },
+      ];
+      if (newRows.isNotEmpty) {
+        writeAttempted = true;
+        await widget.api.post('$path/bulk', data: {'attendances': newRows});
+      }
+      for (final entry in pending) {
+        final saved = _saved[entry.key];
+        if (saved == null) continue;
+        final id = saved['id'];
+        if (id == null)
+          throw const FormatException(
+            'Thiếu mã bản ghi điểm danh. Vui lòng tải lại.',
           );
-        _dirty = false;
-      });
+        writeAttempted = true;
+        await widget.api.put('$path/$id', data: entry.value);
+      }
+
+      if (!mounted) return false;
+      await _reconcile();
+      if (!mounted) return false;
+      if (_dirty) {
+        throw const FormatException('Máy chủ chưa xác nhận tất cả thay đổi.');
+      }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.teacherAttendanceSaved),
-        ),
+        SnackBar(content: Text(context.l10n.teacherAttendanceSaved)),
       );
+      return true;
     } catch (error) {
+      if (writeAttempted && mounted) {
+        try {
+          await _reconcile();
+        } catch (_) {
+          // Preserve the draft until the server is reachable again.
+        }
+      }
       if (mounted) setState(() => _error = error);
+      return false;
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+        if (writeAttempted) widget.onSaved?.call();
+      }
     }
   }
 
+  Future<void> _reconcile({bool detectConflicts = false}) async {
+    final fresh = teacherList(
+      await widget.api.get('/sessions/${widget.sessionId}/attendances'),
+    );
+    if (!mounted) return;
+    final edits = _edits();
+    final before = Map.of(_saved);
+    setState(() {
+      _saved
+        ..clear()
+        ..addEntries(
+          fresh
+              .where((row) => row['student_id'] != null)
+              .map(
+                (row) => MapEntry(row['student_id'].toString(), {
+                  ...row,
+                  'note': row['note'] ?? '',
+                }),
+              ),
+        );
+      if (detectConflicts) {
+        for (final id in edits.keys) {
+          final server = _saved[id]?['status'];
+          if (server != before[id]?['status'] &&
+              server != _draft[id]?['status']) {
+            _conflicts.add(id);
+          }
+        }
+      }
+      final merged = Map.of(_saved);
+      for (final entry in edits.entries) {
+        final basis = _saved[entry.key] ?? _draft[entry.key]!;
+        merged[entry.key] = {...basis, ...entry.value};
+      }
+      _draft
+        ..clear()
+        ..addAll(merged);
+    });
+  }
+
   Future<void> _leave() async {
-    if (_saving) return;
+    if (_saving || _leavePromptOpen) return;
+    _leavePromptOpen = true;
     final decision = await showDialog<String>(
       context: context,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context)!;
-        return AlertDialog(
-          title: Text(l10n.teacherAttendanceUnsavedTitle),
-          content: Text(l10n.teacherAttendanceUnsavedMessage),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, 'stay'),
-              child: Text(l10n.teacherScheduleKeepEditing),
-            ),
-            OutlinedButton(
-              onPressed: () => Navigator.pop(context, 'discard'),
-              child: Text(l10n.teacherScheduleDiscard),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, 'save'),
-              child: Text(l10n.teacherAttendanceSaveAndBack),
-            ),
-          ],
-        );
-      },
+      builder: (context) => const _UnsavedAttendanceDialog(),
     );
-    if (decision == 'save' && mounted) {
-      await _save(await _future);
-      if (!mounted || _dirty) return;
-    }
-    if ((decision == 'discard' || decision == 'save') && mounted) {
-      setState(() => _dirty = false);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.pop(context);
+    _leavePromptOpen = false;
+    if (!mounted) return;
+    if (decision == 'discard') {
+      setState(() {
+        _draft
+          ..clear()
+          ..addAll(_saved);
+        _conflicts.clear();
+        _error = null;
       });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Đã khôi phục điểm danh đã lưu. Nhấn Quay lại để rời.'),
+        ),
+      );
+    } else if (decision == 'save' && await _save(await _future) && mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  void _resolve(String id, {required bool keepServer}) => setState(() {
+    _conflicts.remove(id);
+    if (keepServer) {
+      final saved = _saved[id];
+      saved == null ? _draft.remove(id) : _draft[id] = Map.of(saved);
+    }
+    if (_conflicts.isEmpty) _error = null;
+  });
+
+  Widget _conflictNotice(String id, String name) {
+    final cs = Theme.of(context).colorScheme;
+    String label(Object? status) =>
+        AttendanceStatusX.fromApi(status?.toString()).label;
+    final server = label(_saved[id]?['status']);
+    final mine = label(_draft[id]?['status']);
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: cs.tertiaryContainer,
+        borderRadius: AppRadius.borderMd,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$name vừa được cập nhật thành $server.',
+            style: TextStyle(color: cs.onTertiaryContainer),
+          ),
+          Wrap(
+            children: [
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () => _resolve(id, keepServer: true),
+                child: Text('Giữ $server'),
+              ),
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () => _resolve(id, keepServer: false),
+                child: Text('Đổi thành $mine'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Chạm lại trạng thái chưa lưu để về "Chưa đánh dấu"
+  void _toggle(String id, String status) {
+    if (_draft[id]?['status'] != status) {
+      _set(id, status);
+    } else if (!_saved.containsKey(id)) {
+      setState(() => _draft.remove(id));
     }
   }
 
@@ -180,333 +344,403 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         'status': status,
         'note': note ?? _draft[id]?['note'] ?? '',
       };
-      _dirty = true;
     });
   }
 
-  Future<void> _markAll(List<Map<String, dynamic>> students) async {
-    if (_saving || students.isEmpty) return;
-    if (_draft.values.any((row) => row['status'] != 'present')) {
-      final yes = await showDialog<bool>(
-        context: context,
-        builder: (dialog) {
-          final l10n = AppLocalizations.of(dialog)!;
-          return AlertDialog(
-            title: Text(l10n.teacherAttendanceOverwriteTitle),
-            content: Text(l10n.teacherAttendanceOverwriteMessage),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialog, false),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialog, true),
-                child: Text(l10n.teacherAttendanceMarkAll),
-              ),
-            ],
-          );
-        },
-      );
-      if (yes != true || !mounted) return;
-    }
-    if (!mounted) return;
+  // Chỉ điền bạn chưa đánh dấu, không đè Vắng/Muộn/Có phép
+  void _markAll(List<Map<String, dynamic>> students) {
+    if (_saving) return;
+    final added = [
+      for (final student in students)
+        if (student['student_id']?.toString() case final String id
+            when AttendanceStatusX.fromApi(_draft[id]?['status']?.toString()) ==
+                AttendanceStatus.unmarked)
+          id,
+    ];
+    if (added.isEmpty) return;
+    final previous = {for (final id in added) id: _draft[id]};
     setState(() {
-      for (final student in students) {
-        final id = '${student['student_id']}';
+      for (final id in added) {
         _draft[id] = {
           'student_id': id,
           'status': 'present',
           'note': _draft[id]?['note'] ?? '',
         };
       }
-      _dirty = true;
     });
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Đã đánh dấu có mặt ${added.length} bạn. Chưa lưu.'),
+          action: SnackBarAction(
+            label: 'Hoàn tác',
+            onPressed: () {
+              if (!mounted || _saving) return;
+              setState(() {
+                for (final entry in previous.entries) {
+                  // Giữ dòng giáo viên đã sửa hoặc đã lưu sau đó
+                  if (_saved.containsKey(entry.key) ||
+                      _draft[entry.key]?['status'] != 'present') {
+                    continue;
+                  }
+                  final old = entry.value;
+                  old == null
+                      ? _draft.remove(entry.key)
+                      : _draft[entry.key] = old;
+                }
+              });
+            },
+          ),
+        ),
+      );
+  }
+
+  String _studentName(Map<String, dynamic> student) =>
+      '${student['full_name'] ?? student['user_name'] ?? 'Học viên'}';
+
+  String get _scheduleLabel {
+    final rawDate = widget.sessionDate?.trim() ?? '';
+    final date = DateTime.tryParse(rawDate.split('T').first);
+    final weekday = date == null
+        ? ''
+        : date.weekday == DateTime.sunday
+        ? context.l10n.teacherWeekdaySunday
+        : context.l10n.teacherWeekdayNumber('${date.weekday + 1}');
+    final start = teacherTime(widget.startTime);
+    final end = teacherTime(widget.endTime);
+    return [
+      if (date != null)
+        '$weekday, ${DateFormat('dd/MM/yyyy').format(date)}'
+      else if (rawDate.isNotEmpty)
+        rawDate,
+      if (start.isNotEmpty && end.isNotEmpty) '$start–$end',
+    ].join(' • ');
+  }
+
+  String _studentIdentifier(Map<String, dynamic> student) {
+    final username = '${student['user_name'] ?? ''}'.trim();
+    return username.isNotEmpty && username != _studentName(student)
+        ? username
+        : '';
   }
 
   Future<void> _editNote(String id, String name) async {
-    final controller = TextEditingController(
-      text: '${_draft[id]?['note'] ?? ''}',
-    );
+    final status = _draft[id]?['status']?.toString();
+    if (status == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.teacherAttendanceSelectStatusFirst),
+        ),
+      );
+      return;
+    }
+    var draftNote = '${_draft[id]?['note'] ?? ''}';
     final note = await showDialog<String>(
       context: context,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context)!;
-        return AlertDialog(
-          title: Text(l10n.teacherAttendanceNoteTitle(name)),
-          content: TextField(
-            controller: controller,
-            maxLines: 4,
-            decoration: InputDecoration(
-              labelText: l10n.teacherAttendanceNoteLabel,
-            ),
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.teacherAttendanceNoteTitle('$name')),
+        scrollable: true,
+        content: TextFormField(
+          initialValue: draftNote,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: context.l10n.teacherAttendanceNoteLabel,
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, controller.text),
-              child: Text(l10n.teacherAttendanceApply),
-            ),
-          ],
-        );
-      },
+          onChanged: (value) => draftNote = value,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, draftNote),
+            child: Text(context.l10n.teacherAttendanceApply),
+          ),
+        ],
+      ),
     );
-    controller.dispose();
     if (note != null && mounted) {
-      final status = _draft[id]?['status']?.toString();
-      if (status == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              AppLocalizations.of(context)!.teacherAttendanceSelectStatusFirst,
-            ),
-          ),
-        );
-      } else {
-        _set(id, status, note: note);
-      }
+      _set(id, status, note: note);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final labels = teacherAttendanceLabels(l10n);
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final scheduleLabel = _scheduleLabel;
+    Widget page({required Widget body, Widget? footer}) => Scaffold(
+      appBar: AppBar(title: Text(context.l10n.teacherSessionAttendance)),
+      body: body,
+      bottomNavigationBar: footer,
+    );
+
     return PopScope(
       canPop: !_dirty && !_saving,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _leave();
       },
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.teacherSessionAttendance)),
-        body: FutureBuilder<List<Map<String, dynamic>>>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return TeacherErrorView(
+      child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return page(
+              body: TeacherErrorView(
                 error: snapshot.error!,
                 onRetry: () => setState(() {
                   _future = _load();
                 }),
-              );
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final students = snapshot.data!;
-            final filtered = students
-                .where(
-                  (s) => '${s['full_name'] ?? s['user_name'] ?? ''}'
-                      .toLowerCase()
-                      .contains(_search.toLowerCase()),
-                )
-                .toList();
-            return Column(
-              children: [
-                Container(
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  padding: AppSpacing.paddingLg,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        widget.title,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        l10n.teacherAttendanceSummary(
-                              students.length,
-                              _draft.length,
-                            ) +
-                            (_dirty ? l10n.teacherAttendanceUnsavedSuffix : ''),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: _dirty
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            );
+          }
+          if (!snapshot.hasData) {
+            return page(body: const Center(child: CircularProgressIndicator()));
+          }
+          final students = snapshot.data!;
+          int countOf(AttendanceStatus status) => students
+              .where(
+                (student) =>
+                    AttendanceStatusX.fromApi(
+                      _draft[student['student_id']?.toString()]?['status']
+                          ?.toString(),
+                    ) ==
+                    status,
+              )
+              .length;
+          final marked = students.length - countOf(AttendanceStatus.unmarked);
+          final progress = '$marked/${students.length}';
+          final dirty = _dirty;
+          final showSearch = students.length >= _searchThreshold;
+          final filtered = !showSearch || _search.isEmpty
+              ? students
+              : students.where((student) {
+                  return _studentName(
+                        student,
+                      ).toLowerCase().contains(_search) ||
+                      _studentIdentifier(
+                        student,
+                      ).toLowerCase().contains(_search);
+                }).toList();
+          return page(
+            body: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          widget.title.replaceAll(' · ', ' • '),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        onChanged: (value) => setState(() => _search = value),
-                        decoration: InputDecoration(
-                          labelText: l10n.teacherAttendanceSearch,
-                          prefixIcon: const Icon(Icons.search),
+                        if (scheduleLabel.isNotEmpty)
+                          Text(
+                            scheduleLabel,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        AppSpacing.vGap16,
+                        TeacherAttendanceStrip(
+                          detailed: true,
+                          counts: TeacherAttendanceCounts(
+                            total: students.length,
+                            present: countOf(AttendanceStatus.present),
+                            late: countOf(AttendanceStatus.late),
+                            excused: countOf(AttendanceStatus.excused),
+                            absent: countOf(AttendanceStatus.absent),
+                          ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: _saving || students.isEmpty
-                            ? null
-                            : () => _markAll(students),
-                        child: Text(l10n.teacherAttendanceMarkAllPresent),
-                      ),
-                    ],
+                        if (marked < students.length) ...[
+                          AppSpacing.vGap8,
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed: _saving
+                                  ? null
+                                  : () => _markAll(students),
+                              icon: const Icon(Icons.done_all),
+                              label: Text(
+                                marked == 0
+                                    ? 'Đánh dấu cả lớp có mặt'
+                                    : 'Có mặt ${students.length - marked} bạn còn lại',
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (showSearch) ...[
+                          AppSpacing.vGap12,
+                          TextField(
+                            onChanged: (value) => setState(
+                              () => _search = value.trim().toLowerCase(),
+                            ),
+                            decoration: InputDecoration(
+                              labelText: context.l10n.teacherAttendanceSearch,
+                              prefixIcon: Icon(Icons.search),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
+                if (filtered.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text(
+                        students.isEmpty
+                            ? context.l10n.teacherAttendanceNoStudents
+                            : 'Không tìm thấy học viên.',
+                      ),
+                    ),
+                  )
+                else
+                  DecoratedSliver(
+                    decoration: BoxDecoration(color: cs.surfaceContainerLowest),
+                    sliver: SliverList.separated(
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const Divider(
+                        height: 1,
+                        indent: AppSpacing.lg,
+                        endIndent: AppSpacing.lg,
+                      ),
+                      itemBuilder: (context, index) {
+                        final row = filtered[index];
+                        final id = row['student_id'].toString();
+                        final name = _studentName(row);
+                        final status = _draft[id]?['status']?.toString();
+                        final tile = StudentAttendanceTile(
+                          name: name,
+                          identifier: _studentIdentifier(row).isEmpty
+                              ? null
+                              : _studentIdentifier(row),
+                          status: AttendanceStatusX.fromApi(status),
+                          note: _draft[id]?['note']?.toString(),
+                          isDisabled: _saving,
+                          onStatusChanged: (value) =>
+                              _toggle(id, value.apiValue),
+                          onNoteEdit: () => _editNote(id, name),
+                        );
+                        if (!_conflicts.contains(id)) return tile;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [_conflictNotice(id, name), tile],
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+            footer: TeacherBottomBar(
+              children: [
                 if (_error != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      l10n.teacherAttendanceSaveUncertain('$_error'),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        'Chưa xác nhận lưu được.\n'
+                        '${teacherErrorMessage(_error!)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: cs.error,
+                        ),
                       ),
                     ),
+                  )
+                else if (dirty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Text('Chưa lưu', style: theme.textTheme.bodySmall),
                   ),
-                Expanded(
-                  child: students.isEmpty
-                      ? Center(child: Text(l10n.teacherAttendanceNoStudents))
-                      : ListView.separated(
-                          itemCount: filtered.length,
-                          separatorBuilder: (_, _) => const SizedBox.shrink(),
-                          itemBuilder: (context, index) {
-                            final row = filtered[index];
-                            final id = row['student_id'].toString();
-                            final name =
-                                '${row['full_name'] ?? row['user_name'] ?? l10n.teacherStudentFallback}';
-                            return Container(
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.lg,
-                                vertical: AppSpacing.xs,
-                              ),
-                              padding: AppSpacing.paddingLg,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.surface,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant
-                                      .withValues(alpha: .6),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 18,
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.primaryContainer,
-                                        foregroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.onPrimaryContainer,
-                                        child: Text(
-                                          name.isEmpty
-                                              ? '?'
-                                              : name.characters.first
-                                                    .toUpperCase(),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          name,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleSmall
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    spacing: 8,
-                                    children: [
-                                      for (final entry in labels.entries)
-                                        ChoiceChip(
-                                          selectedColor: entry.key == 'absent'
-                                              ? Theme.of(
-                                                  context,
-                                                ).colorScheme.errorContainer
-                                              : Theme.of(
-                                                  context,
-                                                ).colorScheme.primaryContainer,
-                                          labelStyle: TextStyle(
-                                            color:
-                                                _draft[id]?['status'] ==
-                                                    entry.key
-                                                ? (entry.key == 'absent'
-                                                      ? Theme.of(context)
-                                                            .colorScheme
-                                                            .onErrorContainer
-                                                      : Theme.of(context)
-                                                            .colorScheme
-                                                            .onPrimaryContainer)
-                                                : Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurfaceVariant,
-                                          ),
-                                          label: Text(entry.value),
-                                          selected:
-                                              _draft[id]?['status'] ==
-                                              entry.key,
-                                          onSelected: _saving
-                                              ? null
-                                              : (_) => _set(id, entry.key),
-                                        ),
-                                    ],
-                                  ),
-                                  TextButton.icon(
-                                    onPressed: _saving
-                                        ? null
-                                        : () => _editNote(id, name),
-                                    icon: const Icon(Icons.edit_note),
-                                    label: Text(
-                                      '${_draft[id]?['note'] ?? ''}'.isEmpty
-                                          ? l10n.teacherAttendanceAddNote
-                                          : '${_draft[id]?['note']}',
-                                    ),
-                                  ),
-                                  if (!_draft.containsKey(id))
-                                    Text(
-                                      l10n.teacherAttendanceNotMarked,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurfaceVariant,
-                                          ),
-                                    ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                ),
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: !_dirty || _saving
-                            ? null
-                            : () => _save(students),
-                        child: Text(
-                          _saving
-                              ? l10n.teacherSaving
-                              : l10n.teacherAttendanceSave,
-                        ),
-                      ),
-                    ),
+                FilledButton(
+                  onPressed: _saving || (marked == 0 && !dirty)
+                      ? null
+                      : () => _save(students),
+                  child: Text(
+                    _saving
+                        ? context.l10n.teacherSaving
+                        : 'Lưu điểm danh ($progress)',
                   ),
                 ),
               ],
-            );
-          },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _UnsavedAttendanceDialog extends StatelessWidget {
+  const _UnsavedAttendanceDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Dialog(
+      insetPadding: AppSpacing.paddingXl,
+      constraints: const BoxConstraints(maxWidth: 400),
+      child: SingleChildScrollView(
+        padding: AppSpacing.paddingXl,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              namesRoute: true,
+              child: Text(
+                context.l10n.teacherAttendanceUnsavedTitle,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            AppSpacing.vGap8,
+            Text(
+              'Bạn có muốn lưu lại kết quả điểm danh trước khi '
+              'quay lại chi tiết buổi học không? Bỏ thay đổi sẽ khôi phục '
+              'điểm danh đã lưu và ở lại màn hình này.',
+              style: theme.textTheme.bodyMedium,
+            ),
+            AppSpacing.vGap24,
+            FilledButton(
+              onPressed: () => Navigator.pop(context, 'save'),
+              child: Text(
+                context.l10n.teacherAttendanceSaveAndBack,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            AppSpacing.vGap8,
+            FilledButton(
+              onPressed: () => Navigator.pop(context, 'discard'),
+              style: FilledButton.styleFrom(
+                backgroundColor: cs.errorContainer,
+                foregroundColor: cs.onErrorContainer,
+              ),
+              child: Text(
+                context.l10n.teacherScheduleDiscard,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            AppSpacing.vGap8,
+            TextButton(
+              onPressed: () => Navigator.pop(context, 'stay'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              child: Text(
+                context.l10n.teacherScheduleKeepEditing,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
         ),
       ),
     );
