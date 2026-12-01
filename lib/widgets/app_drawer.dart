@@ -10,11 +10,15 @@ class AppDrawerEntry {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.leading,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+
+  /// Thay icon mặc định (vd icon kèm badge)
+  final Widget? leading;
 }
 
 /// Drawer menu chính của app — hiển thị user info và các menu items
@@ -164,6 +168,7 @@ class AppDrawer extends StatelessWidget {
                         icon: entry.icon,
                         label: entry.label,
                         onTap: entry.onTap,
+                        leading: entry.leading,
                       ),
                   ],
                   const Divider(height: 16, indent: 16, endIndent: 16),
@@ -202,6 +207,7 @@ class _DrawerItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.badge,
+    this.leading,
     this.iconColor,
     this.labelColor,
   });
@@ -210,6 +216,7 @@ class _DrawerItem extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final int? badge;
+  final Widget? leading;
   final Color? iconColor;
   final Color? labelColor;
 
@@ -219,7 +226,7 @@ class _DrawerItem extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     return ListTile(
-      leading: Icon(icon, color: iconColor ?? cs.onSurfaceVariant),
+      leading: leading ?? Icon(icon, color: iconColor ?? cs.onSurfaceVariant),
       title: Text(label, style: tt.bodyLarge?.copyWith(color: labelColor)),
       // Badge cho notification count
       trailing: badge != null

@@ -8,7 +8,13 @@ import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/presentation/contests/open_contests.dart';
+import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
 import 'package:study/features/student/presentation/discussions/open_discussions.dart';
+import 'package:study/features/student/presentation/friends/friend_requests_badge.dart';
+import 'package:study/features/student/presentation/friends/open_friends.dart';
+import 'package:study/features/student/presentation/groups/open_groups.dart';
+import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
+import 'package:study/features/student/presentation/messages/open_messages.dart';
 import 'package:study/features/student/presentation/leaderboard/open_leaderboard.dart';
 import 'package:study/features/student/presentation/public_profile/open_certificate_verify.dart';
 import 'package:study/features/student/presentation/wallet/open_wallet.dart';
@@ -95,7 +101,27 @@ class _StudentShellState extends State<StudentShell>
         open(context);
       },
     );
+    final auth = context.read<AuthBloc>().state;
     return [
+      entry(Icons.chat_bubble_outline, l10n.studentMsgTitle, openMessages),
+      if (friendsAvailableFor(auth))
+        AppDrawerEntry(
+          icon: Icons.people_outline,
+          label: l10n.studentFriendsTitle,
+          // Badge số lời mời kết bạn đến
+          leading: FriendRequestsBadge(
+            child: Icon(
+              Icons.people_outline,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            openFriends(context);
+          },
+        ),
+      if (groupsAvailableFor(auth))
+        entry(Icons.groups_outlined, l10n.studentGroupsTitle, openGroups),
       entry(
         Icons.forum_outlined,
         l10n.studentDiscussionForumTitle,
@@ -145,7 +171,7 @@ class _StudentShellState extends State<StudentShell>
           return (name: fallbackName, email: '', avatar: null);
         });
 
-    return BlocProvider.value(
+    final shell = BlocProvider.value(
       value: _badgeCubit,
       child: Scaffold(
         key: _scaffoldKey,
@@ -276,6 +302,10 @@ class _StudentShellState extends State<StudentShell>
         ),
       ),
     );
+    // Badge tin nhắn: scope dùng chung cho header các tab
+    return diContainer.isRegistered<MessagesUnreadCubit>()
+        ? MessagesUnreadScope(child: shell)
+        : shell;
   }
 
   void _selectTab(int index) {

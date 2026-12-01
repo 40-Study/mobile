@@ -13,6 +13,7 @@ import 'package:dio/dio.dart' as _i361;
 import 'package:flutter/material.dart' as _i409;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:study/core/realtime/realtime_client.dart' as _i533;
 import 'package:study/data/bookmark_storage.dart' as _i830;
 import 'package:study/data/last_accessed_course_storage.dart' as _i340;
 import 'package:study/data/locale_storage.dart' as _i351;
@@ -23,12 +24,17 @@ import 'package:study/di/di_bloc_module.dart' as _i125;
 import 'package:study/di/di_data_module.dart' as _i207;
 import 'package:study/di/di_network_module.dart' as _i541;
 import 'package:study/di/di_repository_module.dart' as _i169;
+import 'package:study/di/modules/ai_module.dart' as _i46;
 import 'package:study/di/modules/contests_module.dart' as _i330;
 import 'package:study/di/modules/discussions_module.dart' as _i1062;
+import 'package:study/di/modules/friends_module.dart' as _i488;
+import 'package:study/di/modules/groups_module.dart' as _i266;
 import 'package:study/di/modules/leaderboard_module.dart' as _i27;
 import 'package:study/di/modules/live_module.dart' as _i1002;
+import 'package:study/di/modules/messages_module.dart' as _i128;
 import 'package:study/di/modules/notes_reviews_module.dart' as _i808;
 import 'package:study/di/modules/public_profile_module.dart' as _i201;
+import 'package:study/di/modules/realtime_module.dart' as _i530;
 import 'package:study/di/modules/student_records_module.dart' as _i551;
 import 'package:study/di/modules/teacher_profile_module.dart' as _i802;
 import 'package:study/di/modules/wallet_module.dart' as _i904;
@@ -93,6 +99,8 @@ import 'package:study/features/student/bloc/live/student_live_room_cubit.dart'
     as _i664;
 import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart'
     as _i691;
+import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart'
+    as _i938;
 import 'package:study/features/student/bloc/notification/notification_bloc.dart'
     as _i185;
 import 'package:study/features/student/bloc/public_profile/public_profile_cubit.dart'
@@ -102,6 +110,7 @@ import 'package:study/features/student/bloc/schedule/schedule_bloc.dart'
     as _i961;
 import 'package:study/features/student/bloc/search/search_bloc.dart' as _i336;
 import 'package:study/features/student/bloc/wallet/wallet_cubit.dart' as _i735;
+import 'package:study/features/student/data/ai/ai_repository.dart' as _i1034;
 import 'package:study/features/student/data/contests/contest_api_client.dart'
     as _i361;
 import 'package:study/features/student/data/contests/contest_draft_storage.dart'
@@ -112,12 +121,30 @@ import 'package:study/features/student/data/discussions/discussions_api_client.d
     as _i427;
 import 'package:study/features/student/data/discussions/discussions_repository.dart'
     as _i488;
+import 'package:study/features/student/data/friends/friends_api_client.dart'
+    as _i550;
+import 'package:study/features/student/data/friends/friends_realtime.dart'
+    as _i590;
+import 'package:study/features/student/data/friends/friends_repository.dart'
+    as _i450;
+import 'package:study/features/student/data/groups/groups_api_client.dart'
+    as _i162;
+import 'package:study/features/student/data/groups/groups_repository.dart'
+    as _i229;
 import 'package:study/features/student/data/leaderboard/leaderboard_repository.dart'
     as _i451;
+import 'package:study/features/student/data/live/student_live_collab_repository.dart'
+    as _i29;
 import 'package:study/features/student/data/live/student_live_connector.dart'
     as _i92;
 import 'package:study/features/student/data/live/student_live_repository.dart'
     as _i1035;
+import 'package:study/features/student/data/messages/messages_api_client.dart'
+    as _i123;
+import 'package:study/features/student/data/messages/messages_realtime.dart'
+    as _i547;
+import 'package:study/features/student/data/messages/messages_repository.dart'
+    as _i693;
 import 'package:study/features/student/data/public_profile/public_profile_repository.dart'
     as _i436;
 import 'package:study/features/student/data/quiz_result_storage.dart' as _i673;
@@ -139,6 +166,7 @@ import 'package:study/features/student/repository/wishlist_repository.dart'
     as _i691;
 import 'package:study/repository/onboarding_repository.dart' as _i812;
 import 'package:study/repository/theme_repository.dart' as _i354;
+import 'package:study/widgets/chat/chat_draft_store.dart' as _i1053;
 import 'package:talker/talker.dart' as _i993;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -153,12 +181,17 @@ extension GetItInjectableX on _i174.GetIt {
     final dIDataModule = _$DIDataModule();
     final networkModule = _$NetworkModule();
     final repositoryModule = _$RepositoryModule();
+    final messagesModule = _$MessagesModule();
+    final realtimeModule = _$RealtimeModule();
+    final friendsModule = _$FriendsModule();
+    final aiModule = _$AiModule();
     final leaderboardModule = _$LeaderboardModule();
     final notesReviewsModule = _$NotesReviewsModule();
     final publicProfileModule = _$PublicProfileModule();
     final walletModule = _$WalletModule();
     final contestsModule = _$ContestsModule();
     final discussionsModule = _$DiscussionsModule();
+    final groupsModule = _$GroupsModule();
     final studentRecordsModule = _$StudentRecordsModule();
     final teacherProfileModule = _$TeacherProfileModule();
     final blocModule = _$BlocModule();
@@ -188,9 +221,24 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i235.FamilyInsightsRepository>(
       () => repositoryModule.provideFamilyInsightsRepository(),
     );
+    gh.lazySingleton<_i1053.ChatDraftStore>(
+      () => messagesModule.provideChatDraftStore(),
+    );
     gh.lazySingleton<_i673.QuizResultStorage>(() => _i673.QuizResultStorage());
+    gh.lazySingleton<_i533.RealtimeClient>(
+      () => realtimeModule.provideRealtimeClient(
+        gh<_i361.Dio>(),
+        gh<_i450.AuthStorage>(),
+      ),
+    );
     gh.factory<_i354.ThemeRepository>(
       () => repositoryModule.provideThemeRepository(gh<_i1013.ThemeStorage>()),
+    );
+    gh.lazySingleton<_i590.FriendsRealtime>(
+      () => friendsModule.provideFriendsRealtime(gh<_i533.RealtimeClient>()),
+    );
+    gh.lazySingleton<_i547.MessagesRealtime>(
+      () => messagesModule.provideMessagesRealtime(gh<_i533.RealtimeClient>()),
     );
     gh.lazySingleton<_i384.AuthApiClient>(
       () => networkModule.provideAuthApiClient(gh<_i361.Dio>()),
@@ -198,11 +246,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i511.CourseApiClient>(
       () => networkModule.provideCourseApiClient(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i1034.AiRepository>(
+      () => aiModule.provideAiRepository(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i451.LeaderboardRepository>(
       () => leaderboardModule.provideLeaderboardRepository(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i1035.StudentLiveRepository>(
       () => studentLiveModule.provideStudentLiveRepository(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i29.StudentLiveCollabRepository>(
+      () =>
+          studentLiveModule.provideStudentLiveCollabRepository(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i618.NoteApiClient>(
       () => notesReviewsModule.provideNoteApiClient(gh<_i361.Dio>()),
@@ -228,6 +283,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i427.DiscussionsApiClient>(
       () => discussionsModule.provideDiscussionsApiClient(gh<_i361.Dio>()),
     );
+    gh.factory<_i550.FriendsApiClient>(
+      () => friendsModule.provideFriendsApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i162.GroupsApiClient>(
+      () => groupsModule.provideGroupsApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i123.MessagesApiClient>(
+      () => messagesModule.provideMessagesApiClient(gh<_i361.Dio>()),
+    );
     gh.factory<_i175.StudentRecordsApiClient>(
       () =>
           studentRecordsModule.provideStudentRecordsApiClient(gh<_i361.Dio>()),
@@ -244,6 +308,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1065.CourseRepository>(
       () => _i38.CourseRepositoryImpl(gh<_i511.CourseApiClient>()),
     );
+    gh.lazySingleton<_i229.GroupsRepository>(
+      () => groupsModule.provideGroupsRepository(gh<_i162.GroupsApiClient>()),
+    );
     gh.factory<_i664.StudentLiveRoomCubit>(
       () => studentLiveModule.provideStudentLiveRoomCubit(
         gh<_i1035.StudentLiveRepository>(),
@@ -253,6 +320,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i691.StudentLiveSessionsCubit>(
       () => studentLiveModule.provideStudentLiveSessionsCubit(
         gh<_i1035.StudentLiveRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i693.MessagesRepository>(
+      () => messagesModule.provideMessagesRepository(
+        gh<_i123.MessagesApiClient>(),
       ),
     );
     gh.lazySingleton<_i90.ParentHomeRepository>(
@@ -298,6 +370,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i466.TeacherProfileRepository>(
       () => teacherProfileModule.provideTeacherProfileRepository(
         gh<_i1004.TeacherProfileApiClient>(),
+      ),
+    );
+    gh.factory<_i938.MessagesUnreadCubit>(
+      () => messagesModule.provideMessagesUnreadCubit(
+        gh<_i693.MessagesRepository>(),
+        gh<_i547.MessagesRealtime>(),
       ),
     );
     gh.lazySingleton<_i691.WishlistRepository>(
@@ -356,6 +434,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => publicProfileModule.provideCertificateVerifyCubit(
         gh<_i436.PublicProfileRepository>(),
       ),
+    );
+    gh.lazySingleton<_i450.FriendsRepository>(
+      () =>
+          friendsModule.provideFriendsRepository(gh<_i550.FriendsApiClient>()),
     );
     gh.factory<_i661.ParentHomeBloc>(
       () => blocModule.parentHomeBloc(gh<_i90.ParentHomeRepository>()),
@@ -444,6 +526,14 @@ class _$NetworkModule extends _i541.NetworkModule {}
 
 class _$RepositoryModule extends _i169.RepositoryModule {}
 
+class _$MessagesModule extends _i128.MessagesModule {}
+
+class _$RealtimeModule extends _i530.RealtimeModule {}
+
+class _$FriendsModule extends _i488.FriendsModule {}
+
+class _$AiModule extends _i46.AiModule {}
+
 class _$LeaderboardModule extends _i27.LeaderboardModule {}
 
 class _$NotesReviewsModule extends _i808.NotesReviewsModule {}
@@ -455,6 +545,8 @@ class _$WalletModule extends _i904.WalletModule {}
 class _$ContestsModule extends _i330.ContestsModule {}
 
 class _$DiscussionsModule extends _i1062.DiscussionsModule {}
+
+class _$GroupsModule extends _i266.GroupsModule {}
 
 class _$StudentRecordsModule extends _i551.StudentRecordsModule {}
 

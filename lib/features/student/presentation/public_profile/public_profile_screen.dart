@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/public_profile/public_profile_cubit.dart';
 import 'package:study/features/student/data/public_profile/public_profile_models.dart';
+import 'package:study/features/student/presentation/friends/friend_relationship_button.dart';
+import 'package:study/features/student/presentation/friends/open_friends.dart';
+import 'package:study/features/student/presentation/messages/open_messages.dart';
 import 'package:study/features/student/presentation/public_profile/public_profile_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -39,6 +42,7 @@ class PublicProfileScreen extends StatelessWidget {
                 ),
               ),
               PublicLookupStatus.success => _ProfileContent(
+                userId: userId,
                 profile: state.data!,
               ),
               PublicLookupStatus.invalidInput => Center(
@@ -51,8 +55,9 @@ class PublicProfileScreen extends StatelessWidget {
 }
 
 class _ProfileContent extends StatelessWidget {
-  const _ProfileContent({required this.profile});
+  const _ProfileContent({required this.userId, required this.profile});
 
+  final String userId;
   final StudentPublicProfile profile;
 
   @override
@@ -63,6 +68,15 @@ class _ProfileContent extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         Text(profile.name, style: Theme.of(context).textTheme.headlineSmall),
+        // Kết bạn / nhắn tin: chỉ học viên dùng được (khớp web)
+        if (friendsAvailableIn(context)) ...[
+          const SizedBox(height: 8),
+          FriendRelationshipButton(
+            userId: userId,
+            displayName: profile.name,
+            onMessageTap: () => openDirectConversation(context, userId),
+          ),
+        ],
         const SizedBox(height: 12),
         if (profile.isPrivate)
           Text(l10n.studentPublicProfilePrivate)
