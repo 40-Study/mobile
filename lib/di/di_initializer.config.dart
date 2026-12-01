@@ -25,6 +25,7 @@ import 'package:study/di/di_data_module.dart' as _i207;
 import 'package:study/di/di_network_module.dart' as _i541;
 import 'package:study/di/di_repository_module.dart' as _i169;
 import 'package:study/di/modules/ai_module.dart' as _i46;
+import 'package:study/di/modules/content_search_module.dart' as _i705;
 import 'package:study/di/modules/contests_module.dart' as _i330;
 import 'package:study/di/modules/discussions_module.dart' as _i1062;
 import 'package:study/di/modules/friends_module.dart' as _i488;
@@ -33,6 +34,7 @@ import 'package:study/di/modules/leaderboard_module.dart' as _i27;
 import 'package:study/di/modules/live_module.dart' as _i1002;
 import 'package:study/di/modules/messages_module.dart' as _i128;
 import 'package:study/di/modules/notes_reviews_module.dart' as _i808;
+import 'package:study/di/modules/notification_settings_module.dart' as _i97;
 import 'package:study/di/modules/parent_absence_module.dart' as _i656;
 import 'package:study/di/modules/parent_analytics_module.dart' as _i523;
 import 'package:study/di/modules/parent_family_module.dart' as _i1025;
@@ -125,6 +127,8 @@ import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dar
 import 'package:study/features/student/bloc/home/home_bloc.dart' as _i144;
 import 'package:study/features/student/bloc/instructor/instructor_profile_cubit.dart'
     as _i751;
+import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.dart'
+    as _i1062;
 import 'package:study/features/student/bloc/leaderboard/leaderboard_cubit.dart'
     as _i1013;
 import 'package:study/features/student/bloc/learning/learning_bloc.dart'
@@ -138,6 +142,8 @@ import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart'
     as _i938;
 import 'package:study/features/student/bloc/notification/notification_bloc.dart'
     as _i185;
+import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart'
+    as _i35;
 import 'package:study/features/student/bloc/public_profile/public_profile_cubit.dart'
     as _i386;
 import 'package:study/features/student/bloc/quiz/quiz_bloc.dart' as _i938;
@@ -180,9 +186,17 @@ import 'package:study/features/student/data/messages/messages_realtime.dart'
     as _i547;
 import 'package:study/features/student/data/messages/messages_repository.dart'
     as _i693;
+import 'package:study/features/student/data/notification_settings/notification_settings_api_client.dart'
+    as _i55;
+import 'package:study/features/student/data/notification_settings/notification_settings_repository.dart'
+    as _i1053;
 import 'package:study/features/student/data/public_profile/public_profile_repository.dart'
     as _i436;
 import 'package:study/features/student/data/quiz_result_storage.dart' as _i673;
+import 'package:study/features/student/data/search/content_search_api_client.dart'
+    as _i166;
+import 'package:study/features/student/data/search/content_search_repository.dart'
+    as _i27;
 import 'package:study/features/student/data/student_api_client.dart' as _i583;
 import 'package:study/features/student/data/student_records_api_client.dart'
     as _i175;
@@ -222,10 +236,12 @@ extension GetItInjectableX on _i174.GetIt {
     final aiModule = _$AiModule();
     final leaderboardModule = _$LeaderboardModule();
     final notesReviewsModule = _$NotesReviewsModule();
+    final notificationSettingsModule = _$NotificationSettingsModule();
     final parentAbsenceModule = _$ParentAbsenceModule();
     final parentAnalyticsModule = _$ParentAnalyticsModule();
     final publicProfileModule = _$PublicProfileModule();
     final walletModule = _$WalletModule();
+    final contentSearchModule = _$ContentSearchModule();
     final contestsModule = _$ContestsModule();
     final discussionsModule = _$DiscussionsModule();
     final groupsModule = _$GroupsModule();
@@ -302,6 +318,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i618.NoteApiClient>(
       () => notesReviewsModule.provideNoteApiClient(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i55.NotificationSettingsApiClient>(
+      () => notificationSettingsModule.provideNotificationSettingsApiClient(
+        gh<_i361.Dio>(),
+      ),
+    );
     gh.lazySingleton<_i550.ParentAttendanceApiClient>(
       () =>
           parentAbsenceModule.provideParentAttendanceApiClient(gh<_i361.Dio>()),
@@ -329,6 +350,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i933.ParentHomeApiClient>(
       () => repositoryModule.provideParentHomeApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i166.ContentSearchApiClient>(
+      () => contentSearchModule.provideContentSearchApiClient(gh<_i361.Dio>()),
     );
     gh.factory<_i361.ContestApiClient>(
       () => contestsModule.provideContestApiClient(gh<_i361.Dio>()),
@@ -377,6 +401,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => studentLiveModule.provideStudentLiveRoomCubit(
         gh<_i1035.StudentLiveRepository>(),
         gh<_i92.StudentLiveConnector>(),
+      ),
+    );
+    gh.lazySingleton<_i1053.NotificationSettingsRepository>(
+      () => notificationSettingsModule.provideNotificationSettingsRepository(
+        gh<_i55.NotificationSettingsApiClient>(),
       ),
     );
     gh.factory<_i691.StudentLiveSessionsCubit>(
@@ -442,6 +471,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => messagesModule.provideMessagesUnreadCubit(
         gh<_i693.MessagesRepository>(),
         gh<_i547.MessagesRealtime>(),
+      ),
+    );
+    gh.factory<_i35.NotificationSettingsCubit>(
+      () => notificationSettingsModule.provideNotificationSettingsCubit(
+        gh<_i1053.NotificationSettingsRepository>(),
       ),
     );
     gh.lazySingleton<_i691.WishlistRepository>(
@@ -537,6 +571,11 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           friendsModule.provideFriendsRepository(gh<_i550.FriendsApiClient>()),
     );
+    gh.lazySingleton<_i27.ContentSearchRepository>(
+      () => contentSearchModule.provideContentSearchRepository(
+        gh<_i166.ContentSearchApiClient>(),
+      ),
+    );
     gh.factory<_i661.ParentHomeBloc>(
       () => blocModule.parentHomeBloc(gh<_i90.ParentHomeRepository>()),
     );
@@ -585,6 +624,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i751.InstructorProfileCubit>(
       () => teacherProfileModule.provideInstructorProfileCubit(
+        gh<_i466.TeacherProfileRepository>(),
+      ),
+    );
+    gh.factory<_i1062.InstructorReviewsCubit>(
+      () => teacherProfileModule.provideInstructorReviewsCubit(
         gh<_i466.TeacherProfileRepository>(),
       ),
     );
@@ -648,6 +692,8 @@ class _$LeaderboardModule extends _i27.LeaderboardModule {}
 
 class _$NotesReviewsModule extends _i808.NotesReviewsModule {}
 
+class _$NotificationSettingsModule extends _i97.NotificationSettingsModule {}
+
 class _$ParentAbsenceModule extends _i656.ParentAbsenceModule {}
 
 class _$ParentAnalyticsModule extends _i523.ParentAnalyticsModule {}
@@ -655,6 +701,8 @@ class _$ParentAnalyticsModule extends _i523.ParentAnalyticsModule {}
 class _$PublicProfileModule extends _i201.PublicProfileModule {}
 
 class _$WalletModule extends _i904.WalletModule {}
+
+class _$ContentSearchModule extends _i705.ContentSearchModule {}
 
 class _$ContestsModule extends _i330.ContestsModule {}
 
