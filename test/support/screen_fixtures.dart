@@ -1,4 +1,5 @@
 import 'parent_flow_fixtures.dart';
+import 'parent_records_fixtures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,6 +55,8 @@ import 'package:study/features/parent/presentation/learning/parent_learning_scre
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/parent_shell.dart';
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
+import 'package:study/features/parent/repository/parent_payment_repository.dart';
+import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
@@ -512,6 +515,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ParentScheduleScreen(),
   const ParentPaymentScreen(),
   ...createParentFlowFixtures(),
+  ...createParentRecordsFixtures(),
   const ParentProfileScreen(),
   const ParentClassDetailScreen(),
   const ParentCourseDetailScreen(courseId: 'course', childName: 'Minh'),
@@ -712,6 +716,10 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     )),
   );
   final di = GetIt.instance..registerSingleton<StudentRepository>(student);
+  // Học phí phụ huynh: repo thật không API → không con, không dữ liệu mẫu
+  di.registerLazySingleton<ParentPaymentRepository>(
+    () => ParentPaymentRepositoryImpl(enablePreviewFallback: false),
+  );
   // Hồ sơ giảng viên lỗi 404 → màn giảng viên hiện trạng thái không tìm thấy
   final teacherProfile = _TeacherProfileRepository();
   when(() => teacherProfile.getPublicProfile(any())).thenAnswer(
@@ -755,7 +763,9 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
       childId: any(named: 'childId'),
     ),
   ).thenAnswer((_) async => null);
-  when(familyInsights.getInsights).thenAnswer((_) async => []);
+  when(
+    familyInsights.getInsights,
+  ).thenAnswer((_) async => const ApiResult.success([]));
   when(parentHome.getChildren).thenAnswer((_) async => []);
   when(parentHome.getAlerts).thenAnswer((_) async => []);
   when(parentHome.getSchedules).thenAnswer((_) async => []);
@@ -932,6 +942,7 @@ Future<void> pumpScreenFixture(
             create: (_) =>
                 ParentScheduleBloc(GetIt.instance<ParentScheduleRepository>()),
           ),
+          ...createParentRecordsBlocProviders(),
         ],
         child: Builder(
           builder: (context) => MaterialApp(
@@ -1440,7 +1451,7 @@ Future<void> _populateData(int count) async {
     ),
   );
   when(() => insights.getInsights(childId: any(named: 'childId'))).thenAnswer(
-    (_) async => List.generate(
+    (_) async => ApiResult.success(List.generate(
       count,
       (i) => FamilyInsightItem(
         id: 'insight-$i',
@@ -1454,6 +1465,6 @@ Future<void> _populateData(int count) async {
         description: 'Con đã hoàn thành tốt bài học',
         metrics: const [InsightMetric(label: 'Điểm', value: '8.5')],
       ),
-    ),
+    )),
   );
 }

@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/data/models/models.dart';
 
-const familyInsightsUnavailableCode = 'unavailable';
-
 sealed class FamilyInsightsInboxState extends Equatable {
   const FamilyInsightsInboxState();
 
@@ -25,9 +23,6 @@ class FamilyInsightsInboxSuccess extends FamilyInsightsInboxState {
     required this.allInsights,
     required this.children,
     this.selectedChildId,
-    this.encouragedIds = const {},
-    this.encouragingIds = const {},
-    this.encourageFailure,
     this.isRefreshing = false,
     this.refreshFailure,
   });
@@ -36,17 +31,8 @@ class FamilyInsightsInboxSuccess extends FamilyInsightsInboxState {
   final List<FamilyInsightItem> allInsights;
   final List<FamilyScopeChild> children;
   final String? selectedChildId;
-  final Set<String> encouragedIds;
-
-  // Insight đang chờ repository gửi lời khen
-  final Set<String> encouragingIds;
-
-  // Lỗi lần gửi gần nhất; null khi đang gửi / thành công
-  final Failure? encourageFailure;
   final bool isRefreshing;
   final Failure? refreshFailure;
-
-  int get unreadCount => allInsights.where((item) => !item.isRead).length;
 
   int countForChild(String? childId) {
     if (childId == null) return allInsights.length;
@@ -59,13 +45,9 @@ class FamilyInsightsInboxSuccess extends FamilyInsightsInboxState {
     List<FamilyScopeChild>? children,
     String? selectedChildId,
     bool clearSelectedChild = false,
-    Set<String>? encouragedIds,
-    Set<String>? encouragingIds,
-    Failure? encourageFailure,
     bool? isRefreshing,
     Failure? refreshFailure,
     bool clearRefreshFailure = false,
-    bool clearEncourageError = false,
   }) {
     return FamilyInsightsInboxSuccess(
       insights: insights ?? this.insights,
@@ -74,11 +56,6 @@ class FamilyInsightsInboxSuccess extends FamilyInsightsInboxState {
       selectedChildId: clearSelectedChild
           ? null
           : (selectedChildId ?? this.selectedChildId),
-      encouragedIds: encouragedIds ?? this.encouragedIds,
-      encouragingIds: encouragingIds ?? this.encouragingIds,
-      encourageFailure: clearEncourageError
-          ? null
-          : (encourageFailure ?? this.encourageFailure),
       isRefreshing: isRefreshing ?? this.isRefreshing,
       refreshFailure: clearRefreshFailure
           ? null
@@ -92,9 +69,6 @@ class FamilyInsightsInboxSuccess extends FamilyInsightsInboxState {
     allInsights,
     children,
     selectedChildId,
-    encouragedIds,
-    encouragingIds,
-    encourageFailure,
     isRefreshing,
     refreshFailure,
   ];

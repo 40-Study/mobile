@@ -148,6 +148,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
 
   Future<void> _initializeDashboard(Emitter<ParentHomeState> emit) async {
     final seq = ++_loadSeq;
+    // Phiên mới (login/đổi con) => bỏ list con cũ trong repo
+    _repository.clearCachedChildren();
     emit(const ParentHomeLoading());
     try {
       final children = await _repository.getChildren();
@@ -221,8 +223,9 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
 
   Future<void> _fetchSchedules(Emitter<ParentHomeState> emit, int seq) async {
     try {
-      final schedules =
-          await _repository.getSchedules(childId: _selectedChildId);
+      final schedules = await _repository.getSchedules(
+        childId: _selectedChildId,
+      );
       // Response của con/phiên cũ → bỏ
       if (seq != _loadSeq) return;
       final current = state;
@@ -252,8 +255,9 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
 
   Future<void> _fetchAnalytics(Emitter<ParentHomeState> emit, int seq) async {
     try {
-      final analyticsList =
-          await _repository.getAnalyticsList(childId: _selectedChildId);
+      final analyticsList = await _repository.getAnalyticsList(
+        childId: _selectedChildId,
+      );
       final singleAnalytics = analyticsList.firstOrNull;
       // Response của con/phiên cũ → bỏ
       if (seq != _loadSeq) return;
@@ -282,7 +286,6 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
       }
     }
   }
-
 
   /// Chuyển đổi lỗi thành thông báo thân thiện bằng tiếng Việt trên giao diện
   String _formatErrorMessage(Object error) {

@@ -8,6 +8,10 @@ abstract class ParentHomeRepository {
   /// Lấy danh sách con
   Future<List<FamilyScopeChild>> getChildren();
 
+  /// Xoá list con đã nhớ (dùng cho lịch "Tất cả các con"); gọi khi bắt đầu
+  /// phiên mới / đăng xuất để không lẫn dữ liệu giữa tài khoản.
+  void clearCachedChildren() {}
+
   /// Lấy danh sách cảnh báo "Cần xử lý" của con (hoặc tất cả các con nếu
   /// [childId] là null)
   Future<List<ParentAlertItem>> getAlerts({String? childId});
@@ -28,4 +32,3 @@ abstract class ParentHomeRepository {
     String? message,
   });
 }
-

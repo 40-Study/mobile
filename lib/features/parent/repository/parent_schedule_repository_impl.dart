@@ -5,6 +5,7 @@ import 'package:study/core/logger/app_logger.dart';
 import 'package:study/features/auth/data/models/user_model.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
+import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository.dart';
 
@@ -16,6 +17,34 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
 
   final ParentHomeApiClient? _apiClient;
   final bool enablePreviewFallback;
+
+  // Cache trong 1 lần tải: getChildren/getSessionsForDate/... dùng chung
+  // response; TTL chặn data cũ nếu caller quên invalidate
+  static const _cacheTtl = Duration(seconds: 30);
+  DateTime? _cachedAt;
+  Future<List<FamilyScopeChild>>? _childrenCache;
+  final _scheduleCache = <String, Future<List<ParentScheduleSession>>>{};
+
+  @override
+  void invalidateCache() {
+    _cachedAt = null;
+    _childrenCache = null;
+    _scheduleCache.clear();
+  }
+
+  void _expireCache() {
+    final at = _cachedAt;
+    if (at != null && DateTime.now().difference(at) > _cacheTtl) {
+      invalidateCache();
+    }
+    _cachedAt ??= DateTime.now();
+  }
+
+  // Lỗi không được cache để lần tải sau gọi lại API
+  Future<T> _remember<T>(Future<T> future, void Function() evict) {
+    future.then<void>((_) {}, onError: (_) => evict());
+    return future;
+  }
 
   static const String studentTungId = '31843f49-fd61-47aa-af78-d1badbdcce52';
   static const String studentMinhId = 'a055e1b3-bbfe-46b1-8e01-df7aac8c2732';
@@ -78,9 +107,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
     final map = <DateTime, Set<String>>{};
 
     for (final session in allSessions) {
-      if (childId != null &&
-          childId.isNotEmpty &&
-          session.childId != childId) {
+      if (childId != null && childId.isNotEmpty && session.childId != childId) {
         continue;
       }
       final dateKey = DateTime(
@@ -99,9 +126,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
     String? childId,
     required DateTime anchorDate,
   }) async {
-    final monday = anchorDate.subtract(
-      Duration(days: anchorDate.weekday - 1),
-    );
+    final monday = anchorDate.subtract(Duration(days: anchorDate.weekday - 1));
     final sunday = monday.add(const Duration(days: 6));
     final allSessions = await _getAllSessionsForTarget(
       childId: childId,
@@ -151,13 +176,24 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
   // API FETCH & SYNC HELPERS
   // =========================================================================
 
-  Future<List<FamilyScopeChild>> _fetchRealChildren() async {
+  Future<List<FamilyScopeChild>> _fetchRealChildren() {
+    _expireCache();
+    final cached = _childrenCache;
+    if (cached != null) return cached;
+    final future = _loadRealChildren();
+    _childrenCache = future;
+    return _remember(future, () {
+      if (identical(_childrenCache, future)) _childrenCache = null;
+    });
+  }
+
+  Future<List<FamilyScopeChild>> _loadRealChildren() async {
     if (_apiClient == null) return [];
     try {
       // Giới hạn thời gian chờ tối đa 10 giây; nếu lỗi mạng thì ném lỗi
       final response = await _apiClient.getChildren().timeout(
-            const Duration(seconds: 10),
-          );
+        const Duration(seconds: 10),
+      );
       final data = _extractData(response.data);
       final list = _extractList(data, keys: ['children', 'items']);
       return list
@@ -182,13 +218,30 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
     String childId,
     String childName,
     Color childBadgeColor,
+  ) {
+    _expireCache();
+    final cached = _scheduleCache[childId];
+    if (cached != null) return cached;
+    final future = _loadRealSchedules(childId, childName, childBadgeColor);
+    _scheduleCache[childId] = future;
+    return _remember(future, () {
+      if (identical(_scheduleCache[childId], future)) {
+        _scheduleCache.remove(childId);
+      }
+    });
+  }
+
+  Future<List<ParentScheduleSession>> _loadRealSchedules(
+    String childId,
+    String childName,
+    Color childBadgeColor,
   ) async {
     if (_apiClient == null) return [];
     try {
       // Giới hạn thời gian chờ tối đa 10 giây cho lịch học thật từ backend
-      final response = await _apiClient.getSchedule(childId).timeout(
-            const Duration(seconds: 10),
-          );
+      final response = await _apiClient
+          .getSchedule(childId)
+          .timeout(const Duration(seconds: 10));
       final data = _extractData(response.data);
       final list = _extractList(
         data,
@@ -219,23 +272,26 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
     required String childName,
     required Color childBadgeColor,
   }) {
-    final rawStart = json['start_time'] ?? json['start_date'];
-    final rawEnd = json['end_time'] ?? json['end_date'];
-    final startDt = _parseDateTime(rawStart);
-    if (startDt == null) return null;
-
-    final endDt =
-        _parseDateTime(rawEnd) ?? startDt.add(const Duration(minutes: 90));
-    final className = json['class_name'] as String? ??
+    // upcoming_sessions: `date` + giờ "HH:MM:SS"; không gán nhầm sang hôm nay
+    final range = ParentSessionTime.range(json);
+    if (range == null) return null;
+    final startDt = range.start;
+    final endDt = range.end ?? startDt.add(const Duration(minutes: 90));
+    final className =
+        json['class_name'] as String? ??
         json['subject'] as String? ??
         'Lớp học';
-    final topic = json['lesson_topic'] as String? ??
+    final topic =
+        json['lesson_topic'] as String? ??
+        json['topic'] as String? ??
         json['title'] as String? ??
         'Chưa cập nhật nội dung bài học';
-    final instructor = json['instructor_name'] as String? ??
+    final instructor =
+        json['instructor_name'] as String? ??
         json['teacher'] as String? ??
         'Giáo viên';
-    final room = json['room'] as String? ??
+    final room =
+        json['room'] as String? ??
         (json['meeting_url'] != null ? 'Google Meet' : 'Tại cơ sở');
 
     return ParentScheduleSession(
@@ -268,10 +324,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
       if (!enablePreviewFallback) {
         rethrow;
       }
-      AppLogger.w(
-        'ParentSchedule: fetch real children in sessions failed',
-        e,
-      );
+      AppLogger.w('ParentSchedule: fetch real children in sessions failed', e);
       AppLogger.d('ParentSchedule children stackTrace', stackTrace);
     }
 
@@ -408,7 +461,22 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
 
     // 2. Mock các ngày khác trong tháng theo mẫu Ảnh 3
     final minhDays = {
-      1, 3, 5, 7, 9, 10, 12, 14, 16, 18, 19, 21, 23, 24, 28, 31,
+      1,
+      3,
+      5,
+      7,
+      9,
+      10,
+      12,
+      14,
+      16,
+      18,
+      19,
+      21,
+      23,
+      24,
+      28,
+      31,
     };
     for (final day in minhDays) {
       final isToday = now.year == y && now.month == m && day == now.day;
@@ -435,9 +503,7 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
       );
     }
 
-    final lanDays = {
-      2, 4, 6, 9, 10, 13, 14, 15, 18, 20, 23, 24, 26, 28, 30,
-    };
+    final lanDays = {2, 4, 6, 9, 10, 13, 14, 15, 18, 20, 23, 24, 26, 28, 30};
     for (final day in lanDays) {
       final isToday = now.year == y && now.month == m && day == now.day;
       if (day > daysInMonth || isToday) continue;
@@ -489,23 +555,6 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
       if (data['data'] is List) return data['data'] as List<dynamic>;
     }
     return [];
-  }
-
-  DateTime? _parseDateTime(Object? value) {
-    if (value == null) return null;
-    final text = value.toString();
-    try {
-      return DateTime.parse(text);
-    } catch (_) {
-      final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(text);
-      if (match != null) {
-        final now = DateTime.now();
-        final h = int.parse(match.group(1)!);
-        final m = int.parse(match.group(2)!);
-        return DateTime(now.year, now.month, now.day, h, m);
-      }
-      return null;
-    }
   }
 
   bool _isSameDay(DateTime a, DateTime b) {

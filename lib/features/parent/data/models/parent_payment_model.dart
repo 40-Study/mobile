@@ -1,176 +1,383 @@
-import 'package:flutter/material.dart';
+import 'package:equatable/equatable.dart';
 
-/// Trạng thái của hóa đơn / khoản thu học phí
-enum PaymentInvoiceStatus {
-  unpaid, // Chưa thanh toán
-  dueSoon, // Sắp tới hạn
-  overdue, // Đã quá hạn
-  paid, // Đã thanh toán hoàn tất
-  processing, // Đang xử lý giao dịch
+/// `status` của đơn — cùng tập với /orders (backend orderDTO).
+enum ParentOrderStatus {
+  pending,
+  processing,
+  completed,
+  cancelled,
+  refunded,
+  expired,
+  unknown;
+
+  static ParentOrderStatus parse(Object? raw) {
+    final value = raw is String ? raw.trim().toLowerCase() : '';
+    return ParentOrderStatus.values.firstWhere(
+      (s) => s.name == value && s != ParentOrderStatus.unknown,
+      orElse: () => ParentOrderStatus.unknown,
+    );
+  }
+
+  /// Query `?status=` gửi backend (unknown = không lọc)
+  String? get queryValue => this == ParentOrderStatus.unknown ? null : name;
 }
 
-/// Các phương thức thanh toán hỗ trợ
-enum PaymentMethodType {
-  vietQr, // Chuyển khoản ngân hàng VietQR (Napas247)
-  atmCard, // Thẻ ATM nội địa / Internet Banking
-  eWallet, // Ví điện tử (MoMo, ZaloPay, VNPay)
-  creditCard, // Thẻ quốc tế Visa / MasterCard
+/// `payment_state` rút gọn backend tính riêng cho phụ huynh.
+enum ParentPaymentState {
+  pending,
+  success,
+  failed,
+  unknown;
+
+  static ParentPaymentState parse(Object? raw) {
+    final value = raw is String ? raw.trim().toLowerCase() : '';
+    return ParentPaymentState.values.firstWhere(
+      (s) => s.name == value,
+      orElse: () => ParentPaymentState.unknown,
+    );
+  }
 }
 
-/// Trạng thái kết quả giao dịch thanh toán
-enum PaymentTransactionStatus {
-  success, // Giao dịch thành công
-  failed, // Giao dịch thất bại
-  pending, // Đang xử lý / Chờ đối soát
-  unknown, // Không rõ kết quả / Hết thời gian chờ (Timeout)
+// Go decimal serialize thành chuỗi ("150000") — nhận cả số lẫn chuỗi
+double _money(Object? raw) {
+  if (raw is num) return raw.toDouble();
+  if (raw is String) return double.tryParse(raw.trim()) ?? 0;
+  return 0;
 }
 
-/// Mục chi tiết chi phí (Line Item) trong hóa đơn
-@immutable
-class InvoiceLineItem {
-  const InvoiceLineItem({
-    required this.name,
-    required this.amount,
-    this.isDiscount = false,
-    this.note,
-  });
+DateTime? _date(Object? raw) =>
+    raw is String && raw.isNotEmpty ? DateTime.tryParse(raw)?.toLocal() : null;
 
-  final String name; // Tên khoản (VD: "Học phí gốc (12 buổi)")
-  final double amount; // Số tiền (VD: 1600000 hoặc -200000)
-  final bool isDiscount; // Có phải khoản giảm trừ/học bổng không
-  final String? note; // Ghi chú thêm
+String? _text(Object? raw) {
+  if (raw is! String) return null;
+  final value = raw.trim();
+  return value.isEmpty ? null : value;
 }
 
-/// Model Hóa đơn / Khoản thu học phí chi tiết
-@immutable
-class ParentInvoiceModel {
-  const ParentInvoiceModel({
+/// Một khoá học trong đơn.
+class ParentOrderItem extends Equatable {
+  const ParentOrderItem({
     required this.id,
-    required this.invoiceCode,
-    required this.childId,
-    required this.childName,
-    required this.childInitials,
-    required this.className,
-    required this.title,
     required this.courseName,
-    required this.teacherName,
-    required this.durationText,
-    required this.dueDateText,
-    this.paidDateText,
-    this.transactionCode,
-    required this.status,
-    required this.statusLabel,
-    this.overdueDays,
-    required this.lineItems,
-    required this.originalAmount,
-    this.discountAmount = 0.0,
-    required this.totalAmount,
-    this.hasVatInvoice = true,
-    this.vatInvoicePdfUrl,
-    this.policyNote,
+    required this.finalPrice,
+    this.price = 0,
+    this.discountAmount = 0,
+    this.className,
   });
+
+  static ParentOrderItem? tryParse(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    final name = _text(raw['course_name']);
+    if (name == null) return null;
+    return ParentOrderItem(
+      id: _text(raw['id']) ?? name,
+      courseName: name,
+      price: _money(raw['price']),
+      discountAmount: _money(raw['discount_amount']),
+      finalPrice: _money(raw['final_price']),
+      className: _text(raw['class_name']),
+    );
+  }
 
   final String id;
-  final String invoiceCode; // VD: "#INV-2026-06-M01"
-  final String childId;
-  final String childName; // VD: "Nguyễn Nhật Minh", "Quang Minh"
-  final String childInitials; // VD: "QM", "ML"
-  final String className; // VD: "10A1", "7C2"
-  final String title; // VD: "Minh — Học phí tháng 6"
-  final String courseName; // VD: "Toán học nâng cao & Luyện đề"
-  final String teacherName; // VD: "ThS. Hoàng Minh Tuấn"
-  final String durationText; // VD: "12 buổi (Tháng 6/2026)"
-  final String dueDateText; // VD: "15/06/2026"
-  final String? paidDateText; // VD: "15/06/2026"
-  final String? transactionCode; // VD: "TXN-99120"
-  final PaymentInvoiceStatus status;
-  final String statusLabel; // VD: "Đã đóng", "• ĐÃ QUÁ HẠN (5 NGÀY)"
-  final int? overdueDays; // VD: 5
-  final List<InvoiceLineItem> lineItems;
-  final double originalAmount; // VD: 1600000
-  final double discountAmount; // VD: 200000
-  final double totalAmount; // VD: 1400000
-  final bool hasVatInvoice; // Có hóa đơn điện tử VAT không
-  final String? vatInvoicePdfUrl;
-  final String? policyNote; // Lưu ý quy chế ngưng học sau 7 ngày quá hạn
+  final String courseName;
+  final double price;
+  final double discountAmount;
+  final double finalPrice;
+  final String? className;
+
+  @override
+  List<Object?> get props => [
+    id,
+    courseName,
+    price,
+    discountAmount,
+    finalPrice,
+    className,
+  ];
 }
 
-/// Dữ liệu tổng quan tài chính hiển thị tại Hero Card của Tab Học phí
-@immutable
-class PaymentSummaryOverviewModel {
-  const PaymentSummaryOverviewModel({
-    required this.totalDueAmount,
-    required this.totalDueCount,
-    required this.totalPaidAmount,
-    required this.isAllPaid,
-    this.allPaidMessage =
-        'Tất cả học phí và dịch vụ học tập của Minh & Lan trong Học kỳ I '
-        'đã được thanh toán đầy đủ.',
-    this.completionPercentText = 'Hoàn tất 100%',
-    this.nextTermName = 'Học kỳ II',
-    this.nextTermEstimatedDate = 'Dự kiến 01/2025',
-    this.recentPaidCount = 2,
-  });
-
-  /// Tổng tiền cần đóng hiện tại (VD: 0 hoặc 1400000)
-  final double totalDueAmount;
-  final int totalDueCount; // Số khoản cần thanh toán (VD: 0 hoặc 1)
-  final double totalPaidAmount; // Tổng đã đóng kỳ này (VD: 2400000)
-  final bool isAllPaid; // Đã hoàn tất nghĩa vụ kỳ này chưa
-  final String allPaidMessage;
-  final String completionPercentText;
-  final String nextTermName;
-  final String nextTermEstimatedDate;
-  final int recentPaidCount;
-}
-
-/// Thông tin yêu cầu xuất hóa đơn GTGT (VAT)
-@immutable
-class VatInvoiceRequestInfo {
-  const VatInvoiceRequestInfo({
-    required this.companyName,
-    required this.taxCode,
-    required this.companyAddress,
-    required this.email,
-  });
-
-  final String companyName;
-  final String taxCode;
-  final String companyAddress;
-  final String email;
-}
-
-/// Kết quả giao dịch thanh toán (áp dụng chặt chẽ quy tắc Idempotency)
-@immutable
-class PaymentTransactionResult {
-  const PaymentTransactionResult({
-    required this.transactionId,
-    required this.invoiceId,
-    required this.amount,
+/// Đơn khoá học con đã tạo (góc nhìn phụ huynh, chỉ xem).
+class ParentChildOrder extends Equatable {
+  const ParentChildOrder({
+    required this.id,
+    required this.orderNumber,
+    required this.childId,
     required this.status,
-    required this.statusTitle,
-    required this.message,
-    required this.paymentMethod,
-    required this.timestamp,
-    required this.idempotencyKey,
-    this.receiptPdfUrl,
-    this.errorMessage,
-    this.vatInfo,
-    this.isDemo = false,
+    required this.paymentState,
+    required this.totalAmount,
+    required this.createdAt,
+    this.childName,
+    this.items = const [],
+    this.subtotal = 0,
+    this.discountAmount = 0,
+    this.taxAmount = 0,
+    this.currency = 'VND',
+    this.paidAt,
+    this.expiresAt,
   });
 
-  final String transactionId; // VD: "TXN-2026-99120"
-  final String invoiceId;
+  /// null khi thiếu id/order_number — bỏ dòng hỏng thay vì vỡ cả list
+  static ParentChildOrder? tryParse(
+    Object? raw, {
+    required String childId,
+    String? childName,
+  }) {
+    if (raw is! Map<String, dynamic>) return null;
+    final id = _text(raw['id']);
+    final number = _text(raw['order_number']);
+    final createdAt = _date(raw['created_at']);
+    if (id == null || number == null || createdAt == null) return null;
+    final items = raw['items'] is List
+        ? (raw['items'] as List)
+              .map(ParentOrderItem.tryParse)
+              .whereType<ParentOrderItem>()
+              .toList()
+        : const <ParentOrderItem>[];
+    return ParentChildOrder(
+      id: id,
+      orderNumber: number,
+      childId: childId,
+      childName: childName,
+      status: ParentOrderStatus.parse(raw['status']),
+      paymentState: ParentPaymentState.parse(raw['payment_state']),
+      items: List.unmodifiable(items),
+      subtotal: _money(raw['subtotal']),
+      discountAmount: _money(raw['discount_amount']),
+      taxAmount: _money(raw['tax_amount']),
+      totalAmount: _money(raw['total_amount']),
+      currency: _text(raw['currency']) ?? 'VND',
+      createdAt: createdAt,
+      paidAt: _date(raw['paid_at']),
+      expiresAt: _date(raw['expires_at']),
+    );
+  }
+
+  final String id;
+  final String orderNumber;
+  final String childId;
+  final String? childName;
+  final ParentOrderStatus status;
+  final ParentPaymentState paymentState;
+  final List<ParentOrderItem> items;
+  final double subtotal;
+  final double discountAmount;
+  final double taxAmount;
+  final double totalAmount;
+  final String currency;
+  final DateTime createdAt;
+  final DateTime? paidAt;
+  final DateTime? expiresAt;
+
+  bool get isPaid => paymentState == ParentPaymentState.success;
+
+  /// Đơn còn mở để trả (giống `canPay` của web, trừ phần trả hộ)
+  bool isPayable(DateTime now) =>
+      paymentState == ParentPaymentState.pending &&
+      (status == ParentOrderStatus.pending ||
+          status == ParentOrderStatus.processing) &&
+      (expiresAt == null || expiresAt!.isAfter(now));
+
+  /// Quá hạn = còn chờ trả nhưng đã qua hạn giữ chỗ; đơn `expired` coi như huỷ
+  bool isOverdue(DateTime now) =>
+      paymentState == ParentPaymentState.pending &&
+      expiresAt != null &&
+      !expiresAt!.isAfter(now);
+
+  /// Đang đối soát với ngân hàng — vẫn tính là chờ thanh toán
+  bool get isReconciling => paymentState == ParentPaymentState.unknown;
+
+  /// Tên hiển thị: các khoá trong đơn, fallback mã đơn
+  String? get courseTitle {
+    final names = items.map((i) => i.courseName).toList();
+    return names.isEmpty ? null : names.join(', ');
+  }
+
+  String? get className {
+    final names = items
+        .map((i) => i.className)
+        .whereType<String>()
+        .toSet()
+        .toList();
+    return names.isEmpty ? null : names.join(', ');
+  }
+
+  ParentChildOrder copyWith({
+    ParentOrderStatus? status,
+    ParentPaymentState? paymentState,
+    DateTime? paidAt,
+  }) => ParentChildOrder(
+    id: id,
+    orderNumber: orderNumber,
+    childId: childId,
+    childName: childName,
+    status: status ?? this.status,
+    paymentState: paymentState ?? this.paymentState,
+    items: items,
+    subtotal: subtotal,
+    discountAmount: discountAmount,
+    taxAmount: taxAmount,
+    totalAmount: totalAmount,
+    currency: currency,
+    createdAt: createdAt,
+    paidAt: paidAt ?? this.paidAt,
+    expiresAt: expiresAt,
+  );
+
+  @override
+  List<Object?> get props => [
+    id,
+    orderNumber,
+    childId,
+    childName,
+    status,
+    paymentState,
+    items,
+    subtotal,
+    discountAmount,
+    taxAmount,
+    totalAmount,
+    currency,
+    createdAt,
+    paidAt,
+    expiresAt,
+  ];
+}
+
+/// Một trang đơn (envelope phân trang của backend).
+class ParentOrderPage extends Equatable {
+  const ParentOrderPage({
+    required this.orders,
+    this.totalCount = 0,
+    this.page = 1,
+    this.totalPages = 1,
+  });
+
+  final List<ParentChildOrder> orders;
+  final int totalCount;
+  final int page;
+  final int totalPages;
+
+  bool get hasMore => page < totalPages;
+
+  @override
+  List<Object?> get props => [orders, totalCount, page, totalPages];
+}
+
+/// Kết quả `GET …/payment-status` (chỉ đọc, không tạo attempt).
+class ParentOrderPaymentStatus extends Equatable {
+  const ParentOrderPaymentStatus({
+    required this.status,
+    required this.paymentState,
+    this.paidAt,
+    this.amount = 0,
+    this.reconciling = false,
+    this.latePaymentReceived = false,
+    this.bankUnavailable = false,
+  });
+
+  static ParentOrderPaymentStatus? tryParse(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    // Thiếu status/payment_state → không dùng để ghi đè đơn
+    if (raw['status'] is! String || raw['payment_state'] is! String) {
+      return null;
+    }
+    return ParentOrderPaymentStatus(
+      status: ParentOrderStatus.parse(raw['status']),
+      paymentState: ParentPaymentState.parse(raw['payment_state']),
+      paidAt: _date(raw['paid_at']),
+      amount: _money(raw['amount']),
+      reconciling: raw['reconciling'] == true,
+      latePaymentReceived: raw['late_payment_received'] == true,
+      bankUnavailable: raw['bank_unavailable'] == true,
+    );
+  }
+
+  final ParentOrderStatus status;
+  final ParentPaymentState paymentState;
+  final DateTime? paidAt;
   final double amount;
-  final PaymentTransactionStatus status;
-  final String statusTitle; // VD: "Thanh toán thành công"
-  final String message; // VD: "Đã ghi nhận thanh toán cho học sinh..."
-  final PaymentMethodType paymentMethod;
-  final DateTime timestamp;
-  final String idempotencyKey;
-  final String? receiptPdfUrl;
-  final String? errorMessage;
-  final VatInvoiceRequestInfo? vatInfo;
-  // true = kết quả mô phỏng preview, không phải giao dịch thật từ server
-  final bool isDemo;
+  final bool reconciling;
+  final bool latePaymentReceived;
+  final bool bankUnavailable;
+
+  @override
+  List<Object?> get props => [
+    status,
+    paymentState,
+    paidAt,
+    amount,
+    reconciling,
+    latePaymentReceived,
+    bankUnavailable,
+  ];
+}
+
+/// Tổng quan học phí tính từ đơn thật.
+class ParentTuitionSummary extends Equatable {
+  const ParentTuitionSummary({
+    this.paidAmount = 0,
+    this.paidCount = 0,
+    this.pendingAmount = 0,
+    this.pendingCount = 0,
+    this.overdueAmount = 0,
+    this.overdueCount = 0,
+    this.reconcilingCount = 0,
+  });
+
+  factory ParentTuitionSummary.fromOrders(
+    Iterable<ParentChildOrder> orders,
+    DateTime now,
+  ) {
+    var paidAmount = 0.0, pendingAmount = 0.0, overdueAmount = 0.0;
+    var paidCount = 0, pendingCount = 0, overdueCount = 0;
+    var reconcilingCount = 0;
+    for (final o in orders) {
+      if (o.isPaid) {
+        // Đơn đã hoàn tiền không tính vào "đã thanh toán"
+        if (o.status == ParentOrderStatus.refunded) continue;
+        paidAmount += o.totalAmount;
+        paidCount++;
+      } else if (o.isOverdue(now)) {
+        overdueAmount += o.totalAmount;
+        overdueCount++;
+      } else if (o.isPayable(now) || o.isReconciling) {
+        pendingAmount += o.totalAmount;
+        pendingCount++;
+        if (o.isReconciling) reconcilingCount++;
+      }
+    }
+    return ParentTuitionSummary(
+      paidAmount: paidAmount,
+      paidCount: paidCount,
+      pendingAmount: pendingAmount,
+      pendingCount: pendingCount,
+      overdueAmount: overdueAmount,
+      overdueCount: overdueCount,
+      reconcilingCount: reconcilingCount,
+    );
+  }
+
+  final double paidAmount;
+  final int paidCount;
+  final double pendingAmount;
+  final int pendingCount;
+  final double overdueAmount;
+  final int overdueCount;
+
+  /// Số đơn chờ đang đối soát (nằm trong pendingCount)
+  final int reconcilingCount;
+
+  bool get isEmpty => paidCount == 0 && pendingCount == 0 && overdueCount == 0;
+
+  @override
+  List<Object?> get props => [
+    paidAmount,
+    paidCount,
+    pendingAmount,
+    pendingCount,
+    overdueAmount,
+    overdueCount,
+    reconcilingCount,
+  ];
 }

@@ -33,6 +33,11 @@ import 'package:study/di/modules/leaderboard_module.dart' as _i27;
 import 'package:study/di/modules/live_module.dart' as _i1002;
 import 'package:study/di/modules/messages_module.dart' as _i128;
 import 'package:study/di/modules/notes_reviews_module.dart' as _i808;
+import 'package:study/di/modules/parent_absence_module.dart' as _i656;
+import 'package:study/di/modules/parent_analytics_module.dart' as _i523;
+import 'package:study/di/modules/parent_family_module.dart' as _i1025;
+import 'package:study/di/modules/parent_payment_module.dart' as _i318;
+import 'package:study/di/modules/parent_timetable_module.dart' as _i519;
 import 'package:study/di/modules/public_profile_module.dart' as _i201;
 import 'package:study/di/modules/realtime_module.dart' as _i530;
 import 'package:study/di/modules/student_records_module.dart' as _i551;
@@ -50,23 +55,53 @@ import 'package:study/features/course/repository/course_repository.dart'
 import 'package:study/features/course/repository/course_repository_impl.dart'
     as _i38;
 import 'package:study/features/course/repository/note_repository.dart' as _i288;
+import 'package:study/features/parent/bloc/ai_report/child_ai_report_cubit.dart'
+    as _i471;
+import 'package:study/features/parent/bloc/analytics/child_focus_cubit.dart'
+    as _i195;
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart' as _i661;
 import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart'
     as _i510;
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart'
     as _i574;
+import 'package:study/features/parent/data/absence/parent_absence_api_client.dart'
+    as _i321;
+import 'package:study/features/parent/data/ai_report/child_ai_report_api.dart'
+    as _i314;
+import 'package:study/features/parent/data/analytics/child_focus_api.dart'
+    as _i277;
+import 'package:study/features/parent/data/attendance/parent_attendance_api_client.dart'
+    as _i550;
 import 'package:study/features/parent/data/parent_home_api_client.dart'
     as _i933;
+import 'package:study/features/parent/data/parent_invitation_api_client.dart'
+    as _i462;
+import 'package:study/features/parent/data/parent_timetable_api_client.dart'
+    as _i590;
+import 'package:study/features/parent/repository/absence/child_absence_repository.dart'
+    as _i623;
+import 'package:study/features/parent/repository/ai_report/child_ai_report_repository.dart'
+    as _i527;
+import 'package:study/features/parent/repository/analytics/child_focus_repository.dart'
+    as _i116;
+import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart'
+    as _i1020;
 import 'package:study/features/parent/repository/family_insights_repository.dart'
     as _i235;
 import 'package:study/features/parent/repository/parent_home_repository.dart'
     as _i90;
+import 'package:study/features/parent/repository/parent_invitation_repository.dart'
+    as _i497;
 import 'package:study/features/parent/repository/parent_learning_repository.dart'
     as _i385;
 import 'package:study/features/parent/repository/parent_payment_repository.dart'
     as _i481;
 import 'package:study/features/parent/repository/parent_schedule_repository.dart'
     as _i87;
+import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart'
+    as _i128;
+import 'package:study/features/parent/repository/parent_teacher_contacts_repository.dart'
+    as _i1018;
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart'
     as _i885;
 import 'package:study/features/student/bloc/bookmark/bookmark_bloc.dart'
@@ -187,14 +222,19 @@ extension GetItInjectableX on _i174.GetIt {
     final aiModule = _$AiModule();
     final leaderboardModule = _$LeaderboardModule();
     final notesReviewsModule = _$NotesReviewsModule();
+    final parentAbsenceModule = _$ParentAbsenceModule();
+    final parentAnalyticsModule = _$ParentAnalyticsModule();
     final publicProfileModule = _$PublicProfileModule();
     final walletModule = _$WalletModule();
     final contestsModule = _$ContestsModule();
     final discussionsModule = _$DiscussionsModule();
     final groupsModule = _$GroupsModule();
+    final parentFamilyModule = _$ParentFamilyModule();
+    final parentTimetableModule = _$ParentTimetableModule();
     final studentRecordsModule = _$StudentRecordsModule();
     final teacherProfileModule = _$TeacherProfileModule();
     final blocModule = _$BlocModule();
+    final parentPaymentModule = _$ParentPaymentModule();
     gh.factory<_i92.StudentLiveConnector>(
       () => studentLiveModule.provideStudentLiveConnector(),
     );
@@ -262,6 +302,19 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i618.NoteApiClient>(
       () => notesReviewsModule.provideNoteApiClient(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i550.ParentAttendanceApiClient>(
+      () =>
+          parentAbsenceModule.provideParentAttendanceApiClient(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i321.ParentAbsenceApiClient>(
+      () => parentAbsenceModule.provideParentAbsenceApiClient(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i277.ChildFocusApi>(
+      () => parentAnalyticsModule.childFocusApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i314.ChildAiReportApi>(
+      () => parentAnalyticsModule.childAiReportApi(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i436.PublicProfileRepository>(
       () => publicProfileModule.providePublicProfileRepository(gh<_i361.Dio>()),
     );
@@ -291,6 +344,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i123.MessagesApiClient>(
       () => messagesModule.provideMessagesApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i462.ParentInvitationApiClient>(
+      () =>
+          parentFamilyModule.provideParentInvitationApiClient(gh<_i361.Dio>()),
+    );
+    gh.factory<_i590.ParentTimetableApiClient>(
+      () => parentTimetableModule.provideParentTimetableApiClient(
+        gh<_i361.Dio>(),
+      ),
     );
     gh.factory<_i175.StudentRecordsApiClient>(
       () =>
@@ -342,9 +404,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i933.ParentHomeApiClient>(),
       ),
     );
-    gh.lazySingleton<_i481.ParentPaymentRepository>(
-      () => repositoryModule.provideParentPaymentRepository(
-        gh<_i933.ParentHomeApiClient>(),
+    gh.lazySingleton<_i116.ChildFocusRepository>(
+      () =>
+          parentAnalyticsModule.childFocusRepository(gh<_i277.ChildFocusApi>()),
+    );
+    gh.lazySingleton<_i623.ChildAbsenceRepository>(
+      () => parentAbsenceModule.provideChildAbsenceRepository(
+        gh<_i321.ParentAbsenceApiClient>(),
       ),
     );
     gh.factory<_i510.ParentLearningBloc>(
@@ -394,8 +460,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i451.LeaderboardRepository>(),
       ),
     );
+    gh.lazySingleton<_i497.ParentInvitationRepository>(
+      () => parentFamilyModule.provideParentInvitationRepository(
+        gh<_i462.ParentInvitationApiClient>(),
+      ),
+    );
+    gh.lazySingleton<_i1020.ChildAttendanceRepository>(
+      () => parentAbsenceModule.provideChildAttendanceRepository(
+        gh<_i550.ParentAttendanceApiClient>(),
+      ),
+    );
     gh.lazySingleton<_i288.NoteRepository>(
       () => notesReviewsModule.provideNoteRepository(gh<_i618.NoteApiClient>()),
+    );
+    gh.factoryParam<_i195.ChildFocusCubit, String, dynamic>(
+      (childId, _) => parentAnalyticsModule.childFocusCubit(
+        gh<_i116.ChildFocusRepository>(),
+        childId,
+      ),
     );
     gh.factory<_i549.ContestListCubit>(
       () =>
@@ -435,6 +517,22 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i436.PublicProfileRepository>(),
       ),
     );
+    gh.lazySingleton<_i481.ParentPaymentRepository>(
+      () => parentPaymentModule.parentPaymentRepository(
+        gh<_i933.ParentHomeApiClient>(),
+        gh<_i361.Dio>(),
+      ),
+    );
+    gh.lazySingleton<_i527.ChildAiReportRepository>(
+      () => parentAnalyticsModule.childAiReportRepository(
+        gh<_i314.ChildAiReportApi>(),
+      ),
+    );
+    gh.lazySingleton<_i128.ParentScheduleTimetableRepository>(
+      () => parentTimetableModule.provideParentScheduleTimetableRepository(
+        gh<_i590.ParentTimetableApiClient>(),
+      ),
+    );
     gh.lazySingleton<_i450.FriendsRepository>(
       () =>
           friendsModule.provideFriendsRepository(gh<_i550.FriendsApiClient>()),
@@ -459,6 +557,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i584.AuthRepository>(),
         gh<_i340.LastAccessedCourseStorage>(),
         gh<_i673.QuizResultStorage>(),
+      ),
+    );
+    gh.factoryParam<_i471.ChildAiReportCubit, String, dynamic>(
+      (childId, _) => parentAnalyticsModule.childAiReportCubit(
+        gh<_i527.ChildAiReportRepository>(),
+        childId,
       ),
     );
     gh.factory<_i600.BookmarkBloc>(
@@ -489,6 +593,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i962.StudentRepository>(),
         gh<_i1065.CourseRepository>(),
         gh<_i691.WishlistRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i1018.ParentTeacherContactsRepository>(
+      () => parentFamilyModule.provideParentTeacherContactsRepository(
+        gh<_i584.AuthRepository>(),
+        gh<_i933.ParentHomeApiClient>(),
       ),
     );
     gh.factory<_i144.HomeBloc>(
@@ -538,6 +648,10 @@ class _$LeaderboardModule extends _i27.LeaderboardModule {}
 
 class _$NotesReviewsModule extends _i808.NotesReviewsModule {}
 
+class _$ParentAbsenceModule extends _i656.ParentAbsenceModule {}
+
+class _$ParentAnalyticsModule extends _i523.ParentAnalyticsModule {}
+
 class _$PublicProfileModule extends _i201.PublicProfileModule {}
 
 class _$WalletModule extends _i904.WalletModule {}
@@ -548,8 +662,14 @@ class _$DiscussionsModule extends _i1062.DiscussionsModule {}
 
 class _$GroupsModule extends _i266.GroupsModule {}
 
+class _$ParentFamilyModule extends _i1025.ParentFamilyModule {}
+
+class _$ParentTimetableModule extends _i519.ParentTimetableModule {}
+
 class _$StudentRecordsModule extends _i551.StudentRecordsModule {}
 
 class _$TeacherProfileModule extends _i802.TeacherProfileModule {}
 
 class _$BlocModule extends _i125.BlocModule {}
+
+class _$ParentPaymentModule extends _i318.ParentPaymentModule {}

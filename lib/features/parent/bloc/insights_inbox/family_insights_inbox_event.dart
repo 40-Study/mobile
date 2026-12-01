@@ -16,7 +16,6 @@ class FamilyInsightsInboxStarted extends FamilyInsightsInboxEvent {
   List<Object?> get props => [initialChildId];
 }
 
-
 class FamilyInsightsInboxChildFilterChanged extends FamilyInsightsInboxEvent {
   const FamilyInsightsInboxChildFilterChanged(this.childId);
 
@@ -24,19 +23,6 @@ class FamilyInsightsInboxChildFilterChanged extends FamilyInsightsInboxEvent {
 
   @override
   List<Object?> get props => [childId];
-}
-
-class FamilyInsightsInboxMarkAllAsRead extends FamilyInsightsInboxEvent {
-  const FamilyInsightsInboxMarkAllAsRead();
-}
-
-class FamilyInsightsInboxSendEncouraged extends FamilyInsightsInboxEvent {
-  const FamilyInsightsInboxSendEncouraged(this.insightId);
-
-  final String insightId;
-
-  @override
-  List<Object?> get props => [insightId];
 }
 
 class FamilyInsightsInboxRefreshed extends FamilyInsightsInboxEvent {

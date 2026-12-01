@@ -667,8 +667,10 @@ void main() {
         expect(client.channels, {'conversation:$convId': 1});
         expect(client.connectCalls, greaterThan(0));
         total = 3;
+        // Listen trước khi emit, chờ state thay vì delay cố định (tránh flaky)
+        final refreshed = cubit.stream.firstWhere((s) => s.total == 3);
         client.emit('conversation_message', messageJson(id: 'z'));
-        await _settle(40);
+        await refreshed.timeout(const Duration(seconds: 5));
         expect(cubit.state.total, 3);
         await cubit.close();
         expect(client.channels, isEmpty);

@@ -6427,4 +6427,714 @@ class AppLocalizationsVi extends AppLocalizations {
   String studentGroupUnbanMessage(String name) {
     return '$name sẽ có thể tham gia lại nhóm.';
   }
+
+  @override
+  String get parentP3AnalyticsTitle => 'Phân tích học tập';
+
+  @override
+  String get parentP3AnalyticsEntrySubtitle =>
+      'Thời gian học và mức tập trung theo kỳ';
+
+  @override
+  String get parentP3StudyMinutesTitle => 'Thời gian học (phút)';
+
+  @override
+  String get parentP3FocusScoreTitle => 'Điểm tập trung (0–100)';
+
+  @override
+  String get parentP3TotalMinutes => 'Tổng thời gian học';
+
+  @override
+  String get parentP3AverageFocus => 'TB điểm tập trung';
+
+  @override
+  String parentP3MinutesValue(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String parentP3HoursMinutesValue(int hours, int minutes) {
+    return '$hours giờ $minutes phút';
+  }
+
+  @override
+  String get parentP3NoData => 'Chưa có dữ liệu';
+
+  @override
+  String get parentP3NoFocusDataHint =>
+      'Số liệu sẽ hiện khi con học bài video trên hệ thống.';
+
+  @override
+  String get parentP3NoFocusScore =>
+      'Chưa có phiên học đủ dài trong kỳ này để tính mức tập trung.';
+
+  @override
+  String get parentP3FocusNote =>
+      'Điểm 0–100 tính tự động theo quy tắc từ hành vi khi xem bài video (thời gian xem, chuyển tab, ngừng thao tác).';
+
+  @override
+  String get parentP3Unavailable =>
+      'Tính năng này tạm thời chưa khả dụng. Vui lòng thử lại sau.';
+
+  @override
+  String get parentP3RateLimited =>
+      'Bạn thao tác quá nhanh, vui lòng thử lại sau ít giây.';
+
+  @override
+  String get parentP3StaleData =>
+      'Không cập nhật được số liệu mới, đang hiển thị dữ liệu trước đó.';
+
+  @override
+  String get parentP3ByBucketTitle => 'CHI TIẾT THEO MỐC';
+
+  @override
+  String get parentP3NoScore => 'Không có điểm';
+
+  @override
+  String get parentP3PeriodLabel => 'Kỳ thống kê';
+
+  @override
+  String get parentP3AiReportTitle => 'Báo cáo nhận xét';
+
+  @override
+  String get parentP3AiReportEntrySubtitle =>
+      'Nhận xét tự động về chuyên cần, tập trung và tiến độ';
+
+  @override
+  String get parentP3AiReportRefresh => 'Làm mới';
+
+  @override
+  String get parentP3AiReportGenerating => 'Đang tổng hợp báo cáo…';
+
+  @override
+  String get parentP3AiReportUnavailable =>
+      'Chưa có báo cáo nhận xét cho kỳ này. Báo cáo được tạo khi con có đủ dữ liệu học tập.';
+
+  @override
+  String parentP3AiReportUpdatedAt(String time) {
+    return 'Cập nhật $time';
+  }
+
+  @override
+  String get parentP3AiReportSourceRule =>
+      'Tổng hợp tự động theo quy tắc cố định từ điểm số, điểm danh và thời gian học của con. Giảng viên không viết tay báo cáo này.';
+
+  @override
+  String parentP3AiReportSourceOther(String source) {
+    return 'Nguồn: $source';
+  }
+
+  @override
+  String get parentP3RiskLow => 'Nguy cơ bỏ dở: thấp';
+
+  @override
+  String get parentP3RiskMedium => 'Nguy cơ bỏ dở: trung bình';
+
+  @override
+  String get parentP3RiskHigh => 'Nguy cơ bỏ dở: cao';
+
+  @override
+  String get parentP3MetricAttendance => 'Chuyên cần';
+
+  @override
+  String get parentP3MetricAttitude => 'Thái độ học';
+
+  @override
+  String get parentP3MetricFocus => 'Mức tập trung';
+
+  @override
+  String get parentP3MetricProgress => 'Tiến độ so với mục tiêu';
+
+  @override
+  String parentP3FocusOutOf100(String value) {
+    return '$value/100';
+  }
+
+  @override
+  String get parentP1InsightsInboxSubtitle =>
+      'Xu hướng học tập theo tuần của từng con';
+
+  @override
+  String get parentP1TimetableTitle => 'Thời khoá biểu hằng tuần';
+
+  @override
+  String get parentP1TimetableEmpty => 'Chưa có dữ liệu thời khoá biểu';
+
+  @override
+  String get parentP1TimetableDenied =>
+      'Bạn chưa được cấp quyền xem lịch học của con';
+
+  @override
+  String get parentP1TimetableLoadFailed => 'Không tải được thời khoá biểu';
+
+  @override
+  String get parentP1TimetableRetry => 'Thử lại';
+
+  @override
+  String parentP1TimetableRoom(String room) {
+    return 'Phòng $room';
+  }
+
+  @override
+  String parentP1TimetableUntil(String date) {
+    return 'Đến $date';
+  }
+
+  @override
+  String parentP1TimetableFrom(String date) {
+    return 'Từ $date';
+  }
+
+  @override
+  String get parentP4HeaderCategory => 'HỌC VỤ & TÀI CHÍNH';
+
+  @override
+  String get parentP4HeaderTitle => 'Học phí';
+
+  @override
+  String get parentP4SummaryTitle => 'Tổng quan học phí';
+
+  @override
+  String get parentP4SummaryPaid => 'Đã thanh toán';
+
+  @override
+  String get parentP4SummaryPending => 'Chờ thanh toán';
+
+  @override
+  String get parentP4SummaryOverdue => 'Quá hạn';
+
+  @override
+  String get parentP4SummaryPartial =>
+      'Chỉ tính các đơn gần nhất. Xem đầy đủ trên web.';
+
+  @override
+  String get parentP4SectionPending => 'ĐƠN CHỜ THANH TOÁN';
+
+  @override
+  String get parentP4SectionRecent => 'ĐƠN GẦN ĐÂY';
+
+  @override
+  String get parentP4AllOrders => 'Tất cả đơn';
+
+  @override
+  String get parentP4Empty => 'Con chưa có đơn khoá học nào.';
+
+  @override
+  String get parentP4EmptyFiltered => 'Không có đơn nào ở trạng thái này.';
+
+  @override
+  String get parentP4PayOnWeb => 'Thanh toán trên web';
+
+  @override
+  String get parentP4PayOnWebHint =>
+      'Ứng dụng chỉ hiển thị học phí. Vui lòng đăng nhập 40Study trên web để thanh toán.';
+
+  @override
+  String get parentP4ReceiptOnWeb => 'Tải biên lai trên web';
+
+  @override
+  String get parentP4ReceiptHint =>
+      'Biên lai PDF được tải trên web 40Study, mục Học phí của con.';
+
+  @override
+  String get parentP4OpenWebFailed => 'Không mở được trình duyệt.';
+
+  @override
+  String get parentP4StatePending => 'Chưa thanh toán';
+
+  @override
+  String get parentP4StateSuccess => 'Đã thanh toán';
+
+  @override
+  String get parentP4StateFailed => 'Không thành công';
+
+  @override
+  String get parentP4StateUnknown => 'Đang đối soát';
+
+  @override
+  String get parentP4HintPending =>
+      'Đơn đang chờ thanh toán. Bạn có thể thanh toán hộ con trên web.';
+
+  @override
+  String get parentP4HintSuccess =>
+      'Đơn đã được thanh toán và khoá học đã có trong tài khoản của con.';
+
+  @override
+  String get parentP4HintFailed =>
+      'Đơn đã huỷ hoặc hết hạn. Con cần tạo đơn mới nếu vẫn muốn mua.';
+
+  @override
+  String get parentP4HintUnknown =>
+      'Hệ thống đang đối chiếu với ngân hàng. Nếu đã chuyển khoản, đừng chuyển lại.';
+
+  @override
+  String get parentP4StatusPending => 'Chờ thanh toán';
+
+  @override
+  String get parentP4StatusProcessing => 'Đang chờ chuyển khoản';
+
+  @override
+  String get parentP4StatusCompleted => 'Hoàn tất';
+
+  @override
+  String get parentP4StatusCancelled => 'Đã huỷ';
+
+  @override
+  String get parentP4StatusRefunded => 'Đã hoàn tiền';
+
+  @override
+  String get parentP4StatusExpired => 'Hết hạn';
+
+  @override
+  String get parentP4StatusUnknown => 'Không rõ';
+
+  @override
+  String get parentP4FilterAll => 'Tất cả';
+
+  @override
+  String get parentP4OrderDetail => 'Chi tiết đơn';
+
+  @override
+  String get parentP4Detail => 'Chi tiết';
+
+  @override
+  String get parentP4Courses => 'KHOÁ HỌC';
+
+  @override
+  String get parentP4Class => 'Lớp';
+
+  @override
+  String get parentP4Subtotal => 'Tạm tính';
+
+  @override
+  String get parentP4Discount => 'Giảm giá';
+
+  @override
+  String get parentP4Total => 'Tổng cộng';
+
+  @override
+  String get parentP4PaidAt => 'Thanh toán lúc';
+
+  @override
+  String get parentP4HoldUntil => 'Hạn giữ chỗ';
+
+  @override
+  String get parentP4Reconciling =>
+      'Hệ thống đang đối chiếu với ngân hàng. Nếu đã chuyển khoản, đừng chuyển lại.';
+
+  @override
+  String get parentP4LatePayment =>
+      'Đã nhận tiền sau hạn. Bộ phận hỗ trợ sẽ hoàn tiền, không cần trả lại.';
+
+  @override
+  String get parentP4BankUnavailable =>
+      'Chưa tra được ngân hàng, vui lòng kiểm tra lại sau.';
+
+  @override
+  String get parentP4StaleDetail =>
+      'Chưa cập nhật được chi tiết đơn, đang hiển thị dữ liệu đã tải.';
+
+  @override
+  String get parentP4OrderNotFound => 'Không tìm thấy đơn hàng này của con.';
+
+  @override
+  String get parentP4NoData => 'Chưa có dữ liệu';
+
+  @override
+  String parentP4OrderNumber(String number) {
+    return 'Đơn $number';
+  }
+
+  @override
+  String parentP4CreatedAt(String time) {
+    return 'Tạo lúc $time';
+  }
+
+  @override
+  String parentP4OrderCount(int count) {
+    return '$count đơn';
+  }
+
+  @override
+  String parentP4PermissionDenied(String name) {
+    return '$name chưa bật quyền \"Thanh toán\" cho phụ huynh nên chưa xem được học phí. Nhờ con bật trong mục Gia đình của tài khoản con.';
+  }
+
+  @override
+  String get parentP2SectionTitle => 'Theo dõi học tập';
+
+  @override
+  String get parentP2AttendanceEntrySubtitle => 'Buổi học và tỉ lệ chuyên cần';
+
+  @override
+  String get parentP2AbsenceEntrySubtitle => 'Gửi và theo dõi đơn xin phép';
+
+  @override
+  String get parentP2AttendanceTitle => 'Điểm danh';
+
+  @override
+  String get parentP2AttendanceRate => 'Tỉ lệ chuyên cần';
+
+  @override
+  String get parentP2AttendanceTotal => 'Tổng buổi';
+
+  @override
+  String get parentP2AttendancePresent => 'Có mặt';
+
+  @override
+  String get parentP2AttendanceLate => 'Trễ';
+
+  @override
+  String get parentP2AttendanceAbsent => 'Vắng';
+
+  @override
+  String get parentP2AttendanceExcused => 'Có phép';
+
+  @override
+  String get parentP2AttendanceUnknown => 'Chưa rõ';
+
+  @override
+  String parentP2AttendanceLateMinutes(int minutes) {
+    return 'Trễ $minutes phút';
+  }
+
+  @override
+  String parentP2AttendanceCheckIn(String time) {
+    return 'Vào lúc $time';
+  }
+
+  @override
+  String parentP2SessionNumber(int number) {
+    return 'Buổi $number';
+  }
+
+  @override
+  String get parentP2AttendanceEmpty => 'Chưa có dữ liệu điểm danh.';
+
+  @override
+  String get parentP2NoData => 'Chưa có dữ liệu';
+
+  @override
+  String get parentP2LoadMore => 'Xem thêm';
+
+  @override
+  String parentP2ShowingCount(int shown, int total) {
+    return 'Đang hiện $shown/$total buổi';
+  }
+
+  @override
+  String get parentP2UnknownClass => 'Lớp học';
+
+  @override
+  String get parentP2ErrorNoPermission =>
+      'Bạn chưa được cấp quyền xem mục này của con.';
+
+  @override
+  String get parentP2ErrorNotLinked =>
+      'Liên kết với con chưa được kích hoạt hoặc đã bị huỷ.';
+
+  @override
+  String get parentP2ErrorLoad => 'Không tải được dữ liệu. Vui lòng thử lại.';
+
+  @override
+  String get parentP2ErrorSessionCancelled =>
+      'Buổi học đã bị huỷ, không cần xin phép.';
+
+  @override
+  String get parentP2ErrorDuplicate => 'Đã có đơn đang chờ duyệt cho buổi này.';
+
+  @override
+  String get parentP2ErrorAlreadyApproved =>
+      'Buổi này đã được giáo viên cho phép vắng.';
+
+  @override
+  String get parentP2ErrorNotPending => 'Đơn này đã được xử lý, không thể huỷ.';
+
+  @override
+  String get parentP2ErrorSessionNotFound =>
+      'Không tìm thấy buổi học này của con.';
+
+  @override
+  String get parentP2ErrorRequestNotFound => 'Không tìm thấy đơn xin phép.';
+
+  @override
+  String get parentP2ErrorValidation =>
+      'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.';
+
+  @override
+  String get parentP2ErrorSubmit => 'Chưa gửi được đơn, vui lòng thử lại.';
+
+  @override
+  String get parentP2ErrorCancel => 'Chưa huỷ được đơn, vui lòng thử lại.';
+
+  @override
+  String get parentP2AbsenceTitle => 'Xin phép vắng';
+
+  @override
+  String get parentP2AbsenceCreate => 'Tạo đơn';
+
+  @override
+  String get parentP2AbsenceFilterAll => 'Tất cả';
+
+  @override
+  String get parentP2AbsencePending => 'Chờ duyệt';
+
+  @override
+  String get parentP2AbsenceApproved => 'Đã cho phép';
+
+  @override
+  String get parentP2AbsenceRejected => 'Bị từ chối';
+
+  @override
+  String get parentP2AbsenceCancelledStatus => 'Đã huỷ';
+
+  @override
+  String get parentP2AbsenceUnknownStatus => 'Không rõ';
+
+  @override
+  String get parentP2AbsenceEmpty => 'Chưa có đơn xin phép nào.';
+
+  @override
+  String get parentP2AbsenceEmptyFiltered =>
+      'Không có đơn nào ở trạng thái này.';
+
+  @override
+  String parentP2AbsenceReason(String reason) {
+    return 'Lý do: $reason';
+  }
+
+  @override
+  String parentP2AbsenceReviewNote(String note) {
+    return 'Giáo viên ghi chú: $note';
+  }
+
+  @override
+  String parentP2AbsenceSentAt(String time) {
+    return 'Gửi lúc $time';
+  }
+
+  @override
+  String get parentP2AbsenceCancelAction => 'Huỷ đơn';
+
+  @override
+  String get parentP2AbsenceCancelConfirmTitle => 'Huỷ đơn xin phép?';
+
+  @override
+  String get parentP2AbsenceCancelConfirmBody =>
+      'Giáo viên sẽ không duyệt đơn này nữa. Bạn có thể gửi đơn mới sau.';
+
+  @override
+  String get parentP2AbsenceKeep => 'Giữ lại';
+
+  @override
+  String get parentP2AbsenceCancelledNotice => 'Đã huỷ đơn xin phép.';
+
+  @override
+  String get parentP2AbsenceCreatedNotice => 'Đã gửi đơn xin phép.';
+
+  @override
+  String get parentP2FormTitle => 'Tạo đơn xin phép';
+
+  @override
+  String get parentP2FormSessionLabel => 'Chọn buổi học';
+
+  @override
+  String get parentP2FormNoSessions =>
+      'Con chưa có buổi học nào sắp tới để xin phép.';
+
+  @override
+  String get parentP2FormSessionRequested => 'Đã có đơn cho buổi này';
+
+  @override
+  String get parentP2FormReasonLabel => 'Lý do';
+
+  @override
+  String get parentP2FormReasonHint => 'Ví dụ: Con bị sốt, xin nghỉ buổi này.';
+
+  @override
+  String get parentP2FormReasonRequired => 'Vui lòng nhập lý do.';
+
+  @override
+  String parentP2FormReasonTooLong(int max) {
+    return 'Lý do tối đa $max ký tự.';
+  }
+
+  @override
+  String get parentP2FormSessionRequired => 'Vui lòng chọn buổi học.';
+
+  @override
+  String get parentP2FormSubmit => 'Gửi đơn';
+
+  @override
+  String get parentP2FormHelper =>
+      'Chỉ chọn được buổi chưa bắt đầu. Giáo viên của lớp sẽ duyệt đơn.';
+
+  @override
+  String get parentP5MessageTeacher => 'Nhắn giáo viên';
+
+  @override
+  String get parentP5TeacherContactsTitle => 'Giáo viên của con';
+
+  @override
+  String get parentP5TeacherContactsHint =>
+      'Chọn giáo viên để bắt đầu trò chuyện.';
+
+  @override
+  String get parentP5TeacherContactsNoCourses =>
+      'Con chưa tham gia khoá học nào nên chưa có giáo viên để nhắn.';
+
+  @override
+  String get parentP5TeacherContactsMissingInstructor =>
+      'Các khoá học của con chưa có thông tin giáo viên.';
+
+  @override
+  String get parentP5TeacherContactsLoadFailed =>
+      'Không tải được danh sách giáo viên.';
+
+  @override
+  String get parentP5TeacherFallbackName => 'Giáo viên';
+
+  @override
+  String parentP5TeacherContext(String course, String child) {
+    return '$course (con: $child)';
+  }
+
+  @override
+  String get parentP5Retry => 'Thử lại';
+
+  @override
+  String get parentP5InvitationsTitle => 'Lời mời từ con';
+
+  @override
+  String parentP5InvitationInvitesYou(String relationship) {
+    return 'mời bạn làm $relationship';
+  }
+
+  @override
+  String get parentP5InvitationUnknownChild => 'Học viên';
+
+  @override
+  String get parentP5InvitationAccept => 'Chấp nhận';
+
+  @override
+  String get parentP5InvitationReject => 'Từ chối';
+
+  @override
+  String get parentP5InvitationRejectTitle => 'Từ chối lời mời?';
+
+  @override
+  String parentP5InvitationRejectContent(String name) {
+    return 'Từ chối lời mời của $name? Con có thể mời lại sau.';
+  }
+
+  @override
+  String get parentP5InvitationAccepted =>
+      'Đã chấp nhận lời mời. Con đã được liên kết.';
+
+  @override
+  String get parentP5InvitationRejected => 'Đã từ chối lời mời.';
+
+  @override
+  String get parentP5InvitationRespondFailed =>
+      'Không phản hồi được lời mời. Vui lòng thử lại.';
+
+  @override
+  String get parentP5InvitationsLoadFailed => 'Không tải được lời mời từ con.';
+
+  @override
+  String get parentP5InvitationExpired => 'Đã hết hạn';
+
+  @override
+  String parentP5InvitationExpiresInDays(int count) {
+    return 'Còn $count ngày';
+  }
+
+  @override
+  String get parentP1ScheduleOngoing => 'Đang diễn ra';
+
+  @override
+  String parentP1ScheduleStartsInMinutes(int count) {
+    return 'Bắt đầu sau $count phút';
+  }
+
+  @override
+  String parentP1ScheduleStartsInHours(int count) {
+    return 'Bắt đầu sau $count giờ';
+  }
+
+  @override
+  String get parentP5MsgNotAllowed =>
+      'Bạn chưa nhắn được giáo viên này. Kiểm tra con còn liên kết và liên kết cho phép liên hệ giáo viên.';
+
+  @override
+  String parentP5InvitationExpiresInHours(int count) {
+    return 'Còn $count giờ';
+  }
+
+  @override
+  String get parentP2StaleData => 'Chưa làm mới được, dữ liệu có thể đã cũ.';
+
+  @override
+  String get parentP2SessionPast => 'Đã diễn ra';
+
+  @override
+  String get parentP2MessageTeacherSubtitle =>
+      'Trò chuyện với giáo viên của con';
+
+  @override
+  String get parentP4LoadMore => 'Xem thêm';
+
+  @override
+  String parentP4ReconcilingNote(int count) {
+    return 'Có $count đơn đang đối soát với ngân hàng, đã tính vào Chờ thanh toán.';
+  }
+
+  @override
+  String get parentP4Tax => 'Thuế';
+
+  @override
+  String get parentP1InsightGradesDenied => 'Bạn chưa được cấp quyền xem điểm';
+
+  @override
+  String get parentP1InsightAttendanceDenied =>
+      'Bạn chưa được cấp quyền xem điểm danh';
+
+  @override
+  String parentP1ScheduleRoom(String room) {
+    return 'Phòng học $room';
+  }
+
+  @override
+  String get parentP1ScheduleAtCampus => 'Tại cơ sở';
+
+  @override
+  String get parentP1ScheduleOnline => 'Trực tuyến';
+
+  @override
+  String get parentP1UpcomingTitle => 'HÔM NAY / TIẾP THEO';
+
+  @override
+  String parentP1UpcomingSessionCount(int count) {
+    return '$count ca học';
+  }
+
+  @override
+  String get parentP1UpcomingLoadFailed => 'Không thể tải lịch học lúc này';
+
+  @override
+  String get parentP1UpcomingEmptyTitle => 'Chưa có buổi học sắp tới';
+
+  @override
+  String get parentP1UpcomingEmptyMessage =>
+      'Khi lớp của con có lịch mới, buổi học sẽ hiện ở đây.';
+
+  @override
+  String get parentP1UpcomingViewFull => 'Xem lịch học đầy đủ';
+
+  @override
+  String get parentP1TimetableLiveTitle => 'Buổi trực tuyến sắp tới';
+
+  @override
+  String get parentP1TimetableNotLinked =>
+      'Con chưa được liên kết hoặc liên kết chưa kích hoạt';
 }

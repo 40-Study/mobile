@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -48,7 +49,8 @@ class ParentHomeHeader extends StatelessWidget {
         final isAuth = state is AuthAuthenticated;
         final user = isAuth ? state.user : null;
         final displayName = user?.fullName ?? user?.username ?? 'PH';
-        final greetingText = titleOverride ??
+        final greetingText =
+            titleOverride ??
             getDynamicGreeting(user?.fullName ?? user?.username);
 
         return Container(
@@ -103,6 +105,9 @@ class ParentHomeHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              // Tin nhắn (B6) trước chuông, cùng màu icon header
+              ParentMessagesButton(color: cs.slate700),
+              AppSpacing.hGap4,
               Badge(
                 isLabelVisible: hasUnreadNotifications,
                 backgroundColor: AchievementColors.red,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/data/models/models.dart';
@@ -6,6 +7,7 @@ import 'package:study/features/parent/presentation/home/widgets/home_section_ske
 import 'package:study/features/parent/presentation/home/widgets/section_error_card.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Mục "Hôm nay / Tiếp theo": lịch học sắp tới.
@@ -43,19 +45,10 @@ class UpcomingScheduleSection extends StatefulWidget {
 class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
   bool _isExpanded = true;
 
-  String _formattedDate() {
-    final now = DateTime.now();
-    const days = [
-      'Thứ Hai',
-      'Thứ Ba',
-      'Thứ Tư',
-      'Thứ Năm',
-      'Thứ Sáu',
-      'Thứ Bảy',
-      'Chủ Nhật',
-    ];
-    final dayName = days[now.weekday - 1];
-    return '$dayName, ${now.day} Th${now.month}';
+  String _formattedDate(BuildContext context) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final text = DateFormat.MMMEd(locale).format(DateTime.now());
+    return text[0].toUpperCase() + text.substring(1);
   }
 
   @override
@@ -85,7 +78,9 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
 
     if (widget.status == HomeSectionStatus.failure) {
       return SectionErrorCard(
-        message: widget.errorMessage ?? 'Không thể tải lịch học lúc này',
+        message:
+            widget.errorMessage ??
+            AppLocalizations.of(context)!.parentP1UpcomingLoadFailed,
         onRetry: widget.onRetry ?? () {},
       );
     }
@@ -100,11 +95,9 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
         ),
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cs.surfaceContainerLowest,
           borderRadius: AppRadius.borderLg,
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
           boxShadow: [
             BoxShadow(
               color: cs.shadow.withValues(alpha: 0.05),
@@ -122,7 +115,6 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
     // Nếu chọn "Tất cả các con" (selectedChildId == null)
     // -> nhóm ca học theo từng con
     if (widget.selectedChildId == null && widget.children.isNotEmpty) {
-
       final childrenWithSchedules = <Widget>[];
       final renderedSchedules = <ParentScheduleItem>{};
 
@@ -146,7 +138,9 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
                     ),
                     child: ChildGroupSubHeader(
                       child: child,
-                      countLabel: '${childSchedules.length} ca học',
+                      countLabel: AppLocalizations.of(
+                        context,
+                      )!.parentP1UpcomingSessionCount(childSchedules.length),
                     ),
                   ),
                   for (final item in childSchedules)
@@ -157,16 +151,7 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
                         AppSpacing.lg,
                         0,
                       ),
-                      child: ParentScheduleCard(
-                        session: item.toSession(),
-                        onTap: widget.onScheduleTap != null
-                            ? () => widget.onScheduleTap!(item)
-                            : () => ParentSessionDetailScreen.open(
-                                  context,
-                                  session: item.toSession(),
-                                  child: child,
-                                ),
-                      ),
+                      child: _buildCard(context, item),
                     ),
                 ],
               ),
@@ -190,15 +175,7 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
                     AppSpacing.lg,
                     0,
                   ),
-                  child: ParentScheduleCard(
-                    session: item.toSession(),
-                    onTap: widget.onScheduleTap != null
-                        ? () => widget.onScheduleTap!(item)
-                        : () => ParentSessionDetailScreen.open(
-                              context,
-                              session: item.toSession(),
-                            ),
-                  ),
+                  child: _buildCard(context, item),
                 ),
             ],
           ),
@@ -221,20 +198,90 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
               AppSpacing.lg,
               0,
             ),
-            child: ParentScheduleCard(
-              session: widget.schedules[i].toSession(),
-              onTap: widget.onScheduleTap != null
-                  ? () => widget.onScheduleTap!(widget.schedules[i])
-                  : () => ParentSessionDetailScreen.open(
-                        context,
-                        session: widget.schedules[i].toSession(),
-                      ),
-            ),
+            child: _buildCard(context, widget.schedules[i]),
           ),
       ],
     );
   }
 
+  // Card + nhãn thời gian thật (đang diễn ra / bắt đầu sau X / ngày giờ)
+  Widget _buildCard(BuildContext context, ParentScheduleItem item) {
+    final child = widget.children
+        .where((c) => c.id == item.childId)
+        .firstOrNull;
+    final l10n = AppLocalizations.of(context)!;
+    final room = item.locationOrLink.trim();
+    // Item API (có startAt) giữ raw phòng => dựng nhãn theo locale
+    final locationLabel = item.startAt == null
+        ? null
+        : room.isNotEmpty
+        ? l10n.parentP1ScheduleRoom(room)
+        : item.mode == ParentScheduleMode.online
+        ? l10n.parentP1ScheduleOnline
+        : l10n.parentP1ScheduleAtCampus;
+    final session = item.toSession(
+      fallbackChildName: child?.name,
+      fallbackBadgeColor: child?.badgeColor,
+      locationLabel: locationLabel,
+    );
+    final card = ParentScheduleCard(
+      session: session,
+      onTap: widget.onScheduleTap != null
+          ? () => widget.onScheduleTap!(item)
+          : () => ParentSessionDetailScreen.open(
+              context,
+              session: session,
+              child: child,
+            ),
+    );
+    final when = _whenLabel(context, item, DateTime.now());
+    if (when == null) return card;
+    final cs = Theme.of(context).colorScheme;
+    final ongoing =
+        item.statusAt(DateTime.now()) == ParentSessionStatus.inProgress;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Text(
+            when,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: ongoing ? TogetherSemanticColors.success : cs.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        card,
+      ],
+    );
+  }
+
+  /// null khi item không có thời điểm thật (dữ liệu demo).
+  static String? _whenLabel(
+    BuildContext context,
+    ParentScheduleItem item,
+    DateTime now,
+  ) {
+    final start = item.startAt;
+    if (start == null) return null;
+    final l10n = AppLocalizations.of(context)!;
+    if (item.statusAt(now) == ParentSessionStatus.inProgress) {
+      return l10n.parentP1ScheduleOngoing;
+    }
+    final diff = start.difference(now);
+    if (diff.inMinutes < 60) {
+      return l10n.parentP1ScheduleStartsInMinutes(
+        diff.inMinutes < 1 ? 1 : diff.inMinutes,
+      );
+    }
+    if (diff.inHours < 12) {
+      return l10n.parentP1ScheduleStartsInHours(diff.inHours);
+    }
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = DateFormat('EEEE, dd/MM · HH:mm', locale).format(start);
+    return date[0].toUpperCase() + date.substring(1);
+  }
 
   Widget _buildHeader(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -261,22 +308,27 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
                 ),
               ),
               AppSpacing.hGap8,
-              Text(
-                'HÔM NAY / TIẾP THEO',
-                style: tt.labelLarge?.copyWith(
-                  color: cs.slate900,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
-                  letterSpacing: 0.5,
+              // Expanded/Flexible để header không tràn khi chữ to
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.parentP1UpcomingTitle,
+                  style: tt.labelLarge?.copyWith(
+                    color: cs.slate900,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.5,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                _formattedDate(),
-                style: tt.labelSmall?.copyWith(
-                  color: cs.slate500,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  _formattedDate(context),
+                  textAlign: TextAlign.end,
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.slate500,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               AppSpacing.hGap8,
@@ -326,7 +378,7 @@ class _EmptyScheduleCard extends StatelessWidget {
           ),
           AppSpacing.vGap12,
           Text(
-            'Hôm nay không có ca học nào',
+            AppLocalizations.of(context)!.parentP1UpcomingEmptyTitle,
             style: tt.titleSmall?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
@@ -334,8 +386,7 @@ class _EmptyScheduleCard extends StatelessWidget {
           ),
           AppSpacing.vGap4,
           Text(
-            'Con không có lịch học trực tuyến hoặc tại cơ sở '
-            'hôm nay. Thời gian dành cho nghỉ ngơi hoặc tự ôn tập.',
+            AppLocalizations.of(context)!.parentP1UpcomingEmptyMessage,
             style: tt.bodySmall?.copyWith(color: cs.slate500, height: 1.5),
             textAlign: TextAlign.center,
           ),
@@ -349,7 +400,7 @@ class _EmptyScheduleCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Xem thời khóa biểu đầy đủ',
+                    AppLocalizations.of(context)!.parentP1UpcomingViewFull,
                     style: tt.labelMedium?.copyWith(
                       color: cs.blue600,
                       fontWeight: FontWeight.w600,

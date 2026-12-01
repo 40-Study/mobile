@@ -70,14 +70,7 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
     return Scaffold(
       backgroundColor: surfaceBg,
       body: SafeArea(
-        child: BlocConsumer<FamilyInsightsInboxBloc, FamilyInsightsInboxState>(
-          listenWhen: (prev, curr) =>
-              prev is FamilyInsightsInboxSuccess &&
-              curr is FamilyInsightsInboxSuccess &&
-              (curr.encouragedIds.length > prev.encouragedIds.length ||
-                  (curr.encourageFailure != null &&
-                      curr.encouragingIds.length < prev.encouragingIds.length)),
-          listener: _onEncourageResult,
+        child: BlocBuilder<FamilyInsightsInboxBloc, FamilyInsightsInboxState>(
           builder: (context, state) {
             return switch (state) {
               FamilyInsightsInboxInitial() ||
@@ -102,44 +95,6 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
     );
   }
 
-  // Báo kết quả chỉ sau khi repository trả về
-  void _onEncourageResult(
-    BuildContext context,
-    FamilyInsightsInboxState state,
-  ) {
-    if (state is! FamilyInsightsInboxSuccess) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final error = state.encourageFailure;
-    if (error != null) {
-      messenger.showSnackBar(
-        SnackBar(
-          backgroundColor: const Color(0xFFDC2626),
-          content: Text(
-            _failureMessage(
-              context,
-              error,
-              fallback:
-                  error is ServerFailure &&
-                      error.code == familyInsightsUnavailableCode
-                  ? AppLocalizations.of(context)!.parentInboxPraiseUnavailable
-                  : AppLocalizations.of(
-                      context,
-                    )!.parentInboxPraiseSimulationFailed,
-            ),
-          ),
-        ),
-      );
-      return;
-    }
-    messenger.showSnackBar(
-      SnackBar(
-        backgroundColor: const Color(0xFF16A34A),
-        content: Text(AppLocalizations.of(context)!.parentInboxPraiseSimulated),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   String _failureMessage(
     BuildContext context,
     Failure failure, {
@@ -154,11 +109,7 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        InsightsInboxAppBar(
-          totalChildrenCount: 2,
-          unreadCount: 0,
-          onBack: () => Navigator.pop(context),
-        ),
+        InsightsInboxAppBar(onBack: () => Navigator.pop(context)),
         const SizedBox(height: 16),
         const InsightsInboxSkeleton(),
       ],
@@ -223,11 +174,7 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
         slivers: [
           // 1. Header trên nền trắng (cuộn trôi theo trang)
           SliverToBoxAdapter(
-            child: InsightsInboxAppBar(
-              totalChildrenCount: state.children.length,
-              unreadCount: state.unreadCount,
-              onBack: () => Navigator.pop(context),
-            ),
+            child: InsightsInboxAppBar(onBack: () => Navigator.pop(context)),
           ),
 
           // 2. GHIM THANH CHỌN CON (Sticky Header đồng bộ FamilyScopeSelector)
@@ -302,17 +249,6 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
                       item: state.insights[i],
                       // Chưa có màn chi tiết insight => không mở giả
                       onActionTap: null,
-                      isEncouraging: state.encouragingIds.contains(
-                        state.insights[i].id,
-                      ),
-                      // Chưa có API gửi lời khen thật => chỉ bật cho demo
-                      onEncourageTap: state.insights[i].isPreview
-                          ? () => bloc.add(
-                              FamilyInsightsInboxSendEncouraged(
-                                state.insights[i].id,
-                              ),
-                            )
-                          : null,
                     ),
                   ],
 
@@ -339,7 +275,7 @@ class _FamilyInsightsInboxContent extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cs.surfaceContainerLowest,
           borderRadius: AppRadius.borderLg,
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         ),

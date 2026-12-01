@@ -17,10 +17,14 @@ class ConversationsScreen extends StatefulWidget {
     super.key,
     required this.viewerId,
     this.viewerName = '',
+    this.actions = const [],
   });
 
   final String viewerId;
   final String viewerName;
+
+  /// Action phụ trên AppBar (vd phụ huynh: nhắn giáo viên của con).
+  final List<Widget> actions;
 
   @override
   State<ConversationsScreen> createState() => _ConversationsScreenState();
@@ -91,7 +95,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.studentMsgTitle)),
+      appBar: AppBar(
+        title: Text(l10n.studentMsgTitle),
+        actions: widget.actions,
+      ),
       body: BlocListener<ConversationListCubit, ConversationListState>(
         listenWhen: (p, c) => p.actionSerial != c.actionSerial,
         listener: (context, state) {
