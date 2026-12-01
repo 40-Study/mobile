@@ -9,6 +9,7 @@ import 'package:study/features/teacher/presentation/earnings/teacher_earnings_sc
 import 'package:study/features/teacher/presentation/leave/teacher_leave_list_screen.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_professional_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
+import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
 
@@ -109,6 +110,17 @@ class TeacherHubScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
+                // Khóa học - chỉ hiện khi workplace = Cá nhân
+                if (organizationId == null)
+                  TeacherActionTile(
+                    icon: Icons.auto_stories_outlined,
+                    title: 'Khóa học của tôi',
+                    subtitle: 'Xem và quản lý khóa học cá nhân',
+                    onTap: () => teacherPush<void>(
+                      context,
+                      TeacherCoursesScreen(api: api),
+                    ),
+                  ),
                 TeacherActionTile(
                   icon: Icons.assignment_ind_outlined,
                   title: 'Hồ sơ chuyên môn',

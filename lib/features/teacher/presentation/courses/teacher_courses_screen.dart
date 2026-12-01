@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/advanced/teacher_contests_screen.dart';
-import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
-import 'package:study/features/teacher/presentation/profile/teacher_professional_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 
 import 'course_detail_screen.dart';
-import 'course_metadata_editor.dart';
 import 'widgets/teacher_course_card.dart';
 
 class TeacherCoursesScreen extends StatefulWidget {
@@ -46,21 +42,6 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
     if (mounted) _reload();
   }
 
-  Future<void> _professional() async {
-    try {
-      final application = await teacherLoadApplication(_api);
-      if (mounted)
-        await _open(
-          TeacherProfessionalScreen(api: _api, application: application),
-        );
-    } catch (error) {
-      if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(error))));
-    }
-  }
-
   void _clearFilters() {
     _search.clear();
     _status = '';
@@ -79,31 +60,9 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
             onPressed: _reload,
             icon: const Icon(Icons.refresh),
           ),
-          PopupMenuButton<String>(
-            tooltip: 'Quản lý giảng dạy',
-            onSelected: (value) {
-              switch (value) {
-                case 'profile':
-                  _professional();
-                case 'uploads':
-                  _open(TeacherVideoUploadScreen(api: _api));
-                case 'contests':
-                  _open(TeacherContestsScreen(api: _api));
-              }
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'profile', child: Text('Hồ sơ giảng dạy')),
-              PopupMenuItem(value: 'uploads', child: Text('Phiên tải video')),
-              PopupMenuItem(value: 'contests', child: Text('Cuộc thi của tôi')),
-            ],
-          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _open(CourseMetadataEditor(api: _api)),
-        icon: const Icon(Icons.add),
-        label: const Text('Tạo khóa học'),
-      ),
+      // FAB tạo khóa đã ẩn - chỉ tạo trên web
       body: Column(
         children: [
           Padding(
@@ -235,16 +194,12 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                         style: EmptyStateStyle.inline,
                         title: filtered
                             ? 'Không có khóa khớp bộ lọc'
-                            : 'Khóa học đầu tiên của bạn',
+                            : 'Chưa có khóa học',
                         message: filtered
                             ? 'Thử từ khóa khác hoặc bỏ bộ lọc để xem các khóa còn lại.'
-                            : 'Bắt đầu từ một chủ đề bạn muốn chia sẻ. Khóa học luôn thuộc tài khoản cá nhân, kể cả khi bạn làm việc tại tổ chức.',
-                        actionLabel: filtered
-                            ? 'Xóa bộ lọc'
-                            : 'Tạo khóa đầu tiên',
-                        onAction: filtered
-                            ? _clearFilters
-                            : () => _open(CourseMetadataEditor(api: _api)),
+                            : 'Tạo khóa học trên web để bắt đầu. Khóa học luôn thuộc tài khoản cá nhân.',
+                        actionLabel: filtered ? 'Xóa bộ lọc' : null,
+                        onAction: filtered ? _clearFilters : null,
                       );
                     if (index == 0)
                       return Padding(

@@ -5,7 +5,6 @@ import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart
 import 'package:study/theme/theme.dart';
 
 import 'course_form_widgets.dart';
-import 'course_metadata_editor.dart';
 import 'course_outline_screen.dart';
 import 'widgets/course_detail_header.dart';
 import 'widgets/course_outline_action.dart';
@@ -156,13 +155,14 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
       load: () => widget.api.get('/courses/${widget.courseId}'),
       builder: (context, raw) {
         final course = teacherMap(raw);
-        final writable = teacherCourseWritable(course);
+        // Mobile = read-only, luôn writable: false
+        const writable = false;
         final status = '${course['status'] ?? ''}';
         void openOutline() => _open(
           TeacherCourseOutlineScreen(
             api: widget.api,
             courseId: widget.courseId,
-            writable: writable,
+            writable: false,
           ),
         );
         return ListView(
@@ -173,9 +173,7 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
             CourseOutlineAction(writable: writable, onOpen: openOutline),
             AppSpacing.vGap24,
             CourseManagementActions(
-              writable: writable,
-              onEdit: () =>
-                  _open(CourseMetadataEditor(api: widget.api, course: course)),
+              // Mobile read-only: không có nút Edit
               onEnrollments: () => _open(
                 CourseEnrollments(api: widget.api, courseId: widget.courseId),
               ),
