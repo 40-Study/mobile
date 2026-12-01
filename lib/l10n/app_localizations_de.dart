@@ -5410,4 +5410,1269 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authEditProfileEmailVerified => 'Verified';
+
+  @override
+  String studentW1LessonHeaderTitle(int index, String title) {
+    return 'Lesson $index. $title';
+  }
+
+  @override
+  String get studentW1LessonBookmarkCourse => 'Save course';
+
+  @override
+  String get studentW1LessonUnbookmarkCourse => 'Remove course from saved';
+
+  @override
+  String get studentW1ContinueCourseCompleted => 'Course completed';
+
+  @override
+  String studentW1ContinueLessonMeta(int lesson, int minutes) {
+    return 'Lesson $lesson · $minutes min';
+  }
+
+  @override
+  String get studentW2CertificateLinkCopied =>
+      'Certificate verification link copied';
+
+  @override
+  String get studentW2CertificateCodeCopied => 'Certificate number copied';
+
+  @override
+  String get studentW2CertificateOpenFailed => 'Couldn\'t open the link';
+
+  @override
+  String get studentW2AcademicTitle1 => 'Novice Scholar';
+
+  @override
+  String get studentW2AcademicTitle2 => 'Proficient Novice';
+
+  @override
+  String get studentW2AcademicTitle3 => 'Rising Scholar';
+
+  @override
+  String get studentW2AcademicTitle4 => 'Steady Scholar';
+
+  @override
+  String get studentW2AcademicTitle5 => 'Elite Scholar';
+
+  @override
+  String get studentW2AcademicTitle6 => 'Honored Academician';
+
+  @override
+  String get studentW2AcademicTitle7 => 'Erudite Scholar';
+
+  @override
+  String get studentW2AcademicTitle8 => 'Master Scholar';
+
+  @override
+  String get studentW2AcademicTitle9 => 'ForteX Grand Scholar';
+
+  @override
+  String get studentW2AcademicShort1 => 'Novice';
+
+  @override
+  String get studentW2AcademicShort2 => 'Proficient';
+
+  @override
+  String get studentW2AcademicShort3 => 'Rising';
+
+  @override
+  String get studentW2AcademicShort4 => 'Steady';
+
+  @override
+  String get studentW2AcademicShort5 => 'Elite';
+
+  @override
+  String get studentW2AcademicShort6 => 'Honored';
+
+  @override
+  String get studentW2AcademicShort7 => 'Erudite';
+
+  @override
+  String get studentW2AcademicShort8 => 'Scholar';
+
+  @override
+  String get studentW2AcademicJourneyLabel => 'ACADEMIC JOURNEY';
+
+  @override
+  String get studentW2LevelRoadmapTitle => 'Level Progression Map';
+
+  @override
+  String get studentW2InProgress => 'In progress';
+
+  @override
+  String get studentW2AchievementHeaderLabel => 'HALL OF ACHIEVEMENTS';
+
+  @override
+  String get studentW2AchievementHeaderTitle => 'Achievements & Rewards';
+
+  @override
+  String get studentW2AchievementLoadFailed => 'Couldn\'t load achievements';
+
+  @override
+  String get studentW2BadgeCategoryEmpty => 'No badges in this category yet';
+
+  @override
+  String get studentW2BadgeNoDescription => 'No description yet';
+
+  @override
+  String get studentW2BadgeEarned => 'Earned';
+
+  @override
+  String get studentW2BadgeLocked => 'Locked';
+
+  @override
+  String get studentW2RecentBadgesEmptyTitle => 'No badges unlocked yet';
+
+  @override
+  String get studentW2RecentBadgesEmptyHint =>
+      'Complete lessons to earn your first badge!';
+
+  @override
+  String get studentW2HallOfFameLabel => 'HALL OF FAME';
+
+  @override
+  String get studentW2HallOfFameTitle => 'Student Honor Board';
+
+  @override
+  String studentW2BadgesUnlocked(int earned, int total) {
+    return 'Unlocked $earned/$total badges';
+  }
+
+  @override
+  String studentW2PercentComplete(int percent) {
+    return '$percent% complete';
+  }
+
+  @override
+  String get studentW2BadgePillLearning => '📚 Learning';
+
+  @override
+  String get studentW2BadgePillHabit => '⚡ Habits';
+
+  @override
+  String get studentW2BadgePillFeat => '⭐ Feats';
+
+  @override
+  String get studentW2TierPlatinum => 'Platinum tier';
+
+  @override
+  String get studentW2TierGold => 'Gold tier';
+
+  @override
+  String get studentW2TierSilver => 'Silver tier';
+
+  @override
+  String get studentW2TierBronze => 'Bronze tier';
+
+  @override
+  String studentW2AppVersion(String version, String build) {
+    return '$version ($build)';
+  }
+
+  @override
+  String get studentW2CopyCertificateCode => 'Copy certificate number';
+
+  @override
+  String get studentW2CopyFailed => 'Couldn\'t copy, please try again';
+
+  @override
+  String get studentFriendsTitle => 'Friends';
+
+  @override
+  String get studentFriendsTabFriends => 'Friends';
+
+  @override
+  String studentFriendsTabFriendsCount(int count) {
+    return 'Friends ($count)';
+  }
+
+  @override
+  String get studentFriendsTabRequests => 'Requests';
+
+  @override
+  String studentFriendsTabRequestsCount(int count) {
+    return 'Requests ($count)';
+  }
+
+  @override
+  String get studentFriendsTabSearch => 'Find people';
+
+  @override
+  String get studentFriendsTabBlocked => 'Blocked';
+
+  @override
+  String get studentFriendFilterHint => 'Search your friends';
+
+  @override
+  String get studentFriendEmpty =>
+      'You have no friends yet. Find classmates and send them a request.';
+
+  @override
+  String get studentFriendEmptyFiltered => 'No friends match your search';
+
+  @override
+  String get studentFriendFindPeople => 'Find friends';
+
+  @override
+  String get studentFriendRequestsIncoming => 'Received';
+
+  @override
+  String get studentFriendRequestsOutgoing => 'Sent';
+
+  @override
+  String get studentFriendRequestsIncomingEmpty => 'No friend requests yet';
+
+  @override
+  String get studentFriendRequestsOutgoingEmpty => 'No pending sent requests';
+
+  @override
+  String get studentFriendBlockedEmpty => 'You haven\'t blocked anyone';
+
+  @override
+  String get studentFriendSearchHint => 'Search students by name';
+
+  @override
+  String studentFriendSearchMinChars(int count) {
+    return 'Type at least $count characters to search';
+  }
+
+  @override
+  String get studentFriendSearchEmpty => 'No matching students found';
+
+  @override
+  String get studentFriendAdd => 'Add friend';
+
+  @override
+  String get studentFriendCancelRequest => 'Sent · Cancel';
+
+  @override
+  String get studentFriendAccept => 'Accept';
+
+  @override
+  String get studentFriendDecline => 'Decline';
+
+  @override
+  String get studentFriendCancel => 'Cancel request';
+
+  @override
+  String get studentFriendFriends => 'Friends';
+
+  @override
+  String get studentFriendMessage => 'Message';
+
+  @override
+  String get studentFriendUnfriend => 'Unfriend';
+
+  @override
+  String get studentFriendBlock => 'Block';
+
+  @override
+  String get studentFriendUnblock => 'Unblock';
+
+  @override
+  String get studentFriendMoreActions => 'More options';
+
+  @override
+  String get studentFriendRetryStatus => 'Reload friendship status';
+
+  @override
+  String get studentFriendUnfriendTitle => 'Unfriend?';
+
+  @override
+  String studentFriendUnfriendMessage(String name) {
+    return 'You and $name will no longer be friends.';
+  }
+
+  @override
+  String get studentFriendBlockTitle => 'Block this user?';
+
+  @override
+  String studentFriendBlockMessage(String name) {
+    return '$name will be removed from your friends, can\'t send you requests and won\'t appear in your searches.';
+  }
+
+  @override
+  String get studentFriendLoadMore => 'Load more';
+
+  @override
+  String get studentFriendLoadMoreFailed => 'Couldn\'t load more.';
+
+  @override
+  String get studentFriendRefreshFailed => 'Couldn\'t refresh.';
+
+  @override
+  String get studentFriendErrorSelf => 'You can\'t add yourself as a friend';
+
+  @override
+  String get studentFriendErrorRole =>
+      'Friends are only available for students';
+
+  @override
+  String get studentFriendErrorNotAllowed =>
+      'You can\'t send a friend request to this person';
+
+  @override
+  String get studentFriendErrorUserNotFound => 'User not found';
+
+  @override
+  String get studentFriendErrorRequestGone =>
+      'This request is no longer pending';
+
+  @override
+  String get studentFriendErrorNotFriends => 'You are not friends';
+
+  @override
+  String get studentFriendErrorAlreadyFriends => 'You are already friends';
+
+  @override
+  String get studentFriendErrorRequestExists =>
+      'You already sent this person a request';
+
+  @override
+  String get studentFriendErrorCooldown =>
+      'You can\'t send this person a request right now. Please try again later';
+
+  @override
+  String get studentFriendErrorLimit =>
+      'One of you has reached the maximum number of friends';
+
+  @override
+  String get studentFriendErrorDailyLimit =>
+      'You\'ve sent too many requests in the last 24 hours';
+
+  @override
+  String get studentFriendErrorPendingLimit =>
+      'You have too many pending requests';
+
+  @override
+  String get studentFriendErrorRateLimited =>
+      'You\'re doing that too fast. Please wait about a minute and try again.';
+
+  @override
+  String get studentW1ArticleImage => '[Image]';
+
+  @override
+  String studentW1ArticleImageAlt(String alt) {
+    return '[Image: $alt]';
+  }
+
+  @override
+  String get studentAiTitle => 'AI assistant';
+
+  @override
+  String get studentAiNewChat => 'New conversation';
+
+  @override
+  String get studentAiEmptyTitle => 'Ask the AI assistant about your lessons';
+
+  @override
+  String get studentAiDisclaimer =>
+      'Answers are AI-generated and may be inaccurate. Double-check important information.';
+
+  @override
+  String get studentAiInputHint => 'Type your question…';
+
+  @override
+  String get studentAiSend => 'Send';
+
+  @override
+  String get studentAiStop => 'Stop answering';
+
+  @override
+  String get studentAiThinking => 'Answering…';
+
+  @override
+  String get studentAiStopped => 'Stopped';
+
+  @override
+  String get studentAiRetry => 'Try again';
+
+  @override
+  String studentAiAskingAbout(String title) {
+    return 'Asking about: $title';
+  }
+
+  @override
+  String get studentAiRemoveContext => 'Remove lesson context';
+
+  @override
+  String studentAiRateLimited(int seconds) {
+    return 'You\'re sending too fast. Try again in $seconds seconds.';
+  }
+
+  @override
+  String get studentAiRateLimitedNoTime =>
+      'You\'re sending too fast. Please try again in a few minutes.';
+
+  @override
+  String get studentAiUnavailable =>
+      'The AI assistant is temporarily unavailable. Please try again later.';
+
+  @override
+  String get studentAiInterrupted => 'The answer was interrupted.';
+
+  @override
+  String get studentAiInvalidMessage =>
+      'Questions must be 1 to 4000 characters.';
+
+  @override
+  String get studentAiCopyCode => 'Copy code';
+
+  @override
+  String get studentAiCopied => 'Copied';
+
+  @override
+  String get studentAiCode => 'Code';
+
+  @override
+  String get studentAiYou => 'You';
+
+  @override
+  String get studentAiOpenLinkFailed => 'Couldn\'t open the link';
+
+  @override
+  String get studentFriendThisPerson => 'this person';
+
+  @override
+  String get studentMsgToday => 'Today';
+
+  @override
+  String get studentMsgYesterday => 'Yesterday';
+
+  @override
+  String get studentMsgEdited => 'edited';
+
+  @override
+  String get studentMsgSending => 'Sending…';
+
+  @override
+  String get studentMsgSendFailed => 'Not sent. Tap to retry';
+
+  @override
+  String get studentMsgComposerHint => 'Type a message…';
+
+  @override
+  String get studentMsgSend => 'Send';
+
+  @override
+  String studentMsgTypingOne(String name) {
+    return '$name is typing…';
+  }
+
+  @override
+  String get studentMsgTypingMany => 'Several people are typing…';
+
+  @override
+  String get studentMsgTypingSomeone => 'Someone is typing…';
+
+  @override
+  String get studentMsgPinned => 'Pinned message';
+
+  @override
+  String get studentMsgEditing => 'Editing message';
+
+  @override
+  String get studentMsgCancelEdit => 'Cancel editing';
+
+  @override
+  String get studentMsgAttachment => 'Sent an attachment';
+
+  @override
+  String get studentMsgTitle => 'Messages';
+
+  @override
+  String get studentMsgSearchHint => 'Search conversations and messages';
+
+  @override
+  String get studentMsgEmpty => 'No conversations yet';
+
+  @override
+  String get studentMsgNoMatch => 'No matching conversations';
+
+  @override
+  String get studentMsgSearchMessagesSection => 'Matching messages';
+
+  @override
+  String get studentMsgSearchConversationsSection => 'Conversations';
+
+  @override
+  String get studentMsgSearchNoResult => 'No messages found';
+
+  @override
+  String get studentMsgNoMessagesYet => 'No messages yet';
+
+  @override
+  String get studentMsgPreviewFallback => 'Open to view messages';
+
+  @override
+  String studentMsgYou(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String get studentMsgPin => 'Pin';
+
+  @override
+  String get studentMsgUnpin => 'Unpin';
+
+  @override
+  String get studentMsgMute => 'Mute notifications';
+
+  @override
+  String get studentMsgUnmute => 'Unmute notifications';
+
+  @override
+  String get studentMsgMuted => 'Muted';
+
+  @override
+  String get studentMsgPinnedConversation => 'Pinned';
+
+  @override
+  String get studentMsgGroup => 'Group';
+
+  @override
+  String get studentMsgUnknownUser => 'User';
+
+  @override
+  String get studentMsgEdit => 'Edit';
+
+  @override
+  String get studentMsgDelete => 'Delete';
+
+  @override
+  String get studentMsgCopy => 'Copy';
+
+  @override
+  String get studentMsgCopied => 'Copied';
+
+  @override
+  String get studentMsgDeleteTitle => 'Delete message?';
+
+  @override
+  String get studentMsgDeleteMessage =>
+      'This message will be removed for everyone.';
+
+  @override
+  String get studentMsgDiscard => 'Remove';
+
+  @override
+  String get studentMsgRetry => 'Send again';
+
+  @override
+  String get studentMsgBlocked =>
+      'You can\'t send messages in this conversation.';
+
+  @override
+  String get studentMsgActionFailed => 'Action failed.';
+
+  @override
+  String get studentMsgNotFound =>
+      'Conversation not found or you are no longer a member.';
+
+  @override
+  String get studentMsgNotAllowed =>
+      'You can only message teachers of your courses, linked parents, friends or admins.';
+
+  @override
+  String get studentMsgOnline => 'Online';
+
+  @override
+  String studentMsgMembers(int count) {
+    return '$count members';
+  }
+
+  @override
+  String get studentMsgOpenFailed => 'Couldn\'t open the conversation.';
+
+  @override
+  String studentMsgUnreadBadge(int count) {
+    return 'Messages, $count unread';
+  }
+
+  @override
+  String get studentMsgTooLong => 'Message is too long';
+
+  @override
+  String get studentMsgMore => 'More options';
+
+  @override
+  String get studentLiveTabChat => 'Chat';
+
+  @override
+  String get studentLiveTabWhiteboard => 'Whiteboard';
+
+  @override
+  String get studentLiveTabParticipants => 'Participants';
+
+  @override
+  String get studentLiveChatEmpty => 'No messages yet. Say hi to the class!';
+
+  @override
+  String get studentLiveChatHint => 'Message the class…';
+
+  @override
+  String get studentLiveChatSend => 'Send';
+
+  @override
+  String get studentLiveChatLoadOlder => 'Load older messages';
+
+  @override
+  String get studentLiveChatLoadError => 'Couldn\'t load the chat.';
+
+  @override
+  String get studentLiveChatPinned => 'Pinned';
+
+  @override
+  String get studentLiveChatYou => 'You';
+
+  @override
+  String get studentLiveChatUnknownSender => 'Class member';
+
+  @override
+  String studentLiveChatTooLong(int max) {
+    return 'Messages can be at most $max characters.';
+  }
+
+  @override
+  String get studentLiveChatRepeated => 'You just sent this message.';
+
+  @override
+  String get studentLiveChatSending => 'Sending…';
+
+  @override
+  String get studentLiveWhiteboardEmpty =>
+      'The teacher hasn\'t drawn anything yet.';
+
+  @override
+  String get studentLiveWhiteboardError => 'Couldn\'t load the whiteboard.';
+
+  @override
+  String get studentLiveWhiteboardViewOnly => 'View only · Pinch to zoom';
+
+  @override
+  String get studentLiveWhiteboardLocked => 'The teacher has locked the board';
+
+  @override
+  String studentLiveParticipantsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people in the room',
+      one: '1 person in the room',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentLiveParticipantYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get studentLiveParticipantsRolesUnavailable =>
+      'Couldn\'t load roles. Showing names only.';
+
+  @override
+  String get studentLiveRoleTeacher => 'Teacher';
+
+  @override
+  String get studentLiveRoleAssistant => 'Assistant';
+
+  @override
+  String get studentLiveSpeakerOff => 'Mute speaker';
+
+  @override
+  String get studentLiveSpeakerOn => 'Unmute speaker';
+
+  @override
+  String get studentLiveOpenChat => 'Open chat';
+
+  @override
+  String get studentLiveCloseChat => 'Close chat';
+
+  @override
+  String get studentLiveEndedTitle => 'The class has ended';
+
+  @override
+  String get studentLiveEndedBody =>
+      'Thanks for joining. The teacher has ended this class.';
+
+  @override
+  String get studentLiveKickedTitle => 'You left the class';
+
+  @override
+  String get studentLiveKickedConfirm => 'OK';
+
+  @override
+  String studentFriendErrorCooldownAfter(String time) {
+    return 'You can\'t send this person a request right now. Try again in $time';
+  }
+
+  @override
+  String studentFriendDurationSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentFriendDurationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentFriendDurationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentFriendDurationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentGroupsTitle => 'Study groups';
+
+  @override
+  String get studentGroupTabDiscover => 'Discover';
+
+  @override
+  String get studentGroupTabMine => 'My groups';
+
+  @override
+  String get studentGroupMineJoined => 'Joined';
+
+  @override
+  String get studentGroupMineOwned => 'Created by me';
+
+  @override
+  String get studentGroupSearchHint => 'Search groups by name or description';
+
+  @override
+  String get studentGroupFilterAll => 'All';
+
+  @override
+  String get studentGroupPrivacyPublic => 'Public';
+
+  @override
+  String get studentGroupPrivacyPrivate => 'Private';
+
+  @override
+  String get studentGroupPrivacySecret => 'Secret';
+
+  @override
+  String get studentGroupPrivacyPublicHint => 'Anyone can join';
+
+  @override
+  String get studentGroupPrivacyPrivateHint => 'Joining needs approval';
+
+  @override
+  String get studentGroupPrivacySecretHint =>
+      'Only invited people can see this group';
+
+  @override
+  String get studentGroupTypeStudy => 'Study group';
+
+  @override
+  String get studentGroupTypeClass => 'Class group';
+
+  @override
+  String get studentGroupTypeCourse => 'Course group';
+
+  @override
+  String get studentGroupTypeCustom => 'Custom group';
+
+  @override
+  String get studentGroupRoleOwner => 'Owner';
+
+  @override
+  String get studentGroupRoleAdmin => 'Admin';
+
+  @override
+  String get studentGroupRoleModerator => 'Moderator';
+
+  @override
+  String get studentGroupRoleMember => 'Member';
+
+  @override
+  String get studentGroupEmptyDiscover => 'No groups yet';
+
+  @override
+  String get studentGroupEmptyFiltered => 'No matching groups';
+
+  @override
+  String get studentGroupEmptyJoined => 'You have not joined any group';
+
+  @override
+  String get studentGroupEmptyOwned => 'You have not created any group';
+
+  @override
+  String get studentGroupFindGroups => 'Discover groups';
+
+  @override
+  String get studentGroupLoadMore => 'Load more';
+
+  @override
+  String get studentGroupLoadMoreFailed => 'Could not load more.';
+
+  @override
+  String get studentGroupRefreshFailed => 'Could not refresh.';
+
+  @override
+  String get studentGroupNoDescription => 'This group has no description yet.';
+
+  @override
+  String get studentGroupAbout => 'About';
+
+  @override
+  String get studentGroupJoin => 'Join';
+
+  @override
+  String get studentGroupRequestJoin => 'Request to join';
+
+  @override
+  String get studentGroupRequested => 'Request sent, waiting for approval';
+
+  @override
+  String get studentGroupLeave => 'Leave group';
+
+  @override
+  String get studentGroupLeaveTitle => 'Leave group?';
+
+  @override
+  String get studentGroupOwnerNote =>
+      'You are the owner. The owner cannot leave the group.';
+
+  @override
+  String get studentGroupFullNote => 'This group is full';
+
+  @override
+  String get studentGroupRequestTitle => 'Request to join';
+
+  @override
+  String get studentGroupRequestMessageHint =>
+      'Message to the group admins (optional)';
+
+  @override
+  String get studentGroupRequestSend => 'Send request';
+
+  @override
+  String get studentGroupJoinedToast => 'You joined the group';
+
+  @override
+  String get studentGroupRequestedToast => 'Join request sent';
+
+  @override
+  String get studentGroupLeftToast => 'You left the group';
+
+  @override
+  String get studentGroupChat => 'Group chat';
+
+  @override
+  String get studentGroupMembers => 'Members';
+
+  @override
+  String get studentGroupViewMembers => 'View members';
+
+  @override
+  String get studentGroupMembersHidden =>
+      'Only members can see the member list of a private group.';
+
+  @override
+  String get studentGroupMembersEmpty => 'This group has no members';
+
+  @override
+  String get studentGroupAnonymousMember => 'Student';
+
+  @override
+  String get studentGroupRequests => 'Join requests';
+
+  @override
+  String get studentGroupRequestsEmpty => 'No pending requests';
+
+  @override
+  String get studentGroupApprove => 'Approve';
+
+  @override
+  String get studentGroupReject => 'Reject';
+
+  @override
+  String get studentGroupApproveTitle => 'Approve request?';
+
+  @override
+  String get studentGroupRejectTitle => 'Reject request?';
+
+  @override
+  String get studentGroupRejectReasonHint => 'Reason (optional)';
+
+  @override
+  String get studentGroupRemove => 'Remove from group';
+
+  @override
+  String get studentGroupRemoveTitle => 'Remove member?';
+
+  @override
+  String get studentGroupBan => 'Ban from group';
+
+  @override
+  String get studentGroupBanTitle => 'Ban member?';
+
+  @override
+  String get studentGroupMemberActions => 'Member actions';
+
+  @override
+  String get studentGroupApprovedToast => 'Request approved';
+
+  @override
+  String get studentGroupRejectedToast => 'Request rejected';
+
+  @override
+  String get studentGroupRemovedToast => 'Member removed';
+
+  @override
+  String get studentGroupBannedToast => 'Member banned';
+
+  @override
+  String get studentGroupNotFound =>
+      'This group does not exist or you cannot view it.';
+
+  @override
+  String get studentGroupErrorForbidden =>
+      'You do not have permission to do this.';
+
+  @override
+  String get studentGroupErrorNotMember =>
+      'You are no longer a member of this group.';
+
+  @override
+  String get studentGroupErrorAlreadyMember =>
+      'You are already a member of this group.';
+
+  @override
+  String get studentGroupErrorBanned => 'You are banned from this group.';
+
+  @override
+  String get studentGroupErrorFull => 'This group is full.';
+
+  @override
+  String get studentGroupErrorRequestExists =>
+      'You already sent a join request. It is waiting for approval.';
+
+  @override
+  String get studentGroupErrorOwnerLeave => 'The owner cannot leave the group.';
+
+  @override
+  String get studentGroupErrorRequestGone =>
+      'This request has already been handled.';
+
+  @override
+  String get studentGroupErrorMemberGone =>
+      'This person is no longer in the group.';
+
+  @override
+  String get studentGroupErrorOwnerTarget =>
+      'You cannot do this to the group owner.';
+
+  @override
+  String studentGroupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentGroupMemberCountMax(int count, int max) {
+    return '$count/$max members';
+  }
+
+  @override
+  String studentGroupLeaveMessage(String name) {
+    return 'You will no longer see messages and activity of \"$name\".';
+  }
+
+  @override
+  String studentGroupYourRole(String role) {
+    return 'Your role: $role';
+  }
+
+  @override
+  String studentGroupApproveMessage(String name) {
+    return '$name will become a member of the group.';
+  }
+
+  @override
+  String studentGroupRejectMessage(String name) {
+    return 'The request from $name will be rejected.';
+  }
+
+  @override
+  String studentGroupRemoveMessage(String name) {
+    return '$name will be removed from the group and its chat.';
+  }
+
+  @override
+  String studentGroupBanMessage(String name) {
+    return '$name will be removed and cannot join again.';
+  }
+
+  @override
+  String studentGroupPrivacyLabel(String privacy) {
+    return 'Privacy: $privacy';
+  }
+
+  @override
+  String get studentLiveWhiteboardFit => 'Fit board to screen';
+
+  @override
+  String get studentMsgEditTargetDeleted =>
+      'The message you were editing was deleted.';
+
+  @override
+  String get studentLiveFullscreen => 'Full screen';
+
+  @override
+  String get studentLiveExitFullscreen => 'Exit full screen';
+
+  @override
+  String get studentLiveWhiteboardFullscreen => 'Open whiteboard full screen';
+
+  @override
+  String get studentLiveCloseWhiteboard => 'Close whiteboard';
+
+  @override
+  String get studentLiveMicTurnOn => 'Turn on microphone';
+
+  @override
+  String get studentLiveMicTurnOff => 'Turn off microphone';
+
+  @override
+  String get studentLiveCameraTurnOn => 'Turn on camera';
+
+  @override
+  String get studentLiveCameraTurnOff => 'Turn off camera';
+
+  @override
+  String get studentLivePublishGranted =>
+      'The teacher allowed you to speak. You can turn on your microphone.';
+
+  @override
+  String get studentLivePublishRevoked =>
+      'The teacher turned off your permission to broadcast.';
+
+  @override
+  String get studentLivePublishOsDenied =>
+      'The app has no microphone/camera permission. Open Settings to allow it.';
+
+  @override
+  String get studentLivePublishFailed =>
+      'Couldn\'t turn on the device. Please try again.';
+
+  @override
+  String get studentLiveSelfPreview => 'You';
+
+  @override
+  String studentFriendRequestsBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friend requests',
+      one: '1 friend request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentGroupCreate => 'Create group';
+
+  @override
+  String get studentGroupCreateTitle => 'New group';
+
+  @override
+  String get studentGroupEditTitle => 'Edit group';
+
+  @override
+  String get studentGroupEdit => 'Edit group';
+
+  @override
+  String get studentGroupSave => 'Save';
+
+  @override
+  String get studentGroupFieldName => 'Group name';
+
+  @override
+  String get studentGroupFieldDescription => 'Description';
+
+  @override
+  String get studentGroupFieldPrivacy => 'Privacy';
+
+  @override
+  String get studentGroupFieldType => 'Group type';
+
+  @override
+  String get studentGroupFieldMaxMembers => 'Maximum members';
+
+  @override
+  String get studentGroupCreatedToast => 'Group created';
+
+  @override
+  String get studentGroupUpdatedToast => 'Group updated';
+
+  @override
+  String get studentGroupDelete => 'Delete group';
+
+  @override
+  String get studentGroupDeleteTitle => 'Delete group?';
+
+  @override
+  String get studentGroupDeleteMessage =>
+      'All members and the group chat will be deleted permanently. This cannot be undone.';
+
+  @override
+  String get studentGroupDeleteContinue => 'Continue';
+
+  @override
+  String get studentGroupDeleteConfirmTitle => 'Confirm deletion';
+
+  @override
+  String get studentGroupDeletedToast => 'Group deleted';
+
+  @override
+  String get studentGroupAdminMenu => 'Manage group';
+
+  @override
+  String get studentGroupInvite => 'Invite friends';
+
+  @override
+  String get studentGroupInviteSearchHint => 'Search your friends';
+
+  @override
+  String get studentGroupInviteEmpty => 'You have no friends to invite yet';
+
+  @override
+  String get studentGroupInviteEmptyFiltered => 'No matching friends';
+
+  @override
+  String get studentGroupInviteResultTitle => 'Invite result';
+
+  @override
+  String get studentGroupInviteDone => 'Done';
+
+  @override
+  String get studentGroupRejectAlreadyMember => 'already in the group';
+
+  @override
+  String get studentGroupRejectBanned => 'is banned from the group';
+
+  @override
+  String get studentGroupRejectFull => 'group is full';
+
+  @override
+  String get studentGroupRejectNotAllowed => 'no valid relationship to invite';
+
+  @override
+  String get studentGroupRejectUnknown => 'could not be invited';
+
+  @override
+  String get studentGroupChangeRole => 'Change role';
+
+  @override
+  String get studentGroupChangeRoleTitle => 'Choose a role';
+
+  @override
+  String get studentGroupRoleChangedToast => 'Role updated';
+
+  @override
+  String get studentGroupBanned => 'Banned members';
+
+  @override
+  String get studentGroupBannedEmpty => 'No banned members';
+
+  @override
+  String get studentGroupUnban => 'Unban';
+
+  @override
+  String get studentGroupUnbanTitle => 'Unban member?';
+
+  @override
+  String get studentGroupUnbannedToast => 'Member unbanned';
+
+  @override
+  String get studentGroupErrorValidation =>
+      'Some information is invalid. Please check again.';
+
+  @override
+  String get studentGroupErrorInviteNotAllowed =>
+      'You can only invite people you have a valid relationship with.';
+
+  @override
+  String studentGroupNameError(int min, int max) {
+    return 'Name must be $min–$max characters';
+  }
+
+  @override
+  String studentGroupMaxMembersError(int min, int max) {
+    return 'Must be between $min and $max';
+  }
+
+  @override
+  String studentGroupMaxMembersBelowCount(int count) {
+    return 'The group already has $count members';
+  }
+
+  @override
+  String studentGroupDeleteTypeName(String name) {
+    return 'Type \"$name\" to delete';
+  }
+
+  @override
+  String studentGroupInviteSend(int count) {
+    return 'Invite ($count)';
+  }
+
+  @override
+  String studentGroupInviteLimit(int max) {
+    return 'Up to $max people per invite';
+  }
+
+  @override
+  String studentGroupInvitedCount(int count) {
+    return 'Added $count to the group';
+  }
+
+  @override
+  String studentGroupInviteRejectedLine(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String studentGroupUnbanMessage(String name) {
+    return '$name will be able to join again.';
+  }
 }

@@ -5207,4 +5207,1224 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authEditProfileEmailVerified => 'Đã xác thực';
+
+  @override
+  String studentW1LessonHeaderTitle(int index, String title) {
+    return 'Bài $index. $title';
+  }
+
+  @override
+  String get studentW1LessonBookmarkCourse => 'Lưu khóa học';
+
+  @override
+  String get studentW1LessonUnbookmarkCourse => 'Bỏ lưu khóa học';
+
+  @override
+  String get studentW1ContinueCourseCompleted => 'Đã hoàn thành khóa học';
+
+  @override
+  String studentW1ContinueLessonMeta(int lesson, int minutes) {
+    return 'Bài $lesson · $minutes phút';
+  }
+
+  @override
+  String get studentW2CertificateLinkCopied =>
+      'Đã sao chép liên kết xác thực chứng chỉ';
+
+  @override
+  String get studentW2CertificateCodeCopied => 'Đã sao chép mã chứng chỉ';
+
+  @override
+  String get studentW2CertificateOpenFailed => 'Không mở được liên kết';
+
+  @override
+  String get studentW2AcademicTitle1 => 'Tân Khoa Nhập Môn';
+
+  @override
+  String get studentW2AcademicTitle2 => 'Tân Khoa Tinh Thông';
+
+  @override
+  String get studentW2AcademicTitle3 => 'Học Giả Tiến Bộ';
+
+  @override
+  String get studentW2AcademicTitle4 => 'Học Giả Vững Vàng';
+
+  @override
+  String get studentW2AcademicTitle5 => 'Học Giả Tinh Hoa';
+
+  @override
+  String get studentW2AcademicTitle6 => 'Học Viện Danh Dự';
+
+  @override
+  String get studentW2AcademicTitle7 => 'Học Sĩ Uyên Bác';
+
+  @override
+  String get studentW2AcademicTitle8 => 'Học Sĩ Tinh Thông';
+
+  @override
+  String get studentW2AcademicTitle9 => 'Đại Học Sĩ ForteX';
+
+  @override
+  String get studentW2AcademicShort1 => 'Tân Khoa';
+
+  @override
+  String get studentW2AcademicShort2 => 'Tinh Thông';
+
+  @override
+  String get studentW2AcademicShort3 => 'Tiến Bộ';
+
+  @override
+  String get studentW2AcademicShort4 => 'Vững Vàng';
+
+  @override
+  String get studentW2AcademicShort5 => 'Tinh Hoa';
+
+  @override
+  String get studentW2AcademicShort6 => 'Danh Dự';
+
+  @override
+  String get studentW2AcademicShort7 => 'Uyên Bác';
+
+  @override
+  String get studentW2AcademicShort8 => 'Học Sĩ';
+
+  @override
+  String get studentW2AcademicJourneyLabel => 'HÀNH TRÌNH HỌC THUẬT';
+
+  @override
+  String get studentW2LevelRoadmapTitle => 'Bản Đồ Tiến Hóa Cấp Bậc';
+
+  @override
+  String get studentW2InProgress => 'Đang diễn ra';
+
+  @override
+  String get studentW2AchievementHeaderLabel => 'BẢNG VÀNG THÀNH TÍCH';
+
+  @override
+  String get studentW2AchievementHeaderTitle => 'Thành tích & Điểm thưởng';
+
+  @override
+  String get studentW2AchievementLoadFailed => 'Không thể tải thành tích';
+
+  @override
+  String get studentW2BadgeCategoryEmpty =>
+      'Chưa có huy hiệu nào trong danh mục này';
+
+  @override
+  String get studentW2BadgeNoDescription => 'Chưa có mô tả';
+
+  @override
+  String get studentW2BadgeEarned => 'Đã đạt';
+
+  @override
+  String get studentW2BadgeLocked => 'Chưa mở khóa';
+
+  @override
+  String get studentW2RecentBadgesEmptyTitle => 'Chưa mở khóa huy hiệu nào';
+
+  @override
+  String get studentW2RecentBadgesEmptyHint =>
+      'Hoàn thành bài học để rinh về huy hiệu đầu tiên!';
+
+  @override
+  String get studentW2HallOfFameLabel => 'PHÒNG TRUYỀN THỐNG';
+
+  @override
+  String get studentW2HallOfFameTitle => 'Bảng Vàng Danh Dự Học Viên';
+
+  @override
+  String studentW2BadgesUnlocked(int earned, int total) {
+    return 'Đã mở khóa $earned/$total huy hiệu';
+  }
+
+  @override
+  String studentW2PercentComplete(int percent) {
+    return '$percent% hoàn thành';
+  }
+
+  @override
+  String get studentW2BadgePillLearning => '📚 Học tập';
+
+  @override
+  String get studentW2BadgePillHabit => '⚡ Thói quen';
+
+  @override
+  String get studentW2BadgePillFeat => '⭐ Kỳ tích';
+
+  @override
+  String get studentW2TierPlatinum => 'Hạng Bạch Kim';
+
+  @override
+  String get studentW2TierGold => 'Hạng Vàng';
+
+  @override
+  String get studentW2TierSilver => 'Hạng Bạc';
+
+  @override
+  String get studentW2TierBronze => 'Hạng Đồng';
+
+  @override
+  String studentW2AppVersion(String version, String build) {
+    return '$version ($build)';
+  }
+
+  @override
+  String get studentW2CopyCertificateCode => 'Sao chép mã chứng chỉ';
+
+  @override
+  String get studentW2CopyFailed => 'Không sao chép được, vui lòng thử lại';
+
+  @override
+  String get studentFriendsTitle => 'Bạn bè';
+
+  @override
+  String get studentFriendsTabFriends => 'Bạn bè';
+
+  @override
+  String studentFriendsTabFriendsCount(int count) {
+    return 'Bạn bè ($count)';
+  }
+
+  @override
+  String get studentFriendsTabRequests => 'Lời mời';
+
+  @override
+  String studentFriendsTabRequestsCount(int count) {
+    return 'Lời mời ($count)';
+  }
+
+  @override
+  String get studentFriendsTabSearch => 'Tìm người';
+
+  @override
+  String get studentFriendsTabBlocked => 'Đã chặn';
+
+  @override
+  String get studentFriendFilterHint => 'Tìm trong danh sách bạn';
+
+  @override
+  String get studentFriendEmpty =>
+      'Bạn chưa có bạn bè nào. Hãy tìm và kết bạn với các bạn học.';
+
+  @override
+  String get studentFriendEmptyFiltered => 'Không có bạn nào khớp với từ khoá';
+
+  @override
+  String get studentFriendFindPeople => 'Tìm bạn';
+
+  @override
+  String get studentFriendRequestsIncoming => 'Đã nhận';
+
+  @override
+  String get studentFriendRequestsOutgoing => 'Đã gửi';
+
+  @override
+  String get studentFriendRequestsIncomingEmpty =>
+      'Chưa có lời mời kết bạn nào';
+
+  @override
+  String get studentFriendRequestsOutgoingEmpty =>
+      'Không có lời mời nào đang chờ phản hồi';
+
+  @override
+  String get studentFriendBlockedEmpty => 'Bạn chưa chặn ai';
+
+  @override
+  String get studentFriendSearchHint => 'Tìm theo tên học viên';
+
+  @override
+  String studentFriendSearchMinChars(int count) {
+    return 'Nhập ít nhất $count ký tự để tìm học viên';
+  }
+
+  @override
+  String get studentFriendSearchEmpty => 'Không tìm thấy học viên phù hợp';
+
+  @override
+  String get studentFriendAdd => 'Kết bạn';
+
+  @override
+  String get studentFriendCancelRequest => 'Đã gửi · Huỷ';
+
+  @override
+  String get studentFriendAccept => 'Chấp nhận';
+
+  @override
+  String get studentFriendDecline => 'Từ chối';
+
+  @override
+  String get studentFriendCancel => 'Huỷ lời mời';
+
+  @override
+  String get studentFriendFriends => 'Bạn bè';
+
+  @override
+  String get studentFriendMessage => 'Nhắn tin';
+
+  @override
+  String get studentFriendUnfriend => 'Huỷ kết bạn';
+
+  @override
+  String get studentFriendBlock => 'Chặn';
+
+  @override
+  String get studentFriendUnblock => 'Bỏ chặn';
+
+  @override
+  String get studentFriendMoreActions => 'Tuỳ chọn khác';
+
+  @override
+  String get studentFriendRetryStatus => 'Tải lại trạng thái kết bạn';
+
+  @override
+  String get studentFriendUnfriendTitle => 'Huỷ kết bạn?';
+
+  @override
+  String studentFriendUnfriendMessage(String name) {
+    return 'Bạn và $name sẽ không còn là bạn bè.';
+  }
+
+  @override
+  String get studentFriendBlockTitle => 'Chặn người dùng này?';
+
+  @override
+  String studentFriendBlockMessage(String name) {
+    return '$name sẽ bị xoá khỏi danh sách bạn bè, không thể gửi lời mời cho bạn và không xuất hiện khi bạn tìm kiếm.';
+  }
+
+  @override
+  String get studentFriendLoadMore => 'Xem thêm';
+
+  @override
+  String get studentFriendLoadMoreFailed => 'Không tải thêm được.';
+
+  @override
+  String get studentFriendRefreshFailed => 'Không làm mới được.';
+
+  @override
+  String get studentFriendErrorSelf =>
+      'Bạn không thể tự kết bạn với chính mình';
+
+  @override
+  String get studentFriendErrorRole => 'Tính năng bạn bè chỉ dành cho học viên';
+
+  @override
+  String get studentFriendErrorNotAllowed =>
+      'Bạn không thể gửi lời mời kết bạn cho người này';
+
+  @override
+  String get studentFriendErrorUserNotFound => 'Không tìm thấy người dùng';
+
+  @override
+  String get studentFriendErrorRequestGone =>
+      'Lời mời này không còn chờ phản hồi';
+
+  @override
+  String get studentFriendErrorNotFriends => 'Hai bạn chưa là bạn bè';
+
+  @override
+  String get studentFriendErrorAlreadyFriends => 'Hai bạn đã là bạn bè';
+
+  @override
+  String get studentFriendErrorRequestExists =>
+      'Bạn đã gửi lời mời cho người này, đang chờ phản hồi';
+
+  @override
+  String get studentFriendErrorCooldown =>
+      'Chưa thể gửi lời mời cho người này lúc này, vui lòng thử lại sau';
+
+  @override
+  String get studentFriendErrorLimit =>
+      'Một trong hai bạn đã đạt số lượng bạn bè tối đa';
+
+  @override
+  String get studentFriendErrorDailyLimit =>
+      'Bạn đã gửi quá nhiều lời mời trong 24 giờ qua';
+
+  @override
+  String get studentFriendErrorPendingLimit =>
+      'Bạn đang có quá nhiều lời mời chờ phản hồi';
+
+  @override
+  String get studentFriendErrorRateLimited =>
+      'Bạn thao tác quá nhanh. Vui lòng đợi khoảng một phút rồi thử lại.';
+
+  @override
+  String get studentW1ArticleImage => '[Hình ảnh]';
+
+  @override
+  String studentW1ArticleImageAlt(String alt) {
+    return '[Hình ảnh: $alt]';
+  }
+
+  @override
+  String get studentAiTitle => 'Trợ lý AI';
+
+  @override
+  String get studentAiNewChat => 'Cuộc trò chuyện mới';
+
+  @override
+  String get studentAiEmptyTitle => 'Hỏi trợ lý AI về bài học của bạn';
+
+  @override
+  String get studentAiDisclaimer =>
+      'Câu trả lời do AI tạo, có thể chưa chính xác. Hãy kiểm tra lại thông tin quan trọng.';
+
+  @override
+  String get studentAiInputHint => 'Nhập câu hỏi…';
+
+  @override
+  String get studentAiSend => 'Gửi';
+
+  @override
+  String get studentAiStop => 'Dừng trả lời';
+
+  @override
+  String get studentAiThinking => 'Đang trả lời…';
+
+  @override
+  String get studentAiStopped => 'Đã dừng';
+
+  @override
+  String get studentAiRetry => 'Thử lại';
+
+  @override
+  String studentAiAskingAbout(String title) {
+    return 'Đang hỏi về: $title';
+  }
+
+  @override
+  String get studentAiRemoveContext => 'Bỏ ngữ cảnh bài học';
+
+  @override
+  String studentAiRateLimited(int seconds) {
+    return 'Bạn gửi quá nhanh. Thử lại sau $seconds giây.';
+  }
+
+  @override
+  String get studentAiRateLimitedNoTime =>
+      'Bạn gửi quá nhanh. Vui lòng thử lại sau ít phút.';
+
+  @override
+  String get studentAiUnavailable =>
+      'Trợ lý AI tạm không khả dụng. Vui lòng thử lại sau.';
+
+  @override
+  String get studentAiInterrupted => 'Câu trả lời bị gián đoạn.';
+
+  @override
+  String get studentAiInvalidMessage => 'Câu hỏi phải từ 1 đến 4000 ký tự.';
+
+  @override
+  String get studentAiCopyCode => 'Sao chép mã';
+
+  @override
+  String get studentAiCopied => 'Đã sao chép';
+
+  @override
+  String get studentAiCode => 'Mã nguồn';
+
+  @override
+  String get studentAiYou => 'Bạn';
+
+  @override
+  String get studentAiOpenLinkFailed => 'Không mở được liên kết';
+
+  @override
+  String get studentFriendThisPerson => 'người này';
+
+  @override
+  String get studentMsgToday => 'Hôm nay';
+
+  @override
+  String get studentMsgYesterday => 'Hôm qua';
+
+  @override
+  String get studentMsgEdited => 'đã sửa';
+
+  @override
+  String get studentMsgSending => 'Đang gửi…';
+
+  @override
+  String get studentMsgSendFailed => 'Chưa gửi được. Chạm để gửi lại';
+
+  @override
+  String get studentMsgComposerHint => 'Nhập tin nhắn…';
+
+  @override
+  String get studentMsgSend => 'Gửi';
+
+  @override
+  String studentMsgTypingOne(String name) {
+    return '$name đang nhập…';
+  }
+
+  @override
+  String get studentMsgTypingMany => 'Nhiều người đang nhập…';
+
+  @override
+  String get studentMsgTypingSomeone => 'Có người đang nhập…';
+
+  @override
+  String get studentMsgPinned => 'Tin nhắn đã ghim';
+
+  @override
+  String get studentMsgEditing => 'Đang sửa tin nhắn';
+
+  @override
+  String get studentMsgCancelEdit => 'Huỷ sửa';
+
+  @override
+  String get studentMsgAttachment => 'Đã gửi một tệp đính kèm';
+
+  @override
+  String get studentMsgTitle => 'Tin nhắn';
+
+  @override
+  String get studentMsgSearchHint => 'Tìm cuộc trò chuyện, tin nhắn';
+
+  @override
+  String get studentMsgEmpty => 'Chưa có cuộc trò chuyện';
+
+  @override
+  String get studentMsgNoMatch => 'Không có cuộc trò chuyện phù hợp';
+
+  @override
+  String get studentMsgSearchMessagesSection => 'Tin nhắn khớp';
+
+  @override
+  String get studentMsgSearchConversationsSection => 'Cuộc trò chuyện';
+
+  @override
+  String get studentMsgSearchNoResult => 'Không tìm thấy tin nhắn';
+
+  @override
+  String get studentMsgNoMessagesYet => 'Chưa có tin nhắn';
+
+  @override
+  String get studentMsgPreviewFallback => 'Mở để xem tin nhắn';
+
+  @override
+  String studentMsgYou(String text) {
+    return 'Bạn: $text';
+  }
+
+  @override
+  String get studentMsgPin => 'Ghim';
+
+  @override
+  String get studentMsgUnpin => 'Bỏ ghim';
+
+  @override
+  String get studentMsgMute => 'Tắt thông báo';
+
+  @override
+  String get studentMsgUnmute => 'Bật thông báo';
+
+  @override
+  String get studentMsgMuted => 'Đã tắt thông báo';
+
+  @override
+  String get studentMsgPinnedConversation => 'Đã ghim';
+
+  @override
+  String get studentMsgGroup => 'Nhóm';
+
+  @override
+  String get studentMsgUnknownUser => 'Người dùng';
+
+  @override
+  String get studentMsgEdit => 'Sửa';
+
+  @override
+  String get studentMsgDelete => 'Xoá';
+
+  @override
+  String get studentMsgCopy => 'Sao chép';
+
+  @override
+  String get studentMsgCopied => 'Đã sao chép';
+
+  @override
+  String get studentMsgDeleteTitle => 'Xoá tin nhắn?';
+
+  @override
+  String get studentMsgDeleteMessage => 'Tin nhắn sẽ bị xoá với mọi người.';
+
+  @override
+  String get studentMsgDiscard => 'Bỏ tin';
+
+  @override
+  String get studentMsgRetry => 'Gửi lại';
+
+  @override
+  String get studentMsgBlocked =>
+      'Bạn không thể gửi tin nhắn trong cuộc trò chuyện này.';
+
+  @override
+  String get studentMsgActionFailed => 'Không thực hiện được.';
+
+  @override
+  String get studentMsgNotFound =>
+      'Không tìm thấy cuộc trò chuyện hoặc bạn không còn là thành viên.';
+
+  @override
+  String get studentMsgNotAllowed =>
+      'Bạn chỉ có thể nhắn tin với giảng viên khoá đang học, phụ huynh đã liên kết, bạn bè hoặc quản trị viên.';
+
+  @override
+  String get studentMsgOnline => 'Đang hoạt động';
+
+  @override
+  String studentMsgMembers(int count) {
+    return '$count thành viên';
+  }
+
+  @override
+  String get studentMsgOpenFailed => 'Không mở được cuộc trò chuyện.';
+
+  @override
+  String studentMsgUnreadBadge(int count) {
+    return 'Tin nhắn, $count chưa đọc';
+  }
+
+  @override
+  String get studentMsgTooLong => 'Tin nhắn quá dài';
+
+  @override
+  String get studentMsgMore => 'Tuỳ chọn khác';
+
+  @override
+  String get studentLiveTabChat => 'Trò chuyện';
+
+  @override
+  String get studentLiveTabWhiteboard => 'Bảng trắng';
+
+  @override
+  String get studentLiveTabParticipants => 'Người tham gia';
+
+  @override
+  String get studentLiveChatEmpty => 'Chưa có tin nhắn. Hãy chào cả lớp!';
+
+  @override
+  String get studentLiveChatHint => 'Nhắn cho cả lớp…';
+
+  @override
+  String get studentLiveChatSend => 'Gửi';
+
+  @override
+  String get studentLiveChatLoadOlder => 'Xem tin cũ hơn';
+
+  @override
+  String get studentLiveChatLoadError => 'Không tải được trò chuyện.';
+
+  @override
+  String get studentLiveChatPinned => 'Tin đã ghim';
+
+  @override
+  String get studentLiveChatYou => 'Bạn';
+
+  @override
+  String get studentLiveChatUnknownSender => 'Thành viên lớp';
+
+  @override
+  String studentLiveChatTooLong(int max) {
+    return 'Tin nhắn tối đa $max ký tự.';
+  }
+
+  @override
+  String get studentLiveChatRepeated => 'Bạn vừa gửi tin này rồi.';
+
+  @override
+  String get studentLiveChatSending => 'Đang gửi…';
+
+  @override
+  String get studentLiveWhiteboardEmpty => 'Giáo viên chưa vẽ gì trên bảng.';
+
+  @override
+  String get studentLiveWhiteboardError => 'Không tải được bảng trắng.';
+
+  @override
+  String get studentLiveWhiteboardViewOnly =>
+      'Chỉ xem · Chụm hai ngón để phóng to';
+
+  @override
+  String get studentLiveWhiteboardLocked => 'Giáo viên đã khoá bảng';
+
+  @override
+  String studentLiveParticipantsTitle(int count) {
+    return '$count người trong phòng';
+  }
+
+  @override
+  String studentLiveParticipantYou(String name) {
+    return '$name (Bạn)';
+  }
+
+  @override
+  String get studentLiveParticipantsRolesUnavailable =>
+      'Không tải được vai trò, chỉ hiển thị tên.';
+
+  @override
+  String get studentLiveRoleTeacher => 'Giáo viên';
+
+  @override
+  String get studentLiveRoleAssistant => 'Trợ giảng';
+
+  @override
+  String get studentLiveSpeakerOff => 'Tắt loa';
+
+  @override
+  String get studentLiveSpeakerOn => 'Bật loa';
+
+  @override
+  String get studentLiveOpenChat => 'Mở trò chuyện';
+
+  @override
+  String get studentLiveCloseChat => 'Đóng trò chuyện';
+
+  @override
+  String get studentLiveEndedTitle => 'Buổi học đã kết thúc';
+
+  @override
+  String get studentLiveEndedBody =>
+      'Cảm ơn bạn đã tham gia. Giáo viên đã kết thúc buổi học.';
+
+  @override
+  String get studentLiveKickedTitle => 'Bạn đã rời buổi học';
+
+  @override
+  String get studentLiveKickedConfirm => 'Đã hiểu';
+
+  @override
+  String studentFriendErrorCooldownAfter(String time) {
+    return 'Chưa thể gửi lời mời cho người này lúc này, vui lòng thử lại sau $time';
+  }
+
+  @override
+  String studentFriendDurationSeconds(int count) {
+    return '$count giây';
+  }
+
+  @override
+  String studentFriendDurationMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String studentFriendDurationHours(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String studentFriendDurationDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String get studentGroupsTitle => 'Nhóm học tập';
+
+  @override
+  String get studentGroupTabDiscover => 'Khám phá';
+
+  @override
+  String get studentGroupTabMine => 'Nhóm của tôi';
+
+  @override
+  String get studentGroupMineJoined => 'Đã tham gia';
+
+  @override
+  String get studentGroupMineOwned => 'Tôi tạo';
+
+  @override
+  String get studentGroupSearchHint => 'Tìm nhóm theo tên hoặc mô tả';
+
+  @override
+  String get studentGroupFilterAll => 'Tất cả';
+
+  @override
+  String get studentGroupPrivacyPublic => 'Công khai';
+
+  @override
+  String get studentGroupPrivacyPrivate => 'Riêng tư';
+
+  @override
+  String get studentGroupPrivacySecret => 'Bí mật';
+
+  @override
+  String get studentGroupPrivacyPublicHint => 'Ai cũng có thể tham gia';
+
+  @override
+  String get studentGroupPrivacyPrivateHint => 'Cần được duyệt để tham gia';
+
+  @override
+  String get studentGroupPrivacySecretHint =>
+      'Chỉ người được mời mới thấy nhóm';
+
+  @override
+  String get studentGroupTypeStudy => 'Nhóm học tập';
+
+  @override
+  String get studentGroupTypeClass => 'Nhóm lớp học';
+
+  @override
+  String get studentGroupTypeCourse => 'Nhóm khoá học';
+
+  @override
+  String get studentGroupTypeCustom => 'Nhóm tuỳ chọn';
+
+  @override
+  String get studentGroupRoleOwner => 'Trưởng nhóm';
+
+  @override
+  String get studentGroupRoleAdmin => 'Quản trị';
+
+  @override
+  String get studentGroupRoleModerator => 'Điều hành';
+
+  @override
+  String get studentGroupRoleMember => 'Thành viên';
+
+  @override
+  String get studentGroupEmptyDiscover => 'Chưa có nhóm nào';
+
+  @override
+  String get studentGroupEmptyFiltered => 'Không tìm thấy nhóm phù hợp';
+
+  @override
+  String get studentGroupEmptyJoined => 'Bạn chưa tham gia nhóm nào';
+
+  @override
+  String get studentGroupEmptyOwned => 'Bạn chưa tạo nhóm nào';
+
+  @override
+  String get studentGroupFindGroups => 'Khám phá nhóm';
+
+  @override
+  String get studentGroupLoadMore => 'Xem thêm';
+
+  @override
+  String get studentGroupLoadMoreFailed => 'Không tải thêm được.';
+
+  @override
+  String get studentGroupRefreshFailed => 'Không làm mới được.';
+
+  @override
+  String get studentGroupNoDescription => 'Nhóm chưa có mô tả.';
+
+  @override
+  String get studentGroupAbout => 'Giới thiệu';
+
+  @override
+  String get studentGroupJoin => 'Tham gia';
+
+  @override
+  String get studentGroupRequestJoin => 'Xin tham gia';
+
+  @override
+  String get studentGroupRequested => 'Đã gửi yêu cầu, đang chờ duyệt';
+
+  @override
+  String get studentGroupLeave => 'Rời nhóm';
+
+  @override
+  String get studentGroupLeaveTitle => 'Rời nhóm?';
+
+  @override
+  String get studentGroupOwnerNote =>
+      'Bạn là trưởng nhóm. Trưởng nhóm không thể rời nhóm.';
+
+  @override
+  String get studentGroupFullNote => 'Nhóm đã đủ thành viên';
+
+  @override
+  String get studentGroupRequestTitle => 'Xin tham gia nhóm';
+
+  @override
+  String get studentGroupRequestMessageHint =>
+      'Lời nhắn cho quản trị nhóm (không bắt buộc)';
+
+  @override
+  String get studentGroupRequestSend => 'Gửi yêu cầu';
+
+  @override
+  String get studentGroupJoinedToast => 'Đã tham gia nhóm';
+
+  @override
+  String get studentGroupRequestedToast => 'Đã gửi yêu cầu tham gia';
+
+  @override
+  String get studentGroupLeftToast => 'Đã rời nhóm';
+
+  @override
+  String get studentGroupChat => 'Chat nhóm';
+
+  @override
+  String get studentGroupMembers => 'Thành viên';
+
+  @override
+  String get studentGroupViewMembers => 'Xem thành viên';
+
+  @override
+  String get studentGroupMembersHidden =>
+      'Chỉ thành viên mới xem được danh sách thành viên của nhóm riêng tư.';
+
+  @override
+  String get studentGroupMembersEmpty => 'Nhóm chưa có thành viên';
+
+  @override
+  String get studentGroupAnonymousMember => 'Học viên';
+
+  @override
+  String get studentGroupRequests => 'Yêu cầu tham gia';
+
+  @override
+  String get studentGroupRequestsEmpty => 'Không có yêu cầu nào đang chờ';
+
+  @override
+  String get studentGroupApprove => 'Duyệt';
+
+  @override
+  String get studentGroupReject => 'Từ chối';
+
+  @override
+  String get studentGroupApproveTitle => 'Duyệt yêu cầu?';
+
+  @override
+  String get studentGroupRejectTitle => 'Từ chối yêu cầu?';
+
+  @override
+  String get studentGroupRejectReasonHint => 'Lý do (không bắt buộc)';
+
+  @override
+  String get studentGroupRemove => 'Mời ra khỏi nhóm';
+
+  @override
+  String get studentGroupRemoveTitle => 'Mời thành viên ra khỏi nhóm?';
+
+  @override
+  String get studentGroupBan => 'Cấm khỏi nhóm';
+
+  @override
+  String get studentGroupBanTitle => 'Cấm thành viên?';
+
+  @override
+  String get studentGroupMemberActions => 'Thao tác thành viên';
+
+  @override
+  String get studentGroupApprovedToast => 'Đã duyệt yêu cầu';
+
+  @override
+  String get studentGroupRejectedToast => 'Đã từ chối yêu cầu';
+
+  @override
+  String get studentGroupRemovedToast => 'Đã mời thành viên ra khỏi nhóm';
+
+  @override
+  String get studentGroupBannedToast => 'Đã cấm thành viên';
+
+  @override
+  String get studentGroupNotFound =>
+      'Nhóm không tồn tại hoặc bạn không có quyền xem.';
+
+  @override
+  String get studentGroupErrorForbidden =>
+      'Bạn không có quyền thực hiện thao tác này.';
+
+  @override
+  String get studentGroupErrorNotMember =>
+      'Bạn không còn là thành viên của nhóm.';
+
+  @override
+  String get studentGroupErrorAlreadyMember =>
+      'Bạn đã là thành viên của nhóm này.';
+
+  @override
+  String get studentGroupErrorBanned => 'Bạn đã bị cấm khỏi nhóm này.';
+
+  @override
+  String get studentGroupErrorFull => 'Nhóm đã đủ thành viên.';
+
+  @override
+  String get studentGroupErrorRequestExists =>
+      'Bạn đã gửi yêu cầu tham gia nhóm này, đang chờ duyệt.';
+
+  @override
+  String get studentGroupErrorOwnerLeave => 'Trưởng nhóm không thể rời nhóm.';
+
+  @override
+  String get studentGroupErrorRequestGone => 'Yêu cầu này đã được xử lý.';
+
+  @override
+  String get studentGroupErrorMemberGone => 'Người này không còn trong nhóm.';
+
+  @override
+  String get studentGroupErrorOwnerTarget =>
+      'Không thể thao tác với trưởng nhóm.';
+
+  @override
+  String studentGroupMemberCount(int count) {
+    return '$count thành viên';
+  }
+
+  @override
+  String studentGroupMemberCountMax(int count, int max) {
+    return '$count/$max thành viên';
+  }
+
+  @override
+  String studentGroupLeaveMessage(String name) {
+    return 'Bạn sẽ không còn thấy tin nhắn và hoạt động của nhóm \"$name\".';
+  }
+
+  @override
+  String studentGroupYourRole(String role) {
+    return 'Vai trò của bạn: $role';
+  }
+
+  @override
+  String studentGroupApproveMessage(String name) {
+    return '$name sẽ trở thành thành viên của nhóm.';
+  }
+
+  @override
+  String studentGroupRejectMessage(String name) {
+    return 'Yêu cầu của $name sẽ bị từ chối.';
+  }
+
+  @override
+  String studentGroupRemoveMessage(String name) {
+    return '$name sẽ bị xoá khỏi nhóm và hội thoại nhóm.';
+  }
+
+  @override
+  String studentGroupBanMessage(String name) {
+    return '$name sẽ bị xoá khỏi nhóm và không thể tham gia lại.';
+  }
+
+  @override
+  String studentGroupPrivacyLabel(String privacy) {
+    return 'Quyền riêng tư: $privacy';
+  }
+
+  @override
+  String get studentLiveWhiteboardFit => 'Vừa khung bảng';
+
+  @override
+  String get studentMsgEditTargetDeleted => 'Tin nhắn bạn đang sửa đã bị xoá.';
+
+  @override
+  String get studentLiveFullscreen => 'Toàn màn hình';
+
+  @override
+  String get studentLiveExitFullscreen => 'Thoát toàn màn hình';
+
+  @override
+  String get studentLiveWhiteboardFullscreen => 'Xem bảng trắng toàn màn hình';
+
+  @override
+  String get studentLiveCloseWhiteboard => 'Đóng bảng trắng';
+
+  @override
+  String get studentLiveMicTurnOn => 'Bật mic';
+
+  @override
+  String get studentLiveMicTurnOff => 'Tắt mic';
+
+  @override
+  String get studentLiveCameraTurnOn => 'Bật camera';
+
+  @override
+  String get studentLiveCameraTurnOff => 'Tắt camera';
+
+  @override
+  String get studentLivePublishGranted =>
+      'Giáo viên đã cho phép. Bạn có thể bật mic.';
+
+  @override
+  String get studentLivePublishRevoked => 'Giáo viên đã tắt quyền phát.';
+
+  @override
+  String get studentLivePublishOsDenied =>
+      'Ứng dụng chưa có quyền micro/camera. Hãy mở Cài đặt để cấp quyền.';
+
+  @override
+  String get studentLivePublishFailed =>
+      'Không bật được thiết bị. Vui lòng thử lại.';
+
+  @override
+  String get studentLiveSelfPreview => 'Bạn';
+
+  @override
+  String studentFriendRequestsBadge(int count) {
+    return '$count lời mời kết bạn';
+  }
+
+  @override
+  String get studentGroupCreate => 'Tạo nhóm';
+
+  @override
+  String get studentGroupCreateTitle => 'Tạo nhóm mới';
+
+  @override
+  String get studentGroupEditTitle => 'Sửa nhóm';
+
+  @override
+  String get studentGroupEdit => 'Sửa thông tin nhóm';
+
+  @override
+  String get studentGroupSave => 'Lưu';
+
+  @override
+  String get studentGroupFieldName => 'Tên nhóm';
+
+  @override
+  String get studentGroupFieldDescription => 'Mô tả';
+
+  @override
+  String get studentGroupFieldPrivacy => 'Quyền riêng tư';
+
+  @override
+  String get studentGroupFieldType => 'Loại nhóm';
+
+  @override
+  String get studentGroupFieldMaxMembers => 'Sĩ số tối đa';
+
+  @override
+  String get studentGroupCreatedToast => 'Đã tạo nhóm';
+
+  @override
+  String get studentGroupUpdatedToast => 'Đã lưu thay đổi';
+
+  @override
+  String get studentGroupDelete => 'Xoá nhóm';
+
+  @override
+  String get studentGroupDeleteTitle => 'Xoá nhóm?';
+
+  @override
+  String get studentGroupDeleteMessage =>
+      'Toàn bộ thành viên và cuộc trò chuyện của nhóm sẽ bị xoá vĩnh viễn. Thao tác này không hoàn tác được.';
+
+  @override
+  String get studentGroupDeleteContinue => 'Tiếp tục';
+
+  @override
+  String get studentGroupDeleteConfirmTitle => 'Xác nhận xoá nhóm';
+
+  @override
+  String get studentGroupDeletedToast => 'Đã xoá nhóm';
+
+  @override
+  String get studentGroupAdminMenu => 'Quản lý nhóm';
+
+  @override
+  String get studentGroupInvite => 'Mời bạn bè';
+
+  @override
+  String get studentGroupInviteSearchHint => 'Tìm trong danh sách bạn bè';
+
+  @override
+  String get studentGroupInviteEmpty => 'Bạn chưa có bạn bè để mời';
+
+  @override
+  String get studentGroupInviteEmptyFiltered => 'Không tìm thấy bạn phù hợp';
+
+  @override
+  String get studentGroupInviteResultTitle => 'Kết quả mời';
+
+  @override
+  String get studentGroupInviteDone => 'Xong';
+
+  @override
+  String get studentGroupRejectAlreadyMember => 'đã ở trong nhóm';
+
+  @override
+  String get studentGroupRejectBanned => 'đang bị cấm khỏi nhóm';
+
+  @override
+  String get studentGroupRejectFull => 'nhóm đã đủ thành viên';
+
+  @override
+  String get studentGroupRejectNotAllowed => 'chưa có quan hệ hợp lệ để mời';
+
+  @override
+  String get studentGroupRejectUnknown => 'không mời được';
+
+  @override
+  String get studentGroupChangeRole => 'Đổi vai';
+
+  @override
+  String get studentGroupChangeRoleTitle => 'Chọn vai';
+
+  @override
+  String get studentGroupRoleChangedToast => 'Đã đổi vai';
+
+  @override
+  String get studentGroupBanned => 'Thành viên bị cấm';
+
+  @override
+  String get studentGroupBannedEmpty => 'Không có ai bị cấm';
+
+  @override
+  String get studentGroupUnban => 'Bỏ cấm';
+
+  @override
+  String get studentGroupUnbanTitle => 'Bỏ cấm thành viên?';
+
+  @override
+  String get studentGroupUnbannedToast => 'Đã bỏ cấm';
+
+  @override
+  String get studentGroupErrorValidation =>
+      'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.';
+
+  @override
+  String get studentGroupErrorInviteNotAllowed =>
+      'Bạn chỉ mời được người có quan hệ hợp lệ (bạn bè, học viên - giảng viên, phụ huynh - con).';
+
+  @override
+  String studentGroupNameError(int min, int max) {
+    return 'Tên nhóm cần từ $min đến $max ký tự';
+  }
+
+  @override
+  String studentGroupMaxMembersError(int min, int max) {
+    return 'Sĩ số cần từ $min đến $max';
+  }
+
+  @override
+  String studentGroupMaxMembersBelowCount(int count) {
+    return 'Nhóm đang có $count thành viên, không được nhỏ hơn';
+  }
+
+  @override
+  String studentGroupDeleteTypeName(String name) {
+    return 'Nhập \"$name\" để xoá';
+  }
+
+  @override
+  String studentGroupInviteSend(int count) {
+    return 'Mời ($count)';
+  }
+
+  @override
+  String studentGroupInviteLimit(int max) {
+    return 'Tối đa $max người mỗi lần';
+  }
+
+  @override
+  String studentGroupInvitedCount(int count) {
+    return 'Đã thêm $count người vào nhóm';
+  }
+
+  @override
+  String studentGroupInviteRejectedLine(String name, String reason) {
+    return '$name: $reason';
+  }
+
+  @override
+  String studentGroupUnbanMessage(String name) {
+    return '$name sẽ có thể tham gia lại nhóm.';
+  }
 }

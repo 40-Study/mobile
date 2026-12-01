@@ -9260,6 +9260,2190 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verified'**
   String get authEditProfileEmailVerified;
+
+  /// Lesson detail header title
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {index}. {title}'**
+  String studentW1LessonHeaderTitle(int index, String title);
+
+  /// Tooltip: save the lesson's course to bookmarks
+  ///
+  /// In en, this message translates to:
+  /// **'Save course'**
+  String get studentW1LessonBookmarkCourse;
+
+  /// Tooltip: remove the lesson's course from bookmarks
+  ///
+  /// In en, this message translates to:
+  /// **'Remove course from saved'**
+  String get studentW1LessonUnbookmarkCourse;
+
+  /// Continue learning card: course completed
+  ///
+  /// In en, this message translates to:
+  /// **'Course completed'**
+  String get studentW1ContinueCourseCompleted;
+
+  /// Continue learning card: next lesson and total duration
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {lesson} · {minutes} min'**
+  String studentW1ContinueLessonMeta(int lesson, int minutes);
+
+  /// studentW2CertificateLinkCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate verification link copied'**
+  String get studentW2CertificateLinkCopied;
+
+  /// studentW2CertificateCodeCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate number copied'**
+  String get studentW2CertificateCodeCopied;
+
+  /// studentW2CertificateOpenFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link'**
+  String get studentW2CertificateOpenFailed;
+
+  /// studentW2AcademicTitle1
+  ///
+  /// In en, this message translates to:
+  /// **'Novice Scholar'**
+  String get studentW2AcademicTitle1;
+
+  /// studentW2AcademicTitle2
+  ///
+  /// In en, this message translates to:
+  /// **'Proficient Novice'**
+  String get studentW2AcademicTitle2;
+
+  /// studentW2AcademicTitle3
+  ///
+  /// In en, this message translates to:
+  /// **'Rising Scholar'**
+  String get studentW2AcademicTitle3;
+
+  /// studentW2AcademicTitle4
+  ///
+  /// In en, this message translates to:
+  /// **'Steady Scholar'**
+  String get studentW2AcademicTitle4;
+
+  /// studentW2AcademicTitle5
+  ///
+  /// In en, this message translates to:
+  /// **'Elite Scholar'**
+  String get studentW2AcademicTitle5;
+
+  /// studentW2AcademicTitle6
+  ///
+  /// In en, this message translates to:
+  /// **'Honored Academician'**
+  String get studentW2AcademicTitle6;
+
+  /// studentW2AcademicTitle7
+  ///
+  /// In en, this message translates to:
+  /// **'Erudite Scholar'**
+  String get studentW2AcademicTitle7;
+
+  /// studentW2AcademicTitle8
+  ///
+  /// In en, this message translates to:
+  /// **'Master Scholar'**
+  String get studentW2AcademicTitle8;
+
+  /// studentW2AcademicTitle9
+  ///
+  /// In en, this message translates to:
+  /// **'ForteX Grand Scholar'**
+  String get studentW2AcademicTitle9;
+
+  /// studentW2AcademicShort1
+  ///
+  /// In en, this message translates to:
+  /// **'Novice'**
+  String get studentW2AcademicShort1;
+
+  /// studentW2AcademicShort2
+  ///
+  /// In en, this message translates to:
+  /// **'Proficient'**
+  String get studentW2AcademicShort2;
+
+  /// studentW2AcademicShort3
+  ///
+  /// In en, this message translates to:
+  /// **'Rising'**
+  String get studentW2AcademicShort3;
+
+  /// studentW2AcademicShort4
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get studentW2AcademicShort4;
+
+  /// studentW2AcademicShort5
+  ///
+  /// In en, this message translates to:
+  /// **'Elite'**
+  String get studentW2AcademicShort5;
+
+  /// studentW2AcademicShort6
+  ///
+  /// In en, this message translates to:
+  /// **'Honored'**
+  String get studentW2AcademicShort6;
+
+  /// studentW2AcademicShort7
+  ///
+  /// In en, this message translates to:
+  /// **'Erudite'**
+  String get studentW2AcademicShort7;
+
+  /// studentW2AcademicShort8
+  ///
+  /// In en, this message translates to:
+  /// **'Scholar'**
+  String get studentW2AcademicShort8;
+
+  /// studentW2AcademicJourneyLabel
+  ///
+  /// In en, this message translates to:
+  /// **'ACADEMIC JOURNEY'**
+  String get studentW2AcademicJourneyLabel;
+
+  /// studentW2LevelRoadmapTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Level Progression Map'**
+  String get studentW2LevelRoadmapTitle;
+
+  /// studentW2InProgress
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get studentW2InProgress;
+
+  /// studentW2AchievementHeaderLabel
+  ///
+  /// In en, this message translates to:
+  /// **'HALL OF ACHIEVEMENTS'**
+  String get studentW2AchievementHeaderLabel;
+
+  /// studentW2AchievementHeaderTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements & Rewards'**
+  String get studentW2AchievementHeaderTitle;
+
+  /// studentW2AchievementLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load achievements'**
+  String get studentW2AchievementLoadFailed;
+
+  /// studentW2BadgeCategoryEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No badges in this category yet'**
+  String get studentW2BadgeCategoryEmpty;
+
+  /// studentW2BadgeNoDescription
+  ///
+  /// In en, this message translates to:
+  /// **'No description yet'**
+  String get studentW2BadgeNoDescription;
+
+  /// studentW2BadgeEarned
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get studentW2BadgeEarned;
+
+  /// studentW2BadgeLocked
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get studentW2BadgeLocked;
+
+  /// studentW2RecentBadgesEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No badges unlocked yet'**
+  String get studentW2RecentBadgesEmptyTitle;
+
+  /// studentW2RecentBadgesEmptyHint
+  ///
+  /// In en, this message translates to:
+  /// **'Complete lessons to earn your first badge!'**
+  String get studentW2RecentBadgesEmptyHint;
+
+  /// studentW2HallOfFameLabel
+  ///
+  /// In en, this message translates to:
+  /// **'HALL OF FAME'**
+  String get studentW2HallOfFameLabel;
+
+  /// studentW2HallOfFameTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Student Honor Board'**
+  String get studentW2HallOfFameTitle;
+
+  /// studentW2BadgesUnlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked {earned}/{total} badges'**
+  String studentW2BadgesUnlocked(int earned, int total);
+
+  /// studentW2PercentComplete
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% complete'**
+  String studentW2PercentComplete(int percent);
+
+  /// studentW2BadgePillLearning
+  ///
+  /// In en, this message translates to:
+  /// **'📚 Learning'**
+  String get studentW2BadgePillLearning;
+
+  /// studentW2BadgePillHabit
+  ///
+  /// In en, this message translates to:
+  /// **'⚡ Habits'**
+  String get studentW2BadgePillHabit;
+
+  /// studentW2BadgePillFeat
+  ///
+  /// In en, this message translates to:
+  /// **'⭐ Feats'**
+  String get studentW2BadgePillFeat;
+
+  /// studentW2TierPlatinum
+  ///
+  /// In en, this message translates to:
+  /// **'Platinum tier'**
+  String get studentW2TierPlatinum;
+
+  /// studentW2TierGold
+  ///
+  /// In en, this message translates to:
+  /// **'Gold tier'**
+  String get studentW2TierGold;
+
+  /// studentW2TierSilver
+  ///
+  /// In en, this message translates to:
+  /// **'Silver tier'**
+  String get studentW2TierSilver;
+
+  /// studentW2TierBronze
+  ///
+  /// In en, this message translates to:
+  /// **'Bronze tier'**
+  String get studentW2TierBronze;
+
+  /// studentW2AppVersion
+  ///
+  /// In en, this message translates to:
+  /// **'{version} ({build})'**
+  String studentW2AppVersion(String version, String build);
+
+  /// studentW2CopyCertificateCode
+  ///
+  /// In en, this message translates to:
+  /// **'Copy certificate number'**
+  String get studentW2CopyCertificateCode;
+
+  /// studentW2CopyFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy, please try again'**
+  String get studentW2CopyFailed;
+
+  /// studentFriendsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get studentFriendsTitle;
+
+  /// studentFriendsTabFriends
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get studentFriendsTabFriends;
+
+  /// studentFriendsTabFriendsCount
+  ///
+  /// In en, this message translates to:
+  /// **'Friends ({count})'**
+  String studentFriendsTabFriendsCount(int count);
+
+  /// studentFriendsTabRequests
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get studentFriendsTabRequests;
+
+  /// studentFriendsTabRequestsCount
+  ///
+  /// In en, this message translates to:
+  /// **'Requests ({count})'**
+  String studentFriendsTabRequestsCount(int count);
+
+  /// studentFriendsTabSearch
+  ///
+  /// In en, this message translates to:
+  /// **'Find people'**
+  String get studentFriendsTabSearch;
+
+  /// studentFriendsTabBlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get studentFriendsTabBlocked;
+
+  /// studentFriendFilterHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search your friends'**
+  String get studentFriendFilterHint;
+
+  /// studentFriendEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'You have no friends yet. Find classmates and send them a request.'**
+  String get studentFriendEmpty;
+
+  /// studentFriendEmptyFiltered
+  ///
+  /// In en, this message translates to:
+  /// **'No friends match your search'**
+  String get studentFriendEmptyFiltered;
+
+  /// studentFriendFindPeople
+  ///
+  /// In en, this message translates to:
+  /// **'Find friends'**
+  String get studentFriendFindPeople;
+
+  /// studentFriendRequestsIncoming
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get studentFriendRequestsIncoming;
+
+  /// studentFriendRequestsOutgoing
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get studentFriendRequestsOutgoing;
+
+  /// studentFriendRequestsIncomingEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No friend requests yet'**
+  String get studentFriendRequestsIncomingEmpty;
+
+  /// studentFriendRequestsOutgoingEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No pending sent requests'**
+  String get studentFriendRequestsOutgoingEmpty;
+
+  /// studentFriendBlockedEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t blocked anyone'**
+  String get studentFriendBlockedEmpty;
+
+  /// studentFriendSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search students by name'**
+  String get studentFriendSearchHint;
+
+  /// studentFriendSearchMinChars
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least {count} characters to search'**
+  String studentFriendSearchMinChars(int count);
+
+  /// studentFriendSearchEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No matching students found'**
+  String get studentFriendSearchEmpty;
+
+  /// studentFriendAdd
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get studentFriendAdd;
+
+  /// studentFriendCancelRequest
+  ///
+  /// In en, this message translates to:
+  /// **'Sent · Cancel'**
+  String get studentFriendCancelRequest;
+
+  /// studentFriendAccept
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get studentFriendAccept;
+
+  /// studentFriendDecline
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get studentFriendDecline;
+
+  /// studentFriendCancel
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get studentFriendCancel;
+
+  /// studentFriendFriends
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get studentFriendFriends;
+
+  /// studentFriendMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get studentFriendMessage;
+
+  /// studentFriendUnfriend
+  ///
+  /// In en, this message translates to:
+  /// **'Unfriend'**
+  String get studentFriendUnfriend;
+
+  /// studentFriendBlock
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get studentFriendBlock;
+
+  /// studentFriendUnblock
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get studentFriendUnblock;
+
+  /// studentFriendMoreActions
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get studentFriendMoreActions;
+
+  /// studentFriendRetryStatus
+  ///
+  /// In en, this message translates to:
+  /// **'Reload friendship status'**
+  String get studentFriendRetryStatus;
+
+  /// studentFriendUnfriendTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Unfriend?'**
+  String get studentFriendUnfriendTitle;
+
+  /// studentFriendUnfriendMessage
+  ///
+  /// In en, this message translates to:
+  /// **'You and {name} will no longer be friends.'**
+  String studentFriendUnfriendMessage(String name);
+
+  /// studentFriendBlockTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Block this user?'**
+  String get studentFriendBlockTitle;
+
+  /// studentFriendBlockMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be removed from your friends, can\'t send you requests and won\'t appear in your searches.'**
+  String studentFriendBlockMessage(String name);
+
+  /// studentFriendLoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentFriendLoadMore;
+
+  /// studentFriendLoadMoreFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load more.'**
+  String get studentFriendLoadMoreFailed;
+
+  /// studentFriendRefreshFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh.'**
+  String get studentFriendRefreshFailed;
+
+  /// studentFriendErrorSelf
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add yourself as a friend'**
+  String get studentFriendErrorSelf;
+
+  /// studentFriendErrorRole
+  ///
+  /// In en, this message translates to:
+  /// **'Friends are only available for students'**
+  String get studentFriendErrorRole;
+
+  /// studentFriendErrorNotAllowed
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send a friend request to this person'**
+  String get studentFriendErrorNotAllowed;
+
+  /// studentFriendErrorUserNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'User not found'**
+  String get studentFriendErrorUserNotFound;
+
+  /// studentFriendErrorRequestGone
+  ///
+  /// In en, this message translates to:
+  /// **'This request is no longer pending'**
+  String get studentFriendErrorRequestGone;
+
+  /// studentFriendErrorNotFriends
+  ///
+  /// In en, this message translates to:
+  /// **'You are not friends'**
+  String get studentFriendErrorNotFriends;
+
+  /// studentFriendErrorAlreadyFriends
+  ///
+  /// In en, this message translates to:
+  /// **'You are already friends'**
+  String get studentFriendErrorAlreadyFriends;
+
+  /// studentFriendErrorRequestExists
+  ///
+  /// In en, this message translates to:
+  /// **'You already sent this person a request'**
+  String get studentFriendErrorRequestExists;
+
+  /// studentFriendErrorCooldown
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send this person a request right now. Please try again later'**
+  String get studentFriendErrorCooldown;
+
+  /// studentFriendErrorLimit
+  ///
+  /// In en, this message translates to:
+  /// **'One of you has reached the maximum number of friends'**
+  String get studentFriendErrorLimit;
+
+  /// studentFriendErrorDailyLimit
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent too many requests in the last 24 hours'**
+  String get studentFriendErrorDailyLimit;
+
+  /// studentFriendErrorPendingLimit
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many pending requests'**
+  String get studentFriendErrorPendingLimit;
+
+  /// studentFriendErrorRateLimited
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re doing that too fast. Please wait about a minute and try again.'**
+  String get studentFriendErrorRateLimited;
+
+  /// Article placeholder for an image without alt text
+  ///
+  /// In en, this message translates to:
+  /// **'[Image]'**
+  String get studentW1ArticleImage;
+
+  /// Article placeholder for an image with alt text
+  ///
+  /// In en, this message translates to:
+  /// **'[Image: {alt}]'**
+  String studentW1ArticleImageAlt(String alt);
+
+  /// studentAiTitle
+  ///
+  /// In en, this message translates to:
+  /// **'AI assistant'**
+  String get studentAiTitle;
+
+  /// studentAiNewChat
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get studentAiNewChat;
+
+  /// studentAiEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the AI assistant about your lessons'**
+  String get studentAiEmptyTitle;
+
+  /// studentAiDisclaimer
+  ///
+  /// In en, this message translates to:
+  /// **'Answers are AI-generated and may be inaccurate. Double-check important information.'**
+  String get studentAiDisclaimer;
+
+  /// studentAiInputHint
+  ///
+  /// In en, this message translates to:
+  /// **'Type your question…'**
+  String get studentAiInputHint;
+
+  /// studentAiSend
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get studentAiSend;
+
+  /// studentAiStop
+  ///
+  /// In en, this message translates to:
+  /// **'Stop answering'**
+  String get studentAiStop;
+
+  /// studentAiThinking
+  ///
+  /// In en, this message translates to:
+  /// **'Answering…'**
+  String get studentAiThinking;
+
+  /// studentAiStopped
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get studentAiStopped;
+
+  /// studentAiRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get studentAiRetry;
+
+  /// studentAiAskingAbout
+  ///
+  /// In en, this message translates to:
+  /// **'Asking about: {title}'**
+  String studentAiAskingAbout(String title);
+
+  /// studentAiRemoveContext
+  ///
+  /// In en, this message translates to:
+  /// **'Remove lesson context'**
+  String get studentAiRemoveContext;
+
+  /// studentAiRateLimited
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re sending too fast. Try again in {seconds} seconds.'**
+  String studentAiRateLimited(int seconds);
+
+  /// studentAiRateLimitedNoTime
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re sending too fast. Please try again in a few minutes.'**
+  String get studentAiRateLimitedNoTime;
+
+  /// studentAiUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'The AI assistant is temporarily unavailable. Please try again later.'**
+  String get studentAiUnavailable;
+
+  /// studentAiInterrupted
+  ///
+  /// In en, this message translates to:
+  /// **'The answer was interrupted.'**
+  String get studentAiInterrupted;
+
+  /// studentAiInvalidMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Questions must be 1 to 4000 characters.'**
+  String get studentAiInvalidMessage;
+
+  /// studentAiCopyCode
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get studentAiCopyCode;
+
+  /// studentAiCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get studentAiCopied;
+
+  /// studentAiCode
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get studentAiCode;
+
+  /// studentAiYou
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get studentAiYou;
+
+  /// studentAiOpenLinkFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link'**
+  String get studentAiOpenLinkFailed;
+
+  /// studentFriendThisPerson
+  ///
+  /// In en, this message translates to:
+  /// **'this person'**
+  String get studentFriendThisPerson;
+
+  /// studentMsgToday
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get studentMsgToday;
+
+  /// studentMsgYesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get studentMsgYesterday;
+
+  /// studentMsgEdited
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get studentMsgEdited;
+
+  /// studentMsgSending
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get studentMsgSending;
+
+  /// studentMsgSendFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to retry'**
+  String get studentMsgSendFailed;
+
+  /// studentMsgComposerHint
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message…'**
+  String get studentMsgComposerHint;
+
+  /// studentMsgSend
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get studentMsgSend;
+
+  /// studentMsgTypingOne
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is typing…'**
+  String studentMsgTypingOne(String name);
+
+  /// studentMsgTypingMany
+  ///
+  /// In en, this message translates to:
+  /// **'Several people are typing…'**
+  String get studentMsgTypingMany;
+
+  /// studentMsgTypingSomeone
+  ///
+  /// In en, this message translates to:
+  /// **'Someone is typing…'**
+  String get studentMsgTypingSomeone;
+
+  /// studentMsgPinned
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned message'**
+  String get studentMsgPinned;
+
+  /// studentMsgEditing
+  ///
+  /// In en, this message translates to:
+  /// **'Editing message'**
+  String get studentMsgEditing;
+
+  /// studentMsgCancelEdit
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel editing'**
+  String get studentMsgCancelEdit;
+
+  /// studentMsgAttachment
+  ///
+  /// In en, this message translates to:
+  /// **'Sent an attachment'**
+  String get studentMsgAttachment;
+
+  /// studentMsgTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get studentMsgTitle;
+
+  /// studentMsgSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search conversations and messages'**
+  String get studentMsgSearchHint;
+
+  /// studentMsgEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet'**
+  String get studentMsgEmpty;
+
+  /// studentMsgNoMatch
+  ///
+  /// In en, this message translates to:
+  /// **'No matching conversations'**
+  String get studentMsgNoMatch;
+
+  /// studentMsgSearchMessagesSection
+  ///
+  /// In en, this message translates to:
+  /// **'Matching messages'**
+  String get studentMsgSearchMessagesSection;
+
+  /// studentMsgSearchConversationsSection
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get studentMsgSearchConversationsSection;
+
+  /// studentMsgSearchNoResult
+  ///
+  /// In en, this message translates to:
+  /// **'No messages found'**
+  String get studentMsgSearchNoResult;
+
+  /// studentMsgNoMessagesYet
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get studentMsgNoMessagesYet;
+
+  /// studentMsgPreviewFallback
+  ///
+  /// In en, this message translates to:
+  /// **'Open to view messages'**
+  String get studentMsgPreviewFallback;
+
+  /// studentMsgYou
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String studentMsgYou(String text);
+
+  /// studentMsgPin
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get studentMsgPin;
+
+  /// studentMsgUnpin
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get studentMsgUnpin;
+
+  /// studentMsgMute
+  ///
+  /// In en, this message translates to:
+  /// **'Mute notifications'**
+  String get studentMsgMute;
+
+  /// studentMsgUnmute
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute notifications'**
+  String get studentMsgUnmute;
+
+  /// studentMsgMuted
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get studentMsgMuted;
+
+  /// studentMsgPinnedConversation
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get studentMsgPinnedConversation;
+
+  /// studentMsgGroup
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get studentMsgGroup;
+
+  /// studentMsgUnknownUser
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get studentMsgUnknownUser;
+
+  /// studentMsgEdit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get studentMsgEdit;
+
+  /// studentMsgDelete
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get studentMsgDelete;
+
+  /// studentMsgCopy
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get studentMsgCopy;
+
+  /// studentMsgCopied
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get studentMsgCopied;
+
+  /// studentMsgDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message?'**
+  String get studentMsgDeleteTitle;
+
+  /// studentMsgDeleteMessage
+  ///
+  /// In en, this message translates to:
+  /// **'This message will be removed for everyone.'**
+  String get studentMsgDeleteMessage;
+
+  /// studentMsgDiscard
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get studentMsgDiscard;
+
+  /// studentMsgRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get studentMsgRetry;
+
+  /// studentMsgBlocked
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send messages in this conversation.'**
+  String get studentMsgBlocked;
+
+  /// studentMsgActionFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Action failed.'**
+  String get studentMsgActionFailed;
+
+  /// studentMsgNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation not found or you are no longer a member.'**
+  String get studentMsgNotFound;
+
+  /// studentMsgNotAllowed
+  ///
+  /// In en, this message translates to:
+  /// **'You can only message teachers of your courses, linked parents, friends or admins.'**
+  String get studentMsgNotAllowed;
+
+  /// studentMsgOnline
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get studentMsgOnline;
+
+  /// studentMsgMembers
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String studentMsgMembers(int count);
+
+  /// studentMsgOpenFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the conversation.'**
+  String get studentMsgOpenFailed;
+
+  /// studentMsgUnreadBadge
+  ///
+  /// In en, this message translates to:
+  /// **'Messages, {count} unread'**
+  String studentMsgUnreadBadge(int count);
+
+  /// studentMsgTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Message is too long'**
+  String get studentMsgTooLong;
+
+  /// studentMsgMore
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get studentMsgMore;
+
+  /// studentLiveTabChat
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get studentLiveTabChat;
+
+  /// studentLiveTabWhiteboard
+  ///
+  /// In en, this message translates to:
+  /// **'Whiteboard'**
+  String get studentLiveTabWhiteboard;
+
+  /// studentLiveTabParticipants
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get studentLiveTabParticipants;
+
+  /// studentLiveChatEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hi to the class!'**
+  String get studentLiveChatEmpty;
+
+  /// studentLiveChatHint
+  ///
+  /// In en, this message translates to:
+  /// **'Message the class…'**
+  String get studentLiveChatHint;
+
+  /// studentLiveChatSend
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get studentLiveChatSend;
+
+  /// studentLiveChatLoadOlder
+  ///
+  /// In en, this message translates to:
+  /// **'Load older messages'**
+  String get studentLiveChatLoadOlder;
+
+  /// studentLiveChatLoadError
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the chat.'**
+  String get studentLiveChatLoadError;
+
+  /// studentLiveChatPinned
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get studentLiveChatPinned;
+
+  /// studentLiveChatYou
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get studentLiveChatYou;
+
+  /// studentLiveChatUnknownSender
+  ///
+  /// In en, this message translates to:
+  /// **'Class member'**
+  String get studentLiveChatUnknownSender;
+
+  /// studentLiveChatTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Messages can be at most {max} characters.'**
+  String studentLiveChatTooLong(int max);
+
+  /// studentLiveChatRepeated
+  ///
+  /// In en, this message translates to:
+  /// **'You just sent this message.'**
+  String get studentLiveChatRepeated;
+
+  /// studentLiveChatSending
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get studentLiveChatSending;
+
+  /// studentLiveWhiteboardEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher hasn\'t drawn anything yet.'**
+  String get studentLiveWhiteboardEmpty;
+
+  /// studentLiveWhiteboardError
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the whiteboard.'**
+  String get studentLiveWhiteboardError;
+
+  /// studentLiveWhiteboardViewOnly
+  ///
+  /// In en, this message translates to:
+  /// **'View only · Pinch to zoom'**
+  String get studentLiveWhiteboardViewOnly;
+
+  /// studentLiveWhiteboardLocked
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher has locked the board'**
+  String get studentLiveWhiteboardLocked;
+
+  /// studentLiveParticipantsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person in the room} other{{count} people in the room}}'**
+  String studentLiveParticipantsTitle(int count);
+
+  /// studentLiveParticipantYou
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String studentLiveParticipantYou(String name);
+
+  /// studentLiveParticipantsRolesUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load roles. Showing names only.'**
+  String get studentLiveParticipantsRolesUnavailable;
+
+  /// studentLiveRoleTeacher
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get studentLiveRoleTeacher;
+
+  /// studentLiveRoleAssistant
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get studentLiveRoleAssistant;
+
+  /// studentLiveSpeakerOff
+  ///
+  /// In en, this message translates to:
+  /// **'Mute speaker'**
+  String get studentLiveSpeakerOff;
+
+  /// studentLiveSpeakerOn
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute speaker'**
+  String get studentLiveSpeakerOn;
+
+  /// studentLiveOpenChat
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get studentLiveOpenChat;
+
+  /// studentLiveCloseChat
+  ///
+  /// In en, this message translates to:
+  /// **'Close chat'**
+  String get studentLiveCloseChat;
+
+  /// studentLiveEndedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'The class has ended'**
+  String get studentLiveEndedTitle;
+
+  /// studentLiveEndedBody
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for joining. The teacher has ended this class.'**
+  String get studentLiveEndedBody;
+
+  /// studentLiveKickedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'You left the class'**
+  String get studentLiveKickedTitle;
+
+  /// studentLiveKickedConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get studentLiveKickedConfirm;
+
+  /// studentFriendErrorCooldownAfter
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t send this person a request right now. Try again in {time}'**
+  String studentFriendErrorCooldownAfter(String time);
+
+  /// studentFriendDurationSeconds
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 second} other{{count} seconds}}'**
+  String studentFriendDurationSeconds(int count);
+
+  /// studentFriendDurationMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String studentFriendDurationMinutes(int count);
+
+  /// studentFriendDurationHours
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String studentFriendDurationHours(int count);
+
+  /// studentFriendDurationDays
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String studentFriendDurationDays(int count);
+
+  /// studentGroupsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Study groups'**
+  String get studentGroupsTitle;
+
+  /// studentGroupTabDiscover
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get studentGroupTabDiscover;
+
+  /// studentGroupTabMine
+  ///
+  /// In en, this message translates to:
+  /// **'My groups'**
+  String get studentGroupTabMine;
+
+  /// studentGroupMineJoined
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get studentGroupMineJoined;
+
+  /// studentGroupMineOwned
+  ///
+  /// In en, this message translates to:
+  /// **'Created by me'**
+  String get studentGroupMineOwned;
+
+  /// studentGroupSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search groups by name or description'**
+  String get studentGroupSearchHint;
+
+  /// studentGroupFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get studentGroupFilterAll;
+
+  /// studentGroupPrivacyPublic
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get studentGroupPrivacyPublic;
+
+  /// studentGroupPrivacyPrivate
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get studentGroupPrivacyPrivate;
+
+  /// studentGroupPrivacySecret
+  ///
+  /// In en, this message translates to:
+  /// **'Secret'**
+  String get studentGroupPrivacySecret;
+
+  /// studentGroupPrivacyPublicHint
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can join'**
+  String get studentGroupPrivacyPublicHint;
+
+  /// studentGroupPrivacyPrivateHint
+  ///
+  /// In en, this message translates to:
+  /// **'Joining needs approval'**
+  String get studentGroupPrivacyPrivateHint;
+
+  /// studentGroupPrivacySecretHint
+  ///
+  /// In en, this message translates to:
+  /// **'Only invited people can see this group'**
+  String get studentGroupPrivacySecretHint;
+
+  /// studentGroupTypeStudy
+  ///
+  /// In en, this message translates to:
+  /// **'Study group'**
+  String get studentGroupTypeStudy;
+
+  /// studentGroupTypeClass
+  ///
+  /// In en, this message translates to:
+  /// **'Class group'**
+  String get studentGroupTypeClass;
+
+  /// studentGroupTypeCourse
+  ///
+  /// In en, this message translates to:
+  /// **'Course group'**
+  String get studentGroupTypeCourse;
+
+  /// studentGroupTypeCustom
+  ///
+  /// In en, this message translates to:
+  /// **'Custom group'**
+  String get studentGroupTypeCustom;
+
+  /// studentGroupRoleOwner
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get studentGroupRoleOwner;
+
+  /// studentGroupRoleAdmin
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get studentGroupRoleAdmin;
+
+  /// studentGroupRoleModerator
+  ///
+  /// In en, this message translates to:
+  /// **'Moderator'**
+  String get studentGroupRoleModerator;
+
+  /// studentGroupRoleMember
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get studentGroupRoleMember;
+
+  /// studentGroupEmptyDiscover
+  ///
+  /// In en, this message translates to:
+  /// **'No groups yet'**
+  String get studentGroupEmptyDiscover;
+
+  /// studentGroupEmptyFiltered
+  ///
+  /// In en, this message translates to:
+  /// **'No matching groups'**
+  String get studentGroupEmptyFiltered;
+
+  /// studentGroupEmptyJoined
+  ///
+  /// In en, this message translates to:
+  /// **'You have not joined any group'**
+  String get studentGroupEmptyJoined;
+
+  /// studentGroupEmptyOwned
+  ///
+  /// In en, this message translates to:
+  /// **'You have not created any group'**
+  String get studentGroupEmptyOwned;
+
+  /// studentGroupFindGroups
+  ///
+  /// In en, this message translates to:
+  /// **'Discover groups'**
+  String get studentGroupFindGroups;
+
+  /// studentGroupLoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentGroupLoadMore;
+
+  /// studentGroupLoadMoreFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load more.'**
+  String get studentGroupLoadMoreFailed;
+
+  /// studentGroupRefreshFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh.'**
+  String get studentGroupRefreshFailed;
+
+  /// studentGroupNoDescription
+  ///
+  /// In en, this message translates to:
+  /// **'This group has no description yet.'**
+  String get studentGroupNoDescription;
+
+  /// studentGroupAbout
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get studentGroupAbout;
+
+  /// studentGroupJoin
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get studentGroupJoin;
+
+  /// studentGroupRequestJoin
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get studentGroupRequestJoin;
+
+  /// studentGroupRequested
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent, waiting for approval'**
+  String get studentGroupRequested;
+
+  /// studentGroupLeave
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group'**
+  String get studentGroupLeave;
+
+  /// studentGroupLeaveTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group?'**
+  String get studentGroupLeaveTitle;
+
+  /// studentGroupOwnerNote
+  ///
+  /// In en, this message translates to:
+  /// **'You are the owner. The owner cannot leave the group.'**
+  String get studentGroupOwnerNote;
+
+  /// studentGroupFullNote
+  ///
+  /// In en, this message translates to:
+  /// **'This group is full'**
+  String get studentGroupFullNote;
+
+  /// studentGroupRequestTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Request to join'**
+  String get studentGroupRequestTitle;
+
+  /// studentGroupRequestMessageHint
+  ///
+  /// In en, this message translates to:
+  /// **'Message to the group admins (optional)'**
+  String get studentGroupRequestMessageHint;
+
+  /// studentGroupRequestSend
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get studentGroupRequestSend;
+
+  /// studentGroupJoinedToast
+  ///
+  /// In en, this message translates to:
+  /// **'You joined the group'**
+  String get studentGroupJoinedToast;
+
+  /// studentGroupRequestedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Join request sent'**
+  String get studentGroupRequestedToast;
+
+  /// studentGroupLeftToast
+  ///
+  /// In en, this message translates to:
+  /// **'You left the group'**
+  String get studentGroupLeftToast;
+
+  /// studentGroupChat
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat'**
+  String get studentGroupChat;
+
+  /// studentGroupMembers
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get studentGroupMembers;
+
+  /// studentGroupViewMembers
+  ///
+  /// In en, this message translates to:
+  /// **'View members'**
+  String get studentGroupViewMembers;
+
+  /// studentGroupMembersHidden
+  ///
+  /// In en, this message translates to:
+  /// **'Only members can see the member list of a private group.'**
+  String get studentGroupMembersHidden;
+
+  /// studentGroupMembersEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'This group has no members'**
+  String get studentGroupMembersEmpty;
+
+  /// studentGroupAnonymousMember
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get studentGroupAnonymousMember;
+
+  /// studentGroupRequests
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get studentGroupRequests;
+
+  /// studentGroupRequestsEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No pending requests'**
+  String get studentGroupRequestsEmpty;
+
+  /// studentGroupApprove
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get studentGroupApprove;
+
+  /// studentGroupReject
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get studentGroupReject;
+
+  /// studentGroupApproveTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Approve request?'**
+  String get studentGroupApproveTitle;
+
+  /// studentGroupRejectTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Reject request?'**
+  String get studentGroupRejectTitle;
+
+  /// studentGroupRejectReasonHint
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get studentGroupRejectReasonHint;
+
+  /// studentGroupRemove
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get studentGroupRemove;
+
+  /// studentGroupRemoveTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member?'**
+  String get studentGroupRemoveTitle;
+
+  /// studentGroupBan
+  ///
+  /// In en, this message translates to:
+  /// **'Ban from group'**
+  String get studentGroupBan;
+
+  /// studentGroupBanTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Ban member?'**
+  String get studentGroupBanTitle;
+
+  /// studentGroupMemberActions
+  ///
+  /// In en, this message translates to:
+  /// **'Member actions'**
+  String get studentGroupMemberActions;
+
+  /// studentGroupApprovedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Request approved'**
+  String get studentGroupApprovedToast;
+
+  /// studentGroupRejectedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get studentGroupRejectedToast;
+
+  /// studentGroupRemovedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Member removed'**
+  String get studentGroupRemovedToast;
+
+  /// studentGroupBannedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Member banned'**
+  String get studentGroupBannedToast;
+
+  /// studentGroupNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This group does not exist or you cannot view it.'**
+  String get studentGroupNotFound;
+
+  /// studentGroupErrorForbidden
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to do this.'**
+  String get studentGroupErrorForbidden;
+
+  /// studentGroupErrorNotMember
+  ///
+  /// In en, this message translates to:
+  /// **'You are no longer a member of this group.'**
+  String get studentGroupErrorNotMember;
+
+  /// studentGroupErrorAlreadyMember
+  ///
+  /// In en, this message translates to:
+  /// **'You are already a member of this group.'**
+  String get studentGroupErrorAlreadyMember;
+
+  /// studentGroupErrorBanned
+  ///
+  /// In en, this message translates to:
+  /// **'You are banned from this group.'**
+  String get studentGroupErrorBanned;
+
+  /// studentGroupErrorFull
+  ///
+  /// In en, this message translates to:
+  /// **'This group is full.'**
+  String get studentGroupErrorFull;
+
+  /// studentGroupErrorRequestExists
+  ///
+  /// In en, this message translates to:
+  /// **'You already sent a join request. It is waiting for approval.'**
+  String get studentGroupErrorRequestExists;
+
+  /// studentGroupErrorOwnerLeave
+  ///
+  /// In en, this message translates to:
+  /// **'The owner cannot leave the group.'**
+  String get studentGroupErrorOwnerLeave;
+
+  /// studentGroupErrorRequestGone
+  ///
+  /// In en, this message translates to:
+  /// **'This request has already been handled.'**
+  String get studentGroupErrorRequestGone;
+
+  /// studentGroupErrorMemberGone
+  ///
+  /// In en, this message translates to:
+  /// **'This person is no longer in the group.'**
+  String get studentGroupErrorMemberGone;
+
+  /// studentGroupErrorOwnerTarget
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot do this to the group owner.'**
+  String get studentGroupErrorOwnerTarget;
+
+  /// studentGroupMemberCount
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String studentGroupMemberCount(int count);
+
+  /// studentGroupMemberCountMax
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max} members'**
+  String studentGroupMemberCountMax(int count, int max);
+
+  /// studentGroupLeaveMessage
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer see messages and activity of \"{name}\".'**
+  String studentGroupLeaveMessage(String name);
+
+  /// studentGroupYourRole
+  ///
+  /// In en, this message translates to:
+  /// **'Your role: {role}'**
+  String studentGroupYourRole(String role);
+
+  /// studentGroupApproveMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will become a member of the group.'**
+  String studentGroupApproveMessage(String name);
+
+  /// studentGroupRejectMessage
+  ///
+  /// In en, this message translates to:
+  /// **'The request from {name} will be rejected.'**
+  String studentGroupRejectMessage(String name);
+
+  /// studentGroupRemoveMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be removed from the group and its chat.'**
+  String studentGroupRemoveMessage(String name);
+
+  /// studentGroupBanMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be removed and cannot join again.'**
+  String studentGroupBanMessage(String name);
+
+  /// studentGroupPrivacyLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy: {privacy}'**
+  String studentGroupPrivacyLabel(String privacy);
+
+  /// studentLiveWhiteboardFit
+  ///
+  /// In en, this message translates to:
+  /// **'Fit board to screen'**
+  String get studentLiveWhiteboardFit;
+
+  /// studentMsgEditTargetDeleted
+  ///
+  /// In en, this message translates to:
+  /// **'The message you were editing was deleted.'**
+  String get studentMsgEditTargetDeleted;
+
+  /// studentLiveFullscreen
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get studentLiveFullscreen;
+
+  /// studentLiveExitFullscreen
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get studentLiveExitFullscreen;
+
+  /// studentLiveWhiteboardFullscreen
+  ///
+  /// In en, this message translates to:
+  /// **'Open whiteboard full screen'**
+  String get studentLiveWhiteboardFullscreen;
+
+  /// studentLiveCloseWhiteboard
+  ///
+  /// In en, this message translates to:
+  /// **'Close whiteboard'**
+  String get studentLiveCloseWhiteboard;
+
+  /// studentLiveMicTurnOn
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on microphone'**
+  String get studentLiveMicTurnOn;
+
+  /// studentLiveMicTurnOff
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off microphone'**
+  String get studentLiveMicTurnOff;
+
+  /// studentLiveCameraTurnOn
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on camera'**
+  String get studentLiveCameraTurnOn;
+
+  /// studentLiveCameraTurnOff
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off camera'**
+  String get studentLiveCameraTurnOff;
+
+  /// studentLivePublishGranted
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher allowed you to speak. You can turn on your microphone.'**
+  String get studentLivePublishGranted;
+
+  /// studentLivePublishRevoked
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher turned off your permission to broadcast.'**
+  String get studentLivePublishRevoked;
+
+  /// studentLivePublishOsDenied
+  ///
+  /// In en, this message translates to:
+  /// **'The app has no microphone/camera permission. Open Settings to allow it.'**
+  String get studentLivePublishOsDenied;
+
+  /// studentLivePublishFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t turn on the device. Please try again.'**
+  String get studentLivePublishFailed;
+
+  /// studentLiveSelfPreview
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get studentLiveSelfPreview;
+
+  /// studentFriendRequestsBadge
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend request} other{{count} friend requests}}'**
+  String studentFriendRequestsBadge(int count);
+
+  /// studentGroupCreate
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get studentGroupCreate;
+
+  /// studentGroupCreateTitle
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get studentGroupCreateTitle;
+
+  /// studentGroupEditTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get studentGroupEditTitle;
+
+  /// studentGroupEdit
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get studentGroupEdit;
+
+  /// studentGroupSave
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get studentGroupSave;
+
+  /// studentGroupFieldName
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get studentGroupFieldName;
+
+  /// studentGroupFieldDescription
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get studentGroupFieldDescription;
+
+  /// studentGroupFieldPrivacy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get studentGroupFieldPrivacy;
+
+  /// studentGroupFieldType
+  ///
+  /// In en, this message translates to:
+  /// **'Group type'**
+  String get studentGroupFieldType;
+
+  /// studentGroupFieldMaxMembers
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum members'**
+  String get studentGroupFieldMaxMembers;
+
+  /// studentGroupCreatedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Group created'**
+  String get studentGroupCreatedToast;
+
+  /// studentGroupUpdatedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Group updated'**
+  String get studentGroupUpdatedToast;
+
+  /// studentGroupDelete
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get studentGroupDelete;
+
+  /// studentGroupDeleteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group?'**
+  String get studentGroupDeleteTitle;
+
+  /// studentGroupDeleteMessage
+  ///
+  /// In en, this message translates to:
+  /// **'All members and the group chat will be deleted permanently. This cannot be undone.'**
+  String get studentGroupDeleteMessage;
+
+  /// studentGroupDeleteContinue
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get studentGroupDeleteContinue;
+
+  /// studentGroupDeleteConfirmTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deletion'**
+  String get studentGroupDeleteConfirmTitle;
+
+  /// studentGroupDeletedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Group deleted'**
+  String get studentGroupDeletedToast;
+
+  /// studentGroupAdminMenu
+  ///
+  /// In en, this message translates to:
+  /// **'Manage group'**
+  String get studentGroupAdminMenu;
+
+  /// studentGroupInvite
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get studentGroupInvite;
+
+  /// studentGroupInviteSearchHint
+  ///
+  /// In en, this message translates to:
+  /// **'Search your friends'**
+  String get studentGroupInviteSearchHint;
+
+  /// studentGroupInviteEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'You have no friends to invite yet'**
+  String get studentGroupInviteEmpty;
+
+  /// studentGroupInviteEmptyFiltered
+  ///
+  /// In en, this message translates to:
+  /// **'No matching friends'**
+  String get studentGroupInviteEmptyFiltered;
+
+  /// studentGroupInviteResultTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Invite result'**
+  String get studentGroupInviteResultTitle;
+
+  /// studentGroupInviteDone
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get studentGroupInviteDone;
+
+  /// studentGroupRejectAlreadyMember
+  ///
+  /// In en, this message translates to:
+  /// **'already in the group'**
+  String get studentGroupRejectAlreadyMember;
+
+  /// studentGroupRejectBanned
+  ///
+  /// In en, this message translates to:
+  /// **'is banned from the group'**
+  String get studentGroupRejectBanned;
+
+  /// studentGroupRejectFull
+  ///
+  /// In en, this message translates to:
+  /// **'group is full'**
+  String get studentGroupRejectFull;
+
+  /// studentGroupRejectNotAllowed
+  ///
+  /// In en, this message translates to:
+  /// **'no valid relationship to invite'**
+  String get studentGroupRejectNotAllowed;
+
+  /// studentGroupRejectUnknown
+  ///
+  /// In en, this message translates to:
+  /// **'could not be invited'**
+  String get studentGroupRejectUnknown;
+
+  /// studentGroupChangeRole
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get studentGroupChangeRole;
+
+  /// studentGroupChangeRoleTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a role'**
+  String get studentGroupChangeRoleTitle;
+
+  /// studentGroupRoleChangedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated'**
+  String get studentGroupRoleChangedToast;
+
+  /// studentGroupBanned
+  ///
+  /// In en, this message translates to:
+  /// **'Banned members'**
+  String get studentGroupBanned;
+
+  /// studentGroupBannedEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No banned members'**
+  String get studentGroupBannedEmpty;
+
+  /// studentGroupUnban
+  ///
+  /// In en, this message translates to:
+  /// **'Unban'**
+  String get studentGroupUnban;
+
+  /// studentGroupUnbanTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Unban member?'**
+  String get studentGroupUnbanTitle;
+
+  /// studentGroupUnbannedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Member unbanned'**
+  String get studentGroupUnbannedToast;
+
+  /// studentGroupErrorValidation
+  ///
+  /// In en, this message translates to:
+  /// **'Some information is invalid. Please check again.'**
+  String get studentGroupErrorValidation;
+
+  /// studentGroupErrorInviteNotAllowed
+  ///
+  /// In en, this message translates to:
+  /// **'You can only invite people you have a valid relationship with.'**
+  String get studentGroupErrorInviteNotAllowed;
+
+  /// studentGroupNameError
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be {min}–{max} characters'**
+  String studentGroupNameError(int min, int max);
+
+  /// studentGroupMaxMembersError
+  ///
+  /// In en, this message translates to:
+  /// **'Must be between {min} and {max}'**
+  String studentGroupMaxMembersError(int min, int max);
+
+  /// studentGroupMaxMembersBelowCount
+  ///
+  /// In en, this message translates to:
+  /// **'The group already has {count} members'**
+  String studentGroupMaxMembersBelowCount(int count);
+
+  /// studentGroupDeleteTypeName
+  ///
+  /// In en, this message translates to:
+  /// **'Type \"{name}\" to delete'**
+  String studentGroupDeleteTypeName(String name);
+
+  /// studentGroupInviteSend
+  ///
+  /// In en, this message translates to:
+  /// **'Invite ({count})'**
+  String studentGroupInviteSend(int count);
+
+  /// studentGroupInviteLimit
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} people per invite'**
+  String studentGroupInviteLimit(int max);
+
+  /// studentGroupInvitedCount
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} to the group'**
+  String studentGroupInvitedCount(int count);
+
+  /// studentGroupInviteRejectedLine
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {reason}'**
+  String studentGroupInviteRejectedLine(String name, String reason);
+
+  /// studentGroupUnbanMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be able to join again.'**
+  String studentGroupUnbanMessage(String name);
 }
 
 class _AppLocalizationsDelegate
