@@ -61,10 +61,20 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     }).toList();
   }
 
-  Future<void> _openDetail(StudentProfile student) async {
+  Future<void> _openDetail(
+    StudentProfile student,
+    List<StudentProfile> allFiltered,
+  ) async {
+    final index = allFiltered.indexWhere((s) => s.id == student.id);
     await teacherPush<void>(
       context,
-      TeacherStudentDetailScreen(api: widget.api, studentId: student.id),
+      allFiltered.length > 1
+          ? TeacherStudentPagerScreen(
+              api: widget.api,
+              students: allFiltered,
+              initialIndex: index >= 0 ? index : 0,
+            )
+          : TeacherStudentDetailScreen(api: widget.api, student: student),
     );
   }
 
@@ -215,7 +225,7 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
                             classes: student.classNames,
                             phone: student.parentPhone,
                             onMessage: () => _openConversation(student),
-                            onTap: () => _openDetail(student),
+                            onTap: () => _openDetail(student, filtered),
                           ),
                         ),
                       );

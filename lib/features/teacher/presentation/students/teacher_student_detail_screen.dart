@@ -9,26 +9,89 @@ import 'package:study/features/teacher/presentation/widgets/teacher_empty_state.
 import 'package:study/theme/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Screen to view a single student detail.
+/// Can provide either [studentId] to fetch from API, or [student] directly.
 class TeacherStudentDetailScreen extends StatefulWidget {
   const TeacherStudentDetailScreen({
     super.key,
     required this.api,
-    required this.studentId,
-  });
+    this.studentId,
+    this.student,
+  }) : assert(studentId != null || student != null);
 
   final TeacherApi api;
-  final String studentId;
+  final String? studentId;
+  final StudentProfile? student;
 
   @override
   State<TeacherStudentDetailScreen> createState() =>
       _TeacherStudentDetailScreenState();
 }
 
+/// Pager screen to swipe between students in a list.
+class TeacherStudentPagerScreen extends StatefulWidget {
+  const TeacherStudentPagerScreen({
+    super.key,
+    required this.api,
+    required this.students,
+    required this.initialIndex,
+  });
+
+  final TeacherApi api;
+  final List<StudentProfile> students;
+  final int initialIndex;
+
+  @override
+  State<TeacherStudentPagerScreen> createState() =>
+      _TeacherStudentPagerScreenState();
+}
+
+class _TeacherStudentPagerScreenState extends State<TeacherStudentPagerScreen> {
+  late final PageController _controller;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _controller = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Học viên ${_currentIndex + 1}/${widget.students.length}',
+        ),
+      ),
+      body: PageView.builder(
+        controller: _controller,
+        itemCount: widget.students.length,
+        onPageChanged: (index) => setState(() => _currentIndex = index),
+        itemBuilder: (context, index) {
+          final student = widget.students[index];
+          return _StudentDetailContent(
+            key: ValueKey(student.id),
+            api: widget.api,
+            student: student,
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _TeacherStudentDetailScreenState
     extends State<TeacherStudentDetailScreen> {
-  bool _busy = false;
-
   Future<StudentProfile?> _loadStudent() async {
+    if (widget.student != null) return widget.student;
     final rows = await teacherAllPages(
       widget.api,
       '/teachers/me/students',
@@ -38,13 +101,60 @@ class _TeacherStudentDetailScreenState
     return students.where((s) => s.id == widget.studentId).firstOrNull;
   }
 
-  Future<void> _openConversation(StudentProfile student) async {
+  @override
+  Widget build(BuildContext context) {
+    // If student provided directly, show immediately
+    if (widget.student != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Hồ sơ học viên')),
+        body: _StudentDetailContent(api: widget.api, student: widget.student!),
+      );
+    }
+    // Otherwise load from API
+    return Scaffold(
+      appBar: AppBar(title: const Text('Hồ sơ học viên')),
+      body: TeacherAsyncView<StudentProfile?>(
+        load: _loadStudent,
+        builder: (context, student) {
+          if (student == null) {
+            return const TeacherEmptyState(
+              icon: Icons.person_off_outlined,
+              title: 'Không tìm thấy học viên',
+              subtitle: 'Học viên không tồn tại hoặc bạn không có quyền xem',
+            );
+          }
+          return _StudentDetailContent(api: widget.api, student: student);
+        },
+      ),
+    );
+  }
+}
+
+/// Extracted content widget for reuse in both single and pager screens.
+class _StudentDetailContent extends StatefulWidget {
+  const _StudentDetailContent({
+    super.key,
+    required this.api,
+    required this.student,
+  });
+
+  final TeacherApi api;
+  final StudentProfile student;
+
+  @override
+  State<_StudentDetailContent> createState() => _StudentDetailContentState();
+}
+
+class _StudentDetailContentState extends State<_StudentDetailContent> {
+  bool _busy = false;
+
+  Future<void> _openConversation() async {
     setState(() => _busy = true);
     try {
       final item = teacherMap(
         await widget.api.post(
           '/conversations/direct',
-          data: {'user_id': student.id},
+          data: {'user_id': widget.student.id},
         ),
       );
       if (!mounted) return;
@@ -53,7 +163,7 @@ class _TeacherStudentDetailScreenState
         TeacherConversationScreen(
           api: widget.api,
           conversationId: '${item['id']}',
-          title: student.name,
+          title: widget.student.name,
         ),
       );
     } catch (error) {
@@ -81,28 +191,13 @@ class _TeacherStudentDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Hồ sơ học viên')),
-      body: TeacherAsyncView<StudentProfile?>(
-        load: _loadStudent,
-        builder: (context, student) {
-          if (student == null) {
-            return const TeacherEmptyState(
-              icon: Icons.person_off_outlined,
-              title: 'Không tìm thấy học viên',
-              subtitle: 'Học viên không tồn tại hoặc bạn không có quyền xem',
-            );
-          }
-          return _StudentDetailBody(
-            student: student,
-            busy: _busy,
-            onMessage: () => _openConversation(student),
-            onCallParent: student.parentPhone != null
-                ? () => _callPhone(student.parentPhone!)
-                : null,
-          );
-        },
-      ),
+    return _StudentDetailBody(
+      student: widget.student,
+      busy: _busy,
+      onMessage: _openConversation,
+      onCallParent: widget.student.parentPhone != null
+          ? () => _callPhone(widget.student.parentPhone!)
+          : null,
     );
   }
 }

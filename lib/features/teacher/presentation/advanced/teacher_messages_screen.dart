@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_swipe_action.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/widgets/empty_state.dart';
 
@@ -69,8 +70,9 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                 actionLabel: 'Chọn học viên',
                 onAction: _newConversation,
               ),
-            ...items.map(
-              (e) => ListTile(
+            ...items.map((e) {
+              final unread = (e['unread_count'] as num? ?? 0) > 0;
+              final tile = ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.person_outline)),
                 title: Text(
                   _conversationName(e).isEmpty
@@ -82,9 +84,7 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                trailing: (e['unread_count'] as num? ?? 0) > 0
-                    ? Badge(label: Text('${e['unread_count']}'))
-                    : null,
+                trailing: unread ? Badge(label: Text('${e['unread_count']}')) : null,
                 onTap: () async {
                   await teacherPush<void>(
                     context,
@@ -96,8 +96,26 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                   );
                   if (mounted) setState(() => revision++);
                 },
-              ),
-            ),
+              );
+              if (!unread) return tile;
+              return TeacherSwipeToAction(
+                itemKey: ValueKey('msg-${e['id']}'),
+                icon: Icons.mark_email_read_outlined,
+                label: 'Đánh dấu đã đọc',
+                color: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                onAction: () async {
+                  try {
+                    await api.post('/conversations/${e['id']}/read');
+                    if (mounted) setState(() => revision++);
+                    return true;
+                  } catch (_) {
+                    return false;
+                  }
+                },
+                child: tile,
+              );
+            }),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

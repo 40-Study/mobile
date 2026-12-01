@@ -293,68 +293,86 @@ class _TeacherShellState extends State<TeacherShell> {
               bottom: wide,
               child: Column(
                 children: [
-                  RoleAppHeader(
-                    icon: _selectedIcons[_index],
-                    categoryLabel: AppLocalizations.of(
-                      context,
-                    )!.teacherCategoryLabel,
-                    title: _labels[_index],
-                    showNotification: false,
-                    onAvatarTap: () => _tab(4),
-                  ),
-                  if (_api is TeacherPreviewApi && _index != 4)
-                    const TeacherPreviewBanner(),
-                  if (_index < 3)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Material(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerLow,
-                        borderRadius: AppRadius.borderMd,
-                        child: InkWell(
-                          borderRadius: AppRadius.borderMd,
-                          onTap: !_workplace.initialized || _workplace.busy
-                              ? null
-                              : _selectWorkplace,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  _workplace.activeOrg == null
-                                      ? Icons.person_outline_rounded
-                                      : Icons.business_outlined,
-                                  size: 20,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                AppSpacing.hGap8,
-                                Expanded(
-                                  child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.teacherWorkplaceWithLabel(label),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.labelLarge,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                  // Header area with swipe gesture for tab navigation (mobile only)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onHorizontalDragEnd: wide
+                        ? null
+                        : (details) {
+                            final velocity = details.primaryVelocity ?? 0;
+                            if (velocity > 300 && _index > 0) {
+                              _tab(_index - 1);
+                            } else if (velocity < -300 && _index < 4) {
+                              _tab(_index + 1);
+                            }
+                          },
+                    child: Column(
+                      children: [
+                        RoleAppHeader(
+                          icon: _selectedIcons[_index],
+                          categoryLabel: AppLocalizations.of(
+                            context,
+                          )!.teacherCategoryLabel,
+                          title: _labels[_index],
+                          showNotification: false,
+                          onAvatarTap: () => _tab(4),
+                        ),
+                        if (_api is TeacherPreviewApi && _index != 4)
+                          const TeacherPreviewBanner(),
+                        if (_index < 3)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Material(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surfaceContainerLow,
+                              borderRadius: AppRadius.borderMd,
+                              child: InkWell(
+                                borderRadius: AppRadius.borderMd,
+                                onTap: !_workplace.initialized || _workplace.busy
+                                    ? null
+                                    : _selectWorkplace,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 12,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        _workplace.activeOrg == null
+                                            ? Icons.person_outline_rounded
+                                            : Icons.business_outlined,
+                                        size: 20,
+                                        color: Theme.of(context).colorScheme.primary,
+                                      ),
+                                      AppSpacing.hGap8,
+                                      Expanded(
+                                        child: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.teacherWorkplaceWithLabel(label),
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.labelLarge,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      AppSpacing.hGap8,
+                                      const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 20,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                AppSpacing.hGap8,
-                                const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  size: 20,
-                                ),
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
+                      ],
                     ),
+                  ),
                   Expanded(
                     child: wide
                         ? Row(

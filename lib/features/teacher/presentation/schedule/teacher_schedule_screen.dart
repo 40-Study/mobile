@@ -793,13 +793,51 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                         ),
                       Padding(
                         key: _agendaKey,
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                        child: Text(
-                          ready && rows.isNotEmpty
-                              ? '${rows.length} buổi dạy · ${_formatSelectedDate()}'
-                              : _formatSelectedDate(),
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onHorizontalDragEnd: (details) {
+                            final velocity = details.primaryVelocity ?? 0;
+                            if (velocity > 200) {
+                              _selectDay(
+                                _selected.subtract(const Duration(days: 1)),
+                              );
+                            } else if (velocity < -200) {
+                              _selectDay(
+                                _selected.add(const Duration(days: 1)),
+                              );
+                            }
+                          },
+                          child: Row(
+                            children: [
+                              IconButton(
+                                onPressed: () => _selectDay(
+                                  _selected.subtract(const Duration(days: 1)),
+                                ),
+                                icon: const Icon(Icons.chevron_left),
+                                tooltip: 'Ngày trước',
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              Expanded(
+                                child: Text(
+                                  ready && rows.isNotEmpty
+                                      ? '${rows.length} buổi · ${_formatSelectedDate()}'
+                                      : _formatSelectedDate(),
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => _selectDay(
+                                  _selected.add(const Duration(days: 1)),
+                                ),
+                                icon: const Icon(Icons.chevron_right),
+                                tooltip: 'Ngày sau',
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],

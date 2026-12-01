@@ -172,14 +172,23 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () async {
+                        final ids =
+                            rows.map((r) => '${r['id']}').toList();
                         await Navigator.of(context).push(
                           teacherRoute<void>(
                             context,
-                            builder: (_) => TeacherAssignmentDetail(
-                              api: widget.api,
-                              id: '${rows[i]['id']}',
-                              canWrite: widget.canWrite,
-                            ),
+                            builder: (_) => ids.length > 1
+                                ? TeacherAssignmentPager(
+                                    api: widget.api,
+                                    assignmentIds: ids,
+                                    initialIndex: i,
+                                    canWrite: widget.canWrite,
+                                  )
+                                : TeacherAssignmentDetail(
+                                    api: widget.api,
+                                    id: '${rows[i]['id']}',
+                                    canWrite: widget.canWrite,
+                                  ),
                           ),
                         );
                         if (mounted) setState(() => revision++);

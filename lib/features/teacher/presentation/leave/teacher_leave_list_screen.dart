@@ -151,7 +151,6 @@ class _TeacherLeaveListScreenState extends State<TeacherLeaveListScreen>
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               tabs: _tabs.map((t) => Tab(text: t)).toList(),
-              onTap: (_) => setState(() {}),
             ),
           ),
           body: Column(
@@ -164,7 +163,15 @@ class _TeacherLeaveListScreenState extends State<TeacherLeaveListScreen>
                     'Đơn chỉ lưu trong phiên này và không thay đổi lịch thật.',
                   ),
                 ),
-              Expanded(child: _buildBody(context, snapshot)),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: List.generate(
+                    _tabs.length,
+                    (tabIndex) => _buildTabContent(context, snapshot, tabIndex),
+                  ),
+                ),
+              ),
             ],
           ),
           floatingActionButton: canCreate
@@ -179,9 +186,10 @@ class _TeacherLeaveListScreenState extends State<TeacherLeaveListScreen>
     );
   }
 
-  Widget _buildBody(
+  Widget _buildTabContent(
     BuildContext context,
     AsyncSnapshot<List<TeacherLeaveRequest>?> snapshot,
+    int tabIndex,
   ) {
     if (snapshot.connectionState != ConnectionState.done) {
       return const Center(child: CircularProgressIndicator());
@@ -193,7 +201,7 @@ class _TeacherLeaveListScreenState extends State<TeacherLeaveListScreen>
     if (allRequests == null) {
       return const Center(child: Text('Tính năng xin nghỉ chưa khả dụng.'));
     }
-    final statusFilter = _statusFilters[_tabController.index];
+    final statusFilter = _statusFilters[tabIndex];
     final requests = statusFilter == null
         ? allRequests
         : allRequests.where((r) => r.status == statusFilter).toList();

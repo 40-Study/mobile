@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
-import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 
 class _Api extends TeacherApi {
@@ -77,6 +76,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Chưa có khóa học'), findsOneWidget);
+      // Tap filter icon to show chips
+      await tester.tap(find.byTooltip('Bộ lọc'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Nháp'));
       await tester.pumpAndSettle();
       expect(find.text('Không có khóa khớp bộ lọc'), findsOneWidget);
@@ -87,18 +89,23 @@ void main() {
     },
   );
   testWidgets(
-    'earnings remain reachable after removing Teacher account tools',
+    'filter chips toggle visibility when filter icon tapped',
     (tester) async {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(home: TeacherCoursesScreen(api: api)),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Thu nhập cá nhân'));
+      // Chips hidden by default
+      expect(find.byType(ChoiceChip), findsNothing);
+      // Tap filter icon to show
+      await tester.tap(find.byTooltip('Bộ lọc'));
       await tester.pumpAndSettle();
-      expect(find.byType(TeacherEarningsScreen), findsOneWidget);
-      expect(api.requests, contains('/wallet/teacher/me'));
-      expect(find.text('1.500.000 ₫'), findsOneWidget);
+      expect(find.byType(ChoiceChip), findsWidgets);
+      // Tap again to hide
+      await tester.tap(find.byTooltip('Bộ lọc'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChoiceChip), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

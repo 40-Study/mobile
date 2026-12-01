@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
@@ -23,6 +22,8 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
   String _status = '';
   int _page = 1;
   int _generation = 0;
+  bool _showSearch = false;
+  bool _showFilters = false;
   @override
   void dispose() {
     _search.dispose();
@@ -48,13 +49,30 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
     _reload(reset: true);
   }
 
+  bool get _hasActiveFilters => _status.isNotEmpty || _search.text.trim().isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Khóa học cá nhân', style: theme.textTheme.titleMedium),
+        title: Text('Khóa học', style: theme.textTheme.titleMedium),
         actions: [
+          IconButton(
+            tooltip: 'Tìm kiếm',
+            onPressed: () => setState(() => _showSearch = !_showSearch),
+            icon: Icon(_showSearch ? Icons.search_off : Icons.search),
+          ),
+          IconButton(
+            tooltip: 'Bộ lọc',
+            onPressed: () => setState(() => _showFilters = !_showFilters),
+            icon: Badge(
+              isLabelVisible: _status.isNotEmpty,
+              child: Icon(
+                _showFilters ? Icons.filter_list_off : Icons.filter_list,
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Tải lại',
             onPressed: _reload,
@@ -62,102 +80,90 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
           ),
         ],
       ),
-      // FAB tạo khóa đã ẩn - chỉ tạo trên web
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenPadding,
-              AppSpacing.sm,
-              AppSpacing.screenPadding,
-              AppSpacing.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Chia sẻ kiến thức, theo cách của bạn.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Card(
-                  margin: EdgeInsets.zero,
-                  color: cs.primaryContainer,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadius.borderLg,
-                  ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.sm,
+          // Search bar - collapsible
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            child: _showSearch
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screenPadding,
+                      AppSpacing.sm,
+                      AppSpacing.screenPadding,
+                      AppSpacing.sm,
                     ),
-                    leading: CircleAvatar(
-                      backgroundColor: cs.primaryContainer,
-                      foregroundColor: cs.onPrimaryContainer,
-                      child: const Icon(Icons.account_balance_wallet_outlined),
-                    ),
-                    title: const Text('Thu nhập cá nhân'),
-                    subtitle: const Text(
-                      'Doanh thu khóa học và tài khoản nhận tiền',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _open(TeacherEarningsScreen(api: _api)),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  controller: _search,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _reload(reset: true),
-                  decoration: InputDecoration(
-                    labelText: 'Tìm khóa học của tôi',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: IconButton(
-                      tooltip: 'Tìm kiếm',
-                      onPressed: () => _reload(reset: true),
-                      icon: const Icon(Icons.arrow_forward),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenPadding,
-              0,
-              AppSpacing.screenPadding,
-              AppSpacing.md,
-            ),
-            child: Row(
-              children: [
-                for (final status in [
-                  '',
-                  'draft',
-                  'pending_review',
-                  'published',
-                  'rejected',
-                  'archived',
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: ChoiceChip(
-                      label: Text(
-                        status.isEmpty ? 'Tất cả' : teacherCourseStatus(status),
+                    child: TextField(
+                      controller: _search,
+                      autofocus: true,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _reload(reset: true),
+                      decoration: InputDecoration(
+                        hintText: 'Tìm khóa học của tôi...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _search.text.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Xóa',
+                                onPressed: () {
+                                  _search.clear();
+                                  _reload(reset: true);
+                                },
+                                icon: const Icon(Icons.clear),
+                              )
+                            : null,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
                       ),
-                      selected: _status == status,
-                      onSelected: (_) {
-                        _status = status;
-                        _reload(reset: true);
-                      },
                     ),
-                  ),
-              ],
-            ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          // Filter chips - collapsible
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            child: _showFilters
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screenPadding,
+                      AppSpacing.xs,
+                      AppSpacing.screenPadding,
+                      AppSpacing.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        for (final status in [
+                          '',
+                          'draft',
+                          'pending_review',
+                          'published',
+                          'rejected',
+                          'archived',
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.sm),
+                            child: ChoiceChip(
+                              label: Text(
+                                status.isEmpty
+                                    ? 'Tất cả'
+                                    : teacherCourseStatus(status),
+                              ),
+                              selected: _status == status,
+                              onSelected: (_) {
+                                _status = status;
+                                _reload(reset: true);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
           Expanded(
             child: TeacherAsyncView<dynamic>(
@@ -177,8 +183,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                     courses = teacherList(raw, keys: const ['courses']);
                 final total =
                     int.tryParse('${data['total']}') ?? courses.length;
-                final filtered =
-                    _status.isNotEmpty || _search.text.trim().isNotEmpty;
+                final filtered = _hasActiveFilters;
                 return ListView.builder(
                   controller: _scroll,
                   padding: const EdgeInsets.fromLTRB(
