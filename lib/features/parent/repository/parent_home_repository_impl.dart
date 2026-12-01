@@ -475,9 +475,11 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final isOnline = _isOnline(json);
     final topic = json['topic'] as String?;
 
+    final classId = json['class_id']?.toString().trim();
     return ParentScheduleItem(
       id: json['id']?.toString(),
       childId: childId,
+      classId: classId == null || classId.isEmpty ? null : classId,
       startAt: start,
       endAt: end,
       startTime: hhmm(start),

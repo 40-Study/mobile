@@ -7,15 +7,19 @@ class SessionDetailBottomBar extends StatelessWidget {
   const SessionDetailBottomBar({
     super.key,
     required this.isCompleted,
-    required this.onTeacherChat,
+    this.onTeacherChat,
     required this.onReminder,
-    required this.onAbsenceRequest,
+    this.onAbsenceRequest,
   });
 
   final bool isCompleted;
-  final VoidCallback onTeacherChat;
+
+  /// null = chưa xác định được giáo viên (preview/thiếu instructor_id).
+  final VoidCallback? onTeacherChat;
   final VoidCallback onReminder;
-  final VoidCallback onAbsenceRequest;
+
+  /// null = buổi đã/đang diễn ra hoặc đã có đơn.
+  final VoidCallback? onAbsenceRequest;
 
   @override
   Widget build(BuildContext context) {
@@ -103,10 +107,12 @@ class SessionDetailBottomBar extends StatelessWidget {
             height: 46,
             child: OutlinedButton.icon(
               onPressed: onAbsenceRequest,
-              icon: const Icon(
+              icon: Icon(
                 Icons.warning_amber_rounded,
                 size: 16,
-                color: Color(0xFFD97706),
+                color: onAbsenceRequest == null
+                    ? null
+                    : const Color(0xFFD97706),
               ),
               label: Text(l10n.parentSessionAbsenceLate),
               style: OutlinedButton.styleFrom(

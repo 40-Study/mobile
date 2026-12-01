@@ -310,7 +310,13 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
           ? ParentSessionStatus.completed
           : ParentSessionStatus.upcoming,
       roomOrPlatform: room,
+      classId: _nonEmpty(json['class_id']),
     );
+  }
+
+  static String? _nonEmpty(Object? raw) {
+    final text = raw?.toString().trim();
+    return text == null || text.isEmpty ? null : text;
   }
 
   Future<List<ParentScheduleSession>> _getAllSessionsForTarget({

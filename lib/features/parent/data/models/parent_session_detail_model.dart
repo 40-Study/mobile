@@ -1,3 +1,4 @@
+import 'package:study/config/preview_flags.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 
@@ -241,6 +242,7 @@ class SessionCompletedAnalysis {
 class ParentSessionDetail {
   const ParentSessionDetail({
     required this.session,
+    this.isPreview = false,
     this.studentCode,
     this.studentMajor,
     this.className,
@@ -260,19 +262,17 @@ class ParentSessionDetail {
   factory ParentSessionDetail.fromSession(
     ParentScheduleSession session, {
     FamilyScopeChild? child,
+    bool previewEnabled = kPreviewDataEnabled,
   }) {
     final isDone = session.status == ParentSessionStatus.completed;
 
-    // 1. Kiểm tra nếu là 2 con mẫu demo (Minh & Lan)
-    final isMinh =
-        session.childName.toLowerCase().contains('minh') ||
-        session.childId == 'a055e1b3-bbfe-46b1-8e01-df7aac8c2732';
-    final isLan =
-        session.childName.toLowerCase().contains('lan') ||
-        session.childId == 'a0f88b81-94ca-4328-b46a-b61a1a53a9ad';
+    // Demo chỉ khi bật preview VÀ đúng id con mẫu (không theo tên)
+    final isMinh = previewEnabled && session.childId == previewChildMinhId;
+    final isLan = previewEnabled && session.childId == previewChildLanId;
 
     if (isMinh) {
       return ParentSessionDetail(
+        isPreview: true,
         session: session,
         studentCode: 'HS-10294',
         studentMajor: 'Khối chuyên Toán Tin',
@@ -358,6 +358,7 @@ class ParentSessionDetail {
 
     if (isLan) {
       return ParentSessionDetail(
+        isPreview: true,
         session: session,
         studentCode: 'HS-07182',
         studentMajor: 'Lớp Năng khiếu Ngôn ngữ',
@@ -419,15 +420,11 @@ class ParentSessionDetail {
       );
     }
 
-    // 2. Đối với tài khoản thật: Không tự tạo mock data
+    // Tài khoản thật: chỉ dữ liệu từ API, thiếu thì để trống
     return ParentSessionDetail(
       session: session,
       studentCode: child?.id,
       className: child?.className,
-      schoolYear: child?.className != null
-          ? 'Lớp ${child!.className} — Niên khóa 2024–2025'
-          : null,
-      sessionCode: '#SES-${session.startTime.month}${session.startTime.day}',
       teacherInfo: TeacherDetailInfo(
         fullName: session.instructorName.isNotEmpty
             ? session.instructorName
@@ -436,35 +433,23 @@ class ParentSessionDetail {
         school: null,
         canChat: true,
       ),
-      attendanceInfo: isDone
-          // statusLabel rỗng → UI map theo status code + locale
-          ? const SessionAttendanceInfo(status: 'present', statusLabel: '')
-          : (session.startTime.isAfter(DateTime.now())
-                ? const SessionAttendanceInfo(
-                    status: 'not_opened',
-                    statusLabel: '',
-                  )
-                : const SessionAttendanceInfo(
-                    status: 'present',
-                    statusLabel: '',
-                  )),
-      materials: const [],
-      checklist: const [],
-      parentGuidance: null,
-      rescheduleReason: session.statusNote,
-      completedAnalysis: isDone
-          ? const SessionCompletedAnalysis(
-              // Rỗng → UI hiện "Có mặt" theo locale
-              attendanceStatus: '',
-              attendedMinutes: 0,
-              totalMinutes: 0,
-            )
+      // Chưa có API điểm danh theo buổi → chỉ báo "chưa mở" khi chưa bắt đầu
+      attendanceInfo: !isDone && session.startTime.isAfter(DateTime.now())
+          ? const SessionAttendanceInfo(status: 'not_opened', statusLabel: '')
           : null,
+      rescheduleReason: session.statusNote,
     );
   }
 
+  /// Id con mẫu của repository preview (dữ liệu demo).
+  static const previewChildMinhId = 'a055e1b3-bbfe-46b1-8e01-df7aac8c2732';
+  static const previewChildLanId = 'a0f88b81-94ca-4328-b46a-b61a1a53a9ad';
+
   /// Thông tin phiên học cơ bản (giờ, môn, ngày, trạng thái)
   final ParentScheduleSession session;
+
+  /// Dữ liệu demo (chỉ khi bật preview); UI chỉ mở phần mẫu khi true.
+  final bool isPreview;
 
   /// Mã số học sinh của con (VD: "HS-202410")
   final String? studentCode;

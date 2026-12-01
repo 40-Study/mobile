@@ -24,6 +24,7 @@ class ParentScheduleItem {
     this.childId,
     this.startAt,
     this.endAt,
+    this.classId,
   });
 
   /// Thời điểm thật của buổi (API); null với item cũ chỉ có giờ.
@@ -42,6 +43,9 @@ class ParentScheduleItem {
 
   final String? id;
   final String? childId;
+
+  /// `class_id` từ API lịch (dùng tìm giáo viên của lớp).
+  final String? classId;
 
   /// Giờ bắt đầu dạng "14:00".
   final String startTime;
@@ -132,6 +136,7 @@ class ParentScheduleItem {
           : teacherOrRoom,
       status: statusAt(now),
       roomOrPlatform: locationLabel ?? locationOrLink,
+      classId: classId,
     );
   }
 }

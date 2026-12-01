@@ -1,9 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/schedule/parent_session_actions_cubit.dart';
+import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
 import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
+import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/widgets.dart';
+import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
+import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -15,10 +23,21 @@ class ParentSessionDetailScreen extends StatefulWidget {
     super.key,
     required this.session,
     this.child,
+    this.learningRepository,
+    this.absenceRepository,
+    this.onMessageTeacher,
   });
 
   final ParentScheduleSession session;
   final FamilyScopeChild? child;
+
+  /// Inject cho test; mặc định lấy từ DI.
+  final ParentLearningRepository? learningRepository;
+  final ChildAbsenceRepository? absenceRepository;
+
+  /// Mặc định [openParentTeacherChat]; inject cho test.
+  final void Function(BuildContext context, String instructorId)?
+  onMessageTeacher;
 
   static Future<void> open(
     BuildContext context, {
@@ -42,6 +61,10 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
     with SingleTickerProviderStateMixin {
   late final ParentSessionDetail _detail;
   late final TabController _tabController;
+  late final ParentSessionActionsCubit _actions;
+  ChildAbsenceRepository? _absenceRepository;
+  // Chặn bấm 2 lần push 2 form
+  bool _openingAbsence = false;
 
   @override
   void initState() {
@@ -50,6 +73,25 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
       widget.session,
       child: widget.child,
     );
+    _absenceRepository =
+        widget.absenceRepository ??
+        (diContainer.isRegistered<ChildAbsenceRepository>()
+            ? diContainer<ChildAbsenceRepository>()
+            : null);
+    final session = widget.session;
+    _actions = ParentSessionActionsCubit(
+      childId: session.childId,
+      sessionId: session.id,
+      classId: session.classId,
+      sessionStart: session.startTime,
+      isUpcoming: session.status == ParentSessionStatus.upcoming,
+      learningRepository:
+          widget.learningRepository ??
+          (diContainer.isRegistered<ParentLearningRepository>()
+              ? diContainer<ParentLearningRepository>()
+              : null),
+      absenceRepository: _absenceRepository,
+    )..load();
     _tabController = TabController(
       length: 2,
       vsync: this,
@@ -62,6 +104,7 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
 
   @override
   void dispose() {
+    _actions.close();
     _tabController.dispose();
     super.dispose();
   }
@@ -83,12 +126,20 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
         controller: _tabController,
         children: [_buildOverviewTab(cs), _buildAnalysisTab(cs)],
       ),
-      bottomNavigationBar: SessionDetailBottomBar(
-        isCompleted: _detail.isCompleted,
-        onTeacherChat: () => _openTeacherChatSheet(context),
-        onReminder: () => _showReminderActionSheet(context),
-        onAbsenceRequest: () => _openAbsenceRequestSheet(context),
-      ),
+      bottomNavigationBar:
+          BlocBuilder<ParentSessionActionsCubit, ParentSessionActionsState>(
+            bloc: _actions,
+            builder: (context, actions) => SessionDetailBottomBar(
+              isCompleted: _detail.isCompleted,
+              onTeacherChat: actions.canMessageTeacher
+                  ? () => _openTeacherChatSheet(context)
+                  : null,
+              onReminder: () => _showReminderActionSheet(context),
+              onAbsenceRequest: actions.canRequestAbsence
+                  ? () => _openAbsenceForm(context)
+                  : null,
+            ),
+          ),
     );
   }
 
@@ -335,11 +386,16 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SessionQuizResultCard(
-            detail: _detail,
-            onViewDetailsTap: () => showQuizAnswersSheet(context),
-          ),
-          const SizedBox(height: 14),
+          // Quiz chỉ hiện khi có data; sheet đáp án là mẫu → chỉ preview
+          if ((_detail.completedAnalysis?.quizTotalQuestions ?? 0) > 0) ...[
+            SessionQuizResultCard(
+              detail: _detail,
+              onViewDetailsTap: _detail.isPreview
+                  ? () => showQuizAnswersSheet(context)
+                  : null,
+            ),
+            const SizedBox(height: 14),
+          ],
           SessionTeacherFeedbackCard(detail: _detail),
           const SizedBox(height: 14),
           SessionHomeworkNextStepCard(
@@ -407,26 +463,52 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
     );
   }
 
-  void _openAbsenceRequestSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => AbsenceRequestBottomSheet(
-        childName: _detail.session.childName,
-        sessionTime: _detail.session.timeRangeText,
-      ),
-    );
+  // Mở form tạo đơn thật, chọn sẵn buổi này
+  Future<void> _openAbsenceForm(BuildContext context) async {
+    final repo = _absenceRepository;
+    if (repo == null || _openingAbsence) return;
+    _openingAbsence = true;
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final created = await Navigator.of(context).push<AbsenceRequest>(
+        MaterialPageRoute<AbsenceRequest>(
+          builder: (_) => ChildAbsenceFormScreen(
+            childId: widget.session.childId,
+            repository: repo,
+            initialSessionId: widget.session.id,
+          ),
+        ),
+      );
+      if (created == null || !mounted) return;
+      // Chỉ khoá nút khi đơn vừa gửi là của buổi này
+      if (created.sessionId == widget.session.id) _actions.absenceCreated();
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.parentP2AbsenceCreatedNotice)),
+      );
+    } finally {
+      _openingAbsence = false;
+    }
   }
 
   void _openTeacherChatSheet(BuildContext context) {
+    final instructorId = _actions.state.instructorId;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (_) => TeacherChatBottomSheet(
+      builder: (sheetContext) => TeacherChatBottomSheet(
         teacher:
             _detail.teacherInfo ??
             TeacherDetailInfo(fullName: _detail.session.instructorName),
+        onMessage: instructorId == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                (widget.onMessageTeacher ?? openParentTeacherChat)(
+                  context,
+                  instructorId,
+                );
+              },
       ),
     );
   }

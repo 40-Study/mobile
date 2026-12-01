@@ -14,19 +14,26 @@ class ChildAbsenceFormScreen extends StatelessWidget {
     super.key,
     required this.childId,
     required this.repository,
+    this.initialSessionId,
     this.clock,
   });
 
   final String childId;
   final ChildAbsenceRepository repository;
+
+  /// Buổi chọn sẵn khi mở từ chi tiết buổi học.
+  final String? initialSessionId;
   final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          ChildAbsenceFormCubit(repository, childId: childId, clock: clock)
-            ..loadSessions(),
+      create: (_) => ChildAbsenceFormCubit(
+        repository,
+        childId: childId,
+        initialSessionId: initialSessionId,
+        clock: clock,
+      )..loadSessions(),
       child: const _FormView(),
     );
   }

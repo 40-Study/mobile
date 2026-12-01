@@ -10,14 +10,19 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
   ChildAbsenceFormCubit(
     this._repository, {
     required this.childId,
+    this.initialSessionId,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now,
        super(const ChildAbsenceFormState());
 
   final ChildAbsenceRepository _repository;
   final String childId;
+
+  /// Buổi chọn sẵn (mở từ chi tiết buổi học); bỏ qua nếu đã qua/đã có đơn.
+  final String? initialSessionId;
   final DateTime Function() _clock;
   int _request = 0;
+  bool _initialApplied = false;
 
   Future<void> loadSessions() async {
     if (isClosed) return;
@@ -41,7 +46,15 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
         final sessions = [
           for (final s in all) s.copyWith(isPast: s.hasStarted(now)),
         ];
-        final selected = state.selectedSessionId;
+        var selected = state.selectedSessionId;
+        // Chọn sẵn 1 lần ở lần load đầu, chỉ buổi chưa diễn ra
+        if (selected == null && !_initialApplied) {
+          final initial = initialSessionId;
+          if (sessions.any((s) => s.id == initial && !s.isPast)) {
+            selected = initial;
+          }
+        }
+        _initialApplied = true;
         emit(
           state.copyWith(
             status: ChildAbsenceFormStatus.ready,

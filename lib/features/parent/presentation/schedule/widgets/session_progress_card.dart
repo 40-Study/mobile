@@ -8,11 +8,13 @@ class SessionQuizResultCard extends StatelessWidget {
   const SessionQuizResultCard({
     super.key,
     required this.detail,
-    required this.onViewDetailsTap,
+    this.onViewDetailsTap,
   });
 
   final ParentSessionDetail detail;
-  final VoidCallback onViewDetailsTap;
+
+  /// null = không có chi tiết đáp án → ẩn link.
+  final VoidCallback? onViewDetailsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -202,31 +204,32 @@ class SessionQuizResultCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
-          const SizedBox(height: 10),
-
-          InkWell(
-            onTap: onViewDetailsTap,
-            borderRadius: AppRadius.borderSm,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  Text(
-                    l10n.parentQuizViewDetails,
-                    style: tt.labelMedium?.copyWith(color: cs.blue600),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 15,
-                    color: cs.blue600,
-                  ),
-                ],
+          if (onViewDetailsTap != null) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            const SizedBox(height: 10),
+            InkWell(
+              onTap: onViewDetailsTap,
+              borderRadius: AppRadius.borderSm,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.parentQuizViewDetails,
+                      style: tt.labelMedium?.copyWith(color: cs.blue600),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 15,
+                      color: cs.blue600,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -309,17 +312,23 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${analysis?.teacherSubject ?? "Bộ môn Toán"} · '
-                      '${analysis?.teacherCommentTime ?? l10n.studentMsgToday}',
-                      style: tt.labelSmall?.copyWith(
-                        color: cs.slate500,
-                        fontWeight: FontWeight.w400,
+                    // Chỉ hiện môn/thời điểm khi API có, không dựng mẫu
+                    if (analysis?.teacherSubject != null ||
+                        analysis?.teacherCommentTime != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          ?analysis?.teacherSubject,
+                          ?analysis?.teacherCommentTime,
+                        ].join(' · '),
+                        style: tt.labelSmall?.copyWith(
+                          color: cs.slate500,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -328,77 +337,85 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Hộp trích dẫn
+          // Border bo góc cần 1 màu → viền xám ngoài + vạch xanh bên trong
           Container(
             width: double.infinity,
-            padding: AppSpacing.paddingMd,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: cs.slate50,
               borderRadius: AppRadius.borderMd,
-              border: const Border(
-                left: BorderSide(color: Color(0xFF2563EB), width: 3.5),
-                top: BorderSide(color: Color(0xFFE2E8F0)),
-                right: BorderSide(color: Color(0xFFE2E8F0)),
-                bottom: BorderSide(color: Color(0xFFE2E8F0)),
-              ),
+              border: Border.all(color: cs.slate200),
             ),
-            child: Text(
-              '"$comment"',
-              style: tt.bodySmall?.copyWith(color: cs.slate800, height: 1.45),
+            child: Container(
+              padding: AppSpacing.paddingMd,
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: cs.blue600, width: 3.5)),
+              ),
+              child: Text(
+                '"$comment"',
+                style: tt.bodySmall?.copyWith(color: cs.slate800, height: 1.45),
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-
-          // Tag chuyên cần
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: AppRadius.borderSm,
-                  border: Border.all(color: const Color(0xFFA7F3D0)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.check_circle_rounded,
-                      size: 13,
-                      color: Color(0xFF059669),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      l10n.parentAttendanceTag(
-                        switch (analysis?.attendanceStatus) {
-                          null => l10n.parentAttendanceOnTime,
-                          '' => l10n.parentClassAttendancePresent,
-                          final status => status,
-                        },
-                      ),
-                      style: tt.labelSmall?.copyWith(
-                        color: const Color(0xFF065F46),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: AppRadius.borderSm,
-                ),
-                child: Text(
-                  l10n.parentAttendedMinutes(
-                    analysis?.attendedMinutes ?? 58,
-                    analysis?.totalMinutes ?? 60,
+          // Tag chuyên cần: chỉ khi có dữ liệu buổi học thật
+          if (analysis != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
                   ),
-                  style: tt.labelSmall?.copyWith(color: cs.slate700),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: AppRadius.borderSm,
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        size: 13,
+                        color: Color(0xFF059669),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        l10n.parentAttendanceTag(
+                          switch (analysis.attendanceStatus) {
+                            '' => l10n.parentClassAttendancePresent,
+                            final status => status,
+                          },
+                        ),
+                        style: tt.labelSmall?.copyWith(
+                          color: const Color(0xFF065F46),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: AppRadius.borderSm,
+                  ),
+                  child: Text(
+                    l10n.parentAttendedMinutes(
+                      analysis.attendedMinutes,
+                      analysis.totalMinutes,
+                    ),
+                    style: tt.labelSmall?.copyWith(color: cs.slate700),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -459,54 +476,64 @@ class SessionHomeworkNextStepCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            l10n.parentHomeworkLabel,
-            style: tt.labelMedium?.copyWith(color: cs.slate600),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            analysis?.homeworkTitle ??
-                'Toán 10 — Bài luyện tập 5: Rút gọn phân số có ẩn',
-            style: tt.titleSmall?.copyWith(
-              color: cs.slate900,
-              fontWeight: FontWeight.w700,
+          // Chỉ hiện bài tập khi có dữ liệu thật, không dựng mẫu
+          if (analysis != null && analysis.hasHomework) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.parentHomeworkLabel,
+              style: tt.labelMedium?.copyWith(color: cs.slate600),
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEE2E2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  analysis?.homeworkDueDate ?? 'Hạn chót: 20:00 tối nay',
-                  style: tt.labelSmall?.copyWith(
-                    color: const Color(0xFFDC2626),
-                    fontWeight: FontWeight.w700,
+            const SizedBox(height: 2),
+            Text(
+              analysis.homeworkTitle!,
+              style: tt.titleSmall?.copyWith(
+                color: cs.slate900,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (analysis.homeworkDueDate != null) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEE2E2),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      analysis.homeworkDueDate!,
+                      style: tt.labelSmall?.copyWith(
+                        color: const Color(0xFFDC2626),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    analysis.homeworkStatus ??
+                        l10n.parentHomeworkStatusNotSubmitted,
+                    style: tt.labelSmall?.copyWith(
+                      color: const Color(0xFFB45309),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  analysis?.homeworkStatus ??
-                      l10n.parentHomeworkStatusNotSubmitted,
-                  style: tt.labelSmall?.copyWith(
-                    color: const Color(0xFFB45309),
-                  ),
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           const SizedBox(height: 14),
           const Divider(height: 1, color: Color(0xFFFDE68A)),
           const SizedBox(height: 10),

@@ -428,8 +428,9 @@ class TeacherPreviewApi extends TeacherApi {
     if (route == '/reminders/settings')
       return _data([
         {
-          'event_type': 'class_session',
-          'remind_before_minutes': 15,
+          // Đúng contract: event_type oneof class/livestream/assignment/quiz
+          'event_type': 'class',
+          'remind_before_minutes': [15],
           'channels': ['push'],
           'is_enabled': true,
         },

@@ -358,155 +358,18 @@ class _ReminderOption extends StatelessWidget {
   }
 }
 
-/// Bottom Sheet xin phép vắng hoặc đến muộn
-class AbsenceRequestBottomSheet extends StatefulWidget {
-  const AbsenceRequestBottomSheet({
-    super.key,
-    required this.childName,
-    required this.sessionTime,
-  });
-
-  final String childName;
-  final String sessionTime;
-
-  @override
-  State<AbsenceRequestBottomSheet> createState() =>
-      _AbsenceRequestBottomSheetState();
-}
-
-class _AbsenceRequestBottomSheetState extends State<AbsenceRequestBottomSheet> {
-  int _requestType = 0;
-  final _reasonController = TextEditingController();
-
-  @override
-  void dispose() {
-    _reasonController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                color: cs.slate300,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.parentAbsenceSheetTitle,
-                style: tt.titleSmall?.copyWith(
-                  color: cs.slate900,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded, size: 20),
-                visualDensity: VisualDensity.compact,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            AppLocalizations.of(
-              context,
-            )!.parentAbsenceSheetSubtitle(widget.childName, widget.sessionTime),
-            style: tt.bodyMedium?.copyWith(color: cs.slate600),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(
-                    AppLocalizations.of(context)!.parentAbsenceFullSession,
-                  ),
-                  selected: _requestType == 0,
-                  onSelected: (val) => setState(() => _requestType = 0),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(
-                    AppLocalizations.of(context)!.parentAbsenceLateArrival,
-                  ),
-                  selected: _requestType == 1,
-                  onSelected: (val) => setState(() => _requestType = 1),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _reasonController,
-            maxLines: 3,
-            decoration: InputDecoration(
-              hintText: AppLocalizations.of(context)!.parentAbsenceReasonHint,
-              hintStyle: tt.bodyMedium?.copyWith(color: cs.slate400),
-              filled: true,
-              fillColor: const Color(0xFFF8FAFC),
-              border: OutlineInputBorder(
-                borderRadius: AppRadius.borderMd,
-                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 46,
-            // Backend chưa có API xin phép vắng → disable, không báo đã gửi
-            child: FilledButton(
-              onPressed: null,
-              style: FilledButton.styleFrom(
-                backgroundColor: cs.slate900,
-                shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.parentLabelUnavailable(
-                  AppLocalizations.of(context)!.parentSendNotice,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Bottom Sheet thông tin và nhắn tin cho Giáo viên
 class TeacherChatBottomSheet extends StatelessWidget {
-  const TeacherChatBottomSheet({super.key, required this.teacher});
+  const TeacherChatBottomSheet({
+    super.key,
+    required this.teacher,
+    this.onMessage,
+  });
 
   final TeacherDetailInfo teacher;
+
+  /// null = không có instructor_id thật (preview/lớp chưa có GV) → disable.
+  final VoidCallback? onMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -587,14 +450,15 @@ class TeacherChatBottomSheet extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             height: 46,
-            // Parent chưa có màn chat (API /conversations chỉ nối cho teacher) → disable
             child: FilledButton.icon(
-              onPressed: null,
+              onPressed: onMessage,
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
               label: Text(
-                AppLocalizations.of(context)!.parentLabelUnavailable(
-                  AppLocalizations.of(context)!.parentChat,
-                ),
+                onMessage != null
+                    ? AppLocalizations.of(context)!.parentChat
+                    : AppLocalizations.of(context)!.parentLabelUnavailable(
+                        AppLocalizations.of(context)!.parentChat,
+                      ),
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: cs.blue600,
