@@ -1,8 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/painting.dart';
 import 'package:study/config/preview_flags.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/core/logger/app_logger.dart';
+import 'package:study/core/network/dio_error_mapper.dart';
 import 'package:study/features/auth/data/models/user_model.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
@@ -12,466 +16,319 @@ import 'package:study/features/parent/repository/parent_payment_repository.dart'
 class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
   ParentPaymentRepositoryImpl({
     ParentHomeApiClient? apiClient,
+    Dio? dio,
     this.enablePreviewFallback = kPreviewDataEnabled,
-  }) : _apiClient = apiClient;
+    DateTime Function()? clock,
+  }) : _apiClient = apiClient,
+       _dio = dio,
+       _clock = clock ?? DateTime.now;
 
   final ParentHomeApiClient? _apiClient;
+  final Dio? _dio;
+  final DateTime Function() _clock;
+
+  /// Chỉ bản dev mới được dùng dữ liệu mẫu
   final bool enablePreviewFallback;
 
-  // Có con thật → "tất cả con" không được dùng tổng hợp mẫu Minh & Lan
-  bool _hasRealChildren = false;
+  static const Duration _timeout = Duration(seconds: 15);
 
-  static const String studentTungId = '31843f49-fd61-47aa-af78-d1badbdcce52';
   static const String studentMinhId = 'a055e1b3-bbfe-46b1-8e01-df7aac8c2732';
   static const String studentLanId = 'a0f88b81-94ca-4328-b46a-b61a1a53a9ad';
 
-  static const String demoTransactionPrefix = 'DEMO-';
+  // true khi danh sách con đang là con mẫu (dev, chưa liên kết con thật)
+  bool _usingDemoChildren = false;
 
-  bool _isMockChild(String? childId) =>
-      childId == studentMinhId || childId == studentLanId;
-
-  bool _isDemoScope(String? childId) =>
-      childId == null ? !_hasRealChildren : _isMockChild(childId);
-
-  @override
-  bool get isDemoMode => enablePreviewFallback;
-
-  // Chưa có API học phí phụ huynh ở backend, chỉ preview mới cho mô phỏng
-  @override
-  bool get isOnlinePaymentAvailable => enablePreviewFallback;
+  bool _isDemoChild(String childId) =>
+      enablePreviewFallback &&
+      _usingDemoChildren &&
+      (childId == studentMinhId || childId == studentLanId);
 
   @override
-  Future<List<FamilyScopeChild>> getChildren() async {
-    var realChildren = <FamilyScopeChild>[];
+  bool get isDemoMode => enablePreviewFallback && _usingDemoChildren;
+
+  String _ordersPath(String childId) =>
+      '/api/parent/children/${Uri.encodeComponent(childId)}/orders';
+
+  @override
+  Future<ApiResult<List<FamilyScopeChild>>> getChildren() async {
     try {
-      realChildren = await _fetchRealChildren();
-      _hasRealChildren = realChildren.isNotEmpty;
-    } catch (e, stackTrace) {
-      if (!enablePreviewFallback) {
-        rethrow;
-      }
-      AppLogger.w(
-        'ParentPayment: fetch real children failed, fallback to mock',
-        e,
+      final real = await _fetchRealChildren();
+      _usingDemoChildren = enablePreviewFallback && real.isEmpty;
+      return Result.success(
+        _usingDemoChildren ? _demoChildren : List.unmodifiable(real),
       );
-      AppLogger.d('ParentPayment children stackTrace', stackTrace);
+    } catch (e, st) {
+      AppLogger.w('ParentPayment: fetch children failed', e);
+      AppLogger.d('ParentPayment children stackTrace', st);
+      // Dev: API lỗi vẫn cho xem demo; QA/prod trả lỗi thật
+      if (enablePreviewFallback) {
+        _usingDemoChildren = true;
+        return const Result.success(_demoChildren);
+      }
+      return Result.failure(_failure(e));
     }
-
-    if (enablePreviewFallback) {
-      return _mergeWithMockChildren(realChildren);
-    }
-    return realChildren;
   }
 
   Future<List<FamilyScopeChild>> _fetchRealChildren() async {
     final api = _apiClient;
-    if (api == null) return [];
+    if (api == null) return const [];
+    final response = await api.getChildren().timeout(_timeout);
+    final data = _unwrap(response.data);
+    final list = data is List
+        ? data
+        : data is Map<String, dynamic>
+        ? (data['children'] ?? data['items'])
+        : null;
+    if (list is! List) return const [];
+    final children = <FamilyScopeChild>[];
+    for (final raw in list) {
+      if (raw is! Map<String, dynamic>) continue;
+      children.add(
+        FamilyScopeChild.fromUserModel(
+          UserModel.fromJson(raw),
+          index: children.length,
+        ),
+      );
+    }
+    return children;
+  }
+
+  @override
+  Future<ApiResult<ParentOrderPage>> getChildOrders(
+    String childId, {
+    String? childName,
+    ParentOrderStatus? status,
+    int page = 1,
+    int limit = 50,
+  }) async {
+    if (_isDemoChild(childId)) {
+      final orders = _demoOrders(
+        childId,
+      ).where((o) => status == null || o.status == status).toList();
+      return Result.success(
+        ParentOrderPage(orders: orders, totalCount: orders.length),
+      );
+    }
+    final dio = _dio;
+    if (dio == null) return const Result.failure(UnknownFailure());
     try {
-      final response = await api.getChildren().timeout(
-            const Duration(seconds: 10),
-          );
-      final data = _extractData(response.data);
-      final list = _extractList(data, keys: ['children', 'items']);
-      return list
-          .asMap()
-          .entries
+      final response = await dio
+          .get<dynamic>(
+            _ordersPath(childId),
+            queryParameters: {
+              'page': page,
+              'limit': limit,
+              if (status?.queryValue != null) 'status': status!.queryValue,
+            },
+          )
+          .timeout(_timeout);
+      final data = _unwrap(response.data);
+      if (data is! Map<String, dynamic> || data['orders'] is! List) {
+        return const Result.failure(UnknownFailure('Invalid orders response'));
+      }
+      final orders = (data['orders'] as List)
           .map(
-            (e) => FamilyScopeChild.fromUserModel(
-              UserModel.fromJson(e.value as Map<String, dynamic>),
-              index: e.key,
+            (raw) => ParentChildOrder.tryParse(
+              raw,
+              childId: childId,
+              childName: childName,
             ),
           )
+          .whereType<ParentChildOrder>()
           .toList();
-    } catch (e, stackTrace) {
-      AppLogger.w('ParentPayment: fetch real children failed', e);
-      AppLogger.d('ParentPayment children stackTrace', stackTrace);
-      rethrow;
-    }
-  }
-
-  List<FamilyScopeChild> _mergeWithMockChildren(List<FamilyScopeChild> real) {
-    // Nếu có con thật, dùng danh sách thật - không thêm mock
-    if (real.isNotEmpty) {
-      return real;
-    }
-
-    // Không có con thật: trả về mock children để demo UI
-    return [
-      FamilyScopeChild.sample(
-        id: studentTungId,
-        name: 'Mai Hoàng Tùng',
-        className: '12A',
-      ),
-      const FamilyScopeChild(
-        id: studentMinhId,
-        name: 'Minh',
-        className: '10A1',
-        initialLetter: 'M',
-        badgeColor: Color(0xFFDBEAFE),
-      ),
-      const FamilyScopeChild(
-        id: studentLanId,
-        name: 'Lan',
-        className: '7B',
-        initialLetter: 'L',
-        badgeColor: Color(0xFFFCE7F3),
-      ),
-    ];
-  }
-
-  dynamic _extractData(dynamic responseData) {
-    if (responseData is Map<String, dynamic> &&
-        responseData.containsKey('data')) {
-      return responseData['data'];
-    }
-    return responseData;
-  }
-
-  List<dynamic> _extractList(dynamic data, {List<String> keys = const []}) {
-    if (data == null) return [];
-    if (data is List) return data;
-    if (data is Map<String, dynamic>) {
-      for (final key in keys) {
-        if (data[key] is List) return data[key] as List<dynamic>;
-      }
-      if (data['items'] is List) return data['items'] as List<dynamic>;
-    }
-    return [];
-  }
-
-  @override
-  Future<PaymentSummaryOverviewModel> getPaymentSummary({
-    String? childId,
-    bool mockAllPaid = true,
-  }) async {
-    // Chưa có API payment thật, chặn kết quả giả khi tắt preview
-    if (!enablePreviewFallback) throw const PaymentUnavailableException();
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-
-    // Con thật không có nguồn học phí, không giả "đã đóng hết"
-    if (!_isDemoScope(childId)) {
-      throw const PaymentUnavailableException();
-    }
-
-    // Chọn học sinh mẫu Minh
-    if (childId == studentMinhId) {
-      if (mockAllPaid) {
-        return const PaymentSummaryOverviewModel(
-          totalDueAmount: 0.0,
-          totalDueCount: 0,
-          totalPaidAmount: 1400000.0,
-          isAllPaid: true,
-          allPaidMessage:
-              'Tất cả học phí của Nguyễn Nhật Minh trong '
-              'Học kỳ I đã được thanh toán đầy đủ.',
-          completionPercentText: 'Hoàn tất 100%',
-          nextTermName: 'Học kỳ II',
-          nextTermEstimatedDate: 'Dự kiến 01/2025',
-          recentPaidCount: 1,
-        );
-      }
-      return const PaymentSummaryOverviewModel(
-        totalDueAmount: 1100000.0,
-        totalDueCount: 1,
-        totalPaidAmount: 1400000.0,
-        isAllPaid: false,
-        allPaidMessage:
-            'Nguyễn Nhật Minh có 1 khoản học phí quá hạn '
-            'cần hoàn tất thanh toán.',
-        completionPercentText: 'Hoàn tất 56%',
-        nextTermName: 'Học kỳ II',
-        nextTermEstimatedDate: 'Dự kiến 01/2025',
-        recentPaidCount: 1,
+      return Result.success(
+        ParentOrderPage(
+          orders: List.unmodifiable(orders),
+          totalCount: _int(data['total_count']) ?? orders.length,
+          page: _int(data['page']) ?? page,
+          totalPages: _int(data['total_pages']) ?? 1,
+        ),
       );
+    } catch (e) {
+      return Result.failure(_failure(e));
     }
-
-    // Chọn học sinh mẫu Lan
-    if (childId == studentLanId) {
-      return const PaymentSummaryOverviewModel(
-        totalDueAmount: 0.0,
-        totalDueCount: 0,
-        totalPaidAmount: 1000000.0,
-        isAllPaid: true,
-        allPaidMessage:
-            'Tất cả học phí của Nguyễn Mai Lan trong '
-            'Học kỳ I đã được thanh toán đầy đủ.',
-        completionPercentText: 'Hoàn tất 100%',
-        nextTermName: 'Học kỳ II',
-        nextTermEstimatedDate: 'Dự kiến 01/2025',
-        recentPaidCount: 1,
-      );
-    }
-
-    // Tất cả học sinh (childId == null)
-    if (mockAllPaid) {
-      // Đúng chuẩn theo Thiết kế 2 (All-Clear)
-      return const PaymentSummaryOverviewModel(
-        totalDueAmount: 0.0,
-        totalDueCount: 0,
-        totalPaidAmount: 2400000.0,
-        isAllPaid: true,
-        allPaidMessage:
-            'Tất cả học phí và dịch vụ học tập của Minh & Lan trong '
-            'Học kỳ I đã được thanh toán đầy đủ.',
-        completionPercentText: 'Hoàn tất 100%',
-        nextTermName: 'Học kỳ II',
-        nextTermEstimatedDate: 'Dự kiến 01/2025',
-        recentPaidCount: 2,
-      );
-    }
-
-    // Trạng thái khi còn khoản nợ quá hạn (Thiết kế 1)
-    return const PaymentSummaryOverviewModel(
-      totalDueAmount: 1100000.0,
-      totalDueCount: 1,
-      totalPaidAmount: 2400000.0,
-      isAllPaid: false,
-      allPaidMessage:
-          'Gia đình có 1 khoản học phí quá hạn cần hoàn tất thanh toán.',
-      completionPercentText: 'Hoàn tất 68%',
-      nextTermName: 'Học kỳ II',
-      nextTermEstimatedDate: 'Dự kiến 01/2025',
-      recentPaidCount: 2,
-    );
   }
 
   @override
-  Future<List<ParentInvoiceModel>> getInvoices({
-    String? childId,
-    PaymentInvoiceStatus? status,
+  Future<ApiResult<ParentChildOrder>> getChildOrder(
+    String childId,
+    String orderId, {
+    String? childName,
   }) async {
-    // Chưa có API payment thật, chặn kết quả giả khi tắt preview
-    if (!enablePreviewFallback) throw const PaymentUnavailableException();
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-
-    // Con thật không có nguồn học phí, không trả rỗng như "không còn khoản"
-    if (!_isDemoScope(childId)) {
-      throw const PaymentUnavailableException();
+    if (_isDemoChild(childId)) {
+      final match = _demoOrders(childId).where((o) => o.id == orderId);
+      return match.isEmpty
+          ? const Result.failure(ServerFailure(statusCode: 404))
+          : Result.success(match.first);
     }
-
-    final list = _generateSampleInvoices();
-
-    return list.where((inv) {
-      if (childId != null && inv.childId != childId) {
-        return false;
-      }
-      if (status != null && inv.status != status) {
-        return false;
-      }
-      return true;
-    }).toList();
-  }
-
-  @override
-  Future<ParentInvoiceModel?> getInvoiceDetail(String invoiceId) async {
-    // Chưa có API payment thật, chặn kết quả giả khi tắt preview
-    if (!enablePreviewFallback) throw const PaymentUnavailableException();
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-
-    // ID lạ trả null, không rơi về hóa đơn mẫu đầu tiên
-    for (final inv in _generateSampleInvoices()) {
-      if (inv.id == invoiceId) return inv;
+    final dio = _dio;
+    if (dio == null) return const Result.failure(UnknownFailure());
+    try {
+      final response = await dio
+          .get<dynamic>(
+            '${_ordersPath(childId)}/${Uri.encodeComponent(orderId)}',
+          )
+          .timeout(_timeout);
+      final order = ParentChildOrder.tryParse(
+        _unwrap(response.data),
+        childId: childId,
+        childName: childName,
+      );
+      return order == null
+          ? const Result.failure(UnknownFailure('Invalid order response'))
+          : Result.success(order);
+    } catch (e) {
+      return Result.failure(_failure(e));
     }
-    return null;
   }
 
   @override
-  Future<PaymentTransactionResult> submitPayment({
-    required String invoiceId,
-    required PaymentMethodType method,
-    required String idempotencyKey,
-    VatInvoiceRequestInfo? vatInfo,
-  }) async {
-    // Chưa có API payment thật, chặn kết quả giả khi tắt preview
-    if (!enablePreviewFallback) throw const PaymentUnavailableException();
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-
-    // Preview chỉ mô phỏng pending, không tự tạo success/biên lai
-    return PaymentTransactionResult(
-      transactionId:
-          '$demoTransactionPrefix${DateTime.now().millisecondsSinceEpoch}',
-      invoiceId: invoiceId,
-      amount: _sampleAmountOf(invoiceId),
-      status: PaymentTransactionStatus.pending,
-      statusTitle: 'Demo: giao dịch mô phỏng',
-      message: _demoMessage,
-      paymentMethod: method,
-      timestamp: DateTime.now(),
-      idempotencyKey: idempotencyKey,
-      vatInfo: vatInfo,
-      isDemo: true,
-    );
-  }
-
-  @override
-  Future<PaymentTransactionResult> checkPaymentStatus(
-    String transactionId,
+  Future<ApiResult<ParentOrderPaymentStatus>> getPaymentStatus(
+    String childId,
+    String orderId,
   ) async {
-    // Chưa có API payment thật, chặn kết quả giả khi tắt preview
-    if (!enablePreviewFallback) throw const PaymentUnavailableException();
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-
-    // Không có server đối soát → giữ pending, không báo hoàn tất
-    return PaymentTransactionResult(
-      transactionId: transactionId,
-      invoiceId: '',
-      amount: 0,
-      status: PaymentTransactionStatus.pending,
-      statusTitle: 'Demo: chưa có server đối soát',
-      message: _demoMessage,
-      paymentMethod: PaymentMethodType.vietQr,
-      timestamp: DateTime.now(),
-      idempotencyKey: '',
-      isDemo: true,
-    );
+    if (_isDemoChild(childId)) {
+      final match = _demoOrders(childId).where((o) => o.id == orderId);
+      if (match.isEmpty) {
+        return const Result.failure(ServerFailure(statusCode: 404));
+      }
+      final o = match.first;
+      return Result.success(
+        ParentOrderPaymentStatus(
+          status: o.status,
+          paymentState: o.paymentState,
+          paidAt: o.paidAt,
+          amount: o.totalAmount,
+        ),
+      );
+    }
+    final dio = _dio;
+    if (dio == null) return const Result.failure(UnknownFailure());
+    try {
+      final response = await dio
+          .get<dynamic>(
+            '${_ordersPath(childId)}/${Uri.encodeComponent(orderId)}'
+            '/payment-status',
+          )
+          .timeout(_timeout);
+      final status = ParentOrderPaymentStatus.tryParse(_unwrap(response.data));
+      return status == null
+          ? const Result.failure(UnknownFailure('Invalid status response'))
+          : Result.success(status);
+    } catch (e) {
+      return Result.failure(_failure(e));
+    }
   }
 
-  static const String _demoMessage =
-      'Đây là dữ liệu demo. Không có giao dịch thật nào được tạo '
-      'và không có khoản tiền nào được ghi nhận.';
+  dynamic _unwrap(dynamic body) =>
+      body is Map<String, dynamic> && body.containsKey('data')
+      ? body['data']
+      : body;
 
-  double _sampleAmountOf(String invoiceId) {
-    for (final inv in _generateSampleInvoices()) {
-      if (inv.id == invoiceId) return inv.totalAmount;
+  int? _int(Object? raw) => raw is num ? raw.toInt() : null;
+
+  Failure _failure(Object e) {
+    if (e is DioException) {
+      final inner = e.error;
+      return inner is Failure ? inner : DioErrorMapper.map(e);
     }
-    return 0;
+    if (e is TimeoutException) return const NetworkFailure.timeout();
+    return UnknownFailure(e.runtimeType.toString());
   }
 
-  @override
-  Future<List<ParentInvoiceModel>> getPaymentHistory({
-    String? childId,
-    int? year,
-  }) async {
-    // Chưa có API payment thật, chặn kết quả giả khi tắt preview
-    if (!enablePreviewFallback) throw const PaymentUnavailableException();
-    await Future<void>.delayed(const Duration(milliseconds: 250));
+  // ---- Dữ liệu mẫu (chỉ bản dev, gắn nhãn DEMO trên UI) ----
 
-    // Con thật không có nguồn lịch sử thanh toán
-    if (!_isDemoScope(childId)) {
-      throw const PaymentUnavailableException();
+  static const List<FamilyScopeChild> _demoChildren = [
+    FamilyScopeChild(
+      id: studentMinhId,
+      name: 'Minh',
+      className: '10A1',
+      initialLetter: 'M',
+      badgeColor: Color(0xFFDBEAFE),
+    ),
+    FamilyScopeChild(
+      id: studentLanId,
+      name: 'Lan',
+      className: '7B',
+      initialLetter: 'L',
+      badgeColor: Color(0xFFFCE7F3),
+    ),
+  ];
+
+  List<ParentChildOrder> _demoOrders(String childId) {
+    final now = _clock();
+    if (childId == studentMinhId) {
+      return [
+        ParentChildOrder(
+          id: 'demo-minh-1',
+          orderNumber: 'DEMO-0001',
+          childId: childId,
+          childName: 'Minh',
+          status: ParentOrderStatus.pending,
+          paymentState: ParentPaymentState.pending,
+          items: const [
+            ParentOrderItem(
+              id: 'demo-item-1',
+              courseName: 'Toán nâng cao 10',
+              className: '10A1',
+              price: 1500000,
+              discountAmount: 100000,
+              finalPrice: 1400000,
+            ),
+          ],
+          subtotal: 1500000,
+          discountAmount: 100000,
+          totalAmount: 1400000,
+          createdAt: now.subtract(const Duration(hours: 3)),
+          expiresAt: now.add(const Duration(hours: 21)),
+        ),
+        ParentChildOrder(
+          id: 'demo-minh-2',
+          orderNumber: 'DEMO-0002',
+          childId: childId,
+          childName: 'Minh',
+          status: ParentOrderStatus.completed,
+          paymentState: ParentPaymentState.success,
+          items: const [
+            ParentOrderItem(
+              id: 'demo-item-2',
+              courseName: 'Vật lý 10',
+              className: '10A1',
+              price: 1000000,
+              finalPrice: 1000000,
+            ),
+          ],
+          subtotal: 1000000,
+          totalAmount: 1000000,
+          createdAt: now.subtract(const Duration(days: 20)),
+          paidAt: now.subtract(const Duration(days: 20)),
+        ),
+      ];
     }
-
-    final list = _generateSampleInvoices()
-        .where((inv) => inv.status == PaymentInvoiceStatus.paid)
-        .toList();
-
-    if (childId != null) {
-      return list.where((inv) => inv.childId == childId).toList();
+    if (childId == studentLanId) {
+      return [
+        ParentChildOrder(
+          id: 'demo-lan-1',
+          orderNumber: 'DEMO-0003',
+          childId: childId,
+          childName: 'Lan',
+          status: ParentOrderStatus.expired,
+          paymentState: ParentPaymentState.failed,
+          items: const [
+            ParentOrderItem(
+              id: 'demo-item-3',
+              courseName: 'Tiếng Anh 7',
+              price: 800000,
+              finalPrice: 800000,
+            ),
+          ],
+          subtotal: 800000,
+          totalAmount: 800000,
+          createdAt: now.subtract(const Duration(days: 5)),
+          expiresAt: now.subtract(const Duration(days: 4)),
+        ),
+      ];
     }
-    return list;
-  }
-
-  List<ParentInvoiceModel> _generateSampleInvoices() {
-    return const [
-      // Hóa đơn 1 (Minh - Thiết kế 1 & Thiết kế 2)
-      ParentInvoiceModel(
-        id: 'inv-minh-toan-6',
-        invoiceCode: '#INV-2026-06-M01',
-        childId: studentMinhId,
-        childName: 'Nguyễn Nhật Minh',
-        childInitials: 'QM',
-        className: '10A1',
-        title: 'Minh — Học phí tháng 6',
-        courseName: 'Toán học nâng cao & Luyện đề',
-        teacherName: 'ThS. Hoàng Minh Tuấn',
-        durationText: '12 buổi (Tháng 6/2026)',
-        dueDateText: '15/06/2026',
-        paidDateText: '15/06/2026',
-        transactionCode: 'TXN-99120',
-        status: PaymentInvoiceStatus.paid,
-        statusLabel: 'Đã đóng',
-        overdueDays: 5,
-        originalAmount: 1600000.0,
-        discountAmount: 200000.0,
-        totalAmount: 1400000.0,
-        lineItems: [
-          InvoiceLineItem(
-            name: 'Học phí gốc (12 buổi)',
-            amount: 1600000.0,
-          ),
-          InvoiceLineItem(
-            name: 'Ưu đãi học bổng chăm chỉ (10%)',
-            amount: -200000.0,
-            isDiscount: true,
-            note: 'Áp dụng cho học sinh chuyên cần >90%',
-          ),
-        ],
-        hasVatInvoice: true,
-        policyNote:
-            'Lưu ý: Học sinh có thể bị tạm ngưng tham gia '
-            'các buổi học tương tác nếu học phí quá hạn quá 7 ngày. '
-            'Phụ huynh vui lòng hoàn tất sớm để đảm bảo việc học của con.',
-      ),
-
-      // Hóa đơn 2 (Lan - Thiết kế 2)
-      ParentInvoiceModel(
-        id: 'inv-lan-anh-6',
-        invoiceCode: '#INV-2026-06-L02',
-        childId: studentLanId,
-        childName: 'Nguyễn Mai Lan',
-        childInitials: 'ML',
-        className: '7C2',
-        title: 'Lan — Học phí tháng 6',
-        courseName: 'Tiếng Anh Giao Tiếp 7',
-        teacherName: 'Thầy David Nam',
-        durationText: '10 buổi (Tháng 6/2026)',
-        dueDateText: '14/06/2026',
-        paidDateText: '14/06/2026',
-        transactionCode: 'TXN-99084',
-        status: PaymentInvoiceStatus.paid,
-        statusLabel: 'Đã đóng',
-        originalAmount: 1200000.0,
-        discountAmount: 200000.0,
-        totalAmount: 1000000.0,
-        lineItems: [
-          InvoiceLineItem(
-            name: 'Học phí khóa Tiếng Anh Giao Tiếp (10 buổi)',
-            amount: 1200000.0,
-          ),
-          InvoiceLineItem(
-            name: 'Ưu đãi đăng ký nhóm bạn học',
-            amount: -200000.0,
-            isDiscount: true,
-          ),
-        ],
-        hasVatInvoice: true,
-      ),
-
-      // Hóa đơn 3 (Minh - Khoản cần thanh toán đợt tới để test luồng Unpaid/Overdue)
-      ParentInvoiceModel(
-        id: 'inv-minh-ly-7',
-        invoiceCode: '#INV-2026-07-M03',
-        childId: studentMinhId,
-        childName: 'Nguyễn Nhật Minh',
-        childInitials: 'QM',
-        className: '10A1',
-        title: 'Minh — Chuyên đề Vật lý 10 nâng cao',
-        courseName: 'Vật lý 10 Chuyên sâu & Thực nghiệm',
-        teacherName: 'ThS. Nguyễn Văn Hưng',
-        durationText: '8 buổi (Tháng 7/2026)',
-        dueDateText: '25/07/2026',
-        status: PaymentInvoiceStatus.overdue,
-        statusLabel: '• ĐÃ QUÁ HẠN (3 NGÀY)',
-        overdueDays: 3,
-        originalAmount: 1200000.0,
-        discountAmount: 100000.0,
-        totalAmount: 1100000.0,
-        lineItems: [
-          InvoiceLineItem(
-            name: 'Học phí chuyên đề Vật lý (8 buổi)',
-            amount: 1200000.0,
-          ),
-          InvoiceLineItem(
-            name: 'Hỗ trợ phụ huynh có 2 con theo học',
-            amount: -100000.0,
-            isDiscount: true,
-          ),
-        ],
-        hasVatInvoice: true,
-        policyNote:
-            'Lưu ý: Học sinh có thể bị tạm ngưng tham gia '
-            'các buổi học tương tác nếu học phí quá hạn quá 7 ngày.',
-      ),
-    ];
+    return const [];
   }
 }

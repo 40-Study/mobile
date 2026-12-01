@@ -19,8 +19,6 @@ import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
-import 'package:study/features/parent/repository/parent_payment_repository.dart';
-import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
@@ -52,16 +50,15 @@ abstract class RepositoryModule {
     BookmarkStorage bookmarkStorage,
     LastAccessedCourseStorage lastAccessedStorage,
     QuizResultStorage quizResultStorage,
-  ) =>
-      AuthRepositoryImpl(
-        apiClient: apiClient,
-        authStorage: authStorage,
-        dio: dio,
-        bookmarkStorage: bookmarkStorage,
-        lastAccessedStorage: lastAccessedStorage,
-        dailyGoalsStorage: DailyGoalsStorage.instance,
-        quizResultStorage: quizResultStorage,
-      );
+  ) => AuthRepositoryImpl(
+    apiClient: apiClient,
+    authStorage: authStorage,
+    dio: dio,
+    bookmarkStorage: bookmarkStorage,
+    lastAccessedStorage: lastAccessedStorage,
+    dailyGoalsStorage: DailyGoalsStorage.instance,
+    quizResultStorage: quizResultStorage,
+  );
 
   @factoryMethod
   StudentApiClient provideStudentApiClient(Dio dio) => StudentApiClient(dio);
@@ -95,9 +92,9 @@ abstract class RepositoryModule {
     WishlistApiClient apiClient,
     BookmarkStorage legacyStorage,
   ) => WishlistRepositoryImpl(
-        apiClient: apiClient,
-        legacyStorage: legacyStorage,
-      );
+    apiClient: apiClient,
+    legacyStorage: legacyStorage,
+  );
 
   @factoryMethod
   ParentHomeApiClient provideParentHomeApiClient(Dio dio) =>
@@ -106,37 +103,19 @@ abstract class RepositoryModule {
   @lazySingleton
   ParentHomeRepository provideParentHomeRepository(
     ParentHomeApiClient apiClient,
-  ) =>
-      ParentHomeRepositoryImpl(
-        apiClient: apiClient,
-      );
+  ) => ParentHomeRepositoryImpl(apiClient: apiClient);
 
   @lazySingleton
   ParentScheduleRepository provideParentScheduleRepository(
     ParentHomeApiClient apiClient,
-  ) =>
-      ParentScheduleRepositoryImpl(
-        apiClient: apiClient,
-      );
+  ) => ParentScheduleRepositoryImpl(apiClient: apiClient);
 
   @lazySingleton
   FamilyInsightsRepository provideFamilyInsightsRepository() =>
-      FamilyInsightsRepositoryImpl(
-      );
+      FamilyInsightsRepositoryImpl();
 
   @lazySingleton
   ParentLearningRepository provideParentLearningRepository(
     ParentHomeApiClient apiClient,
-  ) =>
-      ParentLearningRepositoryImpl(
-        apiClient: apiClient,
-      );
-
-  @lazySingleton
-  ParentPaymentRepository provideParentPaymentRepository(
-    ParentHomeApiClient apiClient,
-  ) =>
-      ParentPaymentRepositoryImpl(
-        apiClient: apiClient,
-      );
+  ) => ParentLearningRepositoryImpl(apiClient: apiClient);
 }
