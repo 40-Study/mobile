@@ -162,7 +162,6 @@ class _AgendaLayout extends StatelessWidget {
                   style: tt.labelSmall?.copyWith(
                     color: cs.onError,
                     fontWeight: FontWeight.w800,
-                    fontSize: 9,
                   ),
                 ),
               ),

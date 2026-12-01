@@ -20,7 +20,9 @@ class AiCardIllustration extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           // Background concentric circles
-          _ConcentricCircles(color: colorScheme.outline.withValues(alpha: 0.15)),
+          _ConcentricCircles(
+            color: colorScheme.outline.withValues(alpha: 0.15),
+          ),
 
           // Main blue card (tilted)
           Transform(
@@ -125,6 +127,7 @@ class _AiBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -149,17 +152,14 @@ class _AiBadge extends StatelessWidget {
             children: [
               Text(
                 'AI ENGINE',
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
+                style: tt.labelSmall?.copyWith(
                   color: Colors.grey[600],
                   letterSpacing: 0.5,
                 ),
               ),
               Text(
                 'Active',
-                style: TextStyle(
-                  fontSize: 11,
+                style: tt.labelSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: color,
                 ),

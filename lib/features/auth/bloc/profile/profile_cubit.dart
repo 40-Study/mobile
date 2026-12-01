@@ -47,6 +47,7 @@ class ProfileCubit extends Cubit<ProfileState> {
           ProfileSwitchFailure(
             profiles: currentProfiles,
             message: 'Không thể chuyển vai trò: thiếu thông tin role',
+            reason: ProfileSwitchFailureReason.missingRole,
           ),
         );
         return;
@@ -73,7 +74,14 @@ class ProfileCubit extends Cubit<ProfileState> {
         ),
       );
     } catch (e) {
-      emit(ProfileSwitchFailure(profiles: currentProfiles, message: 'Lỗi: $e'));
+      emit(
+        ProfileSwitchFailure(
+          profiles: currentProfiles,
+          message: 'Lỗi: $e',
+          reason: ProfileSwitchFailureReason.unexpected,
+          detail: '$e',
+        ),
+      );
     }
   }
 

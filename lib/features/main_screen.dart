@@ -5,6 +5,7 @@ import 'package:study/features/parent/presentation/parent_shell.dart';
 import 'package:study/features/student/presentation/student_shell.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_applicant_screen.dart';
 import 'package:study/features/teacher/presentation/teacher_shell.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Main screen sau khi login - route đến shell theo role
 class MainScreen extends StatelessWidget {
@@ -56,6 +57,7 @@ class _InvalidSessionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: Center(
         child: Padding(
@@ -63,14 +65,11 @@ class _InvalidSessionView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Không xác định được vai trò của tài khoản.',
-                textAlign: TextAlign.center,
-              ),
+              Text(l10n.authInvalidSessionRole, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => context.read<AuthBloc>().add(AuthLoggedOut()),
-                child: const Text('Đăng xuất'),
+                child: Text(l10n.logout),
               ),
             ],
           ),

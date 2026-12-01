@@ -147,7 +147,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               hint: l10n.emailHint,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.done,
-                              validator: AuthValidators.email,
+                              validator: (v) => AuthValidators.email(l10n, v),
                             ),
                             AppSpacing.vGap4,
                             BlocBuilder<
@@ -168,19 +168,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               children: [
                                 Text(
                                   '${l10n.cancel} ',
-                                  style: TextStyle(
+                                  style: tt.bodyMedium?.copyWith(
                                     color: cs.onSurfaceVariant,
-                                    fontSize: 14,
                                   ),
                                 ),
                                 GestureDetector(
                                   onTap: () => Navigator.of(context).pop(),
                                   child: Text(
                                     l10n.login,
-                                    style: TextStyle(
+                                    style: tt.labelLarge?.copyWith(
                                       color: cs.primary,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
                                     ),
                                   ),
                                 ),

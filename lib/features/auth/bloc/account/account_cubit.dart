@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/account/account_state.dart';
+import 'package:study/features/auth/bloc/auth_error_reason.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 
 class AccountCubit extends Cubit<AccountState> {
@@ -20,7 +21,7 @@ class AccountCubit extends Cubit<AccountState> {
       emit(AccountLoaded(user: user));
     } catch (e) {
       if (isClosed || token != _loadToken) return;
-      emit(AccountFailure(message: _parseError(e)));
+      emit(AccountFailure(reason: _parseError(e)));
     }
   }
 
@@ -47,7 +48,7 @@ class AccountCubit extends Cubit<AccountState> {
       );
       emit(AccountUpdateSuccess(user: updatedUser));
     } catch (e) {
-      emit(AccountFailure(message: _parseError(e), user: currentUser));
+      emit(AccountFailure(reason: _parseError(e), user: currentUser));
     }
   }
 
@@ -68,18 +69,14 @@ class AccountCubit extends Cubit<AccountState> {
       final updatedUser = await _authRepository.updateMe(avatarUrl: avatarUrl);
       emit(AccountUpdateSuccess(user: updatedUser));
     } catch (e) {
-      emit(AccountFailure(message: _parseError(e), user: currentUser));
+      emit(AccountFailure(reason: _parseError(e), user: currentUser));
     }
   }
 
-  String _parseError(dynamic error) {
+  AuthErrorReason _parseError(dynamic error) {
     final message = error.toString();
-    if (message.contains('401')) {
-      return 'Phiên đăng nhập hết hạn';
-    }
-    if (message.contains('network')) {
-      return 'Lỗi kết nối mạng';
-    }
-    return 'Đã xảy ra lỗi. Vui lòng thử lại.';
+    if (message.contains('401')) return AuthErrorReason.sessionExpired;
+    if (message.contains('network')) return AuthErrorReason.network;
+    return AuthErrorReason.unknown;
   }
 }

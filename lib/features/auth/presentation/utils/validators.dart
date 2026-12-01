@@ -1,3 +1,5 @@
+import 'package:study/l10n/app_localizations.dart';
+
 /// Centralized form validators for auth screens.
 class AuthValidators {
   const AuthValidators._();
@@ -17,63 +19,72 @@ class AuthValidators {
   );
 
   /// Validates email format.
-  static String? email(String? value) {
+  static String? email(AppLocalizations l10n, String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lòng nhập email';
+      return l10n.authValidatorEmailRequired;
     }
     if (!_emailRegex.hasMatch(value.trim())) {
-      return 'Email không hợp lệ';
+      return l10n.errorInvalidEmail;
     }
     return null;
   }
 
   /// Validates password (min 8 characters).
-  static String? password(String? value) {
+  static String? password(AppLocalizations l10n, String? value) {
     if (value == null || value.isEmpty) {
-      return 'Vui lòng nhập mật khẩu';
+      return l10n.authValidatorPasswordRequired;
     }
     if (value.length < 8) {
-      return 'Mật khẩu tối thiểu 8 ký tự';
+      return l10n.authValidatorPasswordMinLength;
     }
     return null;
   }
 
   /// Validates password confirmation.
-  static String? Function(String?) confirmPassword(String password) {
+  static String? Function(String?) confirmPassword(
+    AppLocalizations l10n,
+    String password,
+  ) {
     return (String? value) {
       if (value != password) {
-        return 'Mật khẩu không khớp';
+        return l10n.errorPasswordMismatch;
       }
       return null;
     };
   }
 
   /// Validates username (min 3 characters, alphanumeric).
-  static String? username(String? value) {
+  static String? username(AppLocalizations l10n, String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lòng nhập tên đăng nhập';
+      return l10n.authValidatorUsernameRequired;
     }
     if (value.trim().length < 3) {
-      return 'Tên đăng nhập tối thiểu 3 ký tự';
+      return l10n.authValidatorUsernameMinLength;
     }
     return null;
   }
 
   /// Validates OTP (6 digits).
-  static String? otp(String? value) {
+  static String? otp(AppLocalizations l10n, String? value) {
     if (value == null || value.isEmpty) {
-      return 'Vui lòng nhập mã OTP';
+      return l10n.authValidatorOtpRequired;
     }
     if (value.length != 6 || !RegExp(r'^\d{6}$').hasMatch(value)) {
-      return 'Mã OTP phải có 6 chữ số';
+      return l10n.authValidatorOtpLength;
     }
     return null;
   }
 
   /// Validates required field.
-  static String? required(String? value, [String? fieldName]) {
+  static String? required(
+    AppLocalizations l10n,
+    String? value, [
+    String? fieldName,
+  ]) {
     if (value == null || value.trim().isEmpty) {
-      return 'Vui lòng nhập ${fieldName ?? 'thông tin'}';
+      return l10n.authValidatorFieldRequired(
+        fieldName ?? l10n.authValidatorDefaultField,
+      );
     }
     return null;
   }

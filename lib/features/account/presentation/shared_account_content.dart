@@ -7,6 +7,7 @@ import 'package:study/features/auth/bloc/profile/profile_state.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/presentation/edit_profile_screen.dart';
 import 'package:study/features/auth/presentation/security_screen.dart';
+import 'package:study/features/auth/presentation/utils/profile_switch_failure_text.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/parent/presentation/profile/widgets/widgets.dart';
 import 'package:study/features/student/presentation/settings/help_center_screen.dart';
@@ -88,9 +89,16 @@ class _AccountBody extends StatelessWidget {
                       AuthProfileSwitched(state.authResponse!),
                     );
                   } else if (state is ProfileSwitchFailure) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(state.message)));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          profileSwitchFailureText(
+                            AppLocalizations.of(context)!,
+                            state,
+                          ),
+                        ),
+                      ),
+                    );
                   }
                 },
                 builder: (context, state) {
@@ -144,7 +152,11 @@ class _AccountBody extends StatelessWidget {
                                       .read<ProfileCubit>()
                                       .loadProfiles(),
                                   icon: const Icon(Icons.refresh),
-                                  label: const Text('Thử lại vai trò'),
+                                  label: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.accountRetryRoles,
+                                  ),
                                 ),
                               ],
                             ),

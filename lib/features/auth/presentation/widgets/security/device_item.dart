@@ -12,6 +12,7 @@ class DeviceItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Padding(
       padding: AppSpacing.paddingLg,
@@ -62,11 +63,7 @@ class DeviceItem extends StatelessWidget {
                         ),
                         child: Text(
                           AppLocalizations.of(context)!.thisDevice,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: tt.labelSmall?.copyWith(color: Colors.white),
                         ),
                       ),
                     ],
@@ -74,7 +71,7 @@ class DeviceItem extends StatelessWidget {
                 ),
                 AppSpacing.vGap4,
                 Text(
-                  _buildDeviceInfo(),
+                  _buildDeviceInfo(l10n),
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],
@@ -105,29 +102,29 @@ class DeviceItem extends StatelessWidget {
     return Icons.devices;
   }
 
-  String _buildDeviceInfo() {
+  String _buildDeviceInfo(AppLocalizations l10n) {
     final parts = <String>[];
     if (device.os != null && device.os!.isNotEmpty) {
       parts.add(device.os!);
     }
     if (device.loggedInAt != null) {
-      parts.add(_formatTime(device.loggedInAt!));
+      parts.add(_formatTime(l10n, device.loggedInAt!));
     }
-    return parts.isNotEmpty ? parts.join(' • ') : 'Không có thông tin';
+    return parts.isNotEmpty ? parts.join(' • ') : l10n.authDeviceNoInfo;
   }
 
-  String _formatTime(String dateStr) {
+  String _formatTime(AppLocalizations l10n, String dateStr) {
     final date = DateTime.tryParse(dateStr);
     if (date == null) return '';
 
     final now = DateTime.now();
     final diff = now.difference(date);
 
-    if (diff.inMinutes < 1) return 'Vừa xong';
-    if (diff.inHours < 1) return '${diff.inMinutes} phút trước';
-    if (diff.inDays < 1) return '${diff.inHours} giờ trước';
-    if (diff.inDays == 1) return 'Hôm qua';
-    if (diff.inDays < 7) return '${diff.inDays} ngày trước';
+    if (diff.inMinutes < 1) return l10n.authDeviceJustNow;
+    if (diff.inHours < 1) return l10n.authDeviceMinutesAgo(diff.inMinutes);
+    if (diff.inDays < 1) return l10n.authDeviceHoursAgo(diff.inHours);
+    if (diff.inDays == 1) return l10n.authDeviceYesterday;
+    if (diff.inDays < 7) return l10n.authDeviceDaysAgo(diff.inDays);
 
     return '${date.day}/${date.month}/${date.year}';
   }

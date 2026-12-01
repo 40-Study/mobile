@@ -295,9 +295,8 @@ class _LoginRolePickerScreenState extends State<LoginRolePickerScreen>
               children: [
                 Text(
                   l10n.loginWithThisProfile,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
                     letterSpacing: 0.2,
                   ),
                 ),
@@ -329,9 +328,8 @@ class _LoginRolePickerScreenState extends State<LoginRolePickerScreen>
       ),
       child: Text(
         '${l10n.logout} & ${l10n.switchProfile}',
-        style: TextStyle(
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: cs.brandBlue,
-          fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
       ),

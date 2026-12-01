@@ -135,11 +135,9 @@ class _AuthButtonState extends State<AuthButton>
                           : Text(
                               widget.label,
                               key: ValueKey(widget.label),
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: fgColor,
-                              ),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleMedium?.copyWith(color: fgColor),
                             ),
                     ),
                   ),
