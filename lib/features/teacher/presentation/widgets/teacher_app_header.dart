@@ -10,7 +10,6 @@ class TeacherAppHeader extends StatelessWidget {
     required this.icon,
     required this.title,
     this.trailing,
-    this.titleSuffix,
     this.onAvatarTap,
     this.onNotificationTap,
     this.hasUnreadNotifications = false,
@@ -19,7 +18,6 @@ class TeacherAppHeader extends StatelessWidget {
   final IconData icon;
   final String title;
   final Widget? trailing;
-  final Widget? titleSuffix;
   final VoidCallback? onAvatarTap;
   final VoidCallback? onNotificationTap;
   final bool hasUnreadNotifications;
@@ -32,11 +30,9 @@ class TeacherAppHeader extends StatelessWidget {
     iconBackgroundColor: RoleColors.teacherPrimary.withValues(alpha: 0.1),
     iconColor: RoleColors.teacherPrimary,
     trailing: trailing,
-    titleSuffix: titleSuffix,
     onAvatarTap: onAvatarTap,
     onNotificationTap: onNotificationTap,
-    compact: true,
     showNotification: true,
-    showNotificationBadge: hasUnreadNotifications,
+    hasUnreadNotifications: hasUnreadNotifications,
   );
 }

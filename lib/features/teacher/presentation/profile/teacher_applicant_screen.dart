@@ -6,6 +6,7 @@ import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_professional_screen.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_role_switcher.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherApplicantScreen extends StatefulWidget {

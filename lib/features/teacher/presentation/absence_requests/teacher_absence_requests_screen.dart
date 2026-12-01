@@ -4,6 +4,7 @@ import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/absence_requests/widgets/absence_request_card.dart';
 import 'package:study/features/teacher/presentation/absence_requests/widgets/approve_absence_sheet.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_empty_state.dart';
 import 'package:study/theme/theme.dart';
 
 /// Screen hiển thị danh sách đơn xin vắng để teacher duyệt

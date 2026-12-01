@@ -14,6 +14,8 @@ class TeacherPreviewApi extends TeacherApi {
         'TEACHER_UI_PREVIEW',
         defaultValue: kPreviewDataEnabled,
       );
+  static const organizationId = 'teacher-preview-org';
+  static const organizationName = 'Cá nhân · Mẫu';
   static const _writeError = FormatException(
     'Dữ liệu mẫu chỉ dùng để xem giao diện, không lưu thay đổi.',
   );

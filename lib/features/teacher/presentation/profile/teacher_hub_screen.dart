@@ -11,6 +11,7 @@ import 'package:study/features/teacher/presentation/profile/teacher_professional
 import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/theme/theme.dart';
 
 /// Teacher hub menu - replaces simple profile tab

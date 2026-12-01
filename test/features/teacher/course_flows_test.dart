@@ -239,8 +239,10 @@ void main() {
         MaterialApp(
           home: TeacherLessonContentsScreen(
             api: api,
+            courseId: 'course',
             lessonId: 'lesson',
             title: 'Bài học',
+            writable: false,
           ),
         ),
       );

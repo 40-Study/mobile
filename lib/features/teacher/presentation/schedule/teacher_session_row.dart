@@ -5,6 +5,7 @@ import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_session_phase.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_visual_elements.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherSessionRow extends StatelessWidget {

@@ -16,6 +16,10 @@ import 'package:study/features/teacher/presentation/schedule/teacher_session_row
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/session_card.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_visual_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_expandable_calendar.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_swipe_action.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_empty_state.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherScheduleScreen extends StatefulWidget {

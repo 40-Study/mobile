@@ -17,8 +17,10 @@ List<Widget> createTeacherPhaseCFixtures(TeacherApi api) => [
   TeacherCourseOutlineScreen(api: api, courseId: 'course'),
   TeacherLessonContentsScreen(
     api: api,
+    courseId: 'course',
     lessonId: 'lesson',
     title: 'Bài học',
+    writable: false,
   ),
   TeacherQuizEditorScreen(api: api, courseId: 'course', lessonId: 'lesson'),
   TeacherExerciseEditorScreen(api: api),
