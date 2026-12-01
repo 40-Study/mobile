@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
@@ -26,7 +27,8 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
   lk.EventsListener<lk.RoomEvent>? listener;
   Object? error;
   bool connecting = false, connected = false, working = false;
-  int dataRevision = 0;
+  // Tách revision để tin chat không làm tải lại bảng và ngược lại
+  int chatRevision = 0, whiteboardRevision = 0;
   bool get moderator =>
       const ['teacher', 'host', 'instructor'].contains(widget.joinData['role']);
   bool get reconnecting =>
@@ -77,9 +79,15 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
       if (!mounted) return;
       listener = room.createListener()
         ..on<lk.DataReceivedEvent>((event) {
-          if (event.topic == 'lk-chat-message' || event.topic == 'whiteboard') {
-            if (mounted) setState(() => dataRevision++);
-          }
+          final kind = liveDataKind(event.topic, event.data);
+          if (kind == null || !mounted) return;
+          setState(() {
+            if (kind == TeacherLiveDataKind.chat) {
+              chatRevision++;
+            } else {
+              whiteboardRevision++;
+            }
+          });
         });
       await room.connect(
         '${widget.joinData['server_url']}',
@@ -289,13 +297,13 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                   TeacherLiveChat(
                     api: api,
                     sessionId: widget.sessionId,
-                    revision: dataRevision,
+                    revision: chatRevision,
                     canManage: moderator,
                   ),
                   TeacherLiveWhiteboard(
                     api: api,
                     sessionId: widget.sessionId,
-                    revision: dataRevision,
+                    revision: whiteboardRevision,
                     canManage: moderator,
                   ),
                 ],
@@ -306,6 +314,27 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
       ),
     );
   }
+}
+
+enum TeacherLiveDataKind { chat, whiteboard }
+
+/// Phân loại gói data LiveKit: chat (`lk-chat-message` hoặc `chat_message`
+/// của web trên topic `whiteboard`) / cập nhật bảng; con trỏ + gói lạ → null.
+TeacherLiveDataKind? liveDataKind(String? topic, List<int> data) {
+  if (topic == 'lk-chat-message') return TeacherLiveDataKind.chat;
+  if (topic != 'whiteboard') return null;
+  Object? event;
+  try {
+    event = jsonDecode(utf8.decode(data));
+  } on FormatException {
+    return null;
+  }
+  if (event is! Map) return null;
+  return switch (event['type']) {
+    'chat_message' => TeacherLiveDataKind.chat,
+    'whiteboard_event' || 'whiteboard' => TeacherLiveDataKind.whiteboard,
+    _ => null,
+  };
 }
 
 class TeacherLiveParticipantsScreen extends StatefulWidget {

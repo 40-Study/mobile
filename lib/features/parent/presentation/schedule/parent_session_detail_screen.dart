@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
+import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Màn hình Chi tiết ca học dành cho Phụ huynh.
 /// Tuân thủ: Locked Child Context, View-only, Back navigation, Real data.
@@ -24,13 +27,15 @@ class ParentSessionDetailScreen extends StatefulWidget {
   }) {
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => ParentSessionDetailScreen(session: session, child: child),
+        builder: (_) =>
+            ParentSessionDetailScreen(session: session, child: child),
       ),
     );
   }
 
   @override
-  State<ParentSessionDetailScreen> createState() => _ParentSessionDetailScreenState();
+  State<ParentSessionDetailScreen> createState() =>
+      _ParentSessionDetailScreenState();
 }
 
 class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
@@ -41,7 +46,10 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
   @override
   void initState() {
     super.initState();
-    _detail = ParentSessionDetail.fromSession(widget.session, child: widget.child);
+    _detail = ParentSessionDetail.fromSession(
+      widget.session,
+      child: widget.child,
+    );
     _tabController = TabController(
       length: 2,
       vsync: this,
@@ -62,7 +70,9 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065),
+      cs.primary.withValues(
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+      ),
       cs.surfaceContainer,
     );
 
@@ -95,7 +105,11 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
       surfaceTintColor: Colors.transparent,
       elevation: 0.5,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new_rounded, color: cs.slate800, size: 20),
+        icon: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: cs.slate800,
+          size: 20,
+        ),
         onPressed: () => Navigator.of(context).pop(),
         tooltip: 'Quay lại',
       ),
@@ -106,14 +120,22 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
         children: [
           Text(
             'Bài học: $lessonTitle · ${_detail.session.childName}',
-            style: tt.titleMedium?.copyWith(color: cs.slate900, fontWeight: FontWeight.w700, fontSize: 15),
+            style: tt.titleMedium?.copyWith(
+              color: cs.slate900,
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 1),
           Text(
             '${_detail.studentMajor ?? _detail.session.subjectName} · $dateStr',
-            style: tt.labelSmall?.copyWith(color: cs.slate500, fontSize: 11.5, fontWeight: FontWeight.w500),
+            style: tt.labelSmall?.copyWith(
+              color: cs.slate500,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -124,11 +146,38 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
           icon: Icon(Icons.more_vert_rounded, color: cs.slate700, size: 22),
           onSelected: (val) => _handleMenuAction(context, val),
           itemBuilder: (ctx) => [
-            _buildMenuItem('calendar', Icons.event_note_outlined, 'Thêm vào lịch'),
+            // Chưa có calendar/giáo trình/báo cáo API → disable thay vì báo giả
+            _buildMenuItem(
+              'calendar',
+              Icons.event_note_outlined,
+              AppLocalizations.of(context)!.parentLabelUnavailable(
+                AppLocalizations.of(context)!.parentAddToCalendar,
+              ),
+              enabled: false,
+            ),
             _buildMenuItem('share', Icons.share_outlined, 'Chia sẻ buổi học'),
-            _buildMenuItem('lesson', Icons.menu_book_outlined, 'Chi tiết giáo trình'),
-            if (isDone) _buildMenuItem('feedback', Icons.star_outline_rounded, 'Đánh giá buổi học'),
-            _buildMenuItem('report', Icons.flag_outlined, 'Báo cáo thắc mắc'),
+            _buildMenuItem(
+              'lesson',
+              Icons.menu_book_outlined,
+              AppLocalizations.of(context)!.parentLabelUnavailable(
+                AppLocalizations.of(context)!.parentSyllabusDetails,
+              ),
+              enabled: false,
+            ),
+            if (isDone)
+              _buildMenuItem(
+                'feedback',
+                Icons.star_outline_rounded,
+                'Đánh giá buổi học',
+              ),
+            _buildMenuItem(
+              'report',
+              Icons.flag_outlined,
+              AppLocalizations.of(context)!.parentLabelUnavailable(
+                AppLocalizations.of(context)!.parentReportQuestion,
+              ),
+              enabled: false,
+            ),
           ],
         ),
         const SizedBox(width: 4),
@@ -140,8 +189,14 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
         indicatorColor: cs.primary,
         indicatorWeight: 3,
         indicatorSize: TabBarIndicatorSize.tab,
-        labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13.5),
+        labelStyle: const TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 13.5,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 13.5,
+        ),
         tabs: [
           const Tab(text: 'Tổng quan'),
           Tab(
@@ -154,7 +209,10 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
                   Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(color: Color(0xFF2563EB), shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF2563EB),
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ],
               ],
@@ -165,10 +223,22 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
     );
   }
 
-  PopupMenuItem<String> _buildMenuItem(String value, IconData icon, String text) {
+  PopupMenuItem<String> _buildMenuItem(
+    String value,
+    IconData icon,
+    String text, {
+    bool enabled = true,
+  }) {
     return PopupMenuItem(
       value: value,
-      child: Row(children: [Icon(icon, size: 18), const SizedBox(width: 8), Text(text)]),
+      enabled: enabled,
+      child: Row(
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 8),
+          Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
+        ],
+      ),
     );
   }
 
@@ -184,15 +254,24 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
             SessionRescheduleBanner(detail: _detail),
             const SizedBox(height: 12),
           ],
-          SessionHeroCard(detail: _detail, onTeacherChatTap: () => _openTeacherChatSheet(context)),
+          SessionHeroCard(
+            detail: _detail,
+            onTeacherChatTap: () => _openTeacherChatSheet(context),
+          ),
           const SizedBox(height: 16),
           if (_detail.isCompleted) ...[
-            SessionPreparationSection(detail: _detail, onDownloadMaterial: _handleDownloadMaterial),
+            SessionPreparationSection(
+              detail: _detail,
+              onDownloadMaterial: _handleDownloadMaterial,
+            ),
             const SizedBox(height: 16),
             SessionRecordingVideoSection(detail: _detail),
             const SizedBox(height: 16),
           ] else ...[
-            SessionPreparationSection(detail: _detail, onDownloadMaterial: _handleDownloadMaterial),
+            SessionPreparationSection(
+              detail: _detail,
+              onDownloadMaterial: _handleDownloadMaterial,
+            ),
             const SizedBox(height: 16),
             SessionParentGuidanceCard(detail: _detail),
             const SizedBox(height: 16),
@@ -212,13 +291,24 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
             children: [
               Container(
                 padding: AppSpacing.paddingLg,
-                decoration: const BoxDecoration(color: Color(0xFFEFF6FF), shape: BoxShape.circle),
-                child: Icon(Icons.access_time_rounded, size: 36, color: cs.primary),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFEFF6FF),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.access_time_rounded,
+                  size: 36,
+                  color: cs.primary,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Buổi học chưa diễn ra',
-                style: TextStyle(color: cs.slate900, fontSize: 16, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: cs.slate900,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -237,11 +327,17 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SessionQuizResultCard(detail: _detail, onViewDetailsTap: () => showQuizAnswersSheet(context)),
+          SessionQuizResultCard(
+            detail: _detail,
+            onViewDetailsTap: () => showQuizAnswersSheet(context),
+          ),
           const SizedBox(height: 14),
           SessionTeacherFeedbackCard(detail: _detail),
           const SizedBox(height: 14),
-          SessionHomeworkNextStepCard(detail: _detail, onInsightsTap: _handleInsightsTap),
+          SessionHomeworkNextStepCard(
+            detail: _detail,
+            onInsightsTap: _handleInsightsTap,
+          ),
         ],
       ),
     );
@@ -253,14 +349,6 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
 
   void _handleMenuAction(BuildContext context, String action) {
     switch (action) {
-      case 'calendar':
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Đã thêm ca học (${_detail.session.timeRangeText}) vào lịch.'),
-            backgroundColor: const Color(0xFF1E293B),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
       case 'share':
         showShareSessionSheet(
           context,
@@ -271,34 +359,43 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
           roomOrPlatform: _detail.session.roomOrPlatform,
           instructorName: _detail.session.instructorName,
         );
-      case 'lesson':
-        if (_detail.lessonId != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Mở giáo trình: ${_detail.session.lessonTopic}'), behavior: SnackBarBehavior.floating),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Chưa có thông tin giáo trình chi tiết cho buổi học này.'), behavior: SnackBarBehavior.floating),
-          );
-        }
       case 'feedback':
         _openFeedbackSheet(context);
-      case 'report':
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Đã gửi thông tin thắc mắc tới ban quản trị lớp học.'), behavior: SnackBarBehavior.floating),
-        );
     }
   }
 
-  void _handleDownloadMaterial(SessionMaterial mat) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Đang tải xuống: ${mat.fileName} (${mat.fileSize})'), behavior: SnackBarBehavior.floating),
-    );
+  Future<void> _handleDownloadMaterial(SessionMaterial mat) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final uri = mat.downloadUrl == null ? null : Uri.tryParse(mat.downloadUrl!);
+    // Chỉ mở khi có link thật, không báo "đang tải" giả
+    var opened = false;
+    if (uri != null && uri.hasScheme) {
+      try {
+        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!opened) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.parentMaterialNoLink(mat.fileName)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _handleInsightsTap() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Đang chuyển sang màn hình Báo cáo phân tích chuyên sâu (Insights)...'), behavior: SnackBarBehavior.floating),
+    // Điều hướng thật sang màn Insights của con
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ParentLearningInsightsScreen(
+          childId: _detail.session.childId,
+          childName: _detail.session.childName,
+        ),
+      ),
     );
   }
 
@@ -319,7 +416,9 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
       context: context,
       backgroundColor: Colors.transparent,
       builder: (_) => TeacherChatBottomSheet(
-        teacher: _detail.teacherInfo ?? TeacherDetailInfo(fullName: _detail.session.instructorName),
+        teacher:
+            _detail.teacherInfo ??
+            TeacherDetailInfo(fullName: _detail.session.instructorName),
       ),
     );
   }
@@ -345,7 +444,16 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
   }
 
   String _formatDayOfWeekAndDate(DateTime date) {
-    const weekdays = ['', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
+    const weekdays = [
+      '',
+      'Thứ Hai',
+      'Thứ Ba',
+      'Thứ Tư',
+      'Thứ Năm',
+      'Thứ Sáu',
+      'Thứ Bảy',
+      'Chủ Nhật',
+    ];
     final wd = weekdays[date.weekday];
     final d = date.day.toString().padLeft(2, '0');
     final m = date.month.toString().padLeft(2, '0');

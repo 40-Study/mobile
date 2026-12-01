@@ -1,37 +1,50 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/presentation/assignments/assignment_text.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class AssignmentItem extends StatelessWidget {
-  const AssignmentItem({super.key, required this.assignment, this.onTap});
+  const AssignmentItem({
+    super.key,
+    required this.assignment,
+    required this.now,
+    this.onTap,
+  });
 
-  final AssignmentModel assignment;
+  final StudentAssignment assignment;
+  final DateTime now;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final daysLeft = assignment.dueDate?.difference(DateTime.now()).inDays;
-    final isOverdue = daysLeft != null && daysLeft < 0;
-    final isUrgent = daysLeft != null && daysLeft >= 0 && daysLeft < 3;
-    final statusColor = isUrgent || isOverdue ? cs.error : cs.tertiary;
+    final l10n = AppLocalizations.of(context)!;
+    final status = assignment.statusAt(now);
+    final color = assignmentStatusColor(cs, status);
+    final subtitle =
+        assignment.courseName ?? l10n.assignmentType(assignment.type);
 
     return ListTile(
+      key: Key('assignment_item_${assignment.id}'),
       contentPadding: EdgeInsets.zero,
       minVerticalPadding: AppSpacing.md,
+      onTap: onTap,
       leading: Container(
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: statusColor.withValues(alpha: 0.1),
+          color: color.withValues(alpha: 0.1),
           shape: BoxShape.circle,
         ),
         child: Icon(
-          assignment.type == 'quiz'
-              ? Icons.quiz_outlined
-              : Icons.assignment_outlined,
-          color: statusColor,
+          switch (status) {
+            StudentAssignmentStatus.submitted => Icons.cloud_done_outlined,
+            StudentAssignmentStatus.graded => Icons.task_alt_rounded,
+            _ => Icons.assignment_outlined,
+          },
+          color: color,
           size: 21,
         ),
       ),
@@ -44,43 +57,27 @@ class AssignmentItem extends StatelessWidget {
       subtitle: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: Text(
-          assignment.courseName ?? 'Khóa học',
+          status == StudentAssignmentStatus.submitted
+              ? '${l10n.studentAssignmentSubmittedOnWeb} · $subtitle'
+              : subtitle,
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      trailing: daysLeft == null
-          ? Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant)
-          : SizedBox(
-              width: 64,
-              child: Text.rich(
-                TextSpan(
-                  text: '${isOverdue ? "Trạng thái" : "Còn lại"}\n',
-                  children: [
-                    TextSpan(
-                      text: isOverdue
-                          ? 'Quá hạn'
-                          : daysLeft == 0
-                          ? 'Hôm nay'
-                          : '$daysLeft ngày',
-                      style: TextStyle(
-                        color: statusColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                style: tt.labelSmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                  height: 1.35,
-                ),
-                textAlign: TextAlign.end,
-                maxLines: 2,
-              ),
-            ),
-      onTap: onTap,
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 96),
+        child: Text(
+          l10n.assignmentBadge(assignment, now),
+          style: tt.labelSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
+          ),
+          textAlign: TextAlign.end,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
     );
   }
 }

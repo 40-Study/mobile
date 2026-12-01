@@ -40,6 +40,7 @@ class ParentAlertItem {
     this.childId,
     this.targetId,
     this.timestamp,
+    this.partialNotice,
   });
 
   final ParentAlertTier tier;
@@ -60,4 +61,8 @@ class ParentAlertItem {
 
   /// Thời gian ghi nhận hoặc hạn chót để sắp xếp thứ cấp trong cùng 1 tier.
   final DateTime? timestamp;
+
+  /// Khác null → thông báo danh sách bài tập chưa tải đủ; UI dựng toàn bộ
+  /// text theo locale từ số bài đã tải / tổng, bỏ qua các field text.
+  final ({int loaded, int? total})? partialNotice;
 }

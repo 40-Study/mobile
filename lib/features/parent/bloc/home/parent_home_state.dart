@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/data/models/models.dart';
 
 /// Trạng thái của từng phân vùng dữ liệu trên Parent Home Screen
@@ -37,6 +38,7 @@ class ParentHomeSuccess extends ParentHomeState {
     this.analyticsList = const [],
     this.analyticsStatus = HomeSectionStatus.initial,
     this.analyticsErrorMessage,
+    this.childrenSyncFailure,
   });
 
   final List<FamilyScopeChild> children;
@@ -57,6 +59,9 @@ class ParentHomeSuccess extends ParentHomeState {
   final List<ParentAnalyticsData> analyticsList;
   final HomeSectionStatus analyticsStatus;
   final String? analyticsErrorMessage;
+
+  // Lỗi sync list con khi refresh; list cũ vẫn giữ để hiển thị
+  final Failure? childrenSyncFailure;
 
   ParentHomeData get toLegacyData => ParentHomeData(
         children: children,
@@ -80,6 +85,8 @@ class ParentHomeSuccess extends ParentHomeState {
     List<ParentAnalyticsData>? analyticsList,
     HomeSectionStatus? analyticsStatus,
     String? analyticsErrorMessage,
+    Failure? childrenSyncFailure,
+    bool clearChildrenSyncFailure = false,
   }) {
     return ParentHomeSuccess(
       children: children ?? this.children,
@@ -98,6 +105,9 @@ class ParentHomeSuccess extends ParentHomeState {
       analyticsStatus: analyticsStatus ?? this.analyticsStatus,
       analyticsErrorMessage:
           analyticsErrorMessage ?? this.analyticsErrorMessage,
+      childrenSyncFailure: clearChildrenSyncFailure
+          ? null
+          : (childrenSyncFailure ?? this.childrenSyncFailure),
     );
   }
 
@@ -115,6 +125,7 @@ class ParentHomeSuccess extends ParentHomeState {
         analyticsList,
         analyticsStatus,
         analyticsErrorMessage,
+        childrenSyncFailure,
       ];
 }
 

@@ -2,14 +2,26 @@
 class AuthValidators {
   const AuthValidators._();
 
+  // Unicode ranges giống emailRegexString của go-playground/validator v10
+  static const _u = r'\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF';
+  static const _atext = "[a-zA-Z0-9!#\$%&'*+\\-/=?^_`{|}~$_u]";
+  static const _alnum = '[a-zA-Z0-9$_u]';
+  static const _alpha = '[a-zA-Z$_u]';
+  static const _mid = '[a-zA-Z0-9\\-.~$_u]*';
+
+  // Khớp backend validate:"email" (regex + net/mail.ParseAddress), trừ
+  // local-part dạng quoted ("a b"@x.com) — mobile không hỗ trợ
+  static final _emailRegex = RegExp(
+    '^(?!.*\\.\\.)$_atext+(?:\\.$_atext+)*'
+    '@$_alnum(?:$_mid$_alnum)?\\.$_alpha(?:$_mid$_alpha)?\$',
+  );
+
   /// Validates email format.
   static String? email(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Vui lòng nhập email';
     }
-    // Basic email validation
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!emailRegex.hasMatch(value.trim())) {
+    if (!_emailRegex.hasMatch(value.trim())) {
       return 'Email không hợp lệ';
     }
     return null;

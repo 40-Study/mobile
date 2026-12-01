@@ -11,7 +11,8 @@ void main() {
         'plain',
         'a@b',
         'a@@example.com',
-        'a@example.toolong',
+        // TLD toàn số bị backend validate:"email" từ chối
+        'a@example.123',
       ]) {
         expect(
           AuthValidators.email(value),

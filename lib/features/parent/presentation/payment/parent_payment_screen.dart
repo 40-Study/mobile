@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:study/config/preview_flags.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
-import 'package:study/features/parent/presentation/children/manage_children_screen.dart';
+import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/parent_no_child_view.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+
 import 'checkout/payment_checkout_screen.dart';
 import 'history/payment_history_screen.dart';
 import 'invoice_detail/payment_invoice_detail_screen.dart';
@@ -28,6 +31,8 @@ class ParentPaymentScreen extends StatefulWidget {
     this.onOpenInvoiceDetail,
     this.onOpenCheckout,
     this.onOpenHistory,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
   });
 
   final ParentPaymentRepository? repository;
@@ -35,6 +40,9 @@ class ParentPaymentScreen extends StatefulWidget {
   final void Function(ParentInvoiceModel invoice)? onOpenInvoiceDetail;
   final void Function(ParentInvoiceModel invoice)? onOpenCheckout;
   final VoidCallback? onOpenHistory;
+  // Shell truyền unread từ server + handler để refresh badge khi quay lại
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
   @override
   State<ParentPaymentScreen> createState() => _ParentPaymentScreenState();
@@ -47,6 +55,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
   String? _selectedChildId; // null = Tất cả học sinh
   bool _forceActionableDueMode = false; // Toggle demo giữa All-Clear và Có nợ
   bool _isLoading = true;
+  Object? _error;
 
   PaymentSummaryOverviewModel? _overview;
   List<ParentInvoiceModel> _allInvoices = [];
@@ -54,29 +63,46 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ??
+    _repository =
+        widget.repository ??
         (diContainer.isRegistered<ParentPaymentRepository>()
             ? diContainer<ParentPaymentRepository>()
             : ParentPaymentRepositoryImpl(
                 apiClient: diContainer.isRegistered<ParentHomeApiClient>()
                     ? diContainer<ParentHomeApiClient>()
                     : null,
-                enablePreviewFallback: true,
               ));
     _loadData();
   }
 
   Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final children = await _repository.getChildren();
+      // Con đang chọn đã bị gỡ → fallback con đầu tiên, không giữ data con cũ
+      if (_selectedChildId != null &&
+          !children.any((c) => c.id == _selectedChildId)) {
+        _selectedChildId = children.firstOrNull?.id;
+      }
+      // Chưa có con → hiện prompt liên kết, không gọi payment
+      if (children.isEmpty) {
+        if (!mounted) return;
+        setState(() {
+          _children = children;
+          _overview = null;
+          _allInvoices = [];
+          _isLoading = false;
+        });
+        return;
+      }
       final overview = await _repository.getPaymentSummary(
         childId: _selectedChildId,
         mockAllPaid: !_forceActionableDueMode,
       );
-      final invoices = await _repository.getInvoices(
-        childId: _selectedChildId,
-      );
+      final invoices = await _repository.getInvoices(childId: _selectedChildId);
       if (!mounted) return;
       setState(() {
         _children = children;
@@ -84,9 +110,12 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
         _allInvoices = invoices;
         _isLoading = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() {
+        _error = e;
+        _isLoading = false;
+      });
     }
   }
 
@@ -114,27 +143,27 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
 
   List<ParentInvoiceModel> get _dueInvoices {
     return _filteredInvoices
-        .where((inv) =>
-            inv.status == PaymentInvoiceStatus.unpaid ||
-            inv.status == PaymentInvoiceStatus.overdue ||
-            inv.status == PaymentInvoiceStatus.dueSoon)
+        .where(
+          (inv) =>
+              inv.status == PaymentInvoiceStatus.unpaid ||
+              inv.status == PaymentInvoiceStatus.overdue ||
+              inv.status == PaymentInvoiceStatus.dueSoon,
+        )
         .toList();
   }
 
-  void _openManageChildren(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const ManageChildrenScreen(),
-      ),
-    );
+  Future<void> _openManageChildren(BuildContext context) async {
+    // Học phí tự giữ state nên reload riêng khi danh sách con đổi
+    final changed = await openManageChildren(context);
+    if (changed && mounted) await _loadData();
   }
 
   void _openNotifications(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const NotificationScreen(),
-      ),
-    );
+    final onTap = widget.onNotificationTap;
+    if (onTap != null) return onTap();
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
   }
 
   void _handleInvoiceDetail(ParentInvoiceModel invoice) {
@@ -176,9 +205,8 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
                       Navigator.push<void>(
                         resCtx,
                         MaterialPageRoute<void>(
-                          builder: (_) => PaymentInvoiceDetailScreen(
-                            invoice: invoice,
-                          ),
+                          builder: (_) =>
+                              PaymentInvoiceDetailScreen(invoice: invoice),
                         ),
                       );
                     },
@@ -199,9 +227,8 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
       Navigator.push<void>(
         context,
         MaterialPageRoute<void>(
-          builder: (ctx) => PaymentHistoryScreen(
-            onOpenInvoiceDetail: _handleInvoiceDetail,
-          ),
+          builder: (ctx) =>
+              PaymentHistoryScreen(onOpenInvoiceDetail: _handleInvoiceDetail),
         ),
       );
     }
@@ -260,22 +287,25 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
                 icon: Icons.account_balance_wallet_rounded,
                 categoryLabel: 'HỌC VỤ & TÀI CHÍNH',
                 title: 'Học phí & Thanh toán',
+                hasUnreadNotifications: widget.hasUnreadNotifications,
                 onNotificationTap: () => _openNotifications(context),
                 onAvatarTap: widget.onNavigateToProfile,
               ),
-              const Expanded(
-                child: Center(
-                  child: CircularProgressIndicator(),
-                ),
-              ),
+              const Expanded(child: Center(child: CircularProgressIndicator())),
             ],
           ),
         ),
       );
     }
 
+    // Hiện lỗi thật thay vì fallback "đã đóng hết"
+    final overview = _overview;
+    if (_error != null || (_children.isNotEmpty && overview == null)) {
+      return _buildErrorView(context, surfaceBg);
+    }
+
     // Trường hợp phụ huynh chưa liên kết tài khoản con
-    if (_children.isEmpty) {
+    if (_children.isEmpty || overview == null) {
       return Scaffold(
         backgroundColor: surfaceBg,
         body: SafeArea(
@@ -288,6 +318,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
                   icon: Icons.account_balance_wallet_rounded,
                   categoryLabel: 'HỌC VỤ & TÀI CHÍNH',
                   title: 'Học phí & Thanh toán',
+                  hasUnreadNotifications: widget.hasUnreadNotifications,
                   onNotificationTap: () => _openNotifications(context),
                   onAvatarTap: widget.onNavigateToProfile,
                 ),
@@ -307,16 +338,8 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
       );
     }
 
-    final overview = _overview ??
-        const PaymentSummaryOverviewModel(
-          totalDueAmount: 0,
-          totalDueCount: 0,
-          totalPaidAmount: 0,
-          isAllPaid: true,
-          allPaidMessage: 'Học sinh hiện không có khoản học phí nào cần đóng.',
-        );
-
-    final showActionableDue = _forceActionableDueMode ||
+    final showActionableDue =
+        _forceActionableDueMode ||
         (!overview.isAllPaid && _dueInvoices.isNotEmpty);
 
     final hasNoInvoicesAtAll = _dueInvoices.isEmpty && _paidInvoices.isEmpty;
@@ -335,6 +358,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
                   icon: Icons.account_balance_wallet_rounded,
                   categoryLabel: 'HỌC VỤ & TÀI CHÍNH',
                   title: 'Học phí & Thanh toán',
+                  hasUnreadNotifications: widget.hasUnreadNotifications,
                   onNotificationTap: () => _openNotifications(context),
                   onAvatarTap: widget.onNavigateToProfile,
                 ),
@@ -367,6 +391,10 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
+                    if (_repository.isDemoMode) ...[
+                      _buildDemoBanner(context),
+                      const SizedBox(height: 10),
+                    ],
                     // Thanh tác vụ phụ (Lịch sử thanh toán & Demo toggle)
                     _buildSubToolbar(context, cs),
                     const SizedBox(height: 12),
@@ -495,9 +523,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
                     ],
 
                     // Khối Hóa đơn điện tử VAT (Thiết kế 2)
-                    VatTaxLookupCard(
-                      onLookupTap: _handleVatLookup,
-                    ),
+                    VatTaxLookupCard(onLookupTap: _handleVatLookup),
                   ]),
                 ),
               ),
@@ -508,7 +534,122 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     );
   }
 
-  /// Thanh tác vụ phụ gồm xem lịch sử thanh toán và nút chuyển đổi demo All-Clear / Có nợ
+  // Error view thay cho fallback "đã đóng hết"
+  Widget _buildErrorView(BuildContext context, Color surfaceBg) {
+    return Scaffold(
+      backgroundColor: surfaceBg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            ParentAppHeader(
+              icon: Icons.account_balance_wallet_rounded,
+              categoryLabel: 'HỌC VỤ & TÀI CHÍNH',
+              title: 'Học phí & Thanh toán',
+              hasUnreadNotifications: widget.hasUnreadNotifications,
+              onNotificationTap: () => _openNotifications(context),
+              onAvatarTap: widget.onNavigateToProfile,
+            ),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: _error is PaymentUnavailableException
+                      ? _buildUnavailableContent(context)
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              AppLocalizations.of(
+                                context,
+                              )!.parentPaymentLoadFailed,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 12),
+                            FilledButton(
+                              onPressed: _loadData,
+                              child: Text(
+                                AppLocalizations.of(context)!.tryAgainButton,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Chưa có API học phí: nói rõ chưa khả dụng, khóa nút thanh toán
+  Widget _buildUnavailableContent(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.info_outline_rounded, size: 40, color: cs.outline),
+        const SizedBox(height: 12),
+        Text(
+          AppLocalizations.of(context)!.parentPaymentUnavailable,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: cs.onSurface,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          AppLocalizations.of(context)!.parentPaymentUnavailableMessage,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: null,
+          child: Text(
+            AppLocalizations.of(context)!.parentPaymentPayUnavailable,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Nhãn demo để không nhầm dữ liệu mẫu với học phí thật
+  Widget _buildDemoBanner(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7ED),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFED7AA)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.science_outlined,
+            size: 16,
+            color: Color(0xFFC2410C),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context)!.parentPaymentDemoBanner,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFC2410C),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Thanh tác vụ phụ: lịch sử thanh toán + toggle demo All-Clear / Có nợ
   Widget _buildSubToolbar(BuildContext context, ColorScheme cs) {
     return Row(
       children: [
@@ -528,11 +669,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.receipt_long_rounded,
-                  size: 16,
-                  color: cs.primary,
-                ),
+                Icon(Icons.receipt_long_rounded, size: 16, color: cs.primary),
                 const SizedBox(width: 6),
                 Text(
                   'Lịch sử thanh toán',
@@ -550,56 +687,57 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
         const Spacer(),
 
         // Nút toggle chuyển chế độ demo All-Clear ↔ Có nợ quá hạn
-        InkWell(
-          onTap: () {
-            setState(() {
-              _forceActionableDueMode = !_forceActionableDueMode;
-            });
-            _loadData();
-          },
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: _forceActionableDueMode
-                  ? const Color(0xFFFEF2F2)
-                  : const Color(0xFFF0FDF4),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
+        if (kPreviewDataEnabled && _repository.isDemoMode)
+          InkWell(
+            onTap: () {
+              setState(() {
+                _forceActionableDueMode = !_forceActionableDueMode;
+              });
+              _loadData();
+            },
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
                 color: _forceActionableDueMode
-                    ? const Color(0xFFFECACA)
-                    : const Color(0xFFBBF7D0),
+                    ? const Color(0xFFFEF2F2)
+                    : const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: _forceActionableDueMode
+                      ? const Color(0xFFFECACA)
+                      : const Color(0xFFBBF7D0),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _forceActionableDueMode
+                        ? Icons.pending_actions_rounded
+                        : Icons.check_circle_outline_rounded,
+                    size: 14,
+                    color: _forceActionableDueMode
+                        ? const Color(0xFFDC2626)
+                        : const Color(0xFF15803D),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    _forceActionableDueMode
+                        ? 'Demo: Có nợ quá hạn'
+                        : 'Demo: Tất toán',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: _forceActionableDueMode
+                          ? const Color(0xFFDC2626)
+                          : const Color(0xFF15803D),
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  _forceActionableDueMode
-                      ? Icons.pending_actions_rounded
-                      : Icons.check_circle_outline_rounded,
-                  size: 14,
-                  color: _forceActionableDueMode
-                      ? const Color(0xFFDC2626)
-                      : const Color(0xFF15803D),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  _forceActionableDueMode
-                      ? 'Demo: Có nợ quá hạn'
-                      : 'Demo: Tất toán',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: _forceActionableDueMode
-                      ? const Color(0xFFDC2626)
-                      : const Color(0xFF15803D),
-                  ),
-                ),
-              ],
-            ),
           ),
-        ),
       ],
     );
   }
@@ -613,9 +751,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: Column(
         children: [
@@ -645,9 +781,9 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
           Text(
             childName != null
                 ? 'Học sinh $childName hiện chưa phát sinh hóa đơn '
-                    'cần thanh toán hoặc lịch sử biên lai trong kỳ này.'
+                      'cần thanh toán hoặc lịch sử biên lai trong kỳ này.'
                 : 'Hiện không có hóa đơn học phí cần thanh toán '
-                    'hoặc lịch sử giao dịch trong kỳ này.',
+                      'hoặc lịch sử giao dịch trong kỳ này.',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 13,

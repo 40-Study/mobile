@@ -19,10 +19,7 @@ final class SecurityLoading extends SecurityState {
 }
 
 final class SecurityLoaded extends SecurityState {
-  const SecurityLoaded({
-    required this.devices,
-    this.linkedAccounts = const [],
-  });
+  const SecurityLoaded({required this.devices, this.linkedAccounts = const []});
 
   final List<DeviceModel> devices;
   final List<LinkedAccountModel> linkedAccounts;

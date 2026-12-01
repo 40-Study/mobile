@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:study/config/preview_flags.dart';
+import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-
 import 'experience_section.dart';
 import 'intro_section.dart';
-import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'profile_hero.dart';
 import 'projects_section.dart';
 import 'skills_section.dart';
@@ -66,6 +66,12 @@ class PortfolioPreviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    if (!kPreviewDataEnabled) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(l10n.studentPortfolioUnavailable)),
+      );
+    }
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -85,6 +91,10 @@ class PortfolioPreviewScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         children: [
+          MaterialBanner(
+            content: Text(l10n.studentPortfolioDemo),
+            actions: const [SizedBox.shrink()],
+          ),
           // Profile hero (preview mode)
           ProfileHero(profile: profile, isEditMode: false),
           AppSpacing.vGap24,

@@ -14,9 +14,9 @@ class LearningTrendChart extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final data = stats.weeklyStudyHours ?? [30, 45, 60, 50, 80, 105, 70];
-    final maxVal = data.isEmpty ? 120.0 : data.reduce(math.max);
-    final yMax = ((maxVal / 30).ceil() * 30).toDouble().clamp(60.0, 150.0);
+    // Backend UserStatsDTO chưa có weekly_study_hours → không vẽ số giả.
+    final data = stats.weeklyStudyHours;
+    final hasData = data != null && data.isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -36,67 +36,133 @@ class LearningTrendChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(l10n.learningTrend,
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainerHighest,
-                  borderRadius: AppRadius.borderSm,
+              Expanded(
+                child: Text(
+                  l10n.learningTrend,
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.last7Days,
-                        style:
-                            tt.labelMedium?.copyWith(color: cs.onSurfaceVariant)),
-                    AppSpacing.hGap4,
-                    Icon(Icons.keyboard_arrow_down,
-                        size: 16, color: cs.onSurfaceVariant),
-                  ],
+              ),
+              if (hasData)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHighest,
+                    borderRadius: AppRadius.borderSm,
+                  ),
+                  child: Text(
+                    l10n.last7Days,
+                    style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ),
+            ],
+          ),
+          AppSpacing.vGap8,
+          Text(
+            l10n.studentAchievementTotalStudyMinutes(stats.totalStudyMinutes),
+            key: const ValueKey('learning_trend_total_minutes'),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          AppSpacing.vGap16,
+          if (hasData)
+            _buildChart(data, l10n, tt, cs)
+          else
+            _buildEmpty(l10n, tt, cs),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmpty(AppLocalizations l10n, TextTheme tt, ColorScheme cs) {
+    return Container(
+      key: const ValueKey('learning_trend_empty'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.show_chart_rounded, size: 32, color: cs.onSurfaceVariant),
+          AppSpacing.vGap8,
+          Text(
+            l10n.studentAchievementTrendNoData,
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChart(
+    List<double> data,
+    AppLocalizations l10n,
+    TextTheme tt,
+    ColorScheme cs,
+  ) {
+    final maxVal = data.reduce(math.max);
+    final yMax = ((maxVal / 30).ceil() * 30).toDouble().clamp(60.0, 150.0);
+    final dayLabels = [
+      l10n.studentAchievementWeekdayMon,
+      l10n.studentAchievementWeekdayTue,
+      l10n.studentAchievementWeekdayWed,
+      l10n.studentAchievementWeekdayThu,
+      l10n.studentAchievementWeekdayFri,
+      l10n.studentAchievementWeekdaySat,
+      l10n.studentAchievementWeekdaySun,
+    ];
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 160,
+          child: Row(
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _yLabel('${yMax.toInt()} ${l10n.minutes}', tt, cs),
+                  _yLabel('${(yMax * 0.5).toInt()} ${l10n.minutes}', tt, cs),
+                  _yLabel('0 ${l10n.minutes}', tt, cs),
+                ],
+              ),
+              AppSpacing.hGap12,
+              Expanded(
+                child: CustomPaint(
+                  size: const Size(double.infinity, 160),
+                  painter: _LineChartPainter(
+                    data: data,
+                    maxValue: yMax,
+                    color: cs.primary,
+                  ),
                 ),
               ),
             ],
           ),
-          AppSpacing.vGap24,
-          SizedBox(
-            height: 160,
-            child: Row(
-              children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    _yLabel('${yMax.toInt()} ${l10n.minutes}', tt, cs),
-                    _yLabel('${(yMax * 0.5).toInt()} ${l10n.minutes}', tt, cs),
-                    _yLabel('0 ${l10n.minutes}', tt, cs),
-                  ],
-                ),
-                AppSpacing.hGap12,
-                Expanded(
-                  child: CustomPaint(
-                    size: const Size(double.infinity, 160),
-                    painter: _LineChartPainter(
-                        data: data, maxValue: yMax, color: cs.primary),
+        ),
+        AppSpacing.vGap12,
+        Padding(
+          padding: const EdgeInsets.only(left: 50),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: dayLabels
+                .map(
+                  (d) => Text(
+                    d,
+                    style: tt.labelSmall?.copyWith(color: cs.onSurface),
                   ),
-                ),
-              ],
-            ),
+                )
+                .toList(),
           ),
-          AppSpacing.vGap12,
-          Padding(
-            padding: const EdgeInsets.only(left: 50),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
-                  .map((d) =>
-                      Text(d, style: tt.labelSmall?.copyWith(color: cs.onSurface)))
-                  .toList(),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -129,7 +195,8 @@ class _LineChartPainter extends CustomPainter {
 
     if (data.isEmpty) return;
 
-    final step = size.width / (data.length - 1);
+    // 1 điểm → tránh chia cho 0.
+    final step = data.length > 1 ? size.width / (data.length - 1) : 0.0;
     final points = <Offset>[];
 
     for (var i = 0; i < data.length; i++) {
@@ -143,7 +210,7 @@ class _LineChartPainter extends CustomPainter {
     for (final p in points) {
       fillPath.lineTo(p.dx, p.dy);
     }
-    fillPath.lineTo(size.width, size.height);
+    fillPath.lineTo(points.last.dx, size.height);
     fillPath.close();
 
     final fillPaint = Paint()
@@ -182,5 +249,8 @@ class _LineChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _LineChartPainter oldDelegate) =>
+      oldDelegate.data != data ||
+      oldDelegate.maxValue != maxValue ||
+      oldDelegate.color != color;
 }

@@ -94,20 +94,20 @@ class _SelectRoleScreenState extends State<SelectRoleScreen>
                       child: BlocBuilder<SelectRoleCubit, SelectRoleState>(
                         builder: (context, state) {
                           return switch (state) {
-                            SelectRoleInitial() || SelectRoleLoading() =>
-                              Center(
-                                child: CircularProgressIndicator(
-                                  color: cs.brandBlue,
-                                ),
+                            SelectRoleInitial() ||
+                            SelectRoleLoading() => Center(
+                              child: CircularProgressIndicator(
+                                color: cs.brandBlue,
                               ),
+                            ),
                             SelectRoleLoaded(:final roles) => _buildContent(
-                                context,
-                                roles,
-                              ),
+                              context,
+                              roles,
+                            ),
                             SelectRoleFailure(:final message) => _buildError(
-                                context,
-                                message,
-                              ),
+                              context,
+                              message,
+                            ),
                           };
                         },
                       ),
@@ -148,9 +148,7 @@ class _SelectRoleScreenState extends State<SelectRoleScreen>
           // Subtitle
           Text(
             l10n.selectRoleSubtitle,
-            style: tt.bodySmall?.copyWith(
-              color: cs.slate500,
-            ),
+            style: tt.bodySmall?.copyWith(color: cs.slate500),
             textAlign: TextAlign.center,
           ),
         ],
@@ -234,7 +232,8 @@ class _SelectRoleScreenState extends State<SelectRoleScreen>
     final l10n = AppLocalizations.of(context)!;
     final navigator = NavigationService.of(context);
     final currentRole = roles[_currentIndex];
-    final label = currentRole.displayName ?? RoleUtils.getLabel(currentRole.name);
+    final label =
+        currentRole.displayName ?? RoleUtils.labelOf(context, currentRole.name);
 
     return Padding(
       padding: AppSpacing.paddingHorizontalXl,

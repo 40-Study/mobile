@@ -7,8 +7,8 @@ import 'package:study/features/auth/repository/auth_repository.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit({required AuthRepository authRepository})
-      : _authRepository = authRepository,
-        super(const ProfileInitial());
+    : _authRepository = authRepository,
+      super(const ProfileInitial());
 
   final AuthRepository _authRepository;
 
@@ -31,20 +31,24 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> switchProfile(ProfileModel profile) async {
     final currentProfiles = _getCurrentProfiles();
 
-    emit(ProfileSwitching(
-      profiles: currentProfiles,
-      switchingProfileId: profile.id,
-    ));
+    emit(
+      ProfileSwitching(
+        profiles: currentProfiles,
+        switchingProfileId: profile.id,
+      ),
+    );
 
     try {
       // API cần system_role_id, không phải profile.id
       // Nếu không có system_role_id thì không thể switch
       final roleId = profile.systemRoleId;
       if (roleId == null || roleId.isEmpty) {
-        emit(ProfileSwitchFailure(
-          profiles: currentProfiles,
-          message: 'Không thể chuyển vai trò: thiếu thông tin role',
-        ));
+        emit(
+          ProfileSwitchFailure(
+            profiles: currentProfiles,
+            message: 'Không thể chuyển vai trò: thiếu thông tin role',
+          ),
+        );
         return;
       }
 
@@ -54,21 +58,22 @@ class ProfileCubit extends Cubit<ProfileState> {
         organizationId: profile.organizationId,
       );
 
-      emit(ProfileSwitched(
-        profiles: currentProfiles,
-        newProfile: response.activeProfile ?? profile,
-        authResponse: response,
-      ));
+      emit(
+        ProfileSwitched(
+          profiles: currentProfiles,
+          newProfile: response.activeProfile ?? profile,
+          authResponse: response,
+        ),
+      );
     } on DioException catch (e) {
-      emit(ProfileSwitchFailure(
-        profiles: currentProfiles,
-        message: AuthErrorHandler.extractMessage(e),
-      ));
+      emit(
+        ProfileSwitchFailure(
+          profiles: currentProfiles,
+          message: AuthErrorHandler.extractMessage(e),
+        ),
+      );
     } catch (e) {
-      emit(ProfileSwitchFailure(
-        profiles: currentProfiles,
-        message: 'Lỗi: $e',
-      ));
+      emit(ProfileSwitchFailure(profiles: currentProfiles, message: 'Lỗi: $e'));
     }
   }
 

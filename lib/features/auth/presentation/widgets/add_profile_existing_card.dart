@@ -37,15 +37,11 @@ class AddProfileExistingCard extends StatelessWidget {
           AppSpacing.hGap12,
           Expanded(
             child: Text(
-              RoleUtils.getLabel(profile.roleName),
+              RoleUtils.labelOf(context, profile.roleName),
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-          Icon(
-            Icons.check_circle,
-            color: cs.tertiary,
-            size: 20,
-          ),
+          Icon(Icons.check_circle, color: cs.tertiary, size: 20),
         ],
       ),
     );

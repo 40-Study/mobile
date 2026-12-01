@@ -221,7 +221,8 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
               onPressed: () async {
                 final tags = await Navigator.push<List<Map<String, dynamic>>>(
                   context,
-                  MaterialPageRoute(
+                  teacherRoute(
+                    context,
                     builder: (_) =>
                         CourseTagPicker(api: widget.api, initial: _tags),
                   ),

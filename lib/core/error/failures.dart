@@ -10,9 +10,26 @@ sealed class Failure extends Equatable {
   List<Object?> get props => [message, code];
 }
 
+/// Nguyên nhân lỗi mạng để UI chọn câu l10n phù hợp.
+enum NetworkFailureKind { connection, timeout, badCertificate }
+
 final class NetworkFailure extends Failure {
   const NetworkFailure([String? message])
-    : super(message: message ?? 'Không có kết nối mạng');
+    : kind = NetworkFailureKind.connection,
+      super(message: message ?? 'Không có kết nối mạng');
+
+  const NetworkFailure.timeout([String? message])
+    : kind = NetworkFailureKind.timeout,
+      super(message: message);
+
+  const NetworkFailure.badCertificate([String? message])
+    : kind = NetworkFailureKind.badCertificate,
+      super(message: message);
+
+  final NetworkFailureKind kind;
+
+  @override
+  List<Object?> get props => [message, code, kind];
 }
 
 final class ServerFailure extends Failure {

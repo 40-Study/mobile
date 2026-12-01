@@ -20,14 +20,19 @@ abstract class CourseModel with _$CourseModel {
     @JsonKey(name: 'category_id') String? categoryId,
     @JsonKey(name: 'category_name') String? categoryName,
     @StringToDoubleConverter() @Default(0) double price,
-    @StringToNullableDoubleConverter() @JsonKey(name: 'discount_price') double? discountPrice,
+    @StringToNullableDoubleConverter()
+    @JsonKey(name: 'discount_price')
+    double? discountPrice,
     @JsonKey(name: 'discount_expires_at') DateTime? discountExpiresAt,
     String? level,
     String? language,
     @JsonKey(name: 'is_free') @Default(false) bool isFree,
     @JsonKey(name: 'is_published') @Default(false) bool isPublished,
     String? status,
-    @StringToDoubleConverter() @JsonKey(name: 'average_rating') @Default(0) double averageRating,
+    @StringToDoubleConverter()
+    @JsonKey(name: 'average_rating')
+    @Default(0)
+    double averageRating,
     @JsonKey(name: 'total_ratings') @Default(0) int totalRatings,
     @JsonKey(name: 'total_students') @Default(0) int totalStudents,
     @JsonKey(name: 'total_lessons') @Default(0) int totalLessons,
@@ -38,8 +43,11 @@ abstract class CourseModel with _$CourseModel {
     @JsonKey(name: 'target_audience') List<String>? targetAudience,
     List<TagModel>? tags,
     List<SectionModel>? sections,
-    @JsonKey(name: 'is_enrolled') @Default(false) bool isEnrolled,
-    @StringToNullableDoubleConverter() @JsonKey(name: 'enrollment_progress') double? enrollmentProgress,
+    @JsonKey(name: 'is_enrolled') bool? isEnrolled,
+    @JsonKey(name: 'enrollment_id') String? enrollmentId,
+    @StringToNullableDoubleConverter()
+    @JsonKey(name: 'enrollment_progress')
+    double? enrollmentProgress,
     @JsonKey(name: 'created_at') DateTime? createdAt,
     @JsonKey(name: 'updated_at') DateTime? updatedAt,
   }) = _CourseModel;
@@ -94,10 +102,15 @@ abstract class LessonContentModel with _$LessonContentModel {
     required String id,
     @JsonKey(name: 'lesson_id') String? lessonId,
     required String type,
-    required String title,
+    // Backend để title omitempty → null thành '' thay vì crash fromJson
+    @JsonKey(readValue: _readContentTitle) required String title,
     @JsonKey(name: 'video_url') String? videoUrl,
+    // URL HLS đã ký (tương đối, vd /api/hls/...); học viên chỉ nhận field này
+    @JsonKey(name: 'video_hls_url') String? videoHlsUrl,
     @StringToIntConverter() @Default(0) int duration,
     @JsonKey(name: 'exercise_id') String? exerciseId,
+    // Nội dung bài viết (HTML Tiptap) — chỉ có khi type = article
+    @JsonKey(name: 'article_body') String? articleBody,
     @JsonKey(name: 'is_mandatory') @Default(true) bool isMandatory,
     @JsonKey(name: 'display_order') @Default(0) int displayOrder,
     @JsonKey(name: 'created_at') DateTime? createdAt,
@@ -112,7 +125,11 @@ abstract class LessonContentModel with _$LessonContentModel {
 abstract class LessonProgressModel with _$LessonProgressModel {
   const factory LessonProgressModel({
     String? status,
-    @StringToDoubleConverter() @JsonKey(name: 'progress_percentage') @Default(0) double progressPercentage,
+    // GET /lessons/:id trả watched_pct (LessonProgressSummaryDTO), list cũ trả progress_percentage
+    @StringToDoubleConverter()
+    @JsonKey(name: 'progress_percentage', readValue: _readLessonProgressPct)
+    @Default(0)
+    double progressPercentage,
     @JsonKey(name: 'video_watched_seconds') @Default(0) int videoWatchedSeconds,
     @JsonKey(name: 'completed_at') DateTime? completedAt,
   }) = _LessonProgressModel;
@@ -133,3 +150,9 @@ abstract class TagModel with _$TagModel {
   factory TagModel.fromJson(Map<String, dynamic> json) =>
       _$TagModelFromJson(json);
 }
+
+Object? _readLessonProgressPct(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? json['watched_pct'];
+
+Object? _readContentTitle(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? '';

@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
 import 'package:study/features/student/presentation/learning/widgets/thumbnail_placeholder.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -14,6 +15,7 @@ class CourseHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final course = state.course;
     final enrollment = state.enrollment;
     final isCompleted = enrollment.progressPercentage >= 100;
@@ -93,10 +95,10 @@ class CourseHero extends StatelessWidget {
                   ),
                   child: Text(
                     isCompleted
-                        ? 'Hoàn thành'
+                        ? l10n.studentCourseHeroCompleted
                         : isActive
-                            ? 'Đang học'
-                            : 'Chưa bắt đầu',
+                            ? l10n.studentCourseHeroInProgress
+                            : l10n.studentCourseHeroNotStarted,
                     style: tt.labelSmall?.copyWith(
                       color: isCompleted
                           ? const Color(0xFF059669)
@@ -109,7 +111,7 @@ class CourseHero extends StatelessWidget {
                 ),
                 AppSpacing.vGap8,
                 Text(
-                  course?.title ?? 'Khóa học',
+                  course?.title ?? l10n.course,
                   style: tt.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.slate900,
@@ -130,7 +132,7 @@ class CourseHero extends StatelessWidget {
                     AppSpacing.hGap8,
                     Expanded(
                       child: Text(
-                        course?.instructorName ?? 'Giảng viên',
+                        course?.instructorName ?? l10n.instructor,
                         style: tt.bodySmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: cs.slate600,
@@ -142,27 +144,66 @@ class CourseHero extends StatelessWidget {
                   ],
                 ),
                 AppSpacing.vGap8,
-                Row(
+                // Wrap để rating + số học viên xuống dòng khi màn hẹp/chữ lớn
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
-                    const SizedBox(width: 4),
-                    Text(
-                      course?.averageRating.toStringAsFixed(1) ?? '0.0',
-                      style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          color: Colors.amber,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text.rich(
+                            TextSpan(
+                              text:
+                                  course?.averageRating.toStringAsFixed(1) ??
+                                  '0.0',
+                              style: tt.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text:
+                                      ' (${_formatCount(course?.totalRatings ?? 0)})',
+                                  style: tt.bodySmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      ' (${_formatCount(course?.totalRatings ?? 0)})',
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                    const SizedBox(width: 12),
-                    Icon(Icons.people_outline, size: 14, color: cs.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        '${_formatCount(course?.totalStudents ?? 0)} học viên',
-                        style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.people_outline,
+                          size: 14,
+                          color: cs.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            l10n.studentCourseHeroStudents(
+                              _formatCount(course?.totalStudents ?? 0),
+                            ),
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

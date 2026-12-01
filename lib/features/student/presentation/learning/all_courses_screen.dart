@@ -48,7 +48,8 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
   }
 
   List<EnrollmentModel> _filterAndSort(List<EnrollmentModel> list) {
-    var result = list;
+    // Sort trên bản sao để "gần đây" luôn khôi phục được thứ tự server
+    var result = List<EnrollmentModel>.of(list);
 
     // Search query filter
     if (_searchQuery.isNotEmpty) {
@@ -207,60 +208,72 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              '${displayed.length} khóa học',
-                              style: tt.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Text(
+                                '${displayed.length} khóa học',
+                                style: tt.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            PopupMenuButton<CourseSortOption>(
-                              initialValue: _sortOption,
-                              onSelected: (opt) =>
-                                  setState(() => _sortOption = opt),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.sort_rounded,
-                                    size: 16,
-                                    color: cs.primary,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    switch (_sortOption) {
-                                      CourseSortOption.recent =>
-                                        'Mới học gần đây',
-                                      CourseSortOption.progressHigh =>
-                                        'Tiến độ cao nhất',
-                                      CourseSortOption.titleAZ => 'Tên A - Z',
-                                    },
-                                    style: tt.labelSmall?.copyWith(
+                            AppSpacing.hGap8,
+                            Flexible(
+                              child: PopupMenuButton<CourseSortOption>(
+                                initialValue: _sortOption,
+                                onSelected: (opt) =>
+                                    setState(() => _sortOption = opt),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.sort_rounded,
+                                      size: 16,
                                       color: cs.primary,
-                                      fontWeight: FontWeight.w700,
                                     ),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        switch (_sortOption) {
+                                          CourseSortOption.recent =>
+                                            'Mới học gần đây',
+                                          CourseSortOption.progressHigh =>
+                                            'Tiến độ cao nhất',
+                                          CourseSortOption.titleAZ =>
+                                            'Tên A - Z',
+                                        },
+                                        style: tt.labelSmall?.copyWith(
+                                          color: cs.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_drop_down,
+                                      size: 18,
+                                      color: cs.primary,
+                                    ),
+                                  ],
+                                ),
+                                itemBuilder: (context) => [
+                                  const PopupMenuItem(
+                                    value: CourseSortOption.recent,
+                                    child: Text('Mới học gần đây'),
                                   ),
-                                  Icon(
-                                    Icons.arrow_drop_down,
-                                    size: 18,
-                                    color: cs.primary,
+                                  const PopupMenuItem(
+                                    value: CourseSortOption.progressHigh,
+                                    child: Text('Tiến độ cao nhất'),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: CourseSortOption.titleAZ,
+                                    child: Text('Tên A - Z'),
                                   ),
                                 ],
                               ),
-                              itemBuilder: (context) => [
-                                const PopupMenuItem(
-                                  value: CourseSortOption.recent,
-                                  child: Text('Mới học gần đây'),
-                                ),
-                                const PopupMenuItem(
-                                  value: CourseSortOption.progressHigh,
-                                  child: Text('Tiến độ cao nhất'),
-                                ),
-                                const PopupMenuItem(
-                                  value: CourseSortOption.titleAZ,
-                                  child: Text('Tên A - Z'),
-                                ),
-                              ],
                             ),
                           ],
                         ),
@@ -354,16 +367,19 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
                 ),
               ),
               AppSpacing.hGap8,
-              Text(
-                'TIẾN TRÌNH HỌC TẬP TỔNG QUAN',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  'TIẾN TRÌNH HỌC TẬP TỔNG QUAN',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Spacer(),
               Text(
                 '${avgProgress.toInt()}%',
                 style: const TextStyle(
@@ -388,30 +404,36 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatChip(
-                label: 'Tổng số',
-                value: '$total',
-                color: Colors.white,
+              Expanded(
+                child: _buildStatChip(
+                  label: 'Tổng số',
+                  value: '$total',
+                  color: Colors.white,
+                ),
               ),
               Container(
                 width: 1,
                 height: 24,
                 color: Colors.white.withValues(alpha: 0.2),
               ),
-              _buildStatChip(
-                label: 'Đang học',
-                value: '$inProgress',
-                color: const Color(0xFF93C5FD),
+              Expanded(
+                child: _buildStatChip(
+                  label: 'Đang học',
+                  value: '$inProgress',
+                  color: const Color(0xFF93C5FD),
+                ),
               ),
               Container(
                 width: 1,
                 height: 24,
                 color: Colors.white.withValues(alpha: 0.2),
               ),
-              _buildStatChip(
-                label: 'Đã hoàn thành',
-                value: '$completed',
-                color: const Color(0xFF86EFAC),
+              Expanded(
+                child: _buildStatChip(
+                  label: 'Đã hoàn thành',
+                  value: '$completed',
+                  color: const Color(0xFF86EFAC),
+                ),
               ),
             ],
           ),

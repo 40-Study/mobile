@@ -158,12 +158,16 @@ class BadgeCard extends StatelessWidget {
                     children: [
                       Icon(Icons.stars_rounded, size: 12, color: badge.color),
                       const SizedBox(width: 2),
-                      Text(
-                        'Đã đạt',
-                        style: TextStyle(
-                          color: badge.color,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          AppLocalizations.of(context)!.studentW2BadgeEarned,
+                          style: TextStyle(
+                            color: badge.color,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -185,7 +189,7 @@ class BadgeCard extends StatelessWidget {
                 ),
               ] else ...[
                 Text(
-                  'Chưa mở khóa',
+                  AppLocalizations.of(context)!.studentW2BadgeLocked,
                   style: TextStyle(color: cs.slate400, fontSize: 10),
                 ),
               ],

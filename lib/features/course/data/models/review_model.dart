@@ -9,7 +9,8 @@ abstract class ReviewModel with _$ReviewModel {
     required String id,
     @JsonKey(name: 'user_id') String? userId,
     @JsonKey(name: 'user_name') String? userName,
-    @JsonKey(name: 'user_avatar') String? userAvatar,
+    // ReviewResponseDTO trả avatar_url; giữ user_avatar cho payload cũ
+    @JsonKey(name: 'avatar_url', readValue: _readReviewAvatar) String? userAvatar,
     @JsonKey(name: 'course_id') String? courseId,
     required int rating,
     String? comment,
@@ -23,3 +24,6 @@ abstract class ReviewModel with _$ReviewModel {
   factory ReviewModel.fromJson(Map<String, dynamic> json) =>
       _$ReviewModelFromJson(json);
 }
+
+Object? _readReviewAvatar(Map<dynamic, dynamic> json, String key) =>
+    json[key] ?? json['user_avatar'];

@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class CourseEnrollmentBar extends StatelessWidget {
-  const CourseEnrollmentBar({super.key});
+  const CourseEnrollmentBar({
+    super.key,
+    this.isBookmarked = false,
+    this.isBookmarkKnown = true,
+    this.isBookmarkUpdating = false,
+    this.onBookmark,
+  });
+
+  /// Cùng state với nút bookmark ở header (wishlist server)
+  final bool isBookmarked;
+  final bool isBookmarkKnown;
+  final bool isBookmarkUpdating;
+  final VoidCallback? onBookmark;
 
   @override
   Widget build(BuildContext context) {
@@ -40,26 +53,43 @@ class CourseEnrollmentBar extends StatelessWidget {
               ),
             ),
             child: IconButton(
-              onPressed: () {},
+              key: const Key('course_enrollment_bar_wishlist'),
+              tooltip: !isBookmarkKnown
+                  ? null
+                  : isBookmarked
+                  ? AppLocalizations.of(context)!.studentCourseUnsaveTooltip
+                  : AppLocalizations.of(context)!.studentCourseSaveTooltip,
+              // Disable khi đang chờ server để chặn bấm lặp
+              onPressed: isBookmarkUpdating ? null : onBookmark,
               icon: Icon(
-                Icons.favorite_outline_rounded,
-                color: cs.slate600,
+                !isBookmarkKnown
+                    ? Icons.help_outline
+                    : isBookmarked
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_outline_rounded,
+                color: isBookmarked ? Colors.redAccent : cs.slate600,
               ),
             ),
           ),
           AppSpacing.hGap12,
           Expanded(
+            // Disable vì backend chưa có API tài liệu khóa học
             child: FilledButton.icon(
-              onPressed: () {},
+              onPressed: null,
               icon: const Icon(Icons.download_rounded, size: 20),
-              label: const Text(
-                'Tải tài liệu khóa học',
+              label: Text(
+                AppLocalizations.of(context)!.studentCourseMaterialsUnavailable,
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: cs.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                disabledBackgroundColor: cs.surfaceContainerHighest,
+                disabledForegroundColor: cs.slate500,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 14,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),

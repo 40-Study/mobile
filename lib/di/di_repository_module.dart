@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/data/bookmark_storage.dart';
+import 'package:study/data/daily_goals_storage.dart';
 import 'package:study/data/last_accessed_course_storage.dart';
 import 'package:study/data/onboarding_storage.dart';
 import 'package:study/data/theme_storage.dart';
@@ -22,9 +23,13 @@ import 'package:study/features/parent/repository/parent_payment_repository.dart'
 import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
+import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/data/student_api_client.dart';
+import 'package:study/features/student/data/wishlist_api_client.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/student/repository/student_repository_impl.dart';
+import 'package:study/features/student/repository/wishlist_repository.dart';
+import 'package:study/features/student/repository/wishlist_repository_impl.dart';
 import 'package:study/repository/onboarding_repository.dart';
 import 'package:study/repository/theme_repository.dart';
 
@@ -44,11 +49,18 @@ abstract class RepositoryModule {
     AuthApiClient apiClient,
     AuthStorage authStorage,
     Dio dio,
+    BookmarkStorage bookmarkStorage,
+    LastAccessedCourseStorage lastAccessedStorage,
+    QuizResultStorage quizResultStorage,
   ) =>
       AuthRepositoryImpl(
         apiClient: apiClient,
         authStorage: authStorage,
         dio: dio,
+        bookmarkStorage: bookmarkStorage,
+        lastAccessedStorage: lastAccessedStorage,
+        dailyGoalsStorage: DailyGoalsStorage.instance,
+        quizResultStorage: quizResultStorage,
       );
 
   @factoryMethod
@@ -60,16 +72,32 @@ abstract class RepositoryModule {
     CourseApiClient courseApi,
     AuthRepository authRepository,
     LastAccessedCourseStorage lastAccessedStorage,
+    QuizResultStorage quizResultStorage,
   ) => StudentRepositoryImpl(
-        studentApi: studentApi,
-        courseApi: courseApi,
-        authRepository: authRepository,
-        lastAccessedStorage: lastAccessedStorage,
-      );
+    studentApi: studentApi,
+    courseApi: courseApi,
+    authRepository: authRepository,
+    lastAccessedStorage: lastAccessedStorage,
+    quizResultStorage: quizResultStorage,
+    quizAuthStorage: diContainer<AuthStorage>(),
+  );
 
   @lazySingleton
   BookmarkStorage provideBookmarkStorage() =>
       SharedPreferencesBookmarkStorage(diContainer<SharedPreferences>());
+
+  @factoryMethod
+  WishlistApiClient provideWishlistApiClient(Dio dio) => WishlistApiClient(dio);
+
+  // Singleton để mọi màn share chung stream `changes`
+  @lazySingleton
+  WishlistRepository provideWishlistRepository(
+    WishlistApiClient apiClient,
+    BookmarkStorage legacyStorage,
+  ) => WishlistRepositoryImpl(
+        apiClient: apiClient,
+        legacyStorage: legacyStorage,
+      );
 
   @factoryMethod
   ParentHomeApiClient provideParentHomeApiClient(Dio dio) =>
@@ -81,7 +109,6 @@ abstract class RepositoryModule {
   ) =>
       ParentHomeRepositoryImpl(
         apiClient: apiClient,
-        enablePreviewFallback: true,
       );
 
   @lazySingleton
@@ -90,13 +117,11 @@ abstract class RepositoryModule {
   ) =>
       ParentScheduleRepositoryImpl(
         apiClient: apiClient,
-        enablePreviewFallback: true,
       );
 
   @lazySingleton
   FamilyInsightsRepository provideFamilyInsightsRepository() =>
       FamilyInsightsRepositoryImpl(
-        enablePreviewFallback: true,
       );
 
   @lazySingleton
@@ -105,7 +130,6 @@ abstract class RepositoryModule {
   ) =>
       ParentLearningRepositoryImpl(
         apiClient: apiClient,
-        enablePreviewFallback: true,
       );
 
   @lazySingleton
@@ -114,6 +138,5 @@ abstract class RepositoryModule {
   ) =>
       ParentPaymentRepositoryImpl(
         apiClient: apiClient,
-        enablePreviewFallback: true,
       );
 }

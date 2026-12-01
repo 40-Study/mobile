@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_card.dart';
@@ -40,17 +41,15 @@ void main() {
   );
 
   group('MyCourseCard Instructor Info', () {
-    testWidgets('hiển thị avatar và tên giảng viên khi có thông tin',
-        (tester) async {
+    testWidgets('hiển thị avatar và tên giảng viên khi có thông tin', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: SizedBox(
               height: 240,
-              child: MyCourseCard(
-                enrollment: sampleEnrollment,
-                onTap: () {},
-              ),
+              child: MyCourseCard(enrollment: sampleEnrollment, onTap: () {}),
             ),
           ),
         ),
@@ -60,11 +59,13 @@ void main() {
       expect(find.text('Thầy Nam'), findsOneWidget);
       expect(find.text('N'), findsOneWidget); // Initial của Nam
 
-      final titleBottom =
-          tester.getBottomLeft(find.text('Khóa học Flutter nâng cao')).dy;
+      final titleBottom = tester
+          .getBottomLeft(find.text('Khóa học Flutter nâng cao'))
+          .dy;
       final instructorTop = tester.getTopLeft(find.text('Thầy Nam')).dy;
-      final progressTop =
-          tester.getTopLeft(find.byType(LinearProgressIndicator)).dy;
+      final progressTop = tester
+          .getTopLeft(find.byType(LinearProgressIndicator))
+          .dy;
 
       // Giảng viên nằm sau tiêu đề và ngay trên thanh tiến trình
       expect(instructorTop, greaterThan(titleBottom));
@@ -72,8 +73,9 @@ void main() {
       expect(progressTop - instructorTop, lessThanOrEqualTo(25));
     });
 
-    testWidgets('hiển thị Giảng viên và initial T khi instructorName là null',
-        (tester) async {
+    testWidgets('hiển thị Giảng viên và initial T khi instructorName là null', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -95,10 +97,14 @@ void main() {
   });
 
   group('ContinueLearningCard Instructor Info in Learning Tab', () {
-    testWidgets('hiển thị tên giảng viên trong thẻ tiếp tục học',
-        (tester) async {
+    testWidgets('hiển thị tên giảng viên trong thẻ tiếp tục học', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: ContinueLearningCard(
               enrollment: sampleEnrollment,
@@ -107,9 +113,39 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('Thầy Nam'), findsOneWidget);
       expect(find.text('N'), findsOneWidget);
+      expect(find.text('Bài 3 · 90 phút'), findsOneWidget);
+      // Chỉ có hành động tiếp tục học nên không còn nút more
+      expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
+    });
+
+    testWidgets('should call onContinue when continue button tapped', (
+      tester,
+    ) async {
+      var continued = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ContinueLearningCard(
+                enrollment: sampleEnrollment,
+                onContinue: () => continued++,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lesson 3 · 90 min'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue Learning'));
+      expect(continued, 1);
     });
   });
 
@@ -118,10 +154,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: CourseCard(
-              enrollment: sampleEnrollment,
-              onTap: () {},
-            ),
+            body: CourseCard(enrollment: sampleEnrollment, onTap: () {}),
           ),
         ),
       );
@@ -130,8 +163,9 @@ void main() {
       expect(find.text('N'), findsOneWidget);
     });
 
-    testWidgets('hiển thị Giảng viên khi không có tên giảng viên',
-        (tester) async {
+    testWidgets('hiển thị Giảng viên khi không có tên giảng viên', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -164,8 +198,9 @@ void main() {
       expect(find.text('Mobile • Thầy Nam'), findsOneWidget);
     });
 
-    testWidgets('hiển thị Giảng viên khi không có tên giảng viên',
-        (tester) async {
+    testWidgets('hiển thị Giảng viên khi không có tên giảng viên', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

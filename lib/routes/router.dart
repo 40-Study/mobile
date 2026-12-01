@@ -10,6 +10,7 @@ import 'package:study/features/auth/presentation/login_screen.dart';
 import 'package:study/features/auth/presentation/register_form_screen.dart';
 import 'package:study/features/auth/presentation/register_otp_screen.dart';
 import 'package:study/features/auth/presentation/reset_password_screen.dart';
+import 'package:study/features/auth/presentation/role_registration_screen.dart';
 import 'package:study/features/auth/presentation/select_role_screen.dart';
 import 'package:study/features/main_screen.dart';
 import 'package:study/features/onboarding/onboarding_screen.dart';
@@ -22,6 +23,7 @@ class Routes {
   // Auth
   static const login = 'login';
   static const loginRolePicker = 'loginRolePicker';
+  static const roleRegistration = 'roleRegistration';
   static const selectRole = 'selectRole';
   static const registerForm = 'registerForm';
   static const registerOtp = 'registerOtp';
@@ -46,6 +48,10 @@ class NavigationService {
         roles: data['roles'] as List<RoleModel>,
       );
     },
+    // Login thành công nhưng chưa có role → chọn role bằng session_token
+    Routes.roleRegistration: (Object? args) => RoleRegistrationScreen(
+      sessionToken: (args as Map<String, dynamic>)['sessionToken'] as String,
+    ),
     Routes.selectRole: (_) => const SelectRoleScreen(),
     Routes.registerForm: (_) => const RegisterFormScreen(),
     Routes.registerOtp: (_) => const RegisterOtpScreen(),
@@ -56,6 +62,7 @@ class NavigationService {
 
   final Set<String> _animatedRoutes = {
     Routes.loginRolePicker,
+    Routes.roleRegistration,
     Routes.selectRole,
     Routes.registerForm,
     Routes.registerOtp,

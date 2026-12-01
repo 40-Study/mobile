@@ -28,14 +28,18 @@ class PortfolioSectionHeader extends StatelessWidget {
             Icon(Icons.drag_indicator, size: 20, color: cs.onSurfaceVariant),
             AppSpacing.hGap8,
           ],
-          Text(
-            title,
-            style: tt.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: visible ? cs.onSurface : cs.onSurfaceVariant,
+          // Expanded thay Spacer để title ellipsis khi màn hẹp
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: visible ? cs.onSurface : cs.onSurfaceVariant,
+              ),
             ),
           ),
-          const Spacer(),
           if (isEditMode) ...[
             Switch.adaptive(
               value: visible,

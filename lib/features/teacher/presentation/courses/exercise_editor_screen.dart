@@ -27,7 +27,8 @@ class _TeacherExerciseEditorScreenState
   Future<void> _settings(Map<String, dynamic>? initial) async {
     final result = await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
+      teacherRoute(
+        context,
         builder: (_) =>
             TeacherExerciseSettings(api: widget.api, initial: initial),
       ),
@@ -43,7 +44,8 @@ class _TeacherExerciseEditorScreenState
   Future<void> _testcase(int order, {bool import = false}) async {
     await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(
+      teacherRoute(
+        context,
         builder: (_) => TeacherTestcaseEditor(
           api: widget.api,
           exerciseId: _id!,

@@ -125,7 +125,11 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
         widget.lessonId == null
             ? '/discussions'
             : '/lessons/${widget.lessonId}/discussions',
-        query: {'page': page, 'page_size': 20},
+        // Route theo bài học đọc `limit`, route chung đọc `page_size`
+        query: {
+          'page': page,
+          widget.lessonId == null ? 'page_size' : 'limit': 20,
+        },
       ),
       builder: (context, raw) {
         final posts = teacherList(raw, keys: const ['posts']);

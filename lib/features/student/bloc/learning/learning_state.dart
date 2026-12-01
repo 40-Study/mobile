@@ -25,12 +25,16 @@ final class LearningSuccess extends LearningState {
     this.recommendedCourses = const [],
     this.filter = EnrollmentFilter.all,
     this.searchQuery = '',
+    this.refreshFailed = false,
   });
 
   final List<EnrollmentModel> enrollments;
   final List<CourseModel> recommendedCourses;
   final EnrollmentFilter filter;
   final String searchQuery;
+
+  /// `true` khi lần làm mới gần nhất lỗi; dữ liệu đang hiển thị là dữ liệu cũ.
+  final bool refreshFailed;
 
   List<EnrollmentModel> get filteredEnrollments {
     var result = enrollments.where((e) {
@@ -54,19 +58,27 @@ final class LearningSuccess extends LearningState {
   }
 
   @override
-  List<Object?> get props => [enrollments, recommendedCourses, filter, searchQuery];
+  List<Object?> get props => [
+    enrollments,
+    recommendedCourses,
+    filter,
+    searchQuery,
+    refreshFailed,
+  ];
 
   LearningSuccess copyWith({
     List<EnrollmentModel>? enrollments,
     List<CourseModel>? recommendedCourses,
     EnrollmentFilter? filter,
     String? searchQuery,
+    bool? refreshFailed,
   }) {
     return LearningSuccess(
       enrollments: enrollments ?? this.enrollments,
       recommendedCourses: recommendedCourses ?? this.recommendedCourses,
       filter: filter ?? this.filter,
       searchQuery: searchQuery ?? this.searchQuery,
+      refreshFailed: refreshFailed ?? this.refreshFailed,
     );
   }
 }

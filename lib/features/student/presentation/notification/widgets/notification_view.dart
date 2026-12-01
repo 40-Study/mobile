@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_event.dart';
 import 'package:study/features/student/bloc/notification/notification_state.dart';
+import 'package:study/features/student/presentation/notification/notification_failure_message.dart';
 
 import 'empty_view.dart';
 import 'error_view.dart';
@@ -26,14 +27,30 @@ class NotificationView extends StatelessWidget {
           BlocBuilder<NotificationBloc, NotificationState>(
             builder: (context, state) {
               if (state is NotificationSuccess && state.unreadCount > 0) {
+                final disabled = state.isMarkAllPending;
                 return TextButton.icon(
-                  onPressed: () => context
-                      .read<NotificationBloc>()
-                      .add(const NotificationMarkedAllRead()),
-                  icon: Icon(Icons.done_all, size: 18, color: cs.primary),
+                  onPressed: disabled
+                      ? null
+                      : () => context.read<NotificationBloc>().add(
+                          const NotificationMarkedAllRead(),
+                        ),
+                  icon: disabled
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cs.primary,
+                          ),
+                        )
+                      : Icon(Icons.done_all, size: 18, color: cs.primary),
                   label: Text(
                     'Đọc tất cả',
-                    style: tt.labelMedium?.copyWith(color: cs.primary),
+                    style: tt.labelMedium?.copyWith(
+                      color: disabled
+                          ? cs.onSurface.withValues(alpha: 0.38)
+                          : cs.primary,
+                    ),
                   ),
                 );
               }
@@ -43,7 +60,22 @@ class NotificationView extends StatelessWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: BlocBuilder<NotificationBloc, NotificationState>(
+      body: BlocConsumer<NotificationBloc, NotificationState>(
+        // Show lỗi read/delete, list giữ nguyên
+        listenWhen: (prev, curr) =>
+            curr is NotificationSuccess &&
+            curr.actionError != null &&
+            (prev is! NotificationSuccess ||
+                prev.actionError != curr.actionError),
+        listener: (context, state) {
+          final message = notificationActionErrorMessage(
+            context,
+            (state as NotificationSuccess).actionError!,
+          );
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(message)));
+        },
         builder: (context, state) {
           if (state is NotificationInProgress) {
             return const Center(
@@ -53,10 +85,10 @@ class NotificationView extends StatelessWidget {
 
           if (state is NotificationFailure) {
             return ErrorView(
-              message: state.message,
-              onRetry: () => context
-                  .read<NotificationBloc>()
-                  .add(const NotificationStarted()),
+              message: notificationFailureMessage(context, state.failure),
+              onRetry: () => context.read<NotificationBloc>().add(
+                const NotificationStarted(),
+              ),
             );
           }
 
@@ -67,34 +99,74 @@ class NotificationView extends StatelessWidget {
 
             return RefreshIndicator(
               onRefresh: () async {
-                context.read<NotificationBloc>().add(const NotificationStarted());
+                context.read<NotificationBloc>().add(
+                  const NotificationStarted(),
+                );
                 await Future<void>.delayed(const Duration(milliseconds: 500));
               },
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 32),
-                children: [
-                  if (state.todayList.isNotEmpty) ...[
-                    SectionHeader(
-                      title: 'Hôm nay',
-                      count: state.todayList.where((n) => !n.isRead).length,
-                    ),
-                    ...state.todayList.map((n) => NotificationTile(notification: n)),
+              // Fetch next page khi scroll gần cuối list
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) {
+                  if (state.hasMore &&
+                      !state.isLoadingMore &&
+                      n.metrics.extentAfter < 200) {
+                    context.read<NotificationBloc>().add(
+                      const NotificationLoadMore(),
+                    );
+                  }
+                  return false;
+                },
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 32),
+                  children: [
+                    if (state.todayList.isNotEmpty) ...[
+                      SectionHeader(
+                        title: 'Hôm nay',
+                        count: state.todayList.where((n) => !n.isRead).length,
+                      ),
+                      ...state.todayList.map(
+                        (n) => NotificationTile(
+                          notification: n,
+                          isPending: state.pendingIds.contains(n.id),
+                        ),
+                      ),
+                    ],
+                    if (state.yesterdayList.isNotEmpty) ...[
+                      SectionHeader(
+                        title: 'Hôm qua',
+                        count: state.yesterdayList
+                            .where((n) => !n.isRead)
+                            .length,
+                      ),
+                      ...state.yesterdayList.map(
+                        (n) => NotificationTile(
+                          notification: n,
+                          isPending: state.pendingIds.contains(n.id),
+                        ),
+                      ),
+                    ],
+                    if (state.olderList.isNotEmpty) ...[
+                      SectionHeader(
+                        title: 'Trước đó',
+                        count: state.olderList.where((n) => !n.isRead).length,
+                      ),
+                      ...state.olderList.map(
+                        (n) => NotificationTile(
+                          notification: n,
+                          isPending: state.pendingIds.contains(n.id),
+                        ),
+                      ),
+                    ],
+                    if (state.isLoadingMore)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
                   ],
-                  if (state.yesterdayList.isNotEmpty) ...[
-                    SectionHeader(
-                      title: 'Hôm qua',
-                      count: state.yesterdayList.where((n) => !n.isRead).length,
-                    ),
-                    ...state.yesterdayList.map((n) => NotificationTile(notification: n)),
-                  ],
-                  if (state.olderList.isNotEmpty) ...[
-                    SectionHeader(
-                      title: 'Trước đó',
-                      count: state.olderList.where((n) => !n.isRead).length,
-                    ),
-                    ...state.olderList.map((n) => NotificationTile(notification: n)),
-                  ],
-                ],
+                ),
               ),
             );
           }

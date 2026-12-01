@@ -16,10 +16,23 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
 
   final StudentRepository _repository;
 
+  /// Tăng mỗi lần chọn ngày; chỉ response của lần chọn mới nhất được áp dụng.
+  int _dayRequest = 0;
+
+  /// Tăng mỗi lần (re)start; response tải lại cũ hơn bị bỏ qua.
+  int _startRequest = 0;
+
+  /// Tăng mỗi lần đổi tháng; chỉ response tháng mới nhất được áp dụng.
+  int _monthRequest = 0;
+
   Future<void> _onStarted(
     ScheduleStarted event,
     Emitter<ScheduleState> emit,
   ) async {
+    // Refresh vô hiệu mọi request ngày/tháng đang chờ
+    final request = ++_startRequest;
+    _dayRequest++;
+    _monthRequest++;
     emit(const ScheduleInProgress());
 
     final now = DateTime.now();
@@ -29,6 +42,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     // Load today's schedule and event dates
     final scheduleResult = await _repository.getTodaySchedule();
     final eventDatesResult = await _repository.getEventDates(currentMonth);
+    if (request != _startRequest) return;
 
     scheduleResult.when(
       success: (items) {
@@ -63,6 +77,8 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
       event.date.day,
     );
 
+    final request = ++_dayRequest;
+
     // Show loading
     emit(currentState.copyWith(
       selectedDate: selectedDate,
@@ -71,6 +87,7 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
 
     // Load schedule for selected date
     final result = await _repository.getScheduleByDate(selectedDate);
+    if (request != _dayRequest) return;
 
     // Get fresh state after async
     final freshState = state;
@@ -102,15 +119,20 @@ class ScheduleBloc extends Bloc<ScheduleEvent, ScheduleState> {
     if (currentState is! ScheduleSuccess) return;
 
     final newMonth = DateTime(event.month.year, event.month.month);
+    final request = ++_monthRequest;
 
     // Fetch event dates from API
     final result = await _repository.getEventDates(newMonth);
+    if (request != _monthRequest) return;
     final eventDates = result.when(
       success: (dates) => dates,
       failure: (_) => <DateTime>{},
     );
 
-    emit(currentState.copyWith(
+    // Merge vào state hiện tại để không hoàn tác ngày đã chọn trong lúc chờ
+    final freshState = state;
+    if (freshState is! ScheduleSuccess) return;
+    emit(freshState.copyWith(
       currentMonth: newMonth,
       eventDates: eventDates,
     ));

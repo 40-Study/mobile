@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
-import 'package:study/features/student/data/models/models.dart';
+import 'package:flutter/foundation.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/student/data/models/wishlist_item_model.dart';
 
+@immutable
 sealed class BookmarkState extends Equatable {
   const BookmarkState();
 
@@ -18,27 +21,41 @@ final class BookmarkInProgress extends BookmarkState {
 
 final class BookmarkSuccess extends BookmarkState {
   const BookmarkSuccess({
-    required this.bookmarks,
-    this.filter,
+    required this.items,
+    this.pendingCourseIds = const {},
+    this.failure,
   });
 
-  final List<BookmarkModel> bookmarks;
-  final BookmarkType? filter;
+  final List<WishlistItemModel> items;
 
-  List<BookmarkModel> get filteredBookmarks {
-    if (filter == null) return bookmarks;
-    return bookmarks.where((b) => b.type == filter).toList();
+  /// Khóa đang chờ server xác nhận bỏ lưu, chặn bấm lặp
+  final Set<String> pendingCourseIds;
+
+  /// One-shot: lỗi khi bỏ lưu (đã rollback)
+  final Failure? failure;
+
+  /// `failure` là one-shot: không truyền thì reset về null
+  BookmarkSuccess copyWith({
+    List<WishlistItemModel>? items,
+    Set<String>? pendingCourseIds,
+    Failure? failure,
+  }) {
+    return BookmarkSuccess(
+      items: List.of(items ?? this.items),
+      pendingCourseIds: Set.of(pendingCourseIds ?? this.pendingCourseIds),
+      failure: failure,
+    );
   }
 
   @override
-  List<Object?> get props => [bookmarks, filter];
+  List<Object?> get props => [items, pendingCourseIds, failure];
 }
 
 final class BookmarkFailure extends BookmarkState {
-  const BookmarkFailure(this.message);
+  const BookmarkFailure(this.failure);
 
-  final String message;
+  final Failure failure;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [failure];
 }

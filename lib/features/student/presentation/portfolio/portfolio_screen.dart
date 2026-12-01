@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/config/preview_flags.dart';
 import 'package:study/features/student/bloc/portfolio/portfolio_cubit.dart';
 import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-
 import 'dialogs/dialogs.dart';
 import 'mock_portfolio_data.dart';
 import 'widgets/widgets.dart';
@@ -45,7 +45,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     if (_sectionsInitialized) return;
     _sections = [
       PortfolioSection(id: 'intro', title: l10n.introduction, visible: true),
-      PortfolioSection(id: 'projects', title: l10n.featuredProjects, visible: true),
+      PortfolioSection(
+        id: 'projects',
+        title: l10n.featuredProjects,
+        visible: true,
+      ),
       PortfolioSection(id: 'skills', title: l10n.skills, visible: true),
       PortfolioSection(id: 'experience', title: l10n.experience, visible: true),
     ];
@@ -56,6 +60,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    if (!kPreviewDataEnabled) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(l10n.studentPortfolioUnavailable)),
+      );
+    }
     _initSections(l10n);
 
     return BlocProvider.value(
@@ -71,6 +81,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 slivers: [
                   _buildAppBar(cs, isEditMode),
                   SliverToBoxAdapter(
+                    child: MaterialBanner(
+                      content: Text(l10n.studentPortfolioDemo),
+                      actions: const [SizedBox.shrink()],
+                    ),
+                  ),
+                  SliverToBoxAdapter(
                     child: ProfileHero(
                       profile: _profile,
                       isEditMode: isEditMode,
@@ -83,14 +99,21 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     final section = entry.value;
                     return [
                       SliverToBoxAdapter(
-                        child: _buildSection(context, section, index, isEditMode),
+                        child: _buildSection(
+                          context,
+                          section,
+                          index,
+                          isEditMode,
+                        ),
                       ),
                       if (index < _sections.length - 1)
                         const SliverToBoxAdapter(child: AppSpacing.vGap16),
                     ];
                   }),
                   const SliverToBoxAdapter(child: AppSpacing.vGap24),
-                  const SliverToBoxAdapter(child: SizedBox(height: 120)), // ponytail: no token for 120, keep as-is
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: 120),
+                  ), // ponytail: no token for 120, keep as-is
                 ],
               ),
             ),
@@ -160,7 +183,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
-  Widget _buildSection(BuildContext context, PortfolioSection section, int index, bool isEditMode) {
+  Widget _buildSection(
+    BuildContext context,
+    PortfolioSection section,
+    int index,
+    bool isEditMode,
+  ) {
     switch (section.id) {
       case 'intro':
         return IntroSection(
@@ -231,7 +259,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               ),
             ),
             AppSpacing.vGap16,
-            Text(l10n.addItem, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              l10n.addItem,
+              style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
             AppSpacing.vGap16,
             AddSectionTile(
               icon: Icons.folder_outlined,
@@ -284,9 +315,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   void _showAddSkillDialog(BuildContext context) {
     showDialog<void>(
       context: context,
-      builder: (_) => AddSkillDialog(
-        onAdd: (skill) => setState(() => _skills.add(skill)),
-      ),
+      builder: (_) =>
+          AddSkillDialog(onAdd: (skill) => setState(() => _skills.add(skill))),
     );
   }
 
@@ -434,7 +464,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               ),
             ),
             AppSpacing.vGap16,
-            Text(l10n.privacySettings, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              l10n.privacySettings,
+              style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
             AppSpacing.vGap16,
             VisibilityOption(
               icon: Icons.public,
@@ -478,7 +511,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   // ============================================================
 
   void _toggleSectionVisibility(int index) {
-    setState(() => _sections[index] = _sections[index].copyWith(visible: !_sections[index].visible));
+    setState(
+      () => _sections[index] = _sections[index].copyWith(
+        visible: !_sections[index].visible,
+      ),
+    );
   }
 
   void _removeProject(int index) => setState(() => _projects.removeAt(index));

@@ -7,11 +7,15 @@ abstract final class DioErrorMapper {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return const NetworkFailure('Kết nối quá chậm, vui lòng thử lại');
+        return const NetworkFailure.timeout(
+          'Kết nối quá chậm, vui lòng thử lại',
+        );
       case DioExceptionType.connectionError:
         return const NetworkFailure('Không thể kết nối đến server');
       case DioExceptionType.badCertificate:
-        return const NetworkFailure('Chứng chỉ kết nối không hợp lệ');
+        return const NetworkFailure.badCertificate(
+          'Chứng chỉ kết nối không hợp lệ',
+        );
       case DioExceptionType.badResponse:
         return _mapResponse(error.response);
       case DioExceptionType.cancel:

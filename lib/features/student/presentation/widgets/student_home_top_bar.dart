@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
+import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
 
 /// Top Bar phẳng thanh thoát cho Trang chủ phân hệ Học sinh.
 ///
@@ -49,11 +50,7 @@ class StudentHomeTopBar extends StatelessWidget {
               // Nút Drawer để trần, touch target chuẩn 40x40
               IconButton(
                 onPressed: onDrawerTap,
-                icon: Icon(
-                  Icons.menu_rounded,
-                  color: cs.slate800,
-                  size: 26,
-                ),
+                icon: Icon(Icons.menu_rounded, color: cs.slate800, size: 26),
                 tooltip: 'Menu',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
@@ -76,6 +73,7 @@ class StudentHomeTopBar extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  MessagesHeaderButton(color: cs.slate700),
                   Badge(
                     isLabelVisible: hasUnreadNotifications,
                     backgroundColor: AchievementColors.red,

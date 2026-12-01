@@ -23,6 +23,16 @@ local.properties
 .cursor/
 *.code-workspace
 
+# AI tooling config (local only)
+.claude/
+.cusor/
+.codex/
+.concord/
+.mcp.json
+AGENTS.md
+CLAUDE.md
+docs/AI_WORKFLOW.md
+
 # Flutter / Dart / Pub
 **/doc/api/
 **/ios/Flutter/.last_build_id
@@ -103,3 +113,4 @@ coverage/
 # Generated
 lib/**/*.g.dart
 lib/**/*.freezed.dart
+.superpowers/

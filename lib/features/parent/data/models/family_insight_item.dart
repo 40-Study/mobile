@@ -12,6 +12,12 @@ enum FamilyInsightCategory {
   reward,
 }
 
+/// Loại chỉ số từ API insight; UI map sang nhãn l10n
+enum InsightMetricKind { averageScore, attendanceRate }
+
+/// Kỳ thống kê của insight thật (`period`)
+enum FamilyInsightPeriod { week, month }
+
 /// Dữ liệu số liệu định lượng (Quantitative Evidence)
 class InsightMetric extends Equatable {
   const InsightMetric({
@@ -19,15 +25,18 @@ class InsightMetric extends Equatable {
     required this.value,
     this.delta,
     this.isPositive = true,
+    this.kind,
   });
 
+  // Text sẵn chỉ cho preview; item API dùng [kind]
   final String label;
   final String value;
   final String? delta;
   final bool isPositive;
+  final InsightMetricKind? kind;
 
   @override
-  List<Object?> get props => [label, value, delta, isPositive];
+  List<Object?> get props => [label, value, delta, isPositive, kind];
 }
 
 /// Dữ liệu chuỗi ngày học tập chuyên cần (Streak)
@@ -64,6 +73,10 @@ class FamilyInsightItem extends Equatable {
     this.actionLabel,
     this.actionRoute,
     this.isRead = false,
+    this.isPreview = false,
+    this.period,
+    this.rangeFrom,
+    this.rangeTo,
   });
 
   final String id;
@@ -88,10 +101,15 @@ class FamilyInsightItem extends Equatable {
   final String? actionRoute;
   final bool isRead;
 
-  FamilyInsightItem copyWith({
-    bool? hasEncouraged,
-    bool? isRead,
-  }) {
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
+
+  // Chỉ có ở insight API: UI dựng phụ đề/khoảng ngày theo locale
+  final FamilyInsightPeriod? period;
+  final DateTime? rangeFrom;
+  final DateTime? rangeTo;
+
+  FamilyInsightItem copyWith({bool? hasEncouraged, bool? isRead}) {
     return FamilyInsightItem(
       id: id,
       childId: childId,
@@ -110,27 +128,35 @@ class FamilyInsightItem extends Equatable {
       actionLabel: actionLabel,
       actionRoute: actionRoute,
       isRead: isRead ?? this.isRead,
+      isPreview: isPreview,
+      period: period,
+      rangeFrom: rangeFrom,
+      rangeTo: rangeTo,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        childId,
-        childName,
-        className,
-        subjectOrSkill,
-        category,
-        timeAgoText,
-        title,
-        description,
-        highlightText,
-        metrics,
-        teacherQuote,
-        streakInfo,
-        hasEncouraged,
-        actionLabel,
-        actionRoute,
-        isRead,
-      ];
+    id,
+    childId,
+    childName,
+    className,
+    subjectOrSkill,
+    category,
+    timeAgoText,
+    title,
+    description,
+    highlightText,
+    metrics,
+    teacherQuote,
+    streakInfo,
+    hasEncouraged,
+    actionLabel,
+    actionRoute,
+    isRead,
+    isPreview,
+    period,
+    rangeFrom,
+    rangeTo,
+  ];
 }

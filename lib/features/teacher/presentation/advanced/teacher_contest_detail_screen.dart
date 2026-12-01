@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 import 'teacher_contest_status.dart';
 import 'teacher_contest_editor.dart';
@@ -60,6 +61,22 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
     }
   }
 
+  Future<void> editOnWeb() => showDialog<void>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text(AppLocalizations.of(context)!.teacherEditOnWeb),
+      content: Text(
+        AppLocalizations.of(context)!.teacherEditOnWebCodingContest,
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.pop(c),
+          child: Text(AppLocalizations.of(context)!.teacherGotIt),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -103,18 +120,26 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
                 onPressed: busy ? null : () => action('review'),
                 child: const Text('Gửi duyệt'),
               ),
-              OutlinedButton(
-                onPressed: busy
-                    ? null
-                    : () async {
-                        await teacherPush<void>(
-                          context,
-                          TeacherContestEditor(api: api, initial: item),
-                        );
-                        if (mounted) setState(() => revision++);
-                      },
-                child: const Text('Chỉnh sửa'),
-              ),
+              // Form mobile chưa gửi `problems`, sửa CODING luôn bị 400
+              if (item['type'] == 'CODING')
+                OutlinedButton.icon(
+                  onPressed: busy ? null : editOnWeb,
+                  icon: const Icon(Icons.open_in_browser),
+                  label: Text(AppLocalizations.of(context)!.teacherEditOnWeb),
+                )
+              else
+                OutlinedButton(
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          await teacherPush<void>(
+                            context,
+                            TeacherContestEditor(api: api, initial: item),
+                          );
+                          if (mounted) setState(() => revision++);
+                        },
+                  child: Text(AppLocalizations.of(context)!.teacherEdit),
+                ),
               TextButton(
                 onPressed: busy ? null : () => action('delete'),
                 child: const Text('Xóa bản nháp'),

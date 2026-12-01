@@ -1,8 +1,22 @@
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 
+/// Throw khi chưa có API payment thật (preview tắt)
+class PaymentUnavailableException implements Exception {
+  const PaymentUnavailableException();
+
+  @override
+  String toString() => 'Thanh toán trực tuyến chưa khả dụng.';
+}
+
 /// Interface quản lý dữ liệu và luồng giao dịch cho phân hệ Học phí (Payment)
 abstract class ParentPaymentRepository {
+  /// true = dữ liệu/giao dịch là mô phỏng (preview), UI phải gắn nhãn demo
+  bool get isDemoMode;
+
+  /// false = chưa có API học phí thật, UI phải vô hiệu nút thanh toán
+  bool get isOnlinePaymentAvailable;
+
   /// Lấy danh sách học sinh của phụ huynh
   /// (kết hợp con thật từ backend và con mẫu)
   Future<List<FamilyScopeChild>> getChildren();

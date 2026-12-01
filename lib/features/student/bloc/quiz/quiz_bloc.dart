@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/student/bloc/quiz/quiz_event.dart';
 import 'package:study/features/student/bloc/quiz/quiz_state.dart';
 import 'package:study/features/student/data/models/models.dart';
-import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 
 class QuizBloc extends Bloc<QuizEvent, QuizState> {
@@ -18,16 +18,19 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
   }
 
   final StudentRepository _repository;
+  int _requestVersion = 0;
 
   Future<void> _onStarted(QuizStarted event, Emitter<QuizState> emit) async {
+    final version = ++_requestVersion;
     emit(const QuizLoading());
 
     final result = await _repository.startQuiz(event.quizId);
+    if (version != _requestVersion) return;
 
     result.when(
       success: (data) {
         if (data.questions.isEmpty) {
-          emit(const QuizFailure('Không có câu hỏi'));
+          emit(const QuizFailure(ServerFailure(code: 'QUIZ_EMPTY')));
           return;
         }
         emit(
@@ -42,7 +45,7 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
         );
       },
       failure: (failure) {
-        emit(QuizFailure(failure.message ?? 'Đã có lỗi xảy ra'));
+        emit(QuizFailure(failure));
       },
     );
   }
@@ -55,8 +58,7 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
       return;
     }
     final question = current.questions[event.questionIndex];
-    if (event.answerIndex < 0 ||
-        event.answerIndex >= question.answers.length) {
+    if (event.answerIndex < 0 || event.answerIndex >= question.answers.length) {
       return;
     }
 
@@ -140,6 +142,7 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
     final current = state;
     if (current is! QuizReady) return;
 
+    final version = ++_requestVersion;
     emit(const QuizSubmitting());
 
     // Convert answers: questionIndex -> Set<answerIndex> to [{question_id, selected_answer_ids}]
@@ -169,59 +172,109 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
       apiAnswers,
     );
 
+    if (version != _requestVersion) return;
     switch (result) {
       case Success(value: final submitResult):
-        var reviewItems = const <QuizReviewItemModel>[];
-        try {
-          final reviewResult = await _repository.getQuizAttemptReview(
-            current.quizId,
-            current.attemptId,
-            current.questions,
-          );
-          if (reviewResult case Success(value: final items)) {
-            reviewItems = items;
-          }
-        } catch (_) {
-          // Fallback if review endpoint fails or is unmocked in tests
-        }
-
-        final int totalCount;
-        final int correctCount;
-        if (reviewItems.isNotEmpty) {
-          totalCount = reviewItems.length;
-          correctCount = reviewItems.where((e) => e.isCorrect).length;
-        } else {
-          totalCount = current.questions.length;
-          correctCount =
-              (submitResult.percentage * totalCount / 100).round();
-        }
-
-        // Lưu kết quả vào local storage kèm attemptId và timeSpentSeconds
-        await QuizResultStorage.saveResult(
-          quizId: current.quizId,
-          attemptId: current.attemptId,
-          correctCount: correctCount,
-          totalCount: totalCount,
+        await _emitCompleted(
+          emit,
+          current,
+          version,
           score: submitResult.percentage,
           timeSpentSeconds: submitResult.timeSpentSeconds,
         );
 
-        emit(
-          QuizCompleted(
-            correctCount: correctCount,
-            totalCount: totalCount,
-            score: submitResult.percentage,
-            timeLimitMinutes: current.timeLimitMinutes,
-            timeSpentSeconds: submitResult.timeSpentSeconds,
-            questions: current.questions,
-            userAnswers: current.answers,
-            reviewItems: reviewItems,
-          ),
-        );
-
       case FailureResult(error: final error):
-        emit(QuizFailure(error.message ?? 'Không thể nộp bài'));
+        // 409: server đã lưu lượt này (vd lần trước timeout sau khi lưu)
+        // → lấy kết quả của chính attempt đó, không tạo lượt mới
+        if (error is ServerFailure && error.statusCode == 409) {
+          await _recoverSubmitted(emit, current, version, error);
+          return;
+        }
+        // 403/404: lượt làm/quyền đã mất, nộp lại vô ích → màn lỗi
+        if (error is ServerFailure &&
+            (error.statusCode == 403 || error.statusCode == 404)) {
+          emit(QuizFailure(error, submissionFailed: true));
+          return;
+        }
+        // Lỗi tạm thời: giữ bài làm + attemptId để nộp lại cùng lượt
+        emit(current.copyWith(submitFailure: error));
     }
   }
-}
 
+  Future<void> _recoverSubmitted(
+    Emitter<QuizState> emit,
+    QuizReady current,
+    int version,
+    Failure error,
+  ) async {
+    final progress = await _repository.getQuizProgress(current.quizId);
+    if (version != _requestVersion) return;
+    final attempt = progress.valueOrNull?.attempts
+        .where((a) => a.id == current.attemptId)
+        .firstOrNull;
+    if (attempt == null) {
+      // Chưa xác nhận được kết quả: giữ bài để thử lại
+      emit(current.copyWith(submitFailure: error));
+      return;
+    }
+    await _emitCompleted(
+      emit,
+      current,
+      version,
+      score: attempt.percentage,
+      timeSpentSeconds: attempt.timeSpentSeconds,
+    );
+  }
+
+  Future<void> _emitCompleted(
+    Emitter<QuizState> emit,
+    QuizReady current,
+    int version, {
+    required double score,
+    required int timeSpentSeconds,
+  }) async {
+    var reviewItems = const <QuizReviewItemModel>[];
+    try {
+      final reviewResult = await _repository.getQuizAttemptReview(
+        current.quizId,
+        current.attemptId,
+        current.questions,
+      );
+      if (version != _requestVersion) return;
+      switch (reviewResult) {
+        case Success(value: final items):
+          reviewItems = items;
+        case FailureResult():
+          break;
+      }
+    } catch (_) {
+      // Fallback if review endpoint fails or is unmocked in tests
+    }
+
+    if (version != _requestVersion) return;
+    final int totalCount;
+    final int correctCount;
+    if (reviewItems.isNotEmpty) {
+      totalCount = reviewItems.length;
+      correctCount = reviewItems.where((e) => e.isCorrect).length;
+    } else {
+      totalCount = current.questions.length;
+      correctCount = (score * totalCount / 100).round();
+    }
+
+    // Không ghi kết quả local: màn gọi refresh attempt từ server sau khi pop
+    emit(
+      QuizCompleted(
+        correctCount: correctCount,
+        attemptId: current.attemptId,
+        totalCount: totalCount,
+        score: score,
+        timeLimitMinutes: current.timeLimitMinutes,
+        timeSpentSeconds: timeSpentSeconds,
+        questions: current.questions,
+        userAnswers: current.answers,
+        reviewItems: reviewItems,
+      ),
+    );
+  }
+}

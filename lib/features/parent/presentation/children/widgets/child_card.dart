@@ -1,13 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
 class ChildCard extends StatelessWidget {
-  const ChildCard({super.key, required this.child, required this.onTap});
+  const ChildCard({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.onUnlink,
+    this.isUnlinking = false,
+    this.unlinkEnabled = true,
+  });
 
   final UserModel child;
   final VoidCallback onTap;
+
+  /// Null → ẩn nút huỷ liên kết.
+  final VoidCallback? onUnlink;
+  final bool isUnlinking;
+
+  // Disable khi đang có thao tác ghi khác
+  final bool unlinkEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +73,22 @@ class ChildCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (onUnlink != null)
+              isUnlinking
+                  ? const Padding(
+                      padding: EdgeInsets.all(AppSpacing.md),
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : IconButton(
+                      key: Key('unlink_child_${child.id}'),
+                      tooltip: AppLocalizations.of(context)!.parentUnlinkChild,
+                      onPressed: unlinkEnabled ? onUnlink : null,
+                      icon: Icon(Icons.link_off_rounded, color: cs.error),
+                    ),
             Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
           ],
         ),

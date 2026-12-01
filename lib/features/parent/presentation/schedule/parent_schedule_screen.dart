@@ -6,7 +6,7 @@ import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
-import 'package:study/features/parent/presentation/children/manage_children_screen.dart';
+import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/parent_no_child_view.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/date_group_header.dart';
@@ -29,9 +29,14 @@ class ParentScheduleScreen extends StatefulWidget {
   const ParentScheduleScreen({
     super.key,
     this.onNavigateToProfile,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
   });
 
   final VoidCallback? onNavigateToProfile;
+  // Shell truyền unread từ server + handler để refresh badge khi quay lại
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
   @override
   State<ParentScheduleScreen> createState() => _ParentScheduleScreenState();
@@ -46,14 +51,24 @@ class _ParentScheduleScreenState extends State<ParentScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return _ScheduleView(onNavigateToProfile: widget.onNavigateToProfile);
+    return _ScheduleView(
+      onNavigateToProfile: widget.onNavigateToProfile,
+      hasUnreadNotifications: widget.hasUnreadNotifications,
+      onNotificationTap: widget.onNotificationTap,
+    );
   }
 }
 
 class _ScheduleView extends StatelessWidget {
-  const _ScheduleView({this.onNavigateToProfile});
+  const _ScheduleView({
+    this.onNavigateToProfile,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
+  });
 
   final VoidCallback? onNavigateToProfile;
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +101,8 @@ class _ScheduleView extends StatelessWidget {
             return _ScheduleContent(
               surfaceBg: surfaceBg,
               onNavigateToProfile: onNavigateToProfile,
+              hasUnreadNotifications: hasUnreadNotifications,
+              onNotificationTap: onNotificationTap,
             );
           },
         ),
@@ -98,20 +115,21 @@ class _ScheduleContent extends StatelessWidget {
   const _ScheduleContent({
     required this.surfaceBg,
     this.onNavigateToProfile,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
   });
 
   final Color surfaceBg;
   final VoidCallback? onNavigateToProfile;
+  final bool hasUnreadNotifications;
+  final VoidCallback? onNotificationTap;
 
-  void _openManageChildren(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const ManageChildrenScreen(),
-      ),
-    );
-  }
+  void _openManageChildren(BuildContext context) =>
+      openManageChildren(context);
 
   void _openNotifications(BuildContext context) {
+    final onTap = onNotificationTap;
+    if (onTap != null) return onTap();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const NotificationScreen(),
@@ -155,6 +173,7 @@ class _ScheduleContent extends StatelessWidget {
                   icon: Icons.calendar_month_rounded,
                   categoryLabel: 'THỜI KHÓA BIỂU',
                   title: 'Lịch học của con',
+                  hasUnreadNotifications: hasUnreadNotifications,
                   onNotificationTap: () => _openNotifications(context),
                   onAvatarTap: onNavigateToProfile,
                 ),
@@ -188,6 +207,7 @@ class _ScheduleContent extends StatelessWidget {
                   icon: Icons.calendar_month_rounded,
                   categoryLabel: 'THỜI KHÓA BIỂU',
                   title: 'Lịch học của con',
+                  hasUnreadNotifications: hasUnreadNotifications,
                   onNotificationTap: () => _openNotifications(context),
                   onAvatarTap: onNavigateToProfile,
                 ),

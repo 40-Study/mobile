@@ -23,6 +23,16 @@ final class SearchQueryChanged extends SearchEvent {
   List<Object?> get props => [query];
 }
 
+/// Người dùng chốt từ khoá (Enter / chạm kết quả / chạm lịch sử) → mới lưu lịch sử
+final class SearchQuerySubmitted extends SearchEvent {
+  const SearchQuerySubmitted(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
 final class SearchFilterChanged extends SearchEvent {
   const SearchFilterChanged(this.filter);
 
@@ -49,4 +59,11 @@ final class SearchRecentRemoved extends SearchEvent {
 /// Xóa toàn bộ lịch sử tìm kiếm gần đây
 final class SearchRecentCleared extends SearchEvent {
   const SearchRecentCleared();
+}
+
+final class SearchSessionChanged extends SearchEvent {
+  const SearchSessionChanged(this.userId);
+  final String? userId;
+  @override
+  List<Object?> get props => [userId];
 }

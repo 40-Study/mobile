@@ -1,12 +1,18 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:retrofit/retrofit.dart';
+import 'package:study/config/preview_flags.dart';
 import 'package:study/core/logger/app_logger.dart';
 import 'package:study/features/auth/data/models/user_model.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_child_api_mapper.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
 import 'package:study/features/parent/data/models/parent_course_recommendation_models.dart';
+import 'package:study/features/parent/data/models/parent_homework_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
 import 'package:study/features/parent/data/models/parent_learning_hub_data.dart';
 import 'package:study/features/parent/data/models/parent_learning_insights_model.dart';
@@ -16,7 +22,7 @@ import 'package:study/features/parent/repository/parent_learning_repository.dart
 class ParentLearningRepositoryImpl implements ParentLearningRepository {
   ParentLearningRepositoryImpl({
     ParentHomeApiClient? apiClient,
-    this.enablePreviewFallback = true,
+    this.enablePreviewFallback = kPreviewDataEnabled,
   }) : _apiClient = apiClient;
 
   final ParentHomeApiClient? _apiClient;
@@ -28,6 +34,23 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
 
   bool _isMockChild(String? childId) =>
       childId == studentMinhId || childId == studentLanId;
+
+  // Mock chỉ dùng khi bật preview và là con mẫu
+  bool _isPreviewChild(String? childId) =>
+      enablePreviewFallback && _isMockChild(childId);
+
+  // Cache gợi ý theo con để mở detail không cần route riêng
+  final Map<String, List<Map<String, dynamic>>> _recommendedCache = {};
+
+  ParentHomeApiClient _requireApi() {
+    final api = _apiClient;
+    if (api == null) {
+      throw StateError('ParentHomeApiClient chưa được khởi tạo');
+    }
+    return api;
+  }
+
+  static const _timeout = Duration(seconds: 10);
 
   @override
   Future<List<FamilyScopeChild>> getChildren() async {
@@ -59,8 +82,8 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     if (api == null) return [];
     try {
       final response = await api.getChildren().timeout(
-            const Duration(seconds: 10),
-          );
+        const Duration(seconds: 10),
+      );
       final data = _extractData(response.data);
       final list = _extractList(data, keys: ['children', 'items']);
       return list
@@ -81,46 +104,33 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
   }
 
   List<FamilyScopeChild> _mergeWithMockChildren(List<FamilyScopeChild> real) {
-    final list = <FamilyScopeChild>[];
-
-    // 1. Luôn giữ nguyên tài khoản con thật ở đầu danh sách
+    // Nếu có con thật, dùng danh sách thật - không thêm mock
     if (real.isNotEmpty) {
-      list.addAll(real);
-    } else {
-      list.add(
-        FamilyScopeChild.sample(
-          id: studentTungId,
-          name: 'Mai Hoàng Tùng',
-          className: '12A',
-        ),
-      );
+      return real;
     }
 
-    // 2. Bổ sung Minh & Lan vào danh sách để trải nghiệm đầy đủ Family Scope
-    if (!list.any((c) => c.id == studentMinhId)) {
-      list.add(
-        const FamilyScopeChild(
-          id: studentMinhId,
-          name: 'Minh',
-          className: '10A1',
-          initialLetter: 'M',
-          badgeColor: Color(0xFFDBEAFE),
-        ),
-      );
-    }
-    if (!list.any((c) => c.id == studentLanId)) {
-      list.add(
-        const FamilyScopeChild(
-          id: studentLanId,
-          name: 'Lan',
-          className: '7B',
-          initialLetter: 'L',
-          badgeColor: Color(0xFFFCE7F3),
-        ),
-      );
-    }
-
-    return list;
+    // Không có con thật: trả về mock children để demo UI
+    return [
+      FamilyScopeChild.sample(
+        id: studentTungId,
+        name: 'Mai Hoàng Tùng',
+        className: '12A',
+      ),
+      const FamilyScopeChild(
+        id: studentMinhId,
+        name: 'Minh',
+        className: '10A1',
+        initialLetter: 'M',
+        badgeColor: Color(0xFFDBEAFE),
+      ),
+      const FamilyScopeChild(
+        id: studentLanId,
+        name: 'Lan',
+        className: '7B',
+        initialLetter: 'L',
+        badgeColor: Color(0xFFFCE7F3),
+      ),
+    ];
   }
 
   dynamic _extractData(dynamic responseData) {
@@ -151,92 +161,93 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
 
   @override
   Future<Map<String, ParentLearningHubData>> getAllLearningHubData() async {
-    final sampleMap = _getSampleHubDataMap();
     final children = await getChildren();
-    final result = Map<String, ParentLearningHubData>.from(sampleMap);
+    final sampleMap = _getSampleHubDataMap();
+    final result = <String, ParentLearningHubData>{};
 
     for (final child in children) {
-      if (_isMockChild(child.id)) {
-        continue;
+      // Sample chỉ cho con mẫu khi bật preview, không gộp vào con thật
+      final sample = _isPreviewChild(child.id) ? sampleMap[child.id] : null;
+      result[child.id] = sample ?? await _fetchHubDataFor(child);
+    }
+    return result;
+  }
+
+  Future<ParentLearningHubData> _fetchHubDataFor(FamilyScopeChild child) async {
+    try {
+      return await _fetchRealHubData(child);
+    } catch (e) {
+      // Tùng: con demo của list fallback -> hub rỗng; con thật rethrow
+      if (enablePreviewFallback && child.id == studentTungId) {
+        AppLogger.d('ParentLearning: demo child hub fetch failed: $e');
+        return ParentLearningHubData(
+          childId: child.id,
+          childName: child.name,
+          className: child.className,
+        );
       }
+      rethrow;
+    }
+  }
 
-      // Với học sinh thật: thử lấy dữ liệu từ API overview / assignments
-      ParentLearningHubData? realHubData;
-      final api = _apiClient;
-      if (api != null) {
-        try {
-          final response = await api.getOverview(child.id).timeout(
-                const Duration(seconds: 5),
-              );
-          final data = _extractData(response.data);
-          if (data is Map<String, dynamic>) {
-            final enrolledCourses =
-                (data['enrolled_courses'] as num?)?.toInt() ?? 0;
-            final completedCourses =
-                (data['completed_courses'] as num?)?.toInt() ?? 0;
-            final progress = enrolledCourses > 0
-                ? (completedCourses / enrolledCourses).clamp(0.0, 1.0)
-                : 0.0;
-
-            var pendingHw = 0;
-            var overdueHw = 0;
-            try {
-              final hwRes = await api.getAssignments(child.id).timeout(
-                    const Duration(seconds: 5),
-                  );
-              final hwData = _extractData(hwRes.data);
-              if (hwData is Map<String, dynamic> &&
-                  hwData['stats'] is Map<String, dynamic>) {
-                final stats = hwData['stats'] as Map<String, dynamic>;
-                final inProgress =
-                    (stats['in_progress'] as num?)?.toInt() ?? 0;
-                final notStarted =
-                    (stats['not_started'] as num?)?.toInt() ?? 0;
-                pendingHw = inProgress + notStarted;
-                overdueHw = (stats['overdue'] as num?)?.toInt() ?? 0;
-              }
-            } catch (_) {
-              // Bỏ qua lỗi bài tập
-            }
-
-            realHubData = ParentLearningHubData(
-              childId: child.id,
-              childName: child.name,
-              className: child.className,
-              newInsightsCount: 0,
-              activeClassCount: enrolledCourses,
-              activeClassNames: const [],
-              pendingHomeworkCount: pendingHw,
-              overdueHomeworkCount: overdueHw,
-              courseProgressPercent: progress,
-              recommendedTopic: null,
-            );
-          }
-        } catch (e) {
-          AppLogger.d(
-            'ParentLearning: fetch overview for child ${child.id} failed, '
-            'using empty data: $e',
-          );
-        }
-      }
-
-      // Trả về Empty Data cho con thật nếu không có dữ liệu thật
-      result[child.id] = realHubData ??
-          ParentLearningHubData(
-            childId: child.id,
-            childName: child.name,
-            className: child.className,
-            newInsightsCount: 0,
-            activeClassCount: 0,
-            activeClassNames: const [],
-            pendingHomeworkCount: 0,
-            overdueHomeworkCount: 0,
-            courseProgressPercent: 0.0,
-            recommendedTopic: null,
-          );
+  // Hub data thật từ /courses + stats /assignments; lỗi rethrow để UI hiện retry
+  Future<ParentLearningHubData> _fetchRealHubData(
+    FamilyScopeChild child,
+  ) async {
+    final api = _apiClient;
+    if (api == null) {
+      throw StateError('ParentHomeApiClient chưa được khởi tạo');
     }
 
-    return result;
+    final results = await Future.wait([
+      _fetchAllCourses(api, child.id),
+      // Stats backend đếm trên toàn bộ bài tập, chỉ cần trang đầu
+      api
+          .getAssignments(child.id, page: 1, pageSize: 1)
+          .timeout(const Duration(seconds: 10)),
+      _fetchAllPages(
+        listKey: 'items',
+        label: 'Classes',
+        fetchPage: (page, pageSize) =>
+            api.getClasses(child.id, page: page, pageSize: pageSize),
+      ),
+    ]);
+    final coursePage = results[0] as _PagedItems;
+    final hwRes = results[1] as HttpResponse<dynamic>;
+    final classPage = results[2] as _PagedItems;
+    final classes = classPage.items
+        .map(ParentChildClassSummary.fromJson)
+        .where((c) => c.id.isNotEmpty)
+        .toList();
+    _classCache[child.id] = classes;
+
+    final hwData = _extractData(hwRes.data);
+    if (hwData is! Map<String, dynamic>) {
+      throw const FormatException('Assignments response không hợp lệ');
+    }
+    final stats = hwData['stats'] is Map<String, dynamic>
+        ? hwData['stats'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    int stat(String key) => (stats[key] as num?)?.toInt() ?? 0;
+
+    return ParentLearningHubData(
+      childId: child.id,
+      childName: child.name,
+      className: child.className,
+      // Số lớp thật từ /classes, không dùng số khóa
+      activeClassCount: classPage.total,
+      activeClassNames: [
+        for (final c in classes)
+          if (c.name.isNotEmpty) c.name,
+      ],
+      classes: classes,
+      pendingHomeworkCount: stat('in_progress') + stat('not_started'),
+      overdueHomeworkCount: stat('overdue'),
+      // Thiếu trang => không hiện TB như chỉ số tổng
+      courseProgressPercent: coursePage.isComplete
+          ? _averageProgress(coursePage.items)
+          : null,
+    );
   }
 
   @override
@@ -244,14 +255,14 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     String classId, {
     String? childId,
   }) async {
+    // Mock chỉ cho con mẫu khi bật preview; con thật gọi /classes/:classId
+    if (!_isPreviewChild(childId)) {
+      return _fetchRealClassDetail(classId, childId);
+    }
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
-    // Với con thật chưa có dữ liệu lớp học: trả về null để hiển thị Empty UI
-    if (childId != null && !_isMockChild(childId)) {
-      return null;
-    }
-
     return const ParentClassDetailModel(
+      isPreview: true,
       classId: 'class-toan-10',
       className: 'Toán nâng cao 10',
       childName: 'Minh',
@@ -307,14 +318,65 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     );
   }
 
+  // null = con chưa có lớp hoặc 404 (lớp không thuộc con); lỗi khác rethrow
+  Future<ParentClassDetailModel?> _fetchRealClassDetail(
+    String classId,
+    String? childId,
+  ) async {
+    if (childId == null || childId.isEmpty || classId.isEmpty) return null;
+    final api = _requireApi();
+    try {
+      final res = await api.getClassDetail(childId, classId).timeout(_timeout);
+      final data = _extractData(res.data);
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Class detail response không hợp lệ');
+      }
+      final summary = _cachedClassSummary(childId, classId);
+      return ParentChildApiMapper.classDetail(
+        data,
+        childId: childId,
+        childName: '',
+        scheduleSummary: summary?.scheduleSummary,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  // Detail không trả schedule_summary => lấy từ list hub đã tải (nếu có)
+  final Map<String, List<ParentChildClassSummary>> _classCache = {};
+
+  ParentChildClassSummary? _cachedClassSummary(String childId, String classId) {
+    for (final c in _classCache[childId] ?? const <ParentChildClassSummary>[]) {
+      if (c.id == classId) return c;
+    }
+    return null;
+  }
+
+  @override
+  Future<ParentChildInsightsModel> getChildInsights(
+    String childId, {
+    String period = 'week',
+  }) async {
+    final api = _requireApi();
+    final res = await api
+        .getInsights(childId, period: period)
+        .timeout(_timeout);
+    final data = _extractData(res.data);
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Insights response không hợp lệ');
+    }
+    return ParentChildInsightsModel.fromJson(childId, data);
+  }
+
   @override
   Future<ParentLearningInsightsModel?> getLearningInsights(
-      String childId) async {
+    String childId,
+  ) async {
+    // Insight mẫu chỉ cho con demo; con thật dùng getChildInsights
+    if (!_isPreviewChild(childId)) return null;
     await Future<void>.delayed(const Duration(milliseconds: 200));
-
-    if (!_isMockChild(childId)) {
-      return null;
-    }
 
     final map = _getSampleInsightsMap();
     return map[childId];
@@ -323,6 +385,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
   Map<String, ParentLearningInsightsModel> _getSampleInsightsMap() {
     return {
       studentMinhId: const ParentLearningInsightsModel(
+        isPreview: true,
         childId: studentMinhId,
         childName: 'Nguyễn Nhật Minh',
         childInitials: 'M',
@@ -368,8 +431,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         actionContent:
             'Nhắc Minh xem lại bài giảng Buổi 8; kết nối trực tiếp với Cô Lan '
             '(GV Toán) để nhận 3 bài tập củng cố cá nhân hoá.',
-        evidenceActionText:
-            'Xem bài tập và bài kiểm tra chi tiết (Evidence) →',
+        evidenceActionText: 'Xem bài tập và bài kiểm tra chi tiết (Evidence) →',
         strengthBadge: 'Phát huy tốt',
         strengthTitle: 'Tư duy không gian & Ứng dụng thực tế',
         strengthContent:
@@ -379,6 +441,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         teacherSubject: 'GV Toán',
       ),
       studentLanId: const ParentLearningInsightsModel(
+        isPreview: true,
         childId: studentLanId,
         childName: 'Nguyễn Mai Lan',
         childInitials: 'L',
@@ -423,8 +486,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         actionContent:
             'Khuyến khích Lan đọc thêm tài liệu mở rộng và thảo luận cùng giáo '
             'viên hướng dẫn.',
-        evidenceActionText:
-            'Xem bài tập và bài kiểm tra chi tiết (Evidence) →',
+        evidenceActionText: 'Xem bài tập và bài kiểm tra chi tiết (Evidence) →',
         strengthBadge: 'Phát huy tốt',
         strengthTitle: 'Cảm thụ ngôn ngữ & Diễn đạt',
         strengthContent:
@@ -440,14 +502,12 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
   Future<List<ParentRecommendedCourseItem>> getRecommendedCourses(
     String childId,
   ) async {
+    if (!_isPreviewChild(childId)) return _fetchRealRecommended(childId);
     await Future<void>.delayed(const Duration(milliseconds: 200));
-
-    if (!_isMockChild(childId)) {
-      return const [];
-    }
 
     return const [
       ParentRecommendedCourseItem(
+        isPreview: true,
         id: 'course-algebra-10',
         title: 'Algebra & Hàm số cơ bản đến nâng cao',
         reasonDescription:
@@ -465,6 +525,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         isPersonalized: true,
       ),
       ParentRecommendedCourseItem(
+        isPreview: true,
         id: 'course-ielts-junior',
         title: 'Tiếng Anh giao tiếp & IELTS Junior Foundation',
         reasonDescription:
@@ -482,6 +543,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         isPersonalized: false,
       ),
       ParentRecommendedCourseItem(
+        isPreview: true,
         id: 'course-hinh-hoc-10',
         title: 'Hình học không gian & Ứng dụng thực tế',
         reasonDescription:
@@ -501,14 +563,57 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     ];
   }
 
+  Future<List<ParentRecommendedCourseItem>> _fetchRealRecommended(
+    String childId,
+  ) async {
+    final items = await _fetchRecommendedJson(childId);
+    final now = DateTime.now();
+    return items
+        .map((j) => ParentChildApiMapper.recommendedItem(j, now: now))
+        .where((c) => c.id.isNotEmpty)
+        .toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchRecommendedJson(
+    String childId,
+  ) async {
+    final api = _requireApi();
+    final res = await api.getRecommendedCourses(childId).timeout(_timeout);
+    final data = _extractData(res.data);
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Recommended courses response không hợp lệ');
+    }
+    final items = ParentJson.list(data['items']);
+    _recommendedCache[childId] = items;
+    return items;
+  }
+
   @override
   Future<ParentRecommendedCourseDetailModel?> getRecommendedCourseDetail(
     String courseId, {
     String? childId,
   }) async {
+    if (!_isPreviewChild(childId)) {
+      // Không có route detail riêng: dựng từ item gợi ý (CourseResponseDTO)
+      if (childId == null || childId.isEmpty) return null;
+      Map<String, dynamic>? find(List<Map<String, dynamic>>? items) {
+        for (final j in items ?? const <Map<String, dynamic>>[]) {
+          if (j['id']?.toString() == courseId) return j;
+        }
+        return null;
+      }
+
+      final json =
+          find(_recommendedCache[childId]) ??
+          find(await _fetchRecommendedJson(childId));
+      return json == null
+          ? null
+          : ParentChildApiMapper.recommendedDetail(json, childName: '');
+    }
     await Future<void>.delayed(const Duration(milliseconds: 250));
 
     return const ParentRecommendedCourseDetailModel(
+      isPreview: true,
       courseId: 'course-algebra-10',
       courseName: 'Algebra & Đại số nâng cao',
       subtitle: 'Chuyên đề Vi-ét, Biến đổi đa thức & Phân số thức mở rộng',
@@ -607,12 +712,10 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
   }
 
   @override
-  Future<List<ParentHomeworkItem>> getHomeworkList(String childId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-
-    // Mock theo Ảnh 0 & 1 cho Lan
-    if (childId == studentLanId) {
-      return const [
+  Future<ParentHomeworkListData> getHomeworkList(String childId) async {
+    // Preview data chỉ cho mock child khi bật preview
+    if (enablePreviewFallback && childId == studentLanId) {
+      return _previewList(const [
         ParentHomeworkItem(
           id: 'hw-lan-van-1',
           title: 'Soạn bài: Luyện tập viết đoạn văn nghị luận',
@@ -624,13 +727,14 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           dueTagBgColor: Color(0xFFFEF3C7),
           timeRemainingText: 'Còn 1 ngày',
           status: ParentHomeworkStatus.inProgress,
+          isPreview: true,
         ),
-      ];
+      ]);
     }
 
     // Mock theo Ảnh 0 & 1 cho Minh
-    if (childId == studentMinhId) {
-      return const [
+    if (enablePreviewFallback && childId == studentMinhId) {
+      return _previewList(const [
         ParentHomeworkItem(
           id: 'hw-minh-toan-1',
           title: 'Bài tập 1: Phân số cơ bản & Rút gọn',
@@ -643,6 +747,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           timeRemainingText: 'Còn 6 giờ',
           status: ParentHomeworkStatus.urgent,
           isUrgent: true,
+          isPreview: true,
         ),
         ParentHomeworkItem(
           id: 'hw-minh-anh-1',
@@ -655,6 +760,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           dueTagBgColor: Color(0xFFFEF3C7),
           timeRemainingText: 'Còn 1 ngày',
           status: ParentHomeworkStatus.inProgress,
+          isPreview: true,
         ),
         ParentHomeworkItem(
           id: 'hw-minh-ly-1',
@@ -667,68 +773,48 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           dueTagBgColor: Color(0xFFEFF6FF),
           timeRemainingText: 'Còn 3 ngày',
           status: ParentHomeworkStatus.inProgress,
+          isPreview: true,
         ),
-      ];
+      ]);
     }
 
-    // Với con thật: Thử gọi API backend assignments
     final api = _apiClient;
-    if (api != null) {
-      try {
-        final res = await api.getAssignments(childId).timeout(
-              const Duration(seconds: 5),
-            );
-        final data = _extractData(res.data);
-        final rawAssignments =
-            _extractList(data, keys: ['assignments', 'items']);
-        if (rawAssignments.isNotEmpty) {
-          return rawAssignments.map((raw) {
-            final item = raw as Map<String, dynamic>;
-            final id = item['id']?.toString() ?? '';
-            final title = item['title']?.toString() ?? 'Bài tập';
-            final className = item['class_name']?.toString() ?? 'Lớp học';
-            final statusStr = item['status']?.toString() ?? 'not_started';
-            final isOverdue = statusStr == 'overdue';
-
-            ParentHomeworkStatus status;
-            if (isOverdue) {
-              status = ParentHomeworkStatus.overdue;
-            } else if (statusStr == 'completed') {
-              status = ParentHomeworkStatus.graded;
-            } else if (statusStr == 'in_progress') {
-              status = ParentHomeworkStatus.inProgress;
-            } else {
-              status = ParentHomeworkStatus.urgent;
-            }
-
-            return ParentHomeworkItem(
-              id: id,
-              title: title,
-              subjectCode: className.isNotEmpty ? className[0] : 'Bài',
-              subjectName: className.toUpperCase(),
-              teacherName: 'Giáo viên bộ môn',
-              dueTagLabel: isOverdue ? 'ĐÃ QUÁ HẠN' : 'CẦN HOÀN THÀNH',
-              dueTagTextColor: isOverdue
-                  ? const Color(0xFFDC2626)
-                  : const Color(0xFFD97706),
-              dueTagBgColor: isOverdue
-                  ? const Color(0xFFFEE2E2)
-                  : const Color(0xFFFEF3C7),
-              timeRemainingText: isOverdue ? 'Quá hạn' : 'Sắp đến hạn',
-              status: status,
-              isUrgent: isOverdue || status == ParentHomeworkStatus.urgent,
-            );
-          }).toList();
-        }
-      } catch (e) {
-        AppLogger.d(
-          'ParentLearning: fetch assignments for child $childId failed: $e',
-        );
-      }
+    if (api == null) {
+      return const ParentHomeworkListData(items: [], totalCount: 0);
     }
+    // Lỗi API -> rethrow để UI hiện error, không trả bài mẫu
+    final result = await _fetchRealAssignments(api, childId);
+    // Giữ cờ isComplete để UI báo "đang hiển thị x/total", không coi là đủ
+    return ParentHomeworkListData(
+      items: result.items,
+      totalCount: result.total,
+      isComplete: result.isComplete,
+    );
+  }
 
-    // Không có bài tập thật -> trả về rỗng để hiển thị Empty UI
-    return const [];
+  ParentHomeworkListData _previewList(List<ParentHomeworkItem> items) =>
+      ParentHomeworkListData(items: items, totalCount: items.length);
+
+  Future<({List<ParentHomeworkItem> items, int total, bool isComplete})>
+  _fetchRealAssignments(ParentHomeApiClient api, String childId) async {
+    try {
+      final paged = await _fetchAllPages(
+        listKey: 'assignments',
+        label: 'Assignments',
+        fetchPage: (page, pageSize) =>
+            api.getAssignments(childId, page: page, pageSize: pageSize),
+      );
+      final now = DateTime.now();
+      final items = paged.items
+          .map((raw) => ParentHomeworkMapper.fromAssignmentJson(raw, now: now))
+          .where((item) => item.id.isNotEmpty)
+          .toList();
+      return (items: items, total: paged.total, isComplete: paged.isComplete);
+    } catch (e, stackTrace) {
+      AppLogger.w('ParentLearning: fetch assignments failed', e);
+      AppLogger.d('ParentLearning assignments stackTrace', stackTrace);
+      rethrow;
+    }
   }
 
   @override
@@ -736,8 +822,31 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     String homeworkId, {
     String? childId,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    // Sample chỉ cho mock child, ID thật không bao giờ rơi vào bài mẫu
+    if (enablePreviewFallback && (childId == null || _isMockChild(childId))) {
+      return _previewHomeworkDetail(homeworkId);
+    }
 
+    final api = _apiClient;
+    if (api == null || childId == null || childId.isEmpty) return null;
+    try {
+      final res = await api
+          .getAssignmentDetail(childId, homeworkId)
+          .timeout(_timeout);
+      final data = _extractData(res.data);
+      if (data is! Map<String, dynamic>) {
+        throw const FormatException('Assignment detail response không hợp lệ');
+      }
+      return ParentChildApiMapper.assignmentDetail(data);
+    } on DioException catch (e) {
+      // 404 = bài không thuộc con / nháp / không tồn tại
+      if (e.response?.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  // Sample detail cho preview, có cờ isPreview để UI gắn nhãn demo
+  ParentHomeworkDetailModel? _previewHomeworkDetail(String homeworkId) {
     if (homeworkId == 'hw-minh-toan-1') {
       return const ParentHomeworkDetailModel(
         id: 'hw-minh-toan-1',
@@ -759,6 +868,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         studentSubmissionNote: null,
         submittedFiles: [],
         submittedAtText: null,
+        isPreview: true,
       );
     }
 
@@ -775,9 +885,8 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         description:
             'Đọc bài đọc trang 45 sách học viên và viết tóm tắt khoảng 120 từ '
             'về các giải pháp giảm phát thải rác thải nhựa trong trường học.',
-        attachments: [
-          'Unit4_Reading_Materials.pdf',
-        ],
+        attachments: ['Unit4_Reading_Materials.pdf'],
+        isPreview: true,
       );
     }
 
@@ -804,32 +913,19 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
             'nghiệm chính xác. Tiếp tục phát huy nhé!',
         score: 9.5,
         maxScore: 10.0,
+        isPreview: true,
       );
     }
 
-    // Default fallback
-    return const ParentHomeworkDetailModel(
-      id: 'hw-generic',
-      title: 'Báo cáo thực hành: Đo gia tốc rơi tự do',
-      subjectName: 'Vật lý 10',
-      teacherName: 'Thầy Hưng',
-      dueDateText: '23:59 Thứ 6 tuần này',
-      timeRemainingText: 'Còn 3 ngày',
-      status: ParentHomeworkStatus.inProgress,
-      statusLabel: 'Đang làm',
-      description:
-          'Xử lý số liệu từ thí nghiệm đồng hồ đo thời gian hiện số '
-          'và vẽ đồ thị v theo t.',
-      attachments: ['Mau_bao_cao_thuc_hanh.docx'],
-    );
+    return null;
   }
 
   @override
   Future<ParentGradedSummaryModel?> getGradedSummary(String childId) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
-    // Khối kết quả tuần gần nhất mock cho Minh theo đúng Ảnh 4 & 5
-    if (childId == studentMinhId) {
+    // Graded summary chỉ có ở preview, API thật chưa có nguồn
+    if (enablePreviewFallback && childId == studentMinhId) {
       return const ParentGradedSummaryModel(
         submissionRatio: '3/3 bài nộp',
         assessmentLabel: 'Tất cả đều đạt loại Giỏi',
@@ -874,11 +970,13 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
 
   @override
   Future<ParentProgressScreenData?> getProgressOverview(String childId) async {
+    if (!_isPreviewChild(childId)) return _fetchRealProgress(childId);
     await Future<void>.delayed(const Duration(milliseconds: 200));
 
     // Mock chuẩn xác theo Ảnh 2 & 3 cho Lan
     if (childId == studentLanId) {
       return const ParentProgressScreenData(
+        isPreview: true,
         overview: ParentProgressOverviewModel(
           activeCourseCount: 2,
           studyingCourseCount: 2,
@@ -919,6 +1017,7 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
     // Minh: đúng theo thiết kế 3 thẻ
     if (childId == studentMinhId) {
       return const ParentProgressScreenData(
+        isPreview: true,
         overview: ParentProgressOverviewModel(
           activeCourseCount: 3,
           studyingCourseCount: 2,
@@ -997,54 +1096,145 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
       );
     }
 
-    // Với con thật: Thử gọi API backend
-    final api = _apiClient;
-    if (api != null) {
-      try {
-        final res = await api.getOverview(childId).timeout(
-              const Duration(seconds: 5),
-            );
-        final data = _extractData(res.data);
-        if (data is Map<String, dynamic>) {
-          final enrolled = (data['enrolled_courses'] as num?)?.toInt() ?? 0;
-          final completed = (data['completed_courses'] as num?)?.toInt() ?? 0;
-          final studying = (enrolled - completed).clamp(0, enrolled);
-          final progress =
-              enrolled > 0 ? (completed / enrolled).clamp(0.0, 1.0) : 0.0;
+    return null;
+  }
 
-          return ParentProgressScreenData(
-            overview: ParentProgressOverviewModel(
-              activeCourseCount: enrolled,
-              studyingCourseCount: studying,
-              completedCourseCount: completed,
-              averageProgressPercent: progress,
-              progressStatusText: enrolled > 0
-                  ? 'Tiến độ học tập ghi nhận'
-                  : 'Chưa tham gia khóa học nào',
-            ),
-            courses: const [],
-            homeroomNote: null,
-          );
-        }
-      } catch (e) {
-        AppLogger.d(
-          'ParentLearning: getProgressOverview for child $childId failed: $e',
-        );
-      }
+  // Backend giới hạn page_size <= 50; cap cứng chỉ để chặn loop khi total sai
+  static const _pageSize = 50;
+  static const _maxPages = 200;
+
+  // Tiến độ thật chỉ từ /courses: tổng = `total`, hoàn thành = completed_at != null
+  // (cùng định nghĩa completed_courses của backend). Lỗi API rethrow.
+  Future<ParentProgressScreenData> _fetchRealProgress(String childId) async {
+    final api = _apiClient;
+    if (api == null) {
+      throw StateError('ParentHomeApiClient chưa được khởi tạo');
     }
 
-    return const ParentProgressScreenData(
+    final coursePage = await _fetchAllCourses(api, childId);
+    final courses = coursePage.items;
+    final completed = courses.where(_isCourseCompleted).length;
+    final average = _averageProgress(courses);
+
+    return ParentProgressScreenData(
       overview: ParentProgressOverviewModel(
-        activeCourseCount: 0,
-        studyingCourseCount: 0,
-        completedCourseCount: 0,
-        averageProgressPercent: 0.0,
-        progressStatusText: 'Chưa tham gia khóa học nào',
+        activeCourseCount: coursePage.total,
+        // Chỉ đếm khóa đã tải được, không suy đoán phần bị cắt trang
+        studyingCourseCount: courses.length - completed,
+        completedCourseCount: completed,
+        // UI dựa vào đây để ghi phạm vi bộ đếm khi thiếu trang
+        loadedCourseCount: courses.length,
+        averageProgressPercent: average,
+        // UI dựng mô tả theo locale từ average + loaded/active count
+        progressStatusText: null,
       ),
-      courses: <ParentCourseProgressItem>[],
-      homeroomNote: null,
+      courses: [
+        for (var i = 0; i < courses.length; i++)
+          _mapCourseProgress(courses[i], i),
+      ],
+      totalCourseCount: coursePage.total,
+    );
+  }
+
+  Future<_PagedItems> _fetchAllCourses(
+    ParentHomeApiClient api,
+    String childId,
+  ) => _fetchAllPages(
+    listKey: 'courses',
+    label: 'Courses',
+    fetchPage: (page, pageSize) =>
+        api.getCourses(childId, page: page, pageSize: pageSize),
+  );
+
+  // Gom mọi trang theo total, dừng ở trang cuối; complete=false nếu chạm cap
+  Future<_PagedItems> _fetchAllPages({
+    required String listKey,
+    required String label,
+    required Future<HttpResponse<dynamic>> Function(int page, int pageSize)
+    fetchPage,
+  }) async {
+    final items = <Map<String, dynamic>>[];
+    var total = 0;
+    for (var page = 1; page <= _maxPages; page++) {
+      final res = await fetchPage(
+        page,
+        _pageSize,
+      ).timeout(const Duration(seconds: 10));
+      final data = _extractData(res.data);
+      if (data is! Map<String, dynamic>) {
+        throw FormatException('$label response không hợp lệ');
+      }
+      final pageItems = (data[listKey] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .toList();
+      items.addAll(pageItems);
+      total = (data['total'] as num?)?.toInt() ?? items.length;
+      final pageSize = (data['page_size'] as num?)?.toInt() ?? _pageSize;
+      if (items.length >= total || pageItems.length < pageSize) {
+        return (items: items, total: total, isComplete: true);
+      }
+    }
+    AppLogger.w('$label: dừng ở $_maxPages trang, ${items.length}/$total mục');
+    return (items: items, total: total, isComplete: false);
+  }
+
+  bool _isCourseCompleted(Map<String, dynamic> json) =>
+      json['completed_at'] != null;
+
+  // TB progress_percent; không có khóa => null (khác 0% hợp lệ)
+  double? _averageProgress(List<Map<String, dynamic>> courses) {
+    if (courses.isEmpty) return null;
+    final sum = courses
+        .map((c) => _progressFraction(c['progress_percent']))
+        .reduce((a, b) => a + b);
+    return sum / courses.length;
+  }
+
+  // progress_percent backend thang 0-100 => 0.0-1.0
+  double _progressFraction(Object? raw) {
+    final value = raw is num ? raw.toDouble() : double.tryParse('$raw') ?? 0;
+    return (value / 100).clamp(0.0, 1.0);
+  }
+
+  static const _coursePalette = <(Color, Color)>[
+    (Color(0xFF2563EB), Color(0xFFEFF6FF)),
+    (Color(0xFF9333EA), Color(0xFFFAF5FF)),
+    (Color(0xFFEA580C), Color(0xFFFFF7ED)),
+    (Color(0xFF0D9488), Color(0xFFF0FDFA)),
+  ];
+
+  ParentCourseProgressItem _mapCourseProgress(
+    Map<String, dynamic> json,
+    int index,
+  ) {
+    final name = (json['course_name'] as String?)?.trim() ?? '';
+    final progress = _progressFraction(json['progress_percent']);
+    final isCompleted = _isCourseCompleted(json);
+    final (color, bg) = _coursePalette[index % _coursePalette.length];
+    final instructor = (json['instructor_name'] as String?)?.trim() ?? '';
+
+    return ParentCourseProgressItem(
+      courseId: json['course_id'] as String? ?? json['id'] as String? ?? '',
+      courseName: name,
+      subjectCode: name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+      subjectColor: color,
+      subjectBgColor: bg,
+      teacherName: instructor,
+      locationText: '',
+      statusLabel: null,
+      statusTextColor: isCompleted ? const Color(0xFF0D9488) : color,
+      statusBgColor: isCompleted
+          ? const Color(0xFFF0FDFA)
+          : const Color(0xFFEFF6FF),
+      progressPercent: progress,
+      progressColor: color,
+      isCompleted: isCompleted,
     );
   }
 }
 
-
+typedef _PagedItems = ({
+  List<Map<String, dynamic>> items,
+  int total,
+  bool isComplete,
+});

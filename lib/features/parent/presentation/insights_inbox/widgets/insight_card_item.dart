@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thẻ hiển thị một phân tích học tập chi tiết trong Family Insights Inbox
@@ -9,11 +11,17 @@ class InsightCardItem extends StatelessWidget {
     required this.item,
     this.onActionTap,
     this.onEncourageTap,
+    this.isEncouraging = false,
   });
 
   final FamilyInsightItem item;
+
+  // null => chưa có màn đích, link hiện "(Chưa khả dụng)"
   final VoidCallback? onActionTap;
+
+  // null và không đang gửi => chưa có API, nút disable "(Chưa khả dụng)"
   final VoidCallback? onEncourageTap;
+  final bool isEncouraging;
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +33,7 @@ class InsightCardItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: AppRadius.borderLg,
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
           boxShadow: [
             BoxShadow(
               color: cs.shadow.withValues(alpha: 0.04),
@@ -71,8 +77,9 @@ class InsightCardItem extends StatelessWidget {
 
     final isMinh = item.childName.toLowerCase().contains('minh');
     final avatarBg = isMinh ? const Color(0xFFDBEAFE) : const Color(0xFFFEF3C7);
-    final avatarTextColor =
-        isMinh ? const Color(0xFF1D4ED8) : const Color(0xFFB45309);
+    final avatarTextColor = isMinh
+        ? const Color(0xFF1D4ED8)
+        : const Color(0xFFB45309);
     final dotColor = isMinh ? const Color(0xFF10B981) : const Color(0xFFF59E0B);
 
     final (
@@ -82,23 +89,23 @@ class InsightCardItem extends StatelessWidget {
       IconData tagIcon,
     ) = switch (item.category) {
       FamilyInsightCategory.breakthrough => (
-          'Tiến bộ vượt bậc',
-          const Color(0xFFECFDF5),
-          const Color(0xFF059669),
-          Icons.trending_up_rounded,
-        ),
+        AppLocalizations.of(context)!.parentInsightBreakthrough,
+        const Color(0xFFECFDF5),
+        const Color(0xFF059669),
+        Icons.trending_up_rounded,
+      ),
       FamilyInsightCategory.attention => (
-          'Cần chú ý',
-          const Color(0xFFFEF3C7),
-          const Color(0xFFB45309),
-          Icons.priority_high_rounded,
-        ),
+        AppLocalizations.of(context)!.parentInsightAttention,
+        const Color(0xFFFEF3C7),
+        const Color(0xFFB45309),
+        Icons.priority_high_rounded,
+      ),
       FamilyInsightCategory.reward => (
-          'Khen thưởng',
-          const Color(0xFFEFF6FF),
-          const Color(0xFF1D4ED8),
-          Icons.emoji_events_rounded,
-        ),
+        AppLocalizations.of(context)!.parentInsightReward,
+        const Color(0xFFEFF6FF),
+        const Color(0xFF1D4ED8),
+        Icons.emoji_events_rounded,
+      ),
     };
 
     return Row(
@@ -141,7 +148,9 @@ class InsightCardItem extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${item.childName} • ${item.className}',
+                item.className.isEmpty
+                    ? item.childName
+                    : '${item.childName} • ${item.className}',
                 style: tt.titleSmall?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
@@ -150,11 +159,8 @@ class InsightCardItem extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                item.subjectOrSkill,
-                style: tt.bodySmall?.copyWith(
-                  color: cs.slate500,
-                  fontSize: 12,
-                ),
+                _subtitle(context),
+                style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
               ),
             ],
           ),
@@ -164,10 +170,7 @@ class InsightCardItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 3.5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
               decoration: BoxDecoration(
                 color: tagBg,
                 borderRadius: AppRadius.borderFull,
@@ -192,14 +195,10 @@ class InsightCardItem extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.access_time_rounded,
-                  size: 12,
-                  color: cs.slate400,
-                ),
+                Icon(Icons.access_time_rounded, size: 12, color: cs.slate400),
                 const SizedBox(width: 3),
                 Text(
-                  item.timeAgoText,
+                  _timeText(),
                   style: tt.labelSmall?.copyWith(
                     color: cs.slate400,
                     fontSize: 10.5,
@@ -213,11 +212,44 @@ class InsightCardItem extends StatelessWidget {
     );
   }
 
+  // Insight API: phụ đề = kỳ thống kê theo locale
+  String _subtitle(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (item.period) {
+      FamilyInsightPeriod.week => l10n.parentInsightsPeriodWeek,
+      FamilyInsightPeriod.month => l10n.parentInsightsPeriodMonth,
+      null => item.subjectOrSkill,
+    };
+  }
+
+  // `to` là nửa đêm sau ngày cuối => lùi 1 ngày khi hiển thị
+  String _timeText() {
+    final from = item.rangeFrom;
+    final to = item.rangeTo;
+    if (item.timeAgoText.isNotEmpty || from == null || to == null) {
+      return item.timeAgoText;
+    }
+    final format = DateFormat('dd/MM');
+    final last = to.toLocal().subtract(const Duration(days: 1));
+    return '${format.format(from.toLocal())} – ${format.format(last)}';
+  }
+
+  String _metricLabel(BuildContext context, InsightMetric metric) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (metric.kind) {
+      InsightMetricKind.averageScore => l10n.parentInsightsAverageScore,
+      InsightMetricKind.attendanceRate => l10n.parentInsightsAttendanceRate,
+      null => metric.label,
+    };
+  }
+
   Widget _buildDescription(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    final text = item.description;
+    final text = item.description.isEmpty && item.period != null
+        ? AppLocalizations.of(context)!.parentInsightsNoNotes
+        : item.description;
     final highlight = item.highlightText;
 
     if (highlight == null || !text.contains(highlight)) {
@@ -240,10 +272,7 @@ class InsightCardItem extends StatelessWidget {
           TextSpan(text: text.substring(0, start)),
           TextSpan(
             text: highlight,
-            style: TextStyle(
-              color: cs.slate900,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(color: cs.slate900, fontWeight: FontWeight.w700),
           ),
           TextSpan(text: text.substring(end)),
         ],
@@ -266,10 +295,7 @@ class InsightCardItem extends StatelessWidget {
           if (i > 0) const SizedBox(width: 10),
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: const Color(0xFFF8FAFC),
                 borderRadius: AppRadius.borderMd,
@@ -292,7 +318,7 @@ class InsightCardItem extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          item.metrics[i].label,
+                          _metricLabel(context, item.metrics[i]),
                           style: tt.labelSmall?.copyWith(
                             color: cs.slate500,
                             fontWeight: FontWeight.w700,
@@ -351,10 +377,7 @@ class InsightCardItem extends StatelessWidget {
         color: const Color(0xFFFFFBEB),
         borderRadius: AppRadius.borderMd,
         border: const Border(
-          left: BorderSide(
-            color: Color(0xFFF59E0B),
-            width: 3.5,
-          ),
+          left: BorderSide(color: Color(0xFFF59E0B), width: 3.5),
         ),
       ),
       child: Row(
@@ -417,16 +440,11 @@ class InsightCardItem extends StatelessWidget {
             ],
             const Spacer(),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF7ED),
                 borderRadius: AppRadius.borderFull,
-                border: Border.all(
-                  color: const Color(0xFFFFEDD5),
-                ),
+                border: Border.all(color: const Color(0xFFFFEDD5)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -460,7 +478,15 @@ class InsightCardItem extends StatelessWidget {
                     size: 16,
                     color: Color(0xFF16A34A),
                   ),
-                  label: const Text('Đã gửi lời khích lệ'),
+                  label: Text(
+                    item.isPreview
+                        ? AppLocalizations.of(
+                            context,
+                          )!.parentInboxPraiseSimulated
+                        : AppLocalizations.of(
+                            context,
+                          )!.parentInsightEncouragementSent,
+                  ),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(
                       color: const Color(0xFF16A34A).withValues(alpha: 0.5),
@@ -471,13 +497,36 @@ class InsightCardItem extends StatelessWidget {
                   ),
                 )
               : FilledButton.icon(
-                  onPressed: onEncourageTap,
-                  icon: const Icon(
-                    Icons.favorite_rounded,
-                    size: 16,
-                    color: Colors.white,
+                  onPressed: isEncouraging ? null : onEncourageTap,
+                  icon: isEncouraging
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.favorite_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                  label: Text(
+                    isEncouraging
+                        ? AppLocalizations.of(
+                            context,
+                          )!.parentInsightSimulatingPraise
+                        : onEncourageTap == null
+                        ? AppLocalizations.of(context)!.parentLabelUnavailable(
+                            AppLocalizations.of(
+                              context,
+                            )!.parentInsightSendPraise(item.childName),
+                          )
+                        : AppLocalizations.of(
+                            context,
+                          )!.parentInsightSimulatePraise(item.childName),
                   ),
-                  label: Text('Gửi lời khen & khích lệ ${item.childName}'),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF2563EB),
                     shape: RoundedRectangleBorder(
@@ -502,9 +551,13 @@ class InsightCardItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              label,
+              onActionTap == null
+                  ? AppLocalizations.of(context)!.parentLabelUnavailable(label)
+                  : label,
               style: tt.labelMedium?.copyWith(
-                color: const Color(0xFF2563EB),
+                color: onActionTap == null
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF2563EB),
                 fontWeight: FontWeight.w700,
                 fontSize: 12.5,
               ),

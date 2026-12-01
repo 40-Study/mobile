@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-import 'instructor_rating_bar.dart';
+import 'instructor_format.dart';
 
+/// Điểm trung bình + tổng lượt đánh giá từ `stats` (backend không trả phân bố sao).
 class InstructorRatingSummaryCard extends StatelessWidget {
-  const InstructorRatingSummaryCard({super.key});
+  const InstructorRatingSummaryCard({
+    super.key,
+    required this.averageRating,
+    required this.reviewCount,
+  });
+
+  final double averageRating;
+  final int reviewCount;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final full = averageRating.round().clamp(0, 5);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -17,49 +28,35 @@ class InstructorRatingSummaryCard extends StatelessWidget {
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Row(
         children: [
-          // Left: big rating
+          Text(
+            reviewCount > 0
+                ? InstructorFormat.rating(l10n, averageRating)
+                : l10n.studentInstructorNoRating,
+            style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          AppSpacing.hGap16,
           Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '4.9',
-                style: tt.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
               Row(
                 children: List.generate(
                   5,
-                  (i) => const Icon(Icons.star_rounded, size: 16, color: Colors.amber),
+                  (i) => Icon(
+                    i < full ? Icons.star_rounded : Icons.star_outline_rounded,
+                    size: 16,
+                    color: Colors.amber,
+                  ),
                 ),
               ),
               AppSpacing.vGap4,
               Text(
-                '(128 đánh giá)',
+                l10n.studentInstructorReviewCount(reviewCount),
                 style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ],
-          ),
-          AppSpacing.hGap24,
-
-          // Right: breakdown bars
-          const Expanded(
-            child: Column(
-              children: [
-                InstructorRatingBar(stars: 5, count: 110, total: 128),
-                InstructorRatingBar(stars: 4, count: 14, total: 128),
-                InstructorRatingBar(stars: 3, count: 3, total: 128),
-                InstructorRatingBar(stars: 2, count: 1, total: 128),
-                InstructorRatingBar(stars: 1, count: 0, total: 128),
-              ],
-            ),
           ),
         ],
       ),

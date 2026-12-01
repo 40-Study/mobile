@@ -1,29 +1,76 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:study/features/student/data/models/public_teacher_profile.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Course card hiển thị trong instructor detail
-class InstructorCourseCard extends StatelessWidget {
-  const InstructorCourseCard({
+import 'instructor_format.dart';
+
+/// Thumbnail khoá; thiếu ảnh thì gradient theo theme.
+class InstructorCourseThumbnail extends StatelessWidget {
+  const InstructorCourseThumbnail({
     super.key,
-    required this.title,
-    required this.lessonCount,
-    required this.duration,
-    required this.progress,
-    this.isEnrolled = false,
-    this.onTap,
+    required this.url,
+    this.width,
+    required this.height,
+    this.borderRadius = BorderRadius.zero,
   });
 
-  final String title;
-  final int lessonCount;
-  final String duration;
-  final double progress;
-  final bool isEnrolled;
+  final String? url;
+  final double? width;
+  final double height;
+  final BorderRadius borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            cs.primary.withValues(alpha: 0.85),
+            cs.primary.withValues(alpha: 0.55),
+          ],
+        ),
+      ),
+      child: Center(
+        child: Icon(Icons.play_circle_outline, color: cs.onPrimary, size: 28),
+      ),
+    );
+    final src = url;
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: src == null
+            ? fallback
+            : CachedNetworkImage(
+                imageUrl: src,
+                fit: BoxFit.cover,
+                memCacheWidth: 480,
+                placeholder: (_, _) => fallback,
+                errorWidget: (_, _, _) => fallback,
+              ),
+      ),
+    );
+  }
+}
+
+/// Card khoá học (list ngang) trong trang giảng viên.
+class InstructorCourseCard extends StatelessWidget {
+  const InstructorCourseCard({super.key, required this.course, this.onTap});
+
+  final PublicTeacherCourse course;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       width: 180,
@@ -31,13 +78,6 @@ class InstructorCourseCard extends StatelessWidget {
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -46,152 +86,60 @@ class InstructorCourseCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Thumbnail
-          Stack(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-                child: Container(
-                  height: 96,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        cs.primary.withValues(alpha: 0.85),
-                        cs.primary.withValues(alpha: 0.55),
-                      ],
-                    ),
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        right: -15,
-                        bottom: -15,
-                        child: Icon(
-                          Icons.auto_awesome_mosaic_rounded,
-                          size: 70,
-                          color: Colors.white.withValues(alpha: 0.15),
-                        ),
-                      ),
-                      Center(
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.25),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.play_arrow_rounded,
-                            size: 22,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+              InstructorCourseThumbnail(
+                url: course.thumbnailUrl,
+                height: 96,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.lg),
                 ),
               ),
-              if (isEnrolled)
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF059669),
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    child: Text(
-                      'Đang học',
-                      style: tt.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-
-          // Info
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm + 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: tt.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    height: 1.3,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                AppSpacing.vGap4,
-                Row(
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.play_circle_outline, size: 12, color: cs.onSurfaceVariant),
-                    const SizedBox(width: 4),
                     Text(
-                      '$lessonCount bài',
-                      style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant, fontSize: 10),
+                      course.title,
+                      style: tt.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(width: 4),
-                    Text('•', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        duration,
-                        style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant, fontSize: 10),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    AppSpacing.vGap4,
+                    Text(
+                      [
+                        l10n.studentInstructorLessons(course.totalLessons),
+                        if (course.totalDurationMinutes > 0)
+                          InstructorFormat.duration(
+                            l10n,
+                            course.totalDurationMinutes,
+                          ),
+                      ].join(' • '),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    AppSpacing.vGap4,
+                    Text(
+                      InstructorFormat.price(l10n, course),
+                      style: tt.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: cs.primary,
                       ),
                     ),
                   ],
                 ),
-                if (progress > 0) ...[
-                  AppSpacing.vGap8,
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
-                          child: LinearProgressIndicator(
-                            value: progress,
-                            minHeight: 4,
-                            backgroundColor: cs.outlineVariant.withValues(alpha: 0.2),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              progress >= 1.0 ? const Color(0xFF059669) : cs.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${(progress * 100).toInt()}%',
-                        style: tt.labelSmall?.copyWith(
-                          color: cs.primary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-  ),
-);
+    );
   }
 }

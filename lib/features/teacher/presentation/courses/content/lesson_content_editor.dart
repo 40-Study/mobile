@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_preview_banner.dart';
 import '../course_form_widgets.dart';
 import '../exercise_editor_screen.dart';
 import '../quiz_editor_screen.dart';
@@ -84,7 +85,7 @@ class _TeacherLessonContentEditorState
           );
     final result = await Navigator.push<dynamic>(
       context,
-      MaterialPageRoute(builder: (_) => page),
+      teacherRoute(context, builder: (_) => page),
     );
     if (result != null && mounted) {
       final resource = teacherMap(result);
@@ -127,7 +128,8 @@ class _TeacherLessonContentEditorState
         OutlinedButton.icon(
           onPressed: () => Navigator.push<dynamic>(
             context,
-            MaterialPageRoute(
+            teacherRoute(
+              context,
               builder: (_) => TeacherVideoUploadScreen(
                 api: widget.api,
                 courseId: widget.courseId,
@@ -193,7 +195,8 @@ class _TeacherLessonContentEditorState
                 onPressed: () async {
                   final selection = await Navigator.push<Map<String, dynamic>>(
                     context,
-                    MaterialPageRoute(
+                    teacherRoute(
+                      context,
                       builder: (_) => TeacherContentResourcePicker(
                         api: widget.api,
                         type: widget.type,

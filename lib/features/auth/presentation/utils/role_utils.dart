@@ -1,10 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Centralized role utilities for display purposes.
 class RoleUtils {
   const RoleUtils._();
 
-  /// Returns localized label for role name.
+  /// Label theo l10n; role chưa có key thì fallback [getLabel].
+  static String labelOf(BuildContext context, String roleName) {
+    if (roleName.toUpperCase() == teacherApplicantRole) {
+      return AppLocalizations.of(context)!.authTeacherApplicantLabel;
+    }
+    return getLabel(roleName);
+  }
+
+  /// Description theo l10n; role chưa có key thì fallback [getDescription].
+  static String descriptionOf(BuildContext context, String roleName) {
+    if (roleName.toUpperCase() == teacherApplicantRole) {
+      return AppLocalizations.of(context)!.authTeacherApplicantDescription;
+    }
+    return getDescription(roleName);
+  }
+
+  /// Returns label for role name (TEACHER_APPLICANT cần [labelOf]).
   static String getLabel(String roleName) {
     final name = roleName.toUpperCase();
     if (name.contains('STUDENT')) return 'Học sinh';
@@ -15,10 +32,11 @@ class RoleUtils {
     return roleName;
   }
 
-  /// Returns description for role.
+  /// Returns description for role (TEACHER_APPLICANT cần [descriptionOf]).
   static String getDescription(String roleName) {
     final name = roleName.toUpperCase();
-    if (name.contains('STUDENT')) return 'Học tập, luyện đề và theo dõi tiến độ';
+    if (name.contains('STUDENT'))
+      return 'Học tập, luyện đề và theo dõi tiến độ';
     if (name.contains('TEACHER')) return 'Tạo khóa học, quản lý học sinh';
     if (name.contains('PARENT')) return 'Theo dõi kết quả học tập của con em';
     if (name.contains('OWNER') || name.contains('ORG')) {
@@ -40,6 +58,15 @@ class RoleUtils {
     if (name.contains('ADMIN')) return Icons.admin_panel_settings_outlined;
     return Icons.person_outline;
   }
+
+  static const teacherApplicantRole = 'TEACHER_APPLICANT';
+
+  // Allowlist tự cấp, khớp selfServiceSystemRoles ở backend
+  static const selfServiceRoles = ['STUDENT', 'PARENT', teacherApplicantRole];
+
+  /// Role user được tự chọn khi chưa có vai trò (exact match, không contains).
+  static bool isSelfServiceRole(String roleName) =>
+      selfServiceRoles.contains(roleName.toUpperCase());
 
   /// Checks if role name matches any of the allowed patterns.
   static bool isAllowedRole(String roleName) {

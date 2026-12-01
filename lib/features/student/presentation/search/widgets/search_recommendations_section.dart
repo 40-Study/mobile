@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/recommended_course_item.dart';
 import 'package:study/features/student/presentation/search/widgets/recommended_course_tile.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class SearchRecommendationsSection extends StatelessWidget {
@@ -37,7 +38,7 @@ class SearchRecommendationsSection extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Gợi ý riêng cho bạn',
+                AppLocalizations.of(context)!.studentSearchRecommended,
                 style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.slate900,
@@ -52,7 +53,7 @@ class SearchRecommendationsSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
                 child: Text(
-                  'Cá nhân hóa',
+                  AppLocalizations.of(context)!.studentSearchPersonalized,
                   style: TextStyle(
                     color: cs.primary,
                     fontSize: 10,
@@ -70,7 +71,7 @@ class SearchRecommendationsSection extends StatelessWidget {
           else if (items.isNotEmpty)
             ...items.map((item) => RecommendedCourseTile(item: item))
           else
-            _buildEmptyPlaceholder(cs, tt),
+            _buildEmptyPlaceholder(context, cs, tt),
         ],
       ),
     );
@@ -107,7 +108,9 @@ class SearchRecommendationsSection extends StatelessWidget {
                   width: 140,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: isDark ? cs.surfaceContainerHigh : const Color(0xFFE2E8F0),
+                    color: isDark
+                        ? cs.surfaceContainerHigh
+                        : const Color(0xFFE2E8F0),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -116,7 +119,9 @@ class SearchRecommendationsSection extends StatelessWidget {
                   width: 200,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: isDark ? cs.surfaceContainerHigh : const Color(0xFFF1F5F9),
+                    color: isDark
+                        ? cs.surfaceContainerHigh
+                        : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -128,7 +133,11 @@ class SearchRecommendationsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyPlaceholder(ColorScheme cs, TextTheme tt) {
+  Widget _buildEmptyPlaceholder(
+    BuildContext context,
+    ColorScheme cs,
+    TextTheme tt,
+  ) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -142,7 +151,7 @@ class SearchRecommendationsSection extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          'Đang cập nhật các gợi ý khóa học phù hợp...',
+          AppLocalizations.of(context)!.studentSearchNoRecommendations,
           style: tt.bodySmall?.copyWith(color: cs.slate500),
         ),
       ),

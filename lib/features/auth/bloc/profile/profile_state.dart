@@ -56,10 +56,7 @@ final class ProfileSwitched extends ProfileState {
 }
 
 final class ProfileSwitchFailure extends ProfileState {
-  const ProfileSwitchFailure({
-    required this.profiles,
-    required this.message,
-  });
+  const ProfileSwitchFailure({required this.profiles, required this.message});
 
   final List<ProfileModel> profiles;
   final String message;

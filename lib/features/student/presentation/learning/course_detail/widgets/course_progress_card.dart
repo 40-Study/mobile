@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -9,11 +9,13 @@ class CourseProgressCard extends StatelessWidget {
     required this.state,
     required this.onContinue,
     required this.onViewCertificate,
+    required this.onEnroll,
   });
 
   final CourseDetailSuccess state;
   final VoidCallback onContinue;
   final VoidCallback onViewCertificate;
+  final VoidCallback? onEnroll;
 
   @override
   Widget build(BuildContext context) {
@@ -23,12 +25,14 @@ class CourseProgressCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final enrollment = state.enrollment;
     final course = state.course;
-    final isEnrolled = enrollment.id.isNotEmpty && enrollment.status != 'preview';
+    final access = state.accessStatus;
 
-    // Non-enrolled: show enroll card
-    if (!isEnrolled) {
+    // Chưa enroll: hiển thị theo quyền truy cập server trả
+    if (access != CourseAccessStatus.enrolled) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenPadding,
+        ),
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
@@ -51,7 +55,7 @@ class CourseProgressCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      course?.isFree == true ? l10n.freeCourse : '${course?.price.toStringAsFixed(0) ?? 0}đ',
+                      _headline(access, course?.price ?? 0, l10n),
                       style: tt.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -59,34 +63,41 @@ class CourseProgressCard extends StatelessWidget {
                     ),
                     AppSpacing.vGap4,
                     Text(
-                      '${l10n.lessonCount(course?.totalLessons ?? 0)} • ${l10n.minuteCount(course?.totalDurationMins ?? 0)}',
+                      _subtitle(access, l10n) ??
+                          '${l10n.lessonCount(course?.totalLessons ?? 0)} • ${l10n.minuteCount(course?.totalDurationMins ?? 0)}',
+                      key: const Key('course_access_subtitle'),
                       style: tt.bodySmall?.copyWith(color: Colors.white70),
                     ),
                   ],
                 ),
               ),
-              FilledButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.enrollmentDeveloping)),
-                  );
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: cs.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.full),
+              // Chỉ khóa free có CTA; paid chưa có order/payment trên app
+              if (access == CourseAccessStatus.free && onEnroll != null)
+                FilledButton(
+                  key: const Key('course_enroll_button'),
+                  onPressed: state.isEnrolling ? null : onEnroll,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: cs.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.md,
-                  ),
+                  child: state.isEnrolling
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          l10n.enrollNow,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
                 ),
-                child: Text(
-                  l10n.enrollNow,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
             ],
           ),
         ),
@@ -102,7 +113,9 @@ class CourseProgressCard extends StatelessWidget {
       final accentColor = cs.secondary;
 
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenPadding,
+        ),
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md + 4),
           decoration: BoxDecoration(
@@ -131,7 +144,9 @@ class CourseProgressCard extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: isLight ? 0.12 : 0.22),
+                      color: accentColor.withValues(
+                        alpha: isLight ? 0.12 : 0.22,
+                      ),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
                         color: accentColor.withValues(alpha: 0.25),
@@ -157,8 +172,12 @@ class CourseProgressCard extends StatelessWidget {
                                 vertical: 2.5,
                               ),
                               decoration: BoxDecoration(
-                                color: accentColor.withValues(alpha: isLight ? 0.1 : 0.2),
-                                borderRadius: BorderRadius.circular(AppRadius.full),
+                                color: accentColor.withValues(
+                                  alpha: isLight ? 0.1 : 0.2,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.full,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -221,7 +240,12 @@ class CourseProgressCard extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: onViewCertificate,
+                  key: const Key('course_view_certificate_button'),
+                  onPressed:
+                      state.certificateStatus ==
+                          CourseCertificateStatus.inProgress
+                      ? null
+                      : onViewCertificate,
                   icon: const Icon(Icons.card_membership_rounded, size: 17),
                   label: Text(l10n.viewCertificateButton),
                   style: FilledButton.styleFrom(
@@ -301,8 +325,9 @@ class CourseProgressCard extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 6,
-                      backgroundColor:
-                          cs.outlineVariant.withValues(alpha: 0.25),
+                      backgroundColor: cs.outlineVariant.withValues(
+                        alpha: 0.25,
+                      ),
                       valueColor: AlwaysStoppedAnimation<Color>(cs.primary),
                     ),
                   ),
@@ -350,5 +375,42 @@ class CourseProgressCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _headline(
+    CourseAccessStatus access,
+    double price,
+    AppLocalizations l10n,
+  ) {
+    return switch (access) {
+      CourseAccessStatus.free => l10n.freeCourse,
+      CourseAccessStatus.paid => _formatPrice(price),
+      CourseAccessStatus.notForSale => l10n.studentCourseNotForSaleHeadline,
+      CourseAccessStatus.unavailable => l10n.studentCourseUnavailableHeadline,
+      CourseAccessStatus.notEligible => l10n.studentCourseNotEligibleHeadline,
+      CourseAccessStatus.enrolled => '',
+    };
+  }
+
+  String? _subtitle(CourseAccessStatus access, AppLocalizations l10n) {
+    return switch (access) {
+      CourseAccessStatus.paid => l10n.studentCoursePaidSubtitle,
+      CourseAccessStatus.notForSale => l10n.studentCourseNotForSaleSubtitle,
+      CourseAccessStatus.unavailable => l10n.studentCourseUnavailableSubtitle,
+      CourseAccessStatus.notEligible => l10n.studentCourseNotEligibleSubtitle,
+      CourseAccessStatus.free || CourseAccessStatus.enrolled => null,
+    };
+  }
+
+  // Format 1.000.000đ giống màn explore
+  static String _formatPrice(double price) {
+    final s = price.toInt().toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
+      buffer.write(s[i]);
+    }
+    buffer.write('đ');
+    return buffer.toString();
   }
 }

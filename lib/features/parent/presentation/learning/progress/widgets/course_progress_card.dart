@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Thẻ hiển thị tiến độ học tập chi tiết của một khóa học
 class CourseProgressCard extends StatelessWidget {
@@ -70,7 +71,12 @@ class CourseProgressCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item.courseName.toUpperCase(),
+                            (item.courseName.isEmpty
+                                    ? AppLocalizations.of(
+                                        context,
+                                      )!.parentCourseDefaultName
+                                    : item.courseName)
+                                .toUpperCase(),
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -79,7 +85,14 @@ class CourseProgressCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            '${item.teacherName} · ${item.locationText}',
+                            [
+                              item.teacherName.isEmpty
+                                  ? AppLocalizations.of(
+                                      context,
+                                    )!.parentNoInstructor
+                                  : item.teacherName,
+                              item.locationText,
+                            ].where((t) => t.isNotEmpty).join(' · '),
                             style: const TextStyle(
                               fontSize: 12,
                               color: Color(0xFF64748B),
@@ -99,7 +112,14 @@ class CourseProgressCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        item.statusLabel,
+                        item.statusLabel ??
+                            (item.isCompleted
+                                ? AppLocalizations.of(
+                                    context,
+                                  )!.parentHomeworkStatusCompleted
+                                : AppLocalizations.of(
+                                    context,
+                                  )!.parentCourseStudying),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
@@ -118,7 +138,7 @@ class CourseProgressCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          '${item.completedSessions}/${item.totalSessions} buổi',
+                          _sessionsLabel(AppLocalizations.of(context)!, item),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -127,7 +147,7 @@ class CourseProgressCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          item.remainingSessionsText,
+                          item.remainingSessionsText ?? '',
                           style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF64748B),
@@ -318,4 +338,12 @@ class CourseProgressCard extends StatelessWidget {
       ),
     );
   }
+}
+
+// Không có số buổi từ API => chỉ hiện tiến độ %
+String _sessionsLabel(AppLocalizations l10n, ParentCourseProgressItem item) {
+  final done = item.completedSessions;
+  final total = item.totalSessions;
+  if (done == null || total == null) return l10n.parentCourseProgressLabel;
+  return l10n.parentCourseSessions(done, total);
 }

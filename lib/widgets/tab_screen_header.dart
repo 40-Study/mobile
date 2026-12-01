@@ -10,6 +10,8 @@ class TabScreenHeader extends StatelessWidget {
     this.subtitle,
     this.showSearch = true,
     this.showNotification = true,
+    this.hasUnreadNotifications = false,
+    this.onNotificationTap,
     this.onMenuTap,
     this.trailing,
   });
@@ -18,6 +20,10 @@ class TabScreenHeader extends StatelessWidget {
   final String? subtitle;
   final bool showSearch;
   final bool showNotification;
+  // Badge chỉ bật khi caller có unread từ server
+  final bool hasUnreadNotifications;
+  // Shell truyền vào để refresh badge sau khi đóng màn thông báo
+  final VoidCallback? onNotificationTap;
   final VoidCallback? onMenuTap;
   final Widget? trailing;
 
@@ -80,12 +86,14 @@ class TabScreenHeader extends StatelessWidget {
           if (showNotification) ...[
             _HeaderIconButton(
               icon: Icons.notifications_outlined,
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                    builder: (_) => const NotificationScreen()),
-              ),
-              showBadge: true,
+              onPressed: onNotificationTap ??
+                  () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NotificationScreen(),
+                        ),
+                      ),
+              showBadge: hasUnreadNotifications,
             ),
             if (trailing != null) AppSpacing.hGap8,
           ],

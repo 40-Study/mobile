@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/quiz/quiz_bloc.dart';
 import 'package:study/features/student/bloc/quiz/quiz_state.dart';
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 
 import 'quiz_content.dart';
 import 'quiz_error_view.dart';
 
 /// Main quiz view, listen state và route to result
-class QuizView extends StatelessWidget {
+class QuizView extends StatefulWidget {
   const QuizView({
     super.key,
     required this.quizId,
@@ -21,7 +23,17 @@ class QuizView extends StatelessWidget {
   final int duration;
 
   @override
+  State<QuizView> createState() => _QuizViewState();
+}
+
+class _QuizViewState extends State<QuizView> {
+  // Giữ bài đang làm khi nộp để không unmount (mất timer/trang) lúc chờ server
+  QuizReady? _lastReady;
+
+  @override
   Widget build(BuildContext context) {
+    final title = widget.title;
+    final quizId = widget.quizId;
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -38,6 +50,7 @@ class QuizView extends StatelessWidget {
                     total: state.totalCount,
                     score: state.score,
                     quizId: quizId,
+                    attemptId: state.attemptId,
                     duration: state.timeLimitMinutes,
                     timeSpentSeconds: state.timeSpentSeconds,
                     questions: state.questions,
@@ -54,24 +67,110 @@ class QuizView extends StatelessWidget {
             }
 
             if (state is QuizFailure) {
-              final isMaxAttempts = state.message.contains('hết lượt');
+              final isMaxAttempts =
+                  state.failure is ServerFailure &&
+                  (state.failure as ServerFailure).code == 'QUIZ_MAX_ATTEMPTS';
               return QuizErrorView(
                 title: title,
-                message: state.message,
+                message: learningFailureMessage(
+                  context,
+                  state.failure,
+                  isQuiz: true,
+                  submissionFailed: state.submissionFailed,
+                ),
                 isMaxAttempts: isMaxAttempts,
               );
             }
 
             if (state is QuizReady) {
-              return QuizContent(state: state, title: title);
+              _lastReady = state;
+              return _content(context, state, submitting: false);
             }
 
             if (state is QuizSubmitting) {
-              return const Center(child: CircularProgressIndicator());
+              final lastReady = _lastReady;
+              if (lastReady == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              return _content(context, lastReady, submitting: true);
             }
 
             return const SizedBox.shrink();
           },
+        ),
+      ),
+    );
+  }
+
+  // Cùng cấu trúc cây cho Ready/Submitting để QuizContent không bị remount
+  Widget _content(
+    BuildContext context,
+    QuizReady state, {
+    required bool submitting,
+  }) {
+    final submitFailure = submitting ? null : state.submitFailure;
+    return Stack(
+      children: [
+        Column(
+          children: [
+            if (submitFailure != null)
+              _SubmitFailureBanner(
+                message: learningFailureMessage(
+                  context,
+                  submitFailure,
+                  isQuiz: true,
+                  submissionFailed: true,
+                ),
+              ),
+            Expanded(
+              child: QuizContent(
+                key: const ValueKey('quiz-content'),
+                state: state,
+                title: widget.title,
+              ),
+            ),
+          ],
+        ),
+        if (submitting)
+          const Positioned.fill(
+            child: AbsorbPointer(
+              child: ColoredBox(
+                color: Colors.black26,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Báo lỗi nộp bài nhưng vẫn giữ bài làm để bấm Nộp bài lần nữa
+class _SubmitFailureBanner extends StatelessWidget {
+  const _SubmitFailureBanner({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        color: cs.errorContainer,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline_rounded, color: cs.onErrorContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: cs.onErrorContainer),
+              ),
+            ),
+          ],
         ),
       ),
     );

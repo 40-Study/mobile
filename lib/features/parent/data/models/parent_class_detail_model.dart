@@ -9,7 +9,16 @@ enum ClassLessonStatus {
 
   /// Buổi sắp diễn ra (dot viền rỗng)
   upcoming,
+
+  /// Buổi đang diễn ra (API status in_progress)
+  inProgress,
+
+  /// Buổi bị hủy (API status cancelled)
+  cancelled,
 }
+
+/// Điểm danh của con ở một buổi (API `attendance_status`)
+enum ClassAttendanceStatus { present, absent, late, excused }
 
 /// Dữ liệu từng buổi học trên Timeline lộ trình lớp học
 class ClassLessonItem extends Equatable {
@@ -23,6 +32,7 @@ class ClassLessonItem extends Equatable {
     required this.status,
     required this.statusLabel,
     this.canViewLesson = false,
+    this.attendance,
   });
 
   final int sessionNumber;
@@ -34,19 +44,22 @@ class ClassLessonItem extends Equatable {
   final ClassLessonStatus status;
   final String statusLabel;
   final bool canViewLesson;
+  // null = chưa điểm danh hoặc phụ huynh không có quyền xem
+  final ClassAttendanceStatus? attendance;
 
   @override
   List<Object?> get props => [
-        sessionNumber,
-        title,
-        timeSubtitle,
-        quizScoreText,
-        hasVideoRecording,
-        noteText,
-        status,
-        statusLabel,
-        canViewLesson,
-      ];
+    attendance,
+    sessionNumber,
+    title,
+    timeSubtitle,
+    quizScoreText,
+    hasVideoRecording,
+    noteText,
+    status,
+    statusLabel,
+    canViewLesson,
+  ];
 }
 
 /// Dữ liệu chi tiết một Lớp học của con dành cho Phụ huynh
@@ -67,6 +80,9 @@ class ParentClassDetailModel extends Equatable {
     required this.attendanceRatePercent,
     required this.averageGrade,
     required this.lessons,
+    this.isPreview = false,
+    this.instructorId,
+    this.gradeCount = 0,
   });
 
   final String classId;
@@ -81,29 +97,41 @@ class ParentClassDetailModel extends Equatable {
   final String roomOrPlatform;
   final int completedSessions;
   final int totalSessions;
-  final int attendanceRatePercent;
-  final double averageGrade;
+  // null = chưa có buổi điểm danh / không có quyền xem
+  final int? attendanceRatePercent;
+  // Thang 10; null = chưa có điểm / không có quyền xem
+  final double? averageGrade;
   final List<ClassLessonItem> lessons;
+
+  // Dữ liệu demo, UI phải gắn nhãn
+  final bool isPreview;
+
+  // Id giảng viên thật (API teacher.instructor_id); null = chưa có
+  final String? instructorId;
+  final int gradeCount;
 
   double get progressPercent =>
       totalSessions > 0 ? completedSessions / totalSessions : 0.0;
 
   @override
   List<Object?> get props => [
-        classId,
-        className,
-        childName,
-        childId,
-        semester,
-        teacherName,
-        teacherTitle,
-        teacherInitials,
-        scheduleFixed,
-        roomOrPlatform,
-        completedSessions,
-        totalSessions,
-        attendanceRatePercent,
-        averageGrade,
-        lessons,
-      ];
+    classId,
+    className,
+    childName,
+    childId,
+    semester,
+    teacherName,
+    teacherTitle,
+    teacherInitials,
+    scheduleFixed,
+    roomOrPlatform,
+    completedSessions,
+    totalSessions,
+    attendanceRatePercent,
+    averageGrade,
+    lessons,
+    isPreview,
+    instructorId,
+    gradeCount,
+  ];
 }

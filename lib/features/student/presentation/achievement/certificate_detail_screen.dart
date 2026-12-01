@@ -12,6 +12,7 @@ class CertificateDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final webBaseUrl = CertificateLinks.envWebBaseUrl();
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -20,11 +21,16 @@ class CertificateDetailScreen extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                CertificateTopBar(onBack: () => Navigator.pop(context)),
+                CertificateTopBar(
+                  onBack: () => Navigator.pop(context),
+                  certificate: certificate,
+                  webBaseUrl: webBaseUrl,
+                ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -32,7 +38,10 @@ class CertificateDetailScreen extends StatelessWidget {
                         AppSpacing.vGap24,
                         CertificatePreview(certificate: certificate),
                         AppSpacing.vGap24,
-                        const CertificateActions(),
+                        CertificateActions(
+                          certificate: certificate,
+                          webBaseUrl: webBaseUrl,
+                        ),
                         AppSpacing.vGap24,
                         CourseInformation(certificate: certificate),
                         const SizedBox(height: 100),

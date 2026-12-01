@@ -1,6 +1,7 @@
 // test/widgets/app_drawer_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/widgets/app_drawer.dart';
 
 void main() {
@@ -10,6 +11,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             drawer: AppDrawer(
               userName: 'Nguyen Van A',
@@ -36,6 +40,9 @@ void main() {
     testWidgets('should display all menu items', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             drawer: AppDrawer(
               userName: 'Test',

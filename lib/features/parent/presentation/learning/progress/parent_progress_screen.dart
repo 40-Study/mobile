@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
@@ -9,16 +12,14 @@ import 'package:study/features/parent/presentation/learning/homework/parent_home
 import 'package:study/features/parent/presentation/learning/progress/widgets/course_progress_card.dart';
 import 'package:study/features/parent/presentation/learning/progress/widgets/progress_kpi_header.dart';
 import 'package:study/features/parent/presentation/learning/progress/widgets/teacher_homeroom_note_card.dart';
+import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Màn hình Tiến độ học tập của con dành cho phụ huynh
 class ParentProgressScreen extends StatefulWidget {
-  const ParentProgressScreen({
-    super.key,
-    this.initialChildId,
-    this.repository,
-  });
+  const ParentProgressScreen({super.key, this.initialChildId, this.repository});
 
   final String? initialChildId;
   final ParentLearningRepository? repository;
@@ -34,60 +35,117 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
   List<FamilyScopeChild> _children = [];
   String? _selectedChildId;
   ParentProgressScreenData? _progressData;
+  // Lỗi API tách riêng, không hiển thị như tổng quan rỗng
+  String? _errorMessage;
+  int _loadSession = 0;
 
   @override
   void initState() {
     super.initState();
-    _repo = widget.repository ??
+    _repo =
+        widget.repository ??
         (diContainer.isRegistered<ParentLearningRepository>()
             ? diContainer<ParentLearningRepository>()
             : ParentLearningRepositoryImpl(
                 apiClient: diContainer.isRegistered<ParentHomeApiClient>()
                     ? diContainer<ParentHomeApiClient>()
                     : null,
-                enablePreviewFallback: true,
               ));
     _selectedChildId = widget.initialChildId;
     _loadInitialData();
   }
 
   Future<void> _loadInitialData() async {
-    setState(() => _isLoading = true);
+    final session = ++_loadSession;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final children = await _repo.getChildren();
-      if (!mounted) return;
+      if (!_isCurrent(session)) return;
 
-      _children = children;
-      if (_selectedChildId == null && children.isNotEmpty) {
-        _selectedChildId = children.first.id;
-      }
+      // Hiện selector ngay để có thể đổi con khi tiến độ còn đang tải
+      setState(() {
+        _children = children;
+        if (_selectedChildId == null && children.isNotEmpty) {
+          _selectedChildId = children.first.id;
+        }
+      });
 
-      await _fetchProgressData();
+      await _fetchProgressData(session: session);
+    } catch (e) {
+      if (_isCurrent(session)) setState(() => _errorMessage = _formatError(e));
     } finally {
-      if (mounted) {
+      if (_isCurrent(session)) {
         setState(() => _isLoading = false);
       }
     }
   }
 
-  Future<void> _fetchProgressData() async {
-    final childId = _selectedChildId ?? '';
-    final data = await _repo.getProgressOverview(childId);
+  // Chỉ phiên tải mới nhất được ghi state, chống response cũ khi đổi con
+  bool _isCurrent(int session) => mounted && session == _loadSession;
 
-    if (!mounted) return;
-    setState(() {
-      _progressData = data;
-    });
+  Future<void> _refreshProgress() => _fetchProgressData();
+
+  Future<void> _fetchProgressData({int? session}) async {
+    final current = session ?? ++_loadSession;
+    final childId = _selectedChildId;
+    // Chưa liên kết con => không gọi API với id rỗng
+    if (childId == null || childId.isEmpty) {
+      if (_isCurrent(current)) setState(() => _progressData = null);
+      return;
+    }
+    try {
+      final data = await _repo.getProgressOverview(childId);
+      if (!_isCurrent(current)) return;
+      setState(() {
+        _progressData = data;
+        _errorMessage = null;
+      });
+    } catch (e) {
+      if (!_isCurrent(current)) return;
+      setState(() {
+        _progressData = null;
+        _errorMessage = _formatError(e);
+      });
+    }
+  }
+
+  String _formatError(Object error) {
+    final l10n = AppLocalizations.of(context)!;
+    if (error is TimeoutException) {
+      return l10n.parentProgressTimeout;
+    }
+    if (error is DioException) {
+      final code = error.response?.statusCode;
+      if (code == 403) {
+        return l10n.parentProgressForbidden;
+      }
+      if (code == 404) return l10n.parentProgressChildNotFound;
+    }
+    return l10n.parentProgressLoadFailed;
+  }
+
+  String get _selectedChildName {
+    for (final c in _children) {
+      if (c.id == _selectedChildId) return c.name;
+    }
+    return AppLocalizations.of(context)!.parentChildDefaultName;
   }
 
   void _onChildChanged(String? childId) {
     if (childId == null || childId == _selectedChildId) return;
+    final session = ++_loadSession;
     setState(() {
       _selectedChildId = childId;
       _isLoading = true;
+      // Xóa data con cũ để không hiện dưới tên con mới
+      _progressData = null;
+      _errorMessage = null;
     });
-    _fetchProgressData().whenComplete(() {
-      if (mounted) {
+    _fetchProgressData(session: session).whenComplete(() {
+      if (_isCurrent(session)) {
         setState(() => _isLoading = false);
       }
     });
@@ -99,6 +157,7 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
         builder: (context) => ParentClassDetailScreen(
           classId: classId,
           childId: _selectedChildId,
+          childName: _selectedChildName,
         ),
       ),
     );
@@ -173,7 +232,9 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                course.courseName,
+                course.courseName.isEmpty
+                    ? AppLocalizations.of(context)!.parentCourseDefaultName
+                    : course.courseName,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -271,10 +332,7 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                   icon: const Icon(Icons.download_rounded, size: 18),
                   label: const Text(
                     'Tải chứng nhận PDF',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2563EB),
@@ -298,8 +356,7 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
-        alpha:
-            Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
+        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
       ),
       cs.surfaceContainer,
     );
@@ -337,11 +394,47 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
-              onRefresh: _fetchProgressData,
+              onRefresh: _children.isEmpty
+                  ? _loadInitialData
+                  : _refreshProgress,
               child: ListView(
                 padding: const EdgeInsets.only(top: 8, bottom: 32),
                 children: [
-                  if (_progressData != null) ...[
+                  if (_errorMessage != null)
+                    _ProgressMessageView(
+                      icon: Icons.error_outline_rounded,
+                      iconColor: const Color(0xFFDC2626),
+                      title: AppLocalizations.of(
+                        context,
+                      )!.parentProgressLoadFailedTitle,
+                      message: _errorMessage!,
+                      onRetry: _children.isEmpty
+                          ? _loadInitialData
+                          : _refreshProgress,
+                    )
+                  else if (_children.isEmpty)
+                    _ProgressMessageView(
+                      icon: Icons.family_restroom_rounded,
+                      title: AppLocalizations.of(
+                        context,
+                      )!.parentProgressNoChildTitle,
+                      message: AppLocalizations.of(
+                        context,
+                      )!.parentProgressNoChildMessage,
+                    )
+                  else if (_progressData == null)
+                    _ProgressMessageView(
+                      icon: Icons.insights_outlined,
+                      title: AppLocalizations.of(context)!.parentProgressNoData,
+                      message: AppLocalizations.of(
+                        context,
+                      )!.parentProgressNoDataMessage,
+                    ),
+                  if (_errorMessage == null && _progressData != null) ...[
+                    if (_progressData!.isPreview)
+                      const ParentPreviewDataBanner(
+                        margin: EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      ),
                     // Khối 2 KPI Cards
                     ProgressKpiHeader(overview: _progressData!.overview),
                     const SizedBox(height: 12),
@@ -403,13 +496,7 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${_children.firstWhere(
-                                    (c) => c.id == _selectedChildId,
-                                    orElse: () => FamilyScopeChild.sample(
-                                      id: '',
-                                      name: 'Con',
-                                    ),
-                                  ).name} '
+                              '$_selectedChildName '
                               'hiện chưa đăng ký theo dõi khóa học nào.',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
@@ -424,14 +511,35 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                       ..._progressData!.courses.map((course) {
                         return CourseProgressCard(
                           item: course,
-                          onTapCard: () =>
-                              _navigateToClassDetail(course.courseId),
+                          // Chưa có API chi tiết lớp cho khóa thật
+                          onTapCard: _progressData!.isPreview
+                              ? () => _navigateToClassDetail(course.courseId)
+                              : null,
                           onTapWarningAction: _navigateToHomeworkScreen,
                           onTapViewCertificate: () =>
                               _showCertificateBottomSheet(course),
                         );
                       }),
                     const SizedBox(height: 12),
+
+                    // Báo rõ khi danh sách bị cắt so với total
+                    if ((_progressData!.totalCourseCount ?? 0) >
+                        _progressData!.courses.length)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          AppLocalizations.of(
+                            context,
+                          )!.parentProgressShowingCourses(
+                            _progressData!.courses.length,
+                            _progressData!.totalCourseCount ?? 0,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                      ),
 
                     // Khối ghi chú từ giáo viên chủ nhiệm nếu có
                     if (_progressData!.homeroomNote != null)
@@ -442,6 +550,57 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                 ],
               ),
             ),
+    );
+  }
+}
+
+class _ProgressMessageView extends StatelessWidget {
+  const _ProgressMessageView({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.iconColor = const Color(0xFF64748B),
+    this.onRetry,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      child: Column(
+        children: [
+          Icon(icon, size: 48, color: iconColor),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1E293B),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context)!.tryAgainButton),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

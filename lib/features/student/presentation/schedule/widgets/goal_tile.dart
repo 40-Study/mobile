@@ -16,13 +16,17 @@ class GoalTile extends StatelessWidget {
 
   String _deriveCategory(String title) {
     final lower = title.toLowerCase();
-    if (lower.contains('quiz') || lower.contains('bài tập') || lower.contains('kiểm tra')) {
+    if (lower.contains('quiz') ||
+        lower.contains('bài tập') ||
+        lower.contains('kiểm tra')) {
       return 'Bài tập';
     }
     if (lower.contains('ôn') || lower.contains('review')) {
       return 'Ôn tập';
     }
-    if (lower.contains('bài') || lower.contains('video') || lower.contains('học')) {
+    if (lower.contains('bài') ||
+        lower.contains('video') ||
+        lower.contains('học')) {
       return 'Khóa học';
     }
     return 'Học tập';
@@ -39,7 +43,9 @@ class GoalTile extends StatelessWidget {
       case 'Học tập':
         return const Color(0xFF059669);
       default:
-        return const Color(0xFF6366F1); // Indigo cho các mục 'Khác' hoặc tự nhập
+        return const Color(
+          0xFF6366F1,
+        ); // Indigo cho các mục 'Khác' hoặc tự nhập
     }
   }
 
@@ -89,7 +95,9 @@ class GoalTile extends StatelessWidget {
               : cs.surfaceContainerLowest,
           border: Border.all(
             color: isDone
-                ? (isLight ? const Color(0xFFE2E8F0) : cs.outlineVariant.withValues(alpha: 0.3))
+                ? (isLight
+                      ? const Color(0xFFE2E8F0)
+                      : cs.outlineVariant.withValues(alpha: 0.3))
                 : cs.outlineVariant.withValues(alpha: 0.6),
             width: 0.8,
           ),
@@ -132,7 +140,11 @@ class GoalTile extends StatelessWidget {
                       ),
                     ),
                     child: isDone
-                        ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 15,
+                            color: Colors.white,
+                          )
                         : null,
                   ),
                   AppSpacing.hGap12,
@@ -145,37 +157,58 @@ class GoalTile extends StatelessWidget {
                         Text(
                           goal.title,
                           style: tt.bodyMedium?.copyWith(
-                            decoration: isDone ? TextDecoration.lineThrough : null,
+                            decoration: isDone
+                                ? TextDecoration.lineThrough
+                                : null,
                             decorationColor: const Color(0xFF94A3B8),
-                            color: isDone ? const Color(0xFF94A3B8) : cs.slate900,
-                            fontWeight: isDone ? FontWeight.w400 : FontWeight.w600,
+                            color: isDone
+                                ? const Color(0xFF94A3B8)
+                                : cs.slate900,
+                            fontWeight: isDone
+                                ? FontWeight.w400
+                                : FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                              decoration: BoxDecoration(
-                                color: catColor.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                category,
-                                style: TextStyle(
-                                  color: catColor,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 1.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: catColor.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  category,
+                                  style: TextStyle(
+                                    color: catColor,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
-                              isDone ? 'Đã hoàn thành' : 'Đang thực hiện',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDone ? const Color(0xFF059669) : cs.slate500,
-                                fontWeight: isDone ? FontWeight.w600 : FontWeight.w400,
+                            Flexible(
+                              child: Text(
+                                isDone ? 'Đã hoàn thành' : 'Đang thực hiện',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isDone
+                                      ? const Color(0xFF059669)
+                                      : cs.slate500,
+                                  fontWeight: isDone
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],

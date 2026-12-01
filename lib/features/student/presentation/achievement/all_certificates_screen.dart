@@ -5,41 +5,33 @@ import 'package:study/features/student/presentation/achievement/widgets/widgets.
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-// Certificate types for UI only
-enum CertificateStatus { completed, inProgress }
-
 enum CertificateCategory { all, design, programming, business, language }
 
+/// UI wrapper quanh [CertificateModel]. API `/me/certificates` chỉ trả chứng chỉ
+/// đã cấp → không có trạng thái "đang học"/tiến độ; field thiếu thì UI ẩn dòng.
 class CertificateData {
   const CertificateData({
-    required this.id,
-    required this.courseTitle,
-    required this.instructorName,
-    required this.status,
+    required this.source,
     required this.category,
     required this.color,
-    this.certificateNumber,
-    this.issueDate,
-    this.progress = 0,
-    this.totalLessons = 0,
-    this.completedLessons = 0,
-    this.duration,
   });
 
-  final String id;
-  final String courseTitle;
-  final String instructorName;
-  final CertificateStatus status;
+  final CertificateModel source;
   final CertificateCategory category;
   final Color color;
-  final String? certificateNumber;
-  final DateTime? issueDate;
-  final double progress;
-  final int totalLessons;
-  final int completedLessons;
-  final String? duration;
 
-  bool get isCompleted => status == CertificateStatus.completed;
+  String get id => source.id;
+  String? get courseTitle => _nonEmpty(source.courseTitle);
+  String? get instructorName => _nonEmpty(source.instructorName);
+  String? get certificateNumber => _nonEmpty(source.certificateNumber);
+  String? get certificateUrl => _nonEmpty(source.certificateUrl);
+  DateTime? get issueDate => source.issueDate;
+  bool get isValid => source.isValid;
+
+  static String? _nonEmpty(String? v) {
+    final t = v?.trim();
+    return t == null || t.isEmpty ? null : t;
+  }
 }
 
 class AllCertificatesScreen extends StatefulWidget {
@@ -60,8 +52,9 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
     CertificateCategory.language,
   ];
 
-  late final List<CertificateData> _allCertificates =
-      _mapCertificates(widget.certificates);
+  late final List<CertificateData> _allCertificates = _mapCertificates(
+    widget.certificates,
+  );
   late final PageController _pageController;
   late final ScrollController _categoryScrollController;
   final List<GlobalKey> _chipKeys = List.generate(5, (_) => GlobalKey());
@@ -124,12 +117,7 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
-    final completedCount = _allCertificates
-        .where((c) => c.status == CertificateStatus.completed)
-        .length;
-    final inProgressCount = _allCertificates
-        .where((c) => c.status == CertificateStatus.inProgress)
-        .length;
+    final issuedCount = _allCertificates.length;
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -139,7 +127,11 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
             // Top App Bar (Always visible)
             Padding(
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.xs,
+              ),
               child: Row(
                 children: [
                   AchievementBackButton(onTap: () => Navigator.pop(context)),
@@ -161,10 +153,7 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
                         top: AppSpacing.sm,
                         bottom: AppSpacing.md,
                       ),
-                      child: CertificatesHeroBanner(
-                        completedCount: completedCount,
-                        inProgressCount: inProgressCount,
-                      ),
+                      child: CertificatesHeroBanner(issuedCount: issuedCount),
                     ),
                   ),
 
@@ -185,6 +174,7 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
                     return _buildCategoryCertificateView(
                       _categories[index],
                       cs,
+                      l10n,
                     );
                   },
                 ),
@@ -239,84 +229,45 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
   Widget _buildCategoryCertificateView(
     CertificateCategory cat,
     ColorScheme cs,
+    AppLocalizations l10n,
   ) {
     final certificates = cat == CertificateCategory.all
         ? _allCertificates
         : _allCertificates.where((c) => c.category == cat).toList();
 
-    final completed = certificates
-        .where((c) => c.status == CertificateStatus.completed)
-        .toList();
-    final inProgress = certificates
-        .where((c) => c.status == CertificateStatus.inProgress)
-        .toList();
-
-    if (completed.isEmpty && inProgress.isEmpty) {
-      return _buildEmptyState(cs);
+    if (certificates.isEmpty) {
+      return _buildEmptyState(cs, l10n);
     }
 
-    return Builder(
-      builder: (context) {
-        return CustomScrollView(
-          key: PageStorageKey<String>('certificates_page_${cat.name}'),
-          slivers: [
-            const SliverToBoxAdapter(child: SizedBox(height: 16)),
-
-            // Completed Certificates
-            if (completed.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: SectionHeader(
-                  title: 'Chứng chỉ đã cấp',
-                  count: completed.length,
-                ),
+    return CustomScrollView(
+      key: PageStorageKey<String>('certificates_page_${cat.name}'),
+      slivers: [
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        SliverToBoxAdapter(
+          child: SectionHeader(
+            title: l10n.studentCertificateSectionIssued,
+            count: certificates.length,
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) => CertificateListCard(
+                certificate: certificates[index],
+                onTap: () =>
+                    _showCertificateDetail(context, certificates[index]),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) => CertificateListCard(
-                      certificate: completed[index],
-                      onTap: () => _showCertificateDetail(
-                          context, completed[index]),
-                    ),
-                    childCount: completed.length,
-                  ),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
-            ],
-
-            // In Progress Certificates
-            if (inProgress.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: SectionHeader(
-                  title: 'Chứng chỉ đang theo học',
-                  count: inProgress.length,
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) => CertificateListCard(
-                      certificate: inProgress[index],
-                      onTap: () => _showCertificateDetail(
-                          context, inProgress[index]),
-                    ),
-                    childCount: inProgress.length,
-                  ),
-                ),
-              ),
-            ],
-
-            const SliverToBoxAdapter(child: SizedBox(height: 80)),
-          ],
-        );
-      },
+              childCount: certificates.length,
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 80)),
+      ],
     );
   }
 
-  Widget _buildEmptyState(ColorScheme cs) {
+  Widget _buildEmptyState(ColorScheme cs, AppLocalizations l10n) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
@@ -340,9 +291,10 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
                 color: cs.slate400,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Chưa có chứng chỉ nào trong danh mục này',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              Text(
+                l10n.studentCertificateEmptyCategory,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -364,15 +316,8 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
   void _showCertificateDetail(BuildContext context, CertificateData cert) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CertificateDetailScreen(
-          certificate: CertificateModel(
-            id: cert.id,
-            courseTitle: cert.courseTitle,
-            instructorName: cert.instructorName,
-            issueDate: cert.issueDate,
-            certificateNumber: cert.certificateNumber,
-          ),
-        ),
+        // Truyền model gốc để màn chi tiết có đủ field thật.
+        builder: (_) => CertificateDetailScreen(certificate: cert.source),
       ),
     );
   }
@@ -388,26 +333,10 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
     return certs.asMap().entries.map((entry) {
       final i = entry.key;
       final c = entry.value;
-
-      final isCompleted = c.issueDate != null;
-      final status = isCompleted
-          ? CertificateStatus.completed
-          : CertificateStatus.inProgress;
-
-      final category = _mapCategory(c.courseTitle);
-
       return CertificateData(
-        id: c.id,
-        courseTitle: c.courseTitle ?? 'Khóa học',
-        instructorName: c.instructorName ?? 'Giảng viên ForteX',
-        status: status,
-        category: category,
+        source: c,
+        category: _mapCategory(c.courseTitle),
         color: colors[i % colors.length],
-        certificateNumber: c.certificateNumber ?? 'FTX-2026-${8800 + i}',
-        issueDate: c.issueDate,
-        progress: isCompleted ? 1.0 : 0.65,
-        totalLessons: 24,
-        completedLessons: isCompleted ? 24 : 16,
       );
     }).toList();
   }

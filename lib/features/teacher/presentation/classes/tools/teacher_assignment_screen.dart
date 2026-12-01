@@ -173,7 +173,8 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () async {
                         await Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+                          teacherRoute<void>(
+                            context,
                             builder: (_) => TeacherAssignmentDetail(
                               api: widget.api,
                               id: '${rows[i]['id']}',

@@ -1,41 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
+import 'certificate_links.dart';
+
 class CertificateTopBar extends StatelessWidget {
-  const CertificateTopBar({super.key, required this.onBack});
+  const CertificateTopBar({
+    super.key,
+    required this.onBack,
+    required this.certificate,
+    this.webBaseUrl,
+    this.launcher = launchCertificateUrl,
+  });
 
   final VoidCallback onBack;
+  final CertificateModel certificate;
+  final String? webBaseUrl;
+  final CertificateUrlLauncher launcher;
 
   @override
   Widget build(BuildContext context) {
+    final links = CertificateLinks(certificate, webBaseUrl: webBaseUrl);
+    final hasMore = links.pdfUri != null || links.canShare;
+
     return Padding(
       padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
       child: Row(
         children: [
           CertificateIconButton(icon: Icons.arrow_back_rounded, onTap: onBack),
           const Spacer(),
-          CertificateIconButton(icon: Icons.ios_share_rounded, onTap: () {}),
-          AppSpacing.hGap8,
-          CertificateIconButton(
-            icon: Icons.more_horiz_rounded,
-            onTap: () => _showMoreOptions(context),
-          ),
+          if (links.canShare)
+            CertificateIconButton(
+              key: const Key('certificate_top_share'),
+              icon: Icons.ios_share_rounded,
+              onTap: () => links.copyShareText(context),
+            ),
+          if (hasMore) ...[
+            AppSpacing.hGap8,
+            CertificateIconButton(
+              key: const Key('certificate_top_more'),
+              icon: Icons.more_horiz_rounded,
+              onTap: () => _showMoreOptions(context, links),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  void _showMoreOptions(BuildContext context) {
+  void _showMoreOptions(BuildContext context, CertificateLinks links) {
     final cs = Theme.of(context).colorScheme;
+    final pdf = links.pdfUri;
 
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
-      builder: (context) => Padding(
+      builder: (sheetContext) => Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -49,26 +75,25 @@ class CertificateTopBar extends StatelessWidget {
               ),
             ),
             AppSpacing.vGap24,
-            CertificateMoreOption(
-              icon: Icons.download_rounded,
-              label: AppLocalizations.of(context)!.downloadPdf,
-              onTap: () => Navigator.pop(context),
-            ),
-            CertificateMoreOption(
-              icon: Icons.link_rounded,
-              label: AppLocalizations.of(context)!.copyLink,
-              onTap: () => Navigator.pop(context),
-            ),
-            CertificateMoreOption(
-              icon: Icons.qr_code_rounded,
-              label: AppLocalizations.of(context)!.showQrCode,
-              onTap: () => Navigator.pop(context),
-            ),
-            CertificateMoreOption(
-              icon: Icons.report_outlined,
-              label: AppLocalizations.of(context)!.reportIssue,
-              onTap: () => Navigator.pop(context),
-            ),
+            // QR / báo lỗi chưa có backend nên không hiện
+            if (pdf != null)
+              CertificateMoreOption(
+                icon: Icons.download_rounded,
+                label: AppLocalizations.of(sheetContext)!.downloadPdf,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  CertificateLinks.open(context, pdf, launcher);
+                },
+              ),
+            if (links.canShare)
+              CertificateMoreOption(
+                icon: Icons.link_rounded,
+                label: links.copyLabel(AppLocalizations.of(sheetContext)!),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  links.copyShareText(context);
+                },
+              ),
             AppSpacing.vGap16,
           ],
         ),
@@ -78,7 +103,11 @@ class CertificateTopBar extends StatelessWidget {
 }
 
 class CertificateIconButton extends StatelessWidget {
-  const CertificateIconButton({super.key, required this.icon, required this.onTap});
+  const CertificateIconButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+  });
 
   final IconData icon;
   final VoidCallback onTap;

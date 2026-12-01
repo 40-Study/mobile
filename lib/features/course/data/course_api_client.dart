@@ -16,8 +16,7 @@ abstract class CourseApiClient {
     @Query('page_size') int pageSize = 20,
     @Query('category_id') String? categoryId,
     @Query('level') String? level,
-    @Query('search') String? search,
-    @Query('sort_by') String? sortBy,
+    @Query('keyword') String? keyword,
     @Query('is_free') bool? isFree,
   });
 
@@ -121,6 +120,11 @@ abstract class CourseApiClient {
   @DELETE('/api/lessons/{id}')
   Future<HttpResponse<dynamic>> deleteLesson(@Path('id') String id);
 
+  @GET('/api/lessons/{lessonId}/attachments')
+  Future<HttpResponse<dynamic>> getLessonAttachments(
+    @Path('lessonId') String lessonId,
+  );
+
   // LESSON CONTENT
 
   /// Tạo nội dung lesson
@@ -199,12 +203,13 @@ abstract class CourseApiClient {
 
   // REVIEW
 
-  /// Lấy reviews của khóa học (public)
+  /// Lấy reviews của khóa học (public); `user_id` để server trả `user_reaction`
   @GET('/api/courses/{courseId}/reviews')
   Future<HttpResponse<dynamic>> getCourseReviews(
     @Path('courseId') String courseId, {
     @Query('page') int page = 1,
-    @Query('page_size') int pageSize = 20,
+    @Query('page_size') int pageSize = 10,
+    @Query('user_id') String? userId,
   });
 
   /// Tạo review mới

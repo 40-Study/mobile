@@ -19,6 +19,7 @@ class RoleAppHeader extends StatelessWidget {
     this.onAvatarTap,
     this.backgroundColor,
     this.showNotification = true,
+    this.hasUnreadNotifications = false,
     this.showAvatar = true,
     this.iconBackgroundColor,
     this.iconColor,
@@ -57,6 +58,9 @@ class RoleAppHeader extends StatelessWidget {
 
   /// Có hiển thị chuông thông báo hay không
   final bool showNotification;
+
+  /// Chấm đỏ theo unread_count server; caller truyền vào, mặc định tắt
+  final bool hasUnreadNotifications;
 
   /// Có hiển thị avatar hay không
   final bool showAvatar;
@@ -159,6 +163,7 @@ class RoleAppHeader extends StatelessWidget {
               // Chuông thông báo
               if (showNotification) ...[
                 Badge(
+                  isLabelVisible: hasUnreadNotifications,
                   backgroundColor: AchievementColors.red,
                   smallSize: 8,
                   child: IconButton(
