@@ -24,6 +24,14 @@
 | 13 | 🟢 | Danh sách diễn đàn không trả trạng thái vote của người đang xem | Diễn đàn |
 | 14 | 🟢 | Không có API đánh giá theo giảng viên | Hồ sơ giảng viên |
 | 15 | 🟢 | Tìm kiếm chỉ trả khoá học, không có bài học / quiz | Tìm kiếm |
+| 16 | 🟢 | Cài đặt thông báo được lưu nhưng không được áp dụng khi gửi | Thông báo |
+| 17 | 🟠 | Chứng chỉ không bao giờ có `certificate_url` (không tải/in được PDF) | Chứng chỉ |
+| 18 | 🟠 | Push chat livestream thiếu người gửi; không có sự kiện ghim/xoá | Livestream |
+| 19 | 🔴 | Tên người tham gia livestream do client tự khai, giả mạo được | Livestream / Bảo mật |
+| 20 | 🟠 | Khoá bảng trắng chặn cả sự kiện của giáo viên | Livestream |
+| 21 | 🟠 | Tin nhắn mới không phát lên kênh cá nhân `user:<id>` | Tin nhắn |
+| 22 | 🟢 | Tin nhắn: không gửi được ảnh/tệp; bỏ reaction emoji trên path có thể không khớp | Tin nhắn |
+| 23 | 🟢 | Lỗi nhóm học không có `code`; thiếu API huỷ yêu cầu tham gia | Nhóm |
 
 ---
 
@@ -207,3 +215,59 @@
 ---
 
 **Liên quan:** kế hoạch và trạng thái mobile ở `docs/STUDENT_WEB_PARITY_PLAN.md`; kịch bản kiểm tra tay ở `docs/QA_MANUAL_UI_SCRIPT.md`.
+
+## 16. 🟢 [API] Cài đặt thông báo được lưu nhưng không được áp dụng khi gửi
+
+- **Nền tảng:** API (`GET/PUT /api/notifications/settings`, `internal/router/notification_router.go:17-18`)
+- **Kết quả mong đợi:** Khi người dùng tắt một loại thông báo (vd `push_course_updates`, `email_promotions`), backend không gửi loại đó nữa.
+- **Kết quả thực tế:** Giá trị chỉ được lưu và trả về (`notification_service.go` Get/Update); không nơi gửi thông báo nào đọc các field này.
+- **Mobile hiện tại:** Ẩn các công tắc thông báo trong Cài đặt để không hiển thị lựa chọn không có tác dụng. Backend áp dụng xong thì mobile nối lại.
+
+## 17. 🟠 [API] Chứng chỉ không bao giờ có `certificate_url` (không tải/in được PDF)
+
+- **Nền tảng:** API (danh sách/chi tiết chứng chỉ của học sinh)
+- **Kết quả mong đợi:** Chứng chỉ đã cấp có `certificate_url` (link https tới file PDF) để tải, in và gắn vào LinkedIn.
+- **Kết quả thực tế:** `certificate_service.go:448` chỉ copy field từ model; không có code nào sinh hoặc gán `certificate_url`, nên giá trị luôn rỗng.
+- **Mobile hiện tại:** Ẩn nút Tải xuống / In / Tải PDF khi không có URL; LinkedIn dùng link xác thực công khai thay cho PDF.
+
+## 18. 🟠 [API] Push chat livestream thiếu người gửi; không có sự kiện ghim/xoá
+
+- **Khu vực:** Livestream
+- **Kết quả mong đợi:** Đẩy đủ `ChatMessageResponseDTO` (`user_id`, `user_name`, `is_pinned`, `created_at`) và thêm sự kiện realtime cho ghim / bỏ ghim / xoá tin.
+- **Kết quả thực tế:** `lk-chat-message` (`chat_service.go:110`) chỉ có `{id, timestamp, message}`.
+- **Mobile hiện tại:** Mobile coi push là tín hiệu, gọi lại REST (throttle 3s) để lấy tên và trạng thái ghim.
+
+## 19. 🔴 [API] Tên người tham gia livestream do client tự khai, giả mạo được
+
+- **Khu vực:** Livestream / Bảo mật
+- **Kết quả mong đợi:** Lấy tên từ hồ sơ người dùng khi cấp token (bỏ qua tên client gửi), và thêm `user_name` vào roster.
+- **Kết quả thực tế:** Token LiveKit ký bằng `Name: req.Name` lấy từ body `/join` (`livestream_service.go` ~847); roster `GET /livestream/:id/participants` không có `user_name`.
+- **Mobile hiện tại:** Chat chỉ dùng tên từ REST; danh sách người tham gia vẫn phải dùng tên LiveKit, nhãn vai trò lấy từ host/roster.
+
+## 20. 🟠 [API] Khoá bảng trắng chặn cả sự kiện của giáo viên
+
+- **Khu vực:** Livestream
+- **Kết quả mong đợi:** Cho người quản trị buổi phát sự kiện khi bảng khoá; server tự tăng `version` khi lưu snapshot.
+- **Kết quả thực tế:** `BroadcastEvent` trả nil khi bảng khoá (`whiteboard_service.go:137`), kể cả với host/người quản trị buổi; snapshot web lưu không kèm `version` nên version về 0.
+- **Mobile hiện tại:** Học sinh thấy nét giáo viên (mobile) khi tải lại snapshot; mobile đã tránh tải lại lặp.
+
+## 21. 🟠 [API] Tin nhắn mới không phát lên kênh cá nhân `user:<id>`
+
+- **Khu vực:** Tin nhắn
+- **Kết quả mong đợi:** Phát sự kiện tin mới / hội thoại mới lên `user:<id>` của từng thành viên; tạo notification khi có tin mới.
+- **Kết quả thực tế:** `conversation_message` chỉ phát vào `conversation:<id>`; hội thoại mới do người khác tạo không đến được client cho tới khi làm mới. Không có thông báo khi có tin mới.
+- **Mobile hiện tại:** Mobile subscribe từng hội thoại đã tải + poll 60s.
+
+## 22. 🟢 [API] Tin nhắn: không gửi được ảnh/tệp; bỏ reaction emoji trên path có thể không khớp
+
+- **Khu vực:** Tin nhắn
+- **Kết quả mong đợi:** Thêm API đính kèm cho tin nhắn; chuyển emoji sang query/body hoặc bật giải mã path.
+- **Kết quả thực tế:** `POST /api/attachments/upload` trả 501, `SendMessageRequest` không có trường đính kèm; `DELETE …/reactions/:emoji` để emoji trên path, Fiber không giải mã percent-encoding mặc định.
+- **Mobile hiện tại:** Mobile không có nút gửi ảnh; tin có đính kèm hiện 'Đã gửi một tệp đính kèm'.
+
+## 23. 🟢 [API] Lỗi nhóm học không có `code`; thiếu API huỷ yêu cầu tham gia
+
+- **Khu vực:** Nhóm
+- **Kết quả mong đợi:** Thêm `code` cho các lỗi nhóm; thêm route huỷ yêu cầu tham gia.
+- **Kết quả thực tế:** Leave/remove/ban/reject/update trả 400 kèm câu tiếng Anh, không có `code`; không có route huỷ yêu cầu tham gia.
+- **Mobile hiện tại:** Mobile khớp theo câu tiếng Anh như web; trạng thái 'Đã gửi yêu cầu' chỉ là ghi chú.
