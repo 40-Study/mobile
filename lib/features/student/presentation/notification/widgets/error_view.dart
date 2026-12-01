@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class ErrorView extends StatelessWidget {
@@ -29,7 +30,7 @@ class ErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Không thể tải thông báo',
+              AppLocalizations.of(context)!.studentNotifLoadError,
               style: tt.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -43,7 +44,7 @@ class ErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),

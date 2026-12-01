@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class MonthSummary extends StatelessWidget {
@@ -37,7 +38,10 @@ class MonthSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tháng ${currentMonth.month}/${currentMonth.year}',
+                AppLocalizations.of(context)!.studentScheduleMonthYear(
+                  currentMonth.month,
+                  currentMonth.year,
+                ),
                 style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.slate900,
@@ -45,10 +49,10 @@ class MonthSummary extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '$eventCount ngày có lịch học',
-                style: tt.bodySmall?.copyWith(
-                  color: cs.slate500,
-                ),
+                AppLocalizations.of(
+                  context,
+                )!.studentScheduleMonthEventDays(eventCount),
+                style: tt.bodySmall?.copyWith(color: cs.slate500),
               ),
             ],
           ),

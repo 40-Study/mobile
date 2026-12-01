@@ -4,6 +4,7 @@ import 'package:study/features/student/bloc/notification/notification_bloc.dart'
 import 'package:study/features/student/bloc/notification/notification_event.dart';
 import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/notification/notification_navigation.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class NotificationTile extends StatelessWidget {
@@ -94,7 +95,10 @@ class NotificationTile extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          _formatTime(notification.createdAt),
+                          _formatTime(
+                            AppLocalizations.of(context)!,
+                            notification.createdAt,
+                          ),
                           style: tt.labelSmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -156,14 +160,14 @@ class NotificationTile extends StatelessWidget {
     }
   }
 
-  String _formatTime(DateTime time) {
+  String _formatTime(AppLocalizations l10n, DateTime time) {
     final now = DateTime.now();
     final diff = now.difference(time);
 
-    if (diff.inMinutes < 1) return 'Vừa xong';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} phút';
-    if (diff.inHours < 24) return '${diff.inHours} giờ';
-    if (diff.inDays < 7) return '${diff.inDays} ngày';
+    if (diff.inMinutes < 1) return l10n.studentNotesJustNow;
+    if (diff.inMinutes < 60) return l10n.studentNotifMinutesAgo(diff.inMinutes);
+    if (diff.inHours < 24) return l10n.studentNotifHoursAgo(diff.inHours);
+    if (diff.inDays < 7) return l10n.studentNotifDaysAgo(diff.inDays);
     return '${time.day}/${time.month}';
   }
 

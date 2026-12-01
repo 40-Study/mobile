@@ -102,11 +102,10 @@ class CertificateListCard extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   l10n.studentCertificateCardTag,
-                                  style: TextStyle(
+                                  style: tt.labelSmall?.copyWith(
                                     color: isDark
                                         ? cs.primary
                                         : const Color(0xFF3D5FC4),
-                                    fontSize: 10,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.6,
                                   ),
@@ -154,11 +153,10 @@ class CertificateListCard extends StatelessWidget {
                                   isValid
                                       ? l10n.studentCertificateValidBadge
                                       : l10n.studentCertificateInvalidBadge,
-                                  style: TextStyle(
+                                  style: tt.labelSmall?.copyWith(
                                     color: isValid
                                         ? const Color(0xFFB45309)
                                         : cs.onErrorContainer,
-                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.4,
                                   ),
@@ -178,10 +176,9 @@ class CertificateListCard extends StatelessWidget {
                   Text(
                     certificate.courseTitle ??
                         l10n.studentCertificateCourseFallback,
-                    style: tt.titleSmall?.copyWith(
+                    style: tt.titleMedium?.copyWith(
                       color: cs.slate900,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15.5,
                       height: 1.35,
                     ),
                     maxLines: 2,
@@ -221,10 +218,8 @@ class CertificateListCard extends StatelessWidget {
                                         l10n.studentCertificateInstructor(
                                           instructor,
                                         ),
-                                        style: TextStyle(
+                                        style: tt.labelMedium?.copyWith(
                                           color: cs.slate700,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -246,9 +241,9 @@ class CertificateListCard extends StatelessWidget {
                                       const SizedBox(width: 5),
                                       Text(
                                         issueDateStr,
-                                        style: const TextStyle(
-                                          color: Color(0xFF64748B),
-                                          fontSize: 11,
+                                        style: tt.labelSmall?.copyWith(
+                                          color: const Color(0xFF64748B),
+                                          fontWeight: FontWeight.w400,
                                         ),
                                       ),
                                     ],
@@ -263,10 +258,10 @@ class CertificateListCard extends StatelessWidget {
                                       Flexible(
                                         child: Text(
                                           certId,
-                                          style: const TextStyle(
-                                            color: Color(0xFF94A3B8),
-                                            fontSize: 10.5,
+                                          style: tt.labelSmall?.copyWith(
+                                            color: const Color(0xFF94A3B8),
                                             fontFamily: 'monospace',
+                                            fontWeight: FontWeight.w400,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -388,11 +383,10 @@ class CertificateListCard extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Text(
                                   l10n.details,
-                                  style: TextStyle(
+                                  style: tt.labelMedium?.copyWith(
                                     color: isDark
                                         ? cs.primary
                                         : const Color(0xFF3D5FC4),
-                                    fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

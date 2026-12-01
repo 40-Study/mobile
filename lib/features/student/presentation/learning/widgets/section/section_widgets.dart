@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class SectionCard extends StatelessWidget {
@@ -28,7 +29,9 @@ class SectionCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final isLight = Theme.of(context).brightness == Brightness.light;
     final lessons = section.lessons ?? [];
-    final completedCount = lessons.where((l) => l.progress?.status == 'completed').length;
+    final completedCount = lessons
+        .where((l) => l.progress?.status == 'completed')
+        .length;
     final progress = lessons.isEmpty ? 0.0 : completedCount / lessons.length;
 
     return Container(
@@ -54,7 +57,9 @@ class SectionCard extends StatelessWidget {
             onTap: onToggle,
             borderRadius: BorderRadius.vertical(
               top: const Radius.circular(AppRadius.lg),
-              bottom: isExpanded ? Radius.zero : const Radius.circular(AppRadius.lg),
+              bottom: isExpanded
+                  ? Radius.zero
+                  : const Radius.circular(AppRadius.lg),
             ),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -70,10 +75,9 @@ class SectionCard extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       '${sectionIndex + 1}',
-                      style: TextStyle(
+                      style: tt.titleMedium?.copyWith(
                         color: cs.primary,
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
                       ),
                     ),
                   ),
@@ -83,7 +87,10 @@ class SectionCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Buổi ${sectionIndex + 1}: ${section.title}',
+                          AppLocalizations.of(context)!.studentSectionTitle(
+                            sectionIndex + 1,
+                            section.title,
+                          ),
                           style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.slate900,
@@ -95,27 +102,40 @@ class SectionCard extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              '${lessons.length} bài • ${section.totalDurationMins} phút',
+                              AppLocalizations.of(
+                                context,
+                              )!.studentSectionSummary(
+                                lessons.length,
+                                section.totalDurationMins,
+                              ),
                               style: tt.bodySmall?.copyWith(color: cs.slate500),
                             ),
                             if (completedCount > 0) ...[
                               AppSpacing.hGap8,
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: progress >= 1
                                       ? const Color(0xFFECFDF5)
                                       : cs.primaryContainer,
-                                  borderRadius: BorderRadius.circular(AppRadius.full),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.full,
+                                  ),
                                 ),
                                 child: Text(
-                                  progress >= 1 ? 'Hoàn thành' : '$completedCount/${lessons.length}',
-                                  style: TextStyle(
+                                  progress >= 1
+                                      ? AppLocalizations.of(
+                                          context,
+                                        )!.lessonCompleted
+                                      : '$completedCount/${lessons.length}',
+                                  style: tt.labelSmall?.copyWith(
                                     color: progress >= 1
                                         ? const Color(0xFF059669)
                                         : cs.primary,
                                     fontWeight: FontWeight.w700,
-                                    fontSize: 10,
                                   ),
                                 ),
                               ),
@@ -129,10 +149,12 @@ class SectionCard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: progress,
                               minHeight: 5,
-                              backgroundColor:
-                                  cs.outlineVariant.withValues(alpha: 0.25),
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(cs.primary),
+                              backgroundColor: cs.outlineVariant.withValues(
+                                alpha: 0.25,
+                              ),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                cs.primary,
+                              ),
                             ),
                           ),
                         ],
@@ -141,7 +163,9 @@ class SectionCard extends StatelessWidget {
                   ),
                   AppSpacing.hGap8,
                   Icon(
-                    isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                    isExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
                     color: cs.slate400,
                   ),
                 ],
@@ -151,7 +175,11 @@ class SectionCard extends StatelessWidget {
           if (isExpanded && lessons.isNotEmpty)
             Container(
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3))),
+                border: Border(
+                  top: BorderSide(
+                    color: cs.outlineVariant.withValues(alpha: 0.3),
+                  ),
+                ),
               ),
               child: Column(
                 children: lessons.asMap().entries.map((entry) {
@@ -159,8 +187,10 @@ class SectionCard extends StatelessWidget {
                   final lesson = entry.value;
                   final globalIndex = globalStartIndex + lessonIndex;
                   // Bài đầu tiên luôn mở, các bài sau phải chờ bài trước hoàn thành
-                  final isLocked = globalIndex > 0 &&
-                      allLessons[globalIndex - 1].progress?.status != 'completed';
+                  final isLocked =
+                      globalIndex > 0 &&
+                      allLessons[globalIndex - 1].progress?.status !=
+                          'completed';
                   return SectionLessonItem(
                     lessonIndex: lessonIndex,
                     lesson: lesson,
@@ -216,13 +246,24 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
         InkWell(
           onTap: hasContents
               ? () => setState(() => _isExpanded = !_isExpanded)
-              : widget.isLocked ? null : widget.onTap,
+              : widget.isLocked
+              ? null
+              : widget.onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
             decoration: BoxDecoration(
-              color: isInProgress ? const Color(0xFFEFF6FF).withValues(alpha: 0.5) : null,
+              color: isInProgress
+                  ? const Color(0xFFEFF6FF).withValues(alpha: 0.5)
+                  : null,
               border: !widget.isLast && !_isExpanded
-                  ? Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2)))
+                  ? Border(
+                      bottom: BorderSide(
+                        color: cs.outlineVariant.withValues(alpha: 0.2),
+                      ),
+                    )
                   : null,
             ),
             child: Row(
@@ -238,7 +279,10 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Bài ${lessonIndex + 1}. ${lesson.title}',
+                        AppLocalizations.of(context)!.studentLessonIndexedTitle(
+                          lessonIndex + 1,
+                          lesson.title,
+                        ),
                         style: tt.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: widget.isLocked ? cs.slate400 : cs.slate900,
@@ -250,13 +294,20 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
                         children: [
                           if (hasContents) ...[
                             Text(
-                              '${contents.length} bài học nhỏ',
+                              AppLocalizations.of(
+                                context,
+                              )!.studentLessonSubContents(contents.length),
                               style: tt.bodySmall?.copyWith(color: cs.slate500),
                             ),
-                            Text(' • ', style: tt.bodySmall?.copyWith(color: cs.slate500)),
+                            Text(
+                              ' • ',
+                              style: tt.bodySmall?.copyWith(color: cs.slate500),
+                            ),
                           ],
                           Text(
-                            '${lesson.durationMinutes} phút',
+                            AppLocalizations.of(
+                              context,
+                            )!.studentMinutes(lesson.durationMinutes),
                             style: tt.bodySmall?.copyWith(color: cs.slate500),
                           ),
                         ],
@@ -266,38 +317,45 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
                 ),
                 if (hasContents)
                   Icon(
-                    _isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                    _isExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
                     color: cs.slate500,
                     size: 22,
                   )
                 else ...[
                   if (isCompleted)
-                    const Text(
-                      'Hoàn thành',
-                      style: TextStyle(
-                        color: Color(0xFF059669),
-                        fontSize: 11,
+                    Text(
+                      AppLocalizations.of(context)!.lessonCompleted,
+                      style: tt.labelSmall?.copyWith(
+                        color: const Color(0xFF059669),
                         fontWeight: FontWeight.w700,
                       ),
                     )
                   else if (isInProgress)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: cs.primaryContainer,
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                       child: Text(
                         '${(lesson.progress?.progressPercentage ?? 0).toStringAsFixed(0)}%',
-                        style: TextStyle(
+                        style: tt.labelSmall?.copyWith(
                           color: cs.primary,
                           fontWeight: FontWeight.w700,
-                          fontSize: 11,
                         ),
                       ),
                     ),
                   AppSpacing.hGap4,
-                  Icon(Icons.chevron_right_rounded, size: 18, color: cs.slate400),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: cs.slate400,
+                  ),
                 ],
               ],
             ),
@@ -307,7 +365,12 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
           Container(
             margin: const EdgeInsets.only(left: AppSpacing.xl + AppSpacing.md),
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3), width: 2)),
+              border: Border(
+                left: BorderSide(
+                  color: cs.outlineVariant.withValues(alpha: 0.3),
+                  width: 2,
+                ),
+              ),
             ),
             child: Column(
               children: contents.asMap().entries.map((entry) {
@@ -317,7 +380,10 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
                 return InkWell(
                   onTap: widget.isLocked ? null : widget.onTap,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.sm,
+                    ),
                     child: Row(
                       children: [
                         Container(
@@ -329,9 +395,11 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
                           ),
                           alignment: Alignment.center,
                           child: Icon(
-                            content.type == 'video' ? Icons.play_arrow_rounded :
-                            content.type == 'exercise' ? Icons.edit_note_rounded :
-                            Icons.article_outlined,
+                            content.type == 'video'
+                                ? Icons.play_arrow_rounded
+                                : content.type == 'exercise'
+                                ? Icons.edit_note_rounded
+                                : Icons.article_outlined,
                             size: 12,
                             color: cs.onSurfaceVariant,
                           ),
@@ -340,14 +408,20 @@ class _SectionLessonItemState extends State<SectionLessonItem> {
                         Expanded(
                           child: Text(
                             '${lessonIndex + 1}.${contentIndex + 1} ${content.title}',
-                            style: tt.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+                            style: tt.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Text(
-                          '${durationMins > 0 ? durationMins : 1} phút',
-                          style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                          AppLocalizations.of(context)!.studentMinutes(
+                            durationMins > 0 ? durationMins : 1,
+                          ),
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),

@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:study/data/daily_goals_storage.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+
+/// Map category đã lưu (vi cố định) sang nhãn l10n; tên tự nhập giữ nguyên.
+String goalCategoryLabel(AppLocalizations l10n, String category) {
+  return switch (category) {
+    'Học tập' => l10n.studentGoalCategoryStudy,
+    'Bài tập' => l10n.studentGoalCategoryExercise,
+    'Khóa học' => l10n.studentGoalCategoryCourse,
+    'Ôn tập' => l10n.studentGoalCategoryReview,
+    'Khác' => l10n.studentGoalCategoryOther,
+    _ => category,
+  };
+}
 
 class GoalTile extends StatelessWidget {
   const GoalTile({
@@ -59,6 +72,7 @@ class GoalTile extends StatelessWidget {
         ? goal.category
         : _deriveCategory(goal.title);
     final catColor = _categoryColor(category);
+    final l10n = AppLocalizations.of(context)!;
 
     return Dismissible(
       key: Key(goal.id),
@@ -71,19 +85,19 @@ class GoalTile extends StatelessWidget {
           color: const Color(0xFFEF4444),
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Text(
-              'Xóa mục tiêu',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
+              l10n.studentGoalDelete,
+              style: tt.titleSmall?.copyWith(color: Colors.white),
             ),
-            SizedBox(width: 8),
-            Icon(Icons.delete_outline_rounded, size: 20, color: Colors.white),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.delete_outline_rounded,
+              size: 20,
+              color: Colors.white,
+            ),
           ],
         ),
       ),
@@ -183,11 +197,9 @@ class GoalTile extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  category,
-                                  style: TextStyle(
+                                  goalCategoryLabel(l10n, category),
+                                  style: tt.labelSmall?.copyWith(
                                     color: catColor,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -197,9 +209,10 @@ class GoalTile extends StatelessWidget {
                             const SizedBox(width: 8),
                             Flexible(
                               child: Text(
-                                isDone ? 'Đã hoàn thành' : 'Đang thực hiện',
-                                style: TextStyle(
-                                  fontSize: 11,
+                                isDone
+                                    ? l10n.studentGoalStatusDone
+                                    : l10n.studentGoalStatusInProgress,
+                                style: tt.labelSmall?.copyWith(
                                   color: isDone
                                       ? const Color(0xFF059669)
                                       : cs.slate500,

@@ -6,6 +6,7 @@ import 'package:study/features/student/bloc/course_detail/course_detail_event.da
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/thumbnail_placeholder.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class RecommendationCard extends StatelessWidget {
@@ -85,17 +86,14 @@ class RecommendationCard extends StatelessWidget {
                             ),
                             child: Text(
                               course.level!,
-                              style: tt.labelSmall?.copyWith(
-                                color: cs.primary,
-                                fontSize: 10,
-                              ),
+                              style: tt.labelSmall?.copyWith(color: cs.primary),
                             ),
                           ),
                           const Spacer(),
                         ],
                         if (course.isFree)
                           Text(
-                            'Miễn phí',
+                            AppLocalizations.of(context)!.studentInstructorFree,
                             style: tt.labelSmall?.copyWith(
                               color: Colors.green,
                               fontWeight: FontWeight.w600,
@@ -125,8 +123,9 @@ class RecommendationCard extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => diContainer<CourseDetailBloc>()
-            ..add(CourseDetailStarted(course.id, isEnrollment: false)),
+          create: (_) =>
+              diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(course.id, isEnrollment: false)),
           child: const CourseDetailScreen(),
         ),
       ),

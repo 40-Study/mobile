@@ -172,7 +172,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildContent(BuildContext context, HomeSuccess state) {
     final activeScheduleId = _activeScheduleId(state.scheduleItems);
-    final firstName = _firstName(widget.userName);
+    final l10n = AppLocalizations.of(context)!;
+    final firstName = _firstName(l10n, widget.userName);
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -196,12 +197,11 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${_greeting()}, $firstName',
+                  '${_greeting(l10n)}, $firstName',
                   style: tt.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.slate900,
                     letterSpacing: -0.5,
-                    fontSize: 26,
                   ),
                 ),
                 AppSpacing.vGap12,
@@ -290,8 +290,8 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Lịch học hôm nay',
-          actionLabel: 'Xem tất cả',
+          title: AppLocalizations.of(context)!.studentHomeScheduleTodayTitle,
+          actionLabel: AppLocalizations.of(context)!.viewAll,
           onActionTap: () => widget.onNavigateToTab?.call(2),
         ),
         AppSpacing.vGap12,
@@ -299,10 +299,14 @@ class _HomeScreenState extends State<HomeScreen> {
           items: state.scheduleItems.map((item) {
             final subtitle =
                 (item.instructorName != null && item.instructorName!.isNotEmpty)
-                ? 'GV: ${item.instructorName}'
+                ? AppLocalizations.of(
+                    context,
+                  )!.studentScheduleTeacherShort(item.instructorName!)
                 : (item.location != null && item.location!.isNotEmpty
                       ? item.location!
-                      : 'Tự học trực tuyến');
+                      : AppLocalizations.of(
+                          context,
+                        )!.studentScheduleSelfStudyOnline);
             return ScheduleTimelineItemData(
               time: _formatTimeRange(item.startTime, item.endTime),
               title: item.title,
@@ -323,9 +327,9 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Mục tiêu hôm nay',
+          title: AppLocalizations.of(context)!.studentGoalsTodayTitle,
           iconColor: cs.secondary,
-          actionLabel: 'Xem tất cả',
+          actionLabel: AppLocalizations.of(context)!.viewAll,
           onActionTap: () => widget.onNavigateToTab?.call(2),
         ),
         AppSpacing.vGap12,
@@ -364,9 +368,11 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
-          title: 'Thành tựu tuần này',
+          title: AppLocalizations.of(
+            context,
+          )!.studentHomeWeeklyAchievementsTitle,
           iconColor: cs.tertiary,
-          actionLabel: 'Xem tất cả',
+          actionLabel: AppLocalizations.of(context)!.viewAll,
           onActionTap: () => widget.onNavigateToTab?.call(3),
         ),
         AppSpacing.vGap12,
@@ -589,16 +595,18 @@ class _HomeScreenState extends State<HomeScreen> {
     return current?.id ?? next?.id;
   }
 
-  String _greeting() {
+  String _greeting(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
-    if (hour < 11) return 'Chào buổi sáng';
-    if (hour < 18) return 'Chào buổi chiều';
-    return 'Chào buổi tối';
+    if (hour < 11) return l10n.goodMorning;
+    if (hour < 18) return l10n.goodAfternoon;
+    return l10n.goodEvening;
   }
 
-  String _firstName(String? name) {
+  String _firstName(AppLocalizations l10n, String? name) {
     final normalized = name?.trim();
-    if (normalized == null || normalized.isEmpty) return 'bạn';
+    if (normalized == null || normalized.isEmpty) {
+      return l10n.studentHomeGreetingFallbackName;
+    }
     return normalized.split(RegExp(r'\s+')).last;
   }
 }

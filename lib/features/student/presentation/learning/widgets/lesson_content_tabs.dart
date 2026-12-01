@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class LessonContentTabs extends StatelessWidget {
@@ -14,6 +15,7 @@ class LessonContentTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
     return Container(
@@ -41,10 +43,9 @@ class LessonContentTabs extends StatelessWidget {
                   border: isSelected ? Border.all(color: cs.outline) : null,
                 ),
                 child: Text(
-                  _tabLabel(tab),
+                  _tabLabel(AppLocalizations.of(context)!, tab),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: tt.bodyMedium?.copyWith(
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     color: isSelected ? cs.primary : cs.onSurfaceVariant,
                   ),
@@ -57,12 +58,12 @@ class LessonContentTabs extends StatelessWidget {
     );
   }
 
-  String _tabLabel(LessonContentTab tab) {
+  String _tabLabel(AppLocalizations l10n, LessonContentTab tab) {
     return switch (tab) {
-      LessonContentTab.video => 'Video',
-      LessonContentTab.documents => 'Tài liệu',
-      LessonContentTab.quiz => 'Bài tập',
-      LessonContentTab.notes => 'Ghi chú',
+      LessonContentTab.video => l10n.studentLessonContentTypeVideo,
+      LessonContentTab.documents => l10n.studentLessonTabDocuments,
+      LessonContentTab.quiz => l10n.studentLessonTabExercises,
+      LessonContentTab.notes => l10n.studentLessonTabNotes,
     };
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Score ring cho result screen
 class ScoreCircle extends StatelessWidget {
@@ -71,7 +72,7 @@ class ScoreCircle extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'Điểm số',
+                AppLocalizations.of(context)!.studentQuizScoreLabel,
                 style: tt.labelSmall?.copyWith(
                   color: cs.onSurfaceVariant,
                   fontWeight: FontWeight.w600,

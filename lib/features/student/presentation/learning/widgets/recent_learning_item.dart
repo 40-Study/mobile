@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class RecentLearningItem extends StatelessWidget {
@@ -75,7 +76,7 @@ class RecentLearningItem extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          course?.title ?? 'Khóa học',
+                          course?.title ?? AppLocalizations.of(context)!.course,
                           style: tt.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.slate900,
@@ -85,8 +86,16 @@ class RecentLearningItem extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${course?.categoryName ?? "Khóa học"} • '
-                          '${course?.instructorName ?? "Giảng viên"}',
+                          AppLocalizations.of(
+                            context,
+                          )!.studentCourseCategoryInstructor(
+                            course?.categoryName ??
+                                AppLocalizations.of(context)!.course,
+                            course?.instructorName ??
+                                AppLocalizations.of(
+                                  context,
+                                )!.studentInstructorFallbackName,
+                          ),
                           style: tt.bodySmall?.copyWith(color: cs.slate500),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -108,11 +117,10 @@ class RecentLearningItem extends StatelessWidget {
                           color: const Color(0xFFECFDF5),
                           borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
-                        child: const Text(
-                          'Đã hoàn thành',
-                          style: TextStyle(
-                            color: Color(0xFF059669),
-                            fontSize: 11,
+                        child: Text(
+                          AppLocalizations.of(context)!.completed,
+                          style: tt.labelSmall?.copyWith(
+                            color: const Color(0xFF059669),
                             fontWeight: FontWeight.w700,
                           ),
                           maxLines: 1,
@@ -132,10 +140,14 @@ class RecentLearningItem extends StatelessWidget {
                           borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
                         child: Text(
-                          '${enrollment.completedLessons}/${enrollment.totalLessons} bài',
-                          style: TextStyle(
+                          AppLocalizations.of(
+                            context,
+                          )!.studentLessonsProgressShort(
+                            enrollment.completedLessons,
+                            enrollment.totalLessons,
+                          ),
+                          style: tt.labelSmall?.copyWith(
                             color: cs.primary,
-                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
                           maxLines: 1,

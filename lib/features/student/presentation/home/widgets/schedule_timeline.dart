@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/data/motivational_quotes.dart';
 import 'package:study/features/student/presentation/home/widgets/schedule_timeline_item.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 export 'schedule_timeline_item.dart';
@@ -61,7 +62,7 @@ class ScheduleTimeline extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Hôm nay không có ca học',
+                        AppLocalizations.of(context)!.studentHomeNoSessionTitle,
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -69,8 +70,9 @@ class ScheduleTimeline extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Bạn có thể tự ôn tập hoặc nghỉ ngơi để nạp'
-                        ' năng lượng!',
+                        AppLocalizations.of(
+                          context,
+                        )!.studentHomeNoSessionSubtitle,
                         style: tt.bodySmall?.copyWith(color: cs.slate500),
                       ),
                     ],
@@ -99,7 +101,7 @@ class ScheduleTimeline extends StatelessWidget {
                       AppSpacing.hGap8,
                       Flexible(
                         child: Text(
-                          'Quote hôm nay',
+                          AppLocalizations.of(context)!.studentHomeQuoteTitle,
                           style: tt.labelSmall?.copyWith(
                             color: cs.primary,
                             fontWeight: FontWeight.w700,
@@ -124,10 +126,7 @@ class ScheduleTimeline extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: Text(
                       '— ForteX —',
-                      style: tt.labelSmall?.copyWith(
-                        color: cs.slate400,
-                        fontSize: 10,
-                      ),
+                      style: tt.labelSmall?.copyWith(color: cs.slate400),
                     ),
                   ),
                 ],
@@ -218,7 +217,9 @@ class ScheduleSingleCard extends StatelessWidget {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: isLight ? const Color(0xFFEFF6FF) : cs.surfaceContainerHigh,
+                      color: isLight
+                          ? const Color(0xFFEFF6FF)
+                          : cs.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: isLight
@@ -232,9 +233,10 @@ class ScheduleSingleCard extends StatelessWidget {
                       children: [
                         Text(
                           times.first,
-                          style: TextStyle(
-                            color: isLight ? const Color(0xFF3D5FC4) : cs.primary,
-                            fontSize: 13,
+                          style: tt.titleSmall?.copyWith(
+                            color: isLight
+                                ? const Color(0xFF3D5FC4)
+                                : cs.primary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -242,9 +244,10 @@ class ScheduleSingleCard extends StatelessWidget {
                           const SizedBox(height: 1),
                           Text(
                             times.last,
-                            style: TextStyle(
-                              color: isLight ? const Color(0xFF64748B) : cs.slate400,
-                              fontSize: 10.5,
+                            style: tt.labelSmall?.copyWith(
+                              color: isLight
+                                  ? const Color(0xFF64748B)
+                                  : cs.slate400,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -265,7 +268,6 @@ class ScheduleSingleCard extends StatelessWidget {
                           style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.slate900,
-                            fontSize: 14,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -282,9 +284,9 @@ class ScheduleSingleCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 data.subtitle,
-                                style: tt.bodySmall?.copyWith(
+                                style: tt.labelSmall?.copyWith(
                                   color: cs.slate500,
-                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w400,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -308,10 +310,9 @@ class ScheduleSingleCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                     child: Text(
-                      _getTypeLabel(data.type),
-                      style: TextStyle(
+                      _getTypeLabel(AppLocalizations.of(context)!, data.type),
+                      style: tt.labelSmall?.copyWith(
                         color: accent,
-                        fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -340,12 +341,12 @@ class ScheduleSingleCard extends StatelessWidget {
     };
   }
 
-  String _getTypeLabel(ScheduleItemType type) {
+  String _getTypeLabel(AppLocalizations l10n, ScheduleItemType type) {
     return switch (type) {
-      ScheduleItemType.livestream => 'Trực tuyến',
-      ScheduleItemType.video => 'Video',
-      ScheduleItemType.quiz => 'Kiểm tra',
-      ScheduleItemType.deadline => 'Hạn nộp',
+      ScheduleItemType.livestream => l10n.studentScheduleTypeLive,
+      ScheduleItemType.video => l10n.studentScheduleTypeVideo,
+      ScheduleItemType.quiz => l10n.studentScheduleTypeQuiz,
+      ScheduleItemType.deadline => l10n.studentScheduleTypeDeadline,
     };
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 enum LessonStatus { completed, current, locked }
@@ -68,7 +69,7 @@ class LessonItem extends StatelessWidget {
                   borderRadius: AppRadius.borderMd,
                 ),
                 child: Text(
-                  'Dang hoc',
+                  AppLocalizations.of(context)!.studentLessonItemCurrent,
                   style: tt.labelSmall?.copyWith(color: cs.primary),
                 ),
               ),

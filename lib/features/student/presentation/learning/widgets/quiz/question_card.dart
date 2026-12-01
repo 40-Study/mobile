@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card hiển thị câu hỏi với Hero Typography và Minimalist Meta Strip
@@ -49,9 +50,10 @@ class QuestionCard extends StatelessWidget {
                   children: [
                     // 1. Text Tracking Chữ hoa: Câu X / Y
                     Text(
-                      'Câu $questionNumber / $totalQuestions',
+                      AppLocalizations.of(
+                        context,
+                      )!.studentQuizQuestionOf(questionNumber, totalQuestions),
                       style: tt.labelSmall?.copyWith(
-                        fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.6,
                         color: cs.slate500,
@@ -88,11 +90,12 @@ class QuestionCard extends StatelessWidget {
                             // Màn hẹp + chữ lớn: nhãn xuống dòng thay vì tràn
                             Flexible(
                               child: Text(
-                                'Chọn nhiều đáp án',
+                                AppLocalizations.of(
+                                  context,
+                                )!.studentQuizMultiSelectBadge,
                                 style: tt.labelSmall?.copyWith(
                                   color: const Color(0xFF4F46E5),
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 10.5,
                                 ),
                               ),
                             ),
@@ -141,13 +144,16 @@ class QuestionCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          isFlagged ? 'Đã ghim' : 'Xem lại',
+                          isFlagged
+                              ? AppLocalizations.of(context)!.studentQuizFlagged
+                              : AppLocalizations.of(
+                                  context,
+                                )!.studentQuizMarkReview,
                           style: tt.labelSmall?.copyWith(
                             color: isFlagged
                                 ? const Color(0xFFB45309)
                                 : cs.slate500,
                             fontWeight: FontWeight.w700,
-                            fontSize: 11,
                           ),
                         ),
                       ],
@@ -163,7 +169,6 @@ class QuestionCard extends StatelessWidget {
           Text(
             question,
             style: tt.titleLarge?.copyWith(
-              fontSize: 19,
               fontWeight: FontWeight.w800,
               height: 1.45,
               letterSpacing: -0.2,
@@ -174,10 +179,9 @@ class QuestionCard extends StatelessWidget {
           if (isMultipleChoice) ...[
             const SizedBox(height: 6),
             Text(
-              'Có thể chọn nhiều hơn một đáp án đúng',
+              AppLocalizations.of(context)!.studentQuizMultiSelectHint,
               style: tt.bodySmall?.copyWith(
                 color: cs.slate400,
-                fontSize: 12,
                 fontStyle: FontStyle.italic,
               ),
             ),

@@ -42,7 +42,6 @@ class SearchRecommendationsSection extends StatelessWidget {
                 style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.slate900,
-                  fontSize: 14,
                 ),
               ),
               const SizedBox(width: 8),
@@ -54,9 +53,8 @@ class SearchRecommendationsSection extends StatelessWidget {
                 ),
                 child: Text(
                   AppLocalizations.of(context)!.studentSearchPersonalized,
-                  style: TextStyle(
+                  style: tt.labelSmall?.copyWith(
                     color: cs.primary,
-                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

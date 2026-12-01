@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Fallback khi load achievement fail
@@ -58,7 +59,9 @@ class AchievementPlaceholder extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Bảng vàng thành tích',
+                        AppLocalizations.of(
+                          context,
+                        )!.studentHomeAchievementPlaceholderTitle,
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -66,10 +69,10 @@ class AchievementPlaceholder extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Xem huy hiệu và điểm thưởng của bạn',
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.slate500,
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        )!.studentHomeAchievementPlaceholderSubtitle,
+                        style: tt.bodySmall?.copyWith(color: cs.slate500),
                       ),
                     ],
                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thẻ thông báo ngày không có lịch học tích cực, thanh nhã
@@ -50,7 +51,7 @@ class FreeDay extends StatelessWidget {
           ),
           AppSpacing.vGap12,
           Text(
-            'Không có ca học nào',
+            AppLocalizations.of(context)!.studentScheduleFreeDayTitle,
             style: tt.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: cs.slate900,
@@ -59,10 +60,8 @@ class FreeDay extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Hôm nay bạn không có lịch học. Hãy tự ôn tập hoặc nghỉ ngơi nhé!',
-            style: tt.bodySmall?.copyWith(
-              color: cs.slate500,
-            ),
+            AppLocalizations.of(context)!.studentScheduleFreeDaySubtitle,
+            style: tt.bodySmall?.copyWith(color: cs.slate500),
             textAlign: TextAlign.center,
           ),
         ],

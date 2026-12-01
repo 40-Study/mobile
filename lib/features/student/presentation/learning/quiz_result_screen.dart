@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 import 'quiz_screen.dart';
@@ -132,7 +133,8 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
           setState(() {
             _isLoadingReview = false;
             _reviewError =
-                failure.message ?? 'Không thể tải chi tiết bài làm';
+                failure.message ??
+                AppLocalizations.of(context)!.studentQuizResultReviewLoadFailed;
           });
         },
       );
@@ -140,7 +142,9 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
       if (!mounted) return;
       setState(() {
         _isLoadingReview = false;
-        _reviewError = 'Đã có lỗi xảy ra khi tải bài làm';
+        _reviewError = AppLocalizations.of(
+          context,
+        )!.studentQuizResultReviewError;
       });
     }
   }
@@ -148,10 +152,12 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
   void _shareTranscript(BuildContext context) {
     HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Đã tạo bản chụp bảng điểm học thuật để chia sẻ!'),
+      SnackBar(
+        content: Text(
+          AppLocalizations.of(context)!.studentQuizResultShareSnack,
+        ),
         behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 2),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -164,7 +170,8 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
     final passed = percent >= 70;
     final wrong = _total - _correct;
 
-    final hasContent = _hasReviewItems ||
+    final hasContent =
+        _hasReviewItems ||
         widget.questions.isNotEmpty ||
         _isLoadingReview ||
         _reviewError != null;
@@ -182,18 +189,17 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded, size: 22),
-                    tooltip: 'Đóng',
+                    tooltip: AppLocalizations.of(context)!.close,
                   ),
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Kết quả bài kiểm tra',
+                          AppLocalizations.of(context)!.studentQuizResultTitle,
                           style: tt.labelSmall?.copyWith(
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.8,
-                            fontSize: 11.5,
                             color: cs.slate500,
                           ),
                           textAlign: TextAlign.center,
@@ -203,7 +209,6 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                           widget.title,
                           style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            fontSize: 13.5,
                             color: cs.slate900,
                           ),
                           maxLines: 1,
@@ -216,7 +221,9 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                   IconButton(
                     onPressed: () => _shareTranscript(context),
                     icon: const Icon(Icons.ios_share_rounded, size: 20),
-                    tooltip: 'Khoe thành tích',
+                    tooltip: AppLocalizations.of(
+                      context,
+                    )!.studentQuizResultShareTooltip,
                     color: cs.slate600,
                   ),
                 ],
@@ -276,9 +283,10 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Text(
-                          'PHÂN TÍCH CHI TIẾT BÀI LÀM',
+                          AppLocalizations.of(
+                            context,
+                          )!.studentQuizResultAnalysisLabel,
                           style: tt.labelSmall?.copyWith(
-                            fontSize: 11,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.0,
                             color: cs.slate500,
@@ -367,7 +375,9 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                         }
                       },
                       icon: const Icon(Icons.replay_rounded, size: 17),
-                      label: const Text('Làm lại bài kiểm tra'),
+                      label: Text(
+                        AppLocalizations.of(context)!.studentQuizResultRetake,
+                      ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: cs.slate700,
                         side: BorderSide(color: cs.slate300, width: 0.8),
@@ -375,8 +385,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        textStyle: const TextStyle(
-                          fontSize: 13.5,
+                        textStyle: tt.labelLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -387,7 +396,11 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                     child: FilledButton.icon(
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.arrow_back_rounded, size: 17),
-                      label: const Text('Quay về bài học'),
+                      label: Text(
+                        AppLocalizations.of(
+                          context,
+                        )!.studentQuizResultBackToLesson,
+                      ),
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF2563EB),
                         foregroundColor: Colors.white,
@@ -396,8 +409,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         elevation: 0,
-                        textStyle: const TextStyle(
-                          fontSize: 13.5,
+                        textStyle: tt.labelLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -510,7 +522,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
           ),
           TextButton(
             onPressed: _loadReviewDetails,
-            child: const Text('Thử lại'),
+            child: Text(AppLocalizations.of(context)!.tryAgainButton),
           ),
         ],
       ),
@@ -523,15 +535,15 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
 
     switch (_selectedFilter) {
       case QuizReviewFilterType.correct:
-        label = 'Không có câu hỏi nào đúng';
+        label = AppLocalizations.of(context)!.studentQuizResultEmptyCorrect;
         icon = Icons.cancel_outlined;
         break;
       case QuizReviewFilterType.wrong:
-        label = 'Tuyệt vời! Bạn không làm sai câu nào cả 🎉';
+        label = AppLocalizations.of(context)!.studentQuizResultEmptyWrong;
         icon = Icons.check_circle_outline_rounded;
         break;
       case QuizReviewFilterType.total:
-        label = 'Không có câu hỏi nào trong danh sách';
+        label = AppLocalizations.of(context)!.studentQuizResultEmptyAll;
         icon = Icons.quiz_outlined;
         break;
     }

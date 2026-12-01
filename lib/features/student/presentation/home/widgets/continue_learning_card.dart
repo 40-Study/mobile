@@ -81,7 +81,6 @@ class ContinueLearningCard extends StatelessWidget {
                     style: tt.labelSmall?.copyWith(
                       color: cs.primary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 10,
                       letterSpacing: 0.6,
                     ),
                   ),
@@ -126,7 +125,6 @@ class ContinueLearningCard extends StatelessWidget {
                                     ),
                                     style: tt.bodySmall?.copyWith(
                                       color: cs.slate500,
-                                      fontSize: 12,
                                     ),
                                   ),
                                   if (instructorName != null) ...[
@@ -134,7 +132,6 @@ class ContinueLearningCard extends StatelessWidget {
                                       ' • ',
                                       style: tt.bodySmall?.copyWith(
                                         color: cs.slate500,
-                                        fontSize: 12,
                                       ),
                                     ),
                                     Container(
@@ -163,7 +160,6 @@ class ContinueLearningCard extends StatelessWidget {
                                         instructorName,
                                         style: tt.bodySmall?.copyWith(
                                           color: cs.slate600,
-                                          fontSize: 12,
                                           fontWeight: FontWeight.w500,
                                         ),
                                         maxLines: 1,
@@ -197,7 +193,6 @@ class ContinueLearningCard extends StatelessWidget {
                                     style: tt.labelSmall?.copyWith(
                                       color: cs.primary,
                                       fontWeight: FontWeight.w700,
-                                      fontSize: 11,
                                     ),
                                   ),
                                 ],

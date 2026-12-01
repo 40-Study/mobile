@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Dải thông báo Cột mốc Học vụ & Trạng thái Mở khóa (Milestone Unlock Strip)
@@ -32,18 +33,19 @@ class MilestoneUnlockStrip extends StatelessWidget {
       stripBorder = const Color(0xFF10B981).withValues(alpha: 0.3);
       iconColor = const Color(0xFF059669);
       icon = Icons.lock_open_rounded;
-      headline = 'BÀI HỌC KẾ TIẾP ĐÃ ĐƯỢC MỞ KHÓA';
+      headline = AppLocalizations.of(context)!.studentQuizNextUnlocked;
       subtitle = nextLessonTitle != null && nextLessonTitle!.isNotEmpty
           ? nextLessonTitle!
-          : 'Sẵn sàng tiến tới bài học tiếp theo trong lộ trình';
+          : AppLocalizations.of(context)!.studentQuizNextUnlockedDesc;
     } else {
       stripBg = const Color(0xFFFFFBEB); // Soft Amber
       stripBorder = const Color(0xFFF59E0B).withValues(alpha: 0.3);
       iconColor = const Color(0xFFD97706);
       icon = Icons.lock_clock_rounded;
-      headline = 'BÀI HỌC KẾ TIẾP TẠM KHÓA (CẦN ĐẠT ≥ 70%)';
-      subtitle =
-          'Bạn còn $remainingAttempts lượt làm lại • Ôn lại bài giảng và thử lại để mở khóa';
+      headline = AppLocalizations.of(context)!.studentQuizNextLocked;
+      subtitle = AppLocalizations.of(
+        context,
+      )!.studentQuizNextLockedDesc(remainingAttempts);
     }
 
     return Container(
@@ -72,7 +74,6 @@ class MilestoneUnlockStrip extends StatelessWidget {
                 Text(
                   headline,
                   style: tt.labelSmall?.copyWith(
-                    fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.6,
                     color: iconColor,
@@ -81,9 +82,7 @@ class MilestoneUnlockStrip extends StatelessWidget {
                 const SizedBox(height: 1),
                 Text(
                   subtitle,
-                  style: tt.bodySmall?.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: tt.labelMedium?.copyWith(
                     color: cs.slate800,
                     height: 1.3,
                   ),

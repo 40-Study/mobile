@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_detail/course_detail_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseOverviewTab extends StatelessWidget {
@@ -21,19 +22,24 @@ class CourseOverviewTab extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final course = state.course;
+    final l10n = AppLocalizations.of(context)!;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenPadding),
       children: [
         Text(
-          'Giới thiệu khóa học',
+          l10n.studentCourseIntroTitle,
           style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         AppSpacing.vGap8,
         Text(
-          course?.description ?? course?.shortDescription ??
-          'Khóa học giúp bạn nắm vững kiến thức và kỹ năng cần thiết.',
-          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant, height: 1.5),
+          course?.description ??
+              course?.shortDescription ??
+              l10n.studentCourseIntroFallback,
+          style: tt.bodyMedium?.copyWith(
+            color: cs.onSurfaceVariant,
+            height: 1.5,
+          ),
         ),
         AppSpacing.vGap24,
 
@@ -45,25 +51,25 @@ class CourseOverviewTab extends StatelessWidget {
               StatCard(
                 icon: Icons.play_circle_outline,
                 value: '${course?.totalLessons ?? 0}',
-                label: 'Bài học',
+                label: l10n.studentCourseStatLessons,
               ),
               AppSpacing.hGap8,
               StatCard(
                 icon: Icons.access_time_rounded,
                 value: _formatDuration(course?.totalDurationMins ?? 0),
-                label: 'Thời lượng',
+                label: l10n.duration,
               ),
               AppSpacing.hGap8,
               StatCard(
                 icon: Icons.signal_cellular_alt_rounded,
-                value: course?.level ?? 'Cơ bản',
-                label: 'Cấp độ',
+                value: course?.level ?? l10n.basic,
+                label: l10n.studentCourseStatLevel,
               ),
               AppSpacing.hGap8,
-              const StatCard(
+              StatCard(
                 icon: Icons.workspace_premium_outlined,
-                value: 'Có',
-                label: 'Chứng chỉ',
+                value: l10n.studentCourseStatCertificateYes,
+                label: l10n.certificate,
               ),
             ],
           ),
@@ -73,14 +79,16 @@ class CourseOverviewTab extends StatelessWidget {
         // Objectives
         if (course?.objectives != null && course!.objectives!.isNotEmpty) ...[
           Text(
-            'Bạn sẽ học được',
+            l10n.studentCourseObjectivesTitle,
             style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           AppSpacing.vGap12,
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: course.objectives!.map((obj) => ObjectiveItem(text: obj)).toList(),
+            children: course.objectives!
+                .map((obj) => ObjectiveItem(text: obj))
+                .toList(),
           ),
           AppSpacing.vGap24,
         ],
@@ -90,7 +98,7 @@ class CourseOverviewTab extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Nội dung khóa học',
+                l10n.studentCourseContentTitle,
                 style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
@@ -99,15 +107,22 @@ class CourseOverviewTab extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Xem tất cả', style: tt.labelMedium?.copyWith(color: cs.primary)),
-                  Icon(Icons.chevron_right_rounded, size: 18, color: cs.primary),
+                  Text(
+                    l10n.viewAll,
+                    style: tt.labelMedium?.copyWith(color: cs.primary),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: cs.primary,
+                  ),
                 ],
               ),
             ),
           ],
         ),
         Text(
-          '${course?.totalLessons ?? 0} bài học',
+          l10n.studentLessonCount(course?.totalLessons ?? 0),
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         AppSpacing.vGap12,
@@ -120,7 +135,8 @@ class CourseOverviewTab extends StatelessWidget {
           return allLessons.take(5).toList().asMap().entries.map((entry) {
             final index = entry.key;
             final lesson = entry.value;
-            final isLocked = index > 0 &&
+            final isLocked =
+                index > 0 &&
                 allLessons[index - 1].progress?.status != 'completed';
             return LessonPreviewItem(
               index: index,

@@ -189,11 +189,10 @@ class CourseProgressCard extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 3.5),
                                   Text(
-                                    'HOÀN THÀNH XUẤT SẮC',
+                                    l10n.studentCourseCompletedBadge,
                                     style: tt.labelSmall?.copyWith(
                                       color: accentColor,
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 9.5,
                                       letterSpacing: 0.4,
                                     ),
                                   ),
@@ -206,28 +205,26 @@ class CourseProgressCard extends StatelessWidget {
                               style: tt.labelSmall?.copyWith(
                                 color: accentColor,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 11,
                               ),
                             ),
                           ],
                         ),
                         AppSpacing.vGap4,
                         Text(
-                          'Chứng chỉ hoàn thành khóa học',
+                          l10n.studentCourseCertificateTitle,
                           style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.onSurface,
-                            fontSize: 14,
                             height: 1.25,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Bạn đã hoàn thành trọn vẹn toàn bộ bài học và đủ điều kiện nhận chứng chỉ tốt nghiệp.',
-                          style: tt.bodySmall?.copyWith(
-                            fontSize: 11.5,
+                          l10n.studentCourseCertificateDesc,
+                          style: tt.labelSmall?.copyWith(
                             color: cs.onSurfaceVariant,
                             height: 1.35,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ],
@@ -261,7 +258,6 @@ class CourseProgressCard extends StatelessWidget {
                     ),
                     textStyle: tt.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
                     ),
                   ),
                 ),

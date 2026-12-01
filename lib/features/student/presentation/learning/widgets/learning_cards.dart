@@ -418,20 +418,19 @@ class MyCourseCard extends StatelessWidget {
                         ],
                       ),
                       child: isCompleted
-                          ? const Row(
+                          ? Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.check_rounded,
                                   size: 11,
                                   color: Color(0xFF059669),
                                 ),
-                                SizedBox(width: 3),
+                                const SizedBox(width: 3),
                                 Text(
-                                  'Hoàn thành',
-                                  style: TextStyle(
-                                    color: Color(0xFF059669),
-                                    fontSize: 10,
+                                  AppLocalizations.of(context)!.lessonCompleted,
+                                  style: tt.labelSmall?.copyWith(
+                                    color: const Color(0xFF059669),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -440,9 +439,8 @@ class MyCourseCard extends StatelessWidget {
                           : Text(
                               '${enrollment.progressPercentage.toStringAsFixed(0)}'
                               '%',
-                              style: TextStyle(
+                              style: tt.labelSmall?.copyWith(
                                 color: cs.primary,
-                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -460,7 +458,7 @@ class MyCourseCard extends StatelessWidget {
                     children: [
                       // Title
                       Text(
-                        course?.title ?? 'Khóa học',
+                        course?.title ?? AppLocalizations.of(context)!.course,
                         style: tt.bodySmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -494,10 +492,12 @@ class MyCourseCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              course?.instructorName ?? 'Giảng viên',
-                              style: tt.bodySmall?.copyWith(
+                              course?.instructorName ??
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.studentInstructorFallbackName,
+                              style: tt.labelSmall?.copyWith(
                                 color: cs.slate600,
-                                fontSize: 11,
                                 fontWeight: FontWeight.w500,
                               ),
                               maxLines: 1,
@@ -510,20 +510,18 @@ class MyCourseCard extends StatelessWidget {
 
                       // Progress bar or completed text
                       if (isCompleted)
-                        const Row(
+                        Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.check_circle_rounded,
                               size: 13,
                               color: Color(0xFF059669),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
-                              'Đã hoàn tất',
-                              style: TextStyle(
-                                color: Color(0xFF059669),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                              AppLocalizations.of(context)!.studentCourseDone,
+                              style: tt.labelSmall?.copyWith(
+                                color: const Color(0xFF059669),
                               ),
                             ),
                           ],

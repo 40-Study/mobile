@@ -134,6 +134,7 @@ class _LessonNotesSectionState extends State<LessonNotesSection>
   }
 
   Widget _buildComposer(BuildContext context, LessonNotesState state) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final draft = _textController.text;
@@ -172,16 +173,12 @@ class _LessonNotesSectionState extends State<LessonNotesSection>
                 errorText: tooLong
                     ? l10n.studentNotesTooLong(kLessonNoteMaxLength)
                     : null,
-                hintStyle: TextStyle(color: cs.slate400, fontSize: 13.5),
+                hintStyle: tt.bodyMedium?.copyWith(color: cs.slate400),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),
-              style: TextStyle(
-                color: cs.slate900,
-                fontSize: 13.5,
-                height: 1.45,
-              ),
+              style: tt.bodyMedium?.copyWith(color: cs.slate900, height: 1.45),
             ),
           ),
           Divider(
@@ -219,8 +216,7 @@ class _LessonNotesSectionState extends State<LessonNotesSection>
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
-                    textStyle: const TextStyle(
-                      fontSize: 12,
+                    textStyle: tt.labelMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -235,6 +231,7 @@ class _LessonNotesSectionState extends State<LessonNotesSection>
 
   // Chỉ hiện mốc khi biết vị trí video thật
   Widget _buildPositionChip(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final listenable = widget.positionSeconds;
     if (listenable == null) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
@@ -257,11 +254,7 @@ class _LessonNotesSectionState extends State<LessonNotesSection>
                 AppLocalizations.of(
                   context,
                 )!.studentNotesAtTimestamp(formatNoteTimestamp(seconds)),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: cs.primary,
-                ),
+                style: tt.labelSmall?.copyWith(color: cs.primary),
               ),
             ],
           ),
@@ -321,7 +314,6 @@ class _LessonNotesSectionState extends State<LessonNotesSection>
                   style: tt.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.slate900,
-                    fontSize: 14,
                   ),
                 ),
               ),
@@ -376,13 +368,12 @@ class _LessonNotesSectionState extends State<LessonNotesSection>
             style: tt.titleSmall?.copyWith(
               color: cs.slate800,
               fontWeight: FontWeight.w700,
-              fontSize: 14,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             l10n.studentNotesEmptyMessage,
-            style: TextStyle(color: cs.slate500, fontSize: 12),
+            style: tt.bodySmall?.copyWith(color: cs.slate500),
             textAlign: TextAlign.center,
           ),
         ],
@@ -471,6 +462,7 @@ class _NoteCardState extends State<_NoteCard> {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final note = widget.note;
@@ -522,10 +514,9 @@ class _NoteCardState extends State<_NoteCard> {
                         ),
                         child: Text(
                           formatNoteTimestamp(note.timestampSeconds),
-                          style: TextStyle(
+                          style: tt.labelSmall?.copyWith(
                             color: cs.primary,
                             fontWeight: FontWeight.w700,
-                            fontSize: 11,
                           ),
                         ),
                       ),
@@ -536,7 +527,10 @@ class _NoteCardState extends State<_NoteCard> {
                         child: Text(
                           _relativeTime(l10n, createdAt),
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: cs.slate400, fontSize: 11),
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.slate400,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
                       ),
                     const Spacer(),
@@ -592,9 +586,8 @@ class _NoteCardState extends State<_NoteCard> {
                 else
                   Text(
                     note.content,
-                    style: TextStyle(
+                    style: tt.bodyMedium?.copyWith(
                       color: cs.slate900,
-                      fontSize: 13.5,
                       height: 1.4,
                     ),
                   ),

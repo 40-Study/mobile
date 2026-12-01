@@ -98,9 +98,8 @@ class BadgeCard extends StatelessWidget {
                         ),
                         child: Text(
                           AppLocalizations.of(context)!.newBadge,
-                          style: const TextStyle(
+                          style: tt.labelSmall?.copyWith(
                             color: Colors.white,
-                            fontSize: 8,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -133,7 +132,6 @@ class BadgeCard extends StatelessWidget {
                 style: tt.bodySmall?.copyWith(
                   fontWeight: isEarned ? FontWeight.w700 : FontWeight.w600,
                   color: isLocked ? cs.slate400 : cs.slate900,
-                  fontSize: 12,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -146,11 +144,7 @@ class BadgeCard extends StatelessWidget {
                 if (badge.earnedAt != null)
                   Text(
                     _formatDate(badge.earnedAt!),
-                    style: TextStyle(
-                      color: badge.color,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: tt.labelSmall?.copyWith(color: badge.color),
                   )
                 else
                   Row(
@@ -161,11 +155,7 @@ class BadgeCard extends StatelessWidget {
                       Flexible(
                         child: Text(
                           AppLocalizations.of(context)!.studentW2BadgeEarned,
-                          style: TextStyle(
-                            color: badge.color,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: tt.labelSmall?.copyWith(color: badge.color),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -181,16 +171,18 @@ class BadgeCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${(badge.progressPercent * 100).round()}%',
-                  style: TextStyle(
+                  style: tt.labelSmall?.copyWith(
                     color: badge.color,
-                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ] else ...[
                 Text(
                   AppLocalizations.of(context)!.studentW2BadgeLocked,
-                  style: TextStyle(color: cs.slate400, fontSize: 10),
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.slate400,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ],
             ],

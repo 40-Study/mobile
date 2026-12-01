@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
@@ -51,7 +52,7 @@ class StudentHomeTopBar extends StatelessWidget {
               IconButton(
                 onPressed: onDrawerTap,
                 icon: Icon(Icons.menu_rounded, color: cs.slate800, size: 26),
-                tooltip: 'Menu',
+                tooltip: AppLocalizations.of(context)!.studentTopBarMenuTooltip,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
               ),
@@ -60,11 +61,10 @@ class StudentHomeTopBar extends StatelessWidget {
                 child: Center(
                   child: Text(
                     'ForteX',
-                    style: tt.titleLarge?.copyWith(
+                    style: tt.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: cs.primary,
                       letterSpacing: -0.5,
-                      fontSize: 20,
                     ),
                   ),
                 ),
@@ -85,7 +85,7 @@ class StudentHomeTopBar extends StatelessWidget {
                         color: cs.slate700,
                         size: 24,
                       ),
-                      tooltip: 'Thông báo',
+                      tooltip: AppLocalizations.of(context)!.notifications,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
                         minWidth: 38,

@@ -103,12 +103,15 @@ class LessonExerciseSection extends StatelessWidget {
                     children: [
                       Text(
                         completedCount == total && total > 0
-                            ? 'Xuất sắc! Đã hoàn thành'
-                            : 'Tiến độ làm bài tập',
-                        style: const TextStyle(
+                            ? AppLocalizations.of(
+                                context,
+                              )!.studentExerciseAllDone
+                            : AppLocalizations.of(
+                                context,
+                              )!.studentExerciseProgress,
+                        style: tt.titleSmall?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -123,9 +126,9 @@ class LessonExerciseSection extends StatelessWidget {
                                 completedCount,
                                 total,
                               ),
-                        style: TextStyle(
+                        style: tt.labelSmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 11.5,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ],
@@ -148,10 +151,9 @@ class LessonExerciseSection extends StatelessWidget {
                       ),
                       Text(
                         '$percent%',
-                        style: const TextStyle(
+                        style: tt.labelSmall?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          fontSize: 11,
                         ),
                       ),
                     ],
@@ -175,16 +177,18 @@ class LessonExerciseSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Danh sách bài tập ($total)',
+                AppLocalizations.of(context)!.studentExerciseListTitle(total),
                 style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.slate900,
-                  fontSize: 14,
                 ),
               ),
-              const Text(
-                'Tối thiểu 70% để đạt',
-                style: TextStyle(color: Color(0xFF64748B), fontSize: 11.5),
+              Text(
+                AppLocalizations.of(context)!.studentExercisePassHint,
+                style: tt.labelSmall?.copyWith(
+                  color: const Color(0xFF64748B),
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ],
           ),
@@ -217,6 +221,7 @@ class LessonExerciseSection extends StatelessWidget {
     QuizModel quiz,
     QuizProgress? progress,
   ) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final attempt = progress?.displayAttempt;
     final isDone = attempt != null;
@@ -284,10 +289,11 @@ class LessonExerciseSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    'BÀI ${index.toString().padLeft(2, '0')}',
-                    style: const TextStyle(
-                      color: Color(0xFF3D5FC4),
-                      fontSize: 10,
+                    AppLocalizations.of(context)!.studentExerciseIndexLabel(
+                      index.toString().padLeft(2, '0'),
+                    ),
+                    style: tt.labelSmall?.copyWith(
+                      color: const Color(0xFF3D5FC4),
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.6,
                     ),
@@ -305,11 +311,7 @@ class LessonExerciseSection extends StatelessWidget {
                   ),
                   child: Text(
                     difficulty,
-                    style: TextStyle(
-                      color: difficultyColor,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: tt.labelSmall?.copyWith(color: difficultyColor),
                   ),
                 ),
                 const Spacer(),
@@ -340,9 +342,8 @@ class LessonExerciseSection extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           '${score.round()}% • $statusLabel',
-                          style: TextStyle(
+                          style: tt.labelSmall?.copyWith(
                             color: statusColor,
-                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -359,12 +360,10 @@ class LessonExerciseSection extends StatelessWidget {
                       color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
-                    child: const Text(
-                      'Chưa làm',
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                    child: Text(
+                      AppLocalizations.of(context)!.studentQuizNotAttempted,
+                      style: tt.labelSmall?.copyWith(
+                        color: const Color(0xFF64748B),
                       ),
                     ),
                   ),
@@ -375,10 +374,9 @@ class LessonExerciseSection extends StatelessWidget {
             // Middle: Quiz Title
             Text(
               quiz.title,
-              style: const TextStyle(
+              style: tt.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                fontSize: 14.5,
-                color: Color(0xFF0F172A),
+                color: const Color(0xFF0F172A),
                 height: 1.3,
               ),
               maxLines: 2,
@@ -392,15 +390,23 @@ class LessonExerciseSection extends StatelessWidget {
                 // Specs Pills
                 _buildSpecPill(
                   Icons.timer_outlined,
-                  '${quiz.timeLimitMinutes ?? 10}p',
+                  l10n.studentExerciseTimeLimitShort(
+                    quiz.timeLimitMinutes ?? 10,
+                  ),
+                  tt,
                 ),
                 const SizedBox(width: 6),
                 _buildSpecPill(
                   Icons.quiz_outlined,
                   l10n.studentQuizQuestionCount(quiz.questionCount),
+                  tt,
                 ),
                 const SizedBox(width: 6),
-                _buildSpecPill(Icons.stars_outlined, '10đ'),
+                _buildSpecPill(
+                  Icons.stars_outlined,
+                  l10n.studentExercisePointsShort(10),
+                  tt,
+                ),
 
                 const Spacer(),
 
@@ -433,12 +439,9 @@ class LessonExerciseSection extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
-                      textStyle: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      textStyle: tt.labelSmall,
                     ),
-                    child: const Text('Làm lại'),
+                    child: Text(l10n.quizRetry),
                   ),
                   const SizedBox(width: 6),
                   FilledButton.tonal(
@@ -458,12 +461,11 @@ class LessonExerciseSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                       elevation: 0,
-                      textStyle: const TextStyle(
-                        fontSize: 11.5,
+                      textStyle: tt.labelSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    child: const Text('Xem điểm'),
+                    child: Text(l10n.exerciseViewScore),
                   ),
                 ] else ...[
                   FilledButton.icon(
@@ -480,7 +482,7 @@ class LessonExerciseSection extends StatelessWidget {
                       if (context.mounted) onQuizComplete();
                     },
                     icon: const Icon(Icons.arrow_forward_rounded, size: 14),
-                    label: const Text('Làm bài'),
+                    label: Text(l10n.exerciseDoExercise),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF3D5FC4),
                       foregroundColor: Colors.white,
@@ -492,8 +494,7 @@ class LessonExerciseSection extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
-                      textStyle: const TextStyle(
-                        fontSize: 12,
+                      textStyle: tt.labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -507,7 +508,7 @@ class LessonExerciseSection extends StatelessWidget {
     );
   }
 
-  Widget _buildSpecPill(IconData icon, String text) {
+  Widget _buildSpecPill(IconData icon, String text, TextTheme tt) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
@@ -522,9 +523,8 @@ class LessonExerciseSection extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             text,
-            style: const TextStyle(
-              fontSize: 10.5,
-              color: Color(0xFF475569),
+            style: tt.labelSmall?.copyWith(
+              color: const Color(0xFF475569),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -534,6 +534,7 @@ class LessonExerciseSection extends StatelessWidget {
   }
 
   Widget _buildSyncWarning(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -552,7 +553,10 @@ class LessonExerciseSection extends StatelessWidget {
           Expanded(
             child: Text(
               AppLocalizations.of(context)!.studentQuizSyncWarning,
-              style: const TextStyle(color: Color(0xFF92400E), fontSize: 11.5),
+              style: tt.labelSmall?.copyWith(
+                color: const Color(0xFF92400E),
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
           TextButton(

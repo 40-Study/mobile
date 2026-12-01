@@ -30,7 +30,9 @@ class _FamilyLinkContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Liên kết gia đình')),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.studentFamilyTitle),
+      ),
       body: BlocConsumer<FamilyLinkCubit, FamilyLinkState>(
         // SnackBar chỉ khi có notice mới từ server
         listenWhen: (prev, curr) =>
@@ -96,7 +98,7 @@ class _ErrorView extends StatelessWidget {
           AppSpacing.vGap16,
           FilledButton(
             onPressed: () => context.read<FamilyLinkCubit>().refresh(),
-            child: const Text('Thử lại'),
+            child: Text(AppLocalizations.of(context)!.tryAgainButton),
           ),
         ],
       ),
@@ -132,7 +134,7 @@ class _SuccessView extends StatelessWidget {
           if (!showPending && !showLinked) const _EmptyView(),
           if (showPending) ...[
             Text(
-              'Yêu cầu liên kết',
+              AppLocalizations.of(context)!.studentFamilyRequestsTitle,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             AppSpacing.vGap8,
@@ -157,7 +159,7 @@ class _SuccessView extends StatelessWidget {
           ],
           if (showLinked) ...[
             Text(
-              'Phụ huynh đã liên kết',
+              AppLocalizations.of(context)!.studentFamilyLinkedParentsTitle,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             AppSpacing.vGap8,
@@ -183,7 +185,7 @@ class _SuccessView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: Text(
-                'Chưa có phụ huynh nào liên kết với bạn.',
+                AppLocalizations.of(context)!.studentFamilyNoLinkedParents,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
             ),
@@ -247,12 +249,12 @@ class _EmptyView extends StatelessWidget {
             ),
             AppSpacing.vGap16,
             Text(
-              'Chưa có liên kết',
+              AppLocalizations.of(context)!.studentFamilyEmptyTitle,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             AppSpacing.vGap8,
             Text(
-              'Phụ huynh có thể gửi yêu cầu liên kết từ ứng dụng của họ để theo dõi tiến độ học tập của bạn.',
+              AppLocalizations.of(context)!.studentFamilyEmptySubtitle,
               textAlign: TextAlign.center,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
@@ -300,7 +302,9 @@ class _PendingRequestCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        parent?.fullName ?? parent?.username ?? 'Phụ huynh',
+                        parent?.fullName ??
+                            parent?.username ??
+                            AppLocalizations.of(context)!.roleParent,
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -359,7 +363,9 @@ class _PendingRequestCard extends StatelessWidget {
                           request.id,
                           accept: false,
                         ),
-                  child: const Text('Từ chối'),
+                  child: Text(
+                    AppLocalizations.of(context)!.studentFriendDecline,
+                  ),
                 ),
                 AppSpacing.hGap8,
                 FilledButton(
@@ -369,7 +375,9 @@ class _PendingRequestCard extends StatelessWidget {
                           request.id,
                           accept: true,
                         ),
-                  child: const Text('Chấp nhận'),
+                  child: Text(
+                    AppLocalizations.of(context)!.studentFriendAccept,
+                  ),
                 ),
               ],
             ),
@@ -436,19 +444,22 @@ class _LinkedParentCard extends StatelessWidget {
     showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hủy liên kết?'),
+        title: Text(
+          AppLocalizations.of(context)!.studentFamilyUnlinkConfirmTitle,
+        ),
         content: Text(
-          'Bạn có chắc muốn hủy liên kết với ${parent.fullName ?? parent.username}? '
-          'Phụ huynh sẽ không thể theo dõi tiến độ học tập của bạn nữa.',
+          AppLocalizations.of(context)!.studentFamilyUnlinkConfirmMessage(
+            parent.fullName ?? parent.username,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xác nhận'),
+            child: Text(AppLocalizations.of(context)!.confirm),
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Progress Bar với question indicators & Clean Seat-Map Style Palette Bottom Sheet
@@ -46,7 +47,10 @@ class QuizProgress extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: cs.slate200.withValues(alpha: 0.8), width: 0.8),
+        border: Border.all(
+          color: cs.slate200.withValues(alpha: 0.8),
+          width: 0.8,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,10 +58,11 @@ class QuizProgress extends StatelessWidget {
           Row(
             children: [
               Text(
-                'TIẾN ĐỘ: $answeredCount/$questionsCount CÂU',
+                AppLocalizations.of(
+                  context,
+                )!.studentQuizProgressLabel(answeredCount, questionsCount),
                 style: tt.labelSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  fontSize: 10.5,
                   letterSpacing: 0.8,
                   color: cs.slate500,
                 ),
@@ -67,17 +72,22 @@ class QuizProgress extends StatelessWidget {
                 onTap: () => _openPalette(context),
                 borderRadius: BorderRadius.circular(6),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.grid_view_rounded,
-                          size: 13, color: cs.slate600),
+                      Icon(
+                        Icons.grid_view_rounded,
+                        size: 13,
+                        color: cs.slate600,
+                      ),
                       const SizedBox(width: 4),
                       Text(
-                        'Ma trận',
+                        AppLocalizations.of(context)!.studentQuizPaletteButton,
                         style: tt.labelSmall?.copyWith(
-                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: cs.slate700,
                         ),
@@ -94,7 +104,9 @@ class QuizProgress extends StatelessWidget {
             child: LinearProgressIndicator(
               value: questionsCount > 0 ? answeredCount / questionsCount : 0.0,
               backgroundColor: cs.slate200.withValues(alpha: 0.6),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF2563EB),
+              ),
               minHeight: 3,
             ),
           ),
@@ -151,11 +163,12 @@ void showQuestionPaletteBottomSheet({
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'MA TRẬN CÂU HỎI ($answeredCount/$questionsCount)',
+                    AppLocalizations.of(
+                      context,
+                    )!.studentQuizPaletteTitle(answeredCount, questionsCount),
                     style: tt.labelLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.8,
-                      fontSize: 13,
                       color: cs.slate900,
                     ),
                   ),
@@ -176,26 +189,34 @@ void showQuestionPaletteBottomSheet({
                     cs,
                     tt,
                     dotColor: const Color(0xFF2563EB),
-                    label: 'Đang làm',
+                    label: AppLocalizations.of(
+                      context,
+                    )!.studentQuizLegendCurrent,
                   ),
                   _buildMinimalLegend(
                     cs,
                     tt,
                     dotColor: const Color(0xFF10B981),
-                    label: 'Đã làm',
+                    label: AppLocalizations.of(
+                      context,
+                    )!.studentQuizLegendAnswered,
                   ),
                   _buildMinimalLegend(
                     cs,
                     tt,
                     dotColor: cs.slate300,
-                    label: 'Chưa làm',
+                    label: AppLocalizations.of(
+                      context,
+                    )!.studentQuizNotAttempted,
                   ),
                   if (flaggedCount > 0)
                     _buildMinimalLegend(
                       cs,
                       tt,
                       dotColor: const Color(0xFFF59E0B),
-                      label: 'Đã ghim ($flaggedCount)',
+                      label: AppLocalizations.of(
+                        context,
+                      )!.studentQuizLegendFlagged(flaggedCount),
                     ),
                 ],
               ),
@@ -214,11 +235,11 @@ void showQuestionPaletteBottomSheet({
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 5,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 1.0,
-                    ),
+                          crossAxisCount: 5,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 1.0,
+                        ),
                     itemCount: questionsCount,
                     itemBuilder: (context, index) {
                       final isCurrent = index == currentIndex;
@@ -265,12 +286,11 @@ void showQuestionPaletteBottomSheet({
                             children: [
                               Text(
                                 '${index + 1}',
-                                style: tt.bodyMedium?.copyWith(
+                                style: tt.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 14,
                                   color: numColor,
                                   fontFeatures: const [
-                                    FontFeature.tabularFigures()
+                                    FontFeature.tabularFigures(),
                                   ],
                                 ),
                               ),
@@ -325,8 +345,12 @@ void showQuestionPaletteBottomSheet({
                     icon: const Icon(Icons.check_circle_rounded, size: 17),
                     label: Text(
                       unansweredCount > 0
-                          ? 'Nộp bài (Còn $unansweredCount câu chưa làm)'
-                          : 'Nộp bài kiểm tra ngay',
+                          ? AppLocalizations.of(
+                              context,
+                            )!.studentQuizSubmitWithUnanswered(unansweredCount)
+                          : AppLocalizations.of(
+                              context,
+                            )!.studentQuizSubmitQuizNow,
                     ),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF2563EB),
@@ -336,8 +360,7 @@ void showQuestionPaletteBottomSheet({
                         borderRadius: BorderRadius.circular(8),
                       ),
                       elevation: 0,
-                      textStyle: const TextStyle(
-                        fontSize: 13.5,
+                      textStyle: tt.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -363,20 +386,10 @@ Widget _buildMinimalLegend(
       Container(
         width: 7,
         height: 7,
-        decoration: BoxDecoration(
-          color: dotColor,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
       ),
       const SizedBox(width: 5),
-      Text(
-        label,
-        style: tt.labelSmall?.copyWith(
-          color: cs.slate500,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      Text(label, style: tt.labelSmall?.copyWith(color: cs.slate500)),
     ],
   );
 }

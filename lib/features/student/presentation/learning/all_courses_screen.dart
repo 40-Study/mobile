@@ -9,6 +9,7 @@ import 'package:study/features/student/bloc/learning/learning_event.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_card.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 enum CourseStatusFilter { all, inProgress, completed }
@@ -103,7 +104,10 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
-      appBar: AppBar(title: const Text('Khóa học của tôi'), centerTitle: true),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.studentLearningMyCourses),
+        centerTitle: true,
+      ),
       body: BlocBuilder<LearningBloc, LearningState>(
         builder: (context, state) {
           if (state is LearningInProgress) {
@@ -131,7 +135,7 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
                       onPressed: () => context.read<LearningBloc>().add(
                         const LearningRefreshed(),
                       ),
-                      child: const Text('Thử lại'),
+                      child: Text(AppLocalizations.of(context)!.tryAgainButton),
                     ),
                   ],
                 ),
@@ -210,7 +214,9 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
                           children: [
                             Flexible(
                               child: Text(
-                                '${displayed.length} khóa học',
+                                AppLocalizations.of(
+                                  context,
+                                )!.studentAllCoursesCount(displayed.length),
                                 style: tt.bodySmall?.copyWith(
                                   color: cs.onSurfaceVariant,
                                   fontWeight: FontWeight.w600,
@@ -238,11 +244,17 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
                                       child: Text(
                                         switch (_sortOption) {
                                           CourseSortOption.recent =>
-                                            'Mới học gần đây',
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.studentAllCoursesSortRecent,
                                           CourseSortOption.progressHigh =>
-                                            'Tiến độ cao nhất',
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.studentAllCoursesSortProgress,
                                           CourseSortOption.titleAZ =>
-                                            'Tên A - Z',
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.studentAllCoursesSortTitle,
                                         },
                                         style: tt.labelSmall?.copyWith(
                                           color: cs.primary,
@@ -260,17 +272,29 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
                                   ],
                                 ),
                                 itemBuilder: (context) => [
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: CourseSortOption.recent,
-                                    child: Text('Mới học gần đây'),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.studentAllCoursesSortRecent,
+                                    ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: CourseSortOption.progressHigh,
-                                    child: Text('Tiến độ cao nhất'),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.studentAllCoursesSortProgress,
+                                    ),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: CourseSortOption.titleAZ,
-                                    child: Text('Tên A - Z'),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.studentAllCoursesSortTitle,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -369,10 +393,9 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
               AppSpacing.hGap8,
               Expanded(
                 child: Text(
-                  'TIẾN TRÌNH HỌC TẬP TỔNG QUAN',
-                  style: TextStyle(
+                  AppLocalizations.of(context)!.studentAllCoursesOverviewLabel,
+                  style: tt.labelSmall?.copyWith(
                     color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
                   ),
@@ -382,9 +405,8 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
               ),
               Text(
                 '${avgProgress.toInt()}%',
-                style: const TextStyle(
+                style: tt.titleLarge?.copyWith(
                   color: Colors.white,
-                  fontSize: 18,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -406,7 +428,9 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
             children: [
               Expanded(
                 child: _buildStatChip(
-                  label: 'Tổng số',
+                  label: AppLocalizations.of(
+                    context,
+                  )!.studentAllCoursesStatTotal,
                   value: '$total',
                   color: Colors.white,
                 ),
@@ -418,7 +442,7 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
               ),
               Expanded(
                 child: _buildStatChip(
-                  label: 'Đang học',
+                  label: AppLocalizations.of(context)!.studying,
                   value: '$inProgress',
                   color: const Color(0xFF93C5FD),
                 ),
@@ -430,7 +454,7 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
               ),
               Expanded(
                 child: _buildStatChip(
-                  label: 'Đã hoàn thành',
+                  label: AppLocalizations.of(context)!.completed,
                   value: '$completed',
                   color: const Color(0xFF86EFAC),
                 ),
@@ -447,21 +471,20 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
     required String value,
     required Color color,
   }) {
+    final tt = Theme.of(context).textTheme;
     return Column(
       children: [
         Text(
           value,
-          style: TextStyle(
+          style: tt.titleLarge?.copyWith(
             color: color,
-            fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
         ),
         Text(
           label,
-          style: TextStyle(
+          style: tt.labelSmall?.copyWith(
             color: Colors.white.withValues(alpha: 0.8),
-            fontSize: 11,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -481,7 +504,7 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
         controller: _searchController,
         style: tt.bodyMedium,
         decoration: InputDecoration(
-          hintText: 'Tìm kiếm theo tên khóa học hoặc giảng viên...',
+          hintText: AppLocalizations.of(context)!.studentAllCoursesSearchHint,
           hintStyle: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           prefixIcon: Icon(Icons.search, size: 20, color: cs.onSurfaceVariant),
           suffixIcon: _searchQuery.isNotEmpty
@@ -514,16 +537,24 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _buildFilterChip('Tất cả ($total)', CourseStatusFilter.all, cs),
+          _buildFilterChip(
+            AppLocalizations.of(context)!.studentAllCoursesFilterAll(total),
+            CourseStatusFilter.all,
+            cs,
+          ),
           AppSpacing.hGap8,
           _buildFilterChip(
-            'Đang học ($inProgress)',
+            AppLocalizations.of(
+              context,
+            )!.studentAllCoursesFilterInProgress(inProgress),
             CourseStatusFilter.inProgress,
             cs,
           ),
           AppSpacing.hGap8,
           _buildFilterChip(
-            'Đã hoàn thành ($completed)',
+            AppLocalizations.of(
+              context,
+            )!.studentAllCoursesFilterCompleted(completed),
             CourseStatusFilter.completed,
             cs,
           ),
@@ -537,6 +568,7 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
     CourseStatusFilter filter,
     ColorScheme cs,
   ) {
+    final tt = Theme.of(context).textTheme;
     final isSelected = _statusFilter == filter;
     return ChoiceChip(
       label: Text(label),
@@ -544,10 +576,9 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
       onSelected: (_) => setState(() => _statusFilter = filter),
       selectedColor: cs.primary,
       backgroundColor: cs.surfaceContainerHighest,
-      labelStyle: TextStyle(
+      labelStyle: tt.bodySmall?.copyWith(
         color: isSelected ? cs.onPrimary : cs.onSurface,
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-        fontSize: 12.5,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.full),
@@ -568,7 +599,7 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
           ),
           AppSpacing.vGap12,
           Text(
-            'Không tìm thấy khóa học phù hợp',
+            AppLocalizations.of(context)!.studentCoursesNoMatchTitle,
             style: tt.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
               color: cs.onSurface,
@@ -576,7 +607,7 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
           ),
           AppSpacing.vGap4,
           Text(
-            'Hãy thử thay đổi từ khóa hoặc bộ lọc trạng thái.',
+            AppLocalizations.of(context)!.studentAllCoursesNoMatchSubtitle,
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
@@ -607,13 +638,12 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Chưa có khóa học nào',
+              AppLocalizations.of(context)!.studentAllCoursesEmptyTitle,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             AppSpacing.vGap8,
             Text(
-              'Bạn chưa đăng ký khóa học nào. Hãy khám phá thư viện khóa học '
-              'để bắt đầu hành trình học tập!',
+              AppLocalizations.of(context)!.studentAllCoursesEmptySubtitle,
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
@@ -621,7 +651,9 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
             FilledButton.icon(
               onPressed: () => Navigator.of(context).pop(),
               icon: const Icon(Icons.explore_outlined, size: 18),
-              label: const Text('Khám phá khóa học'),
+              label: Text(
+                AppLocalizations.of(context)!.studentLearningExploreCourses,
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: cs.primary,
                 padding: const EdgeInsets.symmetric(

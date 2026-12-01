@@ -15,6 +15,8 @@ class QuizBottomBar extends StatelessWidget {
   final VoidCallback? onOpenPalette;
 
   void _confirmSubmit(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
     final unanswered = state.questions.length - state.answers.length;
     final flagged = state.flaggedQuestions.length;
     final l10n = AppLocalizations.of(context)!;
@@ -37,10 +39,7 @@ class QuizBottomBar extends StatelessWidget {
               Flexible(
                 child: Text(
                   l10n.studentQuizConfirmSubmitTitle,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 17,
-                  ),
+                  style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -54,7 +53,10 @@ class QuizBottomBar extends StatelessWidget {
                         )
                       : l10n.studentQuizConfirmUnanswered(unanswered))
                 : l10n.studentQuizConfirmFlagged(flagged),
-            style: const TextStyle(height: 1.45, fontSize: 14),
+            style: tt.bodyMedium?.copyWith(
+              height: 1.45,
+              color: cs.onSurfaceVariant,
+            ),
           ),
           actions: [
             TextButton(
@@ -127,10 +129,7 @@ class QuizBottomBar extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        textStyle: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        textStyle: tt.labelLarge,
                       ),
                     ),
             ),
@@ -158,10 +157,9 @@ class QuizBottomBar extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     '${state.currentIndex + 1}/${state.questions.length}',
-                    style: tt.labelSmall?.copyWith(
+                    style: tt.labelMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: cs.slate800,
-                      fontSize: 12,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -198,8 +196,7 @@ class QuizBottomBar extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         elevation: 0,
-                        textStyle: const TextStyle(
-                          fontSize: 13,
+                        textStyle: tt.labelLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -229,8 +226,7 @@ class QuizBottomBar extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         elevation: 0,
-                        textStyle: const TextStyle(
-                          fontSize: 13,
+                        textStyle: tt.labelLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),

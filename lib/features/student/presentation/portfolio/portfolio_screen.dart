@@ -163,7 +163,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             child: IconButton(
               onPressed: () => _showLayoutEditor(context),
               icon: Icon(Icons.grid_view, color: cs.primary),
-              tooltip: 'Quản lý bố cục',
+              tooltip: AppLocalizations.of(context)!.manageLayout,
             ),
           ),
         if (isEditMode) AppSpacing.hGap8,

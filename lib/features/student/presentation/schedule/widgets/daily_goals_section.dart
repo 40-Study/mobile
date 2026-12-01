@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/data/daily_goals_storage.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 import 'empty_goals.dart';
@@ -82,20 +83,16 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
     });
   }
 
-  String _getMotivationalQuote(double progress, int total) {
-    if (total == 0) {
-      return 'Thiết lập các mục tiêu học tập rõ ràng để bứt phá ngày hôm nay!';
-    }
-    if (progress >= 1.0) {
-      return 'Tuyệt vời! Bạn đã hoàn thành 100% mục tiêu hôm nay 🎉';
-    }
-    if (progress >= 0.5) {
-      return 'Cố gắng lên, chỉ còn một chút nữa để hoàn thành ngày!';
-    }
-    if (progress > 0) {
-      return 'Khởi đầu tuyệt vời! Hãy duy trì năng lượng học tập nhé 💪';
-    }
-    return 'Bắt đầu ngày học đầy hứng khởi bằng mục tiêu đầu tiên nào 🚀';
+  String _getMotivationalQuote(
+    AppLocalizations l10n,
+    double progress,
+    int total,
+  ) {
+    if (total == 0) return l10n.studentGoalsQuoteEmpty;
+    if (progress >= 1.0) return l10n.studentGoalsQuoteAllDone;
+    if (progress >= 0.5) return l10n.studentGoalsQuoteHalf;
+    if (progress > 0) return l10n.studentGoalsQuoteStarted;
+    return l10n.studentGoalsQuoteNone;
   }
 
   @override
@@ -106,6 +103,7 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
     final completedCount = goals.where((g) => g.isCompleted).length;
     final progress = goals.isEmpty ? 0.0 : completedCount / goals.length;
     final isLight = Theme.of(context).brightness == Brightness.light;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -151,7 +149,7 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Mục tiêu hôm nay',
+                      l10n.studentGoalsTodayTitle,
                       style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: cs.slate900,
@@ -159,11 +157,8 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _getMotivationalQuote(progress, goals.length),
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.slate500,
-                        fontSize: 12,
-                      ),
+                      _getMotivationalQuote(l10n, progress, goals.length),
+                      style: tt.bodySmall?.copyWith(color: cs.slate500),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -192,11 +187,13 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                   ),
                   child: Text(
                     goals.isEmpty
-                        ? '0 mục tiêu'
-                        : 'Đã xong $completedCount/${goals.length}',
-                    style: TextStyle(
+                        ? l10n.studentGoalsZeroBadge
+                        : l10n.studentGoalsDoneBadge(
+                            completedCount,
+                            goals.length,
+                          ),
+                    style: tt.labelSmall?.copyWith(
                       color: !isLight ? cs.primary : const Color(0xFF3D5FC4),
-                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
@@ -255,6 +252,7 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
     final isCustomCategory = _selectedCategory == 'Khác';
 
     final isLight = Theme.of(context).brightness == Brightness.light;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -286,7 +284,7 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
             maxLines: 2,
             minLines: 1,
             decoration: InputDecoration(
-              hintText: 'Nhập mục tiêu học tập mới...',
+              hintText: l10n.studentGoalsNewHint,
               hintStyle: tt.bodySmall?.copyWith(color: cs.slate400),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
@@ -304,9 +302,8 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
           Row(
             children: [
               Text(
-                'Phân loại:',
-                style: TextStyle(
-                  fontSize: 11,
+                l10n.studentGoalsCategoryPrompt,
+                style: tt.labelSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.slate500,
                 ),
@@ -362,9 +359,8 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            name,
-                            style: TextStyle(
-                              fontSize: 11,
+                            goalCategoryLabel(l10n, name),
+                            style: tt.labelSmall?.copyWith(
                               fontWeight: isSelected
                                   ? FontWeight.w700
                                   : FontWeight.w500,
@@ -407,17 +403,12 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                       child: TextField(
                         controller: _customCategoryController,
                         maxLength: 20,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.slate900,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                        ),
+                        style: tt.labelMedium?.copyWith(color: cs.slate900),
                         decoration: InputDecoration(
-                          hintText:
-                              'Nhập tên phân loại riêng (VD: Đọc sách, Dự án...)',
-                          hintStyle: tt.bodySmall?.copyWith(
+                          hintText: l10n.studentGoalsCustomCategoryHint,
+                          hintStyle: tt.labelSmall?.copyWith(
                             color: cs.slate400,
-                            fontSize: 11.5,
+                            fontWeight: FontWeight.w400,
                           ),
                           counterText: '',
                           isDense: true,
@@ -446,19 +437,15 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
             child: Row(
               children: [
                 Text(
-                  'Gợi ý:',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: cs.slate400,
-                  ),
+                  l10n.studentGoalsSuggestionPrompt,
+                  style: tt.labelSmall?.copyWith(color: cs.slate400),
                 ),
                 const SizedBox(width: 6),
-                _buildQuickChip('📖 Học 1 bài mới', 'Khóa học'),
+                _buildQuickChip(l10n.studentGoalsSuggestLesson, 'Khóa học'),
                 const SizedBox(width: 6),
-                _buildQuickChip('✍️ Làm trắc nghiệm', 'Bài tập'),
+                _buildQuickChip(l10n.studentGoalsSuggestQuiz, 'Bài tập'),
                 const SizedBox(width: 6),
-                _buildQuickChip('⏱ Ôn bài 30 phút', 'Ôn tập'),
+                _buildQuickChip(l10n.studentGoalsSuggestReview, 'Ôn tập'),
               ],
             ),
           ),
@@ -487,12 +474,8 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                     vertical: 6,
                   ),
                   child: Text(
-                    'Hủy',
-                    style: TextStyle(
-                      color: cs.slate500,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    l10n.cancel,
+                    style: tt.labelMedium?.copyWith(color: cs.slate500),
                   ),
                 ),
               ),
@@ -505,18 +488,24 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
                 child: InkWell(
                   onTap: () => _addGoal(),
                   borderRadius: BorderRadius.circular(AppRadius.full),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.add_rounded, size: 15, color: Colors.white),
-                        SizedBox(width: 4),
+                        const Icon(
+                          Icons.add_rounded,
+                          size: 15,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 4),
                         Text(
-                          'Thêm mục tiêu',
-                          style: TextStyle(
+                          l10n.studentGoalsAddButton,
+                          style: tt.labelMedium?.copyWith(
                             color: Colors.white,
-                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.1,
                           ),
@@ -534,6 +523,7 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
   }
 
   Widget _buildQuickChip(String label, [String? suggestedCategory]) {
+    final tt = Theme.of(context).textTheme;
     return InkWell(
       onTap: () {
         final text = label.substring(label.indexOf(' ') + 1); // strip emoji
@@ -568,10 +558,8 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
             ),
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
+              style: tt.labelSmall?.copyWith(
                 color: isLight ? const Color(0xFF3D5FC4) : cs.primary,
-                fontWeight: FontWeight.w600,
               ),
             ),
           );
@@ -621,11 +609,9 @@ class _DailyGoalsSectionState extends State<DailyGoalsSection> {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Thêm mục tiêu mới cho hôm nay',
-                  style: TextStyle(
+                  AppLocalizations.of(context)!.studentGoalsAddForToday,
+                  style: tt.labelMedium?.copyWith(
                     color: isLight ? const Color(0xFF3D5FC4) : cs.primary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12.5,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 enum ScheduleItemType { livestream, video, quiz, deadline }
@@ -70,7 +71,6 @@ class ScheduleTimelineItem extends StatelessWidget {
                       style: tt.labelMedium?.copyWith(
                         color: data.isActive ? cs.primary : cs.slate900,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
                       ),
                     ),
                     if (times.length > 1) ...[
@@ -80,7 +80,6 @@ class ScheduleTimelineItem extends StatelessWidget {
                         style: tt.labelSmall?.copyWith(
                           color: cs.slate400,
                           fontWeight: FontWeight.w500,
-                          fontSize: 10.5,
                         ),
                       ),
                     ],
@@ -103,19 +102,16 @@ class ScheduleTimelineItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: accent,
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 2,
-                        ),
+                        border: Border.all(color: Colors.white, width: 2),
                         boxShadow: data.isActive
-                          ? [
-                              BoxShadow(
-                                color: accent.withValues(alpha: 0.25),
-                                blurRadius: 4,
-                                spreadRadius: 2,
-                              ),
-                            ]
-                          : null,
+                            ? [
+                                BoxShadow(
+                                  color: accent.withValues(alpha: 0.25),
+                                  blurRadius: 4,
+                                  spreadRadius: 2,
+                                ),
+                              ]
+                            : null,
                       ),
                     ),
                   ),
@@ -132,7 +128,6 @@ class ScheduleTimelineItem extends StatelessWidget {
                       style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: cs.slate900,
-                        fontSize: 13.5,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -149,9 +144,9 @@ class ScheduleTimelineItem extends StatelessWidget {
                         Expanded(
                           child: Text(
                             data.subtitle,
-                            style: tt.bodySmall?.copyWith(
+                            style: tt.labelSmall?.copyWith(
                               color: cs.slate500,
-                              fontSize: 11.5,
+                              fontWeight: FontWeight.w400,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -173,11 +168,10 @@ class ScheduleTimelineItem extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
                 child: Text(
-                  _typeLabel,
+                  _typeLabel(AppLocalizations.of(context)!),
                   style: tt.labelSmall?.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w700,
-                    fontSize: 10.5,
                   ),
                 ),
               ),
@@ -215,12 +209,12 @@ class ScheduleTimelineItem extends StatelessWidget {
     };
   }
 
-  String get _typeLabel {
+  String _typeLabel(AppLocalizations l10n) {
     return switch (data.type) {
-      ScheduleItemType.livestream => 'Trực tuyến',
-      ScheduleItemType.video => 'Video',
-      ScheduleItemType.quiz => 'Kiểm tra',
-      ScheduleItemType.deadline => 'Hạn nộp',
+      ScheduleItemType.livestream => l10n.studentScheduleTypeLive,
+      ScheduleItemType.video => l10n.studentScheduleTypeVideo,
+      ScheduleItemType.quiz => l10n.studentScheduleTypeQuiz,
+      ScheduleItemType.deadline => l10n.studentScheduleTypeDeadline,
     };
   }
 }

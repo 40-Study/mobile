@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class EmptyGoals extends StatelessWidget {
@@ -13,11 +14,16 @@ class EmptyGoals extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 20),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 20,
+      ),
       decoration: BoxDecoration(
         color: isDark ? cs.surfaceContainerLow : const Color(0xFFF8FAFC),
         border: Border.all(
-          color: isDark ? cs.outlineVariant.withValues(alpha: 0.25) : const Color(0xFFE2E8F0),
+          color: isDark
+              ? cs.outlineVariant.withValues(alpha: 0.25)
+              : const Color(0xFFE2E8F0),
           width: 0.8,
         ),
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -30,7 +36,9 @@ class EmptyGoals extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: isDark ? cs.primary.withValues(alpha: 0.15) : const Color(0xFFEFF6FF),
+                  color: isDark
+                      ? cs.primary.withValues(alpha: 0.15)
+                      : const Color(0xFFEFF6FF),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -45,7 +53,7 @@ class EmptyGoals extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Chưa có mục tiêu cho ngày này',
+                      AppLocalizations.of(context)!.studentGoalsEmptyDayTitle,
                       style: tt.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: cs.slate900,
@@ -53,7 +61,9 @@ class EmptyGoals extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Đặt mục tiêu giúp bạn tập trung và học tập hiệu quả hơn!',
+                      AppLocalizations.of(
+                        context,
+                      )!.studentGoalsEmptyDaySubtitle,
                       style: tt.bodySmall?.copyWith(color: cs.slate500),
                     ),
                   ],
@@ -63,17 +73,24 @@ class EmptyGoals extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Material(
-            color: isDark ? cs.primary.withValues(alpha: 0.15) : const Color(0xFFEFF6FF),
+            color: isDark
+                ? cs.primary.withValues(alpha: 0.15)
+                : const Color(0xFFEFF6FF),
             borderRadius: BorderRadius.circular(AppRadius.full),
             child: InkWell(
               onTap: onAdd,
               borderRadius: BorderRadius.circular(AppRadius.full),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8.5,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.full),
                   border: Border.all(
-                    color: isDark ? cs.primary.withValues(alpha: 0.3) : const Color(0xFFBFDBFE),
+                    color: isDark
+                        ? cs.primary.withValues(alpha: 0.3)
+                        : const Color(0xFFBFDBFE),
                     width: 0.8,
                   ),
                 ),
@@ -88,10 +105,9 @@ class EmptyGoals extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Thêm mục tiêu đầu tiên',
-                        style: TextStyle(
+                        AppLocalizations.of(context)!.studentGoalsAddFirst,
+                        style: tt.labelMedium?.copyWith(
                           color: isDark ? cs.primary : const Color(0xFF3D5FC4),
-                          fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

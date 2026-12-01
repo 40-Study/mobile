@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class SelectedDateHeader extends StatelessWidget {
@@ -30,7 +31,7 @@ class SelectedDateHeader extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'Lịch trong ngày',
+                    AppLocalizations.of(context)!.studentScheduleDayTitle,
                     style: tt.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -48,7 +49,7 @@ class SelectedDateHeader extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.full),
                       ),
                       child: Text(
-                        'Hôm nay',
+                        AppLocalizations.of(context)!.studentScheduleTodayBadge,
                         style: tt.labelSmall?.copyWith(
                           color: cs.onPrimary,
                           fontWeight: FontWeight.w600,
@@ -60,7 +61,7 @@ class SelectedDateHeader extends StatelessWidget {
               ),
               AppSpacing.vGap4,
               Text(
-                _formatFullDate(selectedDate),
+                _formatFullDate(AppLocalizations.of(context)!, selectedDate),
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ],
@@ -84,7 +85,9 @@ class SelectedDateHeader extends StatelessWidget {
                 AppSpacing.hGap4,
                 Flexible(
                   child: Text(
-                    '$itemCount hoạt động',
+                    AppLocalizations.of(
+                      context,
+                    )!.studentScheduleActivityCount(itemCount),
                     style: tt.labelMedium?.copyWith(
                       color: cs.onSurface,
                       fontWeight: FontWeight.w600,
@@ -108,15 +111,15 @@ class SelectedDateHeader extends StatelessWidget {
         date.day == now.day;
   }
 
-  String _formatFullDate(DateTime date) {
-    const weekdays = [
-      'Thứ Hai',
-      'Thứ Ba',
-      'Thứ Tư',
-      'Thứ Năm',
-      'Thứ Sáu',
-      'Thứ Bảy',
-      'Chủ Nhật',
+  String _formatFullDate(AppLocalizations l10n, DateTime date) {
+    final weekdays = [
+      l10n.studentWeekdayMonday,
+      l10n.studentWeekdayTuesday,
+      l10n.studentWeekdayWednesday,
+      l10n.studentWeekdayThursday,
+      l10n.studentWeekdayFriday,
+      l10n.studentWeekdaySaturday,
+      l10n.studentWeekdaySunday,
     ];
     final weekday = weekdays[date.weekday - 1];
     return '$weekday, ${date.day}/${date.month}/${date.year}';
