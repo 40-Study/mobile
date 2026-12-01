@@ -12497,4 +12497,284 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get teacherScheduleSaturday => 'Saturday';
+
+  @override
+  String get studentPublicProfileWeeklyMinutes => 'Study minutes, last 7 days';
+
+  @override
+  String studentPublicProfileWeeklyMinutesTotal(int minutes) {
+    return '$minutes min total';
+  }
+
+  @override
+  String studentPublicProfileWeeklyMinutesBar(String day, int minutes) {
+    return '$day: $minutes min';
+  }
+
+  @override
+  String get studentPublicProfileToday => 'Today';
+
+  @override
+  String studentPublicProfileLevelValue(int level, int progress) {
+    return '$level ($progress%)';
+  }
+
+  @override
+  String studentContestLeaderboardOpenProfile(String name) {
+    return 'View $name\'s profile';
+  }
+
+  @override
+  String get studentMsgAttach => 'Attach';
+
+  @override
+  String get studentMsgAttachImage => 'Photo';
+
+  @override
+  String get studentMsgAttachFile => 'File';
+
+  @override
+  String studentMsgAttachRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get studentMsgAttachUploading => 'Uploading…';
+
+  @override
+  String get studentMsgAttachTooLarge => 'The file is larger than 4 MB.';
+
+  @override
+  String get studentMsgAttachTypeNotAllowed =>
+      'Unsupported file type. You can send images, PDF, Word, Excel, PowerPoint, ZIP or TXT.';
+
+  @override
+  String get studentMsgAttachUnreadable => 'Could not read the selected file.';
+
+  @override
+  String get studentMsgAttachGone =>
+      'The attachment is no longer available. Please choose it again.';
+
+  @override
+  String get studentMsgAttachUsed =>
+      'This file was already sent. Please choose it again.';
+
+  @override
+  String get studentMsgAttachTooMany =>
+      'You can send up to 10 files per message.';
+
+  @override
+  String get studentMsgAttachUnavailable =>
+      'Attachments are temporarily unavailable.';
+
+  @override
+  String get studentMsgAttachOpenFailed =>
+      'Could not open the file. Please try again.';
+
+  @override
+  String get studentMsgPreviewImage => '[Photo]';
+
+  @override
+  String get studentMsgPreviewFile => '[File]';
+
+  @override
+  String get studentLiveErrorCancelled => 'This class has been cancelled.';
+
+  @override
+  String get studentQuizLockedByContest =>
+      'This quiz is being used in a contest. Please take it from the Contests section.';
+
+  @override
+  String get courseDeliverySelfPaced => 'Self-paced';
+
+  @override
+  String get courseDeliveryCohort => 'Class-based';
+
+  @override
+  String get courseNoOpenClassHeadline => 'No open class yet';
+
+  @override
+  String get courseNoOpenClassSubtitle =>
+      'This class-based course has no class with open seats yet.';
+
+  @override
+  String get courseEnrollNoOpenClass =>
+      'This course has no open class yet. Turn on \"Notify me when a class opens\" to get notified.';
+
+  @override
+  String get courseIntakeNotifyTitle => 'Notify me when a class opens';
+
+  @override
+  String get courseIntakeSubscribed =>
+      'You will be notified when a class opens';
+
+  @override
+  String get courseIntakeUnsubscribed =>
+      'Class opening notifications turned off';
+
+  @override
+  String get courseIntakeHasOpenClass =>
+      'A class is now open, you can enroll now';
+
+  @override
+  String get courseIntakeAlreadyEnrolled =>
+      'You are already enrolled in this course';
+
+  @override
+  String get courseIntakeNotCohort => 'This course is not class-based';
+
+  @override
+  String get courseIntakeCourseUnavailable =>
+      'This course is no longer available';
+
+  @override
+  String get courseIntakeUpdateFailed =>
+      'Couldn\'t update class opening notifications, please try again';
+
+  @override
+  String get courseIntakeLoadFailed =>
+      'Couldn\'t load class opening notification status';
+
+  @override
+  String get certificatePdfPreparing =>
+      'The certificate PDF is being prepared, please try again in a few minutes';
+
+  @override
+  String get certificatePdfLoadFailed =>
+      'Couldn\'t get the certificate file, please try again';
+
+  @override
+  String get studentGroupCancelRequest => 'Cancel request';
+
+  @override
+  String get studentGroupCancelRequestTitle => 'Cancel join request?';
+
+  @override
+  String studentGroupCancelRequestMessage(String name) {
+    return 'Your request to join \"$name\" will be withdrawn. You can send a new one later.';
+  }
+
+  @override
+  String get studentGroupRequestCancelledToast => 'Join request cancelled';
+
+  @override
+  String get studentGroupErrorRequestNotFound =>
+      'This join request no longer exists.';
+
+  @override
+  String get studentGroupErrorMemberNotBanned => 'This person is not banned.';
+
+  @override
+  String get studentReviewOwnCourse => 'You cannot review your own course.';
+
+  @override
+  String get studentReviewNeedEnrollment =>
+      'You need to enroll in this course to review it.';
+
+  @override
+  String get studentSearchLoadMore => 'Load more results';
+
+  @override
+  String get studentSearchKeywordInvalid =>
+      'Keywords must be 1 to 100 characters.';
+
+  @override
+  String get studentSearchPartialFailed => 'Some results could not be loaded.';
+
+  @override
+  String studentSearchInCourse(String course) {
+    return 'In $course';
+  }
+
+  @override
+  String get studentInstructorReviewsEmpty =>
+      'This instructor has no reviews yet.';
+
+  @override
+  String get studentInstructorReviewsLoadFailed => 'Could not load reviews.';
+
+  @override
+  String get studentInstructorReviewsLoadMore => 'Show more reviews';
+
+  @override
+  String studentInstructorReviewCourse(String course) {
+    return 'Course: $course';
+  }
+
+  @override
+  String get studentDiscussionYouUpvoted => 'You upvoted';
+
+  @override
+  String get studentDiscussionYouDownvoted => 'You downvoted';
+
+  @override
+  String get studentExploreNoRating => 'No ratings yet';
+
+  @override
+  String studentSearchSeeAllLessons(int count) {
+    return 'See all $count lessons';
+  }
+
+  @override
+  String studentSearchSeeAllQuizzes(int count) {
+    return 'See all $count quizzes';
+  }
+
+  @override
+  String studentSearchQuizInLesson(String course) {
+    return 'Opens the lesson containing it · $course';
+  }
+
+  @override
+  String get settingsNotifCourseUpdates => 'Course updates and new lessons';
+
+  @override
+  String get settingsNotifQuizReminders => 'Quiz reminders';
+
+  @override
+  String get settingsNotifPromotions => 'Promotions';
+
+  @override
+  String get settingsNotifAchievements =>
+      'Achievements, certificates and points';
+
+  @override
+  String get settingsNotifStreakReminders => 'Streak reminders';
+
+  @override
+  String get settingsNotifNote =>
+      'Turning an item off stops instant alerts for it, but those notifications still appear in your notification list. Account, payment, security and schedule reminder notifications are always sent.';
+
+  @override
+  String get settingsNotifSaveFailed =>
+      'Couldn\'t save notification settings. The previous value was restored.';
+
+  @override
+  String settingsNotifLoadFailed(String reason) {
+    return 'Couldn\'t load notification settings. $reason';
+  }
+
+  @override
+  String get studentLiveRecordingsTitle => 'Class recordings';
+
+  @override
+  String get studentLiveRecordingsEmpty => 'No recordings yet';
+
+  @override
+  String get studentLiveRecordingsLoadFailed => 'Couldn\'t load recordings.';
+
+  @override
+  String get studentLiveRecordingProcessing => 'Recording is processing';
+
+  @override
+  String get studentLiveRecordingFailed => 'Recording failed';
+
+  @override
+  String get studentLiveRecordingUnavailable =>
+      'This recording can\'t be played right now.';
+
+  @override
+  String studentLiveRecordingItem(String time) {
+    return 'Recording $time';
+  }
 }

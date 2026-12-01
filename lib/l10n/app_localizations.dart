@@ -21428,6 +21428,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saturday'**
   String get teacherScheduleSaturday;
+
+  /// Title of the 7-day study minutes bar chart on a public profile
+  ///
+  /// In en, this message translates to:
+  /// **'Study minutes, last 7 days'**
+  String get studentPublicProfileWeeklyMinutes;
+
+  /// Sum of the 7-day study minutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min total'**
+  String studentPublicProfileWeeklyMinutesTotal(int minutes);
+
+  /// Tooltip/semantics for one day bar
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {minutes} min'**
+  String studentPublicProfileWeeklyMinutesBar(String day, int minutes);
+
+  /// Label for today in the weekly study chart
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get studentPublicProfileToday;
+
+  /// Level with percent progress inside the level
+  ///
+  /// In en, this message translates to:
+  /// **'{level} ({progress}%)'**
+  String studentPublicProfileLevelValue(int level, int progress);
+
+  /// Semantics hint for tapping a contest leaderboard row
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}\'s profile'**
+  String studentContestLeaderboardOpenProfile(String name);
+
+  /// Chat composer attach button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Attach'**
+  String get studentMsgAttach;
+
+  /// Attach sheet option: pick images
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get studentMsgAttachImage;
+
+  /// Attach sheet option: pick files
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get studentMsgAttachFile;
+
+  /// Remove pending attachment
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String studentMsgAttachRemove(String name);
+
+  /// Pending attachment uploading
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading…'**
+  String get studentMsgAttachUploading;
+
+  /// ATTACHMENT_TOO_LARGE
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than 4 MB.'**
+  String get studentMsgAttachTooLarge;
+
+  /// ATTACHMENT_TYPE_NOT_ALLOWED
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported file type. You can send images, PDF, Word, Excel, PowerPoint, ZIP or TXT.'**
+  String get studentMsgAttachTypeNotAllowed;
+
+  /// ATTACHMENT_FILE_REQUIRED / picker error
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected file.'**
+  String get studentMsgAttachUnreadable;
+
+  /// ATTACHMENT_NOT_FOUND
+  ///
+  /// In en, this message translates to:
+  /// **'The attachment is no longer available. Please choose it again.'**
+  String get studentMsgAttachGone;
+
+  /// ATTACHMENT_ALREADY_USED
+  ///
+  /// In en, this message translates to:
+  /// **'This file was already sent. Please choose it again.'**
+  String get studentMsgAttachUsed;
+
+  /// TOO_MANY_ATTACHMENTS
+  ///
+  /// In en, this message translates to:
+  /// **'You can send up to 10 files per message.'**
+  String get studentMsgAttachTooMany;
+
+  /// ATTACHMENTS_UNAVAILABLE
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments are temporarily unavailable.'**
+  String get studentMsgAttachUnavailable;
+
+  /// Open attachment failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the file. Please try again.'**
+  String get studentMsgAttachOpenFailed;
+
+  /// Conversation list preview for image-only message
+  ///
+  /// In en, this message translates to:
+  /// **'[Photo]'**
+  String get studentMsgPreviewImage;
+
+  /// Conversation list preview for file-only message
+  ///
+  /// In en, this message translates to:
+  /// **'[File]'**
+  String get studentMsgPreviewFile;
+
+  /// Join livestream 409 SESSION_CANCELLED
+  ///
+  /// In en, this message translates to:
+  /// **'This class has been cancelled.'**
+  String get studentLiveErrorCancelled;
+
+  /// Quiz 403 QUIZ_LOCKED_BY_CONTEST
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz is being used in a contest. Please take it from the Contests section.'**
+  String get studentQuizLockedByContest;
+
+  /// Badge delivery_mode=self_paced
+  ///
+  /// In en, this message translates to:
+  /// **'Self-paced'**
+  String get courseDeliverySelfPaced;
+
+  /// Badge delivery_mode=cohort
+  ///
+  /// In en, this message translates to:
+  /// **'Class-based'**
+  String get courseDeliveryCohort;
+
+  /// Course access card headline when cohort course has no open class
+  ///
+  /// In en, this message translates to:
+  /// **'No open class yet'**
+  String get courseNoOpenClassHeadline;
+
+  /// Course access card subtitle when no open class
+  ///
+  /// In en, this message translates to:
+  /// **'This class-based course has no class with open seats yet.'**
+  String get courseNoOpenClassSubtitle;
+
+  /// Snackbar when free enroll returns 409 COURSE_NO_OPEN_CLASS
+  ///
+  /// In en, this message translates to:
+  /// **'This course has no open class yet. Turn on \"Notify me when a class opens\" to get notified.'**
+  String get courseEnrollNoOpenClass;
+
+  /// Intake subscription toggle label
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me when a class opens'**
+  String get courseIntakeNotifyTitle;
+
+  /// Snackbar after subscribing intake
+  ///
+  /// In en, this message translates to:
+  /// **'You will be notified when a class opens'**
+  String get courseIntakeSubscribed;
+
+  /// Snackbar after unsubscribing intake
+  ///
+  /// In en, this message translates to:
+  /// **'Class opening notifications turned off'**
+  String get courseIntakeUnsubscribed;
+
+  /// Intake error COURSE_HAS_OPEN_CLASS
+  ///
+  /// In en, this message translates to:
+  /// **'A class is now open, you can enroll now'**
+  String get courseIntakeHasOpenClass;
+
+  /// Intake error ALREADY_ENROLLED
+  ///
+  /// In en, this message translates to:
+  /// **'You are already enrolled in this course'**
+  String get courseIntakeAlreadyEnrolled;
+
+  /// Intake error COURSE_NOT_COHORT
+  ///
+  /// In en, this message translates to:
+  /// **'This course is not class-based'**
+  String get courseIntakeNotCohort;
+
+  /// Intake error 404
+  ///
+  /// In en, this message translates to:
+  /// **'This course is no longer available'**
+  String get courseIntakeCourseUnavailable;
+
+  /// Intake generic toggle error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update class opening notifications, please try again'**
+  String get courseIntakeUpdateFailed;
+
+  /// Intake load error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load class opening notification status'**
+  String get courseIntakeLoadFailed;
+
+  /// Certificate PDF url missing
+  ///
+  /// In en, this message translates to:
+  /// **'The certificate PDF is being prepared, please try again in a few minutes'**
+  String get certificatePdfPreparing;
+
+  /// Certificate refetch failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get the certificate file, please try again'**
+  String get certificatePdfLoadFailed;
+
+  /// studentGroupCancelRequest
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get studentGroupCancelRequest;
+
+  /// studentGroupCancelRequestTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel join request?'**
+  String get studentGroupCancelRequestTitle;
+
+  /// studentGroupCancelRequestMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Your request to join \"{name}\" will be withdrawn. You can send a new one later.'**
+  String studentGroupCancelRequestMessage(String name);
+
+  /// studentGroupRequestCancelledToast
+  ///
+  /// In en, this message translates to:
+  /// **'Join request cancelled'**
+  String get studentGroupRequestCancelledToast;
+
+  /// studentGroupErrorRequestNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This join request no longer exists.'**
+  String get studentGroupErrorRequestNotFound;
+
+  /// studentGroupErrorMemberNotBanned
+  ///
+  /// In en, this message translates to:
+  /// **'This person is not banned.'**
+  String get studentGroupErrorMemberNotBanned;
+
+  /// studentReviewOwnCourse
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot review your own course.'**
+  String get studentReviewOwnCourse;
+
+  /// studentReviewNeedEnrollment
+  ///
+  /// In en, this message translates to:
+  /// **'You need to enroll in this course to review it.'**
+  String get studentReviewNeedEnrollment;
+
+  /// studentSearchLoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more results'**
+  String get studentSearchLoadMore;
+
+  /// studentSearchKeywordInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'Keywords must be 1 to 100 characters.'**
+  String get studentSearchKeywordInvalid;
+
+  /// studentSearchPartialFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Some results could not be loaded.'**
+  String get studentSearchPartialFailed;
+
+  /// studentSearchInCourse
+  ///
+  /// In en, this message translates to:
+  /// **'In {course}'**
+  String studentSearchInCourse(String course);
+
+  /// studentInstructorReviewsEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'This instructor has no reviews yet.'**
+  String get studentInstructorReviewsEmpty;
+
+  /// studentInstructorReviewsLoadFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load reviews.'**
+  String get studentInstructorReviewsLoadFailed;
+
+  /// studentInstructorReviewsLoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Show more reviews'**
+  String get studentInstructorReviewsLoadMore;
+
+  /// studentInstructorReviewCourse
+  ///
+  /// In en, this message translates to:
+  /// **'Course: {course}'**
+  String studentInstructorReviewCourse(String course);
+
+  /// studentDiscussionYouUpvoted
+  ///
+  /// In en, this message translates to:
+  /// **'You upvoted'**
+  String get studentDiscussionYouUpvoted;
+
+  /// studentDiscussionYouDownvoted
+  ///
+  /// In en, this message translates to:
+  /// **'You downvoted'**
+  String get studentDiscussionYouDownvoted;
+
+  /// Explore course card when course has no ratings
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get studentExploreNoRating;
+
+  /// studentSearchSeeAllLessons
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count} lessons'**
+  String studentSearchSeeAllLessons(int count);
+
+  /// studentSearchSeeAllQuizzes
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count} quizzes'**
+  String studentSearchSeeAllQuizzes(int count);
+
+  /// studentSearchQuizInLesson
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the lesson containing it · {course}'**
+  String studentSearchQuizInLesson(String course);
+
+  /// Switch: push_course_updates
+  ///
+  /// In en, this message translates to:
+  /// **'Course updates and new lessons'**
+  String get settingsNotifCourseUpdates;
+
+  /// Switch: push_quiz_reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz reminders'**
+  String get settingsNotifQuizReminders;
+
+  /// Switch: push_promotions
+  ///
+  /// In en, this message translates to:
+  /// **'Promotions'**
+  String get settingsNotifPromotions;
+
+  /// Switch: push_achievements
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements, certificates and points'**
+  String get settingsNotifAchievements;
+
+  /// Switch: push_streak_reminders
+  ///
+  /// In en, this message translates to:
+  /// **'Streak reminders'**
+  String get settingsNotifStreakReminders;
+
+  /// Note under notification switches
+  ///
+  /// In en, this message translates to:
+  /// **'Turning an item off stops instant alerts for it, but those notifications still appear in your notification list. Account, payment, security and schedule reminder notifications are always sent.'**
+  String get settingsNotifNote;
+
+  /// Snackbar when PUT notification settings fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save notification settings. The previous value was restored.'**
+  String get settingsNotifSaveFailed;
+
+  /// Inline error when GET notification settings fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load notification settings. {reason}'**
+  String settingsNotifLoadFailed(String reason);
+
+  /// Recordings section on ended live class
+  ///
+  /// In en, this message translates to:
+  /// **'Class recordings'**
+  String get studentLiveRecordingsTitle;
+
+  /// No recordings for ended live class
+  ///
+  /// In en, this message translates to:
+  /// **'No recordings yet'**
+  String get studentLiveRecordingsEmpty;
+
+  /// Recordings list failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load recordings.'**
+  String get studentLiveRecordingsLoadFailed;
+
+  /// Recording status active
+  ///
+  /// In en, this message translates to:
+  /// **'Recording is processing'**
+  String get studentLiveRecordingProcessing;
+
+  /// Recording status failed
+  ///
+  /// In en, this message translates to:
+  /// **'Recording failed'**
+  String get studentLiveRecordingFailed;
+
+  /// Recording no longer playable
+  ///
+  /// In en, this message translates to:
+  /// **'This recording can\'t be played right now.'**
+  String get studentLiveRecordingUnavailable;
+
+  /// Recording list item title
+  ///
+  /// In en, this message translates to:
+  /// **'Recording {time}'**
+  String studentLiveRecordingItem(String time);
 }
 
 class _AppLocalizationsDelegate

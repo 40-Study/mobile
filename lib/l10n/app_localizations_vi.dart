@@ -11384,7 +11384,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentLessonItemCurrent => 'Dang hoc';
+  String get studentLessonItemCurrent => 'Đang học';
 
   @override
   String get studentQuizReviewCorrect => 'Chính xác';
@@ -12133,7 +12133,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentTopBarMenuTooltip => 'Menu';
 
   @override
-  String get studentAchievementFilterLabel => 'Filter';
+  String get studentAchievementFilterLabel => 'Bộ lọc';
 
   @override
   String studentExerciseTimeLimitShort(int minutes) {
@@ -12189,4 +12189,279 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherScheduleSaturday => 'Thứ 7';
+
+  @override
+  String get studentPublicProfileWeeklyMinutes => 'Phút học 7 ngày';
+
+  @override
+  String studentPublicProfileWeeklyMinutesTotal(int minutes) {
+    return 'Tổng $minutes phút';
+  }
+
+  @override
+  String studentPublicProfileWeeklyMinutesBar(String day, int minutes) {
+    return '$day: $minutes phút';
+  }
+
+  @override
+  String get studentPublicProfileToday => 'Hôm nay';
+
+  @override
+  String studentPublicProfileLevelValue(int level, int progress) {
+    return '$level ($progress%)';
+  }
+
+  @override
+  String studentContestLeaderboardOpenProfile(String name) {
+    return 'Xem hồ sơ của $name';
+  }
+
+  @override
+  String get studentMsgAttach => 'Đính kèm';
+
+  @override
+  String get studentMsgAttachImage => 'Ảnh';
+
+  @override
+  String get studentMsgAttachFile => 'Tệp';
+
+  @override
+  String studentMsgAttachRemove(String name) {
+    return 'Bỏ tệp $name';
+  }
+
+  @override
+  String get studentMsgAttachUploading => 'Đang tải lên…';
+
+  @override
+  String get studentMsgAttachTooLarge => 'Tệp vượt quá 4 MB.';
+
+  @override
+  String get studentMsgAttachTypeNotAllowed =>
+      'Loại tệp không được hỗ trợ. Chỉ gửi được ảnh, PDF, Word, Excel, PowerPoint, ZIP hoặc TXT.';
+
+  @override
+  String get studentMsgAttachUnreadable => 'Không đọc được tệp đã chọn.';
+
+  @override
+  String get studentMsgAttachGone =>
+      'Tệp đính kèm không còn. Vui lòng chọn lại.';
+
+  @override
+  String get studentMsgAttachUsed => 'Tệp này đã được gửi. Vui lòng chọn lại.';
+
+  @override
+  String get studentMsgAttachTooMany => 'Mỗi tin nhắn gửi tối đa 10 tệp.';
+
+  @override
+  String get studentMsgAttachUnavailable =>
+      'Tạm thời chưa gửi được tệp đính kèm.';
+
+  @override
+  String get studentMsgAttachOpenFailed =>
+      'Không mở được tệp. Vui lòng thử lại.';
+
+  @override
+  String get studentMsgPreviewImage => '[Ảnh]';
+
+  @override
+  String get studentMsgPreviewFile => '[Tệp]';
+
+  @override
+  String get studentLiveErrorCancelled => 'Buổi học này đã bị huỷ.';
+
+  @override
+  String get studentQuizLockedByContest =>
+      'Bài kiểm tra này đang được dùng cho một cuộc thi. Hãy làm bài trong mục Cuộc thi.';
+
+  @override
+  String get courseDeliverySelfPaced => 'Tự học';
+
+  @override
+  String get courseDeliveryCohort => 'Học theo lớp';
+
+  @override
+  String get courseNoOpenClassHeadline => 'Chưa mở lớp';
+
+  @override
+  String get courseNoOpenClassSubtitle =>
+      'Khoá học theo lớp hiện chưa có lớp còn chỗ.';
+
+  @override
+  String get courseEnrollNoOpenClass =>
+      'Khoá học chưa mở lớp. Hãy bật \"Nhận thông báo khai giảng\" để được báo khi có lớp.';
+
+  @override
+  String get courseIntakeNotifyTitle => 'Nhận thông báo khai giảng';
+
+  @override
+  String get courseIntakeSubscribed =>
+      'Bạn sẽ được thông báo khi khoá học mở lớp';
+
+  @override
+  String get courseIntakeUnsubscribed => 'Đã tắt thông báo khai giảng';
+
+  @override
+  String get courseIntakeHasOpenClass =>
+      'Khoá học đã mở lớp, bạn có thể đăng ký ngay';
+
+  @override
+  String get courseIntakeAlreadyEnrolled => 'Bạn đã ghi danh khoá học này';
+
+  @override
+  String get courseIntakeNotCohort => 'Khoá học này không học theo lớp';
+
+  @override
+  String get courseIntakeCourseUnavailable => 'Khoá học không còn khả dụng';
+
+  @override
+  String get courseIntakeUpdateFailed =>
+      'Không cập nhật được thông báo khai giảng, vui lòng thử lại';
+
+  @override
+  String get courseIntakeLoadFailed =>
+      'Không tải được trạng thái thông báo khai giảng';
+
+  @override
+  String get certificatePdfPreparing =>
+      'File PDF chứng chỉ đang được chuẩn bị, vui lòng thử lại sau ít phút';
+
+  @override
+  String get certificatePdfLoadFailed =>
+      'Không lấy được file chứng chỉ, vui lòng thử lại';
+
+  @override
+  String get studentGroupCancelRequest => 'Huỷ yêu cầu';
+
+  @override
+  String get studentGroupCancelRequestTitle => 'Huỷ yêu cầu tham gia?';
+
+  @override
+  String studentGroupCancelRequestMessage(String name) {
+    return 'Yêu cầu tham gia nhóm \"$name\" sẽ được rút lại. Bạn có thể gửi lại sau.';
+  }
+
+  @override
+  String get studentGroupRequestCancelledToast => 'Đã huỷ yêu cầu tham gia';
+
+  @override
+  String get studentGroupErrorRequestNotFound =>
+      'Yêu cầu tham gia không còn tồn tại.';
+
+  @override
+  String get studentGroupErrorMemberNotBanned => 'Người này hiện không bị cấm.';
+
+  @override
+  String get studentReviewOwnCourse =>
+      'Bạn không thể đánh giá khoá học của chính mình.';
+
+  @override
+  String get studentReviewNeedEnrollment =>
+      'Bạn cần ghi danh khoá học này mới đánh giá được.';
+
+  @override
+  String get studentSearchLoadMore => 'Xem thêm kết quả';
+
+  @override
+  String get studentSearchKeywordInvalid =>
+      'Từ khoá phải dài từ 1 đến 100 ký tự.';
+
+  @override
+  String get studentSearchPartialFailed => 'Không tải được một phần kết quả.';
+
+  @override
+  String studentSearchInCourse(String course) {
+    return 'Thuộc $course';
+  }
+
+  @override
+  String get studentInstructorReviewsEmpty =>
+      'Giảng viên chưa có đánh giá nào.';
+
+  @override
+  String get studentInstructorReviewsLoadFailed => 'Không tải được đánh giá.';
+
+  @override
+  String get studentInstructorReviewsLoadMore => 'Xem thêm đánh giá';
+
+  @override
+  String studentInstructorReviewCourse(String course) {
+    return 'Khoá học: $course';
+  }
+
+  @override
+  String get studentDiscussionYouUpvoted => 'Bạn đã đánh dấu hữu ích';
+
+  @override
+  String get studentDiscussionYouDownvoted => 'Bạn đã đánh dấu không hữu ích';
+
+  @override
+  String get studentExploreNoRating => 'Chưa có đánh giá';
+
+  @override
+  String studentSearchSeeAllLessons(int count) {
+    return 'Xem tất cả $count bài học';
+  }
+
+  @override
+  String studentSearchSeeAllQuizzes(int count) {
+    return 'Xem tất cả $count bài trắc nghiệm';
+  }
+
+  @override
+  String studentSearchQuizInLesson(String course) {
+    return 'Mở bài học chứa quiz · $course';
+  }
+
+  @override
+  String get settingsNotifCourseUpdates => 'Cập nhật khoá học và bài mới';
+
+  @override
+  String get settingsNotifQuizReminders => 'Nhắc làm bài kiểm tra';
+
+  @override
+  String get settingsNotifPromotions => 'Khuyến mãi';
+
+  @override
+  String get settingsNotifAchievements => 'Thành tích, chứng chỉ và điểm';
+
+  @override
+  String get settingsNotifStreakReminders => 'Nhắc giữ chuỗi ngày học';
+
+  @override
+  String get settingsNotifNote =>
+      'Tắt một mục thì app không báo ngay khi có thông báo loại đó, nhưng thông báo vẫn có trong danh sách thông báo. Thông báo về tài khoản, giao dịch, bảo mật và nhắc lịch luôn được gửi.';
+
+  @override
+  String get settingsNotifSaveFailed =>
+      'Không lưu được cài đặt thông báo, đã khôi phục giá trị cũ.';
+
+  @override
+  String settingsNotifLoadFailed(String reason) {
+    return 'Không tải được cài đặt thông báo. $reason';
+  }
+
+  @override
+  String get studentLiveRecordingsTitle => 'Xem lại buổi học';
+
+  @override
+  String get studentLiveRecordingsEmpty => 'Chưa có bản ghi';
+
+  @override
+  String get studentLiveRecordingsLoadFailed => 'Không tải được bản ghi.';
+
+  @override
+  String get studentLiveRecordingProcessing => 'Đang xử lý bản ghi';
+
+  @override
+  String get studentLiveRecordingFailed => 'Bản ghi bị lỗi';
+
+  @override
+  String get studentLiveRecordingUnavailable =>
+      'Bản ghi này hiện không phát được.';
+
+  @override
+  String studentLiveRecordingItem(String time) {
+    return 'Bản ghi $time';
+  }
 }
