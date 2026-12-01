@@ -173,6 +173,7 @@ Future<bool> courseConfirm(
   String title,
   String body, {
   String confirm = 'Xác nhận',
+  String cancel = 'Hủy',
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -182,7 +183,7 @@ Future<bool> courseConfirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text(cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),

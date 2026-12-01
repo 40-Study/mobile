@@ -115,7 +115,7 @@ class TeacherHubScreen extends StatelessWidget {
                   TeacherActionTile(
                     icon: Icons.auto_stories_outlined,
                     title: 'Khóa học của tôi',
-                    subtitle: 'Xem và quản lý khóa học cá nhân',
+                    subtitle: 'Xem giáo trình và trạng thái xét duyệt',
                     onTap: () => teacherPush<void>(
                       context,
                       TeacherCoursesScreen(api: api),

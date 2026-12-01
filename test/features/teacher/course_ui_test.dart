@@ -76,13 +76,13 @@ void main() {
         MaterialApp(home: TeacherCoursesScreen(api: api)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Khóa học đầu tiên của bạn'), findsOneWidget);
+      expect(find.text('Chưa có khóa học'), findsOneWidget);
       await tester.tap(find.widgetWithText(ChoiceChip, 'Nháp'));
       await tester.pumpAndSettle();
       expect(find.text('Không có khóa khớp bộ lọc'), findsOneWidget);
       await tester.tap(find.text('Xóa bộ lọc'));
       await tester.pumpAndSettle();
-      expect(find.text('Khóa học đầu tiên của bạn'), findsOneWidget);
+      expect(find.text('Chưa có khóa học'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

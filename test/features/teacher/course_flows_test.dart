@@ -5,6 +5,7 @@ import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
 import 'package:study/features/teacher/presentation/courses/course_metadata_editor.dart';
+import 'package:study/features/teacher/presentation/courses/content/lesson_content_editor.dart';
 import 'package:study/features/teacher/presentation/courses/course_outline_screen.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
 import 'package:study/features/teacher/presentation/courses/lesson_contents_screen.dart';
@@ -15,6 +16,8 @@ class _Api extends TeacherApi {
   String status = 'draft';
   bool emptyLesson = false;
   bool failWrites = false;
+  Map<String, dynamic>? reviewRejection;
+  List<Map<String, dynamic>> quizzes = [];
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     calls.add((verb: 'GET', path: path, data: query));
@@ -61,6 +64,7 @@ class _Api extends TeacherApi {
                 {'id': 'content', 'type': 'article'},
               ],
       };
+    if (path == '/lessons/lesson/quizzes') return {'data': quizzes};
     return {'data': <dynamic>[]};
   }
 
@@ -68,6 +72,17 @@ class _Api extends TeacherApi {
   Future<dynamic> post(String path, {dynamic data}) async {
     calls.add((verb: 'POST', path: path, data: data));
     if (failWrites) throw const FormatException('Máy chủ chưa lưu nội dung');
+    if (reviewRejection case final body?) {
+      final options = RequestOptions(path: path);
+      throw DioException(
+        requestOptions: options,
+        response: Response<dynamic>(
+          requestOptions: options,
+          statusCode: 422,
+          data: body,
+        ),
+      );
+    }
     if (path.endsWith('withdraw-review')) status = 'draft';
     if (path.endsWith('submit-review')) status = 'pending_review';
     return {
@@ -129,58 +144,111 @@ void main() {
       isFalse,
     );
   });
-  testWidgets('review readiness prevents submission of empty lessons', (
-    tester,
-  ) async {
-    final api = _Api()..emptyLesson = true;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Kiểm tra và gửi duyệt'), 300);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Kiểm tra và gửi duyệt'));
-    await tester.pumpAndSettle();
-    expect(find.text('Giáo trình chưa sẵn sàng'), findsOneWidget);
-    expect(find.textContaining('Bài chưa soạn'), findsOneWidget);
-    expect(api.calls.where((c) => c.verb == 'POST'), isEmpty);
-  });
-  testWidgets(
-    'pending review disables information editor but allows withdrawal',
-    (tester) async {
-      final api = _Api()..status = 'pending_review';
+  group('TeacherCourseDetailScreen', () {
+    Future<void> open(WidgetTester tester, _Api api) async {
       await tester.pumpWidget(
         MaterialApp(
           home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Thông tin và giá'), 250);
+    }
+
+    Future<void> tapReview(WidgetTester tester, String label) async {
+      await tester.scrollUntilVisible(find.text(label), 250);
       await tester.pumpAndSettle();
-      final tile = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, 'Thông tin và giá'),
-      );
-      expect(tile.onTap, isNull);
-      await tester.scrollUntilVisible(find.text('Rút yêu cầu duyệt'), 250);
+      await tester.tap(find.text(label));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Rút yêu cầu duyệt'));
+    }
+
+    testWidgets('should list server gaps without any path to editing', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..reviewRejection = {
+          'code': 'COURSE_LESSON_NO_CONTENT',
+          'lessons': [
+            {'id': 'lesson', 'title': 'Bài chưa soạn'},
+          ],
+        };
+      await open(tester, api);
+      await tapReview(tester, 'Gửi duyệt');
+      await tester.tap(find.widgetWithText(FilledButton, 'Gửi duyệt'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
+      expect(find.text('Cần bổ sung trên web'), findsOneWidget);
+      expect(find.textContaining('Bài chưa soạn'), findsOneWidget);
+      expect(find.text('Mở giáo trình'), findsNothing);
+      expect(api.calls.where((c) => c.verb != 'GET').map((c) => c.path), [
+        '/courses/course/submit-review',
+      ]);
+    });
+
+    testWidgets('should list missing course information', (tester) async {
+      final api = _Api()
+        ..reviewRejection = {
+          'code': 'COURSE_INCOMPLETE',
+          'missing': ['thumbnail_url', 'price'],
+        };
+      await open(tester, api);
+      await tapReview(tester, 'Gửi duyệt');
+      await tester.tap(find.widgetWithText(FilledButton, 'Gửi duyệt'));
       await tester.pumpAndSettle();
-      expect(
-        api.calls.any(
-          (c) =>
-              c.verb == 'POST' && c.path == '/courses/course/withdraw-review',
+      expect(find.text('• Ảnh bìa'), findsOneWidget);
+      expect(find.text('• Giá bán'), findsOneWidget);
+    });
+
+    testWidgets('should not block a lesson whose only content is a quiz', (
+      tester,
+    ) async {
+      final api = _Api()..emptyLesson = true;
+      await open(tester, api);
+      await tapReview(tester, 'Gửi duyệt');
+      await tester.tap(find.widgetWithText(FilledButton, 'Gửi duyệt'));
+      await tester.pumpAndSettle();
+      expect(api.status, 'pending_review');
+    });
+
+    testWidgets('should hide the review section on a published course', (
+      tester,
+    ) async {
+      await open(tester, _Api()..status = 'published');
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(find.text('Trạng thái xét duyệt'), findsNothing);
+    });
+
+    testWidgets('should allow withdrawing a pending review', (tester) async {
+      final api = _Api()..status = 'pending_review';
+      await open(tester, api);
+      await tapReview(tester, 'Rút yêu cầu duyệt');
+      await tester.tap(find.widgetWithText(FilledButton, 'Rút yêu cầu'));
+      await tester.pumpAndSettle();
+      expect(api.status, 'draft');
+    });
+  });
+  group('TeacherLessonContentsScreen', () {
+    testWidgets('should show a quiz attached directly to the lesson', (
+      tester,
+    ) async {
+      final api = _Api()
+        ..emptyLesson = true
+        ..quizzes = [
+          {'id': 'quiz', 'title': 'Kiểm tra cuối bài'},
+        ];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TeacherLessonContentsScreen(
+            api: api,
+            lessonId: 'lesson',
+            title: 'Bài học',
+          ),
         ),
-        isTrue,
       );
-      await tester.scrollUntilVisible(find.text('Nháp'), -300);
       await tester.pumpAndSettle();
-      expect(find.text('Nháp'), findsOneWidget);
-    },
-  );
+      expect(find.text('Kiểm tra cuối bài'), findsOneWidget);
+      expect(find.text('Bài học chưa có nội dung'), findsNothing);
+    });
+  });
   testWidgets(
     'clearing discount sends null and preserves personal course scope',
     (tester) async {
@@ -226,7 +294,6 @@ void main() {
         home: TeacherCourseOutlineScreen(
           api: api,
           courseId: 'course',
-          writable: false,
         ),
       ),
     );
@@ -246,17 +313,15 @@ void main() {
         ..failWrites = true;
       await tester.pumpWidget(
         MaterialApp(
-          home: TeacherLessonContentsScreen(
+          home: TeacherLessonContentEditor(
             api: api,
             courseId: 'course',
             lessonId: 'lesson',
-            title: 'Bài học',
-            writable: true,
+            type: 'article',
+            order: 0,
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Bài đọc'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Tiêu đề nội dung'),

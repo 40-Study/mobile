@@ -88,7 +88,6 @@ void main() {
                         ? TeacherCourseOutlineScreen(
                             api: api,
                             courseId: 'python',
-                            writable: true,
                           )
                         : TeacherCourseDetailScreen(
                             api: api,

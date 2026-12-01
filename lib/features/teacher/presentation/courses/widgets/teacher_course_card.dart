@@ -130,9 +130,7 @@ class TeacherCourseCard extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            ['draft', 'rejected'].contains(status)
-                                ? 'Tiếp tục soạn'
-                                : 'Quản lý khóa học',
+                            'Xem khóa học',
                             style: tt.labelLarge?.copyWith(
                               color: cs.primary,
                               fontWeight: FontWeight.w700,

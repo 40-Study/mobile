@@ -5,10 +5,8 @@ import 'package:study/theme/theme.dart';
 class CourseOutlineAction extends StatelessWidget {
   const CourseOutlineAction({
     super.key,
-    required this.writable,
     required this.onOpen,
   });
-  final bool writable;
   final VoidCallback onOpen;
   @override
   Widget build(BuildContext context) {
@@ -46,9 +44,7 @@ class CourseOutlineAction extends StatelessWidget {
                     ),
                     AppSpacing.vGap4,
                     Text(
-                      writable
-                          ? 'Xây dựng từng chương, bài học và học liệu cho khóa của bạn.'
-                          : 'Xem các chương, bài học và nội dung hiện có.',
+                      'Xem các chương, bài học và nội dung hiện có.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),

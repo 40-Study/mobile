@@ -22,7 +22,7 @@ class CourseReviewSection extends StatelessWidget {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
     final status = '${course['status'] ?? ''}';
     return TeacherSurface(
-      padding: AppSpacing.paddingXl,
+      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -58,8 +58,8 @@ class CourseReviewSection extends StatelessWidget {
             status == 'pending_review'
                 ? 'Khóa đang chờ duyệt. Rút yêu cầu nếu bạn cần chỉnh sửa.'
                 : status == 'archived'
-                ? 'Khóa đã lưu trữ; nội dung chỉ đọc.'
-                : 'Hoàn thiện thông tin và giáo trình trước khi gửi duyệt. Khóa chỉ được xuất bản sau khi được duyệt.',
+                ? 'Khóa đã lưu trữ.'
+                : 'Chỉnh sửa trên web, gửi duyệt tại đây. Khóa chỉ được xuất bản sau khi được duyệt.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurfaceVariant,
             ),
@@ -67,19 +67,18 @@ class CourseReviewSection extends StatelessWidget {
           if (error != null) TeacherErrorView(error: error!, onRetry: onRetry),
           if (['draft', 'rejected', 'pending_review'].contains(status)) ...[
             AppSpacing.vGap16,
-            OutlinedButton.icon(
-              onPressed: busy ? null : onReview,
-              icon: Icon(
-                status == 'pending_review' ? Icons.undo : Icons.send_outlined,
+            if (status == 'pending_review')
+              OutlinedButton.icon(
+                onPressed: busy ? null : onReview,
+                icon: const Icon(Icons.undo),
+                label: Text(busy ? 'Đang xử lý…' : 'Rút yêu cầu duyệt'),
+              )
+            else
+              FilledButton.icon(
+                onPressed: busy ? null : onReview,
+                icon: const Icon(Icons.send_outlined),
+                label: Text(busy ? 'Đang xử lý…' : 'Gửi duyệt'),
               ),
-              label: Text(
-                busy
-                    ? 'Đang xử lý…'
-                    : status == 'pending_review'
-                    ? 'Rút yêu cầu duyệt'
-                    : 'Kiểm tra và gửi duyệt',
-              ),
-            ),
           ],
         ],
       ),

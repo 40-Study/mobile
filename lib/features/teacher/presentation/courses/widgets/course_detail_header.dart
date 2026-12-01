@@ -20,7 +20,7 @@ class CourseDetailHeader extends StatelessWidget {
         (Icons.menu_book_outlined, '${course['total_lessons']} bài học'),
       if (course['total_students'] != null)
         (Icons.people_outline, '${course['total_students']} học viên'),
-      if (course['is_free'] == true)
+      if (course['is_free'] == true || price == 0)
         (Icons.sell_outlined, 'Miễn phí')
       else if (price != null && price.isFinite)
         (
@@ -30,12 +30,13 @@ class CourseDetailHeader extends StatelessWidget {
     ];
     return TeacherSurface(
       padding: EdgeInsets.zero,
+      showShadow: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CourseCover(course: course),
           Padding(
-            padding: AppSpacing.paddingXl,
+            padding: AppSpacing.paddingLg,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
