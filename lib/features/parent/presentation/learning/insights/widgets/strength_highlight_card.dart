@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_learning_insights_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Widget hiển thị phần Năng khiếu vượt trội — Thế mạnh nổi bật của con
 class StrengthHighlightCard extends StatelessWidget {
-  const StrengthHighlightCard({
-    super.key,
-    required this.insights,
-  });
+  const StrengthHighlightCard({super.key, required this.insights});
 
   final ParentLearningInsightsModel insights;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -21,12 +20,11 @@ class StrengthHighlightCard extends StatelessWidget {
       children: [
         // Nhãn phụ màu xanh lá
         Text(
-          'NĂNG KHIẾU VƯỢT TRỘI',
+          l10n.parentInsightsStrengthHeader,
           style: tt.labelSmall?.copyWith(
             color: const Color(0xFF15803D),
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
-            fontSize: 11,
           ),
         ),
         const SizedBox(height: 6),
@@ -36,19 +34,17 @@ class StrengthHighlightCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Thế mạnh nổi bật',
-              style: tt.titleMedium?.copyWith(
+              l10n.parentInsightsStrengthTitle,
+              style: tt.titleLarge?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w800,
-                fontSize: 18,
               ),
             ),
             Text(
               insights.strengthBadge,
-              style: const TextStyle(
-                color: Color(0xFF16A34A),
+              style: tt.titleSmall?.copyWith(
+                color: const Color(0xFF16A34A),
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
               ),
             ),
           ],
@@ -59,10 +55,7 @@ class StrengthHighlightCard extends StatelessWidget {
         Container(
           decoration: const BoxDecoration(
             border: Border(
-              left: BorderSide(
-                color: Color(0xFF16A34A),
-                width: 3.5,
-              ),
+              left: BorderSide(color: Color(0xFF16A34A), width: 3.5),
             ),
           ),
           padding: const EdgeInsets.only(left: 12),
@@ -71,23 +64,22 @@ class StrengthHighlightCard extends StatelessWidget {
             children: [
               Text(
                 insights.strengthTitle,
-                style: const TextStyle(
-                  color: Color(0xFF0F172A),
+                style: tt.titleSmall?.copyWith(
+                  color: const Color(0xFF0F172A),
                   fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
                 ),
               ),
               const SizedBox(height: 4),
               RichText(
-                text: const TextSpan(
-                  style: TextStyle(
-                    color: Color(0xFF334155),
-                    fontSize: 13.5,
+                text: TextSpan(
+                  style: tt.bodyMedium?.copyWith(
+                    color: const Color(0xFF334155),
                     height: 1.45,
                   ),
-                  children: [
+                  children: const [
                     TextSpan(
-                      text: 'Phản xạ xuất sắc ở đồ thị hàm số và bài toán '
+                      text:
+                          'Phản xạ xuất sắc ở đồ thị hàm số và bài toán '
                           'liên môn (đạt ',
                     ),
                     TextSpan(
@@ -97,9 +89,7 @@ class StrengthHighlightCard extends StatelessWidget {
                         color: Color(0xFF15803D),
                       ),
                     ),
-                    TextSpan(
-                      text: ' trong đợt kiểm tra 15 phút vừa qua).',
-                    ),
+                    TextSpan(text: ' trong đợt kiểm tra 15 phút vừa qua).'),
                   ],
                 ),
               ),

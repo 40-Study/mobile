@@ -106,6 +106,7 @@ class _ParentOrderDetailView extends StatelessWidget {
     AppLocalizations l10n,
     ColorScheme cs,
   ) {
+    final tt = Theme.of(context).textTheme;
     final order = state.order;
     final now = clock();
     final payable = order.isPayable(now);
@@ -122,8 +123,7 @@ class _ParentOrderDetailView extends StatelessWidget {
             children: [
               Text(
                 l10n.parentP4OrderNumber(order.orderNumber),
-                style: TextStyle(
-                  fontSize: 17,
+                style: tt.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: cs.onSurface,
                 ),
@@ -135,19 +135,19 @@ class _ParentOrderDetailView extends StatelessWidget {
           Text(
             '${l10n.parentP4CreatedAt(formatOrderDateTime(order.createdAt))}'
             ' · ${orderStatusLabel(l10n, order.status)}',
-            style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
           if (order.childName != null) ...[
             const SizedBox(height: 2),
             Text(
               order.childName!,
-              style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
           const SizedBox(height: 10),
           Text(
             paymentStateHint(l10n, order.paymentState),
-            style: TextStyle(fontSize: 13, color: cs.onSurface, height: 1.4),
+            style: tt.bodyMedium?.copyWith(color: cs.onSurface, height: 1.4),
           ),
         ],
       ),
@@ -178,8 +178,7 @@ class _ParentOrderDetailView extends StatelessWidget {
         children: [
           Text(
             l10n.parentP4Courses,
-            style: TextStyle(
-              fontSize: 12.5,
+            style: tt.labelMedium?.copyWith(
               fontWeight: FontWeight.w700,
               color: cs.onSurfaceVariant,
               letterSpacing: 0.5,
@@ -204,17 +203,12 @@ class _ParentOrderDetailView extends StatelessWidget {
                       children: [
                         Text(
                           item.courseName,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: cs.onSurface,
-                          ),
+                          style: tt.titleSmall?.copyWith(color: cs.onSurface),
                         ),
                         if (item.className != null)
                           Text(
                             '${l10n.parentP4Class}: ${item.className}',
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: tt.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
                           ),
@@ -227,11 +221,7 @@ class _ParentOrderDetailView extends StatelessWidget {
                     child: Text(
                       formatVnd(item.finalPrice),
                       textAlign: TextAlign.right,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurface,
-                      ),
+                      style: tt.titleSmall?.copyWith(color: cs.onSurface),
                     ),
                   ),
                 ],
@@ -329,6 +319,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -336,8 +327,7 @@ class _Row extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
+              style: tt.bodyMedium?.copyWith(
                 fontWeight: emphasize ? FontWeight.w700 : FontWeight.w400,
                 color: emphasize ? cs.onSurface : cs.onSurfaceVariant,
               ),
@@ -377,6 +367,7 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
@@ -393,7 +384,7 @@ class _Notice extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: 13, color: cs.onSurface, height: 1.4),
+              style: tt.bodyMedium?.copyWith(color: cs.onSurface, height: 1.4),
             ),
           ),
           ?action,

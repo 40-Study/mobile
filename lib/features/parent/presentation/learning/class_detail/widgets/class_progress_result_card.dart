@@ -12,6 +12,7 @@ class ClassProgressResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final attendance = classDetail.attendanceRatePercent;
     final average = classDetail.averageGrade;
@@ -35,10 +36,9 @@ class ClassProgressResultCard extends StatelessWidget {
           // Tiêu đề section
           Text(
             l10n.parentClassProgressTitle,
-            style: const TextStyle(
-              color: Color(0xFF64748B),
+            style: textTheme.labelMedium?.copyWith(
+              color: const Color(0xFF64748B),
               fontWeight: FontWeight.w700,
-              fontSize: 12,
               letterSpacing: 0.5,
             ),
           ),
@@ -54,10 +54,9 @@ class ClassProgressResultCard extends StatelessWidget {
                   children: [
                     Text(
                       '${classDetail.completedSessions}/${classDetail.totalSessions}',
-                      style: const TextStyle(
-                        color: Color(0xFF2563EB),
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: const Color(0xFF2563EB),
                         fontWeight: FontWeight.w800,
-                        fontSize: 24,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -65,10 +64,9 @@ class ClassProgressResultCard extends StatelessWidget {
                       l10n.parentClassMetricSessions(
                         (classDetail.progressPercent * 100).toInt(),
                       ),
-                      style: const TextStyle(
-                        color: Color(0xFF64748B),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
-                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -83,19 +81,17 @@ class ClassProgressResultCard extends StatelessWidget {
                     Text(
                       // null = chưa điểm danh / không có quyền, không hiện 0%
                       attendance == null ? '—' : '$attendance%',
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: const Color(0xFF0F172A),
                         fontWeight: FontWeight.w800,
-                        fontSize: 24,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       l10n.parentClassMetricAttendance,
-                      style: const TextStyle(
-                        color: Color(0xFF64748B),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
-                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -109,19 +105,17 @@ class ClassProgressResultCard extends StatelessWidget {
                   children: [
                     Text(
                       average == null ? '—' : average.toStringAsFixed(1),
-                      style: const TextStyle(
-                        color: Color(0xFF16A34A),
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: const Color(0xFF16A34A),
                         fontWeight: FontWeight.w800,
-                        fontSize: 24,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       l10n.parentClassMetricAverage,
-                      style: const TextStyle(
-                        color: Color(0xFF64748B),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFF64748B),
                         fontWeight: FontWeight.w500,
-                        fontSize: 12,
                       ),
                     ),
                   ],

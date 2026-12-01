@@ -17,14 +17,15 @@ class ChildDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(child.fullName ?? 'Chi tiết'),
+        title: Text(child.fullName ?? l10n.parentDetails),
         actions: [
           TextButton.icon(
             onPressed: () => _navigateToEdit(context),
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: const Text('Sửa'),
+            label: Text(l10n.parentEditInfo),
           ),
           AppSpacing.hGap8,
         ],
@@ -37,27 +38,27 @@ class ChildDetailScreen extends StatelessWidget {
           AppSpacing.vGap24,
           // Info section
           InfoSection(
-            title: 'Thông tin cơ bản',
+            title: l10n.parentChildBasicInfo,
             items: [
               InfoItem(
                 icon: Icons.person_outline,
-                label: 'Họ và tên',
-                value: child.fullName ?? 'Chưa cập nhật',
+                label: l10n.fullNameLabel,
+                value: child.fullName ?? l10n.notUpdated,
               ),
               InfoItem(
                 icon: Icons.email_outlined,
-                label: 'Email',
-                value: child.email.isNotEmpty ? child.email : 'Chưa cập nhật',
+                label: l10n.emailLabel,
+                value: child.email.isNotEmpty ? child.email : l10n.notUpdated,
               ),
               InfoItem(
                 icon: Icons.phone_outlined,
-                label: 'Số điện thoại',
-                value: child.phone ?? 'Chưa cập nhật',
+                label: l10n.phoneLabel,
+                value: child.phone ?? l10n.notUpdated,
               ),
               InfoItem(
                 icon: Icons.cake_outlined,
-                label: 'Ngày sinh',
-                value: child.dateOfBirth ?? 'Chưa cập nhật',
+                label: l10n.dateOfBirthLabel,
+                value: child.dateOfBirth ?? l10n.notUpdated,
               ),
             ],
           ),
@@ -72,9 +73,10 @@ class ChildDetailScreen extends StatelessWidget {
   }
 
   void _navigateToEdit(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sửa thông tin - Coming soon')),
-    );
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.parentEditComingSoon)));
   }
 }
 
@@ -220,6 +222,7 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -258,7 +261,7 @@ class _ProfileCard extends StatelessWidget {
           ),
           AppSpacing.vGap16,
           Text(
-            child.fullName ?? 'Chưa có tên',
+            child.fullName ?? l10n.parentChildNoName,
             style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           if (child.email.isNotEmpty) ...[

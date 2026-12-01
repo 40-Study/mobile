@@ -58,10 +58,7 @@ class LearningHubNavigationCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: const Color(0xFFF1F5F9),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -89,11 +86,7 @@ class LearningHubNavigationCard extends StatelessWidget {
                     borderRadius: AppRadius.borderMd,
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    icon,
-                    color: iconColor,
-                    size: 24,
-                  ),
+                  child: Icon(icon, color: iconColor, size: 24),
                 ),
                 const SizedBox(width: 14),
 
@@ -108,9 +101,8 @@ class LearningHubNavigationCard extends StatelessWidget {
                           Flexible(
                             child: Text(
                               title,
-                              style: tt.titleMedium?.copyWith(
+                              style: tt.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 17,
                                 color: const Color(0xFF0F172A),
                               ),
                               maxLines: 1,
@@ -125,17 +117,17 @@ class LearningHubNavigationCard extends StatelessWidget {
                                 vertical: 2.5,
                               ),
                               decoration: BoxDecoration(
-                                color: inlineBadgeBgColor ??
+                                color:
+                                    inlineBadgeBgColor ??
                                     const Color(0xFFE0F2FE),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 inlineBadgeText!,
                                 style: tt.labelSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: inlineBadgeTextColor ??
+                                  color:
+                                      inlineBadgeTextColor ??
                                       const Color(0xFF0369A1),
-                                  fontSize: 11,
                                 ),
                               ),
                             ),
@@ -147,9 +139,8 @@ class LearningHubNavigationCard extends StatelessWidget {
                       // Phụ đề
                       Text(
                         subtitle,
-                        style: tt.bodySmall?.copyWith(
+                        style: tt.bodyMedium?.copyWith(
                           color: const Color(0xFF64748B),
-                          fontSize: 13,
                           height: 1.35,
                         ),
                       ),

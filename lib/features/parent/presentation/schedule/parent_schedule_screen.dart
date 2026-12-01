@@ -18,10 +18,12 @@ import 'package:study/features/parent/presentation/schedule/parent_session_detai
 import 'package:study/features/parent/presentation/schedule/widgets/date_group_header.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/parent_expandable_calendar.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/parent_weekly_timetable_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Tab Lịch học dành cho Phụ huynh.
@@ -122,6 +124,7 @@ class _ScheduleView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
@@ -141,7 +144,13 @@ class _ScheduleView extends StatelessWidget {
 
             if (state.isFailure && state.children.isEmpty) {
               return _ScheduleError(
-                message: state.errorMessage ?? 'Không thể tải lịch học',
+                message: state.errorMessage == null
+                    ? l10n.studentScheduleLoadError
+                    : parentLoadErrorMessage(
+                        l10n,
+                        state.errorMessage!,
+                        unknown: l10n.parentLoadErrorScheduleUnknown,
+                      ),
                 onRetry: () => context.read<ParentScheduleBloc>().add(
                   const ParentScheduleRefreshed(),
                 ),
@@ -194,6 +203,7 @@ class _ScheduleContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
 
     return BlocBuilder<ParentScheduleBloc, ParentScheduleState>(
@@ -212,8 +222,8 @@ class _ScheduleContent extends StatelessWidget {
               children: [
                 ParentAppHeader(
                   icon: Icons.calendar_month_rounded,
-                  categoryLabel: 'THỜI KHÓA BIỂU',
-                  title: 'Lịch học của con',
+                  categoryLabel: l10n.parentScheduleTimetableCategory,
+                  title: l10n.parentScheduleTitle,
                   hasUnreadNotifications: hasUnreadNotifications,
                   onNotificationTap: () => _openNotifications(context),
                   onAvatarTap: onNavigateToProfile,
@@ -247,8 +257,8 @@ class _ScheduleContent extends StatelessWidget {
               SliverToBoxAdapter(
                 child: ParentAppHeader(
                   icon: Icons.calendar_month_rounded,
-                  categoryLabel: 'THỜI KHÓA BIỂU',
-                  title: 'Lịch học của con',
+                  categoryLabel: l10n.parentScheduleTimetableCategory,
+                  title: l10n.parentScheduleTitle,
                   hasUnreadNotifications: hasUnreadNotifications,
                   onNotificationTap: () => _openNotifications(context),
                   onAvatarTap: onNavigateToProfile,
@@ -452,11 +462,12 @@ class _ScheduleContent extends StatelessWidget {
     int sessionCount,
     ColorScheme cs,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: ChildGroupSubHeader(
         child: child,
-        countLabel: '$sessionCount ca học',
+        countLabel: l10n.parentScheduleSessionCount(sessionCount),
       ),
     );
   }
@@ -466,6 +477,7 @@ class _ScheduleContent extends StatelessWidget {
     DateTime date,
     ColorScheme cs,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
 
     return Padding(
@@ -507,7 +519,7 @@ class _ScheduleContent extends StatelessWidget {
             ),
             AppSpacing.vGap12,
             Text(
-              'Không có ca học nào trong ngày',
+              l10n.parentScheduleEmptyDayTitle,
               style: tt.titleSmall?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w700,
@@ -515,8 +527,7 @@ class _ScheduleContent extends StatelessWidget {
             ),
             AppSpacing.vGap4,
             Text(
-              'Con không có lịch học nào vào ngày ${date.day}/${date.month}. '
-              'Thời gian dành cho nghỉ ngơi hoặc tự ôn tập.',
+              l10n.parentScheduleEmptyDayBody(date.day, date.month),
               style: tt.bodySmall?.copyWith(color: cs.slate500, height: 1.5),
               textAlign: TextAlign.center,
             ),
@@ -544,6 +555,7 @@ class _ScheduleError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -564,7 +576,7 @@ class _ScheduleError extends StatelessWidget {
             ),
             AppSpacing.vGap16,
             Text(
-              'Không thể tải lịch học',
+              l10n.studentScheduleLoadError,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
@@ -578,7 +590,7 @@ class _ScheduleError extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              label: Text(l10n.tryAgainButton),
             ),
           ],
         ),

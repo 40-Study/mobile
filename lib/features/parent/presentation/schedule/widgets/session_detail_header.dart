@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card định danh con + Badge trạng thái ca học
 class SessionChildIdentityCard extends StatelessWidget {
-  const SessionChildIdentityCard({
-    super.key,
-    required this.detail,
-  });
+  const SessionChildIdentityCard({super.key, required this.detail});
 
   final ParentSessionDetail detail;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -57,22 +57,21 @@ class SessionChildIdentityCard extends StatelessWidget {
               children: [
                 Text(
                   detail.session.childName,
-                  style: tt.titleSmall?.copyWith(
+                  style: tt.titleMedium?.copyWith(
                     color: cs.slate900,
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   detail.studentMajor ??
+                      (detail.className != null
+                          ? l10n.parentSessionClassLabel(detail.className!)
+                          : null) ??
                       (detail.studentCode != null
-                          ? 'Mã HS: ${detail.studentCode}'
-                          : 'Học sinh'),
-                  style: tt.bodySmall?.copyWith(
-                    color: cs.slate500,
-                    fontSize: 12,
-                  ),
+                          ? l10n.parentSessionStudentCode(detail.studentCode!)
+                          : l10n.roleStudent),
+                  style: tt.bodySmall?.copyWith(color: cs.slate500),
                 ),
               ],
             ),
@@ -91,6 +90,8 @@ class _SessionStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
     Color bgColor;
     Color textColor;
     String label;
@@ -99,23 +100,23 @@ class _SessionStatusBadge extends StatelessWidget {
       case ParentSessionStatus.upcoming:
         bgColor = const Color(0xFFFEF3C7);
         textColor = const Color(0xFFB45309);
-        label = '• Sắp diễn ra';
+        label = '• ${l10n.parentClassSessionUpcoming}';
       case ParentSessionStatus.inProgress:
         bgColor = const Color(0xFFDCFCE7);
         textColor = const Color(0xFF15803D);
-        label = '• Đang học';
+        label = '• ${l10n.lessonInProgress}';
       case ParentSessionStatus.completed:
         bgColor = const Color(0xFFF1F5F9);
         textColor = const Color(0xFF64748B);
-        label = 'Đã kết thúc';
+        label = l10n.parentSessionStatusEnded;
       case ParentSessionStatus.rescheduled:
         bgColor = const Color(0xFFFFEDD5);
         textColor = const Color(0xFFC2410C);
-        label = 'Đã đổi lịch';
+        label = l10n.parentSessionStatusRescheduled;
       case ParentSessionStatus.cancelled:
         bgColor = const Color(0xFFFEE2E2);
         textColor = const Color(0xFFB91C1C);
-        label = 'Đã hủy';
+        label = l10n.parentClassSessionCancelled;
     }
 
     return Container(
@@ -126,10 +127,9 @@ class _SessionStatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
+        style: tt.labelSmall?.copyWith(
           color: textColor,
           fontWeight: FontWeight.w700,
-          fontSize: 11,
         ),
       ),
     );
@@ -138,15 +138,14 @@ class _SessionStatusBadge extends StatelessWidget {
 
 /// Banner thông báo khi ca học bị dời lịch hoặc hủy
 class SessionRescheduleBanner extends StatelessWidget {
-  const SessionRescheduleBanner({
-    super.key,
-    required this.detail,
-  });
+  const SessionRescheduleBanner({super.key, required this.detail});
 
   final ParentSessionDetail detail;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
     final isCancelled = detail.session.status == ParentSessionStatus.cancelled;
 
     return Container(
@@ -156,7 +155,9 @@ class SessionRescheduleBanner extends StatelessWidget {
         color: isCancelled ? const Color(0xFFFEF2F2) : const Color(0xFFFFFBEB),
         borderRadius: AppRadius.borderMd,
         border: Border.all(
-          color: isCancelled ? const Color(0xFFFECACA) : const Color(0xFFFDE68A),
+          color: isCancelled
+              ? const Color(0xFFFECACA)
+              : const Color(0xFFFDE68A),
         ),
       ),
       child: Row(
@@ -174,13 +175,12 @@ class SessionRescheduleBanner extends StatelessWidget {
             child: Text(
               detail.rescheduleReason ??
                   (isCancelled
-                      ? 'Buổi học đã được hủy theo kế hoạch của trung tâm.'
-                      : 'Buổi học đã được dời lịch giảng dạy.'),
-              style: TextStyle(
+                      ? l10n.parentSessionCancelledByCenter
+                      : l10n.parentSessionRescheduledFallback),
+              style: tt.bodySmall?.copyWith(
                 color: isCancelled
                     ? const Color(0xFF991B1B)
                     : const Color(0xFF92400E),
-                fontSize: 12.5,
                 fontWeight: FontWeight.w500,
                 height: 1.4,
               ),
@@ -205,6 +205,7 @@ class SessionHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -230,18 +231,23 @@ class SessionHeroCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEFF6FF),
                   borderRadius: AppRadius.borderSm,
-                  border: Border.all(color: const Color(0xFFBFDBFE), width: 0.8),
+                  border: Border.all(
+                    color: const Color(0xFFBFDBFE),
+                    width: 0.8,
+                  ),
                 ),
                 child: Text(
                   detail.session.subjectName.toUpperCase(),
-                  style: TextStyle(
+                  style: tt.labelSmall?.copyWith(
                     color: cs.blue700,
                     fontWeight: FontWeight.w800,
-                    fontSize: 11,
                     letterSpacing: 0.3,
                   ),
                 ),
@@ -250,10 +256,9 @@ class SessionHeroCard extends StatelessWidget {
               if (detail.sessionCode != null)
                 Text(
                   detail.sessionCode!,
-                  style: tt.labelSmall?.copyWith(
+                  style: tt.labelMedium?.copyWith(
                     color: cs.slate400,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
                   ),
                 ),
             ],
@@ -263,19 +268,17 @@ class SessionHeroCard extends StatelessWidget {
           // Khung giờ học
           Text(
             detail.session.timeRangeText,
-            style: tt.headlineMedium?.copyWith(
+            style: tt.headlineLarge?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w800,
-              fontSize: 28,
               letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            _formatDateFull(detail.session.startTime),
-            style: tt.bodySmall?.copyWith(
+            _formatDateFull(l10n, detail.session.startTime),
+            style: tt.bodyMedium?.copyWith(
               color: cs.slate500,
-              fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -285,11 +288,10 @@ class SessionHeroCard extends StatelessWidget {
           Text(
             detail.session.lessonTopic.isNotEmpty
                 ? detail.session.lessonTopic
-                : 'Chưa cập nhật nội dung bài học',
+                : l10n.parentSessionNoLessonContent,
             style: tt.titleMedium?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 16,
               height: 1.35,
             ),
             maxLines: 3,
@@ -298,14 +300,14 @@ class SessionHeroCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             detail.session.subjectName,
-            style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 13),
+            style: tt.bodyMedium?.copyWith(color: cs.slate500),
           ),
           const Divider(height: 24),
 
           // Meta: Hình thức học
           _MetaRow(
             icon: Icons.computer_rounded,
-            label: 'Hình thức',
+            label: l10n.parentSessionFormatLabel,
             valueWidget: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -313,12 +315,9 @@ class SessionHeroCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    detail.session.roomOrPlatform ?? 'Trực tuyến (Google Meet)',
-                    style: TextStyle(
-                      color: cs.slate800,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
+                    detail.session.roomOrPlatform ??
+                        l10n.parentSessionOnlineMeet,
+                    style: tt.titleSmall?.copyWith(color: cs.slate800),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -330,7 +329,7 @@ class SessionHeroCard extends StatelessWidget {
           // Meta: Giáo viên
           _MetaRow(
             icon: Icons.person_outline_rounded,
-            label: 'Giáo viên',
+            label: l10n.roleTeacher,
             valueWidget: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -341,10 +340,9 @@ class SessionHeroCard extends StatelessWidget {
                       Text(
                         detail.teacherInfo?.displayTitleWithName ??
                             detail.session.instructorName,
-                        style: TextStyle(
+                        style: tt.titleSmall?.copyWith(
                           color: cs.slate900,
                           fontWeight: FontWeight.w700,
-                          fontSize: 13,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -352,7 +350,10 @@ class SessionHeroCard extends StatelessWidget {
                         const SizedBox(height: 1),
                         Text(
                           detail.teacherInfo!.school!,
-                          style: TextStyle(color: cs.slate500, fontSize: 11),
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.slate500,
+                            fontWeight: FontWeight.w400,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -385,14 +386,12 @@ class SessionHeroCard extends StatelessWidget {
           // Meta: Điểm danh
           _MetaRow(
             icon: Icons.access_time_rounded,
-            label: 'Điểm danh',
+            label: l10n.parentP2AttendanceTitle,
             valueWidget: Text(
-              detail.attendanceInfo?.statusLabel ?? 'Chưa có thông tin điểm danh',
+              _attendanceLabel(l10n, detail.attendanceInfo),
               textAlign: TextAlign.end,
-              style: TextStyle(
+              style: tt.labelMedium?.copyWith(
                 color: _getAttendanceColor(detail.attendanceInfo?.status),
-                fontWeight: FontWeight.w600,
-                fontSize: 12.5,
               ),
             ),
           ),
@@ -401,13 +400,24 @@ class SessionHeroCard extends StatelessWidget {
     );
   }
 
-  String _formatDateFull(DateTime date) {
-    const weekdays = ['', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
-    final wd = weekdays[date.weekday];
+  String _formatDateFull(AppLocalizations l10n, DateTime date) {
+    final wd = parentWeekdayName(l10n, date.weekday);
     final d = date.day.toString().padLeft(2, '0');
     final m = date.month.toString().padLeft(2, '0');
     final y = date.year;
     return '$wd, $d/$m/$y';
+  }
+
+  // Label rỗng (tài khoản thật) → map status code sang l10n
+  String _attendanceLabel(AppLocalizations l10n, SessionAttendanceInfo? info) {
+    if (info == null) return l10n.parentSessionNoAttendanceInfo;
+    if (info.statusLabel.isNotEmpty) return info.statusLabel;
+
+    return switch (info.status) {
+      'present' => l10n.parentClassAttendancePresent,
+      'not_opened' => l10n.parentSessionAttendanceNotOpened,
+      _ => l10n.parentSessionNoAttendanceInfo,
+    };
   }
 
   Color _getAttendanceColor(String? status) {
@@ -439,6 +449,7 @@ class _MetaRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,9 +458,8 @@ class _MetaRow extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           label,
-          style: TextStyle(
+          style: tt.bodyMedium?.copyWith(
             color: cs.slate500,
-            fontSize: 13,
             fontWeight: FontWeight.w500,
           ),
         ),

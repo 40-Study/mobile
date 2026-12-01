@@ -154,13 +154,12 @@ class InsightCardItem extends StatelessWidget {
                 style: tt.titleSmall?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 _subtitle(context),
-                style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
+                style: tt.bodySmall?.copyWith(color: cs.slate500),
               ),
             ],
           ),
@@ -190,7 +189,6 @@ class InsightCardItem extends StatelessWidget {
                         style: tt.labelSmall?.copyWith(
                           color: tagTextColor,
                           fontWeight: FontWeight.w700,
-                          fontSize: 10.5,
                         ),
                       ),
                     ),
@@ -206,10 +204,7 @@ class InsightCardItem extends StatelessWidget {
                   Flexible(
                     child: Text(
                       _timeText(),
-                      style: tt.labelSmall?.copyWith(
-                        color: cs.slate400,
-                        fontSize: 10.5,
-                      ),
+                      style: tt.labelSmall?.copyWith(color: cs.slate400),
                     ),
                   ),
                 ],
@@ -263,11 +258,7 @@ class InsightCardItem extends StatelessWidget {
     if (highlight == null || !text.contains(highlight)) {
       return Text(
         text,
-        style: tt.bodyMedium?.copyWith(
-          color: cs.slate700,
-          height: 1.45,
-          fontSize: 13,
-        ),
+        style: tt.bodyMedium?.copyWith(color: cs.slate700, height: 1.45),
       );
     }
 
@@ -285,11 +276,7 @@ class InsightCardItem extends StatelessWidget {
           TextSpan(text: text.substring(end)),
         ],
       ),
-      style: tt.bodyMedium?.copyWith(
-        color: cs.slate700,
-        height: 1.45,
-        fontSize: 13,
-      ),
+      style: tt.bodyMedium?.copyWith(color: cs.slate700, height: 1.45),
     );
   }
 
@@ -363,7 +350,6 @@ class InsightCardItem extends StatelessWidget {
                   style: tt.labelSmall?.copyWith(
                     color: cs.slate500,
                     fontWeight: FontWeight.w700,
-                    fontSize: 10,
                     letterSpacing: 0.2,
                   ),
                   maxLines: 2,
@@ -382,7 +368,6 @@ class InsightCardItem extends StatelessWidget {
                 style: tt.titleMedium?.copyWith(
                   color: isOverdueAlert ? AchievementColors.red : cs.slate900,
                   fontWeight: FontWeight.w800,
-                  fontSize: 16,
                 ),
               ),
               if (metric.delta != null)
@@ -393,7 +378,6 @@ class InsightCardItem extends StatelessWidget {
                         ? const Color(0xFF16A34A)
                         : AchievementColors.red,
                     fontWeight: FontWeight.w700,
-                    fontSize: 11.5,
                   ),
                 ),
             ],
@@ -405,10 +389,7 @@ class InsightCardItem extends StatelessWidget {
                       context,
                     )!.parentP1InsightAttendanceDenied
                   : AppLocalizations.of(context)!.parentP1InsightGradesDenied,
-              style: tt.labelSmall?.copyWith(
-                color: cs.slate500,
-                fontSize: 10.5,
-              ),
+              style: tt.labelSmall?.copyWith(color: cs.slate500),
             ),
         ],
       ),
@@ -445,7 +426,6 @@ class InsightCardItem extends StatelessWidget {
                 color: cs.slate800,
                 fontStyle: FontStyle.italic,
                 height: 1.4,
-                fontSize: 12,
               ),
             ),
           ),
@@ -481,7 +461,6 @@ class InsightCardItem extends StatelessWidget {
                     style: tt.labelSmall?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11,
                     ),
                   ),
                 ),
@@ -501,11 +480,12 @@ class InsightCardItem extends StatelessWidget {
                   const Text('🔥', style: TextStyle(fontSize: 13)),
                   const SizedBox(width: 4),
                   Text(
-                    'Chuỗi ${streakInfo.currentDays} ngày',
+                    AppLocalizations.of(
+                      context,
+                    )!.parentInsightsStreakDays(streakInfo.currentDays),
                     style: tt.labelSmall?.copyWith(
                       color: const Color(0xFFC2410C),
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
                     ),
                   ),
                 ],
@@ -537,7 +517,6 @@ class InsightCardItem extends StatelessWidget {
                     ? const Color(0xFF94A3B8)
                     : const Color(0xFF2563EB),
                 fontWeight: FontWeight.w700,
-                fontSize: 12.5,
               ),
             ),
           ],

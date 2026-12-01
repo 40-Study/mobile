@@ -3,15 +3,13 @@ import 'package:study/features/parent/data/models/parent_course_progress_model.d
 
 /// Khối hiển thị Ghi chú từ Giáo viên chủ nhiệm ở đáy màn hình
 class TeacherHomeroomNoteCard extends StatelessWidget {
-  const TeacherHomeroomNoteCard({
-    super.key,
-    required this.note,
-  });
+  const TeacherHomeroomNoteCard({super.key, required this.note});
 
   final TeacherHomeroomNote note;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
@@ -48,10 +46,9 @@ class TeacherHomeroomNoteCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   note.title,
-                  style: const TextStyle(
-                    fontSize: 13,
+                  style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E293B),
+                    color: const Color(0xFF1E293B),
                   ),
                 ),
               ),
@@ -62,9 +59,8 @@ class TeacherHomeroomNoteCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             note.content,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF475569),
+            style: textTheme.bodyMedium?.copyWith(
+              color: const Color(0xFF475569),
               height: 1.45,
             ),
           ),

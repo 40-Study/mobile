@@ -127,6 +127,7 @@ class ChildAiReportView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     String pct(double v) => '${formatReportNumber(context, v)}%';
     final items = [
       (l10n.parentP3MetricAttendance, report.attendance, pct),
@@ -165,7 +166,7 @@ class ChildAiReportView extends StatelessWidget {
               if (report.summary.isEmpty)
                 Text(
                   l10n.parentP3NoData,
-                  style: TextStyle(color: cs.slate500, fontSize: 14),
+                  style: tt.bodyMedium?.copyWith(color: cs.slate500),
                 )
               else
                 SafeReportText(report.summary),
@@ -210,7 +211,7 @@ class ChildAiReportView extends StatelessWidget {
         if (footer.isNotEmpty)
           Text(
             footer,
-            style: TextStyle(color: cs.slate600, fontSize: 12, height: 1.4),
+            style: tt.bodySmall?.copyWith(color: cs.slate600, height: 1.4),
           ),
       ],
     );
@@ -226,6 +227,7 @@ class _RiskChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     // Status dùng token container/onContainer của theme, luôn kèm icon + label
     final (label, icon, fg, bg) = switch (risk) {
       ChildReportRisk.high => (
@@ -261,10 +263,9 @@ class _RiskChip extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: TextStyle(
+              style: tt.labelMedium?.copyWith(
                 color: fg,
                 fontWeight: FontWeight.w700,
-                fontSize: 12.5,
               ),
             ),
           ),
@@ -288,6 +289,7 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -298,22 +300,14 @@ class _MetricTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: cs.slate500,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
-          ),
+          Text(label, style: tt.labelMedium?.copyWith(color: cs.slate500)),
           if (value != null) ...[
             const SizedBox(height: 2),
             Text(
               value!,
-              style: TextStyle(
+              style: tt.titleLarge?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w800,
-                fontSize: 18,
               ),
             ),
           ],
@@ -321,7 +315,7 @@ class _MetricTile extends StatelessWidget {
             const SizedBox(height: 4),
             SafeReportText(
               text,
-              style: TextStyle(color: cs.slate700, fontSize: 13, height: 1.4),
+              style: tt.bodyMedium?.copyWith(color: cs.slate700, height: 1.4),
             ),
           ],
         ],

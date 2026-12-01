@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/features/parent/bloc/parent_load_error.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 /// Map lỗi route `/parent/children/:id/*` sang câu l10n, không hiện e.toString().
@@ -37,5 +38,20 @@ String parentApiErrorMessage(
     NetworkFailure() => l10n.parentNetworkErrorRetry,
     UnauthorizedFailure() => l10n.parentSessionExpired,
     _ => defaultText,
+  };
+}
+
+/// Câu hiển thị cho [ParentLoadError]; [unknown] là fallback riêng từng màn.
+String parentLoadErrorMessage(
+  AppLocalizations l10n,
+  ParentLoadError error, {
+  required String unknown,
+}) {
+  return switch (error.kind) {
+    ParentLoadErrorKind.timeout => l10n.parentLoadErrorTimeout,
+    ParentLoadErrorKind.failure => error.message ?? l10n.parentLoadErrorGeneric,
+    ParentLoadErrorKind.network => l10n.parentLoadErrorNetwork,
+    ParentLoadErrorKind.unauthorized => l10n.parentLoadErrorUnauthorized,
+    ParentLoadErrorKind.unknown => unknown,
   };
 }

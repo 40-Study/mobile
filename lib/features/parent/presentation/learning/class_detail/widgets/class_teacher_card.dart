@@ -16,8 +16,8 @@ class ClassTeacherCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
     final hasTeacher = classDetail.teacherName.isNotEmpty;
 
     return Container(
@@ -70,7 +70,6 @@ class ClassTeacherCard extends StatelessWidget {
                             style: tt.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF0F172A),
-                              fontSize: 16,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -89,10 +88,8 @@ class ClassTeacherCard extends StatelessWidget {
                             ),
                             child: Text(
                               l10n.parentClassTeaching,
-                              style: const TextStyle(
-                                color: Color(0xFF15803D),
-                                fontWeight: FontWeight.w600,
-                                fontSize: 11,
+                              style: tt.labelSmall?.copyWith(
+                                color: const Color(0xFF15803D),
                               ),
                             ),
                           ),
@@ -104,7 +101,6 @@ class ClassTeacherCard extends StatelessWidget {
                         classDetail.teacherTitle,
                         style: tt.bodySmall?.copyWith(
                           color: const Color(0xFF64748B),
-                          fontSize: 12.5,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -127,15 +123,15 @@ class ClassTeacherCard extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
+                  // Style ở ButtonStyle để giữ màu foreground/disabled của nút
+                  textStyle: tt.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 child: Text(
                   onMessageTeacher == null
                       ? l10n.parentLabelUnavailable(l10n.parentMessageTeacher)
                       : l10n.parentMessageTeacher,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
                 ),
               ),
             ],
@@ -154,9 +150,8 @@ class ClassTeacherCard extends StatelessWidget {
                   children: [
                     Text(
                       l10n.parentClassScheduleLabel,
-                      style: const TextStyle(
-                        color: Color(0xFF94A3B8),
-                        fontSize: 12,
+                      style: tt.bodySmall?.copyWith(
+                        color: const Color(0xFF94A3B8),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -165,9 +160,8 @@ class ClassTeacherCard extends StatelessWidget {
                       classDetail.scheduleFixed.isNotEmpty
                           ? classDetail.scheduleFixed
                           : l10n.parentClassNoSchedule,
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
-                        fontSize: 13.5,
+                      style: tt.titleSmall?.copyWith(
+                        color: const Color(0xFF0F172A),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -181,20 +175,18 @@ class ClassTeacherCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Hình thức & Phòng',
-                        style: TextStyle(
-                          color: Color(0xFF94A3B8),
-                          fontSize: 12,
+                      Text(
+                        l10n.parentClassFormatRoom,
+                        style: tt.bodySmall?.copyWith(
+                          color: const Color(0xFF94A3B8),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         classDetail.roomOrPlatform,
-                        style: const TextStyle(
-                          color: Color(0xFF0F172A),
-                          fontSize: 13.5,
+                        style: tt.titleSmall?.copyWith(
+                          color: const Color(0xFF0F172A),
                           fontWeight: FontWeight.w700,
                         ),
                       ),

@@ -243,6 +243,7 @@ class ParentSessionDetail {
     required this.session,
     this.studentCode,
     this.studentMajor,
+    this.className,
     this.schoolYear,
     this.teacherInfo,
     this.attendanceInfo,
@@ -263,9 +264,11 @@ class ParentSessionDetail {
     final isDone = session.status == ParentSessionStatus.completed;
 
     // 1. Kiểm tra nếu là 2 con mẫu demo (Minh & Lan)
-    final isMinh = session.childName.toLowerCase().contains('minh') ||
+    final isMinh =
+        session.childName.toLowerCase().contains('minh') ||
         session.childId == 'a055e1b3-bbfe-46b1-8e01-df7aac8c2732';
-    final isLan = session.childName.toLowerCase().contains('lan') ||
+    final isLan =
+        session.childName.toLowerCase().contains('lan') ||
         session.childId == 'a0f88b81-94ca-4328-b46a-b61a1a53a9ad';
 
     if (isMinh) {
@@ -408,8 +411,7 @@ class ParentSessionDetail {
                 teacherComment:
                     'Lan phát âm chuẩn, ngữ điệu tự nhiên và tương tác '
                     'nhóm sôi nổi trong phần thuyết trình Unit 4.',
-                homeworkTitle:
-                    'Ghi âm bài nói Unit 4: Presentation Skills',
+                homeworkTitle: 'Ghi âm bài nói Unit 4: Presentation Skills',
                 homeworkDueDate: '20:00 Thứ Bảy',
                 homeworkStatus: 'Chưa nộp',
               )
@@ -421,9 +423,7 @@ class ParentSessionDetail {
     return ParentSessionDetail(
       session: session,
       studentCode: child?.id,
-      studentMajor: child?.className != null
-          ? 'Lớp ${child!.className}'
-          : null,
+      className: child?.className,
       schoolYear: child?.className != null
           ? 'Lớp ${child!.className} — Niên khóa 2024–2025'
           : null,
@@ -437,26 +437,25 @@ class ParentSessionDetail {
         canChat: true,
       ),
       attendanceInfo: isDone
-          ? const SessionAttendanceInfo(
-              status: 'present',
-              statusLabel: 'Có mặt',
-            )
+          // statusLabel rỗng → UI map theo status code + locale
+          ? const SessionAttendanceInfo(status: 'present', statusLabel: '')
           : (session.startTime.isAfter(DateTime.now())
-              ? const SessionAttendanceInfo(
-                  status: 'not_opened',
-                  statusLabel: 'Chưa mở điểm danh\n(Mở trước giờ học 10p)',
-                )
-              : const SessionAttendanceInfo(
-                  status: 'present',
-                  statusLabel: 'Có mặt',
-                )),
+                ? const SessionAttendanceInfo(
+                    status: 'not_opened',
+                    statusLabel: '',
+                  )
+                : const SessionAttendanceInfo(
+                    status: 'present',
+                    statusLabel: '',
+                  )),
       materials: const [],
       checklist: const [],
       parentGuidance: null,
       rescheduleReason: session.statusNote,
       completedAnalysis: isDone
           ? const SessionCompletedAnalysis(
-              attendanceStatus: 'Có mặt',
+              // Rỗng → UI hiện "Có mặt" theo locale
+              attendanceStatus: '',
               attendedMinutes: 0,
               totalMinutes: 0,
             )
@@ -472,6 +471,9 @@ class ParentSessionDetail {
 
   /// Chuyên ban / khối chuyên của con (VD: "Khối chuyên Toán Tin")
   final String? studentMajor;
+
+  /// Lớp thật của con (tài khoản thật); UI dựng "Lớp X" theo locale
+  final String? className;
 
   /// Niên khóa học tập (VD: "Lớp 10A1 — Niên khóa 2024–2025")
   final String? schoolYear;
@@ -518,8 +520,7 @@ class ParentSessionDetail {
       rescheduleReason != null && rescheduleReason!.isNotEmpty;
 
   /// Ca học đã kết thúc hay chưa
-  bool get isCompleted =>
-      session.status == ParentSessionStatus.completed;
+  bool get isCompleted => session.status == ParentSessionStatus.completed;
 
   /// Có dữ liệu phân tích kết quả buổi học hay không
   bool get hasCompletedAnalysis => completedAnalysis != null;

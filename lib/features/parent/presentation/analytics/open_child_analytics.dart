@@ -54,6 +54,7 @@ class ParentReportEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Material(
       color: parentReportCardColor(context),
       shape: RoundedRectangleBorder(
@@ -82,16 +83,15 @@ class ParentReportEntryTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
+                      style: tt.titleMedium?.copyWith(
                         color: cs.slate900,
                         fontWeight: FontWeight.w800,
-                        fontSize: 15,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: TextStyle(color: cs.slate500, fontSize: 12.5),
+                      style: tt.bodySmall?.copyWith(color: cs.slate500),
                     ),
                   ],
                 ),

@@ -60,17 +60,13 @@ class InsightsInboxAppBar extends StatelessWidget {
                   style: tt.titleLarge?.copyWith(
                     color: cs.slate900,
                     fontWeight: FontWeight.w800,
-                    fontSize: 18,
                     letterSpacing: -0.3,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   AppLocalizations.of(context)!.parentP1InsightsInboxSubtitle,
-                  style: tt.bodySmall?.copyWith(
-                    color: cs.slate500,
-                    fontSize: 12,
-                  ),
+                  style: tt.bodySmall?.copyWith(color: cs.slate500),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

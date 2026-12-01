@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -22,25 +23,26 @@ class ParentHomeHeader extends StatelessWidget {
   // Badge theo unread_count server, mặc định tắt
   final bool hasUnreadNotifications;
 
-  static String getDynamicGreeting(String? fullName) {
+  static String getDynamicGreeting(AppLocalizations l10n, String? fullName) {
     final hour = DateTime.now().hour;
     final String timeGreeting;
     if (hour < 11) {
-      timeGreeting = 'Chào buổi sáng';
+      timeGreeting = l10n.goodMorning;
     } else if (hour < 18) {
-      timeGreeting = 'Chào buổi chiều';
+      timeGreeting = l10n.goodAfternoon;
     } else {
-      timeGreeting = 'Chào buổi tối';
+      timeGreeting = l10n.goodEvening;
     }
 
     if (fullName == null || fullName.trim().isEmpty) {
-      return '$timeGreeting, Gia đình!';
+      return l10n.parentHomeGreetingFamily(timeGreeting);
     }
-    return '$timeGreeting, ${fullName.trim()}!';
+    return l10n.parentHomeGreetingName(timeGreeting, fullName.trim());
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -51,7 +53,7 @@ class ParentHomeHeader extends StatelessWidget {
         final displayName = user?.fullName ?? user?.username ?? 'PH';
         final greetingText =
             titleOverride ??
-            getDynamicGreeting(user?.fullName ?? user?.username);
+            getDynamicGreeting(l10n, user?.fullName ?? user?.username);
 
         return Container(
           color: cs.surface,
@@ -82,7 +84,7 @@ class ParentHomeHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'PHỤ HUYNH 40STUDY',
+                      l10n.parentHomeHeaderBrand,
                       style: tt.labelSmall?.copyWith(
                         color: cs.slate500,
                         fontWeight: FontWeight.w700,
@@ -94,10 +96,9 @@ class ParentHomeHeader extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       greetingText,
-                      style: tt.titleMedium?.copyWith(
+                      style: tt.titleLarge?.copyWith(
                         color: cs.slate900,
                         fontWeight: FontWeight.w700,
-                        fontSize: 18,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

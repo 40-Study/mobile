@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card kết quả bài tập trên lớp (Quiz)
@@ -15,13 +16,14 @@ class SessionQuizResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final analysis = detail.completedAnalysis;
     final correct = analysis?.quizCorrectAnswers ?? 3;
     final total = analysis?.quizTotalQuestions ?? 5;
     final percentage = analysis?.quizPercentage ?? 60;
-    final scoreLabel = analysis?.scoreLabel ?? 'Cần rèn luyện thêm';
+    final scoreLabel = analysis?.scoreLabel ?? l10n.parentQuizNeedsPractice;
 
     return Container(
       width: double.infinity,
@@ -31,7 +33,11 @@ class SessionQuizResultCard extends StatelessWidget {
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: const [
-          BoxShadow(color: Color(0x050F172A), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x050F172A),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -40,17 +46,19 @@ class SessionQuizResultCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'KẾT QUẢ BÀI TẬP TRÊN LỚP',
+                l10n.parentQuizResultHeader,
                 style: tt.labelSmall?.copyWith(
                   color: cs.slate400,
                   fontWeight: FontWeight.w800,
-                  fontSize: 11,
                   letterSpacing: 0.6,
                 ),
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 3.5,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFFBEB),
                   borderRadius: AppRadius.borderSm,
@@ -58,9 +66,8 @@ class SessionQuizResultCard extends StatelessWidget {
                 ),
                 child: Text(
                   scoreLabel,
-                  style: const TextStyle(
-                    color: Color(0xFFB45309),
-                    fontSize: 11,
+                  style: tt.labelSmall?.copyWith(
+                    color: const Color(0xFFB45309),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -70,10 +77,9 @@ class SessionQuizResultCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             analysis?.quizTitle ?? 'Quiz & Thực hành tính toán nhanh',
-            style: TextStyle(
+            style: tt.titleMedium?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
             ),
           ),
           const SizedBox(height: 14),
@@ -91,15 +97,16 @@ class SessionQuizResultCard extends StatelessWidget {
                       value: percentage / 100,
                       strokeWidth: 5.5,
                       backgroundColor: const Color(0xFFF1F5F9),
-                      valueColor: const AlwaysStoppedAnimation(Color(0xFF2563EB)),
+                      valueColor: const AlwaysStoppedAnimation(
+                        Color(0xFF2563EB),
+                      ),
                     ),
                     Center(
                       child: Text(
                         '$correct/$total',
-                        style: TextStyle(
+                        style: tt.labelMedium?.copyWith(
                           color: cs.slate900,
                           fontWeight: FontWeight.w800,
-                          fontSize: 12.5,
                         ),
                       ),
                     ),
@@ -114,25 +121,26 @@ class SessionQuizResultCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          '$correct / $total đúng',
-                          style: TextStyle(
+                          l10n.parentQuizCorrectRatio(correct, total),
+                          style: tt.titleLarge?.copyWith(
                             color: cs.slate900,
                             fontWeight: FontWeight.w800,
-                            fontSize: 17,
                           ),
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFEFF6FF),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             '$percentage%',
-                            style: const TextStyle(
-                              color: Color(0xFF1D4ED8),
-                              fontSize: 11.5,
+                            style: tt.labelSmall?.copyWith(
+                              color: const Color(0xFF1D4ED8),
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -141,11 +149,12 @@ class SessionQuizResultCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Thời gian làm: ${analysis?.timeSpentMins ?? 18} phút / '
-                      '${analysis?.timeLimitMins ?? 25} phút',
-                      style: TextStyle(
+                      l10n.parentQuizTimeSpent(
+                        analysis?.timeSpentMins ?? 18,
+                        analysis?.timeLimitMins ?? 25,
+                      ),
+                      style: tt.bodySmall?.copyWith(
                         color: cs.slate500,
-                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -165,7 +174,9 @@ class SessionQuizResultCard extends StatelessWidget {
                   height: 6,
                   margin: EdgeInsets.only(right: index < total - 1 ? 4 : 0),
                   decoration: BoxDecoration(
-                    color: isCorrect ? const Color(0xFF10B981) : const Color(0xFFF43F5E),
+                    color: isCorrect
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFF43F5E),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -180,9 +191,8 @@ class SessionQuizResultCard extends StatelessWidget {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'Đúng $correct/$total câu trắc nghiệm • Cần ôn lại dạng quy đồng mẫu',
-                  style: TextStyle(
-                    fontSize: 11.5,
+                  l10n.parentQuizSummaryHint(correct, total),
+                  style: tt.labelSmall?.copyWith(
                     color: cs.slate600,
                     fontWeight: FontWeight.w500,
                   ),
@@ -204,15 +214,15 @@ class SessionQuizResultCard extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    'Xem chi tiết bài làm của con',
-                    style: TextStyle(
-                      color: cs.blue600,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12.5,
-                    ),
+                    l10n.parentQuizViewDetails,
+                    style: tt.labelMedium?.copyWith(color: cs.blue600),
                   ),
                   const SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_rounded, size: 15, color: cs.blue600),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 15,
+                    color: cs.blue600,
+                  ),
                 ],
               ),
             ),
@@ -225,20 +235,19 @@ class SessionQuizResultCard extends StatelessWidget {
 
 /// Card đánh giá và nhận xét của giáo viên
 class SessionTeacherFeedbackCard extends StatelessWidget {
-  const SessionTeacherFeedbackCard({
-    super.key,
-    required this.detail,
-  });
+  const SessionTeacherFeedbackCard({super.key, required this.detail});
 
   final ParentSessionDetail detail;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final analysis = detail.completedAnalysis;
     final teacher = detail.teacherInfo;
-    final comment = analysis?.teacherComment ?? 'Giáo viên đang hoàn thiện nhận xét buổi học.';
+    final comment =
+        analysis?.teacherComment ?? l10n.parentTeacherCommentPending;
 
     return Container(
       width: double.infinity,
@@ -248,18 +257,21 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: const [
-          BoxShadow(color: Color(0x050F172A), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x050F172A),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'ĐÁNH GIÁ & NHẬN XÉT CỦA GIÁO VIÊN',
+            l10n.parentTeacherFeedbackHeader,
             style: tt.labelSmall?.copyWith(
               color: cs.slate400,
               fontWeight: FontWeight.w800,
-              fontSize: 11,
               letterSpacing: 0.6,
             ),
           ),
@@ -288,11 +300,11 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      teacher?.displayTitleWithName ?? detail.session.instructorName,
-                      style: TextStyle(
+                      teacher?.displayTitleWithName ??
+                          detail.session.instructorName,
+                      style: tt.titleSmall?.copyWith(
                         color: cs.slate900,
                         fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -300,8 +312,11 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${analysis?.teacherSubject ?? "Bộ môn Toán"} · '
-                      '${analysis?.teacherCommentTime ?? "Hôm nay"}',
-                      style: TextStyle(color: cs.slate500, fontSize: 11.5),
+                      '${analysis?.teacherCommentTime ?? l10n.studentMsgToday}',
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.slate500,
+                        fontWeight: FontWeight.w400,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -328,7 +343,7 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
             ),
             child: Text(
               '"$comment"',
-              style: TextStyle(color: cs.slate800, fontSize: 12.5, height: 1.45),
+              style: tt.bodySmall?.copyWith(color: cs.slate800, height: 1.45),
             ),
           ),
           const SizedBox(height: 12),
@@ -346,14 +361,22 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.check_circle_rounded, size: 13, color: Color(0xFF059669)),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      size: 13,
+                      color: Color(0xFF059669),
+                    ),
                     const SizedBox(width: 5),
                     Text(
-                      'Chuyên cần: • ${analysis?.attendanceStatus ?? "Có mặt đúng giờ"}',
-                      style: const TextStyle(
-                        color: Color(0xFF065F46),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
+                      l10n.parentAttendanceTag(
+                        switch (analysis?.attendanceStatus) {
+                          null => l10n.parentAttendanceOnTime,
+                          '' => l10n.parentClassAttendancePresent,
+                          final status => status,
+                        },
+                      ),
+                      style: tt.labelSmall?.copyWith(
+                        color: const Color(0xFF065F46),
                       ),
                     ),
                   ],
@@ -367,12 +390,11 @@ class SessionTeacherFeedbackCard extends StatelessWidget {
                   borderRadius: AppRadius.borderSm,
                 ),
                 child: Text(
-                  'Học ${analysis?.attendedMinutes ?? 58}/${analysis?.totalMinutes ?? 60} phút',
-                  style: TextStyle(
-                    color: cs.slate700,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
+                  l10n.parentAttendedMinutes(
+                    analysis?.attendedMinutes ?? 58,
+                    analysis?.totalMinutes ?? 60,
                   ),
+                  style: tt.labelSmall?.copyWith(color: cs.slate700),
                 ),
               ),
             ],
@@ -396,7 +418,9 @@ class SessionHomeworkNextStepCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final analysis = detail.completedAnalysis;
 
     return Container(
@@ -425,12 +449,11 @@ class SessionHomeworkNextStepCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'BƯỚC TIẾP THEO CHO PHỤ HUYNH & CON',
-                style: TextStyle(
-                  color: Color(0xFFB45309),
+              Text(
+                l10n.parentNextStepsHeader,
+                style: tt.labelSmall?.copyWith(
+                  color: const Color(0xFFB45309),
                   fontWeight: FontWeight.w800,
-                  fontSize: 11,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -438,20 +461,16 @@ class SessionHomeworkNextStepCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Bài tập về nhà:',
-            style: TextStyle(
-              color: cs.slate600,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            l10n.parentHomeworkLabel,
+            style: tt.labelMedium?.copyWith(color: cs.slate600),
           ),
           const SizedBox(height: 2),
           Text(
-            analysis?.homeworkTitle ?? 'Toán 10 — Bài luyện tập 5: Rút gọn phân số có ẩn',
-            style: TextStyle(
+            analysis?.homeworkTitle ??
+                'Toán 10 — Bài luyện tập 5: Rút gọn phân số có ẩn',
+            style: tt.titleSmall?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 13.5,
             ),
           ),
           const SizedBox(height: 8),
@@ -465,9 +484,8 @@ class SessionHomeworkNextStepCard extends StatelessWidget {
                 ),
                 child: Text(
                   analysis?.homeworkDueDate ?? 'Hạn chót: 20:00 tối nay',
-                  style: const TextStyle(
-                    color: Color(0xFFDC2626),
-                    fontSize: 11.5,
+                  style: tt.labelSmall?.copyWith(
+                    color: const Color(0xFFDC2626),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -480,11 +498,10 @@ class SessionHomeworkNextStepCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  analysis?.homeworkStatus ?? 'Chưa nộp',
-                  style: const TextStyle(
-                    color: Color(0xFFB45309),
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
+                  analysis?.homeworkStatus ??
+                      l10n.parentHomeworkStatusNotSubmitted,
+                  style: tt.labelSmall?.copyWith(
+                    color: const Color(0xFFB45309),
                   ),
                 ),
               ),
@@ -496,18 +513,21 @@ class SessionHomeworkNextStepCard extends StatelessWidget {
           InkWell(
             onTap: onInsightsTap,
             borderRadius: AppRadius.borderSm,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  Icon(Icons.insights_rounded, size: 16, color: Color(0xFFB45309)),
-                  SizedBox(width: 6),
+                  const Icon(
+                    Icons.insights_rounded,
+                    size: 16,
+                    color: Color(0xFFB45309),
+                  ),
+                  const SizedBox(width: 6),
                   Text(
-                    'Xem phân tích xu hướng học tập (Insights) ->',
-                    style: TextStyle(
-                      color: Color(0xFFB45309),
+                    l10n.parentViewInsightsTrend,
+                    style: tt.labelMedium?.copyWith(
+                      color: const Color(0xFFB45309),
                       fontWeight: FontWeight.w700,
-                      fontSize: 12.5,
                     ),
                   ),
                 ],

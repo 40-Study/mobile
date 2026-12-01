@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/core/error/failures.dart';
+import 'package:study/features/parent/bloc/parent_load_error.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
@@ -219,23 +219,7 @@ class ParentScheduleBloc
     return children.firstOrNull?.id;
   }
 
-  /// Chuyển đổi lỗi thành thông báo thân thiện bằng tiếng Việt trên UI
-  String _formatErrorMessage(Object error) {
-    if (error is TimeoutException) {
-      return 'Kết nối quá thời gian. Vui lòng kiểm tra lại mạng và thử lại.';
-    }
-    if (error is Failure) {
-      return error.message ?? 'Đã có lỗi xảy ra. Vui lòng thử lại.';
-    }
-    final text = error.toString();
-    if (text.contains('SocketException') ||
-        text.contains('kết nối') ||
-        text.contains('Failed host lookup')) {
-      return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại mạng.';
-    }
-    if (text.contains('401') || text.contains('Unauthorized')) {
-      return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
-    }
-    return 'Không thể tải lịch học. Vui lòng bấm "Thử lại".';
-  }
+  // Map lỗi sang loại, câu hiển thị do UI dịch qua l10n
+  ParentLoadError _formatErrorMessage(Object error) =>
+      ParentLoadError.from(error);
 }

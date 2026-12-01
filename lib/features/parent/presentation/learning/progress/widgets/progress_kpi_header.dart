@@ -10,8 +10,9 @@ class ProgressKpiHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Thiếu trang => ghi rõ bộ đếm chỉ trên khóa đã tải
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
+    // Thiếu trang => ghi rõ bộ đếm chỉ trên khóa đã tải
     final countScope = overview.isPartial
         ? l10n.parentProgressLoadedScope(
             overview.loadedCourseCount ?? 0,
@@ -43,20 +44,18 @@ class ProgressKpiHeader extends StatelessWidget {
                 children: [
                   Text(
                     l10n.parentProgressEnrolledCourses,
-                    style: const TextStyle(
-                      fontSize: 11,
+                    style: textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF64748B),
+                      color: const Color(0xFF64748B),
                       letterSpacing: 0.5,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '${overview.activeCourseCount}',
-                    style: const TextStyle(
-                      fontSize: 26,
+                    style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF1E293B),
+                      color: const Color(0xFF1E293B),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -66,9 +65,9 @@ class ProgressKpiHeader extends StatelessWidget {
                           overview.studyingCourseCount,
                           overview.completedCourseCount,
                         ),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF64748B),
+                    style: textTheme.labelSmall?.copyWith(
+                      color: const Color(0xFF64748B),
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                 ],
@@ -96,22 +95,20 @@ class ProgressKpiHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'TIẾN ĐỘ TRUNG BÌNH',
-                    style: TextStyle(
-                      fontSize: 11,
+                  Text(
+                    l10n.parentProgressAverage,
+                    style: textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF64748B),
+                      color: const Color(0xFF64748B),
                       letterSpacing: 0.5,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     _formatPercent(overview.averageProgressPercent),
-                    style: const TextStyle(
-                      fontSize: 26,
+                    style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF2563EB),
+                      color: const Color(0xFF2563EB),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -131,9 +128,7 @@ class ProgressKpiHeader extends StatelessWidget {
                         child: Text(
                           overview.progressStatusText ??
                               _progressStatusText(l10n, overview),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                          style: textTheme.labelSmall?.copyWith(
                             color: overview.averageProgressPercent == null
                                 ? const Color(0xFF64748B)
                                 : const Color(0xFF16A34A),

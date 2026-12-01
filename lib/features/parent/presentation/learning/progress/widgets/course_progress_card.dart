@@ -19,6 +19,8 @@ class CourseProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
@@ -77,10 +79,9 @@ class CourseProgressCard extends StatelessWidget {
                                       )!.parentCourseDefaultName
                                     : item.courseName)
                                 .toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 14,
+                            style: textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E293B),
+                              color: const Color(0xFF1E293B),
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -93,9 +94,8 @@ class CourseProgressCard extends StatelessWidget {
                                   : item.teacherName,
                               item.locationText,
                             ].where((t) => t.isNotEmpty).join(' · '),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF64748B),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF64748B),
                             ),
                           ),
                         ],
@@ -120,8 +120,7 @@ class CourseProgressCard extends StatelessWidget {
                                 : AppLocalizations.of(
                                     context,
                                   )!.parentCourseStudying),
-                        style: TextStyle(
-                          fontSize: 11,
+                        style: textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: item.statusTextColor,
                         ),
@@ -139,26 +138,23 @@ class CourseProgressCard extends StatelessWidget {
                       children: [
                         Text(
                           _sessionsLabel(AppLocalizations.of(context)!, item),
-                          style: const TextStyle(
-                            fontSize: 13,
+                          style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF1E293B),
+                            color: const Color(0xFF1E293B),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           item.remainingSessionsText ?? '',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ],
                     ),
                     Text(
                       '${(item.progressPercent * 100).toInt()}%',
-                      style: TextStyle(
-                        fontSize: 14,
+                      style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: item.progressColor,
                       ),
@@ -204,27 +200,24 @@ class CourseProgressCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             item.warningNote!,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFFC2410C),
+                            style: textTheme.labelMedium?.copyWith(
+                              color: const Color(0xFFC2410C),
                             ),
                           ),
                         ),
                         if (onTapWarningAction != null)
                           InkWell(
                             onTap: onTapWarningAction,
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Text(
-                                  'Xem bài tập',
-                                  style: TextStyle(
-                                    fontSize: 11,
+                                  l10n.parentProgressViewHomework,
+                                  style: textTheme.labelSmall?.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFFEA580C),
+                                    color: const Color(0xFFEA580C),
                                   ),
                                 ),
-                                Icon(
+                                const Icon(
                                   Icons.chevron_right,
                                   size: 14,
                                   color: Color(0xFFEA580C),
@@ -261,10 +254,8 @@ class CourseProgressCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             item.certificateText!,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF15803D),
+                            style: textTheme.labelMedium?.copyWith(
+                              color: const Color(0xFF15803D),
                             ),
                           ),
                         ),
@@ -279,18 +270,17 @@ class CourseProgressCard extends StatelessWidget {
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Text(
-                                  'Xem chứng nhận',
-                                  style: TextStyle(
-                                    fontSize: 11,
+                                  l10n.studentContestViewCertificate,
+                                  style: textTheme.labelSmall?.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF15803D),
+                                    color: const Color(0xFF15803D),
                                   ),
                                 ),
-                                SizedBox(width: 2),
-                                Icon(
+                                const SizedBox(width: 2),
+                                const Icon(
                                   Icons.arrow_forward_rounded,
                                   size: 13,
                                   color: Color(0xFF15803D),
@@ -322,9 +312,8 @@ class CourseProgressCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.progressNote!,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ),

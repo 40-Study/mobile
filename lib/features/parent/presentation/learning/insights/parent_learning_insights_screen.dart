@@ -105,6 +105,7 @@ class _ParentLearningInsightsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final surfaceBg = Color.alphaBlend(
@@ -129,11 +130,10 @@ class _ParentLearningInsightsScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Insights / Phân tích · ${widget.childName}',
+              l10n.parentInsightsAppBarTitle(widget.childName),
               style: tt.titleMedium?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w800,
-                fontSize: 16.5,
               ),
             ),
             Text(
@@ -143,7 +143,7 @@ class _ParentLearningInsightsScreenState
                       : _period == 'month'
                       ? AppLocalizations.of(context)!.parentInsightsPeriodMonth
                       : AppLocalizations.of(context)!.parentInsightsPeriodWeek),
-              style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
+              style: tt.bodySmall?.copyWith(color: cs.slate500),
             ),
           ],
         ),
@@ -178,6 +178,7 @@ class _ParentLearningInsightsScreenState
   }
 
   Widget _buildBody(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -253,19 +254,17 @@ class _ParentLearningInsightsScreenState
                   context,
                 )!.parentInsightsNoDataTitle(widget.childName),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: tt.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 AppLocalizations.of(context)!.parentInsightsNoDataMessage,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF64748B),
+                style: tt.bodyMedium?.copyWith(
+                  color: const Color(0xFF64748B),
                   height: 1.4,
                 ),
               ),
@@ -325,6 +324,7 @@ class _ParentLearningInsightsScreenState
     ParentLearningInsightsModel insights,
     ColorScheme cs,
   ) {
+    final tt = Theme.of(context).textTheme;
     return Row(
       children: [
         CircleAvatar(
@@ -342,10 +342,9 @@ class _ParentLearningInsightsScreenState
         const SizedBox(width: 8),
         Text(
           insights.childName,
-          style: TextStyle(
+          style: tt.titleSmall?.copyWith(
             color: cs.slate900,
             fontWeight: FontWeight.w700,
-            fontSize: 14.5,
           ),
         ),
         const SizedBox(width: 8),
@@ -357,11 +356,7 @@ class _ParentLearningInsightsScreenState
           ),
           child: Text(
             insights.className,
-            style: const TextStyle(
-              color: Color(0xFF475569),
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
+            style: tt.labelMedium?.copyWith(color: const Color(0xFF475569)),
           ),
         ),
         const Spacer(),
@@ -388,11 +383,7 @@ class _ParentLearningInsightsScreenState
               const SizedBox(width: 5),
               Text(
                 insights.updateStatus,
-                style: const TextStyle(
-                  color: Color(0xFF15803D),
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
+                style: tt.labelMedium?.copyWith(color: const Color(0xFF15803D)),
               ),
             ],
           ),
@@ -403,6 +394,8 @@ class _ParentLearningInsightsScreenState
 
   /// Khối nút bấm sticky ở mép đáy màn hình
   Widget _buildBottomActions(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final insights = _insights!;
 
     return SafeArea(
@@ -436,12 +429,11 @@ class _ParentLearningInsightsScreenState
                   size: 18,
                   color: Color(0xFF0F172A),
                 ),
-                label: const Text(
-                  'Nhắn GVCN',
-                  style: TextStyle(
-                    color: Color(0xFF0F172A),
+                label: Text(
+                  l10n.parentInsightsMessageHomeroom,
+                  style: tt.labelLarge?.copyWith(
+                    color: const Color(0xFF0F172A),
                     fontWeight: FontWeight.w700,
-                    fontSize: 14,
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -470,15 +462,16 @@ class _ParentLearningInsightsScreenState
                   backgroundColor: const Color(0xFF2563EB),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
+                  // Style ở ButtonStyle để giữ màu foreground của nút
+                  textStyle: tt.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: AppRadius.borderMd,
                   ),
                 ),
-                child: const Text(
-                  'Xem lộ trình cải thiện →',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                ),
+                child: Text(l10n.parentInsightsViewImprovementPath),
               ),
             ),
           ],
@@ -491,6 +484,8 @@ class _ParentLearningInsightsScreenState
     BuildContext context,
     ParentLearningInsightsModel insights,
   ) {
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -528,16 +523,14 @@ class _ParentLearningInsightsScreenState
                         Text(
                           '${insights.teacherName} '
                           '(${insights.teacherSubject})',
-                          style: const TextStyle(
+                          style: tt.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
                           ),
                         ),
-                        const Text(
-                          'Giáo viên phụ trách môn học',
-                          style: TextStyle(
-                            color: Color(0xFF64748B),
-                            fontSize: 13,
+                        Text(
+                          l10n.parentInsightsSubjectTeacher,
+                          style: tt.bodyMedium?.copyWith(
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ],
@@ -545,10 +538,7 @@ class _ParentLearningInsightsScreenState
                   ],
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Bạn muốn trao đổi cùng giáo viên về vấn đề:',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
+                Text(l10n.parentInsightsDiscussTopic, style: tt.titleSmall),
                 const SizedBox(height: 10),
                 ListTile(
                   leading: const Icon(
@@ -598,6 +588,8 @@ class _ParentLearningInsightsScreenState
     BuildContext context,
     ParentLearningInsightsModel insights,
   ) {
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -615,11 +607,10 @@ class _ParentLearningInsightsScreenState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Bằng chứng định lượng (Evidence)',
-                      style: TextStyle(
+                    Text(
+                      l10n.parentInsightsEvidenceTitle,
+                      style: tt.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                        fontSize: 16.5,
                       ),
                     ),
                     IconButton(
@@ -636,32 +627,30 @@ class _ParentLearningInsightsScreenState
                     borderRadius: AppRadius.borderMd,
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         '1. Bài tập về nhà Buổi 8 — Rút gọn phân thức đại số',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         '• Kết quả: Đúng 3/5 bài (Sai câu 2 và 4 do nhầm dấu)',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF475569),
+                        style: tt.bodyMedium?.copyWith(
+                          color: const Color(0xFF475569),
                         ),
                       ),
-                      SizedBox(height: 10),
-                      Text(
+                      const SizedBox(height: 10),
+                      const Text(
                         '2. Mini-quiz kiểm tra nhanh đầu giờ Buổi 8',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         '• Kết quả: 3/5 điểm • Thời gian làm bài: 8p 15s',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF475569),
+                        style: tt.bodyMedium?.copyWith(
+                          color: const Color(0xFF475569),
                         ),
                       ),
                     ],
@@ -672,7 +661,7 @@ class _ParentLearningInsightsScreenState
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Đóng'),
+                    child: Text(l10n.close),
                   ),
                 ),
               ],

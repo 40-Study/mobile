@@ -223,6 +223,7 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
       fallbackChildName: child?.name,
       fallbackBadgeColor: child?.badgeColor,
       locationLabel: locationLabel,
+      lessonTopicFallback: l10n.parentScheduleTopicFallback(item.subjectName),
     );
     final card = ParentScheduleCard(
       session: session,
@@ -315,7 +316,6 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
                   style: tt.labelLarge?.copyWith(
                     color: cs.slate900,
                     fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -324,9 +324,8 @@ class _UpcomingScheduleSectionState extends State<UpcomingScheduleSection> {
                 child: Text(
                   _formattedDate(context),
                   textAlign: TextAlign.end,
-                  style: tt.labelSmall?.copyWith(
+                  style: tt.bodySmall?.copyWith(
                     color: cs.slate500,
-                    fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

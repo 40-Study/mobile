@@ -6,7 +6,7 @@ import 'package:study/features/parent/bloc/manage_children/manage_children_state
 
 class ManageChildrenCubit extends Cubit<ManageChildrenState> {
   ManageChildrenCubit(this._authRepository)
-      : super(const ManageChildrenInitial());
+    : super(const ManageChildrenInitial());
 
   final AuthRepository _authRepository;
   Set<String>? _baselineIds;
@@ -24,7 +24,8 @@ class ManageChildrenCubit extends Cubit<ManageChildrenState> {
       final ids = children.map((c) => c.id).toSet();
       final baseline = _baselineIds ??= ids;
       // Sticky flag để màn mở biết cần sync family scope khi quay lại
-      _childrenChanged = _childrenChanged ||
+      _childrenChanged =
+          _childrenChanged ||
           ids.length != baseline.length ||
           !ids.containsAll(baseline);
       emit(ManageChildrenSuccess(children, childrenChanged: _childrenChanged));
@@ -33,7 +34,7 @@ class ManageChildrenCubit extends Cubit<ManageChildrenState> {
       emit(ManageChildrenFailure(AuthErrorHandler.extractMessage(e)));
     } catch (e) {
       if (isClosed || seq != _loadSeq) return;
-      emit(ManageChildrenFailure('Lỗi: $e'));
+      emit(ManageChildrenFailure('$e', isUnexpected: true));
     }
   }
 

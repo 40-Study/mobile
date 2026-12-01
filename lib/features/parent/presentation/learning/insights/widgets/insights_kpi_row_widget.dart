@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_learning_insights_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Widget hiển thị 3 chỉ số học tập trọng yếu và mức độ tập trung & tương tác
 class InsightsKpiRowWidget extends StatelessWidget {
-  const InsightsKpiRowWidget({
-    super.key,
-    required this.insights,
-  });
+  const InsightsKpiRowWidget({super.key, required this.insights});
 
   final ParentLearningInsightsModel insights;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -21,12 +20,11 @@ class InsightsKpiRowWidget extends StatelessWidget {
       children: [
         // Nhãn phụ UPPERCASE
         Text(
-          'CHỈ SỐ HỌC TẬP TRỌNG YẾU',
+          l10n.parentInsightsKeyMetrics,
           style: tt.labelSmall?.copyWith(
             color: cs.slate500,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
-            fontSize: 11,
           ),
         ),
         const SizedBox(height: 6),
@@ -37,10 +35,9 @@ class InsightsKpiRowWidget extends StatelessWidget {
           children: [
             Text(
               insights.overviewTitle,
-              style: tt.titleMedium?.copyWith(
+              style: tt.titleLarge?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w800,
-                fontSize: 18,
               ),
             ),
             Container(
@@ -63,10 +60,9 @@ class InsightsKpiRowWidget extends StatelessWidget {
                   const SizedBox(width: 5),
                   Text(
                     insights.weekBadge,
-                    style: const TextStyle(
-                      color: Color(0xFF15803D),
+                    style: tt.labelMedium?.copyWith(
+                      color: const Color(0xFF15803D),
                       fontWeight: FontWeight.w700,
-                      fontSize: 12,
                     ),
                   ),
                 ],
@@ -82,9 +78,7 @@ class InsightsKpiRowWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: AppRadius.borderLg,
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: 0.4),
-            ),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
             boxShadow: [
               BoxShadow(
                 color: cs.shadow.withValues(alpha: 0.03),
@@ -102,7 +96,8 @@ class InsightsKpiRowWidget extends StatelessWidget {
                   // Cột 1: Tham dự lớp
                   Expanded(
                     child: _buildKpiColumn(
-                      title: 'Tham dự lớp',
+                      tt: tt,
+                      title: l10n.parentInsightsKpiAttendance,
                       value: '${insights.attendanceRatePercent}%',
                       valueColor: cs.slate900,
                       highlightText: '+4%',
@@ -115,10 +110,11 @@ class InsightsKpiRowWidget extends StatelessWidget {
                   // Cột 2: Hoàn thành bài
                   Expanded(
                     child: _buildKpiColumn(
-                      title: 'Hoàn thành bài',
+                      tt: tt,
+                      title: l10n.parentInsightsKpiCompletion,
                       value: '${insights.homeworkCompletionPercent}%',
                       valueColor: cs.slate900,
-                      highlightText: 'Đúng hạn',
+                      highlightText: l10n.parentInsightsKpiOnTime,
                       highlightColor: const Color(0xFF2563EB),
                       subtext: ' (17/20)',
                     ),
@@ -128,12 +124,13 @@ class InsightsKpiRowWidget extends StatelessWidget {
                   // Cột 3: Điểm trung bình
                   Expanded(
                     child: _buildKpiColumn(
-                      title: 'Điểm trung bình',
+                      tt: tt,
+                      title: l10n.parentInsightsKpiAverage,
                       value: insights.averageGrade.toStringAsFixed(1),
                       valueColor: const Color(0xFF2563EB),
                       highlightText: '+0.8',
                       highlightColor: const Color(0xFF16A34A),
-                      subtext: ' với đầu kỳ',
+                      subtext: l10n.parentInsightsKpiVsTermStart,
                     ),
                   ),
                 ],
@@ -160,11 +157,10 @@ class InsightsKpiRowWidget extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Mức độ tập trung & tương tác trên lớp',
-                      style: TextStyle(
+                      l10n.parentInsightsFocusEngagement,
+                      style: tt.bodyMedium?.copyWith(
                         color: cs.slate700,
                         fontWeight: FontWeight.w500,
-                        fontSize: 13,
                       ),
                     ),
                   ),
@@ -173,18 +169,14 @@ class InsightsKpiRowWidget extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: '${insights.focusAndInteractionPercent}% ',
-                          style: TextStyle(
+                          style: tt.titleSmall?.copyWith(
                             color: cs.slate900,
                             fontWeight: FontWeight.w700,
-                            fontSize: 13.5,
                           ),
                         ),
                         TextSpan(
                           text: '(${insights.focusAndInteractionStatus})',
-                          style: TextStyle(
-                            color: cs.slate500,
-                            fontSize: 12.5,
-                          ),
+                          style: tt.bodySmall?.copyWith(color: cs.slate500),
                         ),
                       ],
                     ),
@@ -199,6 +191,7 @@ class InsightsKpiRowWidget extends StatelessWidget {
   }
 
   Widget _buildKpiColumn({
+    required TextTheme tt,
     required String title,
     required String value,
     required Color valueColor,
@@ -211,9 +204,8 @@ class InsightsKpiRowWidget extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Color(0xFF64748B),
-            fontSize: 12.5,
+          style: tt.bodySmall?.copyWith(
+            color: const Color(0xFF64748B),
             fontWeight: FontWeight.w500,
           ),
           maxLines: 1,
@@ -222,9 +214,8 @@ class InsightsKpiRowWidget extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           value,
-          style: TextStyle(
+          style: tt.headlineMedium?.copyWith(
             color: valueColor,
-            fontSize: 26,
             fontWeight: FontWeight.w800,
             height: 1.1,
           ),
@@ -237,18 +228,16 @@ class InsightsKpiRowWidget extends StatelessWidget {
             children: [
               TextSpan(
                 text: highlightText,
-                style: TextStyle(
+                style: tt.labelSmall?.copyWith(
                   color: highlightColor,
                   fontWeight: FontWeight.w700,
-                  fontSize: 11,
                 ),
               ),
               TextSpan(
                 text: subtext,
-                style: const TextStyle(
-                  color: Color(0xFF64748B),
+                style: tt.labelSmall?.copyWith(
+                  color: const Color(0xFF64748B),
                   fontWeight: FontWeight.w500,
-                  fontSize: 11,
                 ),
               ),
             ],

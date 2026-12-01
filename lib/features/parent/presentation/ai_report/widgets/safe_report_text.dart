@@ -14,8 +14,9 @@ class SafeReportText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final base =
-        style ?? TextStyle(color: cs.slate800, fontSize: 14, height: 1.5);
+        style ?? tt.bodyMedium?.copyWith(color: cs.slate800, height: 1.5);
     final lines = text
         .split(RegExp(r'\r?\n'))
         .map((l) => l.trimRight())

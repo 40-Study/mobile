@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class ChildrenEmptyState extends StatelessWidget {
@@ -8,6 +9,7 @@ class ChildrenEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -32,12 +34,12 @@ class ChildrenEmptyState extends StatelessWidget {
             ),
             AppSpacing.vGap24,
             Text(
-              'Chưa có hồ sơ con nào',
+              l10n.parentChildrenEmptyTitle,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             AppSpacing.vGap8,
             Text(
-              'Liên kết hồ sơ con để theo dõi tiến độ học tập',
+              l10n.parentChildrenEmptyBody,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
@@ -45,7 +47,7 @@ class ChildrenEmptyState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onAddChild,
               icon: const Icon(Icons.link_rounded, size: 18),
-              label: const Text('Liên kết hồ sơ con'),
+              label: Text(l10n.parentLinkChild),
             ),
           ],
         ),

@@ -98,7 +98,14 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
     final lessonTitle = _detail.session.lessonTopic.isNotEmpty
         ? _detail.session.lessonTopic
         : _detail.session.subjectName;
-    final dateStr = _formatDayOfWeekAndDate(_detail.session.startTime);
+    final l10n = AppLocalizations.of(context)!;
+    final dateStr = _formatDayOfWeekAndDate(l10n, _detail.session.startTime);
+    final className = _detail.className;
+    final subtitle =
+        _detail.studentMajor ??
+        (className != null
+            ? l10n.parentSessionClassLabel(className)
+            : _detail.session.subjectName);
 
     return AppBar(
       backgroundColor: Colors.white,
@@ -111,7 +118,7 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
           size: 20,
         ),
         onPressed: () => Navigator.of(context).pop(),
-        tooltip: 'Quay lại',
+        tooltip: l10n.goBack,
       ),
       titleSpacing: 0,
       title: Column(
@@ -119,21 +126,22 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Bài học: $lessonTitle · ${_detail.session.childName}',
+            l10n.parentSessionLessonTitle(
+              lessonTitle,
+              _detail.session.childName,
+            ),
             style: tt.titleMedium?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 1),
           Text(
-            '${_detail.studentMajor ?? _detail.session.subjectName} · $dateStr',
+            '$subtitle · $dateStr',
             style: tt.labelSmall?.copyWith(
               color: cs.slate500,
-              fontSize: 11.5,
               fontWeight: FontWeight.w500,
             ),
             maxLines: 1,
@@ -155,7 +163,11 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
               ),
               enabled: false,
             ),
-            _buildMenuItem('share', Icons.share_outlined, 'Chia sẻ buổi học'),
+            _buildMenuItem(
+              'share',
+              Icons.share_outlined,
+              l10n.parentSessionShareMenu,
+            ),
             _buildMenuItem(
               'lesson',
               Icons.menu_book_outlined,
@@ -168,7 +180,7 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
               _buildMenuItem(
                 'feedback',
                 Icons.star_outline_rounded,
-                'Đánh giá buổi học',
+                l10n.parentSessionFeedbackMenu,
               ),
             _buildMenuItem(
               'report',
@@ -189,21 +201,17 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
         indicatorColor: cs.primary,
         indicatorWeight: 3,
         indicatorSize: TabBarIndicatorSize.tab,
-        labelStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 13.5,
-        ),
-        unselectedLabelStyle: const TextStyle(
+        labelStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        unselectedLabelStyle: tt.labelLarge?.copyWith(
           fontWeight: FontWeight.w500,
-          fontSize: 13.5,
         ),
         tabs: [
-          const Tab(text: 'Tổng quan'),
+          Tab(text: l10n.tabOverview),
           Tab(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Kết quả & nhận xét'),
+                Text(l10n.parentSessionResultsTab),
                 if (isDone) ...[
                   const SizedBox(width: 6),
                   Container(
@@ -282,6 +290,7 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
   }
 
   Widget _buildAnalysisTab(ColorScheme cs) {
+    final tt = Theme.of(context).textTheme;
     if (!_detail.isCompleted) {
       return Center(
         child: Padding(
@@ -303,18 +312,17 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
               ),
               const SizedBox(height: 16),
               Text(
-                'Buổi học chưa diễn ra',
-                style: TextStyle(
+                AppLocalizations.of(context)!.parentSessionNotStartedTitle,
+                style: tt.titleMedium?.copyWith(
                   color: cs.slate900,
-                  fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Kết quả bài tập trên lớp và nhận xét của giáo viên sẽ hiển thị sau khi buổi học kết thúc.',
+                AppLocalizations.of(context)!.parentSessionNotStartedBody,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: cs.slate500, fontSize: 13, height: 1.4),
+                style: tt.bodyMedium?.copyWith(color: cs.slate500, height: 1.4),
               ),
             ],
           ),
@@ -443,18 +451,8 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
     );
   }
 
-  String _formatDayOfWeekAndDate(DateTime date) {
-    const weekdays = [
-      '',
-      'Thứ Hai',
-      'Thứ Ba',
-      'Thứ Tư',
-      'Thứ Năm',
-      'Thứ Sáu',
-      'Thứ Bảy',
-      'Chủ Nhật',
-    ];
-    final wd = weekdays[date.weekday];
+  String _formatDayOfWeekAndDate(AppLocalizations l10n, DateTime date) {
+    final wd = parentWeekdayName(l10n, date.weekday);
     final d = date.day.toString().padLeft(2, '0');
     final m = date.month.toString().padLeft(2, '0');
     return '$wd, $d/$m';

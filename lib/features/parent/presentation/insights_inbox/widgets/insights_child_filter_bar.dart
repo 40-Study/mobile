@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thanh lọc phân loại theo con cho Family Insights Inbox
@@ -19,6 +20,7 @@ class InsightsChildFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final allCount = countGetter(null);
 
     return SingleChildScrollView(
@@ -29,7 +31,7 @@ class InsightsChildFilterBar extends StatelessWidget {
           // Chip: Tất cả thông báo
           _buildFilterChip(
             context: context,
-            label: 'Tất cả thông báo',
+            label: l10n.parentInsightsAllNotifications,
             count: allCount,
             isSelected: selectedChildId == null,
             onTap: () => onChildSelected(null),
@@ -40,7 +42,10 @@ class InsightsChildFilterBar extends StatelessWidget {
             _buildFilterChip(
               context: context,
               label: child.className != null
-                  ? '${child.name} (Lớp ${child.className})'
+                  ? l10n.parentInsightsChildWithClass(
+                      child.name,
+                      child.className!,
+                    )
                   : child.name,
               count: countGetter(child.id),
               isSelected: selectedChildId == child.id,
@@ -125,7 +130,6 @@ class InsightsChildFilterBar extends StatelessWidget {
                 style: tt.labelMedium?.copyWith(
                   color: textColor,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  fontSize: 12.5,
                 ),
               ),
               if (count > 0) ...[
@@ -144,7 +148,6 @@ class InsightsChildFilterBar extends StatelessWidget {
                     style: tt.labelSmall?.copyWith(
                       color: countTextColor,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11,
                     ),
                   ),
                 ),

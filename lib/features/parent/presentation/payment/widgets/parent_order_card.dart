@@ -22,6 +22,7 @@ class ParentOrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final title =
         order.courseTitle ?? l10n.parentP4OrderNumber(order.orderNumber);
@@ -82,8 +83,7 @@ class ParentOrderCard extends StatelessWidget {
                         children: [
                           Text(
                             title,
-                            style: TextStyle(
-                              fontSize: 15,
+                            style: tt.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: cs.onSurface,
                             ),
@@ -93,8 +93,7 @@ class ParentOrderCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             subtitle,
-                            style: TextStyle(
-                              fontSize: 12,
+                            style: tt.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
                             maxLines: 2,
@@ -120,17 +119,16 @@ class ParentOrderCard extends StatelessWidget {
                         PaymentStateBadge(state: order.paymentState),
                         Text(
                           orderStatusLabel(l10n, order.status),
-                          style: TextStyle(
-                            fontSize: 11.5,
+                          style: tt.labelSmall?.copyWith(
                             color: cs.onSurfaceVariant,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ],
                     ),
                     Text(
                       formatVnd(order.totalAmount),
-                      style: TextStyle(
-                        fontSize: 17,
+                      style: tt.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: cs.onSurface,
                       ),

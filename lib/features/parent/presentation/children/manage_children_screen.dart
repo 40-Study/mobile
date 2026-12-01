@@ -227,11 +227,19 @@ class _ManageChildrenContent extends StatelessWidget {
                                   _navigateToChildDetail(context, child),
                               onAddChild: () => _navigateToAddChild(context),
                             ),
-                    ManageChildrenFailure(:final message) => ChildrenError(
-                      message: message,
-                      onRetry: () =>
-                          context.read<ManageChildrenCubit>().refresh(),
-                    ),
+                    ManageChildrenFailure(
+                      :final message,
+                      :final isUnexpected,
+                    ) =>
+                      ChildrenError(
+                        message: isUnexpected
+                            ? AppLocalizations.of(
+                                context,
+                              )!.parentManageChildrenError(message)
+                            : message,
+                        onRetry: () =>
+                            context.read<ManageChildrenCubit>().refresh(),
+                      ),
                   };
                 },
               ),

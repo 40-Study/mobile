@@ -16,6 +16,8 @@ class HomeworkItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
@@ -55,8 +57,7 @@ class HomeworkItemCard extends StatelessWidget {
                       alignment: Alignment.center,
                       child: Text(
                         item.subjectCode,
-                        style: TextStyle(
-                          fontSize: 18,
+                        style: textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: _getSubjectTextColor(item.subjectCode),
                         ),
@@ -77,10 +78,9 @@ class HomeworkItemCard extends StatelessWidget {
                           if (item.subjectName != null) ...[
                             Text(
                               item.subjectName!.toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: 11,
+                              style: textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF64748B),
+                                color: const Color(0xFF64748B),
                                 letterSpacing: 0.5,
                               ),
                             ),
@@ -90,10 +90,9 @@ class HomeworkItemCard extends StatelessWidget {
                             AppLocalizations.of(
                               context,
                             )!.parentHomeworkTitleOf(item.title),
-                            style: const TextStyle(
-                              fontSize: 14,
+                            style: textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E293B),
+                              color: const Color(0xFF1E293B),
                               height: 1.25,
                             ),
                           ),
@@ -103,9 +102,8 @@ class HomeworkItemCard extends StatelessWidget {
                               AppLocalizations.of(
                                 context,
                               )!.parentHomeworkTeacherLabel(item.teacherName!),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF64748B),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: const Color(0xFF64748B),
                               ),
                             ),
                           ],
@@ -116,10 +114,8 @@ class HomeworkItemCard extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               status,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF475569),
+                              style: textTheme.labelMedium?.copyWith(
+                                color: const Color(0xFF475569),
                               ),
                             ),
                           ],
@@ -142,8 +138,7 @@ class HomeworkItemCard extends StatelessWidget {
                         AppLocalizations.of(
                           context,
                         )!.parentHomeworkItemDueTag(item),
-                        style: TextStyle(
-                          fontSize: 10,
+                        style: textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: item.dueTagTextColor,
                         ),
@@ -173,9 +168,7 @@ class HomeworkItemCard extends StatelessWidget {
                           AppLocalizations.of(
                             context,
                           )!.parentHomeworkItemTime(item),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                          style: textTheme.labelMedium?.copyWith(
                             color: item.isUrgent
                                 ? const Color(0xFFDC2626)
                                 : const Color(0xFF64748B),
@@ -183,17 +176,16 @@ class HomeworkItemCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const Row(
+                    Row(
                       children: [
                         Text(
-                          'Chi tiết bài tập',
-                          style: TextStyle(
-                            fontSize: 12,
+                          l10n.parentHomeworkDetailTitle,
+                          style: textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF2563EB),
+                            color: const Color(0xFF2563EB),
                           ),
                         ),
-                        Icon(
+                        const Icon(
                           Icons.chevron_right,
                           size: 16,
                           color: Color(0xFF2563EB),
@@ -243,18 +235,19 @@ class _PreviewBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: const Color(0xFFFEF3C7),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text(
-        'DỮ LIỆU DEMO',
-        style: TextStyle(
-          fontSize: 10,
+      child: Text(
+        l10n.parentHomeworkDemoData,
+        style: textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w800,
-          color: Color(0xFFB45309),
+          color: const Color(0xFFB45309),
         ),
       ),
     );

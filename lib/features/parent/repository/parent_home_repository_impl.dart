@@ -514,7 +514,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final status = json['status'] as String?;
     if (status != 'overdue') return null;
 
-    final title = json['title'] as String? ?? 'Bài tập';
+    final title = json['title'] as String?;
     final dueDate = json['due_date'] as String? ?? '';
     final id = json['id'] as String? ?? json['assignment_id'] as String?;
     final studentId =
@@ -525,11 +525,14 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       type: ParentAlertType.overdue,
       childId: studentId,
       targetId: id,
-      childName: json['child_name'] as String? ?? 'Con',
+      // Rỗng → UI fallback tên con theo locale
+      childName: json['child_name'] as String? ?? '',
       subjectName: json['course_name'] as String? ?? '',
-      detail: '1 bài tập "$title" đã quá hạn nộp',
-      metaText: dueDate.isNotEmpty ? 'Hạn chót: $dueDate' : 'Hạn chót đã qua',
-      tagLabel: 'Quá hạn',
+      // Text do UI dựng theo locale từ [overdueNotice]
+      detail: '',
+      metaText: '',
+      tagLabel: '',
+      overdueNotice: (title: title, dueDate: dueDate),
     );
   }
 

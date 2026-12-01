@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/features/parent/bloc/parent_load_error.dart';
 import 'package:study/features/parent/data/models/models.dart';
 
 /// Trạng thái của từng phân vùng dữ liệu trên Parent Home Screen
@@ -47,29 +48,29 @@ class ParentHomeSuccess extends ParentHomeState {
   // Khối 1: Cần xử lý (Alerts - 4 Tiers)
   final List<ParentAlertItem> alerts;
   final HomeSectionStatus alertsStatus;
-  final String? alertsErrorMessage;
+  final ParentLoadError? alertsErrorMessage;
 
   // Khối 2: Hôm nay / Tiếp theo (Schedules)
   final List<ParentScheduleItem> schedules;
   final HomeSectionStatus schedulesStatus;
-  final String? schedulesErrorMessage;
+  final ParentLoadError? schedulesErrorMessage;
 
   // Khối 3: Phân tích học tập (Analytics)
   final ParentAnalyticsData? analytics;
   final List<ParentAnalyticsData> analyticsList;
   final HomeSectionStatus analyticsStatus;
-  final String? analyticsErrorMessage;
+  final ParentLoadError? analyticsErrorMessage;
 
   // Lỗi sync list con khi refresh; list cũ vẫn giữ để hiển thị
   final Failure? childrenSyncFailure;
 
   ParentHomeData get toLegacyData => ParentHomeData(
-        children: children,
-        selectedChildId: selectedChildId,
-        alerts: alerts,
-        schedules: schedules,
-        analytics: analytics,
-      );
+    children: children,
+    selectedChildId: selectedChildId,
+    alerts: alerts,
+    schedules: schedules,
+    analytics: analytics,
+  );
 
   ParentHomeSuccess copyWith({
     List<FamilyScopeChild>? children,
@@ -77,14 +78,14 @@ class ParentHomeSuccess extends ParentHomeState {
     bool clearSelectedChild = false,
     List<ParentAlertItem>? alerts,
     HomeSectionStatus? alertsStatus,
-    String? alertsErrorMessage,
+    ParentLoadError? alertsErrorMessage,
     List<ParentScheduleItem>? schedules,
     HomeSectionStatus? schedulesStatus,
-    String? schedulesErrorMessage,
+    ParentLoadError? schedulesErrorMessage,
     ParentAnalyticsData? analytics,
     List<ParentAnalyticsData>? analyticsList,
     HomeSectionStatus? analyticsStatus,
-    String? analyticsErrorMessage,
+    ParentLoadError? analyticsErrorMessage,
     Failure? childrenSyncFailure,
     bool clearChildrenSyncFailure = false,
   }) {
@@ -113,29 +114,28 @@ class ParentHomeSuccess extends ParentHomeState {
 
   @override
   List<Object?> get props => [
-        children,
-        selectedChildId,
-        alerts,
-        alertsStatus,
-        alertsErrorMessage,
-        schedules,
-        schedulesStatus,
-        schedulesErrorMessage,
-        analytics,
-        analyticsList,
-        analyticsStatus,
-        analyticsErrorMessage,
-        childrenSyncFailure,
-      ];
+    children,
+    selectedChildId,
+    alerts,
+    alertsStatus,
+    alertsErrorMessage,
+    schedules,
+    schedulesStatus,
+    schedulesErrorMessage,
+    analytics,
+    analyticsList,
+    analyticsStatus,
+    analyticsErrorMessage,
+    childrenSyncFailure,
+  ];
 }
-
 
 /// Lỗi toàn màn hình (chỉ xảy ra khi không thể tải danh sách con ban đầu)
 class ParentHomeFailure extends ParentHomeState {
-  const ParentHomeFailure(this.message);
+  const ParentHomeFailure(this.error);
 
-  final String message;
+  final ParentLoadError error;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [error];
 }

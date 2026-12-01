@@ -47,7 +47,6 @@ class ChildGroupSubHeader extends StatelessWidget {
             style: tt.titleSmall?.copyWith(
               color: cs.slate800,
               fontWeight: FontWeight.w700,
-              fontSize: 13.5,
             ),
           ),
           const SizedBox(width: 8),
@@ -62,7 +61,6 @@ class ChildGroupSubHeader extends StatelessWidget {
               style: tt.labelSmall?.copyWith(
                 color: textColor ?? cs.slate600,
                 fontWeight: FontWeight.w700,
-                fontSize: 11,
               ),
             ),
           ),

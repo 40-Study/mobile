@@ -115,6 +115,7 @@ class ChildFocusOverview extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final labels = [
       for (final p in series.points) DateFormat('dd/MM').format(p.bucketStart),
     ];
@@ -180,7 +181,7 @@ class ChildFocusOverview extends StatelessWidget {
                 )
               : Text(
                   l10n.parentP3NoFocusScore,
-                  style: TextStyle(color: cs.slate500, fontSize: 13),
+                  style: tt.bodyMedium?.copyWith(color: cs.slate500),
                 ),
         ),
         const SizedBox(height: 14),
@@ -196,7 +197,7 @@ class ChildFocusOverview extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           l10n.parentP3FocusNote,
-          style: TextStyle(color: cs.slate600, fontSize: 12, height: 1.4),
+          style: tt.bodySmall?.copyWith(color: cs.slate600, height: 1.4),
         ),
       ],
     );
@@ -212,6 +213,7 @@ class _SummaryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -222,21 +224,13 @@ class _SummaryTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: cs.slate500,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
-          ),
+          Text(label, style: tt.labelMedium?.copyWith(color: cs.slate500)),
           const SizedBox(height: 4),
           Text(
             value,
-            style: TextStyle(
+            style: tt.headlineSmall?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w800,
-              fontSize: 20,
             ),
           ),
         ],
@@ -255,6 +249,7 @@ class _BucketRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final score = point.focusScore;
     final minutes = formatStudyMinutes(l10n, point.studyMinutes);
     final scoreText = score == null
@@ -272,17 +267,16 @@ class _BucketRow extends StatelessWidget {
               width: MediaQuery.textScalerOf(context).scale(56),
               child: Text(
                 label,
-                style: TextStyle(
+                style: tt.titleSmall?.copyWith(
                   color: cs.slate700,
                   fontWeight: FontWeight.w700,
-                  fontSize: 13,
                 ),
               ),
             ),
             Expanded(
               child: Text(
                 minutes,
-                style: TextStyle(color: cs.slate700, fontSize: 13),
+                style: tt.bodyMedium?.copyWith(color: cs.slate700),
               ),
             ),
             const SizedBox(width: 8),
@@ -290,10 +284,9 @@ class _BucketRow extends StatelessWidget {
               child: Text(
                 scoreText,
                 textAlign: TextAlign.end,
-                style: TextStyle(
+                style: tt.titleSmall?.copyWith(
                   color: score == null ? cs.slate600 : cs.slate900,
                   fontWeight: FontWeight.w700,
-                  fontSize: 13,
                 ),
               ),
             ),

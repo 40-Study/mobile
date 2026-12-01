@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Tiêu đề phân nhóm ngày cho danh sách ca học
@@ -14,17 +16,7 @@ class DateGroupHeader extends StatelessWidget {
   final DateTime date;
   final int sessionCount;
 
-  static const _weekdayNames = [
-    'THỨ HAI',
-    'THỨ BA',
-    'THỨ TƯ',
-    'THỨ NĂM',
-    'THỨ SÁU',
-    'THỨ BẢY',
-    'CHỦ NHẬT',
-  ];
-
-  String _formatHeaderTitle() {
+  String _formatHeaderTitle(AppLocalizations l10n) {
     final now = DateTime.now();
     final isToday = _isSameDay(date, now);
     final tomorrow = now.add(const Duration(days: 1));
@@ -32,14 +24,19 @@ class DateGroupHeader extends StatelessWidget {
 
     final String dayPrefix;
     if (isToday) {
-      dayPrefix = 'HÔM NAY';
+      dayPrefix = l10n.parentScheduleToday;
     } else if (isTomorrow) {
-      dayPrefix = 'NGÀY MAI';
+      dayPrefix = l10n.parentScheduleTomorrow;
     } else {
-      dayPrefix = _weekdayNames[date.weekday - 1];
+      dayPrefix = parentWeekdayName(l10n, date.weekday).toUpperCase();
     }
 
-    return '• $dayPrefix, ${date.day} THÁNG ${date.month}, ${date.year}';
+    return l10n.parentScheduleDateGroupTitle(
+      dayPrefix,
+      date.day,
+      date.month,
+      date.year,
+    );
   }
 
   bool _isSameDay(DateTime a, DateTime b) {
@@ -48,6 +45,7 @@ class DateGroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -59,11 +57,10 @@ class DateGroupHeader extends StatelessWidget {
           // Tiêu đề ngày in hoa
           Expanded(
             child: Text(
-              _formatHeaderTitle(),
-              style: tt.labelLarge?.copyWith(
+              _formatHeaderTitle(l10n),
+              style: tt.labelMedium?.copyWith(
                 color: cs.slate700,
                 fontWeight: FontWeight.w700,
-                fontSize: 12.5,
                 letterSpacing: 0.5,
               ),
               maxLines: 1,
@@ -73,12 +70,8 @@ class DateGroupHeader extends StatelessWidget {
           const SizedBox(width: 8),
           // Số ca học trong ngày
           Text(
-            '$sessionCount ca học',
-            style: tt.labelMedium?.copyWith(
-              color: cs.slate500,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
+            l10n.parentScheduleSessionCount(sessionCount),
+            style: tt.labelMedium?.copyWith(color: cs.slate500),
           ),
         ],
       ),

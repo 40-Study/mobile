@@ -79,6 +79,8 @@ class ParentScheduleItem {
     String? fallbackChildName,
     Color? fallbackBadgeColor,
     String? locationLabel,
+    // Topic khi API không có lessonTopic (UI truyền câu l10n)
+    String? lessonTopicFallback,
   }) {
     final now = DateTime.now();
     final startParts = startTime.split(':');
@@ -122,7 +124,7 @@ class ParentScheduleItem {
       childInitial: initial,
       childBadgeColor: badgeColor,
       subjectName: subjectName,
-      lessonTopic: lessonTopic ?? 'Chuyên đề: $subjectName',
+      lessonTopic: lessonTopic ?? lessonTopicFallback ?? '',
       startTime: startDt,
       endTime: endDt,
       instructorName: teacherOrRoom.contains('·')

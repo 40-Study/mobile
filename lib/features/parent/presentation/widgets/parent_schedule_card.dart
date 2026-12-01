@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thẻ ca học chuẩn dùng chung cho cả Màn hình Home và Tab Lịch học.
@@ -97,10 +98,9 @@ class ParentScheduleCard extends StatelessWidget {
         Expanded(
           child: Text(
             '${session.childName} — ${session.subjectName}',
-            style: tt.titleSmall?.copyWith(
+            style: tt.titleMedium?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -170,7 +170,6 @@ class ParentScheduleCard extends StatelessWidget {
               style: tt.labelSmall?.copyWith(
                 color: text,
                 fontWeight: FontWeight.w700,
-                fontSize: 11,
                 height: 1.1,
               ),
             ),
@@ -194,7 +193,6 @@ class ParentScheduleCard extends StatelessWidget {
             style: tt.titleMedium?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 15.5,
             ),
           ),
         ),
@@ -206,9 +204,10 @@ class ParentScheduleCard extends StatelessWidget {
   // TẦNG 3: BÀI HỌC (BOX BO GÓC XÁM NHẠT)
   // =========================================================================
   Widget _buildLessonBox(BuildContext context, ColorScheme cs, TextTheme tt) {
+    final l10n = AppLocalizations.of(context)!;
     final topic = session.lessonTopic.isNotEmpty
         ? session.lessonTopic
-        : 'Chưa cập nhật nội dung bài học';
+        : l10n.parentSessionNoLessonContent;
 
     return Container(
       width: double.infinity,
@@ -223,19 +222,17 @@ class ParentScheduleCard extends StatelessWidget {
         TextSpan(
           children: [
             TextSpan(
-              text: 'Bài học: ',
-              style: tt.bodySmall?.copyWith(
+              text: l10n.parentScheduleCardLessonLabel,
+              style: tt.titleSmall?.copyWith(
                 color: cs.slate700,
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
               ),
             ),
             TextSpan(
               text: topic,
-              style: tt.bodySmall?.copyWith(
+              style: tt.bodyMedium?.copyWith(
                 color: cs.slate800,
                 fontWeight: FontWeight.w500,
-                fontSize: 13,
               ),
             ),
           ],
@@ -250,6 +247,7 @@ class ParentScheduleCard extends StatelessWidget {
   // TẦNG 4: FOOTER (GIÁO VIÊN/PHÒNG + XEM CHI TIẾT)
   // =========================================================================
   Widget _buildFooter(BuildContext context, ColorScheme cs, TextTheme tt) {
+    final l10n = AppLocalizations.of(context)!;
     // Bỏ phần rỗng để không ra " · A1" hay "Cô Hà · "
     final teacherInfo = [
       session.instructorName,
@@ -268,10 +266,7 @@ class ParentScheduleCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   teacherInfo,
-                  style: tt.bodySmall?.copyWith(
-                    color: cs.slate600,
-                    fontSize: 12.5,
-                  ),
+                  style: tt.bodySmall?.copyWith(color: cs.slate600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -287,14 +282,10 @@ class ParentScheduleCard extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  'Xem chi tiết buổi học',
+                  l10n.parentScheduleCardViewDetail,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: tt.labelMedium?.copyWith(
-                    color: cs.blue600,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12.5,
-                  ),
+                  style: tt.labelMedium?.copyWith(color: cs.blue600),
                 ),
               ),
               const SizedBox(width: 2),

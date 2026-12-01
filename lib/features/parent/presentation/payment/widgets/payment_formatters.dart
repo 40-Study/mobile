@@ -94,6 +94,7 @@ class PaymentStateBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tone = tuitionTone(context, paymentStateTone(state));
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -102,8 +103,7 @@ class PaymentStateBadge extends StatelessWidget {
       ),
       child: Text(
         paymentStateLabel(AppLocalizations.of(context)!, state),
-        style: TextStyle(
-          fontSize: 11,
+        style: tt.labelSmall?.copyWith(
           fontWeight: FontWeight.w700,
           color: tone.foreground,
         ),

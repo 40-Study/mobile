@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thanh chọn phạm vi con dùng chung cho toàn bộ role Parent:
@@ -63,6 +64,7 @@ class FamilyScopeSelector extends StatelessWidget {
   }
 
   Widget _buildCompactEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -76,7 +78,7 @@ class FamilyScopeSelector extends StatelessWidget {
             AppSpacing.hGap8,
             Expanded(
               child: Text(
-                'Chưa liên kết tài khoản con',
+                l10n.parentScopeNotLinked,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tt.bodySmall?.copyWith(color: cs.slate600),
@@ -85,7 +87,7 @@ class FamilyScopeSelector extends StatelessWidget {
             TextButton.icon(
               onPressed: onLinkChild,
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Liên kết'),
+              label: Text(l10n.parentScopeLinkAction),
             ),
           ],
         ),
@@ -94,6 +96,7 @@ class FamilyScopeSelector extends StatelessWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -112,7 +115,7 @@ class FamilyScopeSelector extends StatelessWidget {
             Icon(Icons.family_restroom_outlined, size: 32, color: cs.slate400),
             AppSpacing.vGap8,
             Text(
-              'Chưa có tài khoản con nào được liên kết',
+              l10n.parentScopeEmptyTitle,
               style: tt.titleSmall?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w700,
@@ -120,8 +123,7 @@ class FamilyScopeSelector extends StatelessWidget {
             ),
             AppSpacing.vGap4,
             Text(
-              'Chưa có tài khoản con nào được liên kết với số điện thoại/email '
-              'này.',
+              l10n.parentScopeEmptyBody,
               style: tt.bodySmall?.copyWith(color: cs.slate500),
               textAlign: TextAlign.center,
             ),
@@ -129,7 +131,7 @@ class FamilyScopeSelector extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onLinkChild,
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Liên kết tài khoản con'),
+              label: Text(l10n.parentScopeLinkChildAccount),
             ),
           ],
         ),
@@ -151,6 +153,7 @@ class _AllChildrenChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -184,11 +187,10 @@ class _AllChildrenChip extends StatelessWidget {
             ),
             AppSpacing.hGap8,
             Text(
-              'Tất cả các con',
+              l10n.parentScopeAllChildren,
               style: tt.labelLarge?.copyWith(
                 color: selected ? Colors.white : cs.slate700,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                fontSize: 14,
               ),
             ),
             const SizedBox(width: 8),
@@ -205,7 +207,6 @@ class _AllChildrenChip extends StatelessWidget {
                 style: tt.labelSmall?.copyWith(
                   color: selected ? Colors.white : cs.slate700,
                   fontWeight: FontWeight.w800,
-                  fontSize: 11.5,
                 ),
               ),
             ),
@@ -275,7 +276,6 @@ class _ChildChip extends StatelessWidget {
               style: tt.labelLarge?.copyWith(
                 color: selected ? cs.blue700 : cs.slate800,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                fontSize: 14,
               ),
             ),
           ],

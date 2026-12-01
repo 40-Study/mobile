@@ -20,6 +20,7 @@ class TuitionSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final tiles = [
       _Metric(
@@ -66,8 +67,7 @@ class TuitionSummaryCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   l10n.parentP4SummaryTitle,
-                  style: TextStyle(
-                    fontSize: 15,
+                  style: tt.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface,
                   ),
@@ -106,14 +106,14 @@ class TuitionSummaryCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               l10n.parentP4ReconcilingNote(summary.reconcilingCount),
-              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
           if (partial) ...[
             const SizedBox(height: 10),
             Text(
               l10n.parentP4SummaryPartial,
-              style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ],
         ],
@@ -146,6 +146,7 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final colors = tuitionTone(context, metric.tone);
     final accent = colors.foreground;
@@ -157,11 +158,7 @@ class _MetricTile extends StatelessWidget {
         Flexible(
           child: Text(
             metric.label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: cs.onSurfaceVariant,
-            ),
+            style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
         ),
       ],
@@ -171,15 +168,17 @@ class _MetricTile extends StatelessWidget {
       children: [
         Text(
           formatVnd(metric.amount),
-          style: TextStyle(
-            fontSize: 15,
+          style: tt.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
             color: accent,
           ),
         ),
         Text(
           l10n.parentP4OrderCount(metric.count),
-          style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+          style: tt.labelSmall?.copyWith(
+            color: cs.onSurfaceVariant,
+            fontWeight: FontWeight.w400,
+          ),
         ),
       ],
     );

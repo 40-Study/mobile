@@ -238,6 +238,7 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     // Không bịa tên con khi chưa có danh sách con
     final childName =
         _children.where((c) => c.id == _selectedChildId).firstOrNull?.name ??
@@ -258,10 +259,9 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
       appBar: AppBar(
         title: Text(
           AppLocalizations.of(context)!.parentHomeworkTitle,
-          style: const TextStyle(
-            fontSize: 18,
+          style: textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1E293B),
+            color: const Color(0xFF1E293B),
           ),
         ),
         backgroundColor: surfaceBg,
@@ -366,10 +366,9 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                                 context,
                               )!.parentHomeworkEmptyFilterTitle,
                             },
-                            style: const TextStyle(
-                              fontSize: 16,
+                            style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E293B),
+                              color: const Color(0xFF1E293B),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -386,9 +385,8 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
                               )!.parentHomeworkEmptyFilterMessage,
                             },
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Color(0xFF64748B),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: const Color(0xFF64748B),
                             ),
                           ),
                         ],
@@ -435,6 +433,7 @@ class _HomeworkPartialNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final scope = totalCount > loadedCount
         ? l10n.parentHomeworkShowingOf(loadedCount, totalCount)
@@ -449,7 +448,7 @@ class _HomeworkPartialNotice extends StatelessWidget {
       ),
       child: Text(
         l10n.parentHomeworkPartialNotice(scope),
-        style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
+        style: textTheme.bodySmall?.copyWith(color: const Color(0xFF92400E)),
       ),
     );
   }
@@ -462,6 +461,7 @@ class _HomeworkErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -477,17 +477,18 @@ class _HomeworkErrorView extends StatelessWidget {
             Text(
               AppLocalizations.of(context)!.parentHomeworkListLoadFailed,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
+              style: textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1E293B),
+                color: const Color(0xFF1E293B),
               ),
             ),
             const SizedBox(height: 6),
             Text(
               AppLocalizations.of(context)!.parentHomeworkListLoadFailedMessage,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+              style: textTheme.bodyMedium?.copyWith(
+                color: const Color(0xFF64748B),
+              ),
             ),
             const SizedBox(height: 16),
             OutlinedButton(

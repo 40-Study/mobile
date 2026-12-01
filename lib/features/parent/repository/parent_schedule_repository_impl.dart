@@ -285,7 +285,8 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
         json['lesson_topic'] as String? ??
         json['topic'] as String? ??
         json['title'] as String? ??
-        'Chưa cập nhật nội dung bài học';
+        // Rỗng → UI hiện "Chưa cập nhật nội dung bài học" theo locale
+        '';
     final instructor =
         json['instructor_name'] as String? ??
         json['teacher'] as String? ??

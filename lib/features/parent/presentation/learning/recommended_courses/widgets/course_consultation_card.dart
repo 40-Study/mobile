@@ -19,6 +19,8 @@ class CourseConsultationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: AppSpacing.paddingLg,
       decoration: BoxDecoration(
@@ -53,20 +55,17 @@ class CourseConsultationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Cần định hướng lộ trình học cho $childName?',
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
+                      l10n.parentConsultationTitle(childName),
+                      style: textTheme.titleSmall?.copyWith(
+                        color: const Color(0xFF0F172A),
                         fontWeight: FontWeight.w800,
-                        fontSize: 14.5,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Đặt lịch tư vấn 1–1 cùng Cố vấn học tập để xếp lịch phù '
-                      'hợp với thời khóa biểu trường.',
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 12.5,
+                    Text(
+                      l10n.parentConsultationBody,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: const Color(0xFF64748B),
                         height: 1.4,
                       ),
                     ),
@@ -95,10 +94,9 @@ class CourseConsultationCard extends StatelessWidget {
                             )!.parentRoadmapConsultShort,
                           )
                         : AppLocalizations.of(context)!.parentRoadmapConsult,
-                    style: const TextStyle(
+                    style: textTheme.labelLarge?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(

@@ -72,6 +72,7 @@ class TuitionWebAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final target = uri;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     if (target == null) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,8 +82,7 @@ class TuitionWebAction extends StatelessWidget {
           Expanded(
             child: Text(
               hint,
-              style: TextStyle(
-                fontSize: 12.5,
+              style: tt.bodySmall?.copyWith(
                 color: cs.onSurfaceVariant,
                 height: 1.4,
               ),
@@ -98,17 +98,15 @@ class TuitionWebAction extends StatelessWidget {
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
+      // Font qua ButtonStyle để màu chữ vẫn theo foreground của nút
+      textStyle: WidgetStatePropertyAll(
+        tt.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      ),
     );
     final child = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Flexible(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-        ),
+        Flexible(child: Text(label, textAlign: TextAlign.center)),
         const SizedBox(width: 4),
         Icon(icon, size: 15),
       ],

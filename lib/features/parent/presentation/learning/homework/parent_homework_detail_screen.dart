@@ -76,6 +76,7 @@ class _ParentHomeworkDetailScreenState
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final surfaceBg = Color.alphaBlend(
@@ -142,10 +143,9 @@ class _ParentHomeworkDetailScreenState
       appBar: AppBar(
         title: Text(
           l10n.parentHomeworkDetailTitle,
-          style: const TextStyle(
-            fontSize: 18,
+          style: textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1E293B),
+            color: const Color(0xFF1E293B),
           ),
         ),
         backgroundColor: surfaceBg,
@@ -165,10 +165,9 @@ class _ParentHomeworkDetailScreenState
               ),
               child: Text(
                 l10n.parentHomeworkDemoBanner,
-                style: const TextStyle(
-                  fontSize: 12,
+                style: textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFFB45309),
+                  color: const Color(0xFFB45309),
                 ),
               ),
             ),
@@ -199,8 +198,7 @@ class _ParentHomeworkDetailScreenState
                       ),
                       child: Text(
                         l10n.parentHomeworkDetailStatus(detail),
-                        style: TextStyle(
-                          fontSize: 11,
+                        style: textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: _getStatusTextColor(detail.status),
                         ),
@@ -216,10 +214,8 @@ class _ParentHomeworkDetailScreenState
                         const SizedBox(width: 4),
                         Text(
                           l10n.parentHomeworkDetailTime(detail),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
+                          style: textTheme.labelMedium?.copyWith(
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ],
@@ -229,10 +225,9 @@ class _ParentHomeworkDetailScreenState
                 const SizedBox(height: 12),
                 Text(
                   l10n.parentHomeworkTitleOf(detail.title),
-                  style: const TextStyle(
-                    fontSize: 17,
+                  style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF1E293B),
+                    color: const Color(0xFF1E293B),
                     height: 1.3,
                   ),
                 ),
@@ -241,9 +236,8 @@ class _ParentHomeworkDetailScreenState
                   const SizedBox(height: 8),
                   Text(
                     _subjectLine(l10n, detail)!,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF64748B),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF64748B),
                     ),
                   ),
                 ],
@@ -263,10 +257,8 @@ class _ParentHomeworkDetailScreenState
                         l10n.parentHomeworkDueDateLabel(
                           l10n.parentHomeworkDetailDueDate(detail),
                         ),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                        style: textTheme.labelMedium?.copyWith(
+                          color: const Color(0xFF1E293B),
                         ),
                       ),
                     ),
@@ -302,10 +294,9 @@ class _ParentHomeworkDetailScreenState
                           const SizedBox(width: 6),
                           Text(
                             l10n.parentHomeworkGradedResult,
-                            style: const TextStyle(
-                              fontSize: 12,
+                            style: textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF15803D),
+                              color: const Color(0xFF15803D),
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -313,10 +304,9 @@ class _ParentHomeworkDetailScreenState
                       ),
                       Text(
                         '${_formatScore(detail.score!)} / ${_formatScore(detail.maxScore)}',
-                        style: const TextStyle(
-                          fontSize: 22,
+                        style: textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF15803D),
+                          color: const Color(0xFF15803D),
                         ),
                       ),
                     ],
@@ -327,18 +317,16 @@ class _ParentHomeworkDetailScreenState
                     const SizedBox(height: 10),
                     Text(
                       l10n.parentHomeworkTeacherFeedback,
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF166534),
+                        color: const Color(0xFF166534),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       detail.teacherFeedback!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF166534),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF166534),
                         height: 1.4,
                       ),
                     ),
@@ -362,18 +350,16 @@ class _ParentHomeworkDetailScreenState
               children: [
                 Text(
                   l10n.parentHomeworkRequirements,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF64748B),
+                    color: const Color(0xFF64748B),
                     letterSpacing: 0.5,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   detail.description ?? l10n.parentHomeworkNoRequirements,
-                  style: TextStyle(
-                    fontSize: 14,
+                  style: textTheme.bodyMedium?.copyWith(
                     color: detail.description != null
                         ? const Color(0xFF334155)
                         : const Color(0xFF94A3B8),
@@ -384,10 +370,8 @@ class _ParentHomeworkDetailScreenState
                   const SizedBox(height: 16),
                   Text(
                     l10n.parentHomeworkTeacherAttachments,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF64748B),
+                    style: textTheme.labelMedium?.copyWith(
+                      color: const Color(0xFF64748B),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -411,10 +395,9 @@ class _ParentHomeworkDetailScreenState
                           Expanded(
                             child: Text(
                               file,
-                              style: const TextStyle(
-                                fontSize: 13,
+                              style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF1E293B),
+                                color: const Color(0xFF1E293B),
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -458,10 +441,9 @@ class _ParentHomeworkDetailScreenState
                     children: [
                       Text(
                         l10n.parentHomeworkChildSubmission,
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF64748B),
+                          color: const Color(0xFF64748B),
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -469,9 +451,9 @@ class _ParentHomeworkDetailScreenState
                           case final submittedAt?)
                         Text(
                           submittedAt,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF94A3B8),
+                          style: textTheme.labelSmall?.copyWith(
+                            color: const Color(0xFF94A3B8),
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                     ],
@@ -480,9 +462,8 @@ class _ParentHomeworkDetailScreenState
                     const SizedBox(height: 10),
                     Text(
                       detail.studentSubmissionNote!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF334155),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF334155),
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -509,10 +490,8 @@ class _ParentHomeworkDetailScreenState
                             Expanded(
                               child: Text(
                                 file,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF1E293B),
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: const Color(0xFF1E293B),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -599,6 +578,7 @@ class _SubmissionInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final submittedAt = l10n.parentHomeworkDetailSubmittedAt(detail);
     final testCases = l10n.parentHomeworkDetailTestCases(detail);
@@ -623,10 +603,9 @@ class _SubmissionInfoCard extends StatelessWidget {
         children: [
           Text(
             l10n.parentHomeworkSubmissionStatus,
-            style: const TextStyle(
-              fontSize: 12,
+            style: textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              color: Color(0xFF64748B),
+              color: const Color(0xFF64748B),
               letterSpacing: 0.5,
             ),
           ),
@@ -636,7 +615,9 @@ class _SubmissionInfoCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 row,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF334155),
+                ),
               ),
             ),
           ),

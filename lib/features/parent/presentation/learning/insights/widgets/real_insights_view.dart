@@ -22,6 +22,7 @@ class RealInsightsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final dayFormat = DateFormat('dd/MM');
     return Column(
@@ -84,7 +85,9 @@ class RealInsightsView extends StatelessWidget {
         if (insights.notes.isEmpty)
           Text(
             l10n.parentInsightsNoNotes,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+            style: textTheme.bodyMedium?.copyWith(
+              color: const Color(0xFF64748B),
+            ),
           )
         else
           for (final note in insights.notes)
@@ -105,9 +108,8 @@ class RealInsightsView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       note,
-                      style: const TextStyle(
-                        color: Color(0xFF334155),
-                        fontSize: 13,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF334155),
                         height: 1.4,
                       ),
                     ),
@@ -148,7 +150,7 @@ class RealInsightsView extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           l10n.parentInsightsRuleBased,
-          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+          style: textTheme.bodySmall?.copyWith(color: const Color(0xFF94A3B8)),
         ),
       ],
     );
@@ -163,10 +165,9 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
-      color: Color(0xFF64748B),
+    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+      color: const Color(0xFF64748B),
       fontWeight: FontWeight.w700,
-      fontSize: 12,
       letterSpacing: 0.5,
     ),
   );
@@ -180,6 +181,7 @@ class _MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final value = metric.value;
     final previous = metric.previous;
@@ -204,10 +206,9 @@ class _MetricTile extends StatelessWidget {
         children: [
           Text(
             value == null ? '—' : '${RealInsightsView._fmt(value)}%',
-            style: const TextStyle(
-              color: Color(0xFF0F172A),
+            style: textTheme.headlineSmall?.copyWith(
+              color: const Color(0xFF0F172A),
               fontWeight: FontWeight.w800,
-              fontSize: 20,
             ),
           ),
           const SizedBox(width: 6),
@@ -234,14 +235,14 @@ class _CountTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return _TileFrame(
       label: label,
       child: Text(
         '$value',
-        style: TextStyle(
+        style: textTheme.headlineSmall?.copyWith(
           color: isWarning ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
           fontWeight: FontWeight.w800,
-          fontSize: 20,
         ),
       ),
     );
@@ -263,6 +264,7 @@ class _TileFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final tile = Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -275,10 +277,8 @@ class _TileFrame extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF64748B),
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
+            style: textTheme.labelMedium?.copyWith(
+              color: const Color(0xFF64748B),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -289,7 +289,10 @@ class _TileFrame extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               footer!,
-              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+              style: textTheme.labelSmall?.copyWith(
+                color: const Color(0xFF94A3B8),
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ],
         ],

@@ -323,8 +323,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
 
   Widget _sectionTitle(BuildContext context, String text) => Text(
     text,
-    style: TextStyle(
-      fontSize: 12.5,
+    style: Theme.of(context).textTheme.labelMedium?.copyWith(
       fontWeight: FontWeight.w700,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
       letterSpacing: 0.5,
@@ -357,6 +356,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     IconData icon = Icons.lock_outline_rounded,
   }) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -373,8 +373,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(
-                fontSize: 13,
+              style: tt.bodyMedium?.copyWith(
                 color: cs.onSurfaceVariant,
                 height: 1.4,
               ),
@@ -403,11 +402,9 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
           Expanded(
             child: Text(
               AppLocalizations.of(context)!.parentPaymentDemoBanner,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: tone.foreground,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: tone.foreground),
             ),
           ),
         ],

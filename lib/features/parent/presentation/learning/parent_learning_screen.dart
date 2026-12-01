@@ -82,6 +82,7 @@ class _LearningView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
@@ -122,8 +123,8 @@ class _LearningView extends StatelessWidget {
                   children: [
                     ParentAppHeader(
                       icon: Icons.school_rounded,
-                      categoryLabel: 'HỌC VỤ & TIẾN ĐỘ',
-                      title: 'Học tập của con',
+                      categoryLabel: l10n.parentLearningCategory,
+                      title: l10n.parentLearningTitle,
                       hasUnreadNotifications: hasUnreadNotifications,
                       onNotificationTap: () => _openNotifications(context),
                       onAvatarTap: onNavigateToProfile,
@@ -155,8 +156,8 @@ class _LearningView extends StatelessWidget {
                   SliverToBoxAdapter(
                     child: ParentAppHeader(
                       icon: Icons.school_rounded,
-                      categoryLabel: 'HỌC VỤ & TIẾN ĐỘ',
-                      title: 'Học tập của con',
+                      categoryLabel: l10n.parentLearningCategory,
+                      title: l10n.parentLearningTitle,
                       hasUnreadNotifications: hasUnreadNotifications,
                       onNotificationTap: () => _openNotifications(context),
                       onAvatarTap: onNavigateToProfile,
@@ -230,6 +231,8 @@ class _LearningView extends StatelessWidget {
     BuildContext context,
     ParentLearningHubData data,
   ) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final hasClass = data.activeClassCount > 0;
     final progress = data.courseProgressPercent;
 
@@ -240,10 +243,10 @@ class _LearningView extends StatelessWidget {
           icon: Icons.trending_up_rounded,
           iconColor: const Color(0xFF2563EB),
           iconBgColor: const Color(0xFFEFF6FF),
-          title: 'Insights / Phân tích',
+          title: l10n.parentLearningInsightsCardTitle,
           subtitle: data.newInsightsCount > 0
-              ? 'Xu hướng học tập, năng lực & điểm nổi bật'
-              : 'Chưa có nhận xét hoặc phân tích mới tuần này',
+              ? l10n.parentLearningInsightsCardSubtitle
+              : l10n.parentLearningInsightsCardEmpty,
           extraContent: data.newInsightsCount > 0
               ? Container(
                   padding: const EdgeInsets.symmetric(
@@ -267,11 +270,9 @@ class _LearningView extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${data.newInsightsCount} nhận xét mới tuần này',
-                        style: const TextStyle(
-                          color: Color(0xFF15803D),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                        l10n.parentLearningNewInsights(data.newInsightsCount),
+                        style: textTheme.labelMedium?.copyWith(
+                          color: const Color(0xFF15803D),
                         ),
                       ),
                     ],
@@ -287,7 +288,7 @@ class _LearningView extends StatelessWidget {
           icon: Icons.menu_book_rounded,
           iconColor: const Color(0xFF0284C7),
           iconBgColor: const Color(0xFFE0F2FE),
-          title: 'Lớp học',
+          title: l10n.classes,
           // Số lớp thật từ /classes.total, không phải số khóa ghi danh
           inlineBadgeText: hasClass
               ? AppLocalizations.of(
@@ -314,10 +315,9 @@ class _LearningView extends StatelessWidget {
                     Expanded(
                       child: Text(
                         data.activeClassNames.join(', '),
-                        style: const TextStyle(
-                          color: Color(0xFF0F172A),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: const Color(0xFF0F172A),
                           fontWeight: FontWeight.w500,
-                          fontSize: 13,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -335,10 +335,10 @@ class _LearningView extends StatelessWidget {
           icon: Icons.assignment_outlined,
           iconColor: const Color(0xFFD97706),
           iconBgColor: const Color(0xFFFFFBEB),
-          title: 'Bài tập về nhà',
+          title: l10n.parentHomeworkTitle,
           subtitle: data.pendingHomeworkCount > 0
-              ? '${data.pendingHomeworkCount} bài cần chú ý nộp đúng hạn'
-              : 'Không có bài tập nào cần nộp',
+              ? l10n.parentLearningPendingHomework(data.pendingHomeworkCount)
+              : l10n.parentLearningNoPendingHomework,
           extraContent: data.overdueHomeworkCount > 0
               ? Container(
                   padding: const EdgeInsets.symmetric(
@@ -355,11 +355,11 @@ class _LearningView extends StatelessWidget {
                       const Text('⚠️', style: TextStyle(fontSize: 12)),
                       const SizedBox(width: 4),
                       Text(
-                        '${data.overdueHomeworkCount} bài sắp quá hạn',
-                        style: const TextStyle(
-                          color: Color(0xFFDC2626),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                        l10n.parentLearningOverdueSoon(
+                          data.overdueHomeworkCount,
+                        ),
+                        style: textTheme.labelMedium?.copyWith(
+                          color: const Color(0xFFDC2626),
                         ),
                       ),
                     ],
@@ -375,13 +375,13 @@ class _LearningView extends StatelessWidget {
           icon: Icons.bar_chart_rounded,
           iconColor: const Color(0xFF7C3AED),
           iconBgColor: const Color(0xFFF5F3FF),
-          title: 'Tiến độ khóa học',
+          title: l10n.parentCourseProgressLabel,
           // TB progress_percent các khóa, không phải tỷ lệ khóa hoàn thành
           subtitle: progress != null
               ? AppLocalizations.of(
                   context,
                 )!.parentLearningAverageProgress((progress * 100).round())
-              : 'Chưa có tiến độ khóa học',
+              : l10n.parentLearningNoCourseProgress,
           extraContent: progress != null
               ? Row(
                   children: [
@@ -401,10 +401,9 @@ class _LearningView extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(
                       '${(progress * 100).round()}%',
-                      style: const TextStyle(
-                        color: Color(0xFF7C3AED),
+                      style: textTheme.titleSmall?.copyWith(
+                        color: const Color(0xFF7C3AED),
                         fontWeight: FontWeight.w700,
-                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -419,11 +418,14 @@ class _LearningView extends StatelessWidget {
           icon: Icons.auto_awesome_rounded,
           iconColor: const Color(0xFFDB2777),
           iconBgColor: const Color(0xFFFDF2F8),
-          title: 'Gợi ý cho ${data.childName}',
-          inlineBadgeText: data.recommendedTopic != null ? 'AI đề xuất' : null,
+          title: l10n.parentLearningSuggestionsFor(data.childName),
+          inlineBadgeText: data.recommendedTopic != null
+              ? l10n.parentLearningAiSuggested
+              : null,
           inlineBadgeBgColor: const Color(0xFFFCE7F3),
           inlineBadgeTextColor: const Color(0xFFBE185D),
-          subtitle: data.recommendedTopic ?? 'Chưa có chuyên đề đề xuất mới',
+          subtitle:
+              data.recommendedTopic ?? l10n.parentLearningNoSuggestedTopic,
           onTap: () => _openRecommendedCourses(context, data),
         ),
       ],
@@ -524,6 +526,7 @@ class _LearningView extends StatelessWidget {
     BuildContext context,
     ParentLearningHubData data,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -532,7 +535,7 @@ class _LearningView extends StatelessWidget {
           childName: data.childName,
           className: data.className?.isNotEmpty == true
               ? data.className!
-              : 'Lớp học',
+              : l10n.classes,
         ),
       ),
     );
@@ -556,6 +559,7 @@ class _LearningInlineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
@@ -575,10 +579,8 @@ class _LearningInlineError extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFB91C1C),
+              style: textTheme.labelMedium?.copyWith(
+                color: const Color(0xFFB91C1C),
               ),
             ),
           ),

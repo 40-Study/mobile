@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_learning_insights_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Widget hiển thị phân tích sư phạm chuyên sâu 3 bước:
@@ -19,6 +20,7 @@ class PedagogicalAnalysisCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -27,12 +29,11 @@ class PedagogicalAnalysisCard extends StatelessWidget {
       children: [
         // Nhãn phụ màu cam amber
         Text(
-          'PHÂN TÍCH SƯ PHẠM CHUYÊN SÂU',
+          l10n.parentInsightsPedagogyHeader,
           style: tt.labelSmall?.copyWith(
             color: const Color(0xFFD97706),
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
-            fontSize: 11,
           ),
         ),
         const SizedBox(height: 6),
@@ -42,11 +43,10 @@ class PedagogicalAnalysisCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Điểm cần cải thiện',
-              style: tt.titleMedium?.copyWith(
+              l10n.parentInsightsAreasToImprove,
+              style: tt.titleLarge?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w800,
-                fontSize: 18,
               ),
             ),
             Container(
@@ -57,10 +57,9 @@ class PedagogicalAnalysisCard extends StatelessWidget {
               ),
               child: Text(
                 insights.improvementFocusBadge,
-                style: const TextStyle(
-                  color: Color(0xFFB45309),
+                style: tt.labelMedium?.copyWith(
+                  color: const Color(0xFFB45309),
                   fontWeight: FontWeight.w700,
-                  fontSize: 12,
                 ),
               ),
             ),
@@ -74,17 +73,17 @@ class PedagogicalAnalysisCard extends StatelessWidget {
           children: [
             // Bước 1: OBSERVATION
             _buildStepBlock(
+              tt: tt,
               lineColor: const Color(0xFF94A3B8),
-              stepTitle: '1. QUAN SÁT THỰC TẾ (OBSERVATION)',
+              stepTitle: l10n.parentInsightsStepObservation,
               titleColor: const Color(0xFF475569),
               contentWidget: RichText(
-                text: const TextSpan(
-                  style: TextStyle(
-                    color: Color(0xFF334155),
-                    fontSize: 13.5,
+                text: TextSpan(
+                  style: tt.bodyMedium?.copyWith(
+                    color: const Color(0xFF334155),
                     height: 1.45,
                   ),
-                  children: [
+                  children: const [
                     TextSpan(text: 'Minh hoàn thành '),
                     TextSpan(
                       text: '3/5 bài',
@@ -94,7 +93,8 @@ class PedagogicalAnalysisCard extends StatelessWidget {
                       ),
                     ),
                     TextSpan(
-                      text: ' dạng phân số & rút gọn biểu thức trong 2 buổi '
+                      text:
+                          ' dạng phân số & rút gọn biểu thức trong 2 buổi '
                           'gần nhất (tỷ lệ đúng ',
                     ),
                     TextSpan(
@@ -113,17 +113,17 @@ class PedagogicalAnalysisCard extends StatelessWidget {
 
             // Bước 2: INTERPRETATION
             _buildStepBlock(
+              tt: tt,
               lineColor: const Color(0xFFF59E0B),
-              stepTitle: '2. ĐÁNH GIÁ NGUYÊN NHÂN (INTERPRETATION)',
+              stepTitle: l10n.parentInsightsStepInterpretation,
               titleColor: const Color(0xFFB45309),
               contentWidget: RichText(
-                text: const TextSpan(
-                  style: TextStyle(
-                    color: Color(0xFF334155),
-                    fontSize: 13.5,
+                text: TextSpan(
+                  style: tt.bodyMedium?.copyWith(
+                    color: const Color(0xFF334155),
                     height: 1.45,
                   ),
-                  children: [
+                  children: const [
                     TextSpan(text: 'Thấp hơn mức trung bình đại số của Minh ('),
                     TextSpan(
                       text: '85%+',
@@ -133,7 +133,8 @@ class PedagogicalAnalysisCard extends StatelessWidget {
                       ),
                     ),
                     TextSpan(
-                      text: '). Em thường vấp lỗi nhầm dấu khi quy đồng đa '
+                      text:
+                          '). Em thường vấp lỗi nhầm dấu khi quy đồng đa '
                           'thức phức tạp.',
                     ),
                   ],
@@ -144,17 +145,17 @@ class PedagogicalAnalysisCard extends StatelessWidget {
 
             // Bước 3: ACTION
             _buildStepBlock(
+              tt: tt,
               lineColor: const Color(0xFF2563EB),
-              stepTitle: '3. KHUYẾN NGHỊ HÀNH ĐỘNG (ACTION)',
+              stepTitle: l10n.parentInsightsStepAction,
               titleColor: const Color(0xFF1D4ED8),
               contentWidget: RichText(
-                text: const TextSpan(
-                  style: TextStyle(
-                    color: Color(0xFF334155),
-                    fontSize: 13.5,
+                text: TextSpan(
+                  style: tt.bodyMedium?.copyWith(
+                    color: const Color(0xFF334155),
                     height: 1.45,
                   ),
-                  children: [
+                  children: const [
                     TextSpan(text: 'Nhắc Minh xem lại bài giảng '),
                     TextSpan(
                       text: 'Buổi 8',
@@ -171,9 +172,7 @@ class PedagogicalAnalysisCard extends StatelessWidget {
                         color: Color(0xFF0F172A),
                       ),
                     ),
-                    TextSpan(
-                      text: ' để nhận 3 bài tập củng cố cá nhân hoá.',
-                    ),
+                    TextSpan(text: ' để nhận 3 bài tập củng cố cá nhân hoá.'),
                   ],
                 ),
               ),
@@ -194,10 +193,9 @@ class PedagogicalAnalysisCard extends StatelessWidget {
               children: [
                 Text(
                   insights.evidenceActionText,
-                  style: const TextStyle(
-                    color: Color(0xFF2563EB),
+                  style: tt.titleSmall?.copyWith(
+                    color: const Color(0xFF2563EB),
                     fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
                   ),
                 ),
               ],
@@ -209,6 +207,7 @@ class PedagogicalAnalysisCard extends StatelessWidget {
   }
 
   Widget _buildStepBlock({
+    required TextTheme tt,
     required Color lineColor,
     required String stepTitle,
     required Color titleColor,
@@ -216,12 +215,7 @@ class PedagogicalAnalysisCard extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(
-            color: lineColor,
-            width: 3.5,
-          ),
-        ),
+        border: Border(left: BorderSide(color: lineColor, width: 3.5)),
       ),
       padding: const EdgeInsets.only(left: 12),
       child: Column(
@@ -229,10 +223,9 @@ class PedagogicalAnalysisCard extends StatelessWidget {
         children: [
           Text(
             stepTitle,
-            style: TextStyle(
+            style: tt.labelMedium?.copyWith(
               color: titleColor,
               fontWeight: FontWeight.w700,
-              fontSize: 12.5,
               letterSpacing: 0.2,
             ),
           ),

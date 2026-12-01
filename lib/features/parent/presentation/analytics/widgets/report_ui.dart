@@ -63,7 +63,6 @@ PreferredSizeWidget parentReportAppBar(
           style: tt.titleMedium?.copyWith(
             color: cs.slate900,
             fontWeight: FontWeight.w800,
-            fontSize: 16.5,
           ),
         ),
         if (childName != null && childName.isNotEmpty)
@@ -71,7 +70,7 @@ PreferredSizeWidget parentReportAppBar(
             childName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
+            style: tt.bodySmall?.copyWith(color: cs.slate500),
           ),
       ],
     ),
@@ -125,6 +124,7 @@ class ReportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -141,10 +141,9 @@ class ReportCard extends StatelessWidget {
               header: true,
               child: Text(
                 title!,
-                style: TextStyle(
+                style: tt.titleMedium?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w800,
-                  fontSize: 15,
                 ),
               ),
             ),
@@ -175,6 +174,7 @@ class ReportEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return ReportCard(
       child: Column(
         children: [
@@ -183,10 +183,9 @@ class ReportEmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: tt.titleMedium?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
             ),
           ),
           if (message != null) ...[
@@ -194,7 +193,7 @@ class ReportEmptyState extends StatelessWidget {
             Text(
               message!,
               textAlign: TextAlign.center,
-              style: TextStyle(color: cs.slate500, fontSize: 13, height: 1.4),
+              style: tt.bodyMedium?.copyWith(color: cs.slate500, height: 1.4),
             ),
           ],
           if (onRetry != null) ...[
@@ -225,6 +224,7 @@ class ReportErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return ReportCard(
       child: Column(
         children: [
@@ -233,7 +233,7 @@ class ReportErrorState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(color: cs.slate700, fontSize: 14, height: 1.4),
+            style: tt.bodyMedium?.copyWith(color: cs.slate700, height: 1.4),
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -261,6 +261,7 @@ class ReportStaleBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
       decoration: BoxDecoration(
@@ -278,7 +279,7 @@ class ReportStaleBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: TextStyle(color: cs.onErrorContainer, fontSize: 13),
+              style: tt.bodyMedium?.copyWith(color: cs.onErrorContainer),
             ),
           ),
           TextButton(

@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
+import 'package:study/features/parent/bloc/parent_load_error.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/widgets.dart';
 import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -87,8 +89,8 @@ class _HomeContent extends StatelessWidget {
             child: switch (state) {
               ParentHomeInitial() ||
               ParentHomeLoading() => const _HomeLoading(),
-              ParentHomeFailure(:final message) => _HomeError(
-                message: message,
+              ParentHomeFailure(:final error) => _HomeError(
+                message: _loadErrorText(context, error),
                 onRetry: () => context.read<ParentHomeBloc>().add(
                   const ParentHomeRefreshed(),
                 ),
@@ -184,7 +186,9 @@ class _HomeSuccess extends StatelessWidget {
             Container(
               color: Colors.white,
               child: ParentHomeHeader(
-                titleOverride: 'Trang chủ Phụ huynh',
+                titleOverride: AppLocalizations.of(
+                  context,
+                )!.parentHomeTitleNoChild,
                 hasUnreadNotifications: hasUnreadNotifications,
                 onNotificationTap: () => _openNotifications(context),
                 onAvatarTap: onNavigateToProfile,
@@ -277,9 +281,14 @@ class _HomeSuccess extends StatelessWidget {
                     children: state.children,
                     selectedChildId: state.selectedChildId,
                     status: state.alertsStatus,
-                    errorMessage: state.alertsErrorMessage,
+                    errorMessage: _sectionErrorText(
+                      context,
+                      state.alertsErrorMessage,
+                    ),
                     onRetry: onRetryAlerts,
-                    childrenNames: _childrenNamesText(),
+                    childrenNames: _childrenNamesText(
+                      AppLocalizations.of(context)!,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   UpcomingScheduleSection(
@@ -287,7 +296,10 @@ class _HomeSuccess extends StatelessWidget {
                     children: state.children,
                     selectedChildId: state.selectedChildId,
                     status: state.schedulesStatus,
-                    errorMessage: state.schedulesErrorMessage,
+                    errorMessage: _sectionErrorText(
+                      context,
+                      state.schedulesErrorMessage,
+                    ),
                     onRetry: onRetrySchedules,
                     onViewFullSchedule: onNavigateToSchedule,
                   ),
@@ -297,7 +309,10 @@ class _HomeSuccess extends StatelessWidget {
                     analyticsList: state.analyticsList,
                     selectedChildId: state.selectedChildId,
                     status: state.analyticsStatus,
-                    errorMessage: state.analyticsErrorMessage,
+                    errorMessage: _sectionErrorText(
+                      context,
+                      state.analyticsErrorMessage,
+                    ),
                     onRetry: onRetryAnalytics,
                     onViewLearning: onNavigateToLearning,
                     onViewDetailForChild: (childId) =>
@@ -329,9 +344,9 @@ class _HomeSuccess extends StatelessWidget {
   void _openManageChildren(BuildContext context) => openManageChildren(context);
 
   // Tên con để render câu giải thích empty state, VD "Minh & Lan" / "các con".
-  String _childrenNamesText() {
+  String _childrenNamesText(AppLocalizations l10n) {
     final children = state.children;
-    if (children.isEmpty) return 'các con';
+    if (children.isEmpty) return l10n.parentHomeChildrenFallback;
     if (state.selectedChildId != null) {
       for (final c in children) {
         if (c.id == state.selectedChildId) return c.name;
@@ -341,6 +356,20 @@ class _HomeSuccess extends StatelessWidget {
     return children.map((c) => c.name).join(' & ');
   }
 }
+
+// Map lỗi bloc sang câu l10n cho Parent Home
+String _loadErrorText(BuildContext context, ParentLoadError error) {
+  final l10n = AppLocalizations.of(context)!;
+
+  return parentLoadErrorMessage(
+    l10n,
+    error,
+    unknown: l10n.parentLoadErrorHomeUnknown,
+  );
+}
+
+String? _sectionErrorText(BuildContext context, ParentLoadError? error) =>
+    error == null ? null : _loadErrorText(context, error);
 
 class _HomeLoading extends StatelessWidget {
   const _HomeLoading();
@@ -394,7 +423,7 @@ class _HomeError extends StatelessWidget {
             ),
             AppSpacing.vGap16,
             Text(
-              'Không thể tải dữ liệu',
+              AppLocalizations.of(context)!.scheduleErrorLoadData,
               style: tt.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -408,7 +437,7 @@ class _HomeError extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),
