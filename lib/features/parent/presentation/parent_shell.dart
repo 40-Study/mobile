@@ -6,6 +6,7 @@ import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
 import 'package:study/features/parent/presentation/learning/parent_learning_screen.dart';
+import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
@@ -22,8 +23,7 @@ class ParentShell extends StatefulWidget {
   State<ParentShell> createState() => _ParentShellState();
 }
 
-class _ParentShellState extends State<ParentShell>
-    with WidgetsBindingObserver {
+class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   late final PageController _pageController;
   // /api/notifications theo user nên dùng chung cubit với student
   late final NotificationBadgeCubit _badgeCubit;
@@ -104,6 +104,11 @@ class _ParentShellState extends State<ParentShell>
 
   @override
   Widget build(BuildContext context) {
+    // Badge tin nhắn dùng chung cho header các tab
+    return ParentMessagesScope(child: _buildShell(context));
+  }
+
+  Widget _buildShell(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _badgeCubit),

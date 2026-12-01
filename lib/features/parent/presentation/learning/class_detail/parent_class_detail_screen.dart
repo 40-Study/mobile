@@ -6,6 +6,7 @@ import 'package:study/features/parent/presentation/learning/class_detail/widgets
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_progress_result_card.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_teacher_card.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
+import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
@@ -283,9 +284,14 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
             const SizedBox(height: 12),
           ],
           // 1. Khối Giáo viên & Lịch học
-          // Parent chưa có màn chat (API /conversations mới nối cho teacher)
-          // => giữ "Chưa khả dụng" kể cả khi có instructorId thật
-          ClassTeacherCard(classDetail: detail),
+          // Preview / thiếu instructorId => disable nút nhắn tin
+          ClassTeacherCard(
+            classDetail: detail,
+            onMessageTeacher:
+                detail.isPreview || (detail.instructorId ?? '').trim().isEmpty
+                ? null
+                : () => openParentTeacherChat(context, detail.instructorId!),
+          ),
           const SizedBox(height: 16),
 
           // 2. Khối Tiến độ & Kết quả học tập

@@ -122,11 +122,15 @@ class AddChildButton extends StatelessWidget {
           children: [
             Icon(Icons.add_rounded, color: cs.primary, size: 20),
             AppSpacing.hGap8,
-            Text(
-              'Liên kết thêm hồ sơ con',
-              style: tt.labelLarge?.copyWith(
-                color: cs.primary,
-                fontWeight: FontWeight.w600,
+            // Flexible để không tràn ở màn hẹp / chữ lớn
+            Flexible(
+              child: Text(
+                'Liên kết thêm hồ sơ con',
+                textAlign: TextAlign.center,
+                style: tt.labelLarge?.copyWith(
+                  color: cs.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
