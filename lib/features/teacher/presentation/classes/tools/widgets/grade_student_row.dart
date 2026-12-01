@@ -42,14 +42,14 @@ class TeacherGradeStudentRow extends StatelessWidget {
       children: [
         for (final column in columns)
           Container(
-            width: 156,
+            width: 120,
             height: height,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             alignment: AlignmentDirectional.centerStart,
             decoration: BoxDecoration(
               color: identical(column, selectedColumn)
-                  ? theme.colorScheme.primaryContainer.withValues(alpha: .2)
-                  : null,
+                  ? theme.colorScheme.primaryContainer
+                  : theme.colorScheme.surfaceContainerLowest,
               border: Border(
                 bottom: BorderSide(color: theme.colorScheme.outlineVariant),
               ),
@@ -94,9 +94,13 @@ class TeacherGradeStudentRow extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '${grade['score'] ?? '—'} / ${grade['max_score'] ?? '—'}',
+                '${grade['score'] ?? '—'} / ${grade['max_score'] ?? '—'}'
+                    .replaceAll('.', ','),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
             if (canWrite)
@@ -118,8 +122,8 @@ class TeacherGradeStudentRow extends StatelessWidget {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.next,
       decoration: InputDecoration(
-        labelText: 'Điểm ${column['name']}',
-        hintText: 'Chưa chấm',
+        hintText: 'Nhập',
+        isDense: true,
         suffixText: '/${column['max_score']}',
         errorText: error ?? (retry ? 'Chưa thấy điểm đã lưu' : null),
         errorMaxLines: 2,

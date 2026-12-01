@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_session_phase.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
@@ -60,7 +61,9 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel> {
             final upcoming = <Map<String, dynamic>>[];
             final history = <Map<String, dynamic>>[];
             for (final session in sessions) {
-              if (_status != null && session['status'] != _status) continue;
+              if (_status != null && _phase(session, now).name != _status) {
+                continue;
+              }
               (_isUpcoming(session, now) ? upcoming : history).add(session);
             }
             upcoming.sort((a, b) => _sortKey(a).compareTo(_sortKey(b)));
@@ -87,15 +90,16 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel> {
                         value: '',
                         child: Text('Tất cả trạng thái'),
                       ),
-                      for (final status in [
-                        'scheduled',
-                        'in_progress',
-                        'completed',
-                        'cancelled',
+                      for (final phase in const [
+                        TeacherSessionPhase.upcoming,
+                        TeacherSessionPhase.soon,
+                        TeacherSessionPhase.live,
+                        TeacherSessionPhase.done,
+                        TeacherSessionPhase.cancelled,
                       ])
                         DropdownMenuItem(
-                          value: status,
-                          child: Text(teacherStatus(status)),
+                          value: phase.name,
+                          child: Text(phase.label),
                         ),
                     ],
                     onChanged: (value) =>
@@ -112,9 +116,7 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel> {
                   );
                 }
                 final session = item as Map<String, dynamic>;
-                final status = session['status'];
-                final wasScheduled =
-                    status == 'scheduled' && !_isUpcoming(session, now);
+                final phase = _phase(session, now);
                 final topic = '${session['topic'] ?? ''}'.trim();
                 final date = teacherClassDate(session['date']);
                 final start = teacherTime(session['start_time']);
@@ -138,10 +140,10 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel> {
                           Text('$date · $start–$end'),
                           AppSpacing.vGap4,
                           TeacherClassStatus(
-                            wasScheduled
-                                ? 'Quá giờ · Chưa bắt đầu'
-                                : teacherStatus(status),
-                            muted: ['cancelled', 'completed'].contains(status),
+                            phase.label,
+                            muted:
+                                phase == TeacherSessionPhase.cancelled ||
+                                phase == TeacherSessionPhase.done,
                           ),
                         ],
                       ),
@@ -159,20 +161,19 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel> {
     ],
   );
 
-  bool _isUpcoming(Map<String, dynamic> session, DateTime now) {
-    if (['completed', 'cancelled'].contains(session['status'])) return false;
-    final date = DateTime.tryParse('${session['date']}');
-    if (date == null) return session['status'] == 'in_progress';
-    final end = teacherTime(session['end_time']).split(':');
-    final endTime = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      int.tryParse(end.first) ?? 23,
-      int.tryParse(end.last) ?? 59,
-    );
-    return endTime.isAfter(now);
-  }
+  TeacherSessionPhase _phase(Map<String, dynamic> session, DateTime now) =>
+      teacherSessionPhase(
+        status: session['status'],
+        date: session['date'],
+        startTime: session['start_time'],
+        endTime: session['end_time'],
+        now: now,
+      );
+
+  bool _isUpcoming(Map<String, dynamic> session, DateTime now) => !const [
+    TeacherSessionPhase.done,
+    TeacherSessionPhase.cancelled,
+  ].contains(_phase(session, now));
 
   String _sortKey(Map<String, dynamic> session) =>
       '${session['date']} ${teacherTime(session['start_time'])}';

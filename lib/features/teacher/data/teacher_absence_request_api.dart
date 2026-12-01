@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
 
 /// API cho xin vắng từ phụ huynh (teacher duyệt)
 class TeacherAbsenceRequestApi extends TeacherApi {
@@ -101,8 +102,8 @@ class AbsenceRequest {
       sessionNumber: (json['session_number'] as num?)?.toInt() ?? 0,
       sessionDate:
           DateTime.tryParse('${json['session_date']}') ?? DateTime.now(),
-      startTime: '${json['start_time'] ?? ''}'.substring(0, 5),
-      endTime: '${json['end_time'] ?? ''}'.substring(0, 5),
+      startTime: teacherTime(json['start_time']),
+      endTime: teacherTime(json['end_time']),
       reason: '${json['reason'] ?? ''}',
       status: '${json['status'] ?? 'pending'}',
       reviewNote: json['review_note']?.toString(),

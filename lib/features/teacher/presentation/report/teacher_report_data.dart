@@ -1,5 +1,6 @@
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_session_phase.dart';
 
 enum TeacherReportStatus {
   confirmed('Đã xác nhận'),
@@ -77,8 +78,10 @@ class TeacherReportData {
   static Future<TeacherReportData> load(
     TeacherApi api,
     String? organizationId,
-    DateTime month,
-  ) async {
+    DateTime month, {
+    DateTime? now,
+  }) async {
+    final clock = now ?? DateTime.now();
     final lastDay = DateTime(month.year, month.month + 1, 0);
     final assigned = await teacherAssignedClasses(api);
     final classes = assigned
@@ -109,7 +112,7 @@ class TeacherReportData {
     final sessions = planned
         .where(
           (row) =>
-              !row.occurrence.projected && row.occurrence.status == 'completed',
+              row.occurrence.phase(clock) == TeacherSessionPhase.done,
         )
         .toList();
     sessions.sort((a, b) {

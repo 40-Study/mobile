@@ -1,36 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:study/theme/theme.dart';
 
 import '../../data/teacher_core.dart';
 
 enum TeacherCalendarDot {
-  completed(Color(0xFF16A34A), 'Hoàn thành'),
-  unmarked(Color(0xFFD97706), 'Chưa điểm danh'),
-  upcoming(Color(0xFF2563EB), 'Sắp dạy'),
-  neutral(Color(0xFF64748B), 'Có buổi dạy'),
-  needsInfo(Color(0xFFDC2626), 'Cần bổ sung');
+  completed('Đã điểm danh đủ'),
+  unmarked('Chưa điểm danh'),
+  upcoming('Sắp dạy'),
+  neutral('Có buổi dạy'),
+  needsInfo('Cần bổ sung');
 
-  const TeacherCalendarDot(this.color, this.label);
-  final Color color;
+  const TeacherCalendarDot(this.label);
   final String label;
+
+  Color color(ColorScheme cs) => switch (this) {
+    completed => cs.secondary,
+    unmarked => cs.tertiary,
+    upcoming => cs.primary,
+    neutral => cs.onSurfaceVariant,
+    needsInfo => cs.error,
+  };
 }
-
-const teacherScheduleBlue = Color(0xFF2563EB);
-const teacherSchedulePaleBlue = Color(0xFFEFF6FF);
-
-Color teacherScheduleBackground(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.light
-    ? const Color(0xFFF4F6F9)
-    : Theme.of(context).colorScheme.surface;
-
-Color teacherScheduleCardColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.light
-    ? Colors.white
-    : Theme.of(context).colorScheme.surfaceContainerLow;
-
-Color teacherScheduleBorder(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.light
-    ? const Color(0xFFE2E8F0)
-    : Theme.of(context).colorScheme.outlineVariant;
 
 class TeacherExpandableCalendar extends StatelessWidget {
   const TeacherExpandableCalendar({
@@ -75,9 +66,8 @@ class TeacherExpandableCalendar extends StatelessWidget {
         : 1;
     final title = isExpanded
         ? 'Tháng ${selectedDate.month}, ${selectedDate.year}'
-        : weekStart.month == sunday.month
-        ? '${weekStart.day} - ${sunday.day} Tháng ${sunday.month}'
-        : '${weekStart.day}/${weekStart.month} - ${sunday.day}/${sunday.month}';
+        : '${DateFormat('dd/MM').format(weekStart)}–'
+              '${DateFormat('dd/MM/yyyy').format(sunday)}';
     final dotsByDay = <String, Set<TeacherCalendarDot>>{};
     for (final session in sessions) {
       if (classFilter != null && session.classId != classFilter) continue;
@@ -89,7 +79,6 @@ class TeacherExpandableCalendar extends StatelessWidget {
     }
 
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
     var drag = 0.0;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -105,9 +94,8 @@ class TeacherExpandableCalendar extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
         decoration: BoxDecoration(
-          color: teacherScheduleCardColor(context),
-          border: Border.all(color: teacherScheduleBorder(context)),
-          borderRadius: BorderRadius.circular(14),
+          color: theme.colorScheme.surfaceContainerLowest,
+          borderRadius: AppRadius.borderLg,
         ),
         child: Column(
           children: [
@@ -131,13 +119,9 @@ class TeacherExpandableCalendar extends StatelessWidget {
                     child: TextButton(
                       onPressed: onToday,
                       style: TextButton.styleFrom(
-                        backgroundColor: dark
-                            ? theme.colorScheme.primaryContainer
-                            : teacherSchedulePaleBlue,
-                        foregroundColor: dark
-                            ? theme.colorScheme.onPrimaryContainer
-                            : teacherScheduleBlue,
-                        minimumSize: const Size(0, 32),
+                        backgroundColor: theme.colorScheme.primaryContainer,
+                        foregroundColor: theme.colorScheme.onPrimaryContainer,
+                        minimumSize: const Size(48, 48),
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
                       child: const FittedBox(
@@ -147,7 +131,7 @@ class TeacherExpandableCalendar extends StatelessWidget {
                     ),
                   ),
                 SizedBox(
-                  width: 44,
+                  width: 48,
                   child: IconButton(
                     onPressed: onToggleExpand,
                     tooltip: isExpanded
@@ -200,7 +184,7 @@ class TeacherExpandableCalendar extends StatelessWidget {
     final period = isExpanded ? 'month-' : '';
     final direction = delta < 0 ? 'previous' : 'next';
     return SizedBox(
-      width: 40,
+      width: 48,
       child: IconButton(
         key: ValueKey('teacher-calendar-$period$direction'),
         tooltip:
@@ -237,22 +221,22 @@ class TeacherExpandableCalendar extends StatelessWidget {
       button: !outside,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.borderMd,
         excludeFromSemantics: true,
         child: ExcludeSemantics(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 40),
-                child: AspectRatio(
-                  aspectRatio: 1,
+                constraints: const BoxConstraints(maxWidth: 44),
+                child: SizedBox(
+                  height: 44,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: selected ? teacherScheduleBlue : null,
-                      borderRadius: BorderRadius.circular(10),
+                      color: selected ? theme.colorScheme.primary : null,
+                      borderRadius: AppRadius.borderMd,
                       border: today && !selected
-                          ? Border.all(color: teacherScheduleBlue)
+                          ? Border.all(color: theme.colorScheme.primary)
                           : null,
                     ),
                     child: Column(
@@ -265,7 +249,7 @@ class TeacherExpandableCalendar extends StatelessWidget {
                                 '${day.day}',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: selected
-                                      ? Colors.white
+                                      ? theme.colorScheme.onPrimary
                                       : outside
                                       ? theme.colorScheme.onSurfaceVariant
                                             .withValues(alpha: .55)
@@ -294,12 +278,12 @@ class TeacherExpandableCalendar extends StatelessWidget {
                                     height: 4,
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? Colors.white
+                                          ? theme.colorScheme.onPrimary
                                           : isExpanded &&
                                                 dot ==
                                                     TeacherCalendarDot.neutral
-                                          ? teacherScheduleBlue
-                                          : dot.color,
+                                          ? theme.colorScheme.primary
+                                          : dot.color(theme.colorScheme),
                                       shape: BoxShape.circle,
                                     ),
                                   ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_bottom_bar.dart';
 
 class TeacherGradeSaveBar extends StatelessWidget {
   const TeacherGradeSaveBar({
@@ -16,14 +17,8 @@ class TeacherGradeSaveBar extends StatelessWidget {
   final VoidCallback? onSave;
   final VoidCallback onCheck;
   @override
-  Widget build(BuildContext context) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+  Widget build(BuildContext context) => TeacherBottomBar(
+    children: [
           Text(
             '$draftCount điểm nháp',
             style: Theme.of(context).textTheme.labelMedium,
@@ -44,8 +39,6 @@ class TeacherGradeSaveBar extends StatelessWidget {
                     : 'Lưu $changedCount điểm',
               ),
             ),
-        ],
-      ),
-    ),
+    ],
   );
 }

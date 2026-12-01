@@ -297,107 +297,113 @@ class _TeacherReportScreenState extends State<TeacherReportScreen>
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AppSpacing.paddingLg,
         children: [
-          Card(
-            margin: EdgeInsets.zero,
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.borderLg,
-              side: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
+          _headline(data, rows, totalMinutes),
+          AppSpacing.vGap24,
+          TeacherSurface(
+            padding: EdgeInsets.zero,
+            showShadow: false,
+            child: Column(
+              children: [
+                _figure(
+                  'Tổng theo lịch',
+                  teacherReportDuration(plannedMinutes),
+                ),
+                const Divider(height: 1, indent: AppSpacing.lg),
+                _figure('Buổi đã dạy', '${rows.length} buổi'),
+                const Divider(height: 1, indent: AppSpacing.lg),
+                ListTile(
+                  title: const Text('Xem chi tiết'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openGroup(data, null),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: AppSpacing.paddingLg,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Giờ dạy trong tháng',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  AppSpacing.vGap12,
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final count = _metric(
-                        context,
-                        'Giờ dạy dự kiến',
-                        teacherReportDuration(plannedMinutes),
-                      );
-                      final duration = _metric(
-                        context,
-                        'Giờ đã hoàn tất',
-                        teacherReportDuration(rows.isEmpty ? 0 : totalMinutes),
-                      );
-                      if (constraints.maxWidth < 260 ||
-                          MediaQuery.textScalerOf(context).scale(14) > 20) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [count, AppSpacing.vGap8, duration],
-                        );
-                      }
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: count),
-                          AppSpacing.hGap12,
-                          Expanded(child: duration),
-                        ],
-                      );
-                    },
-                  ),
-                  AppSpacing.vGap8,
-                  if (totalMinutes != null &&
-                      rows.any((row) => row.minutes == null))
-                    Text(
-                      'Tổng chỉ gồm các buổi có thời lượng.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  if (rows.isNotEmpty &&
-                      rows.every(
-                        (row) =>
-                            row.confirmation == TeacherReportStatus.unknown,
-                      ))
-                    Text(
-                      'Chưa có thông tin xác nhận giờ.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  TextButton.icon(
-                    onPressed: () => _openGroup(data, null),
-                    icon: const Icon(Icons.arrow_forward),
-                    label: const Text('Xem chi tiết'),
-                  ),
-                ],
-              ),
-            ),
+          ),
+          AppSpacing.vGap12,
+          Text(
+            [
+              'Giờ tính theo lịch đã diễn ra.',
+              if (totalMinutes != null &&
+                  rows.any((row) => row.minutes == null))
+                'Tổng chỉ gồm các buổi có thời lượng.',
+              if (rows.isNotEmpty &&
+                  rows.every(
+                    (row) => row.confirmation == TeacherReportStatus.unknown,
+                  ))
+                'Chưa có thông tin xác nhận giờ.',
+            ].join(' '),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
     );
   }
 
-  Widget _metric(BuildContext context, String label, String value) {
+  // Số giờ là điểm nhấn duy nhất của màn
+  Widget _headline(
+    TeacherReportData data,
+    List<TeacherReportSession> rows,
+    int? totalMinutes,
+  ) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          value,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
+    final cs = theme.colorScheme;
+    final planned = data.planned
+        .where((row) => _classId == null || row.occurrence.classId == _classId)
+        .length;
+    return Container(
+      padding: AppSpacing.paddingXl,
+      decoration: BoxDecoration(
+        color: cs.primaryContainer,
+        borderRadius: AppRadius.borderLg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Đã dạy',
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: cs.onPrimaryContainer,
+            ),
           ),
-        ),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          Text(
+            teacherReportDuration(rows.isEmpty ? 0 : totalMinutes),
+            style: theme.textTheme.displaySmall?.copyWith(
+              color: cs.onPrimaryContainer,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
-        ),
-      ],
+          if (planned > 0) ...[
+            AppSpacing.vGap16,
+            LinearProgressIndicator(
+              value: rows.length / planned,
+              minHeight: 8,
+              borderRadius: AppRadius.borderFull,
+              backgroundColor: cs.surfaceContainerLowest,
+              semanticsLabel: 'Buổi đã dạy trên tổng số buổi theo lịch',
+            ),
+            AppSpacing.vGap8,
+            Text(
+              '${rows.length}/$planned buổi · Còn ${planned - rows.length}',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onPrimaryContainer,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
+
+  Widget _figure(String label, String value) => ListTile(
+    title: Text(label),
+    trailing: Text(
+      value,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
+  );
 }
 
 class _ReportMonthPicker extends StatefulWidget {

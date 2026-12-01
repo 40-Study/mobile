@@ -6,6 +6,7 @@ import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/report/teacher_report_data.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/student_attendance_tile.dart';
 
 TeacherApi apiWith(Future<dynamic> Function(RequestOptions) respond) {
   final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
@@ -100,11 +101,24 @@ void main() {
           },
         };
       });
-      final data = await TeacherReportData.load(api, null, DateTime(2026, 11));
+      final data = await TeacherReportData.load(
+        api,
+        null,
+        DateTime(2026, 11),
+        now: DateTime(2026, 11, 27, 9, 44),
+      );
       expect(data.plannedMinutes(null), 255);
       expect(data.plannedMinutes('class'), 255);
       expect(data.plannedMinutes('other'), 0);
       expect(teacherReportTotalMinutes(data.sessions), 90);
+      // Buổi chưa được server chốt vẫn tính khi đã hết giờ
+      final ended = await TeacherReportData.load(
+        api,
+        null,
+        DateTime(2026, 11),
+        now: DateTime(2026, 11, 27, 9, 45),
+      );
+      expect(teacherReportTotalMinutes(ended.sessions), 135);
       expect(data.group('class', TeacherReportStatus.needsInfo), hasLength(1));
     },
   );
@@ -393,19 +407,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Python cơ bản • Demo 1'), findsOneWidget);
       expect(find.text('Thứ 6, 27/11/2026 • 17:00–18:00'), findsOneWidget);
-      expect(find.text('Chưa điểm danh'), findsNWidgets(2));
+      expect(find.text('Còn 2 bạn'), findsOneWidget);
       expect(find.text('Tìm học viên'), findsNothing);
       expect(find.text('Nguyễn Minh Anh'), findsNWidgets(2));
       expect(find.text('anh.nguyen1'), findsOneWidget);
-      expect(find.text('Mã học viên two'), findsOneWidget);
-      final card = find.byType(Card).first;
+      expect(find.textContaining('Mã học viên'), findsNothing);
+      final card = find.byType(StudentAttendanceTile).first;
       final statusButtons = find.descendant(
         of: card,
         matching: find.byType(FilledButton),
       );
       expect(statusButtons, findsNWidgets(4));
       final firstButton = tester.getRect(statusButtons.first);
-      expect(firstButton.height, 32);
+      expect(firstButton.height, greaterThanOrEqualTo(48));
       for (var i = 1; i < 4; i++) {
         final button = tester.getRect(statusButtons.at(i));
         expect(button.width, closeTo(firstButton.width, 0.01));
@@ -417,14 +431,7 @@ void main() {
         'Lưu điểm danh (0/2)',
       );
       expect(tester.widget<FilledButton>(emptySave).onPressed, isNull);
-      expect(tester.getSize(emptySave).height, 46);
-      final markAll = find.widgetWithText(TextButton, 'Đánh dấu cả lớp có mặt');
-      expect(
-        tester.widget<TextButton>(markAll).style!.backgroundColor!.resolve({}),
-        const Color(0xFFEFF6FF),
-      );
-      final progressBar = find.byType(LinearProgressIndicator);
-      expect(tester.getSize(progressBar).height, 4);
+      expect(tester.getSize(emptySave).height, greaterThanOrEqualTo(48));
       final excused = find.widgetWithText(FilledButton, 'Có phép').first;
       await tester.tap(excused);
       await tester.pump();
@@ -434,9 +441,9 @@ void main() {
             .style!
             .backgroundColor!
             .resolve({}),
-        const Color(0xFFDBEAFE),
+        Theme.of(tester.element(excused)).colorScheme.primaryContainer,
       );
-      expect(tester.widget<LinearProgressIndicator>(progressBar).value, 0.5);
+      expect(find.text('1/2'), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
       expect(writes, isEmpty);
       final save = find.widgetWithText(FilledButton, 'Lưu điểm danh (1/2)');
@@ -445,7 +452,7 @@ void main() {
       expect(writes.single['attendances'], [
         {'student_id': 'one', 'status': 'excused', 'note': ''},
       ]);
-      expect(find.text('Chưa điểm danh'), findsOneWidget);
+      expect(find.text('Còn 1 bạn'), findsOneWidget);
       expect(find.text('Đã lưu điểm danh.'), findsOneWidget);
       expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
       await tester.tap(save);
@@ -465,17 +472,11 @@ void main() {
             widget is IconButton &&
             widget.tooltip == 'Sửa ghi chú điểm danh của Nguyễn Minh Anh',
       );
-      final noteStyle = tester.widget<IconButton>(editNote).style!;
-      expect(noteStyle.backgroundColor, isNull);
-      expect(noteStyle.foregroundColor!.resolve({}), const Color(0xFF986111));
+      expect(editNote, findsOneWidget);
       expect(tester.widget<Text>(find.text('Nghỉ có báo trước')).maxLines, 1);
       await tester.tap(find.widgetWithText(FilledButton, 'Có mặt').last);
       await tester.pumpAndSettle();
-      final completeProgress = tester.widget<LinearProgressIndicator>(
-        progressBar,
-      );
-      expect(completeProgress.value, 1);
-      expect(completeProgress.color, const Color(0xFF16A34A));
+      expect(find.text('Đã điểm danh đủ'), findsOneWidget);
       expect(find.text('Lưu điểm danh (2/2)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -557,21 +558,19 @@ void main() {
     final container = tester.getRect(
       find.descendant(of: dialog, matching: find.byType(SingleChildScrollView)),
     );
-    expect(container.left, 28);
-    expect(container.right, 332);
+    expect(container.left, 24);
+    expect(container.right, 336);
     final primary = tester.getRect(save);
     final destructive = tester.getRect(discard);
     final secondary = tester.getRect(stay);
-    expect(primary.height, 44);
-    expect(destructive.height, 42);
-    expect(secondary.height, 38);
+    for (final action in [primary, destructive, secondary]) {
+      expect(action.height, greaterThanOrEqualTo(48));
+    }
     expect(primary.width, container.width - 48);
     expect(destructive.left, primary.left);
     expect(destructive.right, primary.right);
     expect(secondary.left, primary.left);
     expect(secondary.right, primary.right);
-    expect(destructive.top - primary.bottom, 8);
-    expect(secondary.top - destructive.bottom, 4);
 
     await tester.tap(stay);
     await tester.pumpAndSettle();
@@ -752,7 +751,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<FilledButton>(absent).style!.backgroundColor!.resolve({}),
-      const Color(0xFFFEE2E2),
+      Theme.of(tester.element(absent)).colorScheme.errorContainer,
     );
     expect(find.textContaining('Chưa xác nhận lưu được'), findsOneWidget);
     expect(tester.takeException(), isNull);

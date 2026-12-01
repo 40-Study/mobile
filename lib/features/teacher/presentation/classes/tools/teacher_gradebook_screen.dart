@@ -76,9 +76,9 @@ class _GradeTable extends StatelessWidget {
     }
     final height = MediaQuery.textScalerOf(
       context,
-    ).scale(84).clamp(84, 160).toDouble();
+    ).scale(64).clamp(64, 160).toDouble();
     final theme = Theme.of(context);
-    const scoreWidth = 156.0;
+    const scoreWidth = 120.0;
     Widget cell(
       String label,
       double width,
@@ -92,7 +92,7 @@ class _GradeTable extends StatelessWidget {
       decoration: BoxDecoration(
         color: heading
             ? theme.colorScheme.surfaceContainerHigh
-            : theme.colorScheme.surfaceContainerLow,
+            : theme.colorScheme.surfaceContainerLowest,
         border: Border(
           bottom: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
@@ -103,7 +103,7 @@ class _GradeTable extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: heading
             ? theme.textTheme.labelLarge
-            : theme.textTheme.bodyMedium,
+            : theme.textTheme.titleSmall,
       ),
     );
     return LayoutBuilder(
@@ -540,7 +540,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                 if (widget.embedded)
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPadding,
+                      horizontal: AppSpacing.lg,
                       vertical: AppSpacing.sm,
                     ),
                     child: Wrap(
@@ -600,12 +600,13 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.screenPadding,
+                    horizontal: AppSpacing.lg,
                   ),
                   child: TextField(
                     decoration: const InputDecoration(
                       labelText: 'Tìm học viên',
                       prefixIcon: Icon(Icons.search),
+                      isDense: true,
                     ),
                     onChanged: (value) =>
                         setState(() => search = value.trim().toLowerCase()),

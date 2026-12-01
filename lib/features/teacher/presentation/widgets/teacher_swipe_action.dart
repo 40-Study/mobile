@@ -161,6 +161,7 @@ class TeacherSwipeToAction extends StatelessWidget {
     required this.label,
     required this.color,
     required this.onAction,
+    this.foregroundColor = Colors.white,
     this.direction = DismissDirection.endToStart,
     this.enabled = true,
     this.confirmMessage,
@@ -171,6 +172,7 @@ class TeacherSwipeToAction extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
+  final Color foregroundColor;
   final Future<bool> Function() onAction;
   final DismissDirection direction;
   final bool enabled;
@@ -231,12 +233,12 @@ class TeacherSwipeToAction extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: isLeft
             ? [
-                Icon(icon, color: Colors.white),
+                Icon(icon, color: foregroundColor),
                 AppSpacing.hGap8,
                 Text(
                   label,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Colors.white,
+                    color: foregroundColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -245,12 +247,12 @@ class TeacherSwipeToAction extends StatelessWidget {
                 Text(
                   label,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: Colors.white,
+                    color: foregroundColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 AppSpacing.hGap8,
-                Icon(icon, color: Colors.white),
+                Icon(icon, color: foregroundColor),
               ],
       ),
     );

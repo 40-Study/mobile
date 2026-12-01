@@ -280,7 +280,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
     await tester.pumpAndSettle();
     expect(api.gradeReads, 2);
-    expect(find.text('8.5 / 10'), findsOneWidget);
+    expect(find.text('8,5 / 10'), findsOneWidget);
     expect(find.text('7 / 10'), findsNothing);
   });
 
@@ -375,7 +375,7 @@ void main() {
         weekStart.day + 6,
       );
       if (weekStart.month != weekEnd.month) {
-        final range = api.timetableQueries[api.timetableQueries.length - 2];
+        final range = api.timetableQueries.last;
         expect(
           range['sessions_from'].toString().compareTo(teacherDate(weekStart)),
           lessThanOrEqualTo(0),
@@ -455,7 +455,7 @@ void main() {
       );
     },
   );
-  testWidgets('bulk present asks before overwriting existing absent status', (
+  testWidgets('bulk present never overwrites an existing absent status', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -471,11 +471,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Đánh dấu cả lớp có mặt'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ghi đè điểm danh đã chọn?'), findsOneWidget);
-    await tester.tap(find.text('Hủy'));
-    await tester.pumpAndSettle();
+    // Cả lớp đã có trạng thái nên không còn thao tác hàng loạt
+    expect(find.textContaining('bạn còn lại'), findsNothing);
+    expect(find.textContaining('Đánh dấu cả lớp'), findsNothing);
     expect(find.textContaining('Chưa lưu'), findsNothing);
     expect(tester.takeException(), isNull);
   });

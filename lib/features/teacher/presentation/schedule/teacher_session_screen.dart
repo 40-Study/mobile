@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
+import 'package:study/features/teacher/data/teacher_session_phase.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
@@ -22,21 +23,21 @@ class TeacherSessionScreen extends StatefulWidget {
     required this.sessionId,
     required this.workplaceLabel,
     this.occurrence,
+    this.now = DateTime.now,
   });
   final TeacherApi api;
   final String classId;
   final String? sessionId;
   final String workplaceLabel;
   final TeacherOccurrence? occurrence;
+  final DateTime Function() now;
   @override
   State<TeacherSessionScreen> createState() => _TeacherSessionScreenState();
 }
 
 class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
   late Future<(TeacherClassData, Map<String, dynamic>)> _future;
-  bool _saving = false;
   bool _changed = false;
-  Object? _error;
   @override
   void initState() {
     super.initState();
@@ -62,57 +63,25 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
   });
 
   Future<void> _cancel(String className, String schedule) async {
-    if (_saving) return;
-    var draftReason = '';
-    final reason = await showDialog<String>(
+    final cancelled = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hủy buổi học?'),
-        scrollable: true,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(className),
-            if (schedule.isNotEmpty) Text(schedule),
-            AppSpacing.vGap8,
-            const Text('Buổi dạy sẽ chuyển sang trạng thái Đã hủy.'),
-            AppSpacing.vGap12,
-            TextField(
-              maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Lý do hủy'),
-              onChanged: (value) => draftReason = value,
-            ),
-          ],
+      barrierDismissible: false,
+      builder: (context) => _CancelSessionDialog(
+        summary: [
+          className,
+          schedule,
+        ].where((line) => line.isNotEmpty).join('\n'),
+        onCancel: (reason) => widget.api.delete(
+          '/classes/${widget.classId}/sessions/${widget.sessionId}',
+          data: {'cancel_reason': reason},
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Quay lại'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, draftReason.trim()),
-            child: const Text('Hủy buổi học'),
-          ),
-        ],
       ),
     );
-    if (reason == null || !mounted) return;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await widget.api.delete(
-        '/classes/${widget.classId}/sessions/${widget.sessionId}',
-        data: {'cancel_reason': reason},
-      );
-      if (mounted) _markChanged();
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    if (cancelled != true || !mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Đã hủy buổi dạy.')));
+    _markChanged();
   }
 
   void _markChanged() {
@@ -122,9 +91,9 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !_changed && !_saving,
+    canPop: !_changed,
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && !_saving) Navigator.of(context).pop(true);
+      if (!didPop) Navigator.of(context).pop(true);
     },
     child: Scaffold(
       appBar: AppBar(title: const Text('Chi tiết buổi dạy')),
@@ -159,7 +128,14 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
           ].where((value) => value.isNotEmpty).join(' · ');
           final status = session['status']?.toString() ?? 'scheduled';
           final cancelled = status == 'cancelled';
-          final completed = status == 'completed';
+          final phase = teacherSessionPhase(
+            status: status,
+            date: date,
+            startTime: session['start_time'],
+            endTime: session['end_time'],
+            now: widget.now(),
+            projected: projected,
+          );
           final role =
               (session['teacher_role'] ??
                       widget.occurrence?.json['teacher_role'])
@@ -191,15 +167,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               !cancelled && (livestreamId.isNotEmpty || roomLink.isNotEmpty);
           final canEdit =
               canManage && !cancelled && !isAssistant && sessionId != null;
-          final endsAt = teacherSessionTime(date, session['end_time']);
-          final ended = endsAt != null && !DateTime.now().isBefore(endsAt);
-          final startsAt = teacherSessionTime(date, session['start_time']);
-          final canAttend =
-              canEdit &&
-              !completed &&
-              startsAt != null &&
-              !DateTime.now().isBefore(startsAt);
-          final canComplete = canEdit && !completed && ended && !needsInfo;
+          final canAttend = canEdit && phase.started;
+          // Buổi đã bắt đầu: server không cho hủy, giờ dạy không sửa trên app
+          final canReschedule =
+              canEdit && !phase.started && status == 'scheduled';
           final canOpenRecurring = projected && canManage && !isAssistant;
           final cs = Theme.of(context).colorScheme;
           final tt = Theme.of(context).textTheme;
@@ -208,13 +179,6 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
           final room = session['room']?.toString().trim() ?? '';
           final cancelReason =
               session['cancel_reason']?.toString().trim() ?? '';
-          final statusLabel = switch (status) {
-            _ when projected => 'Lịch dự kiến · chưa tạo buổi',
-            'scheduled' when ended => 'Quá giờ · Chưa bắt đầu',
-            'in_progress' when ended => 'Quá giờ · Chưa hoàn tất',
-            _ => teacherStatus(status),
-          };
-
           Future<void> openEditor() async {
             final result = await teacherPush<bool>(
               context,
@@ -246,24 +210,24 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                   ),
                 ),
               ),
-            if (canComplete)
+            if (canAttend)
               (
-                Icons.check_circle_outline,
-                'Hoàn tất buổi dạy',
-                () async {
-                  final result = await teacherPush<bool>(
-                    context,
-                    TeacherCompleteSessionScreen(
-                      onAttendanceSaved: _markChanged,
-                      api: widget.api,
-                      classId: detail.id,
-                      sessionId: sessionId,
-                      className: detail.name,
-                      date: date,
-                    ),
-                  );
-                  if (result == true && mounted) _markChanged();
-                },
+                Icons.fact_check_outlined,
+                'Điểm danh',
+                () => teacherPush<Object?>(
+                  context,
+                  TeacherAttendanceScreen(
+                    onSaved: _markChanged,
+                    api: widget.api,
+                    classId: detail.id,
+                    sessionId: sessionId,
+                    title: detail.name,
+                    sessionDate: date,
+                    startTime: start,
+                    endTime: end,
+                    now: widget.now,
+                  ),
+                ),
               ),
             if (canJoin)
               (
@@ -300,35 +264,39 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               ),
             if (canAttend)
               (
-                Icons.fact_check_outlined,
-                'Điểm danh',
-                () => teacherPush<Object?>(
-                  context,
-                  TeacherAttendanceScreen(
-                    onSaved: _markChanged,
-                    api: widget.api,
-                    classId: detail.id,
-                    sessionId: sessionId,
-                    title: detail.name,
-                    sessionDate: date,
-                    startTime: start,
-                    endTime: end,
-                  ),
-                ),
+                Icons.notes_outlined,
+                'Nội dung đã dạy',
+                () async {
+                  final saved = await teacherPush<bool>(
+                    context,
+                    TeacherSessionNotesScreen(
+                      onAttendanceSaved: _markChanged,
+                      api: widget.api,
+                      classId: detail.id,
+                      sessionId: sessionId,
+                      className: detail.name,
+                      date: date,
+                      now: widget.now,
+                    ),
+                  );
+                  if (saved == true && mounted) _markChanged();
+                },
               ),
           ];
           final primary = actions.firstOrNull;
 
           final showsConfirmation =
-              completed || needsInfo || confirmStatus == 'confirmed';
+              needsInfo ||
+              confirmStatus == 'confirmed' ||
+              confirmStatus == 'pending';
           final hasContent =
               topic.isNotEmpty || notes.isNotEmpty || room.isNotEmpty;
           final notices = [
             if (cancelled && cancelReason.isNotEmpty)
               'Lý do hủy: $cancelReason',
             if (detail.archived) 'Lớp đã lưu trữ · Chỉ xem',
-            if (!projected && !cancelled && !completed && isAssistant)
-              'Chờ giáo viên chính hoàn tất',
+            if (canEdit && phase == TeacherSessionPhase.soon)
+              'Điểm danh mở lúc $start.',
             if (role == 'substitute')
               'Người dạy thay chỉ xem được buổi được giao.',
           ];
@@ -361,7 +329,11 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
           return RefreshIndicator(
             onRefresh: () async {
               _reload();
-              await _future;
+              try {
+                await _future;
+              } catch (_) {
+                // FutureBuilder đã hiện lỗi
+              }
             },
             child: SafeArea(
               top: false,
@@ -391,11 +363,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                                   ),
                                 ),
                               ),
-                              if (canEdit)
+                              if (canReschedule)
                                 PopupMenuButton<bool>(
                                   tooltip: 'Quản lý buổi học',
                                   iconColor: cs.onPrimaryContainer,
-                                  enabled: !_saving,
                                   onSelected: (cancel) {
                                     if (cancel) {
                                       _cancel(detail.name, schedule);
@@ -444,8 +415,8 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                             runSpacing: AppSpacing.xs,
                             children: [
                               TeacherSessionStatusLabel(
-                                label: statusLabel,
-                                status: status,
+                                label: phase.label,
+                                status: phase.name,
                               ),
                               if (role == 'main' ||
                                   role == 'substitute' ||
@@ -484,7 +455,12 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                           ],
                           if (hasContent) ...[
                             if (notices.isNotEmpty) AppSpacing.vGap8,
-                            Text('Nội dung buổi học', style: tt.titleSmall),
+                            Text(
+                              topic.isEmpty && notes.isNotEmpty
+                                  ? 'Nội dung đã dạy'
+                                  : 'Nội dung buổi học',
+                              style: tt.titleSmall,
+                            ),
                             if (topic.isNotEmpty) ...[
                               AppSpacing.vGap4,
                               Text(topic, style: tt.bodyLarge),
@@ -530,17 +506,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                       ),
                     ),
                   ],
-                  if (_error != null) ...[
-                    AppSpacing.vGap12,
-                    Text(
-                      'Chưa cập nhật được. ${teacherErrorMessage(_error!)}',
-                      style: tt.bodyMedium?.copyWith(color: cs.error),
-                    ),
-                  ],
                   if (primary != null) ...[
                     AppSpacing.vGap16,
                     FilledButton.icon(
-                      onPressed: _saving ? null : primary.$3,
+                      onPressed: primary.$3,
                       icon: Icon(primary.$1),
                       label: Text(primary.$2),
                     ),
@@ -558,7 +527,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                             leading: Icon(related[i].$1, color: cs.primary),
                             title: Text(related[i].$2),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: _saving ? null : related[i].$3,
+                            onTap: related[i].$3,
                           ),
                         ],
                       ],
@@ -572,6 +541,89 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
       ),
     ),
   );
+}
+
+class _CancelSessionDialog extends StatefulWidget {
+  const _CancelSessionDialog({required this.summary, required this.onCancel});
+  final String summary;
+  final Future<dynamic> Function(String reason) onCancel;
+
+  @override
+  State<_CancelSessionDialog> createState() => _CancelSessionDialogState();
+}
+
+class _CancelSessionDialogState extends State<_CancelSessionDialog> {
+  String _reason = '';
+  bool _busy = false;
+  Object? _error;
+
+  Future<void> _submit() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.onCancel(_reason.trim());
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = error;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return PopScope(
+      canPop: !_busy,
+      child: AlertDialog(
+        title: const Text('Hủy buổi dạy?'),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.summary),
+            AppSpacing.vGap12,
+            TextField(
+              maxLines: 3,
+              readOnly: _busy,
+              decoration: const InputDecoration(labelText: 'Lý do hủy'),
+              onChanged: (value) => setState(() => _reason = value),
+            ),
+            if (_error case final error?) ...[
+              AppSpacing.vGap12,
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  'Chưa hủy được buổi dạy. ${teacherErrorMessage(error)}',
+                  style: TextStyle(color: cs.error),
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context, false),
+            child: const Text('Giữ buổi'),
+          ),
+          FilledButton(
+            onPressed: _busy || _reason.trim().isEmpty ? null : _submit,
+            style: FilledButton.styleFrom(
+              backgroundColor: cs.error,
+              foregroundColor: cs.onError,
+            ),
+            child: Text(_busy ? 'Đang hủy…' : 'Hủy buổi dạy'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _SessionMeta extends StatelessWidget {

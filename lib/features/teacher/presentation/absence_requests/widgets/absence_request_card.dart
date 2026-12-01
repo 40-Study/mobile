@@ -72,9 +72,7 @@ class AbsenceRequestCard extends StatelessWidget {
               AppSpacing.vGap8,
               Text(
                 'Lý do: ${request.reason}',
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                style: tt.bodyMedium,
               ),
             ],
 
@@ -114,8 +112,10 @@ class AbsenceRequestCard extends StatelessWidget {
             // Action buttons (only for pending)
             if (request.isPending && !isLoading) ...[
               AppSpacing.vGap12,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
                   OutlinedButton(
                     onPressed: () => _showRejectDialog(context),
@@ -125,10 +125,9 @@ class AbsenceRequestCard extends StatelessWidget {
                     ),
                     child: const Text('Từ chối'),
                   ),
-                  const SizedBox(width: 12),
                   FilledButton(
                     onPressed: onApprove,
-                    child: const Text('Duyệt'),
+                    child: const Text('Xem và duyệt'),
                   ),
                 ],
               ),

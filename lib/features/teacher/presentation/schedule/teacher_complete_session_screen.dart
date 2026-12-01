@@ -6,10 +6,9 @@ import 'package:study/features/teacher/presentation/schedule/teacher_attendance_
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
 
-/// Màn hình hoàn tất buổi dạy (T06 theo spec).
-/// Hiển thị tóm tắt điểm danh, giờ được tính, ô nhập nội dung đã dạy.
-class TeacherCompleteSessionScreen extends StatefulWidget {
-  const TeacherCompleteSessionScreen({
+/// Nội dung đã dạy. Buổi tự hoàn tất theo giờ nên màn này chỉ ghi notes.
+class TeacherSessionNotesScreen extends StatefulWidget {
+  const TeacherSessionNotesScreen({
     super.key,
     required this.api,
     required this.classId,
@@ -17,7 +16,9 @@ class TeacherCompleteSessionScreen extends StatefulWidget {
     required this.className,
     required this.date,
     this.onAttendanceSaved,
+    this.now = DateTime.now,
   });
+  final DateTime Function() now;
 
   final TeacherApi api;
   final String classId;
@@ -27,12 +28,11 @@ class TeacherCompleteSessionScreen extends StatefulWidget {
   final VoidCallback? onAttendanceSaved;
 
   @override
-  State<TeacherCompleteSessionScreen> createState() =>
-      _TeacherCompleteSessionScreenState();
+  State<TeacherSessionNotesScreen> createState() =>
+      _TeacherSessionNotesScreenState();
 }
 
-class _TeacherCompleteSessionScreenState
-    extends State<TeacherCompleteSessionScreen> {
+class _TeacherSessionNotesScreenState extends State<TeacherSessionNotesScreen> {
   late Future<_SessionCompleteData> _future;
   final _notesController = TextEditingController();
   bool _saving = false;
@@ -140,32 +140,9 @@ class _TeacherCompleteSessionScreenState
     return endMin > startMin ? endMin - startMin : 0;
   }
 
-  Future<void> _complete(int unmarked) async {
+  Future<void> _save() async {
     if (_saving) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xác nhận hoàn tất?'),
-        content: Text(
-          unmarked > 0
-              ? 'Còn $unmarked học viên chưa điểm danh. Bạn vẫn muốn hoàn tất buổi dạy?'
-              : 'Buổi học sẽ được ghi nhận là đã hoàn tất.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Quay lại'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Xác nhận hoàn tất'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
+    final notes = _notesController.text;
     setState(() {
       _saving = true;
       _error = null;
@@ -174,15 +151,18 @@ class _TeacherCompleteSessionScreenState
     try {
       await widget.api.put(
         '/classes/${widget.classId}/sessions/${widget.sessionId}',
-        data: {'status': 'completed', 'notes': _notesController.text},
+        data: {'notes': notes},
       );
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Đã hoàn tất buổi dạy.')));
-      Navigator.pop(context, true);
+      ).showSnackBar(const SnackBar(content: Text('Đã lưu nội dung đã dạy.')));
+      setState(() => _savedNotes = notes);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.pop(context, true);
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
@@ -203,6 +183,7 @@ class _TeacherCompleteSessionScreenState
           context: context,
           builder: (dialog) => AlertDialog(
             title: const Text('Bỏ nội dung chưa lưu?'),
+            content: const Text('Nội dung đã nhập sẽ bị mất.'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialog, false),
@@ -218,7 +199,7 @@ class _TeacherCompleteSessionScreenState
         if (discard == true && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Hoàn tất buổi dạy')),
+        appBar: AppBar(title: const Text('Nội dung đã dạy')),
         body: FutureBuilder<_SessionCompleteData>(
           future: _future,
           builder: (context, snapshot) {
@@ -230,8 +211,7 @@ class _TeacherCompleteSessionScreenState
                 }),
               );
             }
-            if (snapshot.connectionState != ConnectionState.done ||
-                !snapshot.hasData) {
+            if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
 
@@ -241,11 +221,8 @@ class _TeacherCompleteSessionScreenState
             final dateLabel = date == null
                 ? widget.date
                 : DateFormat('dd/MM/yyyy').format(date);
-            if (status == 'completed' || status == 'cancelled') {
-              final message = status == 'completed'
-                  ? 'Buổi dạy đã hoàn tất.'
-                  : 'Buổi dạy đã được hủy.';
-              return Center(child: Text(message));
+            if (status == 'cancelled') {
+              return const Center(child: Text('Buổi dạy đã được hủy.'));
             }
             final hours = data.duration ~/ 60;
             final mins = data.duration % 60;
@@ -332,16 +309,14 @@ class _TeacherCompleteSessionScreenState
                         Container(
                           padding: AppSpacing.paddingMd,
                           decoration: BoxDecoration(
-                            color: AchievementColors.yellow.withValues(
-                              alpha: 0.1,
-                            ),
+                            color: cs.tertiaryContainer,
                             borderRadius: AppRadius.borderSm,
                           ),
                           child: Row(
                             children: [
                               Icon(
                                 Icons.warning_amber_outlined,
-                                color: AchievementColors.yellow,
+                                color: cs.onTertiaryContainer,
                                 size: 20,
                               ),
                               AppSpacing.hGap8,
@@ -349,7 +324,7 @@ class _TeacherCompleteSessionScreenState
                                 child: Text(
                                   'Còn ${data.unmarked} học viên chưa điểm danh',
                                   style: tt.bodySmall?.copyWith(
-                                    color: AchievementColors.yellow,
+                                    color: cs.onTertiaryContainer,
                                   ),
                                 ),
                               ),
@@ -357,33 +332,33 @@ class _TeacherCompleteSessionScreenState
                           ),
                         ),
                       ],
-                      if (data.unmarked > 0)
-                        TextButton(
-                          onPressed: _saving
-                              ? null
-                              : () async {
-                                  await teacherPush<void>(
-                                    context,
-                                    TeacherAttendanceScreen(
-                                      onSaved: widget.onAttendanceSaved,
-                                      api: widget.api,
-                                      classId: widget.classId,
-                                      sessionId: widget.sessionId,
-                                      title: widget.className,
-                                      sessionDate: widget.date,
-                                      startTime: data.session['start_time']
-                                          ?.toString(),
-                                      endTime: data.session['end_time']
-                                          ?.toString(),
-                                    ),
-                                  );
-                                  if (mounted)
-                                    setState(() {
-                                      _future = _load();
-                                    });
-                                },
-                          child: const Text('Điểm danh'),
-                        ),
+                      TextButton(
+                        onPressed: _saving
+                            ? null
+                            : () async {
+                                await teacherPush<void>(
+                                  context,
+                                  TeacherAttendanceScreen(
+                                    onSaved: widget.onAttendanceSaved,
+                                    api: widget.api,
+                                    classId: widget.classId,
+                                    sessionId: widget.sessionId,
+                                    title: widget.className,
+                                    sessionDate: widget.date,
+                                    startTime: data.session['start_time']
+                                        ?.toString(),
+                                    endTime: data.session['end_time']
+                                        ?.toString(),
+                                    now: widget.now,
+                                  ),
+                                );
+                                if (mounted)
+                                  setState(() {
+                                    _future = _load();
+                                  });
+                              },
+                        child: const Text('Xem / sửa điểm danh'),
+                      ),
                       AppSpacing.vGap24,
 
                       // Notes input
@@ -431,12 +406,8 @@ class _TeacherCompleteSessionScreenState
                     child: SizedBox(
                       width: double.infinity,
                       child: FilledButton(
-                        onPressed: _saving
-                            ? null
-                            : () => _complete(data.unmarked),
-                        child: Text(
-                          _saving ? 'Đang xử lý...' : 'Xác nhận hoàn tất',
-                        ),
+                        onPressed: _saving || !_dirty ? null : _save,
+                        child: Text(_saving ? 'Đang lưu…' : 'Lưu nội dung'),
                       ),
                     ),
                   ),
@@ -498,19 +469,13 @@ class _AttendanceSummaryCard extends StatelessWidget {
         borderRadius: AppRadius.borderMd,
         border: Border.all(color: cs.outlineVariant),
       ),
-      child: Row(
+      child: Wrap(
+        spacing: AppSpacing.xl,
+        runSpacing: AppSpacing.md,
         children: [
-          _StatItem(
-            label: 'Có mặt',
-            value: present,
-            color: AchievementColors.green,
-          ),
-          _StatItem(
-            label: 'Muộn',
-            value: late,
-            color: AchievementColors.yellow,
-          ),
-          _StatItem(label: 'Vắng', value: absent, color: AchievementColors.red),
+          _StatItem(label: 'Có mặt', value: present, color: cs.secondary),
+          _StatItem(label: 'Muộn', value: late, color: cs.onTertiaryContainer),
+          _StatItem(label: 'Vắng', value: absent, color: cs.error),
           if (excused > 0)
             _StatItem(
               label: 'Có phép',
@@ -544,22 +509,18 @@ class _StatItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
 
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            '$value',
-            style: tt.headlineSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$value',
+          style: tt.headlineSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
           ),
-          Text(
-            label,
-            style: tt.labelSmall?.copyWith(color: color.withValues(alpha: 0.8)),
-          ),
-        ],
-      ),
+        ),
+        Text(label, style: tt.labelSmall?.copyWith(color: color)),
+      ],
     );
   }
 }

@@ -199,7 +199,7 @@ class _TeacherShellState extends State<TeacherShell> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,
-      backgroundColor: teacherScheduleCardColor(context),
+      backgroundColor: colorScheme.surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -207,7 +207,6 @@ class _TeacherShellState extends State<TeacherShell> {
       builder: (context) => StatefulBuilder(
         builder: (context, update) {
           final theme = Theme.of(context);
-          final dark = theme.brightness == Brightness.dark;
           final query = search.toLowerCase();
           return Padding(
             padding: EdgeInsets.only(
@@ -226,9 +225,7 @@ class _TeacherShellState extends State<TeacherShell> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: dark
-                              ? colorScheme.outline
-                              : const Color(0xFFCBD5E1),
+                          color: colorScheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -239,13 +236,8 @@ class _TeacherShellState extends State<TeacherShell> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: dark
-                            ? colorScheme.surfaceContainer
-                            : const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: teacherScheduleBorder(context),
-                        ),
+                        color: colorScheme.surfaceContainerLow,
+                        borderRadius: AppRadius.borderMd,
                       ),
                       child: const Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,9 +337,7 @@ class _TeacherShellState extends State<TeacherShell> {
                     height: 32,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
-                      color: theme.brightness == Brightness.light
-                          ? const Color(0xFFF1F5F9)
-                          : theme.colorScheme.surfaceContainerHighest,
+                      color: theme.colorScheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
@@ -537,9 +527,7 @@ class _TeacherShellState extends State<TeacherShell> {
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
         child: Scaffold(
-          backgroundColor: _index == 0
-              ? teacherScheduleBackground(context)
-              : cs.surface,
+          backgroundColor: cs.surface,
           body: SafeArea(
             bottom: wide,
             child: Column(
@@ -709,22 +697,19 @@ class _WorkplaceChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
-    final blue = dark ? theme.colorScheme.primary : teacherScheduleBlue;
-    final tint = dark
-        ? theme.colorScheme.primaryContainer
-        : teacherSchedulePaleBlue;
+    final blue = theme.colorScheme.primary;
+    final tint = theme.colorScheme.primaryContainer;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         selected: selected,
         button: true,
         child: Material(
-          color: selected ? tint : teacherScheduleCardColor(context),
+          color: selected ? tint : theme.colorScheme.surfaceContainerLowest,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.borderMd,
             side: BorderSide(
-              color: selected ? blue : teacherScheduleBorder(context),
+              color: selected ? blue : theme.colorScheme.outline,
               width: selected ? 1.2 : 1,
             ),
           ),
@@ -741,7 +726,7 @@ class _WorkplaceChoice extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selected
-                          ? teacherScheduleCardColor(context)
+                          ? theme.colorScheme.surfaceContainerLowest
                           : tint,
                       borderRadius: BorderRadius.circular(10),
                     ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:study/theme/theme.dart';
 
 import '../../data/teacher_core.dart';
+import '../../data/teacher_session_phase.dart';
+import '../widgets/teacher_attendance_strip.dart';
 import '../widgets/teacher_expandable_calendar.dart';
 import 'teacher_session_row.dart';
 
@@ -43,9 +46,8 @@ class TeacherScheduleTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = Theme.of(context).brightness == Brightness.light
-        ? const Color(0xFFCBD5E1)
-        : Theme.of(context).colorScheme.outlineVariant;
+    final cs = Theme.of(context).colorScheme;
+    final lineColor = cs.surfaceContainerHighest;
     final visible = rows.toSet();
     final hidden = daySessions
         .where((session) => !visible.contains(session))
@@ -82,13 +84,8 @@ class TeacherScheduleTimeline extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(56, 2, 0, 8),
                   child: Text(
-                    '··· Nghỉ ${_durationLabel(gap)} ···',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: Theme.of(context).brightness == Brightness.light
-                          ? const Color(0xFF94A3B8)
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                    'Nghỉ ${_durationLabel(gap)}',
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
               ],
@@ -121,9 +118,9 @@ class TeacherScheduleTimeline extends StatelessWidget {
                 height: 8,
                 width: 8,
                 decoration: BoxDecoration(
-                  color: hollow ? teacherScheduleCardColor(context) : dot.color,
+                  color: hollow ? cs.surface : dot.color(cs),
                   border: hollow
-                      ? Border.all(color: dot.color, width: 1.5)
+                      ? Border.all(color: dot.color(cs), width: 1.5)
                       : null,
                   shape: BoxShape.circle,
                 ),
@@ -197,10 +194,14 @@ class TeacherTimelineCard extends StatelessWidget {
     required this.onDetails,
     required this.onPreview,
     this.onAttendance,
-    this.onComplete,
     this.onJoin,
     this.heroLabel,
+    this.attendance,
+    this.attendanceFailed = false,
   });
+
+  final TeacherAttendanceCounts? attendance;
+  final bool attendanceFailed;
 
   final TeacherOccurrence session;
   final DateTime now;
@@ -209,26 +210,27 @@ class TeacherTimelineCard extends StatelessWidget {
   final VoidCallback onDetails;
   final VoidCallback onPreview;
   final VoidCallback? onAttendance;
-  final VoidCallback? onComplete;
   final VoidCallback? onJoin;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hero = heroLabel != null;
-    final completed = dot == TeacherCalendarDot.completed;
+    final phase = session.phase(now);
     final topic = session.topic.trim();
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.borderLg,
       side: BorderSide(
-        color: hero ? teacherScheduleBlue : teacherScheduleBorder(context),
-        width: hero ? 1.5 : 1,
+        color: _border(theme.colorScheme, phase),
+        width: phase == TeacherSessionPhase.live ? 1.5 : 1,
       ),
     );
     return Card(
       margin: EdgeInsets.zero,
-      elevation: hero ? 2 : 0,
-      color: teacherScheduleCardColor(context),
+      elevation: 0,
+      color: hero
+          ? theme.colorScheme.primaryContainer
+          : theme.colorScheme.surfaceContainerLowest,
       surfaceTintColor: Colors.transparent,
       shape: shape,
       clipBehavior: Clip.antiAlias,
@@ -236,79 +238,80 @@ class TeacherTimelineCard extends StatelessWidget {
         onTap: onDetails,
         onLongPress: onPreview,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(hero ? 16 : 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (hero) ...[
+                TeacherSessionStatusLabel(
+                  label: heroLabel!,
+                  status: phase.name,
+                ),
+                AppSpacing.vGap8,
                 Text(
-                  '● $heroLabel',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.brightness == Brightness.light
-                        ? teacherScheduleBlue
-                        : theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+                  '${session.start} – ${session.end}',
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(height: 4),
+                AppSpacing.vGap4,
               ],
-              if (completed)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: _className(theme)),
-                    const SizedBox(width: 8),
-                    const Flexible(
-                      child: TeacherSessionStatusLabel(
-                        label: 'Hoàn thành',
-                        status: 'completed',
-                      ),
-                    ),
-                  ],
-                )
-              else
-                _className(theme),
+              _className(theme),
               if (topic.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   topic,
-                  style: theme.textTheme.bodyMedium,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: hero ? theme.colorScheme.onPrimaryContainer : null,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
-              if ((!hero && !completed && dot != TeacherCalendarDot.upcoming) ||
-                  session.projected ||
-                  dot == TeacherCalendarDot.unmarked ||
-                  session.json['hour_confirmation_status'] == 'needs_info') ...[
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    if (!completed &&
-                            !hero &&
-                            dot != TeacherCalendarDot.upcoming ||
-                        session.projected)
-                      TeacherSessionStatusLabel(
-                        label: teacherSessionStateLabel(session, now: now),
-                        status: session.status,
-                      ),
-                    if (dot == TeacherCalendarDot.unmarked)
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  if (!hero || session.projected)
+                    TeacherSessionStatusLabel.phase(phase),
+                  if (phase.started)
+                    if (attendance case final counts?)
+                      if (!counts.complete)
+                        TeacherSessionStatusLabel(
+                          label: counts.marked == 0
+                              ? 'Chưa điểm danh'
+                              : 'Còn ${counts.missing} chưa điểm danh',
+                          status: 'unmarked',
+                        )
+                      else
+                        const SizedBox.shrink()
+                    else if (attendanceFailed)
                       const TeacherSessionStatusLabel(
-                        label: 'Chưa điểm danh',
-                        status: 'unmarked',
+                        label: 'Chưa kiểm tra được điểm danh',
+                        status: 'unknown',
                       ),
-                    if (session.json['hour_confirmation_status'] ==
-                        'needs_info')
-                      const TeacherSessionStatusLabel(
-                        label: 'Cần bổ sung',
-                        status: 'needs_info',
-                      ),
-                  ],
-                ),
-              ],
-              if (hero || onComplete != null) ...[
+                  if (session.json['hour_confirmation_status'] == 'needs_info')
+                    const TeacherSessionStatusLabel(
+                      label: 'Cần bổ sung',
+                      status: 'needs_info',
+                    ),
+                ],
+              ),
+              if (phase.started)
+                if (attendance case final counts?
+                    when counts.total > 0 && (hero || !counts.complete)) ...[
+                  AppSpacing.vGap12,
+                  TeacherAttendanceStrip(
+                    counts: counts,
+                    foreground: hero
+                        ? theme.colorScheme.onPrimaryContainer
+                        : null,
+                  ),
+                ],
+              if (hero || onAttendance != null) ...[
                 const SizedBox(height: 8),
                 _actions(theme),
               ],
@@ -319,66 +322,52 @@ class TeacherTimelineCard extends StatelessWidget {
     );
   }
 
-  Widget _actions(ThemeData theme) {
-    final dark = theme.brightness == Brightness.dark;
-    final colors = theme.colorScheme;
-    final labelStyle = theme.textTheme.labelMedium?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
-    final secondaryStyle = TextButton.styleFrom(
-      backgroundColor: Colors.transparent,
-      foregroundColor: dark ? colors.onSurfaceVariant : const Color(0xFF475569),
-      minimumSize: const Size(48, 36),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      textStyle: labelStyle,
-      tapTargetSize: MaterialTapTargetSize.padded,
-      visualDensity: VisualDensity.standard,
-    );
+  // Viền theo DONE-02; "outline" quá mờ nên buổi xa dùng onSurfaceVariant
+  Color _border(ColorScheme cs, TeacherSessionPhase phase) => switch (phase) {
+    TeacherSessionPhase.soon || TeacherSessionPhase.live => cs.primary,
+    TeacherSessionPhase.done when attendance?.complete ?? false => cs.secondary,
+    TeacherSessionPhase.done when attendance != null => cs.tertiary,
+    _ => cs.onSurfaceVariant.withValues(alpha: 0.4),
+  };
 
-    return Wrap(
-      spacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
+  Widget _actions(ThemeData theme) {
+    final secondary = TextButton.styleFrom(
+      foregroundColor: heroLabel != null
+          ? theme.colorScheme.onPrimaryContainer
+          : theme.colorScheme.primary,
+      minimumSize: const Size(48, 48),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (onComplete != null)
-          FilledButton(onPressed: onComplete, child: const Text('Hoàn tất')),
         if (onAttendance != null)
-          FilledButton(
-            onPressed: onAttendance,
-            style: FilledButton.styleFrom(
-              backgroundColor: dark
-                  ? colors.primaryContainer
-                  : teacherSchedulePaleBlue,
-              foregroundColor: dark
-                  ? colors.onPrimaryContainer
-                  : const Color(0xFF1D4ED8),
-              minimumSize: const Size(48, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              textStyle: labelStyle,
-              tapTargetSize: MaterialTapTargetSize.padded,
-              visualDensity: VisualDensity.standard,
-            ),
-            child: const Text('Điểm danh ngay'),
-          ),
-        TextButton(
-          onPressed: onDetails,
-          style: secondaryStyle,
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
+          heroLabel != null
+              ? FilledButton.icon(
+                  onPressed: onAttendance,
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('Điểm danh ngay'),
+                )
+              : FilledButton.tonal(
+                  onPressed: onAttendance,
+                  child: const Text('Điểm danh ngay'),
+                ),
+        if (heroLabel != null)
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
             children: [
-              Flexible(child: Text('Chi tiết')),
-              SizedBox(width: 4),
-              Icon(Icons.chevron_right, size: 16),
+              if (onJoin != null)
+                TextButton.icon(
+                  onPressed: onJoin,
+                  style: secondary,
+                  icon: const Icon(Icons.videocam_outlined),
+                  label: const Text('Vào phòng'),
+                ),
+              TextButton(
+                onPressed: onDetails,
+                style: secondary,
+                child: const Text('Chi tiết'),
+              ),
             ],
-          ),
-        ),
-        if (onJoin != null)
-          TextButton(
-            onPressed: onJoin,
-            style: secondaryStyle,
-            child: const Text('Vào phòng'),
           ),
       ],
     );
@@ -388,6 +377,9 @@ class TeacherTimelineCard extends StatelessWidget {
     session.classData.name,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
-    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+    style: theme.textTheme.titleMedium?.copyWith(
+      color: heroLabel != null ? theme.colorScheme.onPrimaryContainer : null,
+      fontWeight: FontWeight.w700,
+    ),
   );
 }

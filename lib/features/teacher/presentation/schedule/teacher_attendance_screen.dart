@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_session_phase.dart';
 import 'package:study/features/teacher/presentation/widgets/student_attendance_tile.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_attendance_strip.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_bottom_bar.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
-import 'package:study/theme/app_spacing.dart';
+import 'package:study/theme/theme.dart';
 
 class TeacherAttendanceScreen extends StatefulWidget {
   const TeacherAttendanceScreen({
@@ -42,6 +45,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   bool get _dirty => _edits().isNotEmpty;
   bool _saving = false;
   bool _leavePromptOpen = false;
+  // Dòng server đổi khi đang sửa; phải chọn trước khi ghi
+  final _conflicts = <String>{};
   Object? _error;
   String _search = '';
 
@@ -56,7 +61,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       teacherPayload(await widget.api.get('/classes/${widget.classId}')),
     );
     if (!detail.canManage) {
-      throw StateError('Lớp chỉ đọc hoặc bạn không có quyền điểm danh.');
+      throw const FormatException(
+        'Lớp chỉ đọc hoặc bạn không có quyền điểm danh.',
+      );
     }
     final session = teacherPayload(
       await widget.api.get(
@@ -72,7 +79,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         'Chỉ có thể điểm danh từ giờ bắt đầu buổi học.',
       );
     }
-    if (!['scheduled', 'in_progress'].contains(session['status']) ||
+    if (![
+          'scheduled',
+          'in_progress',
+          'completed',
+        ].contains(session['status']) ||
         session['teacher_role'] == 'assistant') {
       throw const FormatException(
         'Buổi học hiện không cho phép sửa điểm danh.',
@@ -135,8 +146,14 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     var writeAttempted = false;
     try {
       final path = '/sessions/${widget.sessionId}/attendances';
-      await _reconcile();
+      await _reconcile(detectConflicts: true);
       if (!mounted) return false;
+      if (_conflicts.isNotEmpty) {
+        throw FormatException(
+          '${_conflicts.length} học viên vừa được cập nhật ở nơi khác. '
+          'Chọn kết quả muốn giữ rồi lưu lại.',
+        );
+      }
       final pending = _edits().entries.where(
         (entry) => ids.contains(entry.key),
       );
@@ -193,12 +210,13 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     }
   }
 
-  Future<void> _reconcile() async {
+  Future<void> _reconcile({bool detectConflicts = false}) async {
     final fresh = teacherList(
       await widget.api.get('/sessions/${widget.sessionId}/attendances'),
     );
     if (!mounted) return;
     final edits = _edits();
+    final before = Map.of(_saved);
     setState(() {
       _saved
         ..clear()
@@ -212,6 +230,15 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 }),
               ),
         );
+      if (detectConflicts) {
+        for (final id in edits.keys) {
+          final server = _saved[id]?['status'];
+          if (server != before[id]?['status'] &&
+              server != _draft[id]?['status']) {
+            _conflicts.add(id);
+          }
+        }
+      }
       final merged = Map.of(_saved);
       for (final entry in edits.entries) {
         final basis = _saved[entry.key] ?? _draft[entry.key]!;
@@ -228,7 +255,6 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     _leavePromptOpen = true;
     final decision = await showDialog<String>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (context) => const _UnsavedAttendanceDialog(),
     );
     _leavePromptOpen = false;
@@ -238,10 +264,75 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         _draft
           ..clear()
           ..addAll(_saved);
+        _conflicts.clear();
         _error = null;
       });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Đã khôi phục điểm danh đã lưu. Nhấn Quay lại để rời.'),
+        ),
+      );
     } else if (decision == 'save' && await _save(await _future) && mounted) {
       Navigator.pop(context);
+    }
+  }
+
+  void _resolve(String id, {required bool keepServer}) => setState(() {
+    _conflicts.remove(id);
+    if (keepServer) {
+      final saved = _saved[id];
+      saved == null ? _draft.remove(id) : _draft[id] = Map.of(saved);
+    }
+    if (_conflicts.isEmpty) _error = null;
+  });
+
+  Widget _conflictNotice(String id, String name) {
+    final cs = Theme.of(context).colorScheme;
+    String label(Object? status) =>
+        AttendanceStatusX.fromApi(status?.toString()).label;
+    final server = label(_saved[id]?['status']);
+    final mine = label(_draft[id]?['status']);
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: cs.tertiaryContainer,
+        borderRadius: AppRadius.borderMd,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$name vừa được cập nhật thành $server.',
+            style: TextStyle(color: cs.onTertiaryContainer),
+          ),
+          Wrap(
+            children: [
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () => _resolve(id, keepServer: true),
+                child: Text('Giữ $server'),
+              ),
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () => _resolve(id, keepServer: false),
+                child: Text('Đổi thành $mine'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Chạm lại trạng thái chưa lưu để về "Chưa đánh dấu"
+  void _toggle(String id, String status) {
+    if (_draft[id]?['status'] != status) {
+      _set(id, status);
+    } else if (!_saved.containsKey(id)) {
+      setState(() => _draft.remove(id));
     }
   }
 
@@ -255,34 +346,20 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     });
   }
 
-  Future<void> _markAll(List<Map<String, dynamic>> students) async {
-    if (_saving || students.isEmpty) return;
-    if (_draft.values.any((row) => row['status'] != 'present')) {
-      final yes = await showDialog<bool>(
-        context: context,
-        builder: (dialog) => AlertDialog(
-          title: const Text('Ghi đè điểm danh đã chọn?'),
-          content: const Text(
-            'Các trạng thái đã đánh dấu sẽ chuyển thành Có mặt. Thay đổi chỉ được ghi nhận khi bạn bấm Lưu.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('Hủy'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Đánh dấu tất cả'),
-            ),
-          ],
-        ),
-      );
-      if (yes != true || !mounted) return;
-    }
-    if (!mounted) return;
+  // Chỉ điền bạn chưa đánh dấu, không đè Vắng/Muộn/Có phép
+  void _markAll(List<Map<String, dynamic>> students) {
+    if (_saving) return;
+    final added = [
+      for (final student in students)
+        if (student['student_id']?.toString() case final String id
+            when AttendanceStatusX.fromApi(_draft[id]?['status']?.toString()) ==
+                AttendanceStatus.unmarked)
+          id,
+    ];
+    if (added.isEmpty) return;
+    final previous = {for (final id in added) id: _draft[id]};
     setState(() {
-      for (final student in students) {
-        final id = '${student['student_id']}';
+      for (final id in added) {
         _draft[id] = {
           'student_id': id,
           'status': 'present',
@@ -290,6 +367,32 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         };
       }
     });
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Đã đánh dấu có mặt ${added.length} bạn. Chưa lưu.'),
+          action: SnackBarAction(
+            label: 'Hoàn tác',
+            onPressed: () {
+              if (!mounted || _saving) return;
+              setState(() {
+                for (final entry in previous.entries) {
+                  // Giữ dòng giáo viên đã sửa hoặc đã lưu sau đó
+                  if (_saved.containsKey(entry.key) ||
+                      _draft[entry.key]?['status'] != 'present') {
+                    continue;
+                  }
+                  final old = entry.value;
+                  old == null
+                      ? _draft.remove(entry.key)
+                      : _draft[entry.key] = old;
+                }
+              });
+            },
+          ),
+        ),
+      );
   }
 
   String _studentName(Map<String, dynamic> student) =>
@@ -318,7 +421,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     final username = '${student['user_name'] ?? ''}'.trim();
     return username.isNotEmpty && username != _studentName(student)
         ? username
-        : 'Mã học viên ${student['student_id']}';
+        : '';
   }
 
   Future<void> _editNote(String id, String name) async {
@@ -336,6 +439,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Ghi chú · $name'),
+        scrollable: true,
         content: TextFormField(
           initialValue: draftNote,
           maxLines: 4,
@@ -363,17 +467,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = cs.brightness == Brightness.dark;
-    final background = isDark ? cs.surface : const Color(0xFFF4F6F9);
-    const brandBlue = Color(0xFF2563EB);
     final scheduleLabel = _scheduleLabel;
     Widget page({required Widget body, Widget? footer}) => Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
-        title: const Text('Điểm danh'),
-        backgroundColor: background,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Điểm danh')),
       body: body,
       bottomNavigationBar: footer,
     );
@@ -400,15 +496,18 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
             return page(body: const Center(child: CircularProgressIndicator()));
           }
           final students = snapshot.data!;
-          final marked = students.where((student) {
-            final id = student['student_id']?.toString();
-            final status = AttendanceStatusX.fromApi(
-              _draft[id]?['status']?.toString(),
-            );
-            return status != AttendanceStatus.unmarked;
-          }).length;
+          int countOf(AttendanceStatus status) => students
+              .where(
+                (student) =>
+                    AttendanceStatusX.fromApi(
+                      _draft[student['student_id']?.toString()]?['status']
+                          ?.toString(),
+                    ) ==
+                    status,
+              )
+              .length;
+          final marked = students.length - countOf(AttendanceStatus.unmarked);
           final progress = '$marked/${students.length}';
-          final isComplete = students.isNotEmpty && marked == students.length;
           final dirty = _dirty;
           final showSearch = students.length >= _searchThreshold;
           final filtered = !showSearch || _search.isEmpty
@@ -422,219 +521,153 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                       ).toLowerCase().contains(_search);
                 }).toList();
           return page(
-            body: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        widget.title.replaceAll(' · ', ' • '),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: isDark
-                              ? cs.onSurface
-                              : const Color(0xFF0F172A),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      if (scheduleLabel.isNotEmpty) ...[
-                        AppSpacing.vGap4,
-                        Text(
-                          scheduleLabel,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: isDark
-                                ? cs.onSurfaceVariant
-                                : const Color(0xFF64748B),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                      AppSpacing.vGap4,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '$progress học viên đã điểm danh'
-                              '${dirty ? ' · Chưa lưu' : ''}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: dirty ? cs.primary : cs.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          AppSpacing.hGap8,
-                          Flexible(
-                            child: TextButton(
-                              onPressed: _saving || students.isEmpty
-                                  ? null
-                                  : () => _markAll(students),
-                              style: TextButton.styleFrom(
-                                foregroundColor: isDark
-                                    ? cs.primary
-                                    : brandBlue,
-                                backgroundColor: isDark
-                                    ? cs.primaryContainer
-                                    : const Color(0xFFEFF6FF),
-                                minimumSize: const Size(0, 30),
-                                visualDensity: VisualDensity.standard,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(8),
-                                  ),
-                                ),
-                                textStyle: theme.textTheme.labelMedium
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12.5,
-                                    ),
-                              ),
-                              child: const Text(
-                                'Đánh dấu cả lớp có mặt',
-                                textAlign: TextAlign.end,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      AppSpacing.vGap4,
-                      LinearProgressIndicator(
-                        value: students.isEmpty ? 0 : marked / students.length,
-                        semanticsLabel: 'Tiến độ điểm danh',
-                        color: isComplete ? const Color(0xFF16A34A) : brandBlue,
-                        minHeight: 4,
-                        trackGap: 0,
-                        stopIndicatorRadius: 0,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(2),
-                        ),
-                      ),
-                      if (showSearch) ...[
-                        AppSpacing.vGap12,
-                        TextField(
-                          onChanged: (value) => setState(
-                            () => _search = value.trim().toLowerCase(),
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Tìm học viên',
-                            prefixIcon: Icon(Icons.search),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      'Chưa xác nhận lưu được.\n'
-                      '${teacherErrorMessage(_error!)}',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: students.isEmpty
-                      ? const Center(child: Text('Lớp chưa có học viên.'))
-                      : filtered.isEmpty
-                      ? const Center(child: Text('Không tìm thấy học viên.'))
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.xs,
-                            AppSpacing.lg,
-                            AppSpacing.sm,
-                          ),
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          itemCount: filtered.length,
-                          separatorBuilder: (_, _) => AppSpacing.vGap8,
-                          itemBuilder: (context, index) {
-                            final row = filtered[index];
-                            final id = row['student_id'].toString();
-                            final name = _studentName(row);
-                            final status = _draft[id]?['status']?.toString();
-                            return StudentAttendanceTile(
-                              name: name,
-                              identifier: _studentIdentifier(row),
-                              status: AttendanceStatusX.fromApi(status),
-                              note: _draft[id]?['note']?.toString(),
-                              isDisabled: _saving,
-                              onStatusChanged: (value) {
-                                if (value.apiValue != status) {
-                                  _set(id, value.apiValue);
-                                }
-                              },
-                              onNoteEdit: () => _editNote(id, name),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            ),
-            footer: DecoratedBox(
-              decoration: BoxDecoration(
-                color: isDark ? cs.surface : Colors.white,
-                border: Border(
-                  top: BorderSide(
-                    color: isDark ? cs.outlineVariant : const Color(0xFFE2E8F0),
-                  ),
-                ),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
+            body: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPadding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.sm,
                     AppSpacing.lg,
                     AppSpacing.md,
                   ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _saving || (marked == 0 && !dirty)
-                          ? null
-                          : () => _save(students),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: brandBlue,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(0, 46),
-                        visualDensity: VisualDensity.standard,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.sm,
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          widget.title.replaceAll(' · ', ' • '),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        if (scheduleLabel.isNotEmpty)
+                          Text(
+                            scheduleLabel,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        AppSpacing.vGap16,
+                        TeacherAttendanceStrip(
+                          detailed: true,
+                          counts: TeacherAttendanceCounts(
+                            total: students.length,
+                            present: countOf(AttendanceStatus.present),
+                            late: countOf(AttendanceStatus.late),
+                            excused: countOf(AttendanceStatus.excused),
+                            absent: countOf(AttendanceStatus.absent),
+                          ),
                         ),
-                        textStyle: theme.textTheme.labelLarge?.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      child: Text(
-                        _saving ? 'Đang lưu…' : 'Lưu điểm danh ($progress)',
-                      ),
+                        if (marked < students.length) ...[
+                          AppSpacing.vGap8,
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed: _saving
+                                  ? null
+                                  : () => _markAll(students),
+                              icon: const Icon(Icons.done_all),
+                              label: Text(
+                                marked == 0
+                                    ? 'Đánh dấu cả lớp có mặt'
+                                    : 'Có mặt ${students.length - marked} bạn còn lại',
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (showSearch) ...[
+                          AppSpacing.vGap12,
+                          TextField(
+                            onChanged: (value) => setState(
+                              () => _search = value.trim().toLowerCase(),
+                            ),
+                            decoration: const InputDecoration(
+                              labelText: 'Tìm học viên',
+                              prefixIcon: Icon(Icons.search),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
-              ),
+                if (filtered.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text(
+                        students.isEmpty
+                            ? 'Lớp chưa có học viên.'
+                            : 'Không tìm thấy học viên.',
+                      ),
+                    ),
+                  )
+                else
+                  DecoratedSliver(
+                    decoration: BoxDecoration(color: cs.surfaceContainerLowest),
+                    sliver: SliverList.separated(
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const Divider(
+                        height: 1,
+                        indent: AppSpacing.lg,
+                        endIndent: AppSpacing.lg,
+                      ),
+                      itemBuilder: (context, index) {
+                        final row = filtered[index];
+                        final id = row['student_id'].toString();
+                        final name = _studentName(row);
+                        final status = _draft[id]?['status']?.toString();
+                        final tile = StudentAttendanceTile(
+                          name: name,
+                          identifier: _studentIdentifier(row).isEmpty
+                              ? null
+                              : _studentIdentifier(row),
+                          status: AttendanceStatusX.fromApi(status),
+                          note: _draft[id]?['note']?.toString(),
+                          isDisabled: _saving,
+                          onStatusChanged: (value) =>
+                              _toggle(id, value.apiValue),
+                          onNoteEdit: () => _editNote(id, name),
+                        );
+                        if (!_conflicts.contains(id)) return tile;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [_conflictNotice(id, name), tile],
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+            footer: TeacherBottomBar(
+              children: [
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        'Chưa xác nhận lưu được.\n'
+                        '${teacherErrorMessage(_error!)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: cs.error,
+                        ),
+                      ),
+                    ),
+                  )
+                else if (dirty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Text('Chưa lưu', style: theme.textTheme.bodySmall),
+                  ),
+                FilledButton(
+                  onPressed: _saving || (marked == 0 && !dirty)
+                      ? null
+                      : () => _save(students),
+                  child: Text(
+                    _saving ? 'Đang lưu…' : 'Lưu điểm danh ($progress)',
+                  ),
+                ),
+              ],
             ),
           );
         },
@@ -648,120 +681,49 @@ class _UnsavedAttendanceDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const titleColor = Color(0xFF0F172A);
-    const textColor = Color(0xFF64748B);
-    const buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(10)),
-    );
-    final textTheme = Theme.of(context).textTheme;
-    final actionText = textTheme.labelLarge?.copyWith(
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-    );
-
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return Dialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+      insetPadding: AppSpacing.paddingXl,
       constraints: const BoxConstraints(maxWidth: 400),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(20)),
-      ),
       child: SingleChildScrollView(
         padding: AppSpacing.paddingXl,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Center(
-              child: CircleAvatar(
-                radius: 24,
-                backgroundColor: Color(0xFFFEF3C7),
-                child: Icon(
-                  Icons.warning_amber_rounded,
-                  color: Color(0xFFD97706),
-                  size: 26,
-                ),
-              ),
-            ),
-            AppSpacing.vGap16,
             Semantics(
               namesRoute: true,
               child: Text(
                 'Điểm danh chưa lưu',
-                textAlign: TextAlign.center,
-                style: textTheme.titleMedium?.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: titleColor,
-                ),
+                style: theme.textTheme.titleLarge,
               ),
             ),
             AppSpacing.vGap8,
             Text(
               'Bạn có muốn lưu lại kết quả điểm danh trước khi '
-              'quay lại chi tiết buổi học không?',
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w400,
-                color: textColor,
-                height: 1.4,
-              ),
+              'quay lại chi tiết buổi học không? Bỏ thay đổi sẽ khôi phục '
+              'điểm danh đã lưu và ở lại màn hình này.',
+              style: theme.textTheme.bodyMedium,
             ),
-            const SizedBox(height: 22),
+            AppSpacing.vGap24,
             FilledButton(
               onPressed: () => Navigator.pop(context, 'save'),
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF2563EB),
-                foregroundColor: Colors.white,
-                textStyle: actionText,
-                minimumSize: const Size(0, 44),
-                visualDensity: VisualDensity.standard,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                shape: buttonShape,
-              ),
               child: const Text('Lưu và quay lại', textAlign: TextAlign.center),
             ),
             AppSpacing.vGap8,
             FilledButton(
               onPressed: () => Navigator.pop(context, 'discard'),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFFEF2F2),
-                foregroundColor: const Color(0xFFDC2626),
-                textStyle: actionText,
-                minimumSize: const Size(0, 42),
-                visualDensity: VisualDensity.standard,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                shape: buttonShape,
+                backgroundColor: cs.errorContainer,
+                foregroundColor: cs.onErrorContainer,
               ),
               child: const Text('Bỏ thay đổi', textAlign: TextAlign.center),
             ),
-            AppSpacing.vGap4,
+            AppSpacing.vGap8,
             TextButton(
               onPressed: () => Navigator.pop(context, 'stay'),
-              style: TextButton.styleFrom(
-                foregroundColor: textColor,
-                textStyle: textTheme.labelLarge?.copyWith(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w500,
-                ),
-                minimumSize: const Size(0, 38),
-                visualDensity: VisualDensity.standard,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-              ),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               child: const Text('Tiếp tục chỉnh', textAlign: TextAlign.center),
             ),
           ],

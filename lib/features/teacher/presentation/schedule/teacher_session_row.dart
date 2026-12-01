@@ -2,23 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_session_phase.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
-
-String teacherSessionStateLabel(TeacherOccurrence session, {DateTime? now}) {
-  if (session.projected) return 'Dự kiến · chưa tạo buổi';
-  final end = teacherSessionTime(
-    teacherDate(session.date),
-    session.json['end_time'],
-  );
-  final ended = end != null && !end.isAfter(now ?? DateTime.now());
-  return switch (session.status) {
-    'scheduled' when ended => 'Quá giờ · Chưa bắt đầu',
-    'in_progress' when ended => 'Quá giờ · Chưa hoàn tất',
-    _ => teacherStatus(session.status),
-  };
-}
 
 class TeacherSessionRow extends StatelessWidget {
   const TeacherSessionRow({
@@ -29,15 +16,19 @@ class TeacherSessionRow extends StatelessWidget {
     this.compact = false,
     this.includeDate = false,
     this.onChanged,
-    this.onComplete,
+    this.onAttendance,
+    this.attendance,
+    this.now,
   });
+  final TeacherAttendanceCounts? attendance;
+  final DateTime? now;
   final TeacherOccurrence session;
   final TeacherApi api;
   final String workplaceLabel;
   final bool compact;
   final bool includeDate;
   final VoidCallback? onChanged;
-  final VoidCallback? onComplete;
+  final VoidCallback? onAttendance;
 
   @override
   Widget build(BuildContext context) {
@@ -105,10 +96,16 @@ class TeacherSessionRow extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          TeacherSessionStatusLabel(
-                            label: teacherSessionStateLabel(session),
-                            status: session.status,
+                          TeacherSessionStatusLabel.phase(
+                            session.phase(now ?? DateTime.now()),
                           ),
+                          if (attendance case final counts?
+                              when !counts.complete)
+                            TeacherSessionStatusLabel(
+                              label:
+                                  'Đã điểm danh ${counts.marked}/${counts.total}',
+                              status: 'unmarked',
+                            ),
                           if (needsInfo)
                             const TeacherSessionStatusLabel(
                               label: 'Cần bổ sung',
@@ -127,10 +124,10 @@ class TeacherSessionRow extends StatelessWidget {
                           ),
                         ),
                       ],
-                      if (onComplete != null)
+                      if (onAttendance != null)
                         TextButton(
-                          onPressed: onComplete,
-                          child: const Text('Hoàn tất'),
+                          onPressed: onAttendance,
+                          child: const Text('Điểm danh ngay'),
                         ),
                       if (role != null || studentCount > 0) ...[
                         AppSpacing.vGap4,
@@ -165,18 +162,24 @@ class TeacherSessionStatusLabel extends StatelessWidget {
     required this.label,
     required this.status,
   });
+  TeacherSessionStatusLabel.phase(TeacherSessionPhase phase, {super.key})
+    : label = phase.label,
+      status = phase.name;
   final String label;
   final String status;
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final (background, foreground) = switch (status) {
-      _ when label.startsWith('Quá giờ') => (
+      'unmarked' => (
         cs.tertiaryContainer,
         cs.onTertiaryContainer,
       ),
-      'in_progress' => (cs.primaryContainer, cs.onPrimaryContainer),
-      'completed' => (cs.secondaryContainer, cs.onSecondaryContainer),
+      'in_progress' ||
+      'soon' => (cs.primaryContainer, cs.onPrimaryContainer),
+      'completed' ||
+      'done' ||
+      'live' => (cs.secondaryContainer, cs.onSecondaryContainer),
       'cancelled' || 'needs_info' => (cs.errorContainer, cs.onErrorContainer),
       _ => (cs.surfaceContainerHigh, cs.onSurfaceVariant),
     };

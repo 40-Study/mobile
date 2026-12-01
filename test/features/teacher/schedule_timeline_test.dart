@@ -66,7 +66,7 @@ Map<String, dynamic> _row(
 };
 
 void main() {
-  testWidgets('manual completion appears at the exact session end', (
+  testWidgets('session finishes by time and keeps attendance available', (
     tester,
   ) async {
     final start = DateTime(2026, 11, 28, 14);
@@ -95,15 +95,18 @@ void main() {
     now = DateTime(2026, 11, 28, 14, 59, 59);
     await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(FilledButton, 'Hoàn tất'), findsNothing);
+    expect(find.text('Đã hoàn thành'), findsNothing);
 
     now = DateTime(2026, 11, 28, 15);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(FilledButton, 'Hoàn tất'), findsOneWidget);
+    expect(find.text('Hoàn tất'), findsNothing);
+    expect(find.text('Đã hoàn thành'), findsOneWidget);
+    expect(find.text('Chưa điểm danh'), findsOneWidget);
+    expect(find.text('Điểm danh ngay'), findsOneWidget);
   });
 
-  testWidgets('only a confirmed empty attendance list is orange', (
+  testWidgets('dots follow confirmed attendance and stay neutral if unknown', (
     tester,
   ) async {
     final now = DateTime(2026, 11, 28, 14);
@@ -145,14 +148,12 @@ void main() {
     };
     expect(dots, {
       'unmarked': TeacherCalendarDot.unmarked,
-      'recorded': TeacherCalendarDot.neutral,
+      'recorded': TeacherCalendarDot.completed,
       'failed': TeacherCalendarDot.neutral,
-      'done': TeacherCalendarDot.completed,
+      'done': TeacherCalendarDot.neutral,
     });
-    expect(
-      api.reads.where((path) => path.endsWith('/attendances')),
-      hasLength(3),
-    );
+    expect(find.text('Chưa kiểm tra được điểm danh'), findsNWidgets(2));
+    expect(find.text('Thiếu điểm danh (1)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -204,7 +205,8 @@ void main() {
         MaterialApp(
           theme: theme,
           home: Scaffold(
-            body: TeacherScheduleTimeline(
+            body: SingleChildScrollView(
+              child: TeacherScheduleTimeline(
               rows: [session],
               daySessions: [session],
               dotFor: (_) => TeacherCalendarDot.upcoming,
@@ -212,12 +214,13 @@ void main() {
                 session: session,
                 now: now,
                 dot: TeacherCalendarDot.upcoming,
-                heroLabel: 'ĐẾN GIỜ DẠY',
+                heroLabel: 'Đến giờ dạy',
                 onDetails: () => taps.add('details'),
                 onPreview: () {},
                 onAttendance: allActions ? () => taps.add('attendance') : null,
                 onJoin: allActions ? () => taps.add('join') : null,
               ),
+            ),
             ),
           ),
         ),
@@ -227,26 +230,15 @@ void main() {
       final attendance = find.widgetWithText(FilledButton, 'Điểm danh ngay');
       final details = find.widgetWithText(TextButton, 'Chi tiết');
       final join = find.widgetWithText(TextButton, 'Vào phòng');
-      final dark = brightness == Brightness.dark;
-      final style = tester.widget<FilledButton>(attendance).style!;
-      expect(
-        style.backgroundColor!.resolve({}),
-        dark ? theme.colorScheme.primaryContainer : const Color(0xFFEFF6FF),
-      );
-      expect(
-        style.foregroundColor!.resolve({}),
-        dark ? theme.colorScheme.onPrimaryContainer : const Color(0xFF1D4ED8),
-      );
-      expect(
-        tester.widget<TextButton>(details).style!.foregroundColor!.resolve({}),
-        dark ? theme.colorScheme.onSurfaceVariant : const Color(0xFF475569),
-      );
+      final hero = tester.widget<Card>(find.byType(Card));
+      expect(hero.color, theme.colorScheme.primaryContainer);
       expect(
         tester.getTopLeft(join).dy,
         greaterThan(tester.getTopLeft(attendance).dy),
       );
       for (final action in [attendance, details, join]) {
         expect(tester.getSize(action).shortestSide, greaterThanOrEqualTo(48));
+        await tester.ensureVisible(action);
         await tester.tap(action);
       }
       expect(taps, ['attendance', 'details', 'join']);
@@ -292,7 +284,7 @@ void main() {
       );
 
       await show(rows);
-      expect(find.text('··· Nghỉ 30 phút ···'), findsOneWidget);
+      expect(find.text('Nghỉ 30 phút'), findsOneWidget);
       expect(find.textContaining('Nghỉ'), findsOneWidget);
       await show([...rows, hidden]);
       expect(find.textContaining('Nghỉ'), findsNothing);
@@ -311,7 +303,7 @@ void main() {
       final otherApi = _ScheduleApi(entries)
         ..classData['organization_id'] = 'other'
         ..attendance['unmarked'] = [
-          {'student_id': 'student'},
+          {'student_id': 'student', 'status': 'present'},
         ];
       Widget screen(_ScheduleApi testApi, String? organizationId) =>
           MaterialApp(
@@ -335,11 +327,54 @@ void main() {
         tester
             .widget<TeacherTimelineCard>(find.byType(TeacherTimelineCard))
             .dot,
-        TeacherCalendarDot.neutral,
+        TeacherCalendarDot.completed,
       );
       expect(tester.takeException(), isNull);
     },
   );
+
+  group('TeacherScheduleScreen attention', () {
+    Future<void> show(WidgetTester tester, _ScheduleApi api) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TeacherScheduleScreen(
+            api: api,
+            organizationId: null,
+            workplaceLabel: 'Cá nhân',
+            now: () => DateTime(2026, 12, 1, 8),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('should keep last month sessions on the first of a month', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        _ScheduleApi([
+          _row('unmarked', DateTime(2026, 11, 30), '09:00', '10:00'),
+        ]),
+      );
+      expect(find.text('Thiếu điểm danh (1)'), findsOneWidget);
+    });
+
+    testWidgets('should not claim all clear when a session cannot be checked', (
+      tester,
+    ) async {
+      await show(
+        tester,
+        _ScheduleApi([
+          _row('failed', DateTime(2026, 11, 30), '09:00', '10:00'),
+        ]),
+      );
+      await tester.tap(find.text('Chưa kiểm tra hết buổi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa kiểm tra được một số buổi.'), findsOneWidget);
+      expect(find.textContaining('đã điểm danh đủ'), findsNothing);
+    });
+  });
 
   testWidgets('the hero switches to the next session when time expires', (
     tester,
@@ -360,13 +395,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('ĐANG DIỄN RA'), findsOneWidget);
+    expect(find.textContaining('Đang diễn ra ·'), findsOneWidget);
 
     now = DateTime(2026, 11, 28, 14);
     await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
-    expect(find.textContaining('ĐANG DIỄN RA'), findsNothing);
-    expect(find.textContaining('SẮP BẮT ĐẦU SAU 30 PHÚT'), findsOneWidget);
+    expect(find.textContaining('Đang diễn ra ·'), findsNothing);
+    expect(find.textContaining('Bắt đầu sau 30 phút'), findsOneWidget);
   });
 
   group('workspace on a narrow display', () {

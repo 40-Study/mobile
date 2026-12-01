@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_absence_request_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/absence_requests/widgets/absence_request_card.dart';
+import 'package:study/features/teacher/presentation/absence_requests/widgets/approve_absence_sheet.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
 
@@ -66,7 +67,15 @@ class _TeacherAbsenceRequestsScreenState
       });
 
   Future<void> _approve(AbsenceRequest request) async {
-    if (!_loadingIds.add(request.id)) return;
+    if (_loadingIds.contains(request.id)) return;
+    final approved = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => ApproveAbsenceSheet(api: widget.api, request: request),
+    );
+    if (approved != true || !mounted || !_loadingIds.add(request.id)) return;
     setState(() {});
     try {
       await _absenceApi.approve(request.id);
