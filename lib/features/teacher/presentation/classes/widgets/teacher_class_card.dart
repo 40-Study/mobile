@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_spacing.dart';
 
 class TeacherClassCard extends StatelessWidget {
@@ -16,6 +17,7 @@ class TeacherClassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = classData;
     final theme = Theme.of(context), cs = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final code = '${row.json['class_code'] ?? row.json['code'] ?? ''}'.trim();
     final description =
         '${row.json['description'] ?? row.json['course_name'] ?? ''}'.trim();
@@ -56,7 +58,10 @@ class TeacherClassCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        teacherStatus(status),
+                        teacherStatus(
+                          status,
+                          l10n: AppLocalizations.of(context),
+                        ),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: statusFg,
                           fontWeight: FontWeight.w700,
@@ -75,8 +80,7 @@ class TeacherClassCard extends StatelessWidget {
               AppSpacing.vGap16,
               Text(
                 row.name,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontSize: 20,
+                style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.onSurface,
                   height: 1.25,
@@ -132,7 +136,9 @@ class TeacherClassCard extends StatelessWidget {
                           ),
                           AppSpacing.hGap8,
                           Text(
-                            '${row.json['student_count']} học viên',
+                            l10n.teacherClassCardStudentCount(
+                              '${row.json['student_count']}',
+                            ),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
@@ -165,7 +171,7 @@ class TeacherClassCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Xem lớp',
+                      l10n.teacherClassCardView,
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: cs.primary,
                         fontWeight: FontWeight.w700,

@@ -6,6 +6,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_video_uploa
 import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_professional_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 
@@ -55,9 +56,13 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
         );
     } catch (error) {
       if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(error))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+            ),
+          ),
+        );
     }
   }
 
@@ -70,17 +75,21 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Khóa học cá nhân', style: theme.textTheme.titleMedium),
+        title: Text(
+          l10n.teacherCoursesTitle,
+          style: theme.textTheme.titleMedium,
+        ),
         actions: [
           IconButton(
-            tooltip: 'Tải lại',
+            tooltip: l10n.reload,
             onPressed: _reload,
             icon: const Icon(Icons.refresh),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Quản lý giảng dạy',
+            tooltip: l10n.teacherCoursesManageMenu,
             onSelected: (value) {
               switch (value) {
                 case 'profile':
@@ -91,10 +100,19 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                   _open(TeacherContestsScreen(api: _api));
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'profile', child: Text('Hồ sơ giảng dạy')),
-              PopupMenuItem(value: 'uploads', child: Text('Phiên tải video')),
-              PopupMenuItem(value: 'contests', child: Text('Cuộc thi của tôi')),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'profile',
+                child: Text(l10n.teacherTeachingProfile),
+              ),
+              PopupMenuItem(
+                value: 'uploads',
+                child: Text(l10n.teacherCoursesVideoUploads),
+              ),
+              PopupMenuItem(
+                value: 'contests',
+                child: Text(l10n.teacherCoursesMyContests),
+              ),
             ],
           ),
         ],
@@ -102,7 +120,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _open(CourseMetadataEditor(api: _api)),
         icon: const Icon(Icons.add),
-        label: const Text('Tạo khóa học'),
+        label: Text(l10n.teacherCoursesCreate),
       ),
       body: Column(
         children: [
@@ -117,7 +135,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Chia sẻ kiến thức, theo cách của bạn.',
+                  l10n.teacherCoursesTagline,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),
@@ -140,10 +158,8 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                       foregroundColor: cs.onPrimaryContainer,
                       child: const Icon(Icons.account_balance_wallet_outlined),
                     ),
-                    title: const Text('Thu nhập cá nhân'),
-                    subtitle: const Text(
-                      'Doanh thu khóa học và tài khoản nhận tiền',
-                    ),
+                    title: Text(l10n.teacherCoursesEarningsTitle),
+                    subtitle: Text(l10n.teacherCoursesEarningsSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _open(TeacherEarningsScreen(api: _api)),
                   ),
@@ -154,10 +170,10 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                   textInputAction: TextInputAction.search,
                   onSubmitted: (_) => _reload(reset: true),
                   decoration: InputDecoration(
-                    labelText: 'Tìm khóa học của tôi',
+                    labelText: l10n.teacherCoursesSearchLabel,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: IconButton(
-                      tooltip: 'Tìm kiếm',
+                      tooltip: l10n.drawerSearch,
                       onPressed: () => _reload(reset: true),
                       icon: const Icon(Icons.arrow_forward),
                     ),
@@ -188,7 +204,12 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                     padding: const EdgeInsets.only(right: AppSpacing.sm),
                     child: ChoiceChip(
                       label: Text(
-                        status.isEmpty ? 'Tất cả' : teacherCourseStatus(status),
+                        status.isEmpty
+                            ? l10n.all
+                            : teacherCourseStatus(
+                                status,
+                                l10n: AppLocalizations.of(context),
+                              ),
                       ),
                       selected: _status == status,
                       onSelected: (_) {
@@ -234,14 +255,14 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                       return EmptyState(
                         style: EmptyStateStyle.inline,
                         title: filtered
-                            ? 'Không có khóa khớp bộ lọc'
-                            : 'Khóa học đầu tiên của bạn',
+                            ? l10n.teacherCoursesEmptyFilteredTitle
+                            : l10n.teacherCoursesEmptyTitle,
                         message: filtered
-                            ? 'Thử từ khóa khác hoặc bỏ bộ lọc để xem các khóa còn lại.'
-                            : 'Bắt đầu từ một chủ đề bạn muốn chia sẻ. Khóa học luôn thuộc tài khoản cá nhân, kể cả khi bạn làm việc tại tổ chức.',
+                            ? l10n.teacherCoursesEmptyFilteredMessage
+                            : l10n.teacherCoursesEmptyMessage,
                         actionLabel: filtered
-                            ? 'Xóa bộ lọc'
-                            : 'Tạo khóa đầu tiên',
+                            ? l10n.teacherCoursesClearFilters
+                            : l10n.teacherCoursesCreateFirst,
                         onAction: filtered
                             ? _clearFilters
                             : () => _open(CourseMetadataEditor(api: _api)),
@@ -250,7 +271,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.md),
                         child: Text(
-                          '$total khóa học · Cá nhân',
+                          l10n.teacherCoursesTotalPersonal(total),
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -263,7 +284,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             IconButton(
-                              tooltip: 'Trang trước',
+                              tooltip: l10n.teacherPreviousPage,
                               onPressed: _page > 1
                                   ? () {
                                       _page--;
@@ -274,12 +295,12 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                             ),
                             Flexible(
                               child: Text(
-                                'Trang $_page · $total khóa',
+                                l10n.teacherCoursesPageSummary(_page, total),
                                 textAlign: TextAlign.center,
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Trang sau',
+                              tooltip: l10n.teacherNextPage,
                               onPressed: _page * 20 < total
                                   ? () {
                                       _page++;

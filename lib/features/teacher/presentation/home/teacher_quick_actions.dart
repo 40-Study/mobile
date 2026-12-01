@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherQuickActions extends StatelessWidget {
@@ -14,16 +15,17 @@ class TeacherQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final l10n = AppLocalizations.of(context)!;
       final classes = _Shortcut(
         icon: Icons.groups_rounded,
-        title: 'Lớp của tôi',
-        subtitle: 'Học viên & bài tập',
+        title: l10n.teacherHomeMyClasses,
+        subtitle: l10n.teacherHomeMyClassesSubtitle,
         onTap: onClasses,
       );
       final courses = _Shortcut(
         icon: Icons.auto_stories_rounded,
-        title: 'Soạn khóa học',
-        subtitle: 'Nội dung của bạn',
+        title: l10n.teacherHomeAuthorCourses,
+        subtitle: l10n.teacherHomeAuthorCoursesSubtitle,
         onTap: onCourses,
       );
       if (MediaQuery.textScalerOf(context).scale(14) > 20 ||

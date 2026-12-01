@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
 class TeacherTestcaseEditor extends StatefulWidget {
@@ -56,50 +57,65 @@ class _TeacherTestcaseEditorState extends State<TeacherTestcaseEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => CourseFormPage(
-    title: widget.import ? 'Nhập testcase JSON' : 'Thêm testcase',
-    fields: [
-      if (widget.import) ...[
-        const SelectableText(
-          '[{"input":"1 2","expected_output":"3","is_hidden":false,"display_order":0}]',
-        ),
-        courseField(
-          _json,
-          'Mảng testcase JSON',
-          lines: 12,
-          validator: (_) {
-            try {
-              _parseImport();
-              return null;
-            } on Object catch (_) {
-              return 'JSON không hợp lệ; kiểm tra input, expected_output, is_hidden và display_order';
-            }
-          },
-        ),
-      ] else ...[
-        courseField(_input, 'Đầu vào', required: true, lines: 4),
-        courseField(_expected, 'Kết quả mong đợi', required: true, lines: 4),
-        courseSwitch(
-          'Ẩn testcase với học viên',
-          _hidden,
-          (v) => setState(() => _hidden = v),
-          subtitle: 'Testcase ẩn vẫn được dùng để chấm bài.',
-        ),
-      ],
-    ],
-    onSave: () => widget.import
-        ? widget.api.post(
-            '/exercises/${widget.exerciseId}/testcases/import',
-            data: {'test_cases': _parseImport()},
-          )
-        : widget.api.post(
-            '/exercises/${widget.exerciseId}/testcases',
-            data: {
-              'input': _input.text,
-              'expected_output': _expected.text,
-              'is_hidden': _hidden,
-              'display_order': widget.order,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return CourseFormPage(
+      title: widget.import
+          ? l10n.teacherTestcaseImportTitle
+          : l10n.teacherTestcaseAdd,
+      fields: [
+        if (widget.import) ...[
+          const SelectableText(
+            '[{"input":"1 2","expected_output":"3","is_hidden":false,"display_order":0}]',
+          ),
+          courseField(
+            _json,
+            l10n.teacherTestcaseJsonField,
+            lines: 12,
+            validator: (_) {
+              try {
+                _parseImport();
+                return null;
+              } on Object catch (_) {
+                return l10n.teacherTestcaseJsonInvalid;
+              }
             },
           ),
-  );
+        ] else ...[
+          courseField(
+            _input,
+            l10n.teacherTestcaseInput,
+            required: true,
+            lines: 4,
+          ),
+          courseField(
+            _expected,
+            l10n.teacherTestcaseExpected,
+            required: true,
+            lines: 4,
+          ),
+          courseSwitch(
+            l10n.teacherTestcaseHideField,
+            _hidden,
+            (v) => setState(() => _hidden = v),
+            subtitle: l10n.teacherTestcaseHideHint,
+          ),
+        ],
+      ],
+      onSave: () => widget.import
+          ? widget.api.post(
+              '/exercises/${widget.exerciseId}/testcases/import',
+              data: {'test_cases': _parseImport()},
+            )
+          : widget.api.post(
+              '/exercises/${widget.exerciseId}/testcases',
+              data: {
+                'input': _input.text,
+                'expected_output': _expected.text,
+                'is_hidden': _hidden,
+                'display_order': widget.order,
+              },
+            ),
+    );
+  }
 }

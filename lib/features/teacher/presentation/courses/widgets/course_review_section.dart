@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 
@@ -20,6 +21,7 @@ class CourseReviewSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final status = '${course['status'] ?? ''}';
     return TeacherSurface(
       padding: AppSpacing.paddingXl,
@@ -37,7 +39,7 @@ class CourseReviewSection extends StatelessWidget {
               AppSpacing.hGap8,
               Expanded(
                 child: Text(
-                  'Trạng thái xét duyệt',
+                  l10n.teacherReviewTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface,
@@ -49,17 +51,19 @@ class CourseReviewSection extends StatelessWidget {
           AppSpacing.vGap12,
           if (course['rejection_reason'] != null) ...[
             Text(
-              'Lý do từ chối: ${course['rejection_reason']}',
+              l10n.teacherReviewRejectionReason(
+                '${course['rejection_reason']}',
+              ),
               style: theme.textTheme.bodyMedium?.copyWith(color: cs.error),
             ),
             AppSpacing.vGap8,
           ],
           Text(
             status == 'pending_review'
-                ? 'Khóa đang chờ duyệt. Rút yêu cầu nếu bạn cần chỉnh sửa.'
+                ? l10n.teacherReviewPendingHint
                 : status == 'archived'
-                ? 'Khóa đã lưu trữ; nội dung chỉ đọc.'
-                : 'Hoàn thiện thông tin và giáo trình trước khi gửi duyệt. Khóa chỉ được xuất bản sau khi được duyệt.',
+                ? l10n.teacherReviewArchivedHint
+                : l10n.teacherReviewDraftHint,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: cs.onSurfaceVariant,
             ),
@@ -74,10 +78,10 @@ class CourseReviewSection extends StatelessWidget {
               ),
               label: Text(
                 busy
-                    ? 'Đang xử lý…'
+                    ? l10n.teacherProcessing
                     : status == 'pending_review'
-                    ? 'Rút yêu cầu duyệt'
-                    : 'Kiểm tra và gửi duyệt',
+                    ? l10n.teacherReviewWithdraw
+                    : l10n.teacherReviewSubmit,
               ),
             ),
           ],

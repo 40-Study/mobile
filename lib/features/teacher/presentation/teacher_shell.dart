@@ -40,12 +40,12 @@ class _TeacherShellState extends State<TeacherShell> {
   final Set<int> _visited = {0};
   int _seenRevision = 0;
   bool _scopeLoaded = false;
-  static const _labels = [
-    'Hôm nay',
-    'Lịch dạy',
-    'Lớp học',
-    'Khóa học',
-    'Tài khoản',
+  static List<String> _labels(AppLocalizations l10n) => [
+    l10n.teacherNavToday,
+    l10n.teacherNavSchedule,
+    l10n.teacherNavClasses,
+    l10n.teacherNavCourses,
+    l10n.teacherNavAccount,
   ];
   static const _icons = [
     Icons.today_outlined,
@@ -93,68 +93,71 @@ class _TeacherShellState extends State<TeacherShell> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, update) => SafeArea(
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * .65,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        'Nơi làm việc',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const Text(
-                        'Lớp và lịch dạy theo nơi làm việc. Khóa học và thu nhập luôn thuộc cá nhân.',
-                      ),
-                      if (_workplace.organizations.length > 5)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: TextField(
-                            decoration: const InputDecoration(
-                              labelText: 'Tìm tổ chức',
+        builder: (context, update) {
+          final l10n = AppLocalizations.of(context)!;
+          return SafeArea(
+            child: SizedBox(
+              height: MediaQuery.sizeOf(context).height * .65,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.teacherWorkplaceTitle,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        Text(l10n.teacherWorkplaceScopeHint),
+                        if (_workplace.organizations.length > 5)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: TextField(
+                              decoration: InputDecoration(
+                                labelText: l10n.teacherWorkplaceSearchLabel,
+                              ),
+                              onChanged: (text) => update(() => search = text),
                             ),
-                            onChanged: (text) => update(() => search = text),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      if ('cá nhân'.contains(search.toLowerCase()))
-                        ListTile(
-                          title: const Text('Cá nhân'),
-                          leading: const Icon(Icons.person_outline),
-                          trailing: _workplace.activeOrg == null
-                              ? const Icon(Icons.check)
-                              : null,
-                          onTap: () => Navigator.pop(context, (null,)),
-                        ),
-                      for (final org in _workplace.organizations.where(
-                        (org) => org.name.toLowerCase().contains(
-                          search.toLowerCase(),
-                        ),
-                      ))
-                        ListTile(
-                          title: Text(org.name),
-                          leading: const Icon(Icons.business_outlined),
-                          trailing: _workplace.activeOrg?.id == org.id
-                              ? const Icon(Icons.check)
-                              : null,
-                          onTap: () => Navigator.pop(context, (org,)),
-                        ),
-                    ],
+                  Expanded(
+                    child: ListView(
+                      children: [
+                        if (l10n.teacherWorkplacePersonal
+                            .toLowerCase()
+                            .contains(search.toLowerCase()))
+                          ListTile(
+                            title: Text(l10n.teacherWorkplacePersonal),
+                            leading: const Icon(Icons.person_outline),
+                            trailing: _workplace.activeOrg == null
+                                ? const Icon(Icons.check)
+                                : null,
+                            onTap: () => Navigator.pop(context, (null,)),
+                          ),
+                        for (final org in _workplace.organizations.where(
+                          (org) => org.name.toLowerCase().contains(
+                            search.toLowerCase(),
+                          ),
+                        ))
+                          ListTile(
+                            title: Text(org.name),
+                            leading: const Icon(Icons.business_outlined),
+                            trailing: _workplace.activeOrg?.id == org.id
+                                ? const Icon(Icons.check)
+                                : null,
+                            onTap: () => Navigator.pop(context, (org,)),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     if (selection == null || !mounted) return;
@@ -168,7 +171,9 @@ class _TeacherShellState extends State<TeacherShell> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Chưa chuyển được nơi làm việc. ${teacherErrorMessage(error)}',
+              AppLocalizations.of(context)!.teacherWorkplaceSwitchFailed(
+                teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+              ),
             ),
           ),
         );
@@ -181,24 +186,22 @@ class _TeacherShellState extends State<TeacherShell> {
       return const Center(child: CircularProgressIndicator());
     }
     if (!_scopeLoaded) {
+      final l10n = AppLocalizations.of(context)!;
       return ListView(
         padding: const EdgeInsets.all(24),
         children: [
           TeacherErrorView(
-            error: FormatException(
-              _workplace.error ?? 'Chưa tải được nơi làm việc.',
-            ),
+            error:
+                _workplace.failure ??
+                FormatException(l10n.teacherWorkplaceLoadFailed),
             onRetry: _initialize,
           ),
           if (_workplace.activeOrg != null)
             OutlinedButton(
               onPressed: _workplace.busy ? null : _selectWorkplace,
-              child: const Text('Chọn lại nơi làm việc'),
+              child: Text(l10n.teacherWorkplaceReselect),
             ),
-          const Text(
-            'Bạn vẫn có thể quản lý thông tin cá nhân, đổi vai trò hoặc đăng xuất trong Tài khoản.',
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.teacherWorkplaceErrorHint, textAlign: TextAlign.center),
         ],
       );
     }
@@ -257,7 +260,9 @@ class _TeacherShellState extends State<TeacherShell> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _workplace,
     builder: (context, _) {
-      final label = _workplace.activeOrg?.name ?? 'Cá nhân';
+      final l10n = AppLocalizations.of(context)!;
+      final labels = _labels(l10n);
+      final label = _workplace.activeOrg?.name ?? l10n.teacherWorkplacePersonal;
       // The account subtree has a stable position outside organization revision:
       // scope changes never recreate ProfileCubit or reset account scroll.
       final content = IndexedStack(
@@ -295,10 +300,8 @@ class _TeacherShellState extends State<TeacherShell> {
                 children: [
                   RoleAppHeader(
                     icon: _selectedIcons[_index],
-                    categoryLabel: AppLocalizations.of(
-                      context,
-                    )!.teacherCategoryLabel,
-                    title: _labels[_index],
+                    categoryLabel: l10n.teacherCategoryLabel,
+                    title: labels[_index],
                     showNotification: false,
                     onAvatarTap: () => _tab(4),
                   ),
@@ -334,9 +337,7 @@ class _TeacherShellState extends State<TeacherShell> {
                                 AppSpacing.hGap8,
                                 Expanded(
                                   child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.teacherWorkplaceWithLabel(label),
+                                    l10n.teacherWorkplaceWithLabel(label),
                                     style: Theme.of(
                                       context,
                                     ).textTheme.labelLarge,
@@ -368,7 +369,7 @@ class _TeacherShellState extends State<TeacherShell> {
                                   (i) => NavigationRailDestination(
                                     icon: Icon(_icons[i]),
                                     selectedIcon: Icon(_selectedIcons[i]),
-                                    label: Text(_labels[i]),
+                                    label: Text(labels[i]),
                                   ),
                                 ),
                               ),
@@ -391,7 +392,7 @@ class _TeacherShellState extends State<TeacherShell> {
                       (i) => NavigationDestination(
                         icon: Icon(_icons[i]),
                         selectedIcon: Icon(_selectedIcons[i]),
-                        label: _labels[i],
+                        label: labels[i],
                       ),
                     ),
                   ),

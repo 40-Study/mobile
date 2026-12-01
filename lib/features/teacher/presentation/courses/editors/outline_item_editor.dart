@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
 class OutlineItemEditor extends StatefulWidget {
@@ -43,51 +44,59 @@ class _OutlineItemEditorState extends State<OutlineItemEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => CourseFormPage(
-    title:
-        '${widget.initial == null ? 'Thêm' : 'Sửa'} ${widget.lesson ? 'bài học' : 'chương'}',
-    fields: [
-      courseField(
-        _title,
-        'Tiêu đề',
-        validator: (v) => (v ?? '').trim().length < 2 || v!.length > 255
-            ? 'Nhập từ 2 đến 255 ký tự'
-            : null,
-      ),
-      courseField(_description, 'Mô tả', lines: 3),
-      if (widget.lesson) ...[
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return CourseFormPage(
+      title: widget.initial == null
+          ? (widget.lesson
+                ? l10n.teacherOutlineAddLesson
+                : l10n.teacherOutlineAddSection)
+          : (widget.lesson
+                ? l10n.teacherOutlineEditLesson
+                : l10n.teacherOutlineEditSection),
+      fields: [
         courseField(
-          _minutes,
-          'Thời lượng (phút)',
-          keyboard: TextInputType.number,
-          validator: (v) => (int.tryParse(v ?? '') ?? -1) < 0
-              ? 'Nhập số phút không âm'
+          _title,
+          l10n.teacherFieldTitle,
+          validator: (v) => (v ?? '').trim().length < 2 || v!.length > 255
+              ? l10n.teacherTitleLength2
               : null,
         ),
-        courseSwitch(
-          'Cho phép xem trước',
-          _preview,
-          (v) => setState(() => _preview = v),
-        ),
-        courseSwitch(
-          'Bài học bắt buộc',
-          _mandatory,
-          (v) => setState(() => _mandatory = v),
-        ),
+        courseField(_description, l10n.teacherFieldDescription, lines: 3),
+        if (widget.lesson) ...[
+          courseField(
+            _minutes,
+            l10n.teacherLessonFieldMinutes,
+            keyboard: TextInputType.number,
+            validator: (v) => (int.tryParse(v ?? '') ?? -1) < 0
+                ? l10n.teacherLessonMinutesError
+                : null,
+          ),
+          courseSwitch(
+            l10n.teacherLessonFieldPreview,
+            _preview,
+            (v) => setState(() => _preview = v),
+          ),
+          courseSwitch(
+            l10n.teacherLessonFieldMandatory,
+            _mandatory,
+            (v) => setState(() => _mandatory = v),
+          ),
+        ],
       ],
-    ],
-    onSave: () {
-      final payload = {
-        'title': _title.text.trim(),
-        'description': _description.text.trim(),
-        if (widget.initial == null) 'display_order': widget.order,
-        if (widget.lesson) 'duration_minutes': int.parse(_minutes.text),
-        if (widget.lesson) 'is_preview': _preview,
-        if (widget.lesson) 'is_mandatory': _mandatory,
-      };
-      return widget.initial == null
-          ? widget.api.post(widget.path, data: payload)
-          : widget.api.put(widget.updatePath, data: payload);
-    },
-  );
+      onSave: () {
+        final payload = {
+          'title': _title.text.trim(),
+          'description': _description.text.trim(),
+          if (widget.initial == null) 'display_order': widget.order,
+          if (widget.lesson) 'duration_minutes': int.parse(_minutes.text),
+          if (widget.lesson) 'is_preview': _preview,
+          if (widget.lesson) 'is_mandatory': _mandatory,
+        };
+        return widget.initial == null
+            ? widget.api.post(widget.path, data: payload)
+            : widget.api.put(widget.updatePath, data: payload);
+      },
+    );
+  }
 }

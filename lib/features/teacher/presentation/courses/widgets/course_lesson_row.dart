@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseLessonRow extends StatelessWidget {
@@ -16,6 +17,7 @@ class CourseLessonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return ListTile(
       contentPadding: AppSpacing.paddingLg,
       leading: Container(
@@ -39,11 +41,11 @@ class CourseLessonRow extends StatelessWidget {
         child: Text(
           [
             if (lesson['duration_minutes'] != null)
-              '${lesson['duration_minutes']} phút',
-            if (lesson['is_preview'] == true) 'Xem trước',
+              l10n.teacherLessonMinutes('${lesson['duration_minutes']}'),
+            if (lesson['is_preview'] == true) l10n.teacherLessonPreview,
             if (lesson['duration_minutes'] == null &&
                 lesson['is_preview'] != true)
-              'Mở nội dung bài học',
+              l10n.teacherLessonOpenContent,
           ].join(' · '),
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),

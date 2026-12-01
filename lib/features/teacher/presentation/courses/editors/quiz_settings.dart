@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
 class TeacherQuizSettings extends StatefulWidget {
@@ -45,79 +46,84 @@ class _TeacherQuizSettingsState extends State<TeacherQuizSettings> {
   }
 
   @override
-  Widget build(BuildContext context) => CourseFormPage(
-    title: 'Cấu hình quiz',
-    fields: [
-      courseField(
-        _title,
-        'Tên quiz',
-        validator: (v) => (v ?? '').trim().length < 3 || v!.length > 255
-            ? 'Tên từ 3 đến 255 ký tự'
-            : null,
-      ),
-      courseField(_description, 'Mô tả', lines: 3),
-      courseField(
-        _pass,
-        'Điểm đạt (%)',
-        keyboard: TextInputType.number,
-        validator: (v) {
-          final n = double.tryParse(v ?? '');
-          return n == null || !n.isFinite || n < 0 || n > 100
-              ? 'Nhập từ 0 đến 100'
-              : null;
-        },
-      ),
-      courseField(
-        _attempts,
-        'Số lượt làm tối đa',
-        keyboard: TextInputType.number,
-        validator: (v) {
-          final n = int.tryParse(v ?? '');
-          return n == null || n < 1 || n > 100 ? 'Nhập từ 1 đến 100' : null;
-        },
-      ),
-      courseField(
-        _minutes,
-        'Giới hạn thời gian (phút, tùy chọn)',
-        keyboard: TextInputType.number,
-        validator: (v) => (v ?? '').isEmpty || (int.tryParse(v!) ?? 0) > 0
-            ? null
-            : 'Nhập số phút lớn hơn 0',
-      ),
-      courseSwitch(
-        'Trộn câu hỏi',
-        _shuffleQuestions,
-        (v) => setState(() => _shuffleQuestions = v),
-      ),
-      courseSwitch(
-        'Trộn đáp án',
-        _shuffleAnswers,
-        (v) => setState(() => _shuffleAnswers = v),
-      ),
-      courseSwitch(
-        'Cho xem đáp án sau khi nộp',
-        _showCorrect,
-        (v) => setState(() => _showCorrect = v),
-      ),
-    ],
-    onSave: () {
-      final data = {
-        'title': _title.text.trim(),
-        'description': _description.text,
-        'pass_percentage': double.parse(_pass.text),
-        'max_attempts': int.parse(_attempts.text),
-        'time_limit_minutes': _minutes.text.trim().isEmpty
-            ? null
-            : int.parse(_minutes.text),
-        'shuffle_questions': _shuffleQuestions,
-        'shuffle_answers': _shuffleAnswers,
-        'show_correct_answers': _showCorrect,
-        if (widget.initial == null) 'course_id': widget.courseId,
-        if (widget.initial == null) 'lesson_id': widget.lessonId,
-      };
-      return widget.initial == null
-          ? widget.api.post('/quizzes/', data: data)
-          : widget.api.put('/quizzes/${widget.initial!['id']}', data: data);
-    },
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return CourseFormPage(
+      title: l10n.teacherQuizSettingsTitle,
+      fields: [
+        courseField(
+          _title,
+          l10n.teacherQuizFieldTitle,
+          validator: (v) => (v ?? '').trim().length < 3 || v!.length > 255
+              ? l10n.teacherNameLength3
+              : null,
+        ),
+        courseField(_description, l10n.teacherFieldDescription, lines: 3),
+        courseField(
+          _pass,
+          l10n.teacherQuizFieldPass,
+          keyboard: TextInputType.number,
+          validator: (v) {
+            final n = double.tryParse(v ?? '');
+            return n == null || !n.isFinite || n < 0 || n > 100
+                ? l10n.teacherRange0To100
+                : null;
+          },
+        ),
+        courseField(
+          _attempts,
+          l10n.teacherQuizFieldAttempts,
+          keyboard: TextInputType.number,
+          validator: (v) {
+            final n = int.tryParse(v ?? '');
+            return n == null || n < 1 || n > 100
+                ? l10n.teacherRange1To100
+                : null;
+          },
+        ),
+        courseField(
+          _minutes,
+          l10n.teacherQuizFieldTimeLimit,
+          keyboard: TextInputType.number,
+          validator: (v) => (v ?? '').isEmpty || (int.tryParse(v!) ?? 0) > 0
+              ? null
+              : l10n.teacherQuizMinutesError,
+        ),
+        courseSwitch(
+          l10n.teacherQuizShuffleQuestions,
+          _shuffleQuestions,
+          (v) => setState(() => _shuffleQuestions = v),
+        ),
+        courseSwitch(
+          l10n.teacherQuizShuffleAnswers,
+          _shuffleAnswers,
+          (v) => setState(() => _shuffleAnswers = v),
+        ),
+        courseSwitch(
+          l10n.teacherQuizShowCorrect,
+          _showCorrect,
+          (v) => setState(() => _showCorrect = v),
+        ),
+      ],
+      onSave: () {
+        final data = {
+          'title': _title.text.trim(),
+          'description': _description.text,
+          'pass_percentage': double.parse(_pass.text),
+          'max_attempts': int.parse(_attempts.text),
+          'time_limit_minutes': _minutes.text.trim().isEmpty
+              ? null
+              : int.parse(_minutes.text),
+          'shuffle_questions': _shuffleQuestions,
+          'shuffle_answers': _shuffleAnswers,
+          'show_correct_answers': _showCorrect,
+          if (widget.initial == null) 'course_id': widget.courseId,
+          if (widget.initial == null) 'lesson_id': widget.lessonId,
+        };
+        return widget.initial == null
+            ? widget.api.post('/quizzes/', data: data)
+            : widget.api.put('/quizzes/${widget.initial!['id']}', data: data);
+      },
+    );
+  }
 }

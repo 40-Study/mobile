@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 Future<Map<String, dynamic>> teacherLoadApplication(TeacherApi api) async {
   try {
@@ -31,17 +32,24 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   bool _dirty = false;
   bool _saving = false;
   Object? _error;
-  static const _labels = {
-    'specialization': 'Chuyên môn',
-    'education': 'Trình độ học vấn',
-    'experience_years': 'Số năm kinh nghiệm',
-    'department': 'Bộ môn',
-    'certificate_info': 'Thông tin chứng chỉ',
+  static const _fields = [
+    'specialization',
+    'education',
+    'experience_years',
+    'department',
+    'certificate_info',
+  ];
+  static Map<String, String> _labels(AppLocalizations l10n) => {
+    'specialization': l10n.teacherFieldSpecialization,
+    'education': l10n.teacherFieldEducationLevel,
+    'experience_years': l10n.teacherFieldExperienceYears,
+    'department': l10n.teacherFieldDepartment,
+    'certificate_info': l10n.teacherFieldCertificateInfo,
   };
   @override
   void initState() {
     super.initState();
-    for (final key in _labels.keys) {
+    for (final key in _fields) {
       _controllers[key] = TextEditingController(
         text: '${widget.application[key] ?? ''}',
       );
@@ -100,20 +108,23 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
     if (_saving) return;
     final discard = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hồ sơ chưa lưu'),
-        content: const Text('Bỏ thay đổi và quay lại?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tiếp tục chỉnh'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Bỏ thay đổi'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          title: Text(l10n.teacherProfessionalUnsavedTitle),
+          content: Text(l10n.teacherDiscardChangesPrompt),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.teacherKeepEditing),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.teacherDiscardChanges),
+            ),
+          ],
+        );
+      },
     );
     if (discard == true && mounted) {
       setState(() => _dirty = false);
@@ -124,80 +135,85 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_dirty && !_saving,
-    onPopInvokedWithResult: (didPop, result) {
-      if (!didPop) _leave();
-    },
-    child: Scaffold(
-      appBar: AppBar(title: const Text('Hồ sơ nghề nghiệp')),
-      body: Form(
-        key: _form,
-        onChanged: () => setState(() => _dirty = true),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (widget.application.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 24),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return PopScope(
+      canPop: !_dirty && !_saving,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.teacherProfessionalTitle)),
+        body: Form(
+          key: _form,
+          onChanged: () => setState(() => _dirty = true),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (widget.application.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Text(l10n.teacherProfessionalIntro),
+                ),
+              for (final entry in _labels(l10n).entries)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: TextFormField(
+                    controller: _controllers[entry.key],
+                    enabled: !_saving,
+                    decoration: InputDecoration(labelText: entry.value),
+                    maxLines: entry.key == 'certificate_info' ? 4 : 1,
+                    maxLength:
+                        entry.key == 'experience_years' ||
+                            entry.key == 'certificate_info'
+                        ? null
+                        : 255,
+                    keyboardType: entry.key == 'experience_years'
+                        ? TextInputType.number
+                        : null,
+                    validator: (value) {
+                      if (entry.key == 'experience_years' &&
+                          value != null &&
+                          value.isNotEmpty &&
+                          (int.tryParse(value) == null ||
+                              int.parse(value) < 0)) {
+                        return l10n.teacherProfessionalExperienceInvalid;
+                      }
+                      if ((entry.key == 'specialization' ||
+                              entry.key == 'education') &&
+                          (value?.trim().isEmpty ?? true)) {
+                        return l10n.teacherProfessionalFieldRequired;
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+              if (_error != null)
+                Text(
+                  l10n.teacherSaveFailed(
+                    teacherErrorMessage(
+                      _error!,
+                      l10n: AppLocalizations.of(context),
+                    ),
+                  ),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              FilledButton(
+                onPressed: _saving ? null : _save,
                 child: Text(
-                  'Hoàn thiện thông tin chuyên môn để gửi hồ sơ xét duyệt giáo viên.',
+                  _saving
+                      ? l10n.teacherSaving
+                      : widget.application.isEmpty
+                      ? l10n.teacherProfessionalSubmit
+                      : l10n.teacherProfessionalSave,
                 ),
               ),
-            for (final entry in _labels.entries)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: TextFormField(
-                  controller: _controllers[entry.key],
-                  enabled: !_saving,
-                  decoration: InputDecoration(labelText: entry.value),
-                  maxLines: entry.key == 'certificate_info' ? 4 : 1,
-                  maxLength:
-                      entry.key == 'experience_years' ||
-                          entry.key == 'certificate_info'
-                      ? null
-                      : 255,
-                  keyboardType: entry.key == 'experience_years'
-                      ? TextInputType.number
-                      : null,
-                  validator: (value) {
-                    if (entry.key == 'experience_years' &&
-                        value != null &&
-                        value.isNotEmpty &&
-                        (int.tryParse(value) == null || int.parse(value) < 0)) {
-                      return 'Nhập số nguyên từ 0.';
-                    }
-                    if ((entry.key == 'specialization' ||
-                            entry.key == 'education') &&
-                        (value?.trim().isEmpty ?? true)) {
-                      return 'Vui lòng bổ sung thông tin này.';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-            if (_error != null)
-              Text(
-                'Chưa lưu được. ${teacherErrorMessage(_error!)}',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(
-                _saving
-                    ? 'Đang lưu…'
-                    : widget.application.isEmpty
-                    ? 'Gửi hồ sơ'
-                    : 'Lưu hồ sơ',
-              ),
-            ),
-            if (widget.application['approval_status'] == 'rejected')
-              const Text(
-                'Lưu thay đổi chưa nộp lại hồ sơ. Quay lại trang trạng thái để gửi xét duyệt.',
-              ),
-          ],
+              if (widget.application['approval_status'] == 'rejected')
+                Text(l10n.teacherProfessionalRejectedNote),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

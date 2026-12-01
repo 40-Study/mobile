@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseSectionCard extends StatelessWidget {
@@ -25,6 +26,7 @@ class CourseSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: TeacherSurface(
@@ -61,7 +63,7 @@ class CourseSectionCard extends StatelessWidget {
           subtitle: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
-              '${lessonCount} bài học',
+              l10n.teacherCourseLessonCount('$lessonCount'),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
@@ -82,7 +84,7 @@ class CourseSectionCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: busy ? null : onAddLesson,
                     icon: const Icon(Icons.add),
-                    label: const Text('Thêm bài vào chương'),
+                    label: Text(l10n.teacherOutlineAddLessonToSection),
                   ),
                 ),
               ),

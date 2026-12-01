@@ -1,4 +1,5 @@
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 String teacherDate(DateTime value) =>
     '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
@@ -169,16 +170,19 @@ Future<List<TeacherOccurrence>> teacherLoadTimetable(
   );
 }
 
-String teacherStatus(dynamic value) => switch (value) {
-  'scheduled' => 'Đã lên lịch',
-  'in_progress' => 'Đang diễn ra',
-  'completed' => 'Hoàn thành',
-  'cancelled' => 'Đã hủy',
-  'draft' => 'Nháp',
-  'active' => 'Đang hoạt động',
-  'archived' => 'Đã lưu trữ',
-  'pending' => 'Chờ duyệt',
-  'approved' => 'Đã duyệt',
-  'rejected' => 'Bị từ chối',
-  _ => value?.toString() ?? '',
-};
+String teacherStatus(dynamic value, {AppLocalizations? l10n}) {
+  final t = teacherL10n(l10n);
+  return switch (value) {
+    'scheduled' => t.teacherStatusScheduled,
+    'in_progress' => t.teacherStatusInProgress,
+    'completed' => t.teacherStatusCompleted,
+    'cancelled' => t.teacherStatusCancelled,
+    'draft' => t.teacherStatusDraft,
+    'active' => t.teacherStatusActive,
+    'archived' => t.teacherStatusArchived,
+    'pending' => t.teacherStatusPending,
+    'approved' => t.teacherStatusApproved,
+    'rejected' => t.teacherStatusRejected,
+    _ => value?.toString() ?? '',
+  };
+}

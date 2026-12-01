@@ -23,6 +23,8 @@ class TeacherWorkplaceController extends ChangeNotifier {
   bool initialized = false;
   bool busy = false;
   String? error;
+  // Lỗi gốc để UI tự map theo locale (error là bản vi mặc định)
+  Object? failure;
   int revision = 0;
   bool _disposed = false;
 
@@ -58,15 +60,14 @@ class TeacherWorkplaceController extends ChangeNotifier {
           )
           .toList();
       if (saved != null && !organizations.any((org) => org.id == saved.id)) {
-        throw const FormatException(
-          'Bạn không còn là thành viên đang hoạt động của nơi làm việc đã chọn. '
-          'Chọn lại nơi làm việc hoặc đăng nhập lại.',
-        );
+        throw TeacherFormatException(TeacherErrorCode.workplaceInactiveMember);
       }
       error = null;
+      failure = null;
     } catch (e) {
       if (_disposed) return;
       // Do not silently fall back to personal data if org discovery failed.
+      failure = e;
       error = teacherErrorMessage(e);
     }
     if (_disposed) return;
@@ -77,10 +78,11 @@ class TeacherWorkplaceController extends ChangeNotifier {
   Future<void> select(OrganizationModel? org) async {
     if (busy || !initialized || org?.id == activeOrg?.id) return;
     if (org != null && !organizations.any((e) => e.id == org.id)) {
-      throw const FormatException('Nơi làm việc này không còn khả dụng.');
+      throw TeacherFormatException(TeacherErrorCode.workplaceUnavailable);
     }
     busy = true;
     error = null;
+    failure = null;
     notifyListeners();
     try {
       final raw = await _api.post(
@@ -90,9 +92,7 @@ class TeacherWorkplaceController extends ChangeNotifier {
       if (_disposed) return;
       var response = AuthResponse.fromJson(teacherMap(raw));
       if (response.accessToken == null || response.refreshToken == null) {
-        throw const FormatException(
-          'Chưa nhận được phiên đăng nhập mới. Vui lòng đăng nhập lại.',
-        );
+        throw TeacherFormatException(TeacherErrorCode.noNewSession);
       }
       response = response.copyWith(
         activeProfile: await _storage.getActiveProfile(),
@@ -103,7 +103,10 @@ class TeacherWorkplaceController extends ChangeNotifier {
       activeOrg = response.activeOrg;
       revision++;
     } catch (e) {
-      if (!_disposed) error = teacherErrorMessage(e);
+      if (!_disposed) {
+        failure = e;
+        error = teacherErrorMessage(e);
+      }
       rethrow;
     } finally {
       if (!_disposed) {

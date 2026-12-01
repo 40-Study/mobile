@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import '../../../data/teacher_api.dart';
 
 /// Keeps entered values and server errors visible until a successful write.
+/// Field keys là label hiển thị; [multilineFields] chọn field nhiều dòng.
 Future<bool> teacherToolForm(
   BuildContext context, {
   required String title,
   required Map<String, String> fields,
   required Future<void> Function(Map<String, String>) save,
   String? Function(Map<String, String>)? validate,
-  String action = 'Lưu',
+  String? action,
   Map<String, Map<String, String>> choices = const {},
   Set<String> dateFields = const {},
+  Set<String> multilineFields = const {},
 }) async {
+  final l10n = AppLocalizations.of(context)!;
   final controllers = fields.map(
     (key, value) => MapEntry(key, TextEditingController(text: value)),
   );
@@ -103,16 +107,14 @@ Future<bool> teacherToolForm(
                                         ).format(date);
                                       });
                                     },
-                              maxLines:
-                                  field.key.contains('Nội dung') ||
-                                      field.key.contains('Code')
+                              maxLines: multilineFields.contains(field.key)
                                   ? 4
                                   : 1,
                               decoration: InputDecoration(
                                 labelText: field.key,
                                 suffixIcon: dateFields.contains(field.key)
                                     ? IconButton(
-                                        tooltip: 'Xóa thời điểm',
+                                        tooltip: l10n.teacherToolClearTime,
                                         icon: const Icon(Icons.clear),
                                         onPressed: busy
                                             ? null
@@ -141,7 +143,7 @@ Future<bool> teacherToolForm(
               onPressed: busy
                   ? null
                   : () => Navigator.pop(dialogContext, false),
-              child: const Text('Hủy'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: busy
@@ -175,12 +177,12 @@ Future<bool> teacherToolForm(
                             busy = false;
                             error = e is StateError
                                 ? '${e.message}'
-                                : teacherErrorMessage(e);
+                                : teacherErrorMessage(e, l10n: l10n);
                           });
                         }
                       }
                     },
-              child: Text(busy ? 'Đang lưu…' : action),
+              child: Text(busy ? l10n.teacherSaving : action ?? l10n.save),
             ),
           ],
         ),
@@ -198,20 +200,23 @@ Future<bool> teacherToolForm(
 Future<bool> teacherToolConfirm(BuildContext context, String message) async =>
     await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xác nhận'),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Quay lại'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Xác nhận'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          title: Text(l10n.confirm),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.goBack),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.confirm),
+            ),
+          ],
+        );
+      },
     ) ??
     false;
 

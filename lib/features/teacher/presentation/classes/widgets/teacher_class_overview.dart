@@ -4,6 +4,7 @@ import 'package:study/features/teacher/presentation/classes/widgets/teacher_clas
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_schedules_panel.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_teachers_panel.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherClassOverview extends StatelessWidget {
@@ -25,83 +26,87 @@ class TeacherClassOverview extends StatelessWidget {
   final ValueChanged<String> onDeleteSchedule;
   final VoidCallback onGenerate;
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    children: [
-      TeacherClassPanel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Thông tin chung',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            if ('${detail.json['description'] ?? ''}'.trim().isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Text(
-                  '${detail.json['description']}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        TeacherClassPanel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.teacherClassGeneralInfo,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              if ('${detail.json['description'] ?? ''}'.trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Text(
+                    '${detail.json['description']}',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
+              AppSpacing.vGap16,
+              Wrap(
+                spacing: AppSpacing.xl,
+                runSpacing: AppSpacing.md,
+                children: [
+                  _summary(
+                    context,
+                    Icons.people_outline,
+                    '${detail.json['student_count'] ?? '—'}',
+                    l10n.students,
+                  ),
+                  _summary(
+                    context,
+                    Icons.school_outlined,
+                    '${detail.json['teacher_count'] ?? '—'}',
+                    l10n.teacherClassSummaryTeachers,
+                  ),
+                ],
               ),
-            AppSpacing.vGap16,
-            Wrap(
-              spacing: AppSpacing.xl,
-              runSpacing: AppSpacing.md,
-              children: [
-                _summary(
-                  context,
-                  Icons.people_outline,
-                  '${detail.json['student_count'] ?? '—'}',
-                  'Học viên',
+              if (detail.json['start_date'] != null ||
+                  detail.json['end_date'] != null)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Divider(height: 1),
                 ),
-                _summary(
+              if (detail.json['start_date'] != null)
+                _classFact(
                   context,
-                  Icons.school_outlined,
-                  '${detail.json['teacher_count'] ?? '—'}',
-                  'Giáo viên',
+                  Icons.event_available_outlined,
+                  l10n.teacherClassStart,
+                  teacherClassDate(detail.json['start_date']),
                 ),
-              ],
-            ),
-            if (detail.json['start_date'] != null ||
-                detail.json['end_date'] != null)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Divider(height: 1),
-              ),
-            if (detail.json['start_date'] != null)
-              _classFact(
-                context,
-                Icons.event_available_outlined,
-                'Bắt đầu',
-                teacherClassDate(detail.json['start_date']),
-              ),
-            if (detail.json['end_date'] != null)
-              _classFact(
-                context,
-                Icons.event_outlined,
-                'Kết thúc',
-                teacherClassDate(detail.json['end_date']),
-              ),
-          ],
+              if (detail.json['end_date'] != null)
+                _classFact(
+                  context,
+                  Icons.event_outlined,
+                  l10n.teacherClassEnd,
+                  teacherClassDate(detail.json['end_date']),
+                ),
+            ],
+          ),
         ),
-      ),
-      const TeacherSectionTitle(title: 'Giáo viên được phân công'),
-      TeacherClassTeachersPanel(load: loadTeachers),
-      TeacherClassSchedulesPanel(
-        detail: detail,
-        load: loadSchedules,
-        onAdd: onAddSchedule,
-        onEdit: onEditSchedule,
-        onDelete: onDeleteSchedule,
-        onGenerate: onGenerate,
-      ),
-    ],
-  );
+        TeacherSectionTitle(title: l10n.teacherClassAssignedTeachers),
+        TeacherClassTeachersPanel(load: loadTeachers),
+        TeacherClassSchedulesPanel(
+          detail: detail,
+          load: loadSchedules,
+          onAdd: onAddSchedule,
+          onEdit: onEditSchedule,
+          onDelete: onDeleteSchedule,
+          onGenerate: onGenerate,
+        ),
+      ],
+    );
+  }
+
   Widget _summary(
     BuildContext context,
     IconData icon,

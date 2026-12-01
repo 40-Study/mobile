@@ -12,6 +12,7 @@ import 'package:study/features/teacher/presentation/classes/widgets/teacher_clas
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_editor.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherClassScreen extends StatefulWidget {
@@ -37,207 +38,212 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-    appBar: AppBar(
-      title: const Text('Chi tiết lớp'),
-      actions: [
-        IconButton(
-          onPressed: _reload,
-          tooltip: 'Tải lại',
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: TeacherAsyncView<TeacherClassData>(
-      key: ValueKey(_revision),
-      load: () async {
-        final detail = TeacherClassData(
-          teacherPayload(await widget.api.get('/classes/${widget.classId}')),
-        );
-        detail.json['_assignment_write'] =
-            detail.canManage &&
-            await teacherAssignmentWriteAccess(widget.api, detail.json);
-        return detail;
-      },
-      builder: (context, detail) => DefaultTabController(
-        length: 5,
-        child: Column(
-          children: [
-            TeacherClassHeader(
-              detail: detail,
-              workplaceLabel: widget.workplaceLabel,
-              onEdit: () =>
-                  _edit(TeacherClassEditor(api: widget.api, classData: detail)),
-              onTeachers: () => _edit(
-                TeacherClassPeopleScreen(
-                  api: widget.api,
-                  classId: detail.id,
-                  teachers: true,
-                  canWrite: detail.canAssignTeachers,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      appBar: AppBar(
+        title: Text(l10n.teacherClassDetailTitle),
+        actions: [
+          IconButton(
+            onPressed: _reload,
+            tooltip: l10n.reload,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: TeacherAsyncView<TeacherClassData>(
+        key: ValueKey(_revision),
+        load: () async {
+          final detail = TeacherClassData(
+            teacherPayload(await widget.api.get('/classes/${widget.classId}')),
+          );
+          detail.json['_assignment_write'] =
+              detail.canManage &&
+              await teacherAssignmentWriteAccess(widget.api, detail.json);
+          return detail;
+        },
+        builder: (context, detail) => DefaultTabController(
+          length: 5,
+          child: Column(
+            children: [
+              TeacherClassHeader(
+                detail: detail,
+                workplaceLabel: widget.workplaceLabel,
+                onEdit: () => _edit(
+                  TeacherClassEditor(api: widget.api, classData: detail),
+                ),
+                onTeachers: () => _edit(
+                  TeacherClassPeopleScreen(
+                    api: widget.api,
+                    classId: detail.id,
+                    teachers: true,
+                    canWrite: detail.canAssignTeachers,
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                dividerColor: Colors.transparent,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicatorPadding: const EdgeInsets.symmetric(
-                  vertical: AppSpacing.xs,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicatorPadding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.xs,
+                  ),
+                  indicator: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: AppRadius.borderMd,
+                  ),
+                  labelColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                  unselectedLabelColor: Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant,
+                  labelStyle: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                  tabs: [
+                    Tab(text: l10n.tabOverview),
+                    Tab(text: l10n.teacherClassTabSessions),
+                    Tab(text: l10n.teacherClassTabStudents),
+                    Tab(text: l10n.teacherClassTabAssignments),
+                    Tab(text: l10n.teacherClassTabGradebook),
+                  ],
                 ),
-                indicator: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: AppRadius.borderMd,
-                ),
-                labelColor: Theme.of(context).colorScheme.onPrimaryContainer,
-                unselectedLabelColor: Theme.of(
-                  context,
-                ).colorScheme.onSurfaceVariant,
-                labelStyle: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                tabs: const [
-                  Tab(text: 'Tổng quan'),
-                  Tab(text: 'Buổi học'),
-                  Tab(text: 'Học viên'),
-                  Tab(text: 'Bài tập'),
-                  Tab(text: 'Bảng điểm'),
-                ],
               ),
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  TeacherClassOverview(
-                    detail: detail,
-                    loadTeachers: () => teacherAllPages(
-                      widget.api,
-                      '/classes/${detail.id}/teachers',
-                      'teachers',
-                    ),
-                    loadSchedules: () async => teacherList(
-                      await widget.api.get('/classes/${detail.id}/schedules'),
-                    ),
-                    onAddSchedule: () => _edit(
-                      TeacherScheduleEditor(
-                        api: widget.api,
-                        classId: detail.id,
-                        recurring: true,
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    TeacherClassOverview(
+                      detail: detail,
+                      loadTeachers: () => teacherAllPages(
+                        widget.api,
+                        '/classes/${detail.id}/teachers',
+                        'teachers',
+                      ),
+                      loadSchedules: () async => teacherList(
+                        await widget.api.get('/classes/${detail.id}/schedules'),
+                      ),
+                      onAddSchedule: () => _edit(
+                        TeacherScheduleEditor(
+                          api: widget.api,
+                          classId: detail.id,
+                          recurring: true,
+                        ),
+                      ),
+                      onEditSchedule: (row) => _edit(
+                        TeacherScheduleEditor(
+                          api: widget.api,
+                          classId: detail.id,
+                          scheduleId: '${row['id']}',
+                          recurring: true,
+                          initial: row,
+                        ),
+                      ),
+                      onDeleteSchedule: (id) => _deleteSchedule(detail.id, id),
+                      onGenerate: () => _edit(
+                        TeacherScheduleEditor(
+                          api: widget.api,
+                          classId: detail.id,
+                          generate: true,
+                        ),
                       ),
                     ),
-                    onEditSchedule: (row) => _edit(
-                      TeacherScheduleEditor(
-                        api: widget.api,
-                        classId: detail.id,
-                        scheduleId: '${row['id']}',
-                        recurring: true,
-                        initial: row,
+                    TeacherClassSessionsPanel(
+                      detail: detail,
+                      load: () => teacherAllPages(
+                        widget.api,
+                        '/classes/${detail.id}/sessions',
+                        'data',
+                      ),
+                      onCreate: () => _edit(
+                        TeacherScheduleEditor(
+                          api: widget.api,
+                          classId: detail.id,
+                        ),
+                      ),
+                      onOpen: (session) => _edit(
+                        TeacherSessionScreen(
+                          api: widget.api,
+                          classId: detail.id,
+                          sessionId: session['id'].toString(),
+                          workplaceLabel: widget.workplaceLabel,
+                        ),
                       ),
                     ),
-                    onDeleteSchedule: (id) => _deleteSchedule(detail.id, id),
-                    onGenerate: () => _edit(
-                      TeacherScheduleEditor(
-                        api: widget.api,
-                        classId: detail.id,
-                        generate: true,
-                      ),
-                    ),
-                  ),
-                  TeacherClassSessionsPanel(
-                    detail: detail,
-                    load: () => teacherAllPages(
-                      widget.api,
-                      '/classes/${detail.id}/sessions',
-                      'data',
-                    ),
-                    onCreate: () => _edit(
-                      TeacherScheduleEditor(
-                        api: widget.api,
-                        classId: detail.id,
-                      ),
-                    ),
-                    onOpen: (session) => _edit(
-                      TeacherSessionScreen(
-                        api: widget.api,
-                        classId: detail.id,
-                        sessionId: session['id'].toString(),
-                        workplaceLabel: widget.workplaceLabel,
-                      ),
-                    ),
-                  ),
-                  Column(
-                    children: [
-                      if (detail.canManage)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton.icon(
-                            onPressed: () => _edit(
-                              TeacherClassPeopleScreen(
-                                api: widget.api,
-                                classId: detail.id,
-                                teachers: false,
-                                canWrite: true,
+                    Column(
+                      children: [
+                        if (detail.canManage)
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: () => _edit(
+                                TeacherClassPeopleScreen(
+                                  api: widget.api,
+                                  classId: detail.id,
+                                  teachers: false,
+                                  canWrite: true,
+                                ),
                               ),
+                              icon: const Icon(Icons.person_add_outlined),
+                              label: Text(l10n.teacherClassManageStudents),
                             ),
-                            icon: const Icon(Icons.person_add_outlined),
-                            label: const Text('Quản lý học viên'),
+                          ),
+                        Expanded(
+                          child: TeacherClassStudentsPanel(
+                            load: () => teacherAllPages(
+                              widget.api,
+                              '/classes/${detail.id}/students',
+                              'students',
+                            ),
+                            onOpen: (student) => _openStudent(detail, student),
                           ),
                         ),
-                      Expanded(
-                        child: TeacherClassStudentsPanel(
-                          load: () => teacherAllPages(
-                            widget.api,
-                            '/classes/${detail.id}/students',
-                            'students',
-                          ),
-                          onOpen: (student) => _openStudent(detail, student),
-                        ),
-                      ),
-                    ],
-                  ),
-                  TeacherAssignmentScreen(
-                    api: widget.api,
-                    classId: detail.id,
-                    canWrite: detail.json['_assignment_write'] == true,
-                    embedded: true,
-                  ),
-                  TeacherGradebookScreen(
-                    api: widget.api,
-                    classId: detail.id,
-                    canWrite: detail.canManage,
-                    embedded: true,
-                  ),
-                ],
+                      ],
+                    ),
+                    TeacherAssignmentScreen(
+                      api: widget.api,
+                      classId: detail.id,
+                      canWrite: detail.json['_assignment_write'] == true,
+                      embedded: true,
+                    ),
+                    TeacherGradebookScreen(
+                      api: widget.api,
+                      classId: detail.id,
+                      canWrite: detail.canManage,
+                      embedded: true,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> _deleteSchedule(String classId, String scheduleId) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Xóa lịch lặp?'),
-        content: const Text(
-          'Các buổi đã tạo được quản lý riêng. Kiểm tra và hủy từng buổi nếu cần.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Quay lại'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Xóa lịch'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          title: Text(l10n.teacherClassDeleteScheduleTitle),
+          content: Text(l10n.teacherClassDeleteScheduleMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.goBack),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.teacherClassDeleteSchedule),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed != true) return;
     try {
@@ -245,27 +251,36 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
       if (mounted) _reload();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(error))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+            ),
+          ),
+        );
       }
     }
   }
 
   void _openStudent(TeacherClassData detail, Map<String, dynamic> student) {
+    final l10n = AppLocalizations.of(context)!;
     final name =
-        '${student['full_name'] ?? student['user_name'] ?? 'Học viên'}';
+        '${student['full_name'] ?? student['user_name'] ?? l10n.teacherStudentFallbackName}';
     teacherPush<Object?>(
       context,
       Scaffold(
-        appBar: AppBar(title: const Text('Học viên trong lớp')),
+        appBar: AppBar(title: Text(l10n.teacherClassStudentsInClass)),
         body: ListView(
           padding: const EdgeInsets.all(AppSpacing.screenPadding),
           children: [
             Text(name, style: Theme.of(context).textTheme.headlineSmall),
             Text('${detail.name} · ${widget.workplaceLabel}'),
-            Text('Trạng thái ghi danh: ${student['status'] ?? ''}'),
-            Text('Ngày ghi danh: ${student['enrolled_at'] ?? ''}'),
+            Text(
+              l10n.teacherClassEnrollmentStatus('${student['status'] ?? ''}'),
+            ),
+            Text(
+              l10n.teacherClassEnrolledDate('${student['enrolled_at'] ?? ''}'),
+            ),
             const SizedBox(height: 24),
             OutlinedButton(
               onPressed: () => teacherPush<Object?>(
@@ -277,7 +292,7 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                   archived: detail.archived,
                 ),
               ),
-              child: const Text('Xem bảng điểm của lớp'),
+              child: Text(l10n.teacherClassViewGradebook),
             ),
           ],
         ),

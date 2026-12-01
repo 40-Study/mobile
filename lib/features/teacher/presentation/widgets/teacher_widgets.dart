@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_preview_banner.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/widgets/section_header.dart';
 
 export 'teacher_preview_banner.dart' show teacherRoute;
@@ -46,12 +47,15 @@ class TeacherErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(teacherErrorMessage(error), textAlign: TextAlign.center),
+          Text(
+            teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Thử lại'),
+            label: Text(AppLocalizations.of(context)!.tryAgainButton),
           ),
         ],
       ),
@@ -132,7 +136,7 @@ class TeacherListPlaceholder extends StatelessWidget {
   const TeacherListPlaceholder({super.key});
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Đang tải nội dung',
+    label: AppLocalizations.of(context)!.teacherLoadingContent,
     child: ExcludeSemantics(
       child: ListView.separated(
         padding: const EdgeInsets.all(24),

@@ -7,6 +7,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_messages_sc
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherAdvancedScreen extends StatelessWidget {
@@ -14,82 +15,89 @@ class TeacherAdvancedScreen extends StatelessWidget {
   final TeacherApi? api;
   final String? classId;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Công cụ giảng dạy')),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
-        AppSpacing.sm,
-        AppSpacing.screenPadding,
-        AppSpacing.xl,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.teacherAdvancedTitle)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenPadding,
+          AppSpacing.sm,
+          AppSpacing.screenPadding,
+          AppSpacing.xl,
+        ),
+        children: [
+          Text(
+            classId == null
+                ? l10n.teacherAdvancedIntro
+                : l10n.teacherAdvancedIntroClass,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          TeacherSectionTitle(title: l10n.teacherAdvancedTeachingSection),
+          TeacherSurface(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                TeacherActionTile(
+                  icon: Icons.videocam_outlined,
+                  title: l10n.teacherAdvancedLiveTitle,
+                  subtitle: l10n.teacherAdvancedLiveSubtitle,
+                  onTap: () => teacherPush<void>(
+                    context,
+                    TeacherLiveSessionsScreen(api: api, classId: classId),
+                  ),
+                ),
+                TeacherActionTile(
+                  icon: Icons.chat_bubble_outline,
+                  title: l10n.teacherAdvancedMessagesTitle,
+                  subtitle: l10n.teacherAdvancedMessagesSubtitle,
+                  onTap: () => teacherPush<void>(
+                    context,
+                    TeacherMessagesScreen(api: api),
+                  ),
+                ),
+                TeacherActionTile(
+                  icon: Icons.question_answer_outlined,
+                  title: l10n.teacherAdvancedDiscussionsTitle,
+                  subtitle: l10n.teacherAdvancedDiscussionsSubtitle,
+                  onTap: () => teacherPush<void>(
+                    context,
+                    TeacherDiscussionsScreen(api: api),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TeacherSectionTitle(title: l10n.teacherAdvancedMaterialsSection),
+          TeacherSurface(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                TeacherActionTile(
+                  icon: Icons.upload_file_outlined,
+                  title: l10n.teacherAdvancedVideoTitle,
+                  subtitle: l10n.teacherAdvancedVideoSubtitle,
+                  onTap: () => teacherPush<void>(
+                    context,
+                    TeacherVideoUploadScreen(api: api),
+                  ),
+                ),
+                TeacherActionTile(
+                  icon: Icons.emoji_events_outlined,
+                  title: l10n.teacherAdvancedContestsTitle,
+                  subtitle: l10n.teacherAdvancedContestsSubtitle,
+                  onTap: () => teacherPush<void>(
+                    context,
+                    TeacherContestsScreen(api: api),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      children: [
-        Text(
-          classId == null
-              ? 'Chọn công cụ cho buổi dạy và nội dung của bạn.'
-              : 'Công cụ dành cho lớp đang xem.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const TeacherSectionTitle(title: 'Dạy học và trao đổi'),
-        TeacherSurface(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              TeacherActionTile(
-                icon: Icons.videocam_outlined,
-                title: 'Phòng học trực tuyến',
-                subtitle: 'Lịch phát trực tiếp và phòng học',
-                onTap: () => teacherPush<void>(
-                  context,
-                  TeacherLiveSessionsScreen(api: api, classId: classId),
-                ),
-              ),
-              TeacherActionTile(
-                icon: Icons.chat_bubble_outline,
-                title: 'Tin nhắn',
-                subtitle: 'Trao đổi với học viên',
-                onTap: () =>
-                    teacherPush<void>(context, TeacherMessagesScreen(api: api)),
-              ),
-              TeacherActionTile(
-                icon: Icons.question_answer_outlined,
-                title: 'Thảo luận & hỏi đáp',
-                subtitle: 'Câu hỏi và trao đổi học tập',
-                onTap: () => teacherPush<void>(
-                  context,
-                  TeacherDiscussionsScreen(api: api),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const TeacherSectionTitle(title: 'Học liệu cá nhân'),
-        TeacherSurface(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              TeacherActionTile(
-                icon: Icons.upload_file_outlined,
-                title: 'Video bài giảng',
-                subtitle: 'Tải video và tiếp tục phiên dang dở',
-                onTap: () => teacherPush<void>(
-                  context,
-                  TeacherVideoUploadScreen(api: api),
-                ),
-              ),
-              TeacherActionTile(
-                icon: Icons.emoji_events_outlined,
-                title: 'Cuộc thi của tôi',
-                subtitle: 'Tạo cuộc thi từ bộ câu hỏi và gửi duyệt',
-                onTap: () =>
-                    teacherPush<void>(context, TeacherContestsScreen(api: api)),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }

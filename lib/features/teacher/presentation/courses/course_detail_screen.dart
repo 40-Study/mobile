@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 import 'course_form_widgets.dart';
@@ -68,33 +69,36 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
         if (lessons.isEmpty || empty.isNotEmpty) {
           await showDialog<void>(
             context: context,
-            builder: (context) => AlertDialog(
-              title: const Text('Giáo trình chưa sẵn sàng'),
-              content: Text(
-                lessons.isEmpty
-                    ? 'Thêm ít nhất một bài học trước khi gửi duyệt.'
-                    : 'Các bài chưa có nội dung:\n${empty.join('\n')}',
-              ),
-              actions: [
-                OutlinedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _open(
-                      TeacherCourseOutlineScreen(
-                        api: widget.api,
-                        courseId: widget.courseId,
-                        writable: teacherCourseWritable(course),
-                      ),
-                    );
-                  },
-                  child: const Text('Mở giáo trình'),
+            builder: (context) {
+              final l10n = AppLocalizations.of(context)!;
+              return AlertDialog(
+                title: Text(l10n.teacherCourseOutlineNotReady),
+                content: Text(
+                  lessons.isEmpty
+                      ? l10n.teacherCourseNeedLesson
+                      : l10n.teacherCourseEmptyLessons(empty.join('\n')),
                 ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Đã hiểu'),
-                ),
-              ],
-            ),
+                actions: [
+                  OutlinedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _open(
+                        TeacherCourseOutlineScreen(
+                          api: widget.api,
+                          courseId: widget.courseId,
+                          writable: teacherCourseWritable(course),
+                        ),
+                      );
+                    },
+                    child: Text(l10n.teacherCourseOpenOutline),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(l10n.teacherGotIt),
+                  ),
+                ],
+              );
+            },
           );
           return;
         }
@@ -104,12 +108,11 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
       }
     }
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
     if (!await courseConfirm(
       context,
-      pending ? 'Rút yêu cầu duyệt?' : 'Gửi khóa học để duyệt?',
-      pending
-          ? 'Khóa trở về nháp để bạn tiếp tục chỉnh sửa.'
-          : 'Giáo trình đã có nội dung. Hệ thống sẽ kiểm tra lại trước khi tiếp nhận. Bạn không thể chỉnh sửa khi đang chờ duyệt.',
+      pending ? l10n.teacherCourseWithdrawTitle : l10n.teacherCourseSubmitTitle,
+      pending ? l10n.teacherCourseWithdrawBody : l10n.teacherCourseSubmitBody,
     )) {
       return;
     }
@@ -142,11 +145,11 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
     appBar: AppBar(
-      title: const Text('Quản lý khóa cá nhân'),
+      title: Text(AppLocalizations.of(context)!.teacherCourseDetailTitle),
       actions: [
         IconButton(
           onPressed: _reload,
-          tooltip: 'Tải lại',
+          tooltip: AppLocalizations.of(context)!.reload,
           icon: const Icon(Icons.refresh),
         ),
       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseManagementActions extends StatelessWidget {
@@ -15,11 +16,12 @@ class CourseManagementActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Quản lý khóa học',
+          l10n.teacherCourseManage,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
             color: cs.onSurface,
@@ -34,7 +36,7 @@ class CourseManagementActions extends StatelessWidget {
                 contentPadding: AppSpacing.paddingLg,
                 leading: _CourseActionIcon(icon: Icons.edit_note_outlined),
                 title: Text(
-                  'Thông tin và giá',
+                  l10n.teacherCourseInfoAndPrice,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface,
@@ -44,8 +46,8 @@ class CourseManagementActions extends StatelessWidget {
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Text(
                     writable
-                        ? 'Tên khóa, mục tiêu, ảnh bìa và học phí'
-                        : 'Chỉ đọc theo trạng thái hiện tại của khóa',
+                        ? l10n.teacherCourseInfoWritable
+                        : l10n.teacherCourseReadOnlyByStatus,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -64,8 +66,8 @@ class CourseManagementActions extends StatelessWidget {
               ),
               TeacherActionTile(
                 icon: Icons.people_outline,
-                title: 'Học viên đã đăng ký khóa',
-                subtitle: 'Theo dõi học viên và tiến độ học tập',
+                title: l10n.teacherCourseEnrolledTitle,
+                subtitle: l10n.teacherCourseEnrolledSubtitle,
                 onTap: onEnrollments,
               ),
             ],

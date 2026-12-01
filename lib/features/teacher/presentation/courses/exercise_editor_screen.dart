@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'course_form_widgets.dart';
 import 'editors/exercise_settings.dart';
 import 'editors/testcase_editor.dart';
@@ -58,11 +59,12 @@ class _TeacherExerciseEditorScreenState
   }
 
   Future<void> _delete(Map<String, dynamic> testcase) async {
+    final l10n = AppLocalizations.of(context)!;
     if (!await courseConfirm(
           context,
-          'Xóa testcase?',
-          'Testcase sẽ bị xóa vĩnh viễn.',
-          confirm: 'Xóa',
+          l10n.teacherExerciseDeleteTestcaseTitle,
+          l10n.teacherExerciseDeleteTestcaseBody,
+          confirm: l10n.teacherDelete,
         ) ||
         !mounted) {
       return;
@@ -82,130 +84,145 @@ class _TeacherExerciseEditorScreenState
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Bài lập trình'),
-      actions: [
-        if (_id != null)
-          TextButton(
-            onPressed: () => Navigator.pop(context, {'id': _id}),
-            child: const Text('Chọn bài này'),
-          ),
-      ],
-    ),
-    body: _id == null
-        ? Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Soạn đề, sau đó thêm testcase mẫu và testcase ẩn. Bài lập trình chỉ gắn vào bài học sau khi lưu nội dung ở màn trước.',
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: () => _settings(null),
-                  child: const Text('Tạo bài lập trình'),
-                ),
-              ],
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.teacherContentExercise),
+        actions: [
+          if (_id != null)
+            TextButton(
+              onPressed: () => Navigator.pop(context, {'id': _id}),
+              child: Text(l10n.teacherExercisePick),
             ),
-          )
-        : TeacherAsyncView<dynamic>(
-            key: ValueKey(_revision),
-            load: () async {
-              final results = await Future.wait([
-                widget.api.get('/exercises/$_id'),
-                widget.api.get('/exercises/$_id/testcases'),
-              ]);
-              return {
-                'exercise': teacherMap(results[0]),
-                'testcases': teacherList(
-                  results[1],
-                  keys: const ['test_cases', 'testcases'],
-                ),
-              };
-            },
-            builder: (context, raw) {
-              final exercise = Map<String, dynamic>.from(
-                raw['exercise'] as Map,
-              );
-              final cases = teacherList(raw['testcases']);
-              return ListView(
-                padding: const EdgeInsets.all(20),
+        ],
+      ),
+      body: _id == null
+          ? Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    '${exercise['title']}',
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  Text(l10n.teacherExerciseIntro),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: () => _settings(null),
+                    child: Text(l10n.teacherExerciseCreate),
                   ),
-                  Text('${exercise['description']}'),
-                  const SizedBox(height: 12),
-                  Text(
-                    '${(exercise['language'] as List<dynamic>?)?.join(', ') ?? ''} · ${exercise['time_limit']} giây/testcase · ${exercise['memory_limit']} MB',
+                ],
+              ),
+            )
+          : TeacherAsyncView<dynamic>(
+              key: ValueKey(_revision),
+              load: () async {
+                final results = await Future.wait([
+                  widget.api.get('/exercises/$_id'),
+                  widget.api.get('/exercises/$_id/testcases'),
+                ]);
+                return {
+                  'exercise': teacherMap(results[0]),
+                  'testcases': teacherList(
+                    results[1],
+                    keys: const ['test_cases', 'testcases'],
                   ),
-                  TextButton(
-                    onPressed: () => _settings(exercise),
-                    child: const Text('Sửa đề và cấu hình'),
-                  ),
-                  if (_busy) const LinearProgressIndicator(),
-                  if (_error != null)
-                    TeacherErrorView(
-                      error: _error!,
-                      onRetry: () => setState(() => _revision++),
+                };
+              },
+              builder: (context, raw) {
+                final exercise = Map<String, dynamic>.from(
+                  raw['exercise'] as Map,
+                );
+                final cases = teacherList(raw['testcases']);
+                return ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    Text(
+                      '${exercise['title']}',
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
-                  const TeacherSectionTitle(title: 'Testcase'),
-                  if (cases.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
-                      child: Text(
-                        'Chưa có testcase; chưa thể chấm tự động bài lập trình.',
+                    Text('${exercise['description']}'),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.teacherExerciseLimits(
+                        (exercise['language'] as List<dynamic>?)?.join(', ') ??
+                            '',
+                        '${exercise['time_limit']}',
+                        '${exercise['memory_limit']}',
                       ),
                     ),
-                  for (var index = 0; index < cases.length; index++)
-                    ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(
-                        'Testcase ${index + 1} · ${cases[index]['is_hidden'] == true ? 'Ẩn với học viên' : 'Mẫu công khai'}',
+                    TextButton(
+                      onPressed: () => _settings(exercise),
+                      child: Text(l10n.teacherExerciseEditSettings),
+                    ),
+                    if (_busy) const LinearProgressIndicator(),
+                    if (_error != null)
+                      TeacherErrorView(
+                        error: _error!,
+                        onRetry: () => setState(() => _revision++),
                       ),
-                      trailing: IconButton(
-                        tooltip: 'Xóa testcase ${index + 1}',
-                        onPressed: _busy ? null : () => _delete(cases[index]),
-                        icon: const Icon(Icons.delete_outline),
+                    TeacherSectionTitle(title: l10n.teacherTestcase),
+                    if (cases.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Text(l10n.teacherExerciseNoTestcases),
                       ),
-                      children: [
-                        ListTile(
-                          title: const Text('Đầu vào'),
-                          subtitle: SelectableText('${cases[index]['input']}'),
-                        ),
-                        ListTile(
-                          title: const Text('Kết quả mong đợi'),
-                          subtitle: SelectableText(
-                            '${cases[index]['expected_output'] ?? ''}',
+                    for (var index = 0; index < cases.length; index++)
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(
+                          l10n.teacherExerciseTestcaseTitle(
+                            index + 1,
+                            cases[index]['is_hidden'] == true
+                                ? l10n.teacherTestcaseHiddenFromStudents
+                                : l10n.teacherTestcasePublicSample,
                           ),
+                        ),
+                        trailing: IconButton(
+                          tooltip: l10n.teacherExerciseDeleteTestcaseTooltip(
+                            index + 1,
+                          ),
+                          onPressed: _busy ? null : () => _delete(cases[index]),
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                        children: [
+                          ListTile(
+                            title: Text(l10n.teacherTestcaseInput),
+                            subtitle: SelectableText(
+                              '${cases[index]['input']}',
+                            ),
+                          ),
+                          ListTile(
+                            title: Text(l10n.teacherTestcaseExpected),
+                            subtitle: SelectableText(
+                              '${cases[index]['expected_output'] ?? ''}',
+                            ),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _testcase(cases.length),
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.teacherTestcaseAdd),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => _testcase(cases.length, import: true),
+                          icon: const Icon(Icons.file_upload_outlined),
+                          label: Text(l10n.teacherTestcaseImportMany),
                         ),
                       ],
                     ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _busy ? null : () => _testcase(cases.length),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Thêm testcase'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () => _testcase(cases.length, import: true),
-                        icon: const Icon(Icons.file_upload_outlined),
-                        label: const Text('Nhập nhiều testcase'),
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
-  );
+                  ],
+                );
+              },
+            ),
+    );
+  }
 }

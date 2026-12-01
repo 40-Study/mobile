@@ -3,6 +3,7 @@ import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 import 'course_form_widgets.dart';
@@ -76,11 +77,16 @@ class _TeacherCourseOutlineScreenState
   }
 
   Future<void> _delete(String path, String name, bool section) async {
+    final l10n = AppLocalizations.of(context)!;
     if (await courseConfirm(
           context,
-          'Xóa ${section ? 'chương' : 'bài học'}?',
-          'Xóa “$name” cùng toàn bộ ${section ? 'bài học và ' : ''}nội dung bên trong. Thao tác không thể hoàn tác.',
-          confirm: 'Xóa',
+          section
+              ? l10n.teacherOutlineDeleteSectionTitle
+              : l10n.teacherOutlineDeleteLessonTitle,
+          section
+              ? l10n.teacherOutlineDeleteSectionBody(name)
+              : l10n.teacherOutlineDeleteLessonBody(name),
+          confirm: l10n.teacherDelete,
         ) &&
         mounted) {
       await _mutate(() => widget.api.delete(path));
@@ -122,44 +128,48 @@ class _TeacherCourseOutlineScreenState
     required VoidCallback remove,
     VoidCallback? up,
     VoidCallback? down,
-  }) => PopupMenuButton<String>(
-    tooltip: 'Thao tác',
-    enabled: !_busy,
-    onSelected: (v) {
-      switch (v) {
-        case 'edit':
-          edit();
-        case 'delete':
-          remove();
-        case 'up':
-          up?.call();
-        case 'down':
-          down?.call();
-      }
-    },
-    itemBuilder: (_) => [
-      const PopupMenuItem(value: 'edit', child: Text('Sửa thông tin')),
-      PopupMenuItem(
-        value: 'up',
-        enabled: up != null,
-        child: const Text('Di chuyển lên'),
-      ),
-      PopupMenuItem(
-        value: 'down',
-        enabled: down != null,
-        child: const Text('Di chuyển xuống'),
-      ),
-      const PopupMenuItem(value: 'delete', child: Text('Xóa')),
-    ],
-  );
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return PopupMenuButton<String>(
+      tooltip: l10n.teacherOutlineActions,
+      enabled: !_busy,
+      onSelected: (v) {
+        switch (v) {
+          case 'edit':
+            edit();
+          case 'delete':
+            remove();
+          case 'up':
+            up?.call();
+          case 'down':
+            down?.call();
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'edit', child: Text(l10n.teacherOutlineEditInfo)),
+        PopupMenuItem(
+          value: 'up',
+          enabled: up != null,
+          child: Text(l10n.teacherMoveUp),
+        ),
+        PopupMenuItem(
+          value: 'down',
+          enabled: down != null,
+          child: Text(l10n.teacherMoveDown),
+        ),
+        PopupMenuItem(value: 'delete', child: Text(l10n.teacherDelete)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
     appBar: AppBar(
-      title: const Text('Giáo trình'),
+      title: Text(AppLocalizations.of(context)!.teacherCourseOutline),
       actions: [
         IconButton(
-          tooltip: 'Tải lại',
+          tooltip: AppLocalizations.of(context)!.reload,
           onPressed: () => setState(() => _revision++),
           icon: const Icon(Icons.refresh),
         ),
@@ -172,6 +182,7 @@ class _TeacherCourseOutlineScreenState
         final sections = teacherList(raw, keys: const ['sections']);
         final cs = Theme.of(context).colorScheme;
         final tt = Theme.of(context).textTheme;
+        final l10n = AppLocalizations.of(context)!;
         return ListView(
           padding: AppSpacing.paddingScreenAll,
           children: [
@@ -187,7 +198,7 @@ class _TeacherCourseOutlineScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Chỉ xem giáo trình',
+                            l10n.teacherOutlineReadOnlyTitle,
                             style: tt.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: cs.onSurface,
@@ -195,7 +206,7 @@ class _TeacherCourseOutlineScreenState
                           ),
                           AppSpacing.vGap4,
                           Text(
-                            'Giáo trình chỉ đọc theo trạng thái hiện tại của khóa.',
+                            l10n.teacherOutlineReadOnlyBody,
                             style: tt.bodyMedium?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
@@ -210,7 +221,14 @@ class _TeacherCourseOutlineScreenState
             ],
             if (sections.isNotEmpty) ...[
               Text(
-                '${sections.length} chương · ${sections.fold<int>(0, (total, section) => total + teacherList(section['lessons']).length)} bài học',
+                l10n.teacherOutlineSummary(
+                  sections.length,
+                  sections.fold<int>(
+                    0,
+                    (total, section) =>
+                        total + teacherList(section['lessons']).length,
+                  ),
+                ),
                 style: tt.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.onSurface,
@@ -219,8 +237,8 @@ class _TeacherCourseOutlineScreenState
               AppSpacing.vGap8,
               Text(
                 widget.writable
-                    ? 'Sắp xếp kiến thức theo từng chương. Mở bài học để soạn nội dung.'
-                    : 'Mở từng chương để xem các bài học và học liệu.',
+                    ? l10n.teacherOutlineHintWritable
+                    : l10n.teacherOutlineHintReadOnly,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
               AppSpacing.vGap24,
@@ -232,11 +250,9 @@ class _TeacherCourseOutlineScreenState
                 onRetry: () => setState(() => _revision++),
               ),
             if (sections.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Chưa có chương. Thêm chương đầu tiên để bắt đầu soạn giáo trình.',
-                ),
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.teacherOutlineEmpty),
               ),
             for (var index = 0; index < sections.length; index++)
               Builder(
@@ -329,7 +345,7 @@ class _TeacherCourseOutlineScreenState
                 child: OutlinedButton.icon(
                   onPressed: _busy ? null : () => _edit(count: sections.length),
                   icon: const Icon(Icons.add),
-                  label: const Text('Thêm chương'),
+                  label: Text(l10n.teacherOutlineAddSection),
                 ),
               ),
           ],

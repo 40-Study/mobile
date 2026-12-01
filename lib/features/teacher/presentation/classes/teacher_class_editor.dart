@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherClassEditor extends StatefulWidget {
   const TeacherClassEditor({super.key, required this.api, this.classData});
@@ -41,6 +42,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _saving = true;
       _error = null;
@@ -60,7 +62,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
           ),
         );
         if (!detail.canManage) {
-          throw StateError('Bạn không có quyền sửa lớp này.');
+          throw StateError(l10n.teacherClassNoEditPermission);
         }
         await widget.api.put(
           '/classes/${detail.id}',
@@ -90,20 +92,23 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
     if (_saving) return;
     final discard = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Thông tin lớp chưa lưu'),
-        content: const Text('Bỏ thay đổi và quay lại?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tiếp tục chỉnh'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Bỏ thay đổi'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          title: Text(l10n.teacherClassEditorUnsavedTitle),
+          content: Text(l10n.teacherDiscardChangesPrompt),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.teacherKeepEditing),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.teacherDiscardChanges),
+            ),
+          ],
+        );
+      },
     );
     if (discard == true && mounted) {
       setState(() => _dirty = false);
@@ -114,95 +119,108 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_dirty && !_saving,
-    onPopInvokedWithResult: (didPop, result) {
-      if (!didPop) _leave();
-    },
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.classData == null ? 'Tạo lớp cá nhân' : 'Chỉnh sửa lớp',
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return PopScope(
+      canPop: !_dirty && !_saving,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.classData == null
+                ? l10n.teacherClassCreatePersonal
+                : l10n.teacherClassEditTitle,
+          ),
         ),
-      ),
-      body: Form(
-        key: _form,
-        onChanged: () => setState(() => _dirty = true),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (widget.classData == null)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 16),
-                child: Text(
-                  'Lớp mới là bản nháp. Sau khi tạo, phân công giáo viên để lớp xuất hiện trong lịch và danh sách được phân công.',
+        body: Form(
+          key: _form,
+          onChanged: () => setState(() => _dirty = true),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (widget.classData == null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(l10n.teacherClassEditorDraftNote),
+                ),
+              TextFormField(
+                controller: _name,
+                enabled: !_saving,
+                maxLength: 255,
+                decoration: InputDecoration(
+                  labelText: l10n.teacherClassFieldName,
+                ),
+                validator: (value) => (value?.trim().length ?? 0) < 2
+                    ? l10n.teacherClassFieldNameInvalid
+                    : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _description,
+                enabled: !_saving,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  labelText: l10n.teacherClassFieldDescription,
                 ),
               ),
-            TextFormField(
-              controller: _name,
-              enabled: !_saving,
-              maxLength: 255,
-              decoration: const InputDecoration(labelText: 'Tên lớp'),
-              validator: (value) => (value?.trim().length ?? 0) < 2
-                  ? 'Nhập ít nhất 2 ký tự.'
-                  : null,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _description,
-              enabled: !_saving,
-              maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Mô tả'),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _max,
-              enabled: !_saving,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Số học viên tối đa (tùy chọn)',
-              ),
-              validator: (value) =>
-                  value == null ||
-                      value.isEmpty ||
-                      (int.tryParse(value) ?? 0) > 0
-                  ? null
-                  : 'Nhập số nguyên dương.',
-            ),
-            if (widget.classData != null)
-              DropdownButtonFormField<String>(
-                initialValue: _status,
-                decoration: const InputDecoration(labelText: 'Trạng thái'),
-                items: ['draft', 'active', 'archived']
-                    .map(
-                      (s) => DropdownMenuItem(
-                        value: s,
-                        child: Text(teacherStatus(s)),
-                      ),
-                    )
-                    .toList(),
-                onChanged: _saving
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _max,
+                enabled: !_saving,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: l10n.teacherClassFieldMaxStudents,
+                ),
+                validator: (value) =>
+                    value == null ||
+                        value.isEmpty ||
+                        (int.tryParse(value) ?? 0) > 0
                     ? null
-                    : (value) => setState(() {
-                        _status = value!;
-                        _dirty = true;
-                      }),
+                    : l10n.teacherClassFieldMaxStudentsInvalid,
               ),
-            if (_status == 'archived')
-              const Text('Lưu trữ chuyển các nghiệp vụ lớp sang chỉ đọc.'),
-            if (_error != null)
-              Text(
-                'Chưa lưu được. $_error',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              if (widget.classData != null)
+                DropdownButtonFormField<String>(
+                  initialValue: _status,
+                  decoration: InputDecoration(labelText: l10n.status),
+                  items: ['draft', 'active', 'archived']
+                      .map(
+                        (s) => DropdownMenuItem(
+                          value: s,
+                          child: Text(
+                            teacherStatus(
+                              s,
+                              l10n: AppLocalizations.of(context),
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _saving
+                      ? null
+                      : (value) => setState(() {
+                          _status = value!;
+                          _dirty = true;
+                        }),
+                ),
+              if (_status == 'archived') Text(l10n.teacherClassArchiveNote),
+              if (_error != null)
+                Text(
+                  l10n.teacherSaveFailed('$_error'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                child: Text(
+                  _saving ? l10n.teacherSaving : l10n.teacherClassSave,
+                ),
               ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Đang lưu…' : 'Lưu lớp'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

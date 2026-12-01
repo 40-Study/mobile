@@ -3,9 +3,11 @@ import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_spacing.dart';
 
-String teacherSessionStateLabel(TeacherOccurrence session, {DateTime? now}) {
+// Buổi scheduled đã qua giờ kết thúc mà chưa cập nhật trạng thái
+bool teacherSessionIsOverdue(TeacherOccurrence session, {DateTime? now}) {
   final clock = now ?? DateTime.now();
   final endParts = session.end.split(':');
   final end = DateTime(
@@ -15,11 +17,20 @@ String teacherSessionStateLabel(TeacherOccurrence session, {DateTime? now}) {
     int.tryParse(endParts.first) ?? 0,
     int.tryParse(endParts.last) ?? 0,
   );
-  if (session.status == 'scheduled' && end.isBefore(clock))
-    return 'Quá giờ · Chưa bắt đầu';
+  return session.status == 'scheduled' && end.isBefore(clock);
+}
+
+String teacherSessionStateLabel(
+  TeacherOccurrence session,
+  AppLocalizations l10n, {
+  DateTime? now,
+}) {
+  if (teacherSessionIsOverdue(session, now: now)) {
+    return l10n.teacherSessionOverdue;
+  }
   return session.projected
-      ? 'Dự kiến · chưa tạo buổi'
-      : teacherStatus(session.status);
+      ? l10n.teacherSessionProjected
+      : teacherStatus(session.status, l10n: l10n);
 }
 
 class TeacherSessionRow extends StatelessWidget {
@@ -40,7 +51,10 @@ class TeacherSessionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final label = teacherSessionStateLabel(session);
+    final label = teacherSessionStateLabel(
+      session,
+      AppLocalizations.of(context)!,
+    );
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -60,7 +74,11 @@ class TeacherSessionRow extends StatelessWidget {
           ),
         ],
         AppSpacing.vGap8,
-        TeacherSessionStatusLabel(label: label, status: session.status),
+        TeacherSessionStatusLabel(
+          label: label,
+          status: session.status,
+          overdue: teacherSessionIsOverdue(session),
+        ),
       ],
     );
     final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
@@ -155,9 +173,11 @@ class TeacherSessionStatusLabel extends StatelessWidget {
     super.key,
     required this.label,
     required this.status,
+    this.overdue = false,
   });
   final String label;
   final String status;
+  final bool overdue;
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -165,10 +185,7 @@ class TeacherSessionStatusLabel extends StatelessWidget {
       'in_progress' => (cs.primaryContainer, cs.onPrimaryContainer),
       'completed' => (cs.secondaryContainer, cs.onSecondaryContainer),
       'cancelled' => (cs.errorContainer, cs.onErrorContainer),
-      _ when label.startsWith('Quá giờ') => (
-        cs.tertiaryContainer,
-        cs.onTertiaryContainer,
-      ),
+      _ when overdue => (cs.tertiaryContainer, cs.onTertiaryContainer),
       _ => (cs.surfaceContainerHigh, cs.onSurfaceVariant),
     };
     return DecoratedBox(

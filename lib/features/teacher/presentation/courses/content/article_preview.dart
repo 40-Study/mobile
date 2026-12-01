@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherArticlePreview extends StatelessWidget {
   const TeacherArticlePreview({required this.body});
@@ -9,7 +10,7 @@ class TeacherArticlePreview extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        'Xem trước văn bản · định dạng HTML được giữ khi lưu',
+        AppLocalizations.of(context)!.teacherArticlePreviewNote,
         style: Theme.of(context).textTheme.labelSmall,
       ),
       const SizedBox(height: 12),

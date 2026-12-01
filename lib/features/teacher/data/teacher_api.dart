@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:study/di/di_container.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Reuses the application's authenticated Dio and token-refresh lifecycle.
 class TeacherApi {
@@ -52,7 +54,39 @@ List<Map<String, dynamic>> teacherList(
   return [];
 }
 
-String teacherErrorMessage(Object error) {
+/// Fallback `vi` khi caller chưa truyền l10n (data layer không có context).
+AppLocalizations teacherL10n([AppLocalizations? l10n]) =>
+    l10n ?? lookupAppLocalizations(const Locale('vi'));
+
+/// Mã lỗi nội bộ của teacher data layer, map ra text ở [teacherErrorMessage].
+enum TeacherErrorCode {
+  workplaceInactiveMember,
+  workplaceUnavailable,
+  noNewSession,
+  videoMismatch,
+  uploadSessionInvalid,
+  storageUrlInvalid,
+  chunkUnconfirmed;
+
+  String text(AppLocalizations l10n) => switch (this) {
+    workplaceInactiveMember => l10n.teacherErrorWorkplaceInactiveMember,
+    workplaceUnavailable => l10n.teacherErrorWorkplaceUnavailable,
+    noNewSession => l10n.teacherErrorNoNewSession,
+    videoMismatch => l10n.teacherErrorVideoMismatch,
+    uploadSessionInvalid => l10n.teacherErrorUploadSessionInvalid,
+    storageUrlInvalid => l10n.teacherErrorStorageUrlInvalid,
+    chunkUnconfirmed => l10n.teacherErrorChunkUnconfirmed,
+  };
+}
+
+/// Giữ kiểu FormatException cho caller cũ; message mặc định là bản `vi`.
+class TeacherFormatException extends FormatException {
+  TeacherFormatException(this.code) : super(code.text(teacherL10n()));
+  final TeacherErrorCode code;
+}
+
+String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
+  final t = teacherL10n(l10n);
   if (error is DioException) {
     final body = error.response?.data;
     if (body is Map) {
@@ -72,16 +106,17 @@ String teacherErrorMessage(Object error) {
       DioExceptionType.sendTimeout,
       DioExceptionType.receiveTimeout,
     ].contains(error.type)) {
-      return 'Kết nối quá thời gian. Kiểm tra dữ liệu đã lưu trước khi thử lại.';
+      return t.teacherErrorTimeout;
     }
     return switch (error.response?.statusCode) {
-      401 => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-      403 => 'Bạn không có quyền thực hiện thao tác này.',
-      404 => 'Nội dung không còn khả dụng hoặc bạn không có quyền xem.',
-      409 => 'Trạng thái đã thay đổi. Tải lại dữ liệu trước khi tiếp tục.',
-      _ => 'Chưa kết nối được máy chủ. Vui lòng thử lại.',
+      401 => t.teacherErrorSessionExpired,
+      403 => t.teacherErrorForbidden,
+      404 => t.teacherErrorNotFound,
+      409 => t.teacherErrorConflict,
+      _ => t.teacherErrorServerUnavailable,
     };
   }
+  if (error is TeacherFormatException) return error.code.text(t);
   if (error is FormatException) return error.message;
-  return 'Chưa thực hiện được thao tác. Vui lòng thử lại.';
+  return t.teacherErrorGeneric;
 }

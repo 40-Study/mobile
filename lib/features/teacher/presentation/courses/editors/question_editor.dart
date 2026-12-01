@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 
-const teacherQuestionTypes = {
-  'single_choice': 'Một đáp án',
-  'multiple_choice': 'Nhiều đáp án',
-  'true_false': 'Đúng / Sai',
-  'fill_blank': 'Điền chỗ trống',
-  'essay': 'Tự luận',
-};
+const teacherQuestionTypeKeys = [
+  'single_choice',
+  'multiple_choice',
+  'true_false',
+  'fill_blank',
+  'essay',
+];
+
+// Nhãn loại câu hỏi; null khi type lạ từ backend
+String? teacherQuestionTypeName(AppLocalizations l10n, String? type) =>
+    switch (type) {
+      'single_choice' => l10n.teacherQuestionTypeSingle,
+      'multiple_choice' => l10n.teacherQuestionTypeMultiple,
+      'true_false' => l10n.teacherQuestionTypeTrueFalse,
+      'fill_blank' => l10n.teacherQuestionTypeFillBlank,
+      'essay' => l10n.teacherQuestionTypeEssay,
+      _ => null,
+    };
 
 class TeacherQuestionEditor extends StatefulWidget {
   const TeacherQuestionEditor({
@@ -69,126 +81,140 @@ class _TeacherQuestionEditorState extends State<TeacherQuestionEditor> {
     super.dispose();
   }
 
-  String? _validateAnswers() {
+  String? _validateAnswers(AppLocalizations l10n) {
     if (_type == 'essay') return null;
     if (_answers.isEmpty || _answers.any((a) => a.text.trim().isEmpty)) {
-      return 'Nhập nội dung tất cả đáp án';
+      return l10n.teacherQuestionAnswersRequired;
     }
     final count = _correct.where((c) => c).length;
     if (['single_choice', 'true_false'].contains(_type) && count != 1) {
-      return 'Chọn đúng một đáp án đúng';
+      return l10n.teacherQuestionExactlyOneCorrect;
     }
     if (_type == 'true_false' && _answers.length != 2) {
-      return 'Câu đúng/sai cần hai đáp án';
+      return l10n.teacherQuestionTrueFalseTwo;
     }
     if (_type == 'multiple_choice' && count < 1) {
-      return 'Chọn ít nhất một đáp án đúng';
+      return l10n.teacherQuestionAtLeastOneCorrect;
     }
     return null;
   }
 
   @override
-  Widget build(BuildContext context) => CourseFormPage(
-    title: widget.initial == null ? 'Thêm câu hỏi' : 'Sửa câu hỏi',
-    fields: [
-      courseField(_question, 'Câu hỏi', required: true, lines: 3),
-      DropdownButtonFormField<String>(
-        initialValue: _type,
-        decoration: const InputDecoration(labelText: 'Loại câu hỏi'),
-        items: teacherQuestionTypes.entries
-            .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
-            .toList(),
-        onChanged: (v) => setState(() => _type = v!),
-      ),
-      courseField(
-        _points,
-        'Điểm',
-        keyboard: TextInputType.number,
-        validator: (v) {
-          final n = double.tryParse(v ?? '');
-          return n != null && n.isFinite && n > 0
-              ? null
-              : 'Điểm phải lớn hơn 0';
-        },
-      ),
-      if (_type == 'essay')
-        const Text(
-          'Backend chưa hỗ trợ chấm thủ công câu tự luận trong quiz. Không dùng câu này để hứa hẹn luồng chấm tay.',
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return CourseFormPage(
+      title: widget.initial == null
+          ? l10n.teacherQuizAddQuestion
+          : l10n.teacherQuizEditQuestion,
+      fields: [
+        courseField(
+          _question,
+          l10n.teacherQuestionField,
+          required: true,
+          lines: 3,
         ),
-      if (_type != 'essay') ...[
-        Text(
-          _type == 'fill_blank'
-              ? 'Các đáp án được chấp nhận'
-              : 'Đánh dấu đáp án đúng',
+        DropdownButtonFormField<String>(
+          initialValue: _type,
+          decoration: InputDecoration(labelText: l10n.teacherQuestionTypeField),
+          items: teacherQuestionTypeKeys
+              .map(
+                (type) => DropdownMenuItem(
+                  value: type,
+                  child: Text(teacherQuestionTypeName(l10n, type)!),
+                ),
+              )
+              .toList(),
+          onChanged: (v) => setState(() => _type = v!),
         ),
-        for (var i = 0; i < _answers.length; i++)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_type != 'fill_blank')
-                Checkbox(
-                  value: _correct[i],
-                  onChanged: (v) => setState(() => _correct[i] = v ?? false),
-                ),
-              Expanded(
-                child: courseField(
-                  _answers[i],
-                  'Đáp án ${i + 1}',
-                  required: true,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Xóa đáp án ${i + 1}',
-                onPressed: () => setState(() {
-                  _removed.add(_answers.removeAt(i));
-                  _correct.removeAt(i);
-                }),
-                icon: const Icon(Icons.close),
-              ),
-            ],
+        courseField(
+          _points,
+          l10n.teacherQuestionPoints,
+          keyboard: TextInputType.number,
+          validator: (v) {
+            final n = double.tryParse(v ?? '');
+            return n != null && n.isFinite && n > 0
+                ? null
+                : l10n.teacherQuestionPointsPositive;
+          },
+        ),
+        if (_type == 'essay') Text(l10n.teacherQuestionEssayNote),
+        if (_type != 'essay') ...[
+          Text(
+            _type == 'fill_blank'
+                ? l10n.teacherQuestionAcceptedAnswers
+                : l10n.teacherQuestionMarkCorrect,
           ),
-        TextButton.icon(
-          onPressed: () => setState(() {
-            _answers.add(TextEditingController());
-            _correct.add(false);
-          }),
-          icon: const Icon(Icons.add),
-          label: const Text('Thêm đáp án'),
-        ),
-        FormField<void>(
-          validator: (_) => _validateAnswers(),
-          builder: (field) => field.hasError
-              ? Text(
-                  field.errorText!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
-      courseField(_explanation, 'Giải thích đáp án', lines: 3),
-    ],
-    onSave: () {
-      final data = {
-        'question_text': _question.text,
-        'question_type': _type,
-        'points': double.parse(_points.text),
-        'explanation': _explanation.text,
-        if (widget.initial == null) 'display_order': widget.order,
-        'answers': _type == 'essay'
-            ? <Map<String, dynamic>>[]
-            : [
-                for (var i = 0; i < _answers.length; i++)
-                  {
-                    'answer_text': _answers[i].text,
-                    'is_correct': _type == 'fill_blank' || _correct[i],
-                    'display_order': i,
-                  },
+          for (var i = 0; i < _answers.length; i++)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_type != 'fill_blank')
+                  Checkbox(
+                    value: _correct[i],
+                    onChanged: (v) => setState(() => _correct[i] = v ?? false),
+                  ),
+                Expanded(
+                  child: courseField(
+                    _answers[i],
+                    l10n.teacherQuestionAnswer(i + 1),
+                    required: true,
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.teacherQuestionDeleteAnswer(i + 1),
+                  onPressed: () => setState(() {
+                    _removed.add(_answers.removeAt(i));
+                    _correct.removeAt(i);
+                  }),
+                  icon: const Icon(Icons.close),
+                ),
               ],
-      };
-      final path = '/quizzes/${widget.quizId}/questions/';
-      return widget.initial == null
-          ? widget.api.post(path, data: data)
-          : widget.api.put('$path${widget.initial!['id']}', data: data);
-    },
-  );
+            ),
+          TextButton.icon(
+            onPressed: () => setState(() {
+              _answers.add(TextEditingController());
+              _correct.add(false);
+            }),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.teacherQuestionAddAnswer),
+          ),
+          FormField<void>(
+            validator: (_) => _validateAnswers(l10n),
+            builder: (field) => field.hasError
+                ? Text(
+                    field.errorText!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+        courseField(_explanation, l10n.teacherQuestionExplanation, lines: 3),
+      ],
+      onSave: () {
+        final data = {
+          'question_text': _question.text,
+          'question_type': _type,
+          'points': double.parse(_points.text),
+          'explanation': _explanation.text,
+          if (widget.initial == null) 'display_order': widget.order,
+          'answers': _type == 'essay'
+              ? <Map<String, dynamic>>[]
+              : [
+                  for (var i = 0; i < _answers.length; i++)
+                    {
+                      'answer_text': _answers[i].text,
+                      'is_correct': _type == 'fill_blank' || _correct[i],
+                      'display_order': i,
+                    },
+                ],
+        };
+        final path = '/quizzes/${widget.quizId}/questions/';
+        return widget.initial == null
+            ? widget.api.post(path, data: data)
+            : widget.api.put('$path${widget.initial!['id']}', data: data);
+      },
+    );
+  }
 }

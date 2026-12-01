@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_spacing.dart';
 
-const teacherAttendanceLabels = {
-  'present': 'Có mặt',
-  'absent': 'Vắng',
-  'late': 'Đi muộn',
-  'excused': 'Có phép',
+Map<String, String> teacherAttendanceLabels(AppLocalizations l10n) => {
+  'present': l10n.teacherAttendancePresent,
+  'absent': l10n.teacherAttendanceAbsent,
+  'late': l10n.teacherAttendanceLate,
+  'excused': l10n.teacherAttendanceExcused,
 };
 
 class TeacherAttendanceScreen extends StatefulWidget {
@@ -122,9 +123,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           );
         _dirty = false;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Đã lưu điểm danh.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.teacherAttendanceSaved),
+        ),
+      );
     } catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
@@ -136,24 +139,27 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     if (_saving) return;
     final decision = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Điểm danh chưa lưu'),
-        content: const Text('Lưu điểm danh trước khi rời buổi học?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'stay'),
-            child: const Text('Tiếp tục chỉnh'),
-          ),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context, 'discard'),
-            child: const Text('Bỏ thay đổi'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, 'save'),
-            child: const Text('Lưu và quay lại'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          title: Text(l10n.teacherAttendanceUnsavedTitle),
+          content: Text(l10n.teacherAttendanceUnsavedMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, 'stay'),
+              child: Text(l10n.teacherScheduleKeepEditing),
+            ),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(context, 'discard'),
+              child: Text(l10n.teacherScheduleDiscard),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, 'save'),
+              child: Text(l10n.teacherAttendanceSaveAndBack),
+            ),
+          ],
+        );
+      },
     );
     if (decision == 'save' && mounted) {
       await _save(await _future);
@@ -183,22 +189,23 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     if (_draft.values.any((row) => row['status'] != 'present')) {
       final yes = await showDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
-          title: const Text('Ghi đè điểm danh đã chọn?'),
-          content: const Text(
-            'Các trạng thái đã đánh dấu sẽ chuyển thành Có mặt. Thay đổi chỉ được ghi nhận khi bạn bấm Lưu.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('Hủy'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialog, true),
-              child: const Text('Đánh dấu tất cả'),
-            ),
-          ],
-        ),
+        builder: (dialog) {
+          final l10n = AppLocalizations.of(dialog)!;
+          return AlertDialog(
+            title: Text(l10n.teacherAttendanceOverwriteTitle),
+            content: Text(l10n.teacherAttendanceOverwriteMessage),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(l10n.teacherAttendanceMarkAll),
+              ),
+            ],
+          );
+        },
       );
       if (yes != true || !mounted) return;
     }
@@ -222,32 +229,39 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     );
     final note = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Ghi chú · $name'),
-        content: TextField(
-          controller: controller,
-          maxLines: 4,
-          decoration: const InputDecoration(labelText: 'Ghi chú điểm danh'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          title: Text(l10n.teacherAttendanceNoteTitle(name)),
+          content: TextField(
+            controller: controller,
+            maxLines: 4,
+            decoration: InputDecoration(
+              labelText: l10n.teacherAttendanceNoteLabel,
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Áp dụng'),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: Text(l10n.teacherAttendanceApply),
+            ),
+          ],
+        );
+      },
     );
     controller.dispose();
     if (note != null && mounted) {
       final status = _draft[id]?['status']?.toString();
       if (status == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Chọn trạng thái trước khi thêm ghi chú.'),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.teacherAttendanceSelectStatusFirst,
+            ),
           ),
         );
       } else {
@@ -257,230 +271,244 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_dirty && !_saving,
-    onPopInvokedWithResult: (didPop, result) {
-      if (!didPop) _leave();
-    },
-    child: Scaffold(
-      appBar: AppBar(title: const Text('Điểm danh')),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return TeacherErrorView(
-              error: snapshot.error!,
-              onRetry: () => setState(() {
-                _future = _load();
-              }),
-            );
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final students = snapshot.data!;
-          final filtered = students
-              .where(
-                (s) => '${s['full_name'] ?? s['user_name'] ?? ''}'
-                    .toLowerCase()
-                    .contains(_search.toLowerCase()),
-              )
-              .toList();
-          return Column(
-            children: [
-              Container(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                padding: AppSpacing.paddingLg,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      widget.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final labels = teacherAttendanceLabels(l10n);
+    return PopScope(
+      canPop: !_dirty && !_saving,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.teacherSessionAttendance)),
+        body: FutureBuilder<List<Map<String, dynamic>>>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return TeacherErrorView(
+                error: snapshot.error!,
+                onRetry: () => setState(() {
+                  _future = _load();
+                }),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final students = snapshot.data!;
+            final filtered = students
+                .where(
+                  (s) => '${s['full_name'] ?? s['user_name'] ?? ''}'
+                      .toLowerCase()
+                      .contains(_search.toLowerCase()),
+                )
+                .toList();
+            return Column(
+              children: [
+                Container(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  padding: AppSpacing.paddingLg,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        widget.title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                    ),
-                    Text(
-                      '${students.length} học viên · ${_draft.length} đã có trạng thái'
-                      '${_dirty ? ' · Chưa lưu' : ''}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: _dirty
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      Text(
+                        l10n.teacherAttendanceSummary(
+                              students.length,
+                              _draft.length,
+                            ) +
+                            (_dirty ? l10n.teacherAttendanceUnsavedSuffix : ''),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: _dirty
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      onChanged: (value) => setState(() => _search = value),
-                      decoration: const InputDecoration(
-                        labelText: 'Tìm học viên',
-                        prefixIcon: Icon(Icons.search),
+                      const SizedBox(height: 12),
+                      TextField(
+                        onChanged: (value) => setState(() => _search = value),
+                        decoration: InputDecoration(
+                          labelText: l10n.teacherAttendanceSearch,
+                          prefixIcon: const Icon(Icons.search),
+                        ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: _saving || students.isEmpty
-                          ? null
-                          : () => _markAll(students),
-                      child: const Text('Đánh dấu tất cả có mặt'),
-                    ),
-                  ],
-                ),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    'Chưa xác nhận lưu được. Bản sửa vẫn được giữ.\n$_error',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                      TextButton(
+                        onPressed: _saving || students.isEmpty
+                            ? null
+                            : () => _markAll(students),
+                        child: Text(l10n.teacherAttendanceMarkAllPresent),
+                      ),
+                    ],
                   ),
                 ),
-              Expanded(
-                child: students.isEmpty
-                    ? const Center(child: Text('Lớp chưa có học viên.'))
-                    : ListView.separated(
-                        itemCount: filtered.length,
-                        separatorBuilder: (_, _) => const SizedBox.shrink(),
-                        itemBuilder: (context, index) {
-                          final row = filtered[index];
-                          final id = row['student_id'].toString();
-                          final name =
-                              '${row['full_name'] ?? row['user_name'] ?? 'Học viên'}';
-                          return Container(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.lg,
-                              vertical: AppSpacing.xs,
-                            ),
-                            padding: AppSpacing.paddingLg,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .outlineVariant
-                                    .withValues(alpha: .6),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      l10n.teacherAttendanceSaveUncertain('$_error'),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: students.isEmpty
+                      ? Center(child: Text(l10n.teacherAttendanceNoStudents))
+                      : ListView.separated(
+                          itemCount: filtered.length,
+                          separatorBuilder: (_, _) => const SizedBox.shrink(),
+                          itemBuilder: (context, index) {
+                            final row = filtered[index];
+                            final id = row['student_id'].toString();
+                            final name =
+                                '${row['full_name'] ?? row['user_name'] ?? l10n.teacherStudentFallback}';
+                            return Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg,
+                                vertical: AppSpacing.xs,
                               ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 18,
-                                      backgroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.primaryContainer,
-                                      foregroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.onPrimaryContainer,
-                                      child: Text(
-                                        name.isEmpty
-                                            ? '?'
-                                            : name.characters.first
-                                                  .toUpperCase(),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        name,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleSmall
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
+                              padding: AppSpacing.paddingLg,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant
+                                      .withValues(alpha: .6),
                                 ),
-                                const SizedBox(height: 10),
-                                Wrap(
-                                  spacing: 8,
-                                  children: [
-                                    for (final entry
-                                        in teacherAttendanceLabels.entries)
-                                      ChoiceChip(
-                                        selectedColor: entry.key == 'absent'
-                                            ? Theme.of(
-                                                context,
-                                              ).colorScheme.errorContainer
-                                            : Theme.of(
-                                                context,
-                                              ).colorScheme.primaryContainer,
-                                        labelStyle: TextStyle(
-                                          color:
-                                              _draft[id]?['status'] == entry.key
-                                              ? (entry.key == 'absent'
-                                                    ? Theme.of(context)
-                                                          .colorScheme
-                                                          .onErrorContainer
-                                                    : Theme.of(context)
-                                                          .colorScheme
-                                                          .onPrimaryContainer)
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 18,
+                                        backgroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.primaryContainer,
+                                        foregroundColor: Theme.of(
+                                          context,
+                                        ).colorScheme.onPrimaryContainer,
+                                        child: Text(
+                                          name.isEmpty
+                                              ? '?'
+                                              : name.characters.first
+                                                    .toUpperCase(),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    children: [
+                                      for (final entry in labels.entries)
+                                        ChoiceChip(
+                                          selectedColor: entry.key == 'absent'
+                                              ? Theme.of(
+                                                  context,
+                                                ).colorScheme.errorContainer
                                               : Theme.of(
                                                   context,
-                                                ).colorScheme.onSurfaceVariant,
+                                                ).colorScheme.primaryContainer,
+                                          labelStyle: TextStyle(
+                                            color:
+                                                _draft[id]?['status'] ==
+                                                    entry.key
+                                                ? (entry.key == 'absent'
+                                                      ? Theme.of(context)
+                                                            .colorScheme
+                                                            .onErrorContainer
+                                                      : Theme.of(context)
+                                                            .colorScheme
+                                                            .onPrimaryContainer)
+                                                : Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                          ),
+                                          label: Text(entry.value),
+                                          selected:
+                                              _draft[id]?['status'] ==
+                                              entry.key,
+                                          onSelected: _saving
+                                              ? null
+                                              : (_) => _set(id, entry.key),
                                         ),
-                                        label: Text(entry.value),
-                                        selected:
-                                            _draft[id]?['status'] == entry.key,
-                                        onSelected: _saving
-                                            ? null
-                                            : (_) => _set(id, entry.key),
-                                      ),
-                                  ],
-                                ),
-                                TextButton.icon(
-                                  onPressed: _saving
-                                      ? null
-                                      : () => _editNote(id, name),
-                                  icon: const Icon(Icons.edit_note),
-                                  label: Text(
-                                    '${_draft[id]?['note'] ?? ''}'.isEmpty
-                                        ? 'Thêm ghi chú'
-                                        : '${_draft[id]?['note']}',
+                                    ],
                                   ),
-                                ),
-                                if (!_draft.containsKey(id))
-                                  Text(
-                                    'Chưa điểm danh',
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurfaceVariant,
-                                        ),
+                                  TextButton.icon(
+                                    onPressed: _saving
+                                        ? null
+                                        : () => _editNote(id, name),
+                                    icon: const Icon(Icons.edit_note),
+                                    label: Text(
+                                      '${_draft[id]?['note'] ?? ''}'.isEmpty
+                                          ? l10n.teacherAttendanceAddNote
+                                          : '${_draft[id]?['note']}',
+                                    ),
                                   ),
-                              ],
-                            ),
-                          );
-                        },
+                                  if (!_draft.containsKey(id))
+                                    Text(
+                                      l10n.teacherAttendanceNotMarked,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: !_dirty || _saving
+                            ? null
+                            : () => _save(students),
+                        child: Text(
+                          _saving
+                              ? l10n.teacherSaving
+                              : l10n.teacherAttendanceSave,
+                        ),
                       ),
-              ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: !_dirty || _saving
-                          ? null
-                          : () => _save(students),
-                      child: Text(_saving ? 'Đang lưu…' : 'Lưu điểm danh'),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

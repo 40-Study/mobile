@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class TeacherNextSessionCard extends StatelessWidget {
@@ -91,8 +92,13 @@ class TeacherNextSessionCard extends StatelessWidget {
                 ),
                 child: Text(
                   session.projected
-                      ? 'Dự kiến · chưa tạo buổi học'
-                      : teacherStatus(session.status),
+                      ? AppLocalizations.of(
+                          context,
+                        )!.teacherHomeProjectedSession
+                      : teacherStatus(
+                          session.status,
+                          l10n: AppLocalizations.of(context),
+                        ),
                   style: tt.labelMedium?.copyWith(
                     color: cs.onPrimary,
                     fontWeight: FontWeight.w600,
@@ -113,7 +119,7 @@ class TeacherNextSessionCard extends StatelessWidget {
               ),
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
               iconAlignment: IconAlignment.end,
-              label: const Text('Xem buổi học'),
+              label: Text(AppLocalizations.of(context)!.teacherHomeViewSession),
             ),
           ],
         ),

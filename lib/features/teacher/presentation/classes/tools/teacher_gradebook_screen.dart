@@ -10,6 +10,7 @@ import 'widgets/grade_column_selector.dart';
 import 'widgets/grade_student_row.dart';
 import 'widgets/grade_save_bar.dart';
 import 'widgets/final_grades.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_spacing.dart';
 
 class TeacherGradebookScreen extends StatefulWidget {
@@ -75,12 +76,20 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
   Future<void> saveDrafts() async {
     if (busy || uncertain || selectedColumn == null) return;
     final col = selectedColumn!;
+    final l10n = AppLocalizations.of(context)!;
     for (final entry in drafts.entries) {
       if (entry.value.isNotEmpty &&
-          teacherScoreError(entry.value, col['max_score']) != null) {
+          teacherScoreError(
+                entry.value,
+                col['max_score'],
+                l10n: AppLocalizations.of(context),
+              ) !=
+              null) {
         setState(
-          () => error =
-              'Học viên ${entry.key}: ${teacherScoreError(entry.value, col['max_score'])}',
+          () => error = l10n.teacherGradeStudentError(
+            entry.key,
+            '${teacherScoreError(entry.value, col['max_score'], l10n: AppLocalizations.of(context))}',
+          ),
         );
         return;
       }
@@ -105,30 +114,46 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
           uncertain =
               e.response == null || (e.response?.statusCode ?? 0) >= 500;
           error = uncertain
-              ? 'Chưa xác định lô điểm đã lưu hay chưa. Bản nháp được giữ. Hãy quay lại kiểm tra bảng điểm trước khi nhập tiếp; không gửi lặp.'
-              : teacherErrorMessage(e);
+              ? l10n.teacherGradeUncertainSave
+              : teacherErrorMessage(e, l10n: AppLocalizations.of(context));
         });
       }
     } catch (e) {
-      if (mounted) setState(() => error = teacherErrorMessage(e));
+      if (mounted)
+        setState(
+          () => error = teacherErrorMessage(
+            e,
+            l10n: AppLocalizations.of(context),
+          ),
+        );
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
   Future<void> editGrade(Map<String, dynamic> grade) async {
+    final l10n = AppLocalizations.of(context)!;
+    final scoreLabel = l10n.teacherGradeFieldScore;
+    final feedbackLabel = l10n.teacherGradeFieldFeedback;
     final saved = await teacherToolForm(
       context,
       title: '${grade['title']}',
       fields: {
-        'Điểm': '${grade['score']}',
-        'Nhận xét': '${grade['feedback'] ?? ''}',
+        scoreLabel: '${grade['score']}',
+        feedbackLabel: '${grade['feedback'] ?? ''}',
       },
-      validate: (v) => teacherScoreError(v['Điểm']!, grade['max_score']),
+      validate: (v) => teacherScoreError(
+        v[scoreLabel]!,
+        grade['max_score'],
+        l10n: AppLocalizations.of(context),
+      ),
       save: (v) async {
         await widget.api.put(
           '/grades/${grade['id']}',
-          data: {'score': num.parse(v['Điểm']!), 'feedback': v['Nhận xét']},
+          data: {
+            'score': num.parse(v[scoreLabel]!),
+            'feedback': v[feedbackLabel],
+          },
         );
       },
     );
@@ -138,11 +163,12 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final l10n = AppLocalizations.of(context)!;
     return PopScope(
       canPop: drafts.values.every((v) => v.isEmpty) && !busy,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop || busy) return;
-        if (await teacherToolConfirm(context, 'Bỏ bản nháp điểm chưa lưu?')) {
+        if (await teacherToolConfirm(context, l10n.teacherGradeDiscardDrafts)) {
           if (mounted) {
             setState(drafts.clear);
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -155,18 +181,18 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
         appBar: widget.embedded
             ? null
             : AppBar(
-                title: const Text('Bảng điểm lớp'),
+                title: Text(l10n.teacherGradebookTitle),
                 actions: [
                   if (widget.canWrite)
                     IconButton(
-                      tooltip: 'Quản lý cột điểm',
+                      tooltip: l10n.teacherGradeManageColumns,
                       onPressed: busy || drafts.values.any((v) => v.isNotEmpty)
                           ? null
                           : manageColumns,
                       icon: const Icon(Icons.view_column_outlined),
                     ),
                   IconButton(
-                    tooltip: 'Tổng kết',
+                    tooltip: l10n.teacherGradeFinal,
                     icon: const Icon(Icons.fact_check_outlined),
                     onPressed: drafts.values.any((v) => v.isNotEmpty) || busy
                         ? null
@@ -181,7 +207,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                   ),
                   if (widget.canWrite)
                     IconButton(
-                      tooltip: 'Thêm cột điểm',
+                      tooltip: l10n.teacherGradeColumnAdd,
                       icon: const Icon(Icons.add),
                       onPressed: busy ? null : columnForm,
                     ),
@@ -217,7 +243,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                                   ),
                                 ),
                           icon: const Icon(Icons.fact_check_outlined),
-                          label: const Text('Tổng kết'),
+                          label: Text(l10n.teacherGradeFinal),
                         ),
                         if (widget.canWrite)
                           TextButton.icon(
@@ -226,7 +252,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                                 ? null
                                 : manageColumns,
                             icon: const Icon(Icons.view_column_outlined),
-                            label: const Text('Quản lý cột điểm'),
+                            label: Text(l10n.teacherGradeManageColumns),
                           ),
                       ],
                     ),
@@ -249,9 +275,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                   ),
                 Expanded(
                   child: students.isEmpty
-                      ? const Center(
-                          child: Text('Chưa có học viên trong bảng điểm.'),
-                        )
+                      ? Center(child: Text(l10n.teacherGradebookEmpty))
                       : ListView.builder(
                           itemCount: students.length,
                           itemBuilder: (context, index) {

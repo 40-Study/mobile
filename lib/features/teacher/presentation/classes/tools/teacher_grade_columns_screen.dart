@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_spacing.dart';
 import '../../../data/teacher_api.dart';
 import '../../../data/grade_rules.dart';
@@ -12,35 +13,42 @@ Future<bool> teacherGradeColumnForm(
   Map<String, dynamic>? column,
 ]) async {
   final path = '/classes/$classId';
+  final l10n = AppLocalizations.of(context)!;
+  final nameLabel = l10n.teacherGradeFieldColumnName;
+  final typeLabel = l10n.teacherGradeFieldType;
+  final maxLabel = l10n.teacherGradeFieldMaxScore;
+  final weightLabel = l10n.teacherGradeFieldWeight;
   return teacherToolForm(
     context,
-    title: column == null ? 'Thêm cột điểm' : 'Sửa cột điểm',
-    choices: const {
-      'Loại điểm': {
-        'assignment': 'Bài tập',
-        'quiz': 'Kiểm tra nhanh',
-        'midterm': 'Giữa kỳ',
-        'final': 'Cuối kỳ',
-        'attendance': 'Chuyên cần',
-        'participation': 'Tham gia',
-        'project': 'Dự án',
-        'other': 'Khác',
+    title: column == null
+        ? l10n.teacherGradeColumnAdd
+        : l10n.teacherGradeColumnEditTitle,
+    choices: {
+      typeLabel: {
+        'assignment': l10n.teacherGradeTypeAssignment,
+        'quiz': l10n.teacherGradeTypeQuiz,
+        'midterm': l10n.teacherGradeTypeMidterm,
+        'final': l10n.teacherGradeTypeFinal,
+        'attendance': l10n.teacherGradeTypeAttendance,
+        'participation': l10n.teacherGradeTypeParticipation,
+        'project': l10n.teacherGradeTypeProject,
+        'other': l10n.teacherGradeTypeOther,
       },
     },
     fields: {
-      'Tên cột': '${column?['name'] ?? ''}',
-      'Loại điểm': '${column?['grade_type'] ?? 'assignment'}',
-      'Thang điểm': '${column?['max_score'] ?? 10}',
-      'Trọng số (0–1)': '${column?['weight'] ?? 1}',
+      nameLabel: '${column?['name'] ?? ''}',
+      typeLabel: '${column?['grade_type'] ?? 'assignment'}',
+      maxLabel: '${column?['max_score'] ?? 10}',
+      weightLabel: '${column?['weight'] ?? 1}',
     },
     validate: (v) {
-      final max = num.tryParse(v['Thang điểm']!),
-          weight = num.tryParse(v['Trọng số (0–1)']!);
-      if (v['Tên cột']!.isEmpty || v['Tên cột']!.length > 100) {
-        return 'Tên cột phải có 1–100 ký tự.';
+      final max = num.tryParse(v[maxLabel]!),
+          weight = num.tryParse(v[weightLabel]!);
+      if (v[nameLabel]!.isEmpty || v[nameLabel]!.length > 100) {
+        return l10n.teacherGradeColumnNameInvalid;
       }
-      if (!teacherGradeTypes.contains(v['Loại điểm'])) {
-        return 'Loại hợp lệ: ${teacherGradeTypes.join(', ')}';
+      if (!teacherGradeTypes.contains(v[typeLabel])) {
+        return l10n.teacherGradeTypeInvalid(teacherGradeTypes.join(', '));
       }
       if (max == null ||
           !max.isFinite ||
@@ -49,16 +57,16 @@ Future<bool> teacherGradeColumnForm(
           !weight.isFinite ||
           weight <= 0 ||
           weight > 1) {
-        return 'Thang điểm phải lớn hơn 0; trọng số trong (0, 1].';
+        return l10n.teacherGradeScaleInvalid;
       }
       return null;
     },
     save: (v) async {
       final data = {
-        'name': v['Tên cột'],
-        'grade_type': v['Loại điểm'],
-        'max_score': num.parse(v['Thang điểm']!),
-        'weight': num.parse(v['Trọng số (0–1)']!),
+        'name': v[nameLabel],
+        'grade_type': v[typeLabel],
+        'max_score': num.parse(v[maxLabel]!),
+        'weight': num.parse(v[weightLabel]!),
       };
       if (column == null) {
         await api.post('$path/grade-columns', data: data);
@@ -105,6 +113,7 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
   ) async {
     if (busy || !widget.canWrite) return;
     final column = columns[index];
+    final l10n = AppLocalizations.of(context)!;
     if (action == 'edit') {
       await edit(column);
       return;
@@ -112,7 +121,7 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
     if (action == 'delete' &&
         !await teacherToolConfirm(
           context,
-          'Xóa cấu hình cột “${column['name']}”? Điểm đã lưu của học viên vẫn được giữ. Thao tác này không xóa các điểm hoặc tính lại tổng kết.',
+          l10n.teacherGradeColumnDeleteConfirm('${column['name']}'),
         ))
       return;
     if (!mounted) return;
@@ -132,96 +141,110 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
         setState(() => revision++);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Đã cập nhật cột điểm.')));
+        ).showSnackBar(SnackBar(content: Text(l10n.teacherGradeColumnUpdated)));
       }
     } catch (error) {
       if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(error))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
+            ),
+          ),
+        );
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Cột điểm'),
-      actions: [
-        if (widget.canWrite)
-          IconButton(
-            tooltip: 'Thêm cột điểm',
-            onPressed: busy ? null : edit,
-            icon: const Icon(Icons.add),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.teacherGradeColumnsTitle),
+        actions: [
+          if (widget.canWrite)
+            IconButton(
+              tooltip: l10n.teacherGradeColumnAdd,
+              onPressed: busy ? null : edit,
+              icon: const Icon(Icons.add),
+            ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            child: Text(l10n.teacherGradeColumnsIntro),
           ),
-      ],
-    ),
-    body: Column(
-      children: [
-        const Padding(
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
-          child: Text(
-            'Cấu hình tên, thang điểm và trọng số trước khi nhập. Đổi cấu hình không sửa các điểm đã lưu.',
+          if (busy) const LinearProgressIndicator(),
+          Expanded(
+            child: TeacherAsyncView<List<Map<String, dynamic>>>(
+              key: ValueKey(revision),
+              load: () async => teacherList(await widget.api.get(path)),
+              builder: (context, columns) => columns.isEmpty
+                  ? Center(child: Text(l10n.teacherGradeColumnsEmpty))
+                  : ListView.separated(
+                      itemCount: columns.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final column = columns[index];
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.screenPadding,
+                            vertical: AppSpacing.sm,
+                          ),
+                          title: Text('${column['name']}'),
+                          subtitle: Text(
+                            l10n.teacherGradeColumnSubtitle(
+                              '${column['max_score']}',
+                              '${column['weight']}',
+                            ),
+                          ),
+                          trailing: widget.canWrite
+                              ? PopupMenuButton<String>(
+                                  tooltip: l10n.teacherGradeColumnActions(
+                                    '${column['name']}',
+                                  ),
+                                  enabled: !busy,
+                                  onSelected: (action) =>
+                                      change(action, index, columns),
+                                  itemBuilder: (_) => [
+                                    PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text(l10n.teacherGradeColumnEdit),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'up',
+                                      enabled: index > 0,
+                                      child: Text(
+                                        l10n.teacherGradeColumnMoveUp,
+                                      ),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'down',
+                                      enabled: index < columns.length - 1,
+                                      child: Text(
+                                        l10n.teacherGradeColumnMoveDown,
+                                      ),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: Text(
+                                        l10n.teacherGradeColumnDelete,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : null,
+                        );
+                      },
+                    ),
+            ),
           ),
-        ),
-        if (busy) const LinearProgressIndicator(),
-        Expanded(
-          child: TeacherAsyncView<List<Map<String, dynamic>>>(
-            key: ValueKey(revision),
-            load: () async => teacherList(await widget.api.get(path)),
-            builder: (context, columns) => columns.isEmpty
-                ? const Center(
-                    child: Text('Chưa có cột điểm. Thêm cột để bắt đầu.'),
-                  )
-                : ListView.separated(
-                    itemCount: columns.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      final column = columns[index];
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.screenPadding,
-                          vertical: AppSpacing.sm,
-                        ),
-                        title: Text('${column['name']}'),
-                        subtitle: Text(
-                          'Thang điểm ${column['max_score']} · Trọng số ${column['weight']}',
-                        ),
-                        trailing: widget.canWrite
-                            ? PopupMenuButton<String>(
-                                tooltip: 'Thao tác cột ${column['name']}',
-                                enabled: !busy,
-                                onSelected: (action) =>
-                                    change(action, index, columns),
-                                itemBuilder: (_) => [
-                                  const PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text('Sửa cột'),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'up',
-                                    enabled: index > 0,
-                                    child: const Text('Di chuyển lên'),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'down',
-                                    enabled: index < columns.length - 1,
-                                    child: const Text('Di chuyển xuống'),
-                                  ),
-                                  const PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text('Xóa cấu hình cột'),
-                                  ),
-                                ],
-                              )
-                            : null,
-                      );
-                    },
-                  ),
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

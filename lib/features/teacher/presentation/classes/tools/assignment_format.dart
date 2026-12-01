@@ -1,15 +1,19 @@
 import 'package:intl/intl.dart';
+import 'package:study/l10n/app_localizations.dart';
 
-String teacherAssignmentDeadline(dynamic value) {
+String teacherAssignmentDeadline(AppLocalizations l10n, dynamic value) {
   final date = DateTime.tryParse('$value');
   return date == null
-      ? 'Chưa đặt hạn nộp'
-      : 'Hạn nộp ${DateFormat('dd/MM/yyyy · HH:mm').format(date.toLocal())}';
+      ? l10n.teacherAssignmentNoDeadline
+      : l10n.teacherAssignmentDeadline(
+          DateFormat('dd/MM/yyyy · HH:mm').format(date.toLocal()),
+        );
 }
 
-String teacherAssignmentDifficulty(dynamic value) => switch (value) {
-  'easy' => 'Dễ',
-  'medium' => 'Trung bình',
-  'hard' => 'Khó',
-  _ => '$value',
-};
+String teacherAssignmentDifficulty(AppLocalizations l10n, dynamic value) =>
+    switch (value) {
+      'easy' => l10n.teacherDifficultyEasy,
+      'medium' => l10n.teacherDifficultyMedium,
+      'hard' => l10n.teacherDifficultyHard,
+      _ => '$value',
+    };

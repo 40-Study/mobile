@@ -4,8 +4,10 @@ import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/bloc/profile/profile_cubit.dart';
 import 'package:study/features/auth/bloc/profile/profile_state.dart';
 import 'package:study/features/auth/data/models/profile_model.dart';
+import 'package:study/features/auth/presentation/utils/profile_switch_failure_text.dart';
 import 'package:study/features/auth/presentation/utils/role_utils.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherRoleSwitcher extends StatelessWidget {
   const TeacherRoleSwitcher({super.key});
@@ -22,9 +24,13 @@ class TeacherRoleSwitcher extends StatelessWidget {
           );
         }
         if (state is ProfileSwitchFailure) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                profileSwitchFailureText(AppLocalizations.of(context)!, state),
+              ),
+            ),
+          );
         }
       },
       builder: (context, state) {
@@ -39,7 +45,11 @@ class TeacherRoleSwitcher extends StatelessWidget {
         if (state is ProfileFailure) {
           return TextButton(
             onPressed: () => context.read<ProfileCubit>().loadProfiles(),
-            child: Text('${state.message} · Thử lại'),
+            child: Text(
+              AppLocalizations.of(
+                context,
+              )!.teacherRoleSwitcherRetry(state.message),
+            ),
           );
         }
         final auth = context.watch<AuthBloc>().state;

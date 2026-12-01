@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherGradeSaveBar extends StatelessWidget {
   const TeacherGradeSaveBar({
@@ -21,7 +22,13 @@ class TeacherGradeSaveBar extends StatelessWidget {
         width: double.infinity,
         child: FilledButton(
           onPressed: busy || uncertain || !hasDrafts ? null : onSave,
-          child: Text(busy ? 'Đang lưu…' : 'Lưu $changedCount điểm mới'),
+          child: Text(
+            busy
+                ? AppLocalizations.of(context)!.teacherSaving
+                : AppLocalizations.of(
+                    context,
+                  )!.teacherGradeSaveNew(changedCount),
+          ),
         ),
       ),
     ),

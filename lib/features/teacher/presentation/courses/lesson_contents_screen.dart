@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 import 'course_form_widgets.dart';
 import 'content/lesson_content_editor.dart';
@@ -93,11 +94,11 @@ class _TeacherLessonContentsScreenState
       load: () => widget.api.get(_path),
       builder: (context, raw) {
         final items = teacherList(raw, keys: const ['contents']);
+        final l10n = AppLocalizations.of(context)!;
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            if (!widget.writable)
-              const Text('Chỉ đọc: trạng thái khóa không cho phép chỉnh sửa.'),
+            if (!widget.writable) Text(l10n.teacherLessonContentsReadOnly),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null)
               TeacherErrorView(
@@ -105,11 +106,9 @@ class _TeacherLessonContentsScreenState
                 onRetry: () => setState(() => _revision++),
               ),
             if (items.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text(
-                  'Chưa có nội dung. Thêm bài đọc, video, quiz hoặc bài lập trình.',
-                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(l10n.teacherLessonContentsEmpty),
               ),
             for (var index = 0; index < items.length; index++)
               Builder(
@@ -122,16 +121,18 @@ class _TeacherLessonContentsScreenState
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          '${item['title'] ?? teacherContentNames[type]}',
+                          '${item['title'] ?? teacherContentName(l10n, type)}',
                         ),
-                        subtitle: Text(teacherContentNames[type] ?? type),
+                        subtitle: Text(teacherContentName(l10n, type) ?? type),
                         onTap: widget.writable
                             ? () => _edit(type, initial: item)
                             : type == 'article'
                             ? () => showDialog<void>(
                                 context: context,
                                 builder: (_) => AlertDialog(
-                                  title: Text('${item['title'] ?? 'Bài đọc'}'),
+                                  title: Text(
+                                    '${item['title'] ?? l10n.teacherContentArticle}',
+                                  ),
                                   content: SingleChildScrollView(
                                     child: TeacherArticlePreview(
                                       body: '${item['article_body'] ?? ''}',
@@ -143,25 +144,27 @@ class _TeacherLessonContentsScreenState
                         trailing: widget.writable
                             ? PopupMenuButton<String>(
                                 enabled: !_busy,
-                                tooltip: 'Thao tác nội dung',
+                                tooltip: l10n.teacherLessonContentsActions,
                                 itemBuilder: (_) => [
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'edit',
-                                    child: Text('Chỉnh sửa'),
+                                    child: Text(l10n.teacherEdit),
                                   ),
                                   PopupMenuItem(
                                     value: 'up',
                                     enabled: index > 0,
-                                    child: const Text('Di chuyển lên'),
+                                    child: Text(l10n.teacherMoveUp),
                                   ),
                                   PopupMenuItem(
                                     value: 'down',
                                     enabled: index + 1 < items.length,
-                                    child: const Text('Di chuyển xuống'),
+                                    child: Text(l10n.teacherMoveDown),
                                   ),
-                                  const PopupMenuItem(
+                                  PopupMenuItem(
                                     value: 'delete',
-                                    child: Text('Xóa nội dung'),
+                                    child: Text(
+                                      l10n.teacherLessonContentsDelete,
+                                    ),
                                   ),
                                 ],
                                 onSelected: (v) async {
@@ -173,9 +176,9 @@ class _TeacherLessonContentsScreenState
                                   if (v == 'delete' &&
                                       await courseConfirm(
                                         context,
-                                        'Xóa nội dung?',
-                                        'Gỡ nội dung khỏi bài học. Quiz/bài lập trình liên kết vẫn được giữ lại.',
-                                        confirm: 'Xóa',
+                                        l10n.teacherLessonContentsDeleteTitle,
+                                        l10n.teacherLessonContentsDeleteBody,
+                                        confirm: l10n.teacherDelete,
                                       ) &&
                                       mounted) {
                                     await _mutate(
@@ -200,13 +203,13 @@ class _TeacherLessonContentsScreenState
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final type in teacherContentNames.keys)
+                    for (final type in teacherContentTypes)
                       OutlinedButton.icon(
                         onPressed: _busy
                             ? null
                             : () => _edit(type, order: items.length),
                         icon: const Icon(Icons.add),
-                        label: Text(teacherContentNames[type]!),
+                        label: Text(teacherContentName(l10n, type)!),
                       ),
                   ],
                 ),

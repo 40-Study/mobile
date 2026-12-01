@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import '../course_status_badge.dart';
 
@@ -16,6 +17,7 @@ class TeacherCourseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final status = '${course['status'] ?? ''}';
     final price = num.tryParse('${course['price']}');
     final description =
@@ -59,9 +61,8 @@ class TeacherCourseCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${course['title'] ?? 'Khóa học'}',
+                                '${course['title'] ?? l10n.course}',
                                 style: tt.titleLarge?.copyWith(
-                                  fontSize: 19,
                                   fontWeight: FontWeight.w700,
                                   color: cs.onSurface,
                                   height: 1.25,
@@ -93,13 +94,17 @@ class TeacherCourseCard extends StatelessWidget {
                           _fact(
                             context,
                             Icons.menu_book_outlined,
-                            '${course['total_lessons']} bài học',
+                            l10n.teacherCourseLessonCount(
+                              '${course['total_lessons']}',
+                            ),
                           ),
                         if (course['total_students'] != null)
                           _fact(
                             context,
                             Icons.people_outline,
-                            '${course['total_students']} học viên',
+                            l10n.teacherCourseStudentCount(
+                              '${course['total_students']}',
+                            ),
                           ),
                       ],
                     ),
@@ -118,7 +123,7 @@ class TeacherCourseCard extends StatelessWidget {
                     if (course['is_free'] == true || price != null)
                       Text(
                         course['is_free'] == true || price == 0
-                            ? 'Miễn phí'
+                            ? l10n.freeCourse
                             : '${NumberFormat.decimalPattern('vi').format(price)} ₫',
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -131,8 +136,8 @@ class TeacherCourseCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             ['draft', 'rejected'].contains(status)
-                                ? 'Tiếp tục soạn'
-                                : 'Quản lý khóa học',
+                                ? l10n.teacherCourseContinueEditing
+                                : l10n.teacherCourseManage,
                             style: tt.labelLarge?.copyWith(
                               color: cs.primary,
                               fontWeight: FontWeight.w700,

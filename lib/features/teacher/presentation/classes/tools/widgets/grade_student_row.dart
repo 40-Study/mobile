@@ -3,6 +3,7 @@ import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 
 import 'package:study/features/teacher/data/grade_rules.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherGradeStudentRow extends StatelessWidget {
   const TeacherGradeStudentRow({
@@ -26,6 +27,7 @@ class TeacherGradeStudentRow extends StatelessWidget {
   final ValueChanged<Map<String, dynamic>> onEditGrade;
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final id = '${student['student_id']}';
     final grades = teacherList(student['grades']);
     final existing =
@@ -49,7 +51,7 @@ class TeacherGradeStudentRow extends StatelessWidget {
           shape: const Border(),
           collapsedShape: const Border(),
           title: Text('${student['student_name']}'),
-          subtitle: Text('${grades.length} điểm đã lưu'),
+          subtitle: Text(l10n.teacherGradeSavedCount(grades.length)),
           children: [
             for (final grade in grades)
               ListTile(
@@ -57,11 +59,16 @@ class TeacherGradeStudentRow extends StatelessWidget {
                   '${grade['title']}: ${grade['score']}/${grade['max_score']}',
                 ),
                 subtitle: Text(
-                  '${grade['feedback'] ?? ''}\nTrọng số ${grade['weight']} · ${grade['graded_by_name'] ?? ''} · ${grade['graded_at'] ?? ''}',
+                  l10n.teacherGradeItemSubtitle(
+                    '${grade['feedback'] ?? ''}',
+                    '${grade['weight']}',
+                    '${grade['graded_by_name'] ?? ''}',
+                    '${grade['graded_at'] ?? ''}',
+                  ),
                 ),
                 trailing: canWrite && !busy
                     ? IconButton(
-                        tooltip: 'Sửa điểm',
+                        tooltip: l10n.teacherGradeEdit,
                         onPressed: () => onEditGrade(grade),
                         icon: const Icon(Icons.edit_outlined),
                       )
@@ -78,15 +85,21 @@ class TeacherGradeStudentRow extends StatelessWidget {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText:
-                        '${selectedColumn!['name']} · tối đa ${selectedColumn!['max_score']}',
-                    helperText: 'Để trống nếu chưa chấm',
+                    labelText: l10n.teacherGradeInputLabel(
+                      '${selectedColumn!['name']}',
+                      '${selectedColumn!['max_score']}',
+                    ),
+                    helperText: l10n.teacherGradeInputHelper,
                   ),
                   onChanged: (v) => onDraftChanged(v),
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: (v) => v == null || v.isEmpty
                       ? null
-                      : teacherScoreError(v, selectedColumn!['max_score']),
+                      : teacherScoreError(
+                          v,
+                          selectedColumn!['max_score'],
+                          l10n: AppLocalizations.of(context),
+                        ),
                 ),
               ),
           ],
