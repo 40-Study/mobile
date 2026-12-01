@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
 
 import 'course_form_widgets.dart';
-import 'course_metadata_editor.dart';
 import 'course_outline_screen.dart';
 import 'widgets/course_detail_header.dart';
 import 'widgets/course_outline_action.dart';
@@ -83,7 +81,6 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
                       TeacherCourseOutlineScreen(
                         api: widget.api,
                         courseId: widget.courseId,
-                        writable: teacherCourseWritable(course),
                       ),
                     );
                   },
@@ -156,13 +153,11 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
       load: () => widget.api.get('/courses/${widget.courseId}'),
       builder: (context, raw) {
         final course = teacherMap(raw);
-        final writable = teacherCourseWritable(course);
         final status = '${course['status'] ?? ''}';
         void openOutline() => _open(
           TeacherCourseOutlineScreen(
             api: widget.api,
             courseId: widget.courseId,
-            writable: writable,
           ),
         );
         return ListView(
@@ -170,18 +165,14 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
           children: [
             CourseDetailHeader(course: course),
             AppSpacing.vGap24,
-            CourseOutlineAction(writable: writable, onOpen: openOutline),
+            CourseOutlineAction(onOpen: openOutline),
             AppSpacing.vGap24,
             CourseManagementActions(
-              writable: writable,
-              onEdit: () =>
-                  _open(CourseMetadataEditor(api: widget.api, course: course)),
               onEnrollments: () => _open(
                 CourseEnrollments(api: widget.api, courseId: widget.courseId),
               ),
             ),
             if (course['rejection_reason'] != null ||
-                !writable ||
                 ['draft', 'rejected', 'pending_review'].contains(status)) ...[
               AppSpacing.vGap24,
               CourseReviewSection(
