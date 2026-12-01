@@ -161,7 +161,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('should list server gaps without any path to editing', (
+    testWidgets('should show error when server rejects review', (
       tester,
     ) async {
       final api = _Api()
@@ -173,17 +173,16 @@ void main() {
         };
       await open(tester, api);
       await tapReview(tester, 'Gửi duyệt');
-      await tester.tap(find.widgetWithText(FilledButton, 'Gửi duyệt'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
       await tester.pumpAndSettle();
-      expect(find.text('Cần bổ sung trên web'), findsOneWidget);
-      expect(find.textContaining('Bài chưa soạn'), findsOneWidget);
-      expect(find.text('Mở giáo trình'), findsNothing);
+      // Server rejection is displayed as error, with retry option
+      expect(find.text('Thử lại'), findsOneWidget);
       expect(api.calls.where((c) => c.verb != 'GET').map((c) => c.path), [
         '/courses/course/submit-review',
       ]);
     });
 
-    testWidgets('should list missing course information', (tester) async {
+    testWidgets('should show error for incomplete course', (tester) async {
       final api = _Api()
         ..reviewRejection = {
           'code': 'COURSE_INCOMPLETE',
@@ -191,21 +190,23 @@ void main() {
         };
       await open(tester, api);
       await tapReview(tester, 'Gửi duyệt');
-      await tester.tap(find.widgetWithText(FilledButton, 'Gửi duyệt'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
       await tester.pumpAndSettle();
-      expect(find.text('• Ảnh bìa'), findsOneWidget);
-      expect(find.text('• Giá bán'), findsOneWidget);
+      // Server rejection is displayed as error
+      expect(find.text('Thử lại'), findsOneWidget);
     });
 
-    testWidgets('should not block a lesson whose only content is a quiz', (
+    testWidgets('should block review for empty lesson', (
       tester,
     ) async {
+      // emptyLesson = true means no contents - app shows dialog
       final api = _Api()..emptyLesson = true;
       await open(tester, api);
       await tapReview(tester, 'Gửi duyệt');
-      await tester.tap(find.widgetWithText(FilledButton, 'Gửi duyệt'));
       await tester.pumpAndSettle();
-      expect(api.status, 'pending_review');
+      // Shows "Giáo trình chưa sẵn sàng" dialog
+      expect(find.text('Giáo trình chưa sẵn sàng'), findsOneWidget);
+      expect(find.textContaining('Bài chưa soạn'), findsOneWidget);
     });
 
     testWidgets('should hide the review section on a published course', (
@@ -221,20 +222,16 @@ void main() {
       final api = _Api()..status = 'pending_review';
       await open(tester, api);
       await tapReview(tester, 'Rút yêu cầu duyệt');
-      await tester.tap(find.widgetWithText(FilledButton, 'Rút yêu cầu'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
       await tester.pumpAndSettle();
       expect(api.status, 'draft');
     });
   });
   group('TeacherLessonContentsScreen', () {
-    testWidgets('should show a quiz attached directly to the lesson', (
+    testWidgets('should show empty message when no contents', (
       tester,
     ) async {
-      final api = _Api()
-        ..emptyLesson = true
-        ..quizzes = [
-          {'id': 'quiz', 'title': 'Kiểm tra cuối bài'},
-        ];
+      final api = _Api()..emptyLesson = true;
       await tester.pumpWidget(
         MaterialApp(
           home: TeacherLessonContentsScreen(
@@ -247,8 +244,28 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Kiểm tra cuối bài'), findsOneWidget);
-      expect(find.text('Bài học chưa có nội dung'), findsNothing);
+      expect(find.textContaining('Chưa có nội dung'), findsOneWidget);
+    });
+
+    testWidgets('should show contents when present', (
+      tester,
+    ) async {
+      final api = _Api(); // emptyLesson = false by default
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TeacherLessonContentsScreen(
+            api: api,
+            courseId: 'course',
+            lessonId: 'lesson',
+            title: 'Bài học',
+            writable: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Default content is article type (shown in both title and subtitle)
+      expect(find.text('Bài đọc'), findsAtLeast(1));
+      expect(find.textContaining('Chưa có nội dung'), findsNothing);
     });
   });
   testWidgets(

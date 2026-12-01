@@ -45,6 +45,24 @@ class TeacherPreviewApi extends TeacherApi {
         'start_date': '2026-09-01',
         'end_date': '2026-12-31',
       },
+    // Organization class for testing notifications
+    {
+      'id': 'org-class',
+      'name': 'Lớp tổ chức',
+      'course_id': 'org-course',
+      'course_name': 'Khóa học tổ chức',
+      'description': 'Lớp thuộc tổ chức',
+      'organization_id': organizationId,
+      'status': 'active',
+      'can_manage': true,
+      'can_assign_teachers': true,
+      'teacher_role': 'main',
+      'student_count': 10,
+      'teacher_count': 1,
+      'total_students': 10,
+      'start_date': '2026-09-01',
+      'end_date': '2026-12-31',
+    },
   ];
 
   List<Map<String, dynamic>> get _sessions => [
@@ -52,6 +70,7 @@ class TeacherPreviewApi extends TeacherApi {
       ('python', '09:00', '10:30', 'completed', 'Biến và kiểu dữ liệu'),
       ('web', '14:00', '15:30', 'in_progress', 'Xây dựng giao diện đầu tiên'),
       ('scratch', '19:00', '20:30', 'scheduled', 'Tạo trò chơi mê cung'),
+      ('org-class', '10:00', '11:30', 'needs_info', 'Buổi cần bổ sung'),
     ])
       {
         'id': 'session-${row.$1}',
@@ -181,10 +200,20 @@ class TeacherPreviewApi extends TeacherApi {
           .where((s) => s['class_id'] == parts[1])
           .toList();
       if (parts[2] == 'students') return _page(_students, 'students', query);
-      if (parts[2] == 'sessions')
-        return parts.length == 3
-            ? _page(sessions, 'data', query)
-            : _data(sessions.first);
+      if (parts[2] == 'sessions') {
+        if (parts.length == 3) return _page(sessions, 'data', query);
+        final sessionId = parts[3];
+        final session = sessions.where((s) => s['id'] == sessionId).firstOrNull;
+        if (session == null)
+          throw const FormatException('Buổi học này chưa có trong dữ liệu mẫu.');
+        return _data({
+          ...session,
+          if (session['status'] == 'needs_info') ...{
+            'hour_confirmation_status': 'needs_info',
+            'rejection_reason': 'Cần bổ sung thông tin.',
+          },
+        });
+      }
       if (parts[2] == 'teachers')
         return _data([
           {
@@ -440,6 +469,64 @@ class TeacherPreviewApi extends TeacherApi {
       return _data({
         'permissions': ['COURSES_UPDATE_OWN', 'COURSES_CREATE'],
       });
+    if (route == '/me/leave-requests')
+      return _page(
+        [
+          {
+            'id': 'leave-pending',
+            'status': 'pending',
+            'reason': 'Lý do xin nghỉ',
+            'start_date': _today,
+            'end_date': _today,
+            'created_at': _timestamp,
+          },
+          {
+            'id': 'leave-approved',
+            'status': 'approved',
+            'reason': 'Lý do đã duyệt',
+            'start_date': _today,
+            'end_date': _today,
+            'created_at': _timestamp,
+          },
+          {
+            'id': 'leave-rejected',
+            'status': 'rejected',
+            'reason': 'Lý do bị từ chối',
+            'start_date': _today,
+            'end_date': _today,
+            'created_at': _timestamp,
+          },
+          {
+            'id': 'leave-withdrawn',
+            'status': 'withdrawn',
+            'reason': 'Lý do đã rút',
+            'start_date': _today,
+            'end_date': _today,
+            'created_at': _timestamp,
+          },
+        ],
+        'leave_requests',
+        query,
+      );
+    if (route == '/notifications')
+      return _page(
+        [
+          {
+            'id': 'notif-org-feedback',
+            'type': 'class_session_feedback',
+            'title': 'Phản hồi buổi học',
+            'body': 'Học viên đã gửi phản hồi về buổi học.',
+            'is_read': false,
+            'created_at': _timestamp,
+            'payload': {
+              'class_id': 'org-class',
+              'session_id': 'session-org-class',
+            },
+          },
+        ],
+        'notifications',
+        query,
+      );
     throw FormatException(
       'Màn này chưa có dữ liệu mẫu ($route). Không kết nối máy chủ thật trong chế độ xem thử.',
     );

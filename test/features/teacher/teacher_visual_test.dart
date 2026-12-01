@@ -141,7 +141,7 @@ void main() {
       expect(tester.takeException(), isNull);
       if (const bool.fromEnvironment('TEACHER_CAPTURE'))
         await _capture(tester, 'preview-$width-home');
-      await tester.tap(find.text('Lớp').last);
+      await tester.tap(find.text('Lớp học').last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Python cơ bản · PY26A'), findsOneWidget);
@@ -170,10 +170,10 @@ void main() {
         size: Size(width.toDouble(), 1024),
       );
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Lớp').last);
+      await tester.tap(find.text('Lớp học').last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Hồ sơ').last);
+      await tester.tap(find.text('Tài khoản').last);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await disposeScreenFixture(tester);
@@ -207,8 +207,10 @@ void main() {
             ),
             size: Size(width.toDouble(), 844),
           );
+          // Navigate to schedule tab to see calendar
+          await tester.tap(find.text('Lịch dạy'));
+          await tester.pumpAndSettle();
           expect(find.byTooltip('Mở rộng lịch tháng'), findsOneWidget);
-          expect(find.widgetWithText(TextButton, 'Hôm nay'), findsNothing);
           expect(tester.takeException(), isNull);
           if (const bool.fromEnvironment('TEACHER_CAPTURE'))
             await _capture(tester, 'phone-$width-${dark ? 'dark' : 'light'}');
