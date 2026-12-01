@@ -19,7 +19,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
   List<ProfileModel> _existingProfiles = [];
   bool _isLoading = true;
   bool _isAdding = false;
-  String? _error;
+  bool _loadFailed = false;
   late final AuthRepository _authRepository;
 
   @override
@@ -32,7 +32,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
-      _error = null;
+      _loadFailed = false;
     });
 
     try {
@@ -49,7 +49,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = 'Không thể tải dữ liệu. Vui lòng thử lại.';
+        _loadFailed = true;
         _isLoading = false;
       });
     }
@@ -89,7 +89,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
         setState(() => _isAdding = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Lỗi: Không thể thêm vai trò'),
+            content: Text(AppLocalizations.of(context)!.addRoleError),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -118,14 +118,14 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_error != null) {
+    if (_loadFailed) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.error_outline, size: 64, color: cs.error),
             AppSpacing.vGap16,
-            Text(_error!, style: tt.bodyLarge),
+            Text(l10n.authAddProfileLoadFailed, style: tt.bodyLarge),
             AppSpacing.vGap16,
             FilledButton.icon(
               onPressed: _loadData,
@@ -158,19 +158,19 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
               ),
               AppSpacing.vGap24,
               Text(
-                'Bạn đã có tất cả vai trò',
+                l10n.authAddProfileAllRolesTitle,
                 style: tt.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               AppSpacing.vGap8,
               Text(
-                'Không có vai trò nào khác để thêm vào tài khoản của bạn',
+                l10n.authAddProfileAllRolesMessage,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
               AppSpacing.vGap24,
               OutlinedButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Quay lại'),
+                child: Text(l10n.goBack),
               ),
             ],
           ),
@@ -202,7 +202,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
                   Icon(Icons.person_add_outlined, size: 48, color: cs.primary),
                   AppSpacing.vGap12,
                   Text(
-                    'Chọn vai trò muốn thêm',
+                    l10n.authAddProfileHeaderTitle,
                     style: tt.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: cs.onPrimaryContainer,
@@ -210,7 +210,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
                   ),
                   AppSpacing.vGap4,
                   Text(
-                    'Vai trò mới sẽ được thêm vào tài khoản của bạn',
+                    l10n.authAddProfileHeaderSubtitle,
                     style: tt.bodySmall?.copyWith(
                       color: cs.onPrimaryContainer.withValues(alpha: 0.8),
                     ),
@@ -223,7 +223,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
 
             // Available roles
             Text(
-              'CÁC VAI TRÒ CÓ SẴN',
+              l10n.authAddProfileAvailableSection,
               style: tt.labelMedium?.copyWith(
                 color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -247,7 +247,7 @@ class _AddProfileScreenState extends State<AddProfileScreen> {
             // Already have section
             if (_existingProfiles.isNotEmpty) ...[
               Text(
-                'VAI TRÒ ĐÃ CÓ',
+                l10n.authAddProfileExistingSection,
                 style: tt.labelMedium?.copyWith(
                   color: cs.onSurfaceVariant,
                   fontWeight: FontWeight.w600,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_room_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_tools.dart';
@@ -63,6 +64,10 @@ void main() {
       final api = _BoardApi();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: Scaffold(
             body: TeacherLiveWhiteboard(
               api: api,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thẻ gợi ý phương pháp đồng hành cùng con ở cuối màn hình Inbox
@@ -7,6 +8,7 @@ class InsightsCoachTipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -16,9 +18,7 @@ class InsightsCoachTipCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: AppRadius.borderLg,
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
           boxShadow: [
             BoxShadow(
               color: cs.shadow.withValues(alpha: 0.03),
@@ -50,22 +50,18 @@ class InsightsCoachTipCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Gợi ý đồng hành cùng con',
+                    l10n.parentSessionGuidanceTitle,
                     style: tt.titleSmall?.copyWith(
                       color: cs.slate900,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Khen ngợi nỗ lực cụ thể thay vì chỉ tập trung vào điểm số '
-                    'giúp con tự tin hơn trong các bài luận và rèn luyện thói '
-                    'quen tự học bền vững.',
+                    l10n.parentInsightsCoachTipBody,
                     style: tt.bodySmall?.copyWith(
                       color: cs.slate600,
                       height: 1.4,
-                      fontSize: 12,
                     ),
                   ),
                 ],

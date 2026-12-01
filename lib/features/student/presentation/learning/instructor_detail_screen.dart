@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/instructor/instructor_profile_cubit.dart';
+import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.dart';
 import 'package:study/features/student/data/models/public_teacher_profile.dart';
+import 'package:study/features/student/data/models/teacher_review.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -13,6 +15,8 @@ import 'widgets/instructor_course_card.dart';
 import 'widgets/instructor_course_navigation.dart';
 import 'widgets/instructor_format.dart';
 import 'widgets/instructor_load_error.dart';
+import 'widgets/instructor_rating_summary_card.dart';
+import 'widgets/instructor_review_item.dart';
 import 'widgets/instructor_soft_icon_button.dart';
 import 'widgets/instructor_stat_item.dart';
 import 'widgets/instructor_vertical_divider.dart';
@@ -38,8 +42,17 @@ class InstructorDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => diContainer<InstructorProfileCubit>()..load(instructorId),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              diContainer<InstructorProfileCubit>()..load(instructorId),
+        ),
+        BlocProvider(
+          create: (_) =>
+              diContainer<InstructorReviewsCubit>()..load(instructorId),
+        ),
+      ],
       child: _InstructorDetailView(
         fallbackName: instructorName,
         fallbackAvatar: instructorAvatar,
@@ -180,6 +193,8 @@ class _InstructorDetailView extends StatelessWidget {
           AppSpacing.vGap24,
         ],
         _Courses(profile: profile),
+        AppSpacing.vGap24,
+        const _Reviews(),
         AppSpacing.vGap16,
       ],
     );
@@ -519,6 +534,126 @@ class _Courses extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Đánh giá gộp mọi khoá của giảng viên (`/teachers/:id/reviews`), phân trang.
+class _Reviews extends StatelessWidget {
+  const _Reviews();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    return BlocBuilder<InstructorReviewsCubit, InstructorReviewsState>(
+      builder: (context, state) {
+        final cubit = context.read<InstructorReviewsCubit>();
+        final children = <Widget>[
+          Text(
+            l10n.studentInstructorReviewsTitle,
+            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          AppSpacing.vGap12,
+        ];
+        switch (state.status) {
+          case InstructorReviewsStatus.initial ||
+              InstructorReviewsStatus.loading:
+            children.add(
+              const Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            );
+          case InstructorReviewsStatus.failure:
+            children.addAll([
+              Text(
+                l10n.studentInstructorReviewsLoadFailed,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              if (state.failure case final f?)
+                Text(
+                  InstructorFormat.failure(l10n, f),
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              TextButton(
+                key: const Key('instructor_reviews_retry'),
+                onPressed: cubit.retry,
+                child: Text(l10n.tryAgainButton),
+              ),
+            ]);
+          case InstructorReviewsStatus.success when state.reviews.isEmpty:
+            children.add(
+              Text(
+                l10n.studentInstructorReviewsEmpty,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            );
+          case InstructorReviewsStatus.success:
+            children.addAll([
+              InstructorRatingSummaryCard(
+                averageRating: state.averageRating,
+                reviewCount: state.total,
+              ),
+              AppSpacing.vGap12,
+              for (final review in state.reviews) ...[
+                _ReviewTile(review: review),
+                AppSpacing.vGap12,
+              ],
+              if (state.isLoadingMore)
+                const Center(child: CircularProgressIndicator(strokeWidth: 2))
+              else if (state.loadMoreFailure case final f?) ...[
+                Text(
+                  InstructorFormat.failure(l10n, f),
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: cubit.loadMore,
+                  child: Text(l10n.tryAgainButton),
+                ),
+              ] else if (state.hasMore)
+                TextButton(
+                  key: const Key('instructor_reviews_load_more'),
+                  onPressed: cubit.loadMore,
+                  child: Text(l10n.studentInstructorReviewsLoadMore),
+                ),
+            ]);
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        );
+      },
+    );
+  }
+}
+
+class _ReviewTile extends StatelessWidget {
+  const _ReviewTile({required this.review});
+
+  final TeacherReview review;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final createdAt = review.createdAt;
+    final courseId = review.courseId;
+    return InstructorReviewItem(
+      key: ValueKey('instructor-review-${review.id}'),
+      // Ẩn danh: backend đã gửi "Học viên ẩn danh", không avatar
+      name: review.userName ?? l10n.studentReviewAnonymous,
+      avatar: review.isAnonymous ? null : review.avatarUrl,
+      isVerified: false,
+      date: createdAt != null ? InstructorFormat.date(l10n, createdAt) : '',
+      rating: review.rating,
+      content: review.comment ?? '',
+      courseLabel: review.courseTitle.isEmpty
+          ? null
+          : l10n.studentInstructorReviewCourse(review.courseTitle),
+      onCourseTap: courseId.isEmpty
+          ? null
+          : () => openInstructorCourse(context, courseId),
     );
   }
 }

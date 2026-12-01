@@ -5,44 +5,35 @@ import 'package:study/l10n/app_localizations.dart';
 class RoleUtils {
   const RoleUtils._();
 
-  /// Label theo l10n; role chưa có key thì fallback [getLabel].
+  /// Label theo l10n; role lạ giữ nguyên tên từ server.
   static String labelOf(BuildContext context, String roleName) {
-    if (roleName.toUpperCase() == teacherApplicantRole) {
-      return AppLocalizations.of(context)!.authTeacherApplicantLabel;
-    }
-    return getLabel(roleName);
-  }
-
-  /// Description theo l10n; role chưa có key thì fallback [getDescription].
-  static String descriptionOf(BuildContext context, String roleName) {
-    if (roleName.toUpperCase() == teacherApplicantRole) {
-      return AppLocalizations.of(context)!.authTeacherApplicantDescription;
-    }
-    return getDescription(roleName);
-  }
-
-  /// Returns label for role name (TEACHER_APPLICANT cần [labelOf]).
-  static String getLabel(String roleName) {
+    final l10n = AppLocalizations.of(context)!;
     final name = roleName.toUpperCase();
-    if (name.contains('STUDENT')) return 'Học sinh';
-    if (name.contains('TEACHER')) return 'Giáo viên';
-    if (name.contains('PARENT')) return 'Phụ huynh';
-    if (name.contains('OWNER') || name.contains('ORG')) return 'Chủ tổ chức';
-    if (name.contains('ADMIN')) return 'Quản trị viên';
+    if (name == teacherApplicantRole) return l10n.authTeacherApplicantLabel;
+    if (name.contains('STUDENT')) return l10n.roleStudent;
+    if (name.contains('TEACHER')) return l10n.roleTeacher;
+    if (name.contains('PARENT')) return l10n.roleParent;
+    if (name.contains('OWNER') || name.contains('ORG')) {
+      return l10n.authRoleOrgOwner;
+    }
+    if (name.contains('ADMIN')) return l10n.authRoleAdmin;
     return roleName;
   }
 
-  /// Returns description for role (TEACHER_APPLICANT cần [descriptionOf]).
-  static String getDescription(String roleName) {
+  /// Description theo l10n; role lạ trả chuỗi rỗng.
+  static String descriptionOf(BuildContext context, String roleName) {
+    final l10n = AppLocalizations.of(context)!;
     final name = roleName.toUpperCase();
-    if (name.contains('STUDENT'))
-      return 'Học tập, luyện đề và theo dõi tiến độ';
-    if (name.contains('TEACHER')) return 'Tạo khóa học, quản lý học sinh';
-    if (name.contains('PARENT')) return 'Theo dõi kết quả học tập của con em';
-    if (name.contains('OWNER') || name.contains('ORG')) {
-      return 'Quản lý tổ chức giáo dục của bạn';
+    if (name == teacherApplicantRole) {
+      return l10n.authTeacherApplicantDescription;
     }
-    if (name.contains('ADMIN')) return 'Quản trị hệ thống';
+    if (name.contains('STUDENT')) return l10n.authRoleStudentDescription;
+    if (name.contains('TEACHER')) return l10n.authRoleTeacherDescription;
+    if (name.contains('PARENT')) return l10n.authRoleParentDescription;
+    if (name.contains('OWNER') || name.contains('ORG')) {
+      return l10n.authRoleOrgOwnerDescription;
+    }
+    if (name.contains('ADMIN')) return l10n.authRoleAdminDescription;
     return '';
   }
 

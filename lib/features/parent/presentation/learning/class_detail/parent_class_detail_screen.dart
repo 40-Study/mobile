@@ -6,6 +6,7 @@ import 'package:study/features/parent/presentation/learning/class_detail/widgets
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_progress_result_card.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_teacher_card.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
+import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
@@ -105,6 +106,8 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
@@ -126,21 +129,18 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
             Text(
               _classDetail != null
                   ? '${_classDetail!.className} · $_childName'
-                  : 'Lớp học · ${widget.childName}',
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
+                  : l10n.parentClassTitleFallback(widget.childName),
+              style: textTheme.titleMedium?.copyWith(
+                color: const Color(0xFF0F172A),
                 fontWeight: FontWeight.w700,
-                fontSize: 16.5,
               ),
             ),
             if (_subtitle case final subtitle?) ...[
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: Color(0xFF64748B),
-                  fontWeight: FontWeight.w400,
-                  fontSize: 12,
+                style: textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF64748B),
                 ),
               ),
             ],
@@ -177,6 +177,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
   }
 
   Widget _buildBody() {
+    final textTheme = Theme.of(context).textTheme;
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -240,10 +241,9 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
                 widget.classId.isEmpty
                     ? l10n.parentLearningNoClasses
                     : l10n.parentClassNotFound,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 8),
@@ -253,9 +253,8 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
                     ? l10n.parentClassNoClassesMessage(widget.childName)
                     : l10n.parentClassNotFoundMessage,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF64748B),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF64748B),
                   height: 1.4,
                 ),
               ),
@@ -263,7 +262,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).maybePop(),
                 icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: const Text('Quay lại'),
+                label: Text(l10n.goBack),
               ),
             ],
           ),
@@ -283,9 +282,14 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
             const SizedBox(height: 12),
           ],
           // 1. Khối Giáo viên & Lịch học
-          // Parent chưa có màn chat (API /conversations mới nối cho teacher)
-          // => giữ "Chưa khả dụng" kể cả khi có instructorId thật
-          ClassTeacherCard(classDetail: detail),
+          // Preview / thiếu instructorId => disable nút nhắn tin
+          ClassTeacherCard(
+            classDetail: detail,
+            onMessageTeacher:
+                detail.isPreview || (detail.instructorId ?? '').trim().isEmpty
+                ? null
+                : () => openParentTeacherChat(context, detail.instructorId!),
+          ),
           const SizedBox(height: 16),
 
           // 2. Khối Tiến độ & Kết quả học tập
@@ -301,6 +305,8 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
   }
 
   Widget _buildBottomStickyButton(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(
@@ -323,6 +329,10 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
               backgroundColor: const Color(0xFF2563EB),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
+              // Style ở ButtonStyle để giữ màu foreground của nút
+              textStyle: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
               elevation: 0,
             ),
             onPressed: () {
@@ -333,15 +343,12 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
                 ),
               );
             },
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  'Xem bài tập của lớp này',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                ),
-                SizedBox(width: 8),
-                Icon(Icons.arrow_forward_rounded, size: 18),
+                Text(l10n.parentClassViewHomework),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward_rounded, size: 18),
               ],
             ),
           ),

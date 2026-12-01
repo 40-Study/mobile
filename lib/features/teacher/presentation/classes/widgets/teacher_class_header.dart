@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/theme/theme.dart';
@@ -42,7 +43,7 @@ class TeacherClassHeader extends StatelessWidget {
             ),
             if (detail.canManage && onEdit != null)
               IconButton(
-                tooltip: 'Chỉnh sửa lớp',
+                tooltip: context.l10n.teacherClassEditTitle,
                 onPressed: onEdit,
                 icon: const Icon(Icons.edit_outlined),
               ),
@@ -66,7 +67,9 @@ class TeacherClassHeader extends StatelessWidget {
             ),
             if (!detail.canManage && (!detail.archived || preview))
               Text(
-                preview ? 'Dữ liệu mẫu · Chỉ xem' : 'Chỉ xem',
+                preview
+                    ? 'Dữ liệu mẫu · Chỉ xem'
+                    : context.l10n.teacherClassReadOnly,
                 style: Theme.of(context).textTheme.labelMedium,
               ),
           ],

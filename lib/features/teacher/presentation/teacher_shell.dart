@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
@@ -40,12 +41,12 @@ class _TeacherShellState extends State<TeacherShell> {
   final Set<int> _visited = {0};
   int _seenRevision = 0;
   bool _scopeLoaded = false;
-  static const _labels = [
-    'Hôm nay',
-    'Lịch dạy',
-    'Lớp học',
-    'Khóa học',
-    'Tài khoản',
+  List<String> get _labels => [
+    context.l10n.teacherNavToday,
+    context.l10n.teacherNavSchedule,
+    context.l10n.teacherNavClasses,
+    context.l10n.teacherNavCourses,
+    context.l10n.teacherNavAccount,
   ];
   static const _icons = [
     Icons.today_outlined,
@@ -104,18 +105,17 @@ class _TeacherShellState extends State<TeacherShell> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Nơi làm việc',
+                        context.l10n.teacherWorkplaceTitle,
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      const Text(
-                        'Lớp và lịch dạy theo nơi làm việc. Khóa học và thu nhập luôn thuộc cá nhân.',
-                      ),
+                      Text(context.l10n.teacherWorkplaceScopeHint),
                       if (_workplace.organizations.length > 5)
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: TextField(
-                            decoration: const InputDecoration(
-                              labelText: 'Tìm tổ chức',
+                            decoration: InputDecoration(
+                              labelText:
+                                  context.l10n.teacherWorkplaceSearchLabel,
                             ),
                             onChanged: (text) => update(() => search = text),
                           ),
@@ -128,7 +128,7 @@ class _TeacherShellState extends State<TeacherShell> {
                     children: [
                       if ('cá nhân'.contains(search.toLowerCase()))
                         ListTile(
-                          title: const Text('Cá nhân'),
+                          title: Text(context.l10n.teacherWorkplacePersonal),
                           leading: const Icon(Icons.person_outline),
                           trailing: _workplace.activeOrg == null
                               ? const Icon(Icons.check)
@@ -168,7 +168,9 @@ class _TeacherShellState extends State<TeacherShell> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Chưa chuyển được nơi làm việc. ${teacherErrorMessage(error)}',
+              context.l10n.teacherWorkplaceSwitchFailed(
+                '${teacherErrorMessage(error)}',
+              ),
             ),
           ),
         );
@@ -186,17 +188,17 @@ class _TeacherShellState extends State<TeacherShell> {
         children: [
           TeacherErrorView(
             error: FormatException(
-              _workplace.error ?? 'Chưa tải được nơi làm việc.',
+              _workplace.error ?? context.l10n.teacherWorkplaceLoadFailed,
             ),
             onRetry: _initialize,
           ),
           if (_workplace.activeOrg != null)
             OutlinedButton(
               onPressed: _workplace.busy ? null : _selectWorkplace,
-              child: const Text('Chọn lại nơi làm việc'),
+              child: Text(context.l10n.teacherWorkplaceReselect),
             ),
-          const Text(
-            'Bạn vẫn có thể quản lý thông tin cá nhân, đổi vai trò hoặc đăng xuất trong Tài khoản.',
+          Text(
+            context.l10n.teacherWorkplaceErrorHint,
             textAlign: TextAlign.center,
           ),
         ],
@@ -257,7 +259,8 @@ class _TeacherShellState extends State<TeacherShell> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _workplace,
     builder: (context, _) {
-      final label = _workplace.activeOrg?.name ?? 'Cá nhân';
+      final label =
+          _workplace.activeOrg?.name ?? context.l10n.teacherWorkplacePersonal;
       // The account subtree has a stable position outside organization revision:
       // scope changes never recreate ProfileCubit or reset account scroll.
       final content = IndexedStack(
@@ -329,7 +332,8 @@ class _TeacherShellState extends State<TeacherShell> {
                               borderRadius: AppRadius.borderMd,
                               child: InkWell(
                                 borderRadius: AppRadius.borderMd,
-                                onTap: !_workplace.initialized || _workplace.busy
+                                onTap:
+                                    !_workplace.initialized || _workplace.busy
                                     ? null
                                     : _selectWorkplace,
                                 child: Padding(
@@ -344,7 +348,9 @@ class _TeacherShellState extends State<TeacherShell> {
                                             ? Icons.person_outline_rounded
                                             : Icons.business_outlined,
                                         size: 20,
-                                        color: Theme.of(context).colorScheme.primary,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
                                       ),
                                       AppSpacing.hGap8,
                                       Expanded(

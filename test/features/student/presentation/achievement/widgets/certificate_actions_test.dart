@@ -192,7 +192,7 @@ void main() {
       );
     });
 
-    testWidgets('should fall back LinkedIn certUrl to pdf without web url', (
+    testWidgets('should not send presigned pdf as LinkedIn certUrl', (
       tester,
     ) async {
       await pump(tester, _full);
@@ -200,10 +200,9 @@ void main() {
       await tester.tap(find.byKey(_linkedIn));
       await tester.pump();
 
-      expect(
-        launched.single.queryParameters['certUrl'],
-        'https://cdn.example.com/c1.pdf',
-      );
+      // PDF presigned hết hạn sau 15 phút → không gắn vào hồ sơ LinkedIn
+      expect(launched.single.queryParameters.containsKey('certUrl'), isFalse);
+      expect(launched.single.queryParameters['certId'], 'CERT-2026-001');
     });
 
     testWidgets('should hide LinkedIn when course title is missing', (
@@ -244,6 +243,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Không mở được liên kết'), findsOneWidget);
+    });
+  });
+
+  group('CertificateActions fallback', () {
+    testWidgets('should not open expired link without repository', (
+      tester,
+    ) async {
+      final launched = <Uri>[];
+      await tester.pumpWidget(
+        achievementTestApp(
+          CertificateActions(
+            certificate: _full.copyWith(
+              certificateUrlExpiresAt: DateTime.now().subtract(
+                const Duration(minutes: 1),
+              ),
+            ),
+            launcher: (uri) async {
+              launched.add(uri);
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(_download));
+      await tester.pumpAndSettle();
+
+      expect(launched, isEmpty);
+      expect(
+        find.text(
+          'File PDF chứng chỉ đang được chuẩn bị, vui lòng thử lại sau ít phút',
+        ),
+        findsOneWidget,
+      );
     });
   });
 

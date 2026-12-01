@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 
@@ -14,7 +15,7 @@ class AsyncListScaffold<T> extends StatelessWidget {
     required this.onRefresh,
     required this.itemBuilder,
     this.emptyIcon = Icons.inbox_outlined,
-    this.emptyTitle = 'Không có dữ liệu',
+    this.emptyTitle,
     this.emptyMessage = '',
   });
 
@@ -25,7 +26,9 @@ class AsyncListScaffold<T> extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final Widget Function(BuildContext, T) itemBuilder;
   final IconData emptyIcon;
-  final String emptyTitle;
+
+  /// Null → l10n `commonNoData`.
+  final String? emptyTitle;
   final String emptyMessage;
 
   @override
@@ -51,6 +54,7 @@ class AsyncListScaffold<T> extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (isLoading) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
@@ -59,9 +63,9 @@ class AsyncListScaffold<T> extends StatelessWidget {
       return Center(
         child: EmptyState(
           icon: Icons.error_outline,
-          title: 'Lỗi',
+          title: l10n.error,
           message: error!,
-          actionLabel: 'Thử lại',
+          actionLabel: l10n.tryAgainButton,
           onAction: onRefresh,
         ),
       );
@@ -71,7 +75,7 @@ class AsyncListScaffold<T> extends StatelessWidget {
       return Center(
         child: EmptyState(
           icon: emptyIcon,
-          title: emptyTitle,
+          title: emptyTitle ?? l10n.commonNoData,
           message: emptyMessage,
         ),
       );

@@ -139,11 +139,7 @@ class _ProjectCard extends StatelessWidget {
                     ),
                     child: Text(
                       project.category,
-                      style: tt.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 10,
-                      ),
+                      style: tt.labelSmall?.copyWith(color: Colors.white),
                     ),
                   ),
                 ),

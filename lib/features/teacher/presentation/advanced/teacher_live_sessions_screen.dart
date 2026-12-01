@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
@@ -55,7 +56,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('Tạo phòng học'),
+          title: Text(context.l10n.teacherLiveCreateTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -63,7 +64,9 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                 TextField(
                   controller: title,
                   maxLength: 255,
-                  decoration: const InputDecoration(labelText: 'Tên buổi học'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.teacherLiveSessionNameLabel,
+                  ),
                 ),
                 if (widget.classId == null)
                   TeacherAsyncView<dynamic>(
@@ -75,7 +78,9 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                       final classes = teacherList(raw, keys: const ['classes']);
                       return DropdownButtonFormField<String>(
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Lớp học'),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.teacherLiveClassLabel,
+                        ),
                         items: classes
                             .map(
                               (e) => DropdownMenuItem(
@@ -93,9 +98,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                       );
                     },
                   ),
-                const Text(
-                  'Phòng được tạo ở trạng thái chờ. Chỉ bắt đầu khi bạn sẵn sàng.',
-                ),
+                Text(context.l10n.teacherLiveCreateNote),
                 if (error != null)
                   Text(
                     error!,
@@ -109,7 +112,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
           actions: [
             TextButton(
               onPressed: saving ? null : () => Navigator.pop(dialog),
-              child: const Text('Hủy'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: saving
@@ -117,8 +120,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                   : () async {
                       if (title.text.trim().length < 3 || classId == null) {
                         update(
-                          () => error =
-                              'Nhập tên ít nhất 3 ký tự và chọn lớp học.',
+                          () => error = context.l10n.teacherLiveCreateInvalid,
                         );
                         return;
                       }
@@ -151,7 +153,11 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                         }
                       }
                     },
-              child: Text(saving ? 'Đang tạo…' : 'Tạo phòng'),
+              child: Text(
+                saving
+                    ? context.l10n.teacherLiveCreating
+                    : context.l10n.teacherLiveCreateRoom,
+              ),
             ),
           ],
         ),
@@ -189,10 +195,10 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Phòng học trực tuyến'),
+      title: Text(context.l10n.teacherAdvancedLiveTitle),
       actions: [
         IconButton(
-          tooltip: 'Tải lại',
+          tooltip: context.l10n.reload,
           onPressed: () => setState(() => revision++),
           icon: const Icon(Icons.refresh),
         ),
@@ -201,7 +207,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
     floatingActionButton: FloatingActionButton.extended(
       onPressed: create,
       icon: const Icon(Icons.add),
-      label: const Text('Tạo phòng'),
+      label: Text(context.l10n.teacherLiveCreateRoom),
     ),
     body: TeacherAsyncView<({List<Map<String, dynamic>> rooms, bool hasNext})>(
       refreshToken: (revision, widget.classId),
@@ -219,7 +225,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                     ? 'Trang này chưa có phòng học'
                     : 'Chưa có phòng học trực tuyến',
                 message: 'Bạn có thể tạo phòng học cho lớp.',
-                actionLabel: 'Tạo phòng học',
+                actionLabel: context.l10n.teacherLiveCreateTitle,
                 onAction: create,
               ),
             ...items.map(
@@ -235,12 +241,12 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(switch (e['status']) {
-                        'live' => 'Đang diễn ra',
-                        'ended' => 'Đã kết thúc',
+                        'live' => context.l10n.teacherLiveStatusLive,
+                        'ended' => context.l10n.teacherLiveStatusEnded,
                         _ =>
                           e['is_overdue'] == true
-                              ? 'Chưa bắt đầu · Đã quá giờ'
-                              : 'Chưa bắt đầu',
+                              ? context.l10n.teacherLiveStatusOverdue
+                              : context.l10n.teacherLiveStatusScheduled,
                       }),
                       if (_roomTime(e) case final time?) Text(time),
                     ],
@@ -261,9 +267,9 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                             revision++;
                           })
                         : null,
-                    child: const Text('Trước'),
+                    child: Text(context.l10n.teacherPrevious),
                   ),
-                  Text('Trang $page'),
+                  Text(context.l10n.teacherPage('$page')),
                   TextButton(
                     onPressed: result.hasNext
                         ? () => setState(() {
@@ -271,7 +277,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                             revision++;
                           })
                         : null,
-                    child: const Text('Tiếp'),
+                    child: Text(context.l10n.teacherNext),
                   ),
                 ],
               ),
@@ -306,21 +312,23 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
         context: context,
         builder: (c) => AlertDialog(
           title: Text(
-            action == 'end' ? 'Kết thúc buổi học?' : 'Xóa phòng học?',
+            action == 'end'
+                ? context.l10n.teacherLiveEndTitle
+                : context.l10n.teacherLiveDeleteTitle,
           ),
           content: Text(
             action == 'end'
-                ? 'Tất cả người tham gia sẽ rời phòng.'
-                : 'Phòng học chưa bắt đầu sẽ bị xóa.',
+                ? context.l10n.teacherLiveEndMessage
+                : context.l10n.teacherLiveDeleteMessage,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('Quay lại'),
+              child: Text(context.l10n.goBack),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Xác nhận'),
+              child: Text(context.l10n.confirm),
             ),
           ],
         ),
@@ -344,7 +352,7 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
           ),
         );
         if (joined['token'] is! String || joined['server_url'] is! String) {
-          throw const FormatException('Chưa nhận được thông tin phòng học.');
+          throw FormatException(context.l10n.teacherLiveJoinMissing);
         }
         if (!mounted) return;
         await teacherPush<void>(
@@ -372,10 +380,10 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Buổi học trực tuyến'),
+      title: Text(context.l10n.teacherLiveSessionTitle),
       actions: [
         IconButton(
-          tooltip: 'Tải lại',
+          tooltip: context.l10n.reload,
           onPressed: () => setState(() => revision++),
           icon: const Icon(Icons.refresh),
         ),
@@ -399,13 +407,17 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
             const SizedBox(height: 12),
             Text('${item['description'] ?? ''}'),
             Text(switch (item['status']) {
-              'scheduled' => 'Chưa bắt đầu',
-              'live' => 'Đang diễn ra',
-              'ended' => 'Đã kết thúc',
-              _ => 'Đang cập nhật trạng thái',
+              'scheduled' => context.l10n.teacherLiveStatusScheduled,
+              'live' => context.l10n.teacherLiveStatusLive,
+              'ended' => context.l10n.teacherLiveStatusEnded,
+              _ => context.l10n.teacherLiveStatusUpdating,
             }),
             if (item['scheduled_at'] != null)
-              Text('Lịch hẹn: ${teacherDisplayDate(item['scheduled_at'])}'),
+              Text(
+                context.l10n.teacherLiveScheduledAt(
+                  '${teacherDisplayDate(item['scheduled_at'])}',
+                ),
+              ),
             if (error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -418,27 +430,27 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
               FilledButton.icon(
                 onPressed: busy ? null : () => action('join'),
                 icon: const Icon(Icons.videocam),
-                label: const Text('Vào phòng học'),
+                label: Text(context.l10n.teacherLiveJoin),
               ),
             if (own && item['status'] == 'scheduled') ...[
               FilledButton(
                 onPressed: busy ? null : () => action('start'),
-                child: const Text('Bắt đầu buổi học'),
+                child: Text(context.l10n.teacherLiveStart),
               ),
               TextButton(
                 onPressed: busy ? null : () => action('delete'),
-                child: const Text('Xóa phòng chưa bắt đầu'),
+                child: Text(context.l10n.teacherLiveDeleteUnstarted),
               ),
             ],
             if (own && item['status'] == 'live')
               OutlinedButton(
                 onPressed: busy ? null : () => action('end'),
-                child: const Text('Kết thúc buổi học'),
+                child: Text(context.l10n.teacherLiveEnd),
               ),
             if (item['status'] == 'ended')
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 20),
-                child: Text('Buổi học đã kết thúc.'),
+                child: Text(context.l10n.teacherLiveEnded),
               ),
           ],
         );

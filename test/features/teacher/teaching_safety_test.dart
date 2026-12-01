@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/absence_requests/teacher_absence_requests_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
@@ -109,6 +110,9 @@ Future<void> _attendance(WidgetTester tester, _Api api) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
       home: TeacherAttendanceScreen(
         api: api,
         classId: 'class',
@@ -211,6 +215,9 @@ void main() {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: TeacherSessionNotesScreen(
             api: api,
             classId: 'class',
@@ -233,6 +240,9 @@ void main() {
     Future<void> show(WidgetTester tester, _Api api, DateTime now) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: TeacherSessionScreen(
             api: api,
             classId: 'class',
@@ -282,7 +292,12 @@ void main() {
     ) async {
       final api = _Api()..mark('minh', 'present');
       await tester.pumpWidget(
-        MaterialApp(home: TeacherAbsenceRequestsScreen(api: api)),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherAbsenceRequestsScreen(api: api),
+        ),
       );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Xem và duyệt'));

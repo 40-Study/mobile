@@ -13,6 +13,20 @@ import 'package:study/features/teacher/presentation/advanced/teacher_live_room_s
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
+import 'package:study/features/teacher/data/student_profile.dart';
+import 'package:study/features/teacher/presentation/absence_requests/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/leave/teacher_leave_create_screen.dart';
+import 'package:study/features/teacher/presentation/leave/teacher_leave_detail_screen.dart';
+import 'package:study/features/teacher/presentation/leave/teacher_leave_list_screen.dart';
+import 'package:study/features/teacher/presentation/notifications/teacher_notifications_screen.dart';
+import 'package:study/features/teacher/presentation/profile/teacher_hub_screen.dart';
+import 'package:study/features/teacher/presentation/report/teacher_report_data.dart';
+import 'package:study/features/teacher/presentation/report/teacher_report_list_screen.dart';
+import 'package:study/features/teacher/presentation/report/teacher_report_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_complete_session_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_needs_info_screen.dart';
+import 'package:study/features/teacher/presentation/students/teacher_student_detail_screen.dart';
+import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
 
 import 'teacher_phase_b_fixtures.dart';
 import 'teacher_phase_c_fixtures.dart';
@@ -301,5 +315,90 @@ List<Widget> createTeacherScreenFixtures() {
       joinData: const {'role': 'teacher'},
     ),
     TeacherLiveParticipantsScreen(api: api, sessionId: 'live', canManage: true),
+    ..._teacherWorkspaceFixtures(api),
+  ];
+}
+
+final _fixtureStudent = StudentProfile(
+  id: 'student',
+  name: 'Nguyễn Minh An',
+  studentId: 'HS001',
+  parentName: 'Nguyễn Thu Hà',
+  parentPhone: '0901234567',
+  courses: [
+    StudentCourse(
+      courseId: 'teacher-class',
+      courseName: 'Toán tư duy · Lớp 6',
+      className: 'Toán tư duy · Lớp 6',
+      status: 'active',
+    ),
+  ],
+  status: StudentStatus.active,
+);
+
+final _fixtureLeave = TeacherLeaveRequest(
+  id: 'leave',
+  organizationName: 'Trung tâm Toán tư duy',
+  fromDate: DateTime(2026, 10, 20),
+  toDate: DateTime(2026, 10, 21),
+  reason: 'Tham gia tập huấn chuyên môn.',
+  status: 'pending',
+  createdAt: DateTime(2026, 10, 15, 9),
+  affectedSessions: const [],
+);
+
+/// Màn mới của không gian giáo viên (Hub, học viên, báo cáo, nghỉ phép…).
+List<Widget> _teacherWorkspaceFixtures(TeacherFixtureApi api) {
+  const report = TeacherReportData([], [], []);
+  return [
+    TeacherHubScreen(api: api, workplaceLabel: 'Cá nhân'),
+    TeacherStudentsScreen(api: api),
+    TeacherStudentDetailScreen(api: api, student: _fixtureStudent),
+    TeacherStudentPagerScreen(
+      api: api,
+      students: [_fixtureStudent],
+      initialIndex: 0,
+    ),
+    TeacherAbsenceRequestsScreen(api: api),
+    TeacherReportScreen(
+      api: api,
+      organizationId: null,
+      workplaceLabel: 'Cá nhân',
+      initialMonth: DateTime(2026, 10),
+    ),
+    TeacherReportListScreen(
+      api: api,
+      month: DateTime(2026, 10),
+      title: 'Buổi đã dạy',
+      data: report,
+      classId: null,
+      classLabel: 'Tất cả lớp',
+      workplaceLabel: 'Cá nhân',
+      status: null,
+      reload: () async => report,
+    ),
+    TeacherNotificationsScreen(api: api),
+    TeacherLeaveListScreen(api: api, workplaceLabel: 'Cá nhân'),
+    TeacherLeaveDetailScreen(api: api, request: _fixtureLeave),
+    TeacherLeaveCreateScreen(
+      api: api,
+      workplaceLabel: 'Cá nhân',
+      prefilledDate: DateTime(2026, 10, 20),
+    ),
+    TeacherNeedsInfoScreen(
+      api: api,
+      classId: 'teacher-class',
+      sessionId: 'teacher-session',
+      className: 'Toán tư duy · Lớp 6',
+      date: '2026-10-20',
+    ),
+    TeacherSessionNotesScreen(
+      api: api,
+      classId: 'teacher-class',
+      sessionId: 'teacher-session',
+      className: 'Toán tư duy · Lớp 6',
+      date: '2026-10-20',
+      now: () => DateTime(2026, 10, 20, 12),
+    ),
   ];
 }

@@ -60,9 +60,7 @@ class TeacherVideoUploadController extends ChangeNotifier {
         if (session!['can_resume'] != true ||
             session!['file_name'] != fileName ||
             session!['file_size'] != size) {
-          throw const FormatException(
-            'Cần chọn lại đúng video gốc (tên và dung lượng trùng khớp).',
-          );
+          throw TeacherFormatException(TeacherErrorCode.videoMismatch);
         }
       } else {
         session = teacherMap(
@@ -82,7 +80,7 @@ class TeacherVideoUploadController extends ChangeNotifier {
       final chunkSize = (session!['chunk_size'] as num?)?.toInt() ?? 0;
       final total = (session!['total_chunks'] as num?)?.toInt() ?? 0;
       if (chunkSize <= 0 || total <= 0 || id == 'null')
-        throw const FormatException('Phiên tải video không hợp lệ.');
+        throw TeacherFormatException(TeacherErrorCode.uploadSessionInvalid);
       final completed = (session!['completed_chunks'] as List? ?? [])
           .whereType<num>()
           .map((e) => e.toInt())
@@ -105,7 +103,7 @@ class TeacherVideoUploadController extends ChangeNotifier {
         final isLocalDev =
             !kReleaseMode && url.scheme == 'http' && _isLocalHost(url.host);
         if (url.scheme != 'https' && !isLocalDev)
-          throw const FormatException('Địa chỉ lưu trữ không hợp lệ.');
+          throw TeacherFormatException(TeacherErrorCode.storageUrlInvalid);
         final start = (chunk - 1) * chunkSize;
         final end = (start + chunkSize).clamp(0, size);
         final response = await storageClient.put<dynamic>(
@@ -126,9 +124,7 @@ class TeacherVideoUploadController extends ChangeNotifier {
         );
         final etag = response.headers.value('etag');
         if (etag == null || etag.isEmpty)
-          throw const FormatException(
-            'Máy chủ lưu trữ chưa xác nhận phần video. Có thể tiếp tục phiên này.',
-          );
+          throw TeacherFormatException(TeacherErrorCode.chunkUnconfirmed);
         await api.post(
           '/videos/upload/chunk-complete',
           data: {

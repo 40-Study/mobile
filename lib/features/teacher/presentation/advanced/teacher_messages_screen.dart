@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_swipe_action.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -9,13 +11,14 @@ import 'teacher_conversation_screen.dart';
 export 'teacher_contact_picker_screen.dart' show TeacherContactPickerScreen;
 export 'teacher_conversation_screen.dart' show TeacherConversationScreen;
 
-String _conversationName(Map<String, dynamic> item) {
+String _conversationName(Map<String, dynamic> item, AppLocalizations l10n) {
   final name = item['name'];
   if (name is String && name.isNotEmpty) return name;
-  return teacherList(
-    item,
-    keys: const ['participants'],
-  ).map((e) => e['full_name'] ?? e['user_name'] ?? 'Học viên').join(', ');
+  return teacherList(item, keys: const ['participants'])
+      .map(
+        (e) => e['full_name'] ?? e['user_name'] ?? l10n.teacherStudentFallback,
+      )
+      .join(', ');
 }
 
 class TeacherMessagesScreen extends StatefulWidget {
@@ -36,10 +39,10 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Tin nhắn'),
+      title: Text(context.l10n.teacherAdvancedMessagesTitle),
       actions: [
         IconButton(
-          tooltip: 'Tải lại',
+          tooltip: context.l10n.reload,
           onPressed: () => setState(() => revision++),
           icon: const Icon(Icons.refresh),
         ),
@@ -48,7 +51,7 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
     floatingActionButton: FloatingActionButton.extended(
       onPressed: _newConversation,
       icon: const Icon(Icons.edit_outlined),
-      label: const Text('Tin nhắn mới'),
+      label: Text(context.l10n.teacherMessagesNew),
     ),
     body: TeacherAsyncView<dynamic>(
       refreshToken: revision,
@@ -64,10 +67,9 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
             if (items.isEmpty)
               EmptyState(
                 style: EmptyStateStyle.inline,
-                title: 'Bắt đầu một cuộc trò chuyện',
-                message:
-                    'Chọn học viên trong lớp hoặc khóa học để trao đổi bài học.',
-                actionLabel: 'Chọn học viên',
+                title: context.l10n.teacherMessagesEmptyTitle,
+                message: context.l10n.teacherMessagesEmptyMessage,
+                actionLabel: context.l10n.teacherMessagesChooseStudent,
                 onAction: _newConversation,
               ),
             ...items.map((e) {
@@ -75,23 +77,25 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
               final tile = ListTile(
                 leading: const CircleAvatar(child: Icon(Icons.person_outline)),
                 title: Text(
-                  _conversationName(e).isEmpty
-                      ? 'Hội thoại'
-                      : _conversationName(e),
+                  _conversationName(e, context.l10n).isEmpty
+                      ? context.l10n.teacherMessagesConversation
+                      : _conversationName(e, context.l10n),
                 ),
                 subtitle: Text(
                   '${teacherMap(e['last_message'])['content'] ?? 'Chưa có tin nhắn'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                trailing: unread ? Badge(label: Text('${e['unread_count']}')) : null,
+                trailing: unread
+                    ? Badge(label: Text('${e['unread_count']}'))
+                    : null,
                 onTap: () async {
                   await teacherPush<void>(
                     context,
                     TeacherConversationScreen(
                       api: api,
                       conversationId: '${e['id']}',
-                      title: _conversationName(e),
+                      title: _conversationName(e, context.l10n),
                     ),
                   );
                   if (mounted) setState(() => revision++);
@@ -128,7 +132,7 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                       : null,
                   icon: const Icon(Icons.chevron_left),
                 ),
-                Text('Trang $page'),
+                Text(context.l10n.teacherPage('$page')),
                 IconButton(
                   onPressed: page * 20 < total
                       ? () => setState(() {

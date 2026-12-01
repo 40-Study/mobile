@@ -3,11 +3,15 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study/features/student/data/models/quiz_attempt_draft.dart';
 import 'package:study/features/student/data/models/quiz_progress.dart';
 
 @lazySingleton
 class QuizResultStorage {
   static const _prefix = 'quiz_attempts_v3_';
+
+  // Lượt đang làm dở theo user + quiz → mở lại bài thì làm tiếp
+  static const _activePrefix = 'quiz_active_attempt_v1_';
   static const _secure = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
     iOptions: IOSOptions(
@@ -62,12 +66,70 @@ class QuizResultStorage {
     return progress;
   }
 
+  Future<void> saveActiveAttempt(
+    String userId,
+    String quizId,
+    QuizActiveAttempt attempt,
+  ) async {
+    if (userId.isEmpty || quizId.isEmpty || attempt.attemptId.isEmpty) return;
+    await _enqueue(
+      () => _secure.write(
+        key: '$_activePrefix${userId}_$quizId',
+        value: jsonEncode({
+          'user_id': userId,
+          'attempt_id': attempt.attemptId,
+          'time_limit_minutes': attempt.timeLimitMinutes,
+        }),
+      ),
+    );
+  }
+
+  Future<QuizActiveAttempt?> getActiveAttempt(
+    String userId,
+    String quizId,
+  ) async {
+    if (userId.isEmpty) return null;
+    QuizActiveAttempt? attempt;
+    await _enqueue(() async {
+      final key = '$_activePrefix${userId}_$quizId';
+      final raw = await _secure.read(key: key);
+      if (raw == null) return;
+      try {
+        final data = jsonDecode(raw) as Map<String, dynamic>;
+        final id = data['attempt_id'];
+        if (data['user_id'] == userId && id is String && id.isNotEmpty) {
+          attempt = QuizActiveAttempt(
+            attemptId: id,
+            timeLimitMinutes:
+                (data['time_limit_minutes'] as num?)?.toInt() ?? 10,
+          );
+          return;
+        }
+      } catch (_) {
+        // Xóa bản hỏng.
+      }
+      await _secure.delete(key: key);
+    });
+    return attempt;
+  }
+
+  Future<void> clearActiveAttempt(String userId, String quizId) async {
+    if (userId.isEmpty) return;
+    await _enqueue(
+      () => _secure.delete(key: '$_activePrefix${userId}_$quizId'),
+    );
+  }
+
   Future<void> clear() => _enqueue(() async {
     await _dropPlaintext();
     final entries = await _secure.readAll();
     // Copy keys trước khi delete, tránh concurrent modification
     for (final key
-        in entries.keys.where((key) => key.startsWith(_prefix)).toList()) {
+        in entries.keys
+            .where(
+              (key) => key.startsWith(_prefix) || key.startsWith(_activePrefix),
+            )
+            .toList()) {
       await _secure.delete(key: key);
     }
   });

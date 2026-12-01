@@ -10,12 +10,24 @@ class CourseProgressCard extends StatelessWidget {
     required this.onContinue,
     required this.onViewCertificate,
     required this.onEnroll,
+    this.noOpenClass = false,
+    this.enrollPending = false,
+    this.intakeToggle,
   });
 
   final CourseDetailSuccess state;
   final VoidCallback onContinue;
   final VoidCallback onViewCertificate;
   final VoidCallback? onEnroll;
+
+  /// Khoá cohort chưa có lớp còn chỗ (open-classes) → ẩn nút ghi danh
+  final bool noOpenClass;
+
+  /// Đang kiểm tra lớp mở (khoá cohort) → tạm khoá nút ghi danh
+  final bool enrollPending;
+
+  /// Nút "Nhận thông báo khai giảng", hiện dưới dòng giá
+  final Widget? intakeToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +41,12 @@ class CourseProgressCard extends StatelessWidget {
 
     // Chưa enroll: hiển thị theo quyền truy cập server trả
     if (access != CourseAccessStatus.enrolled) {
+      final closed =
+          access == CourseAccessStatus.noOpenClass ||
+          (noOpenClass &&
+              (access == CourseAccessStatus.free ||
+                  access == CourseAccessStatus.paid));
+      final toggle = intakeToggle;
       return Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screenPadding,
@@ -48,56 +66,69 @@ class CourseProgressCard extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _headline(access, course?.price ?? 0, l10n),
-                      style: tt.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    AppSpacing.vGap4,
-                    Text(
-                      _subtitle(access, l10n) ??
-                          '${l10n.lessonCount(course?.totalLessons ?? 0)} • ${l10n.minuteCount(course?.totalDurationMins ?? 0)}',
-                      key: const Key('course_access_subtitle'),
-                      style: tt.bodySmall?.copyWith(color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
-              // Chỉ khóa free có CTA; paid chưa có order/payment trên app
-              if (access == CourseAccessStatus.free && onEnroll != null)
-                FilledButton(
-                  key: const Key('course_enroll_button'),
-                  onPressed: state.isEnrolling ? null : onEnroll,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: cs.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _headline(access, course?.price ?? 0, l10n),
+                          style: tt.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        AppSpacing.vGap4,
+                        Text(
+                          (closed ? l10n.courseNoOpenClassSubtitle : null) ??
+                              _subtitle(access, l10n) ??
+                              '${l10n.lessonCount(course?.totalLessons ?? 0)} • ${l10n.minuteCount(course?.totalDurationMins ?? 0)}',
+                          key: const Key('course_access_subtitle'),
+                          style: tt.bodySmall?.copyWith(color: Colors.white70),
+                        ),
+                      ],
                     ),
                   ),
-                  child: state.isEnrolling
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(
-                          l10n.enrollNow,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                  // Chỉ khóa free có CTA; paid chưa có order/payment trên app
+                  if (access == CourseAccessStatus.free &&
+                      onEnroll != null &&
+                      !closed)
+                    FilledButton(
+                      key: const Key('course_enroll_button'),
+                      onPressed: state.isEnrolling || enrollPending
+                          ? null
+                          : onEnroll,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: cs.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
-                ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
+                        ),
+                      ),
+                      child: state.isEnrolling || enrollPending
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(
+                              l10n.enrollNow,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+              if (toggle != null) ...[AppSpacing.vGap12, toggle],
             ],
           ),
         ),
@@ -189,11 +220,10 @@ class CourseProgressCard extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 3.5),
                                   Text(
-                                    'HOÀN THÀNH XUẤT SẮC',
+                                    l10n.studentCourseCompletedBadge,
                                     style: tt.labelSmall?.copyWith(
                                       color: accentColor,
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 9.5,
                                       letterSpacing: 0.4,
                                     ),
                                   ),
@@ -206,28 +236,26 @@ class CourseProgressCard extends StatelessWidget {
                               style: tt.labelSmall?.copyWith(
                                 color: accentColor,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 11,
                               ),
                             ),
                           ],
                         ),
                         AppSpacing.vGap4,
                         Text(
-                          'Chứng chỉ hoàn thành khóa học',
+                          l10n.studentCourseCertificateTitle,
                           style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.onSurface,
-                            fontSize: 14,
                             height: 1.25,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Bạn đã hoàn thành trọn vẹn toàn bộ bài học và đủ điều kiện nhận chứng chỉ tốt nghiệp.',
-                          style: tt.bodySmall?.copyWith(
-                            fontSize: 11.5,
+                          l10n.studentCourseCertificateDesc,
+                          style: tt.labelSmall?.copyWith(
                             color: cs.onSurfaceVariant,
                             height: 1.35,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
                       ],
@@ -261,7 +289,6 @@ class CourseProgressCard extends StatelessWidget {
                     ),
                     textStyle: tt.labelLarge?.copyWith(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -388,6 +415,7 @@ class CourseProgressCard extends StatelessWidget {
       CourseAccessStatus.notForSale => l10n.studentCourseNotForSaleHeadline,
       CourseAccessStatus.unavailable => l10n.studentCourseUnavailableHeadline,
       CourseAccessStatus.notEligible => l10n.studentCourseNotEligibleHeadline,
+      CourseAccessStatus.noOpenClass => l10n.courseNoOpenClassHeadline,
       CourseAccessStatus.enrolled => '',
     };
   }
@@ -398,6 +426,7 @@ class CourseProgressCard extends StatelessWidget {
       CourseAccessStatus.notForSale => l10n.studentCourseNotForSaleSubtitle,
       CourseAccessStatus.unavailable => l10n.studentCourseUnavailableSubtitle,
       CourseAccessStatus.notEligible => l10n.studentCourseNotEligibleSubtitle,
+      CourseAccessStatus.noOpenClass => l10n.courseNoOpenClassSubtitle,
       CourseAccessStatus.free || CourseAccessStatus.enrolled => null,
     };
   }

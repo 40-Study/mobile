@@ -129,15 +129,17 @@ void main() {
       expect(find.text('Nhóm Toán'), findsOneWidget);
       expect(find.text('4'), findsOneWidget);
 
-      // Tin realtime mới ở DM → lên đầu, tăng chưa đọc
-      client.emit(
-        'conversation_message',
-        messageJson(
-          id: 'm-3',
-          content: 'Có ở đó không?',
-          createdAt: '2026-11-30T09:00:00Z',
-        ),
-      );
+      // Tin mới qua kênh cá nhân user:<id> → lên đầu, tăng chưa đọc
+      client.emit('conversation_new_message', {
+        'conversation_id': convId,
+        'message_id': 'm-3',
+        'sender_id': peerId,
+        'sender_name': 'peer',
+        'type': 'TEXT',
+        'preview': 'Có ở đó không?',
+        'is_muted': false,
+        'created_at': '2026-11-30T09:00:00Z',
+      });
       await tester.pump();
       await tester.pump();
       expect(find.text('Có ở đó không?'), findsOneWidget);
@@ -208,10 +210,10 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expectNoRenderErrors(tester);
 
-      // Thoát chat → bỏ subscribe của màn chat, list vẫn giữ kênh
+      // Thoát chat → bỏ subscribe; list dùng kênh cá nhân, không giữ kênh hội thoại
       Navigator.of(tester.element(find.byType(ConversationChatScreen))).pop();
       await _settle(tester, 30);
-      expect(client.channels['conversation:$convId'], 1);
+      expect(client.channels['conversation:$convId'], isNull);
     });
 
     testWidgets('should keep text when edit fails and exit edit on delete', (

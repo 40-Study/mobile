@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_grade_columns_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart';
@@ -164,6 +165,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: _Api(),
           organizationId: null,
@@ -201,6 +205,9 @@ void main() {
         Future<void> show(Widget page) async {
           await tester.pumpWidget(
             MaterialApp(
+              locale: const Locale('vi'),
+              supportedLocales: appSupportedLocales,
+              localizationsDelegates: appLocalizationsDelegates,
               key: ValueKey(page.runtimeType),
               theme: ThemeData(brightness: brightness),
               home: page,
@@ -236,7 +243,12 @@ void main() {
     (tester) async {
       final api = _Api();
       await tester.pumpWidget(
-        MaterialApp(home: TeacherRemindersScreen(api: api)),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherRemindersScreen(api: api),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byType(SwitchListTile));
@@ -249,7 +261,12 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
-        MaterialApp(home: TeacherRemindersScreen(api: api)),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherRemindersScreen(api: api),
+        ),
       );
       await tester.pumpAndSettle();
       expect(
@@ -265,6 +282,9 @@ void main() {
     final api = _Api()..gradeScore = 7;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherGradebookScreen(
           api: api,
           classId: 'teacher-class',
@@ -290,6 +310,9 @@ void main() {
     final today = DateTime(2026, 11, 30);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: _Api(),
           organizationId: null,
@@ -329,6 +352,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: _Api(),
           organizationId: null,
@@ -355,6 +381,9 @@ void main() {
     final api = _Api();
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: api,
           organizationId: null,
@@ -394,6 +423,10 @@ void main() {
   testWidgets('class has direct assignment and grade tabs', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherClassScreen(
           api: _Api(),
           classId: 'teacher-class',
@@ -415,6 +448,10 @@ void main() {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: TeacherGradebookScreen(
             api: api,
             classId: 'teacher-class',
@@ -460,6 +497,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherAttendanceScreen(
           api: _Api(),
           classId: 'teacher-class',
@@ -482,6 +523,10 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: Scaffold(
             body: TeacherScheduleScreen(
               api: _Api(),

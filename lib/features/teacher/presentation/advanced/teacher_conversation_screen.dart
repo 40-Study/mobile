@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_realtime.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherConversationScreen extends StatefulWidget {
   const TeacherConversationScreen({
     super.key,
     required this.conversationId,
-    this.title = 'Hội thoại',
+    this.title = '',
     this.api,
     this.realtime = true,
   });
@@ -85,9 +86,13 @@ class _TeacherConversationScreenState extends State<TeacherConversationScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(e))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
+            ),
+          ),
+        );
         setState(() => revision++);
       }
     } finally {
@@ -96,127 +101,134 @@ class _TeacherConversationScreenState extends State<TeacherConversationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(widget.title.isEmpty ? 'Hội thoại' : widget.title),
-      actions: [
-        IconButton(
-          tooltip: 'Tải lại',
-          onPressed: () => setState(() => revision++),
-          icon: const Icon(Icons.refresh),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.title.isEmpty
+              ? l10n.teacherMessagesConversation
+              : widget.title,
         ),
-      ],
-    ),
-    body: Column(
-      children: [
-        if (!connected)
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Text('Chưa kết nối trực tiếp. Bạn có thể tải lại tin nhắn.'),
+        actions: [
+          IconButton(
+            tooltip: l10n.reload,
+            onPressed: () => setState(() => revision++),
+            icon: const Icon(Icons.refresh),
           ),
-        Expanded(
-          child: TeacherAsyncView<Map<String, dynamic>>(
-            refreshToken: revision,
-            load: load,
-            builder: (context, data) {
-              final messages = teacherList(data, keys: const ['messages']);
-              final total =
-                  (data['total_count'] as num?)?.toInt() ?? messages.length;
-              return Column(
-                children: [
-                  if (blocked)
-                    const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Text(
-                        'Hội thoại đang bị chặn. Không thể gửi tin nhắn.',
+        ],
+      ),
+      body: Column(
+        children: [
+          if (!connected)
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(l10n.teacherConversationOffline),
+            ),
+          Expanded(
+            child: TeacherAsyncView<Map<String, dynamic>>(
+              refreshToken: revision,
+              load: load,
+              builder: (context, data) {
+                final messages = teacherList(data, keys: const ['messages']);
+                final total =
+                    (data['total_count'] as num?)?.toInt() ?? messages.length;
+                return Column(
+                  children: [
+                    if (blocked)
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(l10n.teacherConversationBlocked),
                       ),
-                    ),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        ...messages.reversed.map(
-                          (e) => Padding(
-                            padding: const EdgeInsets.only(bottom: 20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${e['sender_full_name'] ?? e['sender_name'] ?? ''}',
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.labelMedium,
-                                ),
-                                SelectableText(
-                                  '${e['content'] ?? '[Tệp đính kèm]'}',
-                                ),
-                                Text(
-                                  teacherDisplayDate(e['created_at']),
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            TextButton(
-                              onPressed: page > 1
-                                  ? () => setState(() {
-                                      page--;
-                                      revision++;
-                                    })
-                                  : null,
-                              child: const Text('Mới hơn'),
-                            ),
-                            Text('Trang $page'),
-                            TextButton(
-                              onPressed: page * 30 < total
-                                  ? () => setState(() {
-                                      page++;
-                                      revision++;
-                                    })
-                                  : null,
-                              child: const Text('Cũ hơn'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.all(16),
                         children: [
-                          Expanded(
-                            child: TextField(
-                              controller: input,
-                              enabled: !blocked && !sending,
-                              minLines: 1,
-                              maxLines: 4,
-                              decoration: const InputDecoration(
-                                hintText: 'Viết tin nhắn…',
+                          ...messages.reversed.map(
+                            (e) => Padding(
+                              padding: const EdgeInsets.only(bottom: 20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${e['sender_full_name'] ?? e['sender_name'] ?? ''}',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelMedium,
+                                  ),
+                                  SelectableText(
+                                    '${e['content'] ?? l10n.teacherConversationAttachment}',
+                                  ),
+                                  Text(
+                                    teacherDisplayDate(e['created_at']),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelSmall,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                          IconButton(
-                            tooltip: 'Gửi',
-                            onPressed: blocked || sending ? null : send,
-                            icon: const Icon(Icons.send),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              TextButton(
+                                onPressed: page > 1
+                                    ? () => setState(() {
+                                        page--;
+                                        revision++;
+                                      })
+                                    : null,
+                                child: Text(l10n.teacherConversationNewer),
+                              ),
+                              Text(l10n.teacherPage('$page')),
+                              TextButton(
+                                onPressed: page * 30 < total
+                                    ? () => setState(() {
+                                        page++;
+                                        revision++;
+                                      })
+                                    : null,
+                                child: Text(l10n.teacherConversationOlder),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: input,
+                                enabled: !blocked && !sending,
+                                minLines: 1,
+                                maxLines: 4,
+                                decoration: InputDecoration(
+                                  hintText: l10n.teacherConversationHint,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.teacherSend,
+                              onPressed: blocked || sending ? null : send,
+                              icon: const Icon(Icons.send),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

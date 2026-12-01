@@ -66,3 +66,13 @@ Color assignmentStatusColor(ColorScheme cs, StudentAssignmentStatus status) =>
       StudentAssignmentStatus.submitted => cs.primary,
       StudentAssignmentStatus.graded => Colors.green.shade600,
     };
+
+/// Dòng phụ item bài tập: "khoá · lớp"; thiếu cả hai → [fallback].
+String assignmentSubtitle({
+  String? courseName,
+  String? className,
+  required String fallback,
+}) {
+  final parts = [?courseName, ?className];
+  return parts.isEmpty ? fallback : parts.join(' · ');
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
@@ -63,7 +64,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Tiếp tục chỉnh'),
+              child: Text(context.l10n.teacherKeepEditing),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -98,7 +99,7 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
           ),
         );
         if (!detail.canManage) {
-          throw StateError('Bạn không có quyền sửa lớp này.');
+          throw StateError(context.l10n.teacherClassNoEditPermission);
         }
         await widget.api.put(
           '/classes/${detail.id}',
@@ -133,16 +134,16 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Thông tin lớp chưa lưu'),
-        content: const Text('Bỏ thay đổi và quay lại?'),
+        title: Text(context.l10n.teacherClassEditorUnsavedTitle),
+        content: Text(context.l10n.teacherDiscardChangesPrompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tiếp tục chỉnh'),
+            child: Text(context.l10n.teacherKeepEditing),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Bỏ thay đổi'),
+            child: Text(context.l10n.teacherDiscardChanges),
           ),
         ],
       ),
@@ -170,7 +171,9 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
           ? null
           : AppBar(
               title: Text(
-                widget.classData == null ? 'Tạo lớp cá nhân' : 'Chỉnh sửa lớp',
+                widget.classData == null
+                    ? context.l10n.teacherClassCreatePersonal
+                    : context.l10n.teacherClassEditTitle,
               ),
             ),
       body: Column(
@@ -198,10 +201,12 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                     controller: _name,
                     enabled: !_saving && !_preview,
                     maxLength: 255,
-                    decoration: const InputDecoration(labelText: 'Tên lớp'),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.teacherClassFieldName,
+                    ),
                     textInputAction: TextInputAction.next,
                     validator: (value) => (value?.trim().length ?? 0) < 2
-                        ? 'Nhập ít nhất 2 ký tự.'
+                        ? context.l10n.teacherClassFieldNameInvalid
                         : null,
                   ),
                   AppSpacing.vGap16,
@@ -218,22 +223,22 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                     controller: _max,
                     enabled: !_saving && !_preview,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Số học viên tối đa (tùy chọn)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.teacherClassFieldMaxStudents,
                     ),
                     validator: (value) =>
                         value == null ||
                             value.trim().isEmpty ||
                             (int.tryParse(value.trim()) ?? 0) > 0
                         ? null
-                        : 'Nhập số nguyên dương.',
+                        : context.l10n.teacherClassFieldMaxStudentsInvalid,
                   ),
                   if (widget.classData != null) ...[
                     AppSpacing.vGap16,
                     DropdownButtonFormField<String>(
                       initialValue: _status,
-                      decoration: const InputDecoration(
-                        labelText: 'Trạng thái',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.status,
                       ),
                       items: ['draft', 'active', 'archived']
                           .map(
@@ -282,16 +287,16 @@ class _TeacherClassEditorState extends State<TeacherClassEditor> {
                     if (widget.onCancel != null)
                       TextButton(
                         onPressed: _saving ? null : widget.onCancel,
-                        child: const Text('Hủy'),
+                        child: Text(context.l10n.cancel),
                       ),
                     FilledButton(
                       onPressed: _saving ? null : _save,
                       child: Text(
                         _saving
-                            ? 'Đang lưu…'
+                            ? context.l10n.teacherSaving
                             : widget.classData == null
                             ? 'Tạo lớp'
-                            : 'Lưu thay đổi',
+                            : context.l10n.saveChanges,
                       ),
                     ),
                   ],

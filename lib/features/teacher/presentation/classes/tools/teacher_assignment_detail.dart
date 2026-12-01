@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/theme/app_spacing.dart';
 
 import '../../../data/teacher_api.dart';
@@ -127,8 +128,8 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
     if (!await teacherToolConfirm(
       context,
       action == 'publish'
-          ? 'Công bố bài tập cho học viên?'
-          : 'Thu hồi công bố bài tập?',
+          ? context.l10n.teacherAssignmentPublishConfirm
+          : context.l10n.teacherAssignmentUnpublishConfirm,
     )) {
       return;
     }
@@ -154,42 +155,62 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
     final saved = await teacherToolForm(
       context,
       title: 'Chỉnh sửa bài tập',
-      sectionTitles: const {
-        'Tiêu đề': 'Nội dung đề',
-        'Code mẫu': 'Mã khởi đầu',
-        'Bắt đầu': 'Thời gian nộp',
+      sectionTitles: {
+        context.l10n.teacherAssignmentFieldTitle:
+            context.l10n.teacherAssignmentFieldContent,
+        context.l10n.teacherAssignmentFieldStarterCode:
+            context.l10n.teacherExerciseFieldStarter,
+        context.l10n.teacherClassStart: 'Thời gian nộp',
       },
-      rawFields: const {'Code mẫu'},
-      dateFields: const {'Bắt đầu', 'Hạn nộp'},
+      rawFields: {context.l10n.teacherAssignmentFieldStarterCode},
+      multilineFields: {
+        context.l10n.teacherAssignmentFieldContent,
+        context.l10n.teacherAssignmentFieldStarterCode,
+      },
+      dateFields: {
+        context.l10n.teacherClassStart,
+        context.l10n.teacherAssignmentFieldDeadline,
+      },
       requiredExistingDates: {
-        if (startsAt != null) 'Bắt đầu',
-        if (endsAt != null) 'Hạn nộp',
+        if (startsAt != null) context.l10n.teacherClassStart,
+        if (endsAt != null) context.l10n.teacherAssignmentFieldDeadline,
       },
       fields: {
-        'Tiêu đề': '${assignment['title'] ?? ''}',
-        'Nội dung đề': '${assignment['description'] ?? ''}',
-        'Code mẫu': '${assignment['starter_code'] ?? ''}',
-        'Bắt đầu': startsAt?.toIso8601String() ?? '',
-        'Hạn nộp': endsAt?.toIso8601String() ?? '',
+        context.l10n.teacherAssignmentFieldTitle:
+            '${assignment['title'] ?? ''}',
+        context.l10n.teacherAssignmentFieldContent:
+            '${assignment['description'] ?? ''}',
+        context.l10n.teacherAssignmentFieldStarterCode:
+            '${assignment['starter_code'] ?? ''}',
+        context.l10n.teacherClassStart: startsAt?.toIso8601String() ?? '',
+        context.l10n.teacherAssignmentFieldDeadline:
+            endsAt?.toIso8601String() ?? '',
       },
       validate: (values) {
-        if (values['Tiêu đề']!.length < 3 || values['Nội dung đề']!.isEmpty) {
-          return 'Điền đủ tiêu đề và nội dung.';
+        if (values[context.l10n.teacherAssignmentFieldTitle]!.length < 3 ||
+            values[context.l10n.teacherAssignmentFieldContent]!.isEmpty) {
+          return context.l10n.teacherAssignmentEditInvalid;
         }
         return teacherAssignmentDateError(
-          values['Bắt đầu']!,
-          values['Hạn nộp']!,
+          values[context.l10n.teacherClassStart]!,
+          values[context.l10n.teacherAssignmentFieldDeadline]!,
+          l10n: context.l10n,
         );
       },
       save: (values) async {
-        final start = DateTime.tryParse(values['Bắt đầu']!);
-        final end = DateTime.tryParse(values['Hạn nộp']!);
+        final start = DateTime.tryParse(
+          values[context.l10n.teacherClassStart]!,
+        );
+        final end = DateTime.tryParse(
+          values[context.l10n.teacherAssignmentFieldDeadline]!,
+        );
         await widget.api.put(
           '/assignments/${widget.id}',
           data: {
-            'title': values['Tiêu đề'],
-            'description': values['Nội dung đề'],
-            'starter_code': values['Code mẫu'],
+            'title': values[context.l10n.teacherAssignmentFieldTitle],
+            'description': values[context.l10n.teacherAssignmentFieldContent],
+            'starter_code':
+                values[context.l10n.teacherAssignmentFieldStarterCode],
             if (start != null &&
                 (startsAt == null || !start.isAtSameMomentAs(startsAt)))
               'start_time': start.toUtc().toIso8601String(),
@@ -210,7 +231,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
       if (!didPop && changed && !busy) Navigator.of(context).pop(true);
     },
     child: Scaffold(
-      appBar: AppBar(title: const Text('Chi tiết bài tập')),
+      appBar: AppBar(title: Text(context.l10n.teacherAssignmentDetailTitle)),
       body: TeacherAsyncView<Map<String, dynamic>>(
         key: ValueKey(revision),
         load: () async =>
@@ -235,17 +256,23 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
                       ),
                       AppSpacing.vGap8,
                       Text(
-                        published ? 'Đã công bố' : 'Bản nháp',
+                        published
+                            ? context.l10n.teacherAssignmentPublished
+                            : context.l10n.teacherAssignmentDraft,
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: published
                               ? theme.colorScheme.primary
                               : theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      Text(teacherAssignmentDeadline(a['end_time'])),
+                      Text(
+                        teacherAssignmentDeadline(context.l10n, a['end_time']),
+                      ),
                       if (a['start_time'] != null)
                         Text(
-                          'Bắt đầu: ${teacherAssignmentLocalTime(a['start_time'])}',
+                          context.l10n.teacherContestStart(
+                            '${teacherAssignmentLocalTime(a['start_time'])}',
+                          ),
                         ),
                     ],
                   ),
@@ -255,7 +282,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
                 Text(
                   widget.api is TeacherPreviewApi
                       ? 'Dữ liệu mẫu · Chỉ xem'
-                      : 'Chỉ xem',
+                      : context.l10n.teacherClassReadOnly,
                 ),
               if (canWrite) ...[
                 AppSpacing.vGap12,
@@ -267,11 +294,15 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
                       onPressed: busy
                           ? null
                           : () => mutate(published ? 'unpublish' : 'publish'),
-                      child: Text(published ? 'Thu hồi' : 'Công bố'),
+                      child: Text(
+                        published
+                            ? context.l10n.teacherAssignmentUnpublish
+                            : context.l10n.teacherAssignmentPublish,
+                      ),
                     ),
                     OutlinedButton(
                       onPressed: busy ? null : () => _edit(a),
-                      child: const Text('Sửa'),
+                      child: Text(context.l10n.teacherAssignmentEdit),
                     ),
                   ],
                 ),
@@ -280,7 +311,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.inbox_outlined),
-                title: const Text('Các lần nộp'),
+                title: Text(context.l10n.teacherAssignmentSubmissionList),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => teacherPush<void>(
                   context,
@@ -311,12 +342,21 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
               ),
               const Divider(),
               AppSpacing.vGap12,
-              Text('Nội dung đề', style: theme.textTheme.titleMedium),
+              Text(
+                context.l10n.teacherAssignmentFieldContent,
+                style: theme.textTheme.titleMedium,
+              ),
               AppSpacing.vGap8,
               if (a['difficulty'] != null)
-                Text('Độ khó: ${teacherAssignmentDifficulty(a['difficulty'])}'),
+                Text(
+                  'Độ khó: ${teacherAssignmentDifficulty(context.l10n, a['difficulty'])}',
+                ),
               if (languages is List && languages.isNotEmpty)
-                Text('Ngôn ngữ: ${languages.join(', ')}'),
+                Text(
+                  context.l10n.teacherAssignmentLanguages(
+                    '${languages.join(', ')}',
+                  ),
+                ),
               if (a['description'] case final String description
                   when description.trim().isNotEmpty)
                 SelectableText(description)
@@ -345,8 +385,8 @@ class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
     if (!await teacherToolConfirm(
       context,
       action == 'publish'
-          ? 'Công bố bài tập cho học viên?'
-          : 'Thu hồi công bố bài tập?',
+          ? context.l10n.teacherAssignmentPublishConfirm
+          : context.l10n.teacherAssignmentUnpublishConfirm,
     )) {
       return;
     }
@@ -372,46 +412,67 @@ class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
     final saved = await teacherToolForm(
       context,
       title: 'Chỉnh sửa bài tập',
-      sectionTitles: const {
-        'Tiêu đề': 'Nội dung đề',
-        'Code mẫu': 'Mã khởi đầu',
-        'Bắt đầu': 'Thời gian nộp',
+      sectionTitles: {
+        context.l10n.teacherAssignmentFieldTitle:
+            context.l10n.teacherAssignmentFieldContent,
+        context.l10n.teacherAssignmentFieldStarterCode:
+            context.l10n.teacherExerciseFieldStarter,
+        context.l10n.teacherClassStart: 'Thời gian nộp',
       },
-      rawFields: const {'Code mẫu'},
-      dateFields: const {'Bắt đầu', 'Hạn nộp'},
+      rawFields: {context.l10n.teacherAssignmentFieldStarterCode},
+      multilineFields: {
+        context.l10n.teacherAssignmentFieldContent,
+        context.l10n.teacherAssignmentFieldStarterCode,
+      },
+      dateFields: {
+        context.l10n.teacherClassStart,
+        context.l10n.teacherAssignmentFieldDeadline,
+      },
       requiredExistingDates: {
-        if (startsAt != null) 'Bắt đầu',
-        if (endsAt != null) 'Hạn nộp',
+        if (startsAt != null) context.l10n.teacherClassStart,
+        if (endsAt != null) context.l10n.teacherAssignmentFieldDeadline,
       },
       fields: {
-        'Tiêu đề': '${assignment['title'] ?? ''}',
-        'Nội dung đề': '${assignment['description'] ?? ''}',
-        'Code mẫu': '${assignment['starter_code'] ?? ''}',
-        'Bắt đầu': startsAt?.toIso8601String() ?? '',
-        'Hạn nộp': endsAt?.toIso8601String() ?? '',
+        context.l10n.teacherAssignmentFieldTitle:
+            '${assignment['title'] ?? ''}',
+        context.l10n.teacherAssignmentFieldContent:
+            '${assignment['description'] ?? ''}',
+        context.l10n.teacherAssignmentFieldStarterCode:
+            '${assignment['starter_code'] ?? ''}',
+        context.l10n.teacherClassStart: startsAt?.toIso8601String() ?? '',
+        context.l10n.teacherAssignmentFieldDeadline:
+            endsAt?.toIso8601String() ?? '',
       },
       validate: (values) {
-        if (values['Tiêu đề']!.length < 3 || values['Nội dung đề']!.isEmpty) {
-          return 'Điền đủ tiêu đề và nội dung.';
+        if (values[context.l10n.teacherAssignmentFieldTitle]!.length < 3 ||
+            values[context.l10n.teacherAssignmentFieldContent]!.isEmpty) {
+          return context.l10n.teacherAssignmentEditInvalid;
         }
         return teacherAssignmentDateError(
-          values['Bắt đầu']!,
-          values['Hạn nộp']!,
+          values[context.l10n.teacherClassStart]!,
+          values[context.l10n.teacherAssignmentFieldDeadline]!,
+          l10n: context.l10n,
         );
       },
       save: (values) async {
-        final start = DateTime.tryParse(values['Bắt đầu']!);
-        final end = DateTime.tryParse(values['Hạn nộp']!);
+        final start = DateTime.tryParse(
+          values[context.l10n.teacherClassStart]!,
+        );
+        final end = DateTime.tryParse(
+          values[context.l10n.teacherAssignmentFieldDeadline]!,
+        );
         await widget.api.put(
           '/assignments/${widget.id}',
           data: {
-            'title': values['Tiêu đề'],
-            'description': values['Nội dung đề'],
-            'starter_code': values['Code mẫu'],
+            'title': values[context.l10n.teacherAssignmentFieldTitle],
+            'description': values[context.l10n.teacherAssignmentFieldContent],
+            'starter_code':
+                values[context.l10n.teacherAssignmentFieldStarterCode],
             if (start != null &&
                 (startsAt == null || !start.isAtSameMomentAs(startsAt)))
               'start_time': start.toUtc().toIso8601String(),
-            if (end != null && (endsAt == null || !end.isAtSameMomentAs(endsAt)))
+            if (end != null &&
+                (endsAt == null || !end.isAtSameMomentAs(endsAt)))
               'end_time': end.toUtc().toIso8601String(),
           },
         );
@@ -445,17 +506,21 @@ class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
                   ),
                   AppSpacing.vGap8,
                   Text(
-                    published ? 'Đã công bố' : 'Bản nháp',
+                    published
+                        ? context.l10n.teacherAssignmentPublished
+                        : context.l10n.teacherAssignmentDraft,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: published
                           ? theme.colorScheme.primary
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  Text(teacherAssignmentDeadline(a['end_time'])),
+                  Text(teacherAssignmentDeadline(context.l10n, a['end_time'])),
                   if (a['start_time'] != null)
                     Text(
-                      'Bắt đầu: ${teacherAssignmentLocalTime(a['start_time'])}',
+                      context.l10n.teacherContestStart(
+                        '${teacherAssignmentLocalTime(a['start_time'])}',
+                      ),
                     ),
                 ],
               ),
@@ -465,7 +530,7 @@ class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
             Text(
               widget.api is TeacherPreviewApi
                   ? 'Dữ liệu mẫu · Chỉ xem'
-                  : 'Chỉ xem',
+                  : context.l10n.teacherClassReadOnly,
             ),
           if (canWrite) ...[
             AppSpacing.vGap12,
@@ -477,11 +542,15 @@ class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
                   onPressed: busy
                       ? null
                       : () => mutate(published ? 'unpublish' : 'publish'),
-                  child: Text(published ? 'Thu hồi' : 'Công bố'),
+                  child: Text(
+                    published
+                        ? context.l10n.teacherAssignmentUnpublish
+                        : context.l10n.teacherAssignmentPublish,
+                  ),
                 ),
                 OutlinedButton(
                   onPressed: busy ? null : () => _edit(a),
-                  child: const Text('Sửa'),
+                  child: Text(context.l10n.teacherAssignmentEdit),
                 ),
               ],
             ),
@@ -490,7 +559,7 @@ class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.inbox_outlined),
-            title: const Text('Các lần nộp'),
+            title: Text(context.l10n.teacherAssignmentSubmissionList),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => teacherPush<void>(
               context,
@@ -514,18 +583,28 @@ class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
                 id: widget.id,
                 tests: true,
                 canWrite: canWrite,
-                canViewHidden: widget.canWrite || widget.api is TeacherPreviewApi,
+                canViewHidden:
+                    widget.canWrite || widget.api is TeacherPreviewApi,
               ),
             ),
           ),
           const Divider(),
           AppSpacing.vGap12,
-          Text('Nội dung đề', style: theme.textTheme.titleMedium),
+          Text(
+            context.l10n.teacherAssignmentFieldContent,
+            style: theme.textTheme.titleMedium,
+          ),
           AppSpacing.vGap8,
           if (a['difficulty'] != null)
-            Text('Độ khó: ${teacherAssignmentDifficulty(a['difficulty'])}'),
+            Text(
+              'Độ khó: ${teacherAssignmentDifficulty(context.l10n, a['difficulty'])}',
+            ),
           if (languages is List && languages.isNotEmpty)
-            Text('Ngôn ngữ: ${languages.join(', ')}'),
+            Text(
+              context.l10n.teacherAssignmentLanguages(
+                '${languages.join(', ')}',
+              ),
+            ),
           if (a['description'] case final String description
               when description.trim().isNotEmpty)
             SelectableText(description)

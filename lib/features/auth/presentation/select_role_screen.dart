@@ -104,10 +104,18 @@ class _SelectRoleScreenState extends State<SelectRoleScreen>
                               context,
                               roles,
                             ),
-                            SelectRoleFailure(:final message) => _buildError(
-                              context,
-                              message,
-                            ),
+                            SelectRoleFailure(
+                              :final message,
+                              :final unexpected,
+                            ) =>
+                              _buildError(
+                                context,
+                                unexpected
+                                    ? AppLocalizations.of(
+                                        context,
+                                      )!.errorGeneric(message)
+                                    : message,
+                              ),
                           };
                         },
                       ),
@@ -266,9 +274,8 @@ class _SelectRoleScreenState extends State<SelectRoleScreen>
               children: [
                 Text(
                   l10n.continueWithRole(label),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
                     letterSpacing: 0.2,
                   ),
                 ),
@@ -291,17 +298,17 @@ class _SelectRoleScreenState extends State<SelectRoleScreen>
       children: [
         Text(
           '${l10n.alreadyHaveAccount} ',
-          style: TextStyle(color: cs.slate500, fontSize: 14),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: cs.slate500),
         ),
         GestureDetector(
           onTap: () => Navigator.of(context).pop(),
           child: Text(
             l10n.login,
-            style: TextStyle(
-              color: cs.brandBlue,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: cs.brandBlue),
           ),
         ),
       ],

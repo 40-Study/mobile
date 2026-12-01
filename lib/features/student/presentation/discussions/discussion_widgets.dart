@@ -222,13 +222,35 @@ class DiscussionPostCard extends StatelessWidget {
               ),
               Row(
                 children: [
+                  // `user_vote` từ token: hiện đúng trạng thái đã vote
                   Icon(
-                    Icons.thumb_up_alt_outlined,
+                    post.hasUpvoted
+                        ? Icons.thumb_up_alt
+                        : Icons.thumb_up_alt_outlined,
+                    key: ValueKey('discussion-card-upvote-${post.id}'),
                     size: 16,
-                    color: cs.onSurfaceVariant,
+                    color: post.hasUpvoted ? cs.primary : cs.onSurfaceVariant,
+                    semanticLabel: post.hasUpvoted
+                        ? l10n.studentDiscussionYouUpvoted
+                        : null,
                   ),
                   const SizedBox(width: 4),
-                  Text('${post.upvoteCount}', style: tt.bodySmall),
+                  Text(
+                    '${post.upvoteCount}',
+                    style: tt.bodySmall?.copyWith(
+                      color: post.hasUpvoted ? cs.primary : null,
+                    ),
+                  ),
+                  if (post.hasDownvoted) ...[
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.thumb_down_alt,
+                      key: ValueKey('discussion-card-downvote-${post.id}'),
+                      size: 16,
+                      color: cs.onSurfaceVariant,
+                      semanticLabel: l10n.studentDiscussionYouDownvoted,
+                    ),
+                  ],
                   const SizedBox(width: 16),
                   Icon(
                     Icons.chat_bubble_outline_rounded,

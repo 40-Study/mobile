@@ -1,12 +1,8 @@
+import 'package:study/features/parent/bloc/parent_load_error.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 
-enum ParentScheduleStatus {
-  initial,
-  loading,
-  success,
-  failure,
-}
+enum ParentScheduleStatus { initial, loading, success, failure }
 
 class ParentScheduleState {
   const ParentScheduleState({
@@ -31,7 +27,7 @@ class ParentScheduleState {
   final Map<DateTime, List<String>> eventsMap;
   final int totalSessionsInWeek;
   final List<ParentScheduleSession> sessions;
-  final String? errorMessage;
+  final ParentLoadError? errorMessage;
 
   bool get isLoading => status == ParentScheduleStatus.loading;
   bool get isSuccess => status == ParentScheduleStatus.success;
@@ -61,7 +57,7 @@ class ParentScheduleState {
     Map<DateTime, List<String>>? eventsMap,
     int? totalSessionsInWeek,
     List<ParentScheduleSession>? sessions,
-    String? errorMessage,
+    ParentLoadError? errorMessage,
   }) {
     return ParentScheduleState(
       status: status ?? this.status,

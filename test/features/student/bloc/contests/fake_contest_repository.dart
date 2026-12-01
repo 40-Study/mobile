@@ -10,6 +10,7 @@ class FakeContestRepository implements ContestRepository {
   final listResponses = <Completer<ApiResult<ContestPage<ContestSummary>>>>[];
   ApiResult<ContestDetail>? detailResult;
   int detailCalls = 0;
+  final detailKeys = <String>[];
   Completer<ApiResult<void>>? joinCompleter;
   int joinCalls = 0;
   ApiResult<ContestSession>? startResult;
@@ -30,8 +31,9 @@ class FakeContestRepository implements ContestRepository {
   }
 
   @override
-  Future<ApiResult<ContestDetail>> detail(String slug) async {
+  Future<ApiResult<ContestDetail>> detail(String slugOrId) async {
     detailCalls++;
+    detailKeys.add(slugOrId);
     return detailResult!;
   }
 

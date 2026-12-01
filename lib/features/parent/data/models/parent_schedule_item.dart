@@ -22,10 +22,30 @@ class ParentScheduleItem {
     this.status = ParentSessionStatus.upcoming,
     this.id,
     this.childId,
+    this.startAt,
+    this.endAt,
+    this.classId,
   });
+
+  /// Thời điểm thật của buổi (API); null với item cũ chỉ có giờ.
+  final DateTime? startAt;
+  final DateTime? endAt;
+
+  /// Trạng thái theo giờ hiện tại khi có [startAt].
+  ParentSessionStatus statusAt(DateTime now) {
+    final start = startAt;
+    if (start == null) return status;
+    final end = endAt ?? start.add(Duration(minutes: durationMinutes ?? 90));
+    if (!now.isBefore(end)) return ParentSessionStatus.completed;
+    if (!now.isBefore(start)) return ParentSessionStatus.inProgress;
+    return ParentSessionStatus.upcoming;
+  }
 
   final String? id;
   final String? childId;
+
+  /// `class_id` từ API lịch (dùng tìm giáo viên của lớp).
+  final String? classId;
 
   /// Giờ bắt đầu dạng "14:00".
   final String startTime;
@@ -59,17 +79,26 @@ class ParentScheduleItem {
   final int? durationMinutes;
 
   /// Chuyển đổi sang ParentScheduleSession để dùng chung card hiển thị
-  ParentScheduleSession toSession() {
+  ParentScheduleSession toSession({
+    String? fallbackChildName,
+    Color? fallbackBadgeColor,
+    String? locationLabel,
+    // Topic khi API không có lessonTopic (UI truyền câu l10n)
+    String? lessonTopicFallback,
+  }) {
     final now = DateTime.now();
     final startParts = startTime.split(':');
     final startH = int.tryParse(startParts.first) ?? 9;
     final startM =
         int.tryParse(startParts.length > 1 ? startParts[1] : '0') ?? 0;
-    final startDt = DateTime(now.year, now.month, now.day, startH, startM);
+    final startDt =
+        startAt ?? DateTime(now.year, now.month, now.day, startH, startM);
 
     final duration =
         durationMinutes ?? (mode == ParentScheduleMode.online ? 60 : 90);
-    final endDt = endTime != null && endTime!.contains(':')
+    final endDt = startAt != null
+        ? (endAt ?? startDt.add(Duration(minutes: duration)))
+        : endTime != null && endTime!.contains(':')
         ? () {
             final endParts = endTime!.split(':');
             return DateTime(
@@ -82,9 +111,12 @@ class ParentScheduleItem {
           }()
         : startDt.add(Duration(minutes: duration));
 
-    final initial = childInitial ??
-        (childName.isNotEmpty ? childName[0].toUpperCase() : 'C');
-    final badgeColor = childBadgeColor ??
+    final name = childName.isEmpty ? (fallbackChildName ?? '') : childName;
+    final initial =
+        childInitial ?? (name.isNotEmpty ? name[0].toUpperCase() : 'C');
+    final badgeColor =
+        childBadgeColor ??
+        fallbackBadgeColor ??
         (childName == 'Minh'
             ? const Color(0xFFDBEAFE)
             : const Color(0xFFFCE7F3));
@@ -92,18 +124,19 @@ class ParentScheduleItem {
     return ParentScheduleSession(
       id: id ?? '${childName}_$startTime',
       childId: childId ?? childName,
-      childName: childName,
+      childName: name,
       childInitial: initial,
       childBadgeColor: badgeColor,
       subjectName: subjectName,
-      lessonTopic: lessonTopic ?? 'Chuyên đề: $subjectName',
+      lessonTopic: lessonTopic ?? lessonTopicFallback ?? '',
       startTime: startDt,
       endTime: endDt,
       instructorName: teacherOrRoom.contains('·')
           ? teacherOrRoom.split('·').last.trim()
           : teacherOrRoom,
-      status: status,
-      roomOrPlatform: locationOrLink,
+      status: statusAt(now),
+      roomOrPlatform: locationLabel ?? locationOrLink,
+      classId: classId,
     );
   }
 }

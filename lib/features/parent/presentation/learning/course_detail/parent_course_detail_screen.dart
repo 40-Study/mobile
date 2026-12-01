@@ -86,6 +86,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
@@ -105,12 +107,11 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
           color: const Color(0xFF0F172A),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text(
-          'Chi tiết khóa học',
-          style: TextStyle(
-            color: Color(0xFF0F172A),
+        title: Text(
+          l10n.parentCourseDetailTitle,
+          style: textTheme.titleLarge?.copyWith(
+            color: const Color(0xFF0F172A),
             fontWeight: FontWeight.w800,
-            fontSize: 17,
           ),
         ),
         actions: [
@@ -140,6 +141,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -171,7 +174,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _fetchDetail,
-                child: const Text('Thử lại'),
+                child: Text(l10n.tryAgainButton),
               ),
             ],
           ),
@@ -208,10 +211,9 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                     ),
                     child: Text(
                       subjectTag,
-                      style: const TextStyle(
-                        color: Color(0xFF2563EB),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: const Color(0xFF2563EB),
                         fontWeight: FontWeight.w800,
-                        fontSize: 11.5,
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -237,11 +239,10 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Gợi ý riêng cho ${widget.childName}',
-                        style: const TextStyle(
-                          color: Color(0xFFD97706),
+                        l10n.parentCourseSuggestedFor(widget.childName),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: const Color(0xFFD97706),
                           fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
                         ),
                       ),
                     ],
@@ -254,10 +255,9 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
             // 2. Tên khóa học & mô tả phụ
             Text(
               course.courseName,
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
+              style: textTheme.headlineSmall?.copyWith(
+                color: const Color(0xFF0F172A),
                 fontWeight: FontWeight.w800,
-                fontSize: 22,
                 height: 1.25,
               ),
             ),
@@ -265,9 +265,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
               const SizedBox(height: 6),
               Text(
                 course.subtitle,
-                style: const TextStyle(
-                  color: Color(0xFF475569),
-                  fontSize: 13.5,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF475569),
                   height: 1.4,
                 ),
               ),
@@ -287,18 +286,16 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                   const SizedBox(width: 4),
                   Text(
                     rating.toStringAsFixed(1),
-                    style: const TextStyle(
-                      color: Color(0xFF0F172A),
+                    style: textTheme.titleSmall?.copyWith(
+                      color: const Color(0xFF0F172A),
                       fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
                     ),
                   ),
                   if (course.reviewCount case final reviews?)
                     Text(
                       ' (${AppLocalizations.of(context)!.parentCourseReviews(reviews)}) • ',
-                      style: const TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 13,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF64748B),
                       ),
                     ),
                 ],
@@ -313,9 +310,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                     AppLocalizations.of(
                       context,
                     )!.parentCourseStudents(students),
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
-                      fontSize: 13,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF64748B),
                     ),
                   ),
                 ],
@@ -361,6 +357,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
   Widget _buildWhyRecommendedCallout(
     ParentRecommendedCourseDetailModel course,
   ) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFF0F7FF),
@@ -398,12 +396,12 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              'VÌ SAO GỢI Ý CHO '
-                              '${widget.childName.toUpperCase()}?',
-                              style: const TextStyle(
-                                color: Color(0xFF1E3A8A),
+                              l10n.parentCourseWhyRecommended(
+                                widget.childName.toUpperCase(),
+                              ),
+                              style: textTheme.titleSmall?.copyWith(
+                                color: const Color(0xFF1E3A8A),
                                 fontWeight: FontWeight.w800,
-                                fontSize: 13,
                                 letterSpacing: 0.3,
                               ),
                             ),
@@ -423,12 +421,11 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                                 color: const Color(0xFFBFDBFE),
                               ),
                             ),
-                            child: const Text(
-                              'AI Sư phạm',
-                              style: TextStyle(
-                                color: Color(0xFF2563EB),
+                            child: Text(
+                              l10n.parentCourseAiPedagogy,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: const Color(0xFF2563EB),
                                 fontWeight: FontWeight.w700,
-                                fontSize: 11,
                               ),
                             ),
                           ),
@@ -438,18 +435,16 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                     if (!course.isPreview)
                       Text(
                         course.whyRecommendedReason,
-                        style: const TextStyle(
-                          color: Color(0xFF334155),
-                          fontSize: 13,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: const Color(0xFF334155),
                           height: 1.45,
                         ),
                       )
                     else
                       RichText(
                         text: TextSpan(
-                          style: const TextStyle(
-                            color: Color(0xFF334155),
-                            fontSize: 13,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: const Color(0xFF334155),
                             height: 1.45,
                           ),
                           children: [
@@ -485,15 +480,16 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
 
   /// Khối hiển thị học phí, giảm giá và cam kết hoàn tiền
   Widget _buildTuitionSection(ParentRecommendedCourseDetailModel course) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'HỌC PHÍ TRỌN GÓI KỲ HỌC',
-          style: TextStyle(
-            color: Color(0xFF94A3B8),
+        Text(
+          l10n.parentCourseTuitionPackage,
+          style: textTheme.labelSmall?.copyWith(
+            color: const Color(0xFF94A3B8),
             fontWeight: FontWeight.w700,
-            fontSize: 11,
             letterSpacing: 0.5,
           ),
         ),
@@ -506,19 +502,17 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
               course.isFree
                   ? AppLocalizations.of(context)!.parentRecommendedFree
                   : _formatCurrency(course.tuitionFee ?? 0),
-              style: const TextStyle(
-                color: Color(0xFF2563EB),
+              style: textTheme.headlineLarge?.copyWith(
+                color: const Color(0xFF2563EB),
                 fontWeight: FontWeight.w800,
-                fontSize: 28,
               ),
             ),
             if (course.originalFee case final original?) ...[
               const SizedBox(width: 10),
               Text(
                 _formatCurrency(original),
-                style: const TextStyle(
-                  color: Color(0xFF94A3B8),
-                  fontSize: 14,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF94A3B8),
                   decoration: TextDecoration.lineThrough,
                 ),
               ),
@@ -533,10 +527,9 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                 ),
                 child: Text(
                   discountLabel,
-                  style: const TextStyle(
-                    color: Color(0xFF15803D),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: const Color(0xFF15803D),
                     fontWeight: FontWeight.w700,
-                    fontSize: 11.5,
                   ),
                 ),
               ),
@@ -556,9 +549,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
               Expanded(
                 child: Text(
                   feeSupportText,
-                  style: const TextStyle(
-                    color: Color(0xFF475569),
-                    fontSize: 12.5,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: const Color(0xFF475569),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -574,6 +566,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
   Widget _buildSpecificationsSection(
     ParentRecommendedCourseDetailModel course,
   ) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final level = switch (course.level) {
       'beginner' => l10n.parentCourseLevelBeginner,
@@ -606,37 +599,37 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
         },
       {
         'icon': Icons.school_outlined,
-        'label': 'Độ tuổi & Trình độ',
+        'label': l10n.parentCourseSpecAgeLevel,
         'value': course.targetGrade,
         'isHighlight': false,
       },
       {
         'icon': Icons.hourglass_empty_rounded,
-        'label': 'Thời lượng',
+        'label': l10n.parentCourseSpecDuration,
         'value': course.durationText,
         'isHighlight': false,
       },
       {
         'icon': Icons.calendar_today_outlined,
-        'label': 'Lịch học cố định',
+        'label': l10n.parentCourseSpecFixedSchedule,
         'value': course.scheduleFixed,
         'isHighlight': true,
       },
       {
         'icon': Icons.laptop_chromebook_rounded,
-        'label': 'Hình thức học',
+        'label': l10n.parentCourseSpecFormat,
         'value': course.formatText,
         'isHighlight': false,
       },
       {
         'icon': Icons.menu_book_rounded,
-        'label': 'Giáo trình & Hỗ trợ',
+        'label': l10n.parentCourseSpecMaterials,
         'value': course.materialsText,
         'isHighlight': false,
       },
       {
         'icon': Icons.person_outline_rounded,
-        'label': 'Giảng viên phụ trách',
+        'label': l10n.parentCourseSpecInstructor,
         'value': course.teacherName,
         'isHighlight': false,
         'isTeacher': course.isTeacherVerified,
@@ -646,12 +639,11 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'THÔNG SỐ CHI TIẾT LỚP HỌC',
-          style: TextStyle(
-            color: Color(0xFF94A3B8),
+        Text(
+          l10n.parentCourseSpecsHeader,
+          style: textTheme.labelSmall?.copyWith(
+            color: const Color(0xFF94A3B8),
             fontWeight: FontWeight.w700,
-            fontSize: 11,
             letterSpacing: 0.5,
           ),
         ),
@@ -683,9 +675,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                       flex: 4,
                       child: Text(
                         item['label'] as String,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 13,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: const Color(0xFF64748B),
                         ),
                       ),
                     ),
@@ -698,14 +689,13 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                             child: Text(
                               item['value'] as String,
                               textAlign: TextAlign.end,
-                              style: TextStyle(
+                              style: textTheme.titleSmall?.copyWith(
                                 color: isHighlight
                                     ? const Color(0xFF1D4ED8)
                                     : const Color(0xFF0F172A),
                                 fontWeight: isHighlight
                                     ? FontWeight.w700
                                     : FontWeight.w600,
-                                fontSize: 13,
                               ),
                             ),
                           ),
@@ -732,27 +722,27 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
 
   /// Khối Đề cương học tập cốt lõi 4 chuyên đề
   Widget _buildSyllabusSection(ParentRecommendedCourseDetailModel course) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'ĐỀ CƯƠNG HỌC TẬP CỐT LÕI',
-              style: TextStyle(
-                color: Color(0xFF94A3B8),
+            Text(
+              l10n.parentCourseSyllabusHeader,
+              style: textTheme.labelSmall?.copyWith(
+                color: const Color(0xFF94A3B8),
                 fontWeight: FontWeight.w700,
-                fontSize: 11,
                 letterSpacing: 0.5,
               ),
             ),
             Text(
-              '${course.syllabusModules.length} Chuyên đề · 8 Buổi',
-              style: const TextStyle(
-                color: Color(0xFF2563EB),
+              l10n.parentCourseSyllabusCount(course.syllabusModules.length),
+              style: textTheme.labelMedium?.copyWith(
+                color: const Color(0xFF2563EB),
                 fontWeight: FontWeight.w700,
-                fontSize: 12.5,
               ),
             ),
           ],
@@ -804,19 +794,17 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                             Expanded(
                               child: Text(
                                 mod.title,
-                                style: const TextStyle(
-                                  color: Color(0xFF0F172A),
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: const Color(0xFF0F172A),
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 14,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               mod.sessionCountLabel,
-                              style: const TextStyle(
-                                color: Color(0xFF64748B),
-                                fontSize: 12,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: const Color(0xFF64748B),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -825,9 +813,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                         const SizedBox(height: 4),
                         Text(
                           mod.description,
-                          style: const TextStyle(
-                            color: Color(0xFF64748B),
-                            fontSize: 12.5,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFF64748B),
                             height: 1.4,
                           ),
                         ),
@@ -845,15 +832,15 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
 
   /// Mục tiêu khóa học (objectives của CourseResponseDTO)
   Widget _buildObjectivesSection(ParentRecommendedCourseDetailModel course) {
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           AppLocalizations.of(context)!.parentCourseObjectives,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
+          style: textTheme.labelSmall?.copyWith(
+            color: const Color(0xFF94A3B8),
             fontWeight: FontWeight.w700,
-            fontSize: 11,
             letterSpacing: 0.5,
           ),
         ),
@@ -873,9 +860,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                 Expanded(
                   child: Text(
                     objective,
-                    style: const TextStyle(
-                      color: Color(0xFF334155),
-                      fontSize: 13,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF334155),
                       height: 1.4,
                     ),
                   ),
@@ -889,6 +875,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
 
   /// Khối Cam kết bảo vệ quyền lợi phụ huynh của 40Study
   Widget _buildGuaranteeCard(ParentRecommendedCourseDetailModel course) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -908,15 +896,14 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: const TextStyle(
-                  color: Color(0xFF166534),
-                  fontSize: 12.5,
+                style: textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF166534),
                   height: 1.45,
                 ),
                 children: [
-                  const TextSpan(
-                    text: 'Cam kết 40Study: ',
-                    style: TextStyle(fontWeight: FontWeight.w800),
+                  TextSpan(
+                    text: l10n.parentCourseGuaranteeLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   TextSpan(text: course.guaranteeNote ?? ''),
                 ],
@@ -930,6 +917,7 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
 
   /// Khối Sticky Button ở đáy màn hình
   Widget _buildBottomStickyBar(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return SafeArea(
       top: false,
       child: Container(
@@ -961,6 +949,10 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                   backgroundColor: const Color(0xFF2563EB),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 15),
+                  // Style ở ButtonStyle để giữ màu foreground/disabled của nút
+                  textStyle: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: AppRadius.borderMd,
@@ -972,10 +964,6 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                     Text(
                       AppLocalizations.of(context)!.parentLabelUnavailable(
                         AppLocalizations.of(context)!.parentCourseRegister,
-                      ),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -998,9 +986,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                   const SizedBox(width: 4),
                   Text(
                     AppLocalizations.of(context)!.parentCourseRefundGuarantee,
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
-                      fontSize: 12,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF64748B),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -1014,9 +1001,8 @@ class _ParentCourseDetailScreenState extends State<ParentCourseDetailScreen> {
                   AppLocalizations.of(context)!.parentLabelUnavailable(
                     AppLocalizations.of(context)!.parentCourseConsultation,
                   ),
-                  style: const TextStyle(
-                    color: Color(0xFF94A3B8),
-                    fontSize: 12,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: const Color(0xFF94A3B8),
                     fontWeight: FontWeight.w700,
                   ),
                 ),

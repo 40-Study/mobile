@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:study/features/student/data/public_profile/public_profile_models.dart';
 
 part 'student_stats_model.freezed.dart';
 part 'student_stats_model.g.dart';
@@ -10,8 +11,7 @@ abstract class StudentStatsModel with _$StudentStatsModel {
   const factory StudentStatsModel({
     @Default(0) int level,
     @JsonKey(name: 'total_points') @Default(0) int currentXp,
-    // level_progress: % tiến độ trong cấp hiện tại (0–100), backend
-    // user_points.level_progress. Không phải XP mốc cấp kế tiếp.
+    // level_progress: % trong cấp hiện tại (0–99), backend suy từ total_points.
     @JsonKey(name: 'level_progress') @Default(0) int levelProgressPercent,
     @JsonKey(name: 'current_streak') @Default(0) int streakDays,
     @JsonKey(name: 'total_courses') @Default(0) int totalCourses,
@@ -22,8 +22,10 @@ abstract class StudentStatsModel with _$StudentStatsModel {
     @JsonKey(name: 'total_study_time_minutes')
     @Default(0)
     int totalStudyMinutes,
-    // Backend UserStatsDTO chưa trả field này; null → UI hiện trạng thái rỗng.
-    @JsonKey(name: 'weekly_study_hours') List<double>? weeklyStudyHours,
+    // 7 ngày gần nhất (cuối = hôm nay giờ VN); sai shape/hồ sơ rút gọn → [].
+    @JsonKey(name: 'weekly_study_minutes', fromJson: weeklyStudyMinutesFrom)
+    @Default(<int>[])
+    List<int> weeklyStudyMinutes,
   }) = _StudentStatsModel;
 
   // Convert minutes to hours for display

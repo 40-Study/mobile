@@ -50,8 +50,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         child: Column(
           children: [
             StudentAppHeader(
-              categoryLabel: 'THỜI KHÓA BIỂU',
-              title: 'Lịch học',
+              categoryLabel: AppLocalizations.of(
+                context,
+              )!.studentScheduleCategoryLabel,
+              title: AppLocalizations.of(context)!.studentScheduleTitle,
               icon: Icons.calendar_month_rounded,
               iconBackgroundColor: const Color(0xFFE0F2FE),
               iconColor: const Color(0xFF0284C7),
@@ -197,7 +199,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             ),
             AppSpacing.vGap16,
             Text(
-              'Không thể tải lịch học',
+              AppLocalizations.of(context)!.studentScheduleLoadError,
               style: tt.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -212,7 +214,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               onPressed: () =>
                   context.read<ScheduleBloc>().add(const ScheduleStarted()),
               icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),
@@ -280,8 +282,14 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 final hasLocation =
                     item.location != null && item.location!.isNotEmpty;
                 final subtitle = hasInstructor
-                    ? 'GV: ${item.instructorName}'
-                    : (hasLocation ? item.location! : 'Tự học trực tuyến');
+                    ? AppLocalizations.of(
+                        context,
+                      )!.studentScheduleTeacherShort(item.instructorName!)
+                    : (hasLocation
+                          ? item.location!
+                          : AppLocalizations.of(
+                              context,
+                            )!.studentScheduleSelfStudyOnline);
                 return ScheduleTimelineItemData(
                   time: _formatTimeRange(item.startTime, item.endTime),
                   title: item.title,
@@ -371,8 +379,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           SnackBar(
             content: Text(
               message == 'course_not_found'
-                  ? 'Khóa học của lớp này hiện không còn khả dụng'
-                  : 'Bạn chưa được ghi danh vào khóa học của lớp này',
+                  ? AppLocalizations.of(
+                      context,
+                    )!.studentScheduleClassCourseNotFound
+                  : AppLocalizations.of(
+                      context,
+                    )!.studentScheduleClassCourseNotEnrolled,
             ),
           ),
         );

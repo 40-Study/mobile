@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 import '../all_certificates_screen.dart';
+import 'certificate_links.dart';
 
 /// Card chứng chỉ đã cấp. Chỉ hiển thị field thật của CertificateModel;
 /// thiếu giảng viên / ngày cấp / mã số thì ẩn dòng tương ứng.
@@ -30,7 +30,11 @@ class CertificateListCard extends StatelessWidget {
     final issueDateStr = issueDate == null
         ? null
         : DateFormat.yMMMd(locale).format(issueDate.toLocal());
-    final shareUrl = certificate.certificateUrl;
+    // Share link verify/mã chứng chỉ, không share PDF presigned (hết hạn 15 phút)
+    final links = CertificateLinks(
+      certificate.source,
+      webBaseUrl: CertificateLinks.envWebBaseUrl(),
+    );
     final isValid = certificate.isValid;
     final hasMetaLine = issueDateStr != null || certId != null;
 
@@ -102,11 +106,10 @@ class CertificateListCard extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   l10n.studentCertificateCardTag,
-                                  style: TextStyle(
+                                  style: tt.labelSmall?.copyWith(
                                     color: isDark
                                         ? cs.primary
                                         : const Color(0xFF3D5FC4),
-                                    fontSize: 10,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.6,
                                   ),
@@ -154,11 +157,10 @@ class CertificateListCard extends StatelessWidget {
                                   isValid
                                       ? l10n.studentCertificateValidBadge
                                       : l10n.studentCertificateInvalidBadge,
-                                  style: TextStyle(
+                                  style: tt.labelSmall?.copyWith(
                                     color: isValid
                                         ? const Color(0xFFB45309)
                                         : cs.onErrorContainer,
-                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.4,
                                   ),
@@ -178,10 +180,9 @@ class CertificateListCard extends StatelessWidget {
                   Text(
                     certificate.courseTitle ??
                         l10n.studentCertificateCourseFallback,
-                    style: tt.titleSmall?.copyWith(
+                    style: tt.titleMedium?.copyWith(
                       color: cs.slate900,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15.5,
                       height: 1.35,
                     ),
                     maxLines: 2,
@@ -221,10 +222,8 @@ class CertificateListCard extends StatelessWidget {
                                         l10n.studentCertificateInstructor(
                                           instructor,
                                         ),
-                                        style: TextStyle(
+                                        style: tt.labelMedium?.copyWith(
                                           color: cs.slate700,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -246,9 +245,9 @@ class CertificateListCard extends StatelessWidget {
                                       const SizedBox(width: 5),
                                       Text(
                                         issueDateStr,
-                                        style: const TextStyle(
-                                          color: Color(0xFF64748B),
-                                          fontSize: 11,
+                                        style: tt.labelSmall?.copyWith(
+                                          color: const Color(0xFF64748B),
+                                          fontWeight: FontWeight.w400,
                                         ),
                                       ),
                                     ],
@@ -263,10 +262,10 @@ class CertificateListCard extends StatelessWidget {
                                       Flexible(
                                         child: Text(
                                           certId,
-                                          style: const TextStyle(
-                                            color: Color(0xFF94A3B8),
-                                            fontSize: 10.5,
+                                          style: tt.labelSmall?.copyWith(
+                                            color: const Color(0xFF94A3B8),
                                             fontFamily: 'monospace',
+                                            fontWeight: FontWeight.w400,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -308,27 +307,15 @@ class CertificateListCard extends StatelessWidget {
                   // Bottom Action Buttons
                   Row(
                     children: [
-                      // Share: chỉ hiện khi có certificate_url thật; copy link.
-                      if (shareUrl != null)
+                      // Share: chỉ hiện khi có link verify / mã chứng chỉ thật
+                      if (links.canShare)
                         Material(
                           color: isDark
                               ? cs.surfaceContainerHigh
                               : const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(AppRadius.full),
                           child: InkWell(
-                            onTap: () async {
-                              final messenger = ScaffoldMessenger.of(context);
-                              final copiedText = l10n.linkCopiedToShare;
-                              await Clipboard.setData(
-                                ClipboardData(text: shareUrl),
-                              );
-                              messenger.showSnackBar(
-                                SnackBar(
-                                  content: Text(copiedText),
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
+                            onTap: () => links.copyShareText(context),
                             borderRadius: BorderRadius.circular(AppRadius.full),
                             child: Container(
                               width: 32,
@@ -388,11 +375,10 @@ class CertificateListCard extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Text(
                                   l10n.details,
-                                  style: TextStyle(
+                                  style: tt.labelMedium?.copyWith(
                                     color: isDark
                                         ? cs.primary
                                         : const Color(0xFF3D5FC4),
-                                    fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

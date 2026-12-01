@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseFilterChips extends StatelessWidget {
@@ -28,21 +29,21 @@ class CourseFilterChips extends StatelessWidget {
           children: [
             Expanded(
               child: _FilterChip(
-                label: 'Tất cả',
+                label: AppLocalizations.of(context)!.all,
                 isSelected: selectedFilter == EnrollmentFilter.all,
                 onTap: () => onFilterChanged(EnrollmentFilter.all),
               ),
             ),
             Expanded(
               child: _FilterChip(
-                label: 'Đang học',
+                label: AppLocalizations.of(context)!.studying,
                 isSelected: selectedFilter == EnrollmentFilter.inProgress,
                 onTap: () => onFilterChanged(EnrollmentFilter.inProgress),
               ),
             ),
             Expanded(
               child: _FilterChip(
-                label: 'Hoàn thành',
+                label: AppLocalizations.of(context)!.lessonCompleted,
                 isSelected: selectedFilter == EnrollmentFilter.completed,
                 onTap: () => onFilterChanged(EnrollmentFilter.completed),
               ),

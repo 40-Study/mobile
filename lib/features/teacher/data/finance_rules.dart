@@ -1,26 +1,34 @@
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 /// The wallet response is the authority for withdrawal limits and availability.
-String? withdrawalError(Map<String, dynamic> wallet, String amount) {
+String? withdrawalError(
+  Map<String, dynamic> wallet,
+  String amount, {
+  AppLocalizations? l10n,
+}) {
+  final t = teacherL10n(l10n);
   final value = num.tryParse(amount.trim());
   num number(String key) => num.tryParse('${wallet[key]}') ?? 0;
   if (wallet['has_open_withdrawal'] == true) {
-    return 'Có yêu cầu đang xử lý. Hãy kiểm tra lịch sử.';
+    return t.teacherWithdrawOpenRequest;
   }
   if ([
     'bank_name',
     'bank_account_number',
     'bank_account_name',
   ].any((key) => '${wallet[key] ?? ''}'.trim().isEmpty)) {
-    return 'Cần cập nhật đầy đủ tài khoản ngân hàng.';
+    return t.teacherWithdrawBankIncomplete;
   }
   if (value == null ||
       !value.isFinite ||
       value <= 0 ||
       value != value.truncate()) {
-    return 'Nhập số tiền nguyên lớn hơn 0.';
+    return t.teacherWithdrawAmountInvalid;
   }
   if (value < number('min_withdrawal_amount')) {
-    return 'Số tiền thấp hơn mức rút tối thiểu.';
+    return t.teacherWithdrawBelowMinimum;
   }
-  if (value > number('available_balance')) return 'Số dư khả dụng không đủ.';
+  if (value > number('available_balance')) return t.teacherWithdrawInsufficient;
   return null;
 }

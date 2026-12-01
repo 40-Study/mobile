@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 enum QuizReviewFilterType { total, correct, wrong }
@@ -41,14 +42,14 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
             tt,
             cs,
             type: QuizReviewFilterType.total,
-            label: 'Tổng câu',
+            label: AppLocalizations.of(context)!.studentQuizFilterTotal,
             count: '$totalCount',
           ),
           _buildFilterTab(
             tt,
             cs,
             type: QuizReviewFilterType.correct,
-            label: 'Câu đúng',
+            label: AppLocalizations.of(context)!.studentQuizFilterCorrect,
             count: '$correctCount',
             activeColor: const Color(0xFF059669),
           ),
@@ -56,7 +57,7 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
             tt,
             cs,
             type: QuizReviewFilterType.wrong,
-            label: 'Câu sai',
+            label: AppLocalizations.of(context)!.studentQuizFilterWrong,
             count: '$wrongCount',
             activeColor: const Color(0xFFDC2626),
           ),
@@ -100,7 +101,6 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
               Text(
                 label,
                 style: tt.labelMedium?.copyWith(
-                  fontSize: 12.5,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: color,
                 ),
@@ -110,15 +110,15 @@ class MinimalistReviewFilterStrip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? (activeColor ?? const Color(0xFF2563EB))
-                          .withValues(alpha: 0.1)
+                      ? (activeColor ?? const Color(0xFF2563EB)).withValues(
+                          alpha: 0.1,
+                        )
                       : cs.slate100,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   count,
                   style: tt.labelSmall?.copyWith(
-                    fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: color,
                     fontFeatures: const [FontFeature.tabularFigures()],

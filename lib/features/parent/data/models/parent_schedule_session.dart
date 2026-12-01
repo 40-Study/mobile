@@ -10,11 +10,7 @@ enum ParentSessionStatus {
 }
 
 /// Chế độ xem lọc thời gian trên Tab Lịch học.
-enum ParentScheduleTab {
-  today,
-  week,
-  month,
-}
+enum ParentScheduleTab { today, week, month }
 
 /// Model cho ca học của con (dùng chung cho cả Home & Schedule).
 class ParentScheduleSession {
@@ -33,6 +29,7 @@ class ParentScheduleSession {
     this.statusNote,
     this.roomOrPlatform,
     this.meetingUrl,
+    this.classId,
   });
 
   final String id;
@@ -49,6 +46,9 @@ class ParentScheduleSession {
   final String? statusNote;
   final String? roomOrPlatform;
   final String? meetingUrl;
+
+  /// `class_id` từ API lịch; null với dữ liệu mẫu
+  final String? classId;
 
   /// Chuỗi hiển thị giờ dạng "09:00 — 10:00"
   String get timeRangeText {

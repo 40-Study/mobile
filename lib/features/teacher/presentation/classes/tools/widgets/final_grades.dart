@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -27,7 +28,7 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
       context,
       action == 'calculate'
           ? 'Tính điểm tổng kết của cả lớp từ các điểm đã lưu?'
-          : 'Chốt kết quả tổng kết của cả lớp? Hãy xem lại từng học viên trước khi xác nhận.',
+          : context.l10n.teacherFinalFinalizeConfirm,
     )) {
       return;
     }
@@ -60,7 +61,7 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Tổng kết lớp')),
+    appBar: AppBar(title: Text(context.l10n.teacherFinalTitle)),
     body: TeacherAsyncView<List<Map<String, dynamic>>>(
       key: ValueKey(revision),
       load: () =>
@@ -92,14 +93,14 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
                         children: [
                           OutlinedButton(
                             onPressed: busy ? null : () => action('calculate'),
-                            child: const Text('Tính tổng kết'),
+                            child: Text(context.l10n.teacherFinalCalculate),
                           ),
                           FilledButton(
                             onPressed:
                                 busy || pending.isEmpty || wouldChangeResult
                                 ? null
                                 : () => action('finalize'),
-                            child: const Text('Chốt kết quả'),
+                            child: Text(context.l10n.teacherFinalFinalize),
                           ),
                         ],
                       ),
@@ -112,7 +113,7 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
               ),
             Expanded(
               child: rows.isEmpty
-                  ? const Center(child: Text('Chưa tính tổng kết.'))
+                  ? Center(child: Text(context.l10n.teacherFinalEmpty))
                   : ListView.separated(
                       itemCount: rows.length,
                       separatorBuilder: (_, _) => const Divider(),
@@ -134,19 +135,25 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
                           isThreeLine: true,
                           trailing: widget.canWrite && !busy
                               ? IconButton(
-                                  tooltip: 'Sửa nhận xét tổng kết',
+                                  tooltip: context.l10n.teacherFinalEditNote,
                                   icon: const Icon(Icons.edit_outlined),
                                   onPressed: () async {
                                     final saved = await teacherToolForm(
                                       context,
-                                      title: 'Nhận xét tổng kết',
+                                      title: context.l10n.teacherFinalNoteTitle,
                                       fields: {
-                                        'Nhận xét': '${r['notes'] ?? ''}',
+                                        context.l10n.teacherGradeFieldFeedback:
+                                            '${r['notes'] ?? ''}',
                                       },
                                       save: (v) async {
                                         await widget.api.put(
                                           '/classes/${widget.classId}/final-grades/${r['id']}',
-                                          data: {'notes': v['Nhận xét']},
+                                          data: {
+                                            'notes':
+                                                v[context
+                                                    .l10n
+                                                    .teacherGradeFieldFeedback],
+                                          },
                                         );
                                       },
                                     );

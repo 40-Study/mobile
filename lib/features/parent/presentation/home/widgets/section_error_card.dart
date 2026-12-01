@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card báo lỗi cục bộ dành riêng cho từng khối trên Parent Home Screen.
@@ -15,6 +16,7 @@ class SectionErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -25,9 +27,7 @@ class SectionErrorCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: AppRadius.borderLg,
-          border: Border.all(
-            color: cs.errorContainer.withValues(alpha: 0.8),
-          ),
+          border: Border.all(color: cs.errorContainer.withValues(alpha: 0.8)),
           boxShadow: [
             BoxShadow(
               color: cs.shadow.withValues(alpha: 0.04),
@@ -58,19 +58,18 @@ class SectionErrorCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Không thể tải nội dung này',
+                    l10n.parentSectionLoadFailedTitle,
                     style: tt.titleSmall?.copyWith(
                       color: cs.slate900,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     message,
-                    style: tt.bodySmall?.copyWith(
+                    style: tt.labelSmall?.copyWith(
                       color: cs.slate500,
-                      fontSize: 11.5,
+                      fontWeight: FontWeight.w400,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -82,16 +81,14 @@ class SectionErrorCard extends StatelessWidget {
             TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 16),
-              label: const Text('Thử lại'),
+              label: Text(l10n.tryAgainButton),
               style: TextButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 6,
                 ),
                 visualDensity: VisualDensity.compact,
-                textStyle: tt.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                textStyle: tt.labelSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
           ],

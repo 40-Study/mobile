@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CategoryChip extends StatelessWidget {
@@ -41,17 +42,26 @@ class CategoryChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 16, color: isSelected ? cs.primary : cs.onSurfaceVariant),
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? cs.primary : cs.onSurfaceVariant,
+            ),
             AppSpacing.hGap8,
-            Text(label,
-                style: tt.labelMedium?.copyWith(
-                    color: isSelected ? cs.primary : cs.onSurface,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500)),
+            Text(
+              label,
+              style: tt.labelMedium?.copyWith(
+                color: isSelected ? cs.primary : cs.onSurface,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
             AppSpacing.hGap4,
-            Text('$count',
-                style: tt.labelSmall?.copyWith(
-                    color: isSelected ? cs.primary : cs.onSurfaceVariant)),
+            Text(
+              '$count',
+              style: tt.labelSmall?.copyWith(
+                color: isSelected ? cs.primary : cs.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),
@@ -104,10 +114,16 @@ class FilterButton extends StatelessWidget {
           children: [
             Icon(Icons.filter_list_rounded, size: 16, color: cs.onSurface),
             AppSpacing.hGap4,
-            Text('Filter', style: tt.labelMedium),
+            Text(
+              AppLocalizations.of(context)!.studentAchievementFilterLabel,
+              style: tt.labelMedium,
+            ),
             AppSpacing.hGap4,
-            Icon(Icons.keyboard_arrow_down_rounded,
-                size: 16, color: cs.onSurfaceVariant),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 16,
+              color: cs.onSurfaceVariant,
+            ),
           ],
         ),
       ),
@@ -126,10 +142,16 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     return Padding(
-      padding:
-          const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
-      child: Text('$title ($count)',
-          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Text(
+        '$title ($count)',
+        style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      ),
     );
   }
 }

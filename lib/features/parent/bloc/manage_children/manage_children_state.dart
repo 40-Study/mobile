@@ -21,6 +21,8 @@ class ManageChildrenSuccess extends ManageChildrenState {
 }
 
 class ManageChildrenFailure extends ManageChildrenState {
-  const ManageChildrenFailure(this.message);
+  const ManageChildrenFailure(this.message, {this.isUnexpected = false});
   final String message;
+  // Lỗi ngoài DioException: UI bọc thêm tiền tố "Lỗi: " qua l10n
+  final bool isUnexpected;
 }

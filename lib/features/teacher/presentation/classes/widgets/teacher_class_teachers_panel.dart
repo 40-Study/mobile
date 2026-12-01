@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -22,7 +23,7 @@ class TeacherClassTeachersPanel extends StatelessWidget {
       rows.isEmpty
           ? TeacherClassEmpty(
               Icons.groups_outlined,
-              'Lớp chưa phân công giáo viên.',
+              context.l10n.teacherClassNoTeachers,
             )
           : Column(
               children: [
@@ -51,8 +52,8 @@ class TeacherClassTeachersPanel extends StatelessWidget {
                                 AppSpacing.vGap4,
                                 Text(
                                   row['role'] == 'primary'
-                                      ? 'Giáo viên chính'
-                                      : 'Trợ giảng',
+                                      ? context.l10n.teacherRolePrimary
+                                      : context.l10n.teacherRoleAssistant,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: Theme.of(

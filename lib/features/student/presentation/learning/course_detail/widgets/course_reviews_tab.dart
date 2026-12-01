@@ -15,6 +15,9 @@ String courseReviewFailureText(AppLocalizations l10n, Failure failure) {
   return switch (failure) {
     NetworkFailure() => networkFailureText(l10n, failure),
     UnauthorizedFailure() => l10n.studentSessionExpired,
+    // 403 phân biệt theo `code`, không đoán theo message
+    ServerFailure(code: 'OWN_COURSE') => l10n.studentReviewOwnCourse,
+    ServerFailure(code: 'NOT_ENROLLED') => l10n.studentReviewNeedEnrollment,
     ServerFailure(statusCode: 403) => l10n.studentReviewNotEnrolled,
     ServerFailure(statusCode: 409) => l10n.studentReviewAlreadyReviewed,
     ServerFailure(statusCode: 404) => l10n.studentReviewNotFound,

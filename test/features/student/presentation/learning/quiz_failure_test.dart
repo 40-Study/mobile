@@ -105,6 +105,59 @@ void main() {
       });
     }
 
+    testWidgets('should explain quiz locked by contest at start', (
+      tester,
+    ) async {
+      final bloc = await tester.runAsync(
+        () => _startFailedBloc(
+          const ServerFailure(statusCode: 403, code: 'QUIZ_LOCKED_BY_CONTEST'),
+        ),
+      );
+      addTearDown(bloc!.close);
+      await _pump(tester, bloc);
+      expect(
+        find.text(
+          'Bài kiểm tra này đang được dùng cho một cuộc thi. '
+          'Hãy làm bài trong mục Cuộc thi.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('should retry resume without starting a new attempt', (
+      tester,
+    ) async {
+      final repository = _Repository();
+      when(
+        () => repository.resumeQuiz('quiz'),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      // Tạo bloc trong runAsync như helper khác (stream chạy zone thật)
+      final bloc = await tester.runAsync(() async {
+        final b = QuizBloc(repository)..add(const QuizStarted('quiz'));
+        await b.stream.firstWhere((s) => s is QuizFailure);
+        return b;
+      });
+      addTearDown(bloc!.close);
+      await _pump(tester, bloc);
+
+      await tester.tap(find.byKey(const Key('quiz_error_retry')));
+      await tester.runAsync(
+        () => bloc.stream.firstWhere((s) => s is QuizFailure),
+      );
+
+      verify(() => repository.resumeQuiz('quiz')).called(2);
+      verifyNever(() => repository.startQuiz(any()));
+    });
+
+    testWidgets('should hide retry for non-resume failures', (tester) async {
+      final bloc = await tester.runAsync(
+        () => _startFailedBloc(const ServerFailure(statusCode: 404)),
+      );
+      addTearDown(bloc!.close);
+      await _pump(tester, bloc);
+      expect(find.byKey(const Key('quiz_error_retry')), findsNothing);
+    });
+
     testWidgets('should explain unknown submit failure', (tester) async {
       final bloc = await tester.runAsync(
         () => _submitFailedBloc(const UnknownFailure()),

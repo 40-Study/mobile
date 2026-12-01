@@ -15,6 +15,7 @@ import 'package:study/features/auth/data/auth_api_client.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/presentation/edit_profile_screen.dart';
+import 'package:study/features/auth/presentation/utils/auth_error_text.dart';
 import 'package:study/features/auth/repository/auth_repository_impl.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -153,7 +154,9 @@ void main() {
             expect((account.state as AccountFailure).user, original);
             expect(find.byType(EditProfileScreen), findsOneWidget);
             expect(
-              find.text((account.state as AccountFailure).message),
+              find.text(
+                authErrorText(l10n, (account.state as AccountFailure).reason),
+              ),
               findsOneWidget,
             );
             verifyNever(() => storage.saveUser(any()));

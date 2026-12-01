@@ -6,12 +6,14 @@ import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
 import 'package:study/features/parent/presentation/learning/parent_learning_screen.dart';
+import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 enum ParentTab { home, schedule, learning, payment, profile }
 
@@ -22,8 +24,7 @@ class ParentShell extends StatefulWidget {
   State<ParentShell> createState() => _ParentShellState();
 }
 
-class _ParentShellState extends State<ParentShell>
-    with WidgetsBindingObserver {
+class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   late final PageController _pageController;
   // /api/notifications theo user nên dùng chung cubit với student
   late final NotificationBadgeCubit _badgeCubit;
@@ -104,6 +105,12 @@ class _ParentShellState extends State<ParentShell>
 
   @override
   Widget build(BuildContext context) {
+    // Badge tin nhắn dùng chung cho header các tab
+    return ParentMessagesScope(child: _buildShell(context));
+  }
+
+  Widget _buildShell(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _badgeCubit),
@@ -122,31 +129,31 @@ class _ParentShellState extends State<ParentShell>
         bottomNavigationBar: NavigationBar(
           selectedIndex: _currentTab.index,
           onDestinationSelected: _onNavTap,
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Trang chủ',
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: l10n.parentHome,
             ),
             NavigationDestination(
-              icon: Icon(Icons.calendar_today_outlined),
-              selectedIcon: Icon(Icons.calendar_today_rounded),
-              label: 'Lịch',
+              icon: const Icon(Icons.calendar_today_outlined),
+              selectedIcon: const Icon(Icons.calendar_today_rounded),
+              label: l10n.parentNavSchedule,
             ),
             NavigationDestination(
-              icon: Icon(Icons.school_outlined),
-              selectedIcon: Icon(Icons.school_rounded),
-              label: 'Học tập',
+              icon: const Icon(Icons.school_outlined),
+              selectedIcon: const Icon(Icons.school_rounded),
+              label: l10n.parentLearning,
             ),
             NavigationDestination(
-              icon: Icon(Icons.credit_card_outlined),
-              selectedIcon: Icon(Icons.credit_card_rounded),
-              label: 'Học phí',
+              icon: const Icon(Icons.credit_card_outlined),
+              selectedIcon: const Icon(Icons.credit_card_rounded),
+              label: l10n.parentP4HeaderTitle,
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person_rounded),
-              label: 'Hồ sơ',
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person_rounded),
+              label: l10n.profileTitle,
             ),
           ],
         ),

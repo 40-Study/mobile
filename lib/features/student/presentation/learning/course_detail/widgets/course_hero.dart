@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
+import 'package:study/features/student/presentation/learning/widgets/course_delivery_mode_badge.dart';
 import 'package:study/features/student/presentation/learning/widgets/thumbnail_placeholder.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -82,32 +84,42 @@ class CourseHero extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isCompleted
-                        ? const Color(0xFFECFDF5)
-                        : isActive
+                // Wrap để badge hình thức học xuống dòng khi hẹp
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isCompleted
+                            ? const Color(0xFFECFDF5)
+                            : isActive
                             ? cs.primaryContainer
                             : cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                  child: Text(
-                    isCompleted
-                        ? l10n.studentCourseHeroCompleted
-                        : isActive
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      child: Text(
+                        isCompleted
+                            ? l10n.studentCourseHeroCompleted
+                            : isActive
                             ? l10n.studentCourseHeroInProgress
                             : l10n.studentCourseHeroNotStarted,
-                    style: tt.labelSmall?.copyWith(
-                      color: isCompleted
-                          ? const Color(0xFF059669)
-                          : isActive
+                        style: tt.labelSmall?.copyWith(
+                          color: isCompleted
+                              ? const Color(0xFF059669)
+                              : isActive
                               ? cs.primary
                               : cs.slate500,
-                      fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
+                    CourseDeliveryModeBadge(mode: course?.deliveryModeKind),
+                  ],
                 ),
                 AppSpacing.vGap8,
                 Text(

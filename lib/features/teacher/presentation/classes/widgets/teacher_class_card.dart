@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_visual_elements.dart';
 import 'package:study/theme/theme.dart';
 
@@ -73,7 +73,9 @@ class TeacherClassCard extends StatelessWidget {
                         if (studentCount is num)
                           _InfoChip(
                             icon: Icons.people_outline,
-                            label: '$studentCount học viên',
+                            label: context.l10n.teacherClassCardStudentCount(
+                              '$studentCount',
+                            ),
                             color: cs.onSurfaceVariant,
                           ),
                         if (workplaceLabel != null) Text(workplaceLabel!),

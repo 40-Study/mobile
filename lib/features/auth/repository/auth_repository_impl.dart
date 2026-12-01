@@ -9,6 +9,7 @@ import 'package:study/features/auth/data/auth_api_client.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/dto/dto.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/auth/data/select_role_error_code.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/student/data/contests/contest_draft_storage.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
@@ -192,7 +193,7 @@ class AuthRepositoryImpl implements AuthRepository {
     if (activeRole == null || accessToken == null || refreshToken == null) {
       throw _selectRoleFailure(
         response.response.requestOptions,
-        'Không hoàn tất được đăng nhập, vui lòng thử lại',
+        SelectRoleErrorCode.incomplete,
       );
     }
 
@@ -213,8 +214,7 @@ class AuthRepositoryImpl implements AuthRepository {
       if (activeProfile == null) {
         throw _selectRoleFailure(
           response.response.requestOptions,
-          'Không xác định được hồ sơ cho vai trò đã chọn, '
-          'vui lòng đăng nhập lại',
+          SelectRoleErrorCode.profileMismatch,
         );
       }
       AppLogger.auth(
@@ -237,16 +237,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   // Bọc Failure trong DioException để AuthErrorHandler đọc được message
-  static DioException _selectRoleFailure(
-    RequestOptions options,
-    String message,
-  ) => DioException(
-    requestOptions: options,
-    error: ServerFailure(
-      message: message,
-      code: 'SELECT_ROLE_PROFILE_MISMATCH',
-    ),
-  );
+  static DioException _selectRoleFailure(RequestOptions options, String code) =>
+      DioException(
+        requestOptions: options,
+        // Không có message; UI map code sang l10n
+        error: ServerFailure(code: code),
+      );
 
   // Match profile theo active_role server; không khớp duy nhất → null
   Future<ProfileModel?> _resolveSelectedProfile({

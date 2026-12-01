@@ -54,10 +54,24 @@ final class LoginRoleUnsupported extends LoginState {
 
 /// [failure] dùng để UI map lỗi mạng/không rõ sang l10n.
 final class LoginFailure extends LoginState {
-  const LoginFailure(this.message, {this.failure});
+  const LoginFailure(this.message, {this.failure}) : incompleteResponse = false;
+
+  /// Lỗi không rõ; UI map sang l10n `errorUnknown`.
+  const LoginFailure.unknown()
+    : message = '',
+      failure = const UnknownFailure(),
+      incompleteResponse = false;
+
+  /// Response thiếu cả token lẫn session.
+  const LoginFailure.incompleteResponse()
+    : message = '',
+      failure = null,
+      incompleteResponse = true;
+
   final String message;
   final Failure? failure;
+  final bool incompleteResponse;
 
   @override
-  List<Object?> get props => [message, failure];
+  List<Object?> get props => [message, failure, incompleteResponse];
 }

@@ -113,6 +113,20 @@ class _GroupsServer {
         g.requests[_reqMe] = _me;
         return (200, ok({'status': 'pending', 'request_id': _reqMe}));
       })
+      ..on('DELETE', '/api/groups/:id/join-request', (r) {
+        final g = groups[r.uri.pathSegments[2]];
+        final mine = g?.requests.entries
+            .where((e) => e.value == _me)
+            .firstOrNull;
+        if (g == null || mine == null) {
+          return (
+            404,
+            err('GROUP_JOIN_REQUEST_NOT_FOUND', 'join request not found'),
+          );
+        }
+        g.requests.remove(mine.key);
+        return (200, {'message': 'Join request cancelled'});
+      })
       ..on('POST', '/api/groups/:id/leave', (r) {
         final g = groups[r.uri.pathSegments[2]]!;
         g.members.remove(_me);
@@ -348,6 +362,56 @@ void main() {
       expect(server.joinMessages, ['em học lớp 12']);
       expect(find.byKey(const ValueKey('group-requested')), findsOneWidget);
       expect(find.byKey(const ValueKey('group-request')), findsNothing);
+    });
+
+    testWidgets('should cancel pending join request after confirm', (
+      tester,
+    ) async {
+      server.groups[_pri]!.requests[_reqMe] = _me;
+      final l10n = await pumpDetail(tester, _pri);
+      expect(find.byKey(const ValueKey('group-requested')), findsOneWidget);
+
+      // Huỷ dialog → không gọi API
+      await tester.tap(find.byKey(const ValueKey('group-cancel-request')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+      expect(
+        backend.callsTo('DELETE', '/api/groups/$_pri/join-request'),
+        isEmpty,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('group-cancel-request')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('group-confirm-ok')));
+      await tester.pumpAndSettle();
+      expect(
+        backend.callsTo('DELETE', '/api/groups/$_pri/join-request'),
+        hasLength(1),
+      );
+      expect(find.text(l10n.studentGroupRequestCancelledToast), findsOneWidget);
+      expect(find.byKey(const ValueKey('group-requested')), findsNothing);
+      expect(find.byKey(const ValueKey('group-request')), findsOneWidget);
+    });
+
+    testWidgets('should refresh state when request is already handled', (
+      tester,
+    ) async {
+      server.groups[_pri]!.requests[_reqMe] = _me;
+      final l10n = await pumpDetail(tester, _pri);
+      // Chủ nhóm đã duyệt trong lúc màn đang mở
+      server.groups[_pri]!
+        ..requests.remove(_reqMe)
+        ..members[_me] = 'MEMBER';
+
+      await tester.tap(find.byKey(const ValueKey('group-cancel-request')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('group-confirm-ok')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.studentGroupErrorRequestNotFound), findsOneWidget);
+      expect(find.byKey(const ValueKey('group-cancel-request')), findsNothing);
+      expect(find.byKey(const ValueKey('group-leave')), findsOneWidget);
     });
 
     testWidgets('should not request when dialog is cancelled', (tester) async {

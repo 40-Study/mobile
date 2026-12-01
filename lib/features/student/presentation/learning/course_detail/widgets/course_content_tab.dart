@@ -5,6 +5,7 @@ import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dar
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
 import 'package:study/features/student/presentation/learning/widgets/section/section_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseContentTab extends StatelessWidget {
@@ -31,13 +32,19 @@ class CourseContentTab extends StatelessWidget {
         Row(
           children: [
             Text(
-              '${state.sections.length} buổi • ${state.course?.totalLessons ?? allLessons.length} bài học',
+              AppLocalizations.of(context)!.studentCourseContentSummary(
+                state.course?.totalLessons ?? allLessons.length,
+                state.sections.length,
+              ),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
             const Spacer(),
             () {
-              final allExpanded = state.sections.isNotEmpty &&
-                  state.sections.every((s) => state.expandedSections.contains(s.id));
+              final allExpanded =
+                  state.sections.isNotEmpty &&
+                  state.sections.every(
+                    (s) => state.expandedSections.contains(s.id),
+                  );
               return TextButton.icon(
                 onPressed: () {
                   final bloc = context.read<CourseDetailBloc>();
@@ -56,12 +63,16 @@ class CourseContentTab extends StatelessWidget {
                   }
                 },
                 icon: Icon(
-                  allExpanded ? Icons.unfold_less_rounded : Icons.unfold_more_rounded,
+                  allExpanded
+                      ? Icons.unfold_less_rounded
+                      : Icons.unfold_more_rounded,
                   size: 16,
                   color: cs.primary,
                 ),
                 label: Text(
-                  allExpanded ? 'Thu gọn tất cả' : 'Mở tất cả',
+                  allExpanded
+                      ? AppLocalizations.of(context)!.studentCourseCollapseAll
+                      : AppLocalizations.of(context)!.openAll,
                   style: tt.labelMedium?.copyWith(
                     color: cs.primary,
                     fontWeight: FontWeight.w600,

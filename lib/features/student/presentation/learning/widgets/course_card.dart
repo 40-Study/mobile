@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseCard extends StatelessWidget {
@@ -84,7 +85,7 @@ class CourseCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          course?.title ?? 'Khóa học',
+                          course?.title ?? AppLocalizations.of(context)!.course,
                           style: tt.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.slate900,
@@ -115,7 +116,10 @@ class CourseCard extends StatelessWidget {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                course?.instructorName ?? 'Giảng viên',
+                                course?.instructorName ??
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.studentInstructorFallbackName,
                                 style: tt.bodySmall?.copyWith(
                                   color: cs.slate500,
                                   fontWeight: FontWeight.w500,
@@ -131,8 +135,12 @@ class CourseCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                '${enrollment.completedLessons}/'
-                                '${enrollment.totalLessons} bài',
+                                AppLocalizations.of(
+                                  context,
+                                )!.studentLessonsProgressShort(
+                                  enrollment.completedLessons,
+                                  enrollment.totalLessons,
+                                ),
                                 style: tt.bodySmall?.copyWith(
                                   color: cs.slate500,
                                 ),
@@ -150,11 +158,10 @@ class CourseCard extends StatelessWidget {
                                     AppRadius.full,
                                   ),
                                 ),
-                                child: const Text(
-                                  'Hoàn thành',
-                                  style: TextStyle(
-                                    color: Color(0xFF059669),
-                                    fontSize: 10,
+                                child: Text(
+                                  AppLocalizations.of(context)!.lessonCompleted,
+                                  style: tt.labelSmall?.copyWith(
+                                    color: const Color(0xFF059669),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

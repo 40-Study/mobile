@@ -106,9 +106,8 @@ class RecommendedCourseTile extends StatelessWidget {
                                 context,
                               )!.studentSearchDiscoverReason,
                           },
-                          style: TextStyle(
+                          style: tt.labelSmall?.copyWith(
                             color: reasonColor,
-                            fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.1,
                           ),
@@ -149,10 +148,9 @@ class RecommendedCourseTile extends StatelessWidget {
                           children: [
                             Text(
                               course.title,
-                              style: tt.bodyMedium?.copyWith(
+                              style: tt.titleSmall?.copyWith(
                                 color: cs.slate900,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
                                 height: 1.3,
                               ),
                               maxLines: 2,
@@ -170,9 +168,8 @@ class RecommendedCourseTile extends StatelessWidget {
                                   const SizedBox(width: 2),
                                   Text(
                                     course.averageRating.toStringAsFixed(1),
-                                    style: TextStyle(
+                                    style: tt.labelSmall?.copyWith(
                                       color: cs.slate800,
-                                      fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -184,9 +181,9 @@ class RecommendedCourseTile extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     course.instructorName ?? '',
-                                    style: TextStyle(
+                                    style: tt.labelSmall?.copyWith(
                                       color: cs.slate500,
-                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w400,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -199,9 +196,9 @@ class RecommendedCourseTile extends StatelessWidget {
                                     )!.studentSearchLessons(
                                       course.totalLessons,
                                     ),
-                                    style: TextStyle(
+                                    style: tt.labelSmall?.copyWith(
                                       color: cs.slate400,
-                                      fontSize: 11,
+                                      fontWeight: FontWeight.w400,
                                     ),
                                   ),
                                 ],

@@ -47,7 +47,7 @@ class SelectRoleCubit extends Cubit<SelectRoleState> {
       emit(SelectRoleFailure(message: AuthErrorHandler.extractMessage(e)));
     } catch (e, stack) {
       AppLogger.e('SelectRoleCubit: Unexpected error', e, stack);
-      emit(SelectRoleFailure(message: 'Lỗi: $e'));
+      emit(SelectRoleFailure(message: '$e', unexpected: true));
     }
   }
 }

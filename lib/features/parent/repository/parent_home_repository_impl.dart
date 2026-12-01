@@ -5,6 +5,7 @@ import 'package:study/config/preview_flags.dart';
 import 'package:study/core/logger/app_logger.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 
@@ -18,6 +19,10 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
 
   /// Bật fallback data mẫu để demo UI đầy đủ khi backend chưa có data.
   final bool enablePreviewFallback;
+
+  static const _childrenReuseWindow = Duration(seconds: 30);
+  List<FamilyScopeChild>? _lastChildren;
+  DateTime? _childrenFetchedAt;
 
   @override
   Future<ParentHomeData> getHomeDashboard({String? childId}) async {
@@ -56,7 +61,9 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final target = _resolveChild(children, childId);
 
     final results = await Future.wait([
-      _fetchSchedules(target?.id),
+      childId == null
+          ? _fetchAllSchedules(children)
+          : _fetchSchedules(target?.id, childName: target?.name),
       _fetchAlerts(target?.id),
       _fetchAnalytics(target),
     ]);
@@ -97,7 +104,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     List<ParentAlertItem> alerts;
     try {
       final results = await Future.wait([
-        _fetchSchedules(target.id),
+        _fetchSchedules(target.id, childName: target.name),
         _fetchAlerts(target.id),
       ]);
       schedules = results[0] as List<ParentScheduleItem>;
@@ -154,26 +161,39 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
 
   @override
   Future<List<ParentScheduleItem>> getSchedules({String? childId}) async {
-    if (enablePreviewFallback) {
-      final isRealChild =
-          childId != null &&
-          childId != studentMinhId &&
-          childId != studentLanId;
-      if (isRealChild) {
-        try {
-          return await _fetchSchedules(childId);
-        } catch (e, st) {
-          AppLogger.w(
-            'ParentHome: getSchedules for real child failed, fallback to mock',
-            e,
-          );
-          AppLogger.d('ParentHome getSchedules stackTrace', st);
-          return _filterFallbackSchedules(childId);
-        }
+    if (childId == null) {
+      if (!enablePreviewFallback) {
+        return _fetchAllSchedules(await _recentChildren());
       }
+      // Dev: có con thật => lịch thật; chưa có => lịch mẫu
+      var real = <FamilyScopeChild>[];
+      try {
+        real = await _recentChildren();
+      } catch (e) {
+        AppLogger.w('ParentHome: children for all schedules failed', e);
+      }
+      return real.isNotEmpty
+          ? _fetchAllSchedules(real)
+          : _filterFallbackSchedules(null);
+    }
+    final name = _lastChildren?.where((c) => c.id == childId).firstOrNull?.name;
+    if (enablePreviewFallback &&
+        (childId == studentMinhId || childId == studentLanId)) {
       return _filterFallbackSchedules(childId);
     }
-    return _fetchSchedules(childId);
+    if (enablePreviewFallback) {
+      try {
+        return await _fetchSchedules(childId, childName: name);
+      } catch (e, st) {
+        AppLogger.w(
+          'ParentHome: getSchedules for real child failed, fallback to mock',
+          e,
+        );
+        AppLogger.d('ParentHome getSchedules stackTrace', st);
+        return _filterFallbackSchedules(childId);
+      }
+    }
+    return _fetchSchedules(childId, childName: name);
   }
 
   @override
@@ -227,7 +247,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       );
       final data = _extractData(response.data);
       final list = _extractList(data, keys: ['children', 'items']);
-      return list
+      final children = list
           .asMap()
           .entries
           .map(
@@ -237,7 +257,12 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
             ),
           )
           .toList();
+      _lastChildren = children;
+      _childrenFetchedAt = DateTime.now();
+      return children;
     } catch (e, stackTrace) {
+      // Lỗi => không dùng list cũ cho lần sau
+      clearCachedChildren();
       AppLogger.w('ParentHome: fetch children failed', e);
       AppLogger.d('ParentHome children stackTrace', stackTrace);
       // Ném lỗi để Bloc xử lý và hiển thị màn hình báo lỗi,
@@ -246,7 +271,53 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     }
   }
 
-  Future<List<ParentScheduleItem>> _fetchSchedules(String? childId) async {
+  // "Tất cả các con": 1 request /schedule mỗi con, gộp + sắp theo giờ
+  Future<List<ParentScheduleItem>> _fetchAllSchedules(
+    List<FamilyScopeChild> children,
+  ) async {
+    Exception? firstError;
+    var failures = 0;
+    final lists = await Future.wait(
+      children.map((c) async {
+        try {
+          return await _fetchSchedules(c.id, childName: c.name);
+        } on Exception catch (e) {
+          // 1 con lỗi không làm hỏng lịch các con còn lại
+          firstError ??= e;
+          failures++;
+          return const <ParentScheduleItem>[];
+        }
+      }),
+    );
+    // Mọi con đều lỗi => báo lỗi thật, không hiện "không có buổi học"
+    final error = firstError;
+    if (error != null && failures == children.length) throw error;
+    return lists.expand((l) => l).toList()
+      ..sort((a, b) => a.startAt!.compareTo(b.startAt!));
+  }
+
+  @override
+  void clearCachedChildren() {
+    _lastChildren = null;
+    _childrenFetchedAt = null;
+  }
+
+  // Dùng lại list con bloc vừa tải để không gọi /me/children lần nữa
+  Future<List<FamilyScopeChild>> _recentChildren() async {
+    final at = _childrenFetchedAt;
+    final cached = _lastChildren;
+    if (cached != null &&
+        at != null &&
+        DateTime.now().difference(at) < _childrenReuseWindow) {
+      return cached;
+    }
+    return _fetchChildren();
+  }
+
+  Future<List<ParentScheduleItem>> _fetchSchedules(
+    String? childId, {
+    String? childName,
+  }) async {
     final api = _api;
     if (childId == null || api == null) return [];
     try {
@@ -258,10 +329,15 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         data,
         keys: ['upcoming_sessions', 'schedules', 'items'],
       );
+      final now = DateTime.now();
+      // Bỏ buổi đã kết thúc, sắp theo thời điểm thật
       return list
-          .map((e) => _mapSchedule(e as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map((e) => _mapSchedule(e, childId: childId, childName: childName))
           .whereType<ParentScheduleItem>()
-          .toList();
+          .where((s) => s.statusAt(now) != ParentSessionStatus.completed)
+          .toList()
+        ..sort((a, b) => a.startAt!.compareTo(b.startAt!));
     } catch (e, stackTrace) {
       AppLogger.w('ParentHome: fetch schedule failed', e);
       AppLogger.d('ParentHome schedule stackTrace', stackTrace);
@@ -380,25 +456,44 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
   // MAP HELPERS
   // =========================================================================
 
-  ParentScheduleItem? _mapSchedule(Map<String, dynamic> json) {
-    final startTime = _formatTime(json['start_time']);
-    if (startTime == null) return null;
+  ParentScheduleItem? _mapSchedule(
+    Map<String, dynamic> json, {
+    required String childId,
+    String? childName,
+  }) {
+    // `date` + giờ "HH:MM:SS"; thiếu ngày => bỏ, không gán nhầm hôm nay
+    final range = ParentSessionTime.range(json);
+    if (range == null) return null;
+    final start = range.start;
+    final end = range.end;
+    String hhmm(DateTime t) =>
+        '${t.hour.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')}';
 
     final className = json['class_name'] as String? ?? '';
     final room = json['room'] as String? ?? '';
     final isOnline = _isOnline(json);
-    final childName = json['child_name'] as String? ?? 'Con';
+    final topic = json['topic'] as String?;
 
+    final classId = json['class_id']?.toString().trim();
     return ParentScheduleItem(
-      startTime: startTime,
-      childName: childName,
+      id: json['id']?.toString(),
+      childId: childId,
+      classId: classId == null || classId.isEmpty ? null : classId,
+      startAt: start,
+      endAt: end,
+      startTime: hhmm(start),
+      endTime: end == null ? null : hhmm(end),
+      // Backend không trả tên con => UI lấy theo childId
+      childName: childName ?? json['child_name'] as String? ?? '',
       subjectName: className,
-      locationOrLink: isOnline ? 'Trực tuyến trên Google Meet' : 'Tại cơ sở',
-      teacherOrRoom: isOnline
-          ? (json['instructor_name'] as String? ?? 'Giáo viên')
-          : (room.isNotEmpty ? 'Phòng học $room' : 'Phòng học'),
+      lessonTopic: topic != null && topic.isNotEmpty ? topic : null,
+      // Raw phòng; UI dựng nhãn l10n ("Phòng học A1" / "Tại cơ sở")
+      locationOrLink: room,
+      teacherOrRoom: json['instructor_name'] as String? ?? '',
       mode: isOnline ? ParentScheduleMode.online : ParentScheduleMode.offline,
-      statusLabel: 'Sắp bắt đầu',
+      // Nhãn thời gian do UI tính theo giờ hiện tại
+      statusLabel: '',
     );
   }
 
@@ -421,7 +516,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final status = json['status'] as String?;
     if (status != 'overdue') return null;
 
-    final title = json['title'] as String? ?? 'Bài tập';
+    final title = json['title'] as String?;
     final dueDate = json['due_date'] as String? ?? '';
     final id = json['id'] as String? ?? json['assignment_id'] as String?;
     final studentId =
@@ -432,11 +527,14 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       type: ParentAlertType.overdue,
       childId: studentId,
       targetId: id,
-      childName: json['child_name'] as String? ?? 'Con',
+      // Rỗng → UI fallback tên con theo locale
+      childName: json['child_name'] as String? ?? '',
       subjectName: json['course_name'] as String? ?? '',
-      detail: '1 bài tập "$title" đã quá hạn nộp',
-      metaText: dueDate.isNotEmpty ? 'Hạn chót: $dueDate' : 'Hạn chót đã qua',
-      tagLabel: 'Quá hạn',
+      // Text do UI dựng theo locale từ [overdueNotice]
+      detail: '',
+      metaText: '',
+      tagLabel: '',
+      overdueNotice: (title: title, dueDate: dueDate),
     );
   }
 
@@ -452,14 +550,6 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         raw.contains('meet') ||
         raw.contains('zoom') ||
         raw.contains('livestream');
-  }
-
-  String? _formatTime(Object? value) {
-    if (value == null) return null;
-    final text = value.toString();
-    final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(text);
-    if (match == null) return null;
-    return '${match.group(1)!.padLeft(2, '0')}:${match.group(2)}';
   }
 
   // Gom điểm lẻ theo lớp; cùng thang => TB trên thang đó, khác thang => %

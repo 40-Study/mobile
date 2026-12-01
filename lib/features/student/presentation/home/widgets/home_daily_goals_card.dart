@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/data/daily_goals_storage.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Daily goals card cho home screen
@@ -84,8 +85,12 @@ class HomeDailyGoalsCard extends StatelessWidget {
                     children: [
                       Text(
                         completed == total
-                            ? 'Hoàn thành tất cả mục tiêu!'
-                            : 'Còn ${total - completed} mục tiêu hôm nay',
+                            ? AppLocalizations.of(
+                                context,
+                              )!.studentHomeGoalsAllDone
+                            : AppLocalizations.of(
+                                context,
+                              )!.studentHomeGoalsRemaining(total - completed),
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -93,20 +98,18 @@ class HomeDailyGoalsCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        nextGoal?.title ?? 'Tuyệt vời! Bạn đã hoàn thành.',
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.slate500,
-                        ),
+                        nextGoal?.title ??
+                            AppLocalizations.of(
+                              context,
+                            )!.studentHomeGoalsDoneFallback,
+                        style: tt.bodySmall?.copyWith(color: cs.slate500),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: cs.slate400,
-                ),
+                Icon(Icons.chevron_right_rounded, color: cs.slate400),
               ],
             ),
           ),
@@ -160,11 +163,7 @@ class _EmptyGoalsBanner extends StatelessWidget {
                     color: cs.primaryContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.flag_rounded,
-                    color: cs.primary,
-                    size: 22,
-                  ),
+                  child: Icon(Icons.flag_rounded, color: cs.primary, size: 22),
                 ),
                 AppSpacing.hGap16,
                 Expanded(
@@ -172,7 +171,7 @@ class _EmptyGoalsBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Đặt mục tiêu hôm nay',
+                        AppLocalizations.of(context)!.studentHomeGoalsSetTitle,
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -180,10 +179,10 @@ class _EmptyGoalsBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Tạo 1-2 thói quen học tập để bứt phá',
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.slate500,
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        )!.studentHomeGoalsSetSubtitle,
+                        style: tt.bodySmall?.copyWith(color: cs.slate500),
                       ),
                     ],
                   ),
@@ -203,7 +202,7 @@ class _EmptyGoalsBanner extends StatelessWidget {
                       Icon(Icons.add_rounded, size: 16, color: cs.primary),
                       const SizedBox(width: 2),
                       Text(
-                        'Thêm',
+                        AppLocalizations.of(context)!.add,
                         style: tt.labelSmall?.copyWith(
                           color: cs.primary,
                           fontWeight: FontWeight.w700,

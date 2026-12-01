@@ -607,7 +607,7 @@ class StudentRepositoryImpl implements StudentRepository {
       })
     >
   >
-  startQuiz(String quizId) => _withQuizSession((_) async {
+  startQuiz(String quizId) => _withQuizSession((session) async {
     try {
       final response = await _studentApi.startQuiz(quizId);
       final data = response.data['data'] as Map<String, dynamic>;
@@ -615,6 +615,15 @@ class StudentRepositoryImpl implements StudentRepository {
       final list = _extractList(data['questions']);
       final timeLimitMinutes =
           (data['time_limit_minutes'] as num?)?.toInt() ?? 10;
+      // Nhớ lượt dở để mở lại bài thì làm tiếp (best effort)
+      await _rememberActiveQuiz(
+        session.userId,
+        quizId,
+        QuizActiveAttempt(
+          attemptId: attemptId,
+          timeLimitMinutes: timeLimitMinutes,
+        ),
+      );
       return Result.success((
         attemptId: attemptId,
         questions: list
@@ -636,11 +645,12 @@ class StudentRepositoryImpl implements StudentRepository {
     String quizId,
     String attemptId,
     List<Map<String, dynamic>> answers,
-  ) => _withQuizSession((_) async {
+  ) => _withQuizSession((session) async {
     final response = await _studentApi.submitQuiz(quizId, {
       'attempt_id': attemptId,
       'answers': answers,
     });
+    await _forgetActiveQuiz(session.userId, quizId);
     return Result.success(
       QuizSubmitResult.fromJson(response.data['data'] as Map<String, dynamic>),
     );
@@ -938,6 +948,101 @@ class StudentRepositoryImpl implements StudentRepository {
           ? null
           : '${profile.id}:${profile.organizationId}',
     );
+  }
+
+  @override
+  Future<ApiResult<QuizResumeData?>> resumeQuiz(
+    String quizId,
+  ) => _withQuizSession((session) async {
+    final QuizActiveAttempt? active;
+    try {
+      active = await _quizResultStorage.getActiveAttempt(
+        session.userId,
+        quizId,
+      );
+    } catch (_) {
+      return const Result.success(null);
+    }
+    if (active == null) return const Result.success(null);
+
+    final QuizAttemptDraft? draft;
+    try {
+      final response = await _studentApi.getAttemptProgress(active.attemptId);
+      final body = response.data;
+      draft = QuizAttemptDraft.tryParse(body is Map ? body['data'] : null);
+    } on DioException catch (e) {
+      final mapped = e.error is Failure
+          ? e.error! as Failure
+          : DioErrorMapper.map(e);
+      if (mapped is ServerFailure &&
+          (mapped.statusCode == 403 || mapped.statusCode == 404)) {
+        // Lượt không còn dùng được → bỏ, để caller bắt đầu lượt mới
+        await _forgetActiveQuiz(session.userId, quizId);
+        if (mapped.code == quizLockedByContestCode) {
+          return Result.failure(mapped);
+        }
+        return const Result.success(null);
+      }
+      return Result.failure(mapped);
+    }
+    // Thiếu started_at → không tính được giờ còn lại, coi như không làm tiếp
+    if (draft == null ||
+        draft.isCompleted ||
+        draft.startedAt == null ||
+        draft.attemptId != active.attemptId) {
+      await _forgetActiveQuiz(session.userId, quizId);
+      return const Result.success(null);
+    }
+
+    final questions = await _loadQuizQuestions(quizId);
+    return switch (questions) {
+      Success(value: final list) => Result.success(
+        QuizResumeData(
+          attemptId: active.attemptId,
+          questions: list,
+          timeLimitMinutes: active.timeLimitMinutes,
+          savedAnswers: draft.savedAnswers,
+          startedAt: draft.startedAt,
+        ),
+      ),
+      FailureResult(:final error) => Result.failure(error),
+    };
+  });
+
+  @override
+  Future<ApiResult<void>> saveQuizAnswer(
+    String attemptId,
+    QuizSavedAnswer answer,
+  ) => _withQuizSession((_) async {
+    await _studentApi.saveAttemptAnswer(attemptId, answer.toJson());
+    return const Result.success(null);
+  });
+
+  @override
+  Future<void> forgetActiveQuiz(String quizId) async {
+    final session = await _quizSession();
+    if (session == null) return;
+    await _forgetActiveQuiz(session.userId, quizId);
+  }
+
+  Future<void> _rememberActiveQuiz(
+    String userId,
+    String quizId,
+    QuizActiveAttempt attempt,
+  ) async {
+    try {
+      await _quizResultStorage.saveActiveAttempt(userId, quizId, attempt);
+    } catch (_) {
+      // Không lưu được thì chỉ mất khả năng làm tiếp
+    }
+  }
+
+  Future<void> _forgetActiveQuiz(String userId, String quizId) async {
+    try {
+      await _quizResultStorage.clearActiveAttempt(userId, quizId);
+    } catch (_) {
+      // Bản nhớ cũ sẽ bị loại ở lần resume sau (progress đã nộp / 404)
+    }
   }
 
   Future<ApiResult<T>> _withQuizSession<T>(

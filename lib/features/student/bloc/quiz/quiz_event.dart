@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
 
 sealed class QuizEvent extends Equatable {
   const QuizEvent();
@@ -54,4 +55,15 @@ final class QuizQuestionFlagToggled extends QuizEvent {
 
 final class QuizSubmitted extends QuizEvent {
   const QuizSubmitted();
+}
+
+/// Internal: server từ chối lưu nháp (vd 403 `QUIZ_LOCKED_BY_CONTEST`).
+final class QuizDraftSaveRejected extends QuizEvent {
+  const QuizDraftSaveRejected(this.attemptId, this.failure);
+
+  final String attemptId;
+  final Failure failure;
+
+  @override
+  List<Object?> get props => [attemptId, failure];
 }

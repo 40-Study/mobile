@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/theme/app_spacing.dart';
 
 import '../../../data/teacher_api.dart';
@@ -36,18 +37,21 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
     final saved = await teacherToolForm(
       context,
       title: 'Thêm ca kiểm thử',
-      choices: const {
-        'Hiển thị': {'true': 'Ẩn với học viên', 'false': 'Công khai'},
+      choices: {
+        'Hiển thị': {
+          'true': context.l10n.teacherTestcaseFieldHidden,
+          'false': context.l10n.teacherTestcasePublic,
+        },
       },
-      fields: const {
+      fields: {
         'Dữ liệu đầu vào': '',
-        'Kết quả mong đợi': '',
+        context.l10n.teacherTestcaseExpected: '',
         'Hiển thị': 'true',
       },
-      rawFields: const {'Dữ liệu đầu vào', 'Kết quả mong đợi'},
+      rawFields: {'Dữ liệu đầu vào', context.l10n.teacherTestcaseExpected},
       validate: (values) =>
           values['Dữ liệu đầu vào']!.isEmpty ||
-              values['Kết quả mong đợi']!.isEmpty
+              values[context.l10n.teacherTestcaseExpected]!.isEmpty
           ? 'Nhập dữ liệu đầu vào và kết quả mong đợi.'
           : null,
       save: (values) async {
@@ -55,7 +59,7 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
           testPath,
           data: {
             'input': values['Dữ liệu đầu vào'],
-            'expected_output': values['Kết quả mong đợi'],
+            'expected_output': values[context.l10n.teacherTestcaseExpected],
             'is_hidden': values['Hiển thị'] == 'true',
             'display_order': 0,
           },
@@ -115,7 +119,7 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
             user['user_name'] ??
             row['student_name'] ??
             row['user_name'] ??
-            'Học viên')
+            context.l10n.teacherStudentFallbackName)
         .toString();
   }
 
@@ -125,8 +129,9 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
   int _timestamp(Map<String, dynamic> row) =>
       DateTime.tryParse('${_submissionTime(row)}')?.millisecondsSinceEpoch ?? 0;
 
-  String _visibility(Map<String, dynamic> row) =>
-      row['is_hidden'] == true ? 'Ẩn với học viên' : 'Công khai';
+  String _visibility(Map<String, dynamic> row) => row['is_hidden'] == true
+      ? context.l10n.teacherTestcaseFieldHidden
+      : context.l10n.teacherTestcasePublic;
 
   void _showDetail(String title, List<(String, String)> fields) {
     showDialog<void>(
@@ -150,7 +155,7 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
                     value,
                     style:
                         label == 'Dữ liệu đầu vào' ||
-                            label == 'Kết quả mong đợi'
+                            label == context.l10n.teacherTestcaseExpected
                         ? const TextStyle(fontFamily: 'monospace')
                         : null,
                   ),
@@ -163,7 +168,7 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Đóng'),
+            child: Text(context.l10n.close),
           ),
         ],
       ),
@@ -177,7 +182,7 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
       ('Hiển thị', _visibility(row)),
       ('Dữ liệu đầu vào', '${row['input'] ?? 'Không được cung cấp'}'),
       (
-        'Kết quả mong đợi',
+        context.l10n.teacherTestcaseExpected,
         '${row['expected_output'] ?? 'Không được cung cấp'}',
       ),
     ]),
@@ -222,7 +227,11 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
   Widget _buildRows(List<Map<String, dynamic>> rows) {
     if (rows.isEmpty) {
       return Center(
-        child: Text(widget.tests ? 'Chưa có ca kiểm thử.' : 'Chưa có bài nộp.'),
+        child: Text(
+          widget.tests
+              ? 'Chưa có ca kiểm thử.'
+              : context.l10n.teacherSubmissionEmpty,
+        ),
       );
     }
     if (widget.tests) {
@@ -268,7 +277,11 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.tests ? 'Bộ kiểm thử' : 'Các lần nộp'),
+      title: Text(
+        widget.tests
+            ? 'Bộ kiểm thử'
+            : context.l10n.teacherAssignmentSubmissionList,
+      ),
       actions: [
         if (canWrite)
           IconButton(

@@ -11,6 +11,7 @@ String studentLiveFailureText(AppLocalizations l10n, Failure failure) {
     StudentLiveErrorKind.sessionExpired => l10n.studentSessionExpired,
     StudentLiveErrorKind.notStarted => l10n.studentLiveErrorNotStarted,
     StudentLiveErrorKind.ended => l10n.studentLiveErrorEnded,
+    StudentLiveErrorKind.cancelled => l10n.studentLiveErrorCancelled,
     StudentLiveErrorKind.notMember => l10n.studentLiveErrorNotMember,
     StudentLiveErrorKind.kicked => l10n.studentLiveErrorKicked,
     StudentLiveErrorKind.full => l10n.studentLiveErrorFull,
@@ -26,6 +27,7 @@ String studentLiveFailureText(AppLocalizations l10n, Failure failure) {
 bool studentLiveFailureRetryable(Failure failure) {
   return switch (studentLiveErrorKindOf(failure)) {
     StudentLiveErrorKind.ended ||
+    StudentLiveErrorKind.cancelled ||
     StudentLiveErrorKind.notMember ||
     StudentLiveErrorKind.kicked ||
     StudentLiveErrorKind.notFound => false,

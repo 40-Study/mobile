@@ -92,6 +92,19 @@ abstract class StudentRepository {
   /// Cache cục bộ của user hiện tại — luôn unverified, null nếu chưa có.
   Future<QuizProgress?> getCachedQuizProgress(String quizId);
 
+  /// Lượt dở đã nhớ trên máy + `saved_answers` từ server để làm tiếp.
+  /// `null` = không có lượt dở (hoặc đã nộp / hết quyền) → bắt đầu lượt mới.
+  Future<ApiResult<QuizResumeData?>> resumeQuiz(String quizId);
+
+  /// POST `/attempts/:id/save-answer` — lưu nháp một câu, không retry.
+  Future<ApiResult<void>> saveQuizAnswer(
+    String attemptId,
+    QuizSavedAnswer answer,
+  );
+
+  /// Quên lượt dở trên máy (không làm tiếp được nữa).
+  Future<void> forgetActiveQuiz(String quizId);
+
   // Search
   Future<ApiResult<List<CourseModel>>> searchCourses(String query);
 

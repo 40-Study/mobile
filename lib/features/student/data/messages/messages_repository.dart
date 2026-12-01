@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:study/core/error/failures.dart';
@@ -44,10 +45,19 @@ abstract class MessagesRepository {
     int page = 1,
   });
 
+  /// [attachmentIds]: `upload_id` đã upload; có tệp thì content rỗng được.
   Future<ApiResult<ConversationMessage>> sendMessage(
     String conversationId,
-    String content,
-  );
+    String content, {
+    List<String> attachmentIds = const [],
+  });
+
+  /// Tải 1 tệp ([path] trên máy) lên kho tạm; hợp lệ 24 giờ, gửi được 1 lần.
+  Future<ApiResult<MessageUpload>> uploadAttachment(
+    String path,
+    String fileName, {
+    CancelToken? cancelToken,
+  });
 
   Future<ApiResult<ConversationMessage>> editMessage(
     String conversationId,
@@ -170,13 +180,27 @@ class MessagesRepositoryImpl implements MessagesRepository {
   @override
   Future<ApiResult<ConversationMessage>> sendMessage(
     String conversationId,
-    String content,
-  ) => _withId(conversationId, () async {
-    final res = await _api.sendMessage(conversationId, {
-      'content': content,
-      'type': 'TEXT',
-    });
+    String content, {
+    List<String> attachmentIds = const [],
+  }) => _withId(conversationId, () async {
+    final ids = attachmentIds.toSet().toList();
+    // Có tệp: không gửi `type` để server tự đặt IMAGE/FILE; bỏ content rỗng
+    final body = ids.isEmpty
+        ? {'content': content, 'type': 'TEXT'}
+        : {if (content.isNotEmpty) 'content': content, 'attachments': ids};
+    final res = await _api.sendMessage(conversationId, body);
     return _parse(res.data, ConversationMessage.tryParse);
+  });
+
+  @override
+  Future<ApiResult<MessageUpload>> uploadAttachment(
+    String path,
+    String fileName, {
+    CancelToken? cancelToken,
+  }) => _guard(() async {
+    final file = await MultipartFile.fromFile(path, filename: fileName);
+    final res = await _api.uploadAttachment(file, cancelToken: cancelToken);
+    return _parse(res.data, MessageUpload.tryParse);
   });
 
   @override
@@ -225,7 +249,12 @@ class MessagesRepositoryImpl implements MessagesRepository {
     messageId: messageId,
     () => add
         ? _api.addReaction(conversationId, messageId, {'emoji': emoji})
-        : _api.removeReaction(conversationId, messageId, emoji),
+        // Mã hoá đúng 1 lần: Retrofit không encode, Dio giữ nguyên `%XX`
+        : _api.removeReaction(
+            conversationId,
+            messageId,
+            Uri.encodeComponent(emoji),
+          ),
   );
 
   @override
@@ -294,7 +323,18 @@ class MessagesRepositoryImpl implements MessagesRepository {
     } on DioException catch (e) {
       // AuthInterceptor có thể đã gắn Failure vào error
       final mapped = e.error;
-      return Result.failure(mapped is Failure ? mapped : DioErrorMapper.map(e));
+      if (mapped is Failure) return Result.failure(mapped);
+      // 413 có thể do giới hạn body của server (không có `code`)
+      if (e.response?.statusCode == 413) {
+        return const Result.failure(
+          ServerFailure(code: AttachmentErrorCodes.tooLarge, statusCode: 413),
+        );
+      }
+      return Result.failure(DioErrorMapper.map(e));
+    } on FileSystemException {
+      return const Result.failure(
+        ServerFailure(code: AttachmentErrorCodes.fileRequired),
+      );
     } catch (_) {
       return const Result.failure(_invalid);
     }

@@ -78,7 +78,7 @@ void main() {
       return cubit;
     }
 
-    testWidgets('should GET page 1 with user_id and show average/total', (
+    testWidgets('should GET page 1 without user_id and show average/total', (
       tester,
     ) async {
       page([reviewJson('r1', userName: 'Minh', comment: 'Rất hay')], avg: 4.2);
@@ -86,11 +86,7 @@ void main() {
 
       final call = backend.callsTo('GET', '/api/courses/:id/reviews').single;
       expect(call.uri.path, '/api/courses/$_cid/reviews');
-      expect(call.queryParameters, {
-        'page': 1,
-        'page_size': 10,
-        'user_id': studentId,
-      });
+      expect(call.queryParameters, {'page': 1, 'page_size': 10});
       expect(find.text('4.2'), findsOneWidget);
       expect(find.text(vi.studentReviewCount(1)), findsOneWidget);
       expect(find.text('Rất hay'), findsOneWidget);
@@ -240,7 +236,8 @@ void main() {
     });
 
     for (final (status, code, message) in [
-      (403, 'NOT_ENROLLED', () => vi.studentReviewNotEnrolled),
+      (403, 'NOT_ENROLLED', () => vi.studentReviewNeedEnrollment),
+      (403, 'OWN_COURSE', () => vi.studentReviewOwnCourse),
       (409, 'ALREADY_REVIEWED', () => vi.studentReviewAlreadyReviewed),
       (401, 'UNAUTHORIZED', () => vi.studentSessionExpired),
       (422, 'VALIDATION', () => vi.studentReviewActionFailed),

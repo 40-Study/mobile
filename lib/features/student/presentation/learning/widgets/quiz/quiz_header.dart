@@ -14,6 +14,7 @@ class QuizHeader extends StatefulWidget {
     this.currentIndex = 0,
     this.answeredCount = 0,
     this.onOpenPalette,
+    this.elapsedSeconds = 0,
   });
 
   final String title;
@@ -23,6 +24,9 @@ class QuizHeader extends StatefulWidget {
   final int currentIndex;
   final int answeredCount;
   final VoidCallback? onOpenPalette;
+
+  /// Làm tiếp lượt dở → chỉ đếm phần thời gian còn lại
+  final int elapsedSeconds;
 
   @override
   State<QuizHeader> createState() => _QuizHeaderState();
@@ -35,7 +39,8 @@ class _QuizHeaderState extends State<QuizHeader> {
   @override
   void initState() {
     super.initState();
-    _remainingSeconds = widget.duration * 60;
+    final remaining = widget.duration * 60 - widget.elapsedSeconds;
+    _remainingSeconds = remaining < 0 ? 0 : remaining;
     _startTimer();
   }
 
@@ -110,7 +115,6 @@ class _QuizHeaderState extends State<QuizHeader> {
                       widget.title,
                       style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
                         color: cs.slate900,
                       ),
                       maxLines: 1,
@@ -123,9 +127,8 @@ class _QuizHeaderState extends State<QuizHeader> {
                         widget.totalQuestions,
                         widget.answeredCount,
                       ),
-                      style: tt.bodySmall?.copyWith(
+                      style: tt.labelSmall?.copyWith(
                         color: cs.slate500,
-                        fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                       ),
                       // Màn hẹp + chữ lớn: không đẩy cao header chiếm chỗ câu hỏi
@@ -158,7 +161,6 @@ class _QuizHeaderState extends State<QuizHeader> {
                       style: tt.labelMedium?.copyWith(
                         color: timerColor,
                         fontWeight: FontWeight.w800,
-                        fontSize: 12.5,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -201,6 +203,7 @@ class _QuizHeaderState extends State<QuizHeader> {
   }
 
   void _showExitDialog(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
@@ -212,12 +215,12 @@ class _QuizHeaderState extends State<QuizHeader> {
           children: [
             const Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706)),
             const SizedBox(width: 8),
-            Text(l10n.quizExitTitle, style: const TextStyle(fontSize: 16.5)),
+            Text(l10n.quizExitTitle, style: tt.titleMedium),
           ],
         ),
         content: Text(
           l10n.quizExitContent,
-          style: const TextStyle(fontSize: 14),
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
         ),
         actions: [
           TextButton(

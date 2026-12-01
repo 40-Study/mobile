@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseStatusBadge extends StatelessWidget {
@@ -52,7 +53,7 @@ class CourseStatusBadge extends StatelessWidget {
             AppSpacing.hGap4,
             Flexible(
               child: Text(
-                teacherCourseStatus(status),
+                teacherCourseStatus(status, l10n: AppLocalizations.of(context)),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: foreground,
                   fontWeight: FontWeight.w600,

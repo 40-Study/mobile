@@ -197,6 +197,53 @@ class CourseRepositoryImpl implements CourseRepository {
   }
 
   @override
+  Future<ApiResult<bool>> hasOpenClassSeat(String courseId) => _guard(() async {
+    final response = await _apiClient.getOpenClasses(courseId);
+    final items = response.data['data'];
+    // Sai shape → lỗi, không đoán "hết chỗ"
+    if (items is! List || items.any((e) => e is! Map)) {
+      throw StateError('open-classes shape');
+    }
+    // `is_full` false (hoặc max_students null) → còn chỗ
+    return items.any((e) => (e as Map)['is_full'] != true);
+  });
+
+  @override
+  Future<ApiResult<bool>> getIntakeSubscription(String courseId) =>
+      _guard(() async {
+        final response = await _apiClient.getIntakeSubscription(courseId);
+        return _subscribedOf(response.data);
+      });
+
+  @override
+  Future<ApiResult<bool>> setIntakeSubscription(
+    String courseId, {
+    required bool subscribed,
+  }) => _guard(() async {
+    final response = subscribed
+        ? await _apiClient.subscribeIntake(courseId)
+        : await _apiClient.unsubscribeIntake(courseId);
+    return _subscribedOf(response.data);
+  });
+
+  static bool _subscribedOf(dynamic body) {
+    final data = body is Map ? body['data'] : null;
+    final value = data is Map ? data['subscribed'] : null;
+    if (value is! bool) throw StateError('subscribed missing');
+    return value;
+  }
+
+  Future<ApiResult<T>> _guard<T>(Future<T> Function() call) async {
+    try {
+      return Result.success(await call());
+    } on DioException catch (error) {
+      return Result.failure(DioErrorMapper.map(error));
+    } catch (_) {
+      return const Result.failure(UnknownFailure());
+    }
+  }
+
+  @override
   Future<void> unenrollCourse(String courseId) async {
     await _apiClient.unenrollCourse(courseId);
   }

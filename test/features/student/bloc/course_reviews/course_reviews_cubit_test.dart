@@ -61,7 +61,7 @@ void main() {
         CourseReviewsCubit(repo, courseId: 'c1', viewerId: viewer);
 
     blocTest<CourseReviewsCubit, CourseReviewsState>(
-      'should load first page and detect own review',
+      'should load first page without user_id query and detect own review',
       setUp: () => stubList((_) => Result.success(_page([_other, _mine]))),
       build: build,
       act: (c) => c.load(),
@@ -69,9 +69,7 @@ void main() {
         expect(c.state.status, CourseReviewsStatus.success);
         expect(c.state.ownReview, _mine);
         expect(c.state.averageRating, 4);
-        verify(
-          () => repo.getCourseReviews('c1', pageSize: 10, userId: 'me'),
-        ).called(1);
+        verify(() => repo.getCourseReviews('c1', pageSize: 10)).called(1);
       },
     );
 
@@ -110,8 +108,7 @@ void main() {
         expect(c.state.hasMore, isFalse);
         expect(c.state.ownReviewId, 'r2');
         verify(
-          () =>
-              repo.getCourseReviews('c1', page: 2, pageSize: 10, userId: 'me'),
+          () => repo.getCourseReviews('c1', page: 2, pageSize: 10),
         ).called(1);
       },
     );
@@ -203,9 +200,7 @@ void main() {
       },
       verify: (c) {
         expect(c.state.actionFailure, const ServerFailure(statusCode: 409));
-        verify(
-          () => repo.getCourseReviews('c1', pageSize: 10, userId: 'me'),
-        ).called(2);
+        verify(() => repo.getCourseReviews('c1', pageSize: 10)).called(2);
       },
     );
 

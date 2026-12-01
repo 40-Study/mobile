@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
@@ -132,10 +133,20 @@ void main() {
     tester,
   ) async {
     final api = _Api();
-    await tester.pumpWidget(MaterialApp(home: TeacherCoursesScreen(api: api)));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: TeacherCoursesScreen(api: api),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Khóa riêng'), findsOneWidget);
     expect(api.calls.first.path, '/courses/mine');
+    // Bộ lọc trạng thái thu gọn mặc định; mở trước khi chọn.
+    await tester.tap(find.byTooltip('Bộ lọc'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Chờ duyệt'));
     await tester.pumpAndSettle();
     expect((api.calls.last.data as Map)['status'], 'pending_review');
@@ -148,6 +159,9 @@ void main() {
     Future<void> open(WidgetTester tester, _Api api) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
         ),
       );
@@ -161,9 +175,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('should show error when server rejects review', (
-      tester,
-    ) async {
+    testWidgets('should show error when server rejects review', (tester) async {
       final api = _Api()
         ..reviewRejection = {
           'code': 'COURSE_LESSON_NO_CONTENT',
@@ -196,9 +208,7 @@ void main() {
       expect(find.text('Thử lại'), findsOneWidget);
     });
 
-    testWidgets('should block review for empty lesson', (
-      tester,
-    ) async {
+    testWidgets('should block review for empty lesson', (tester) async {
       // emptyLesson = true means no contents - app shows dialog
       final api = _Api()..emptyLesson = true;
       await open(tester, api);
@@ -228,12 +238,13 @@ void main() {
     });
   });
   group('TeacherLessonContentsScreen', () {
-    testWidgets('should show empty message when no contents', (
-      tester,
-    ) async {
+    testWidgets('should show empty message when no contents', (tester) async {
       final api = _Api()..emptyLesson = true;
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: TeacherLessonContentsScreen(
             api: api,
             courseId: 'course',
@@ -247,12 +258,13 @@ void main() {
       expect(find.textContaining('Chưa có nội dung'), findsOneWidget);
     });
 
-    testWidgets('should show contents when present', (
-      tester,
-    ) async {
+    testWidgets('should show contents when present', (tester) async {
       final api = _Api(); // emptyLesson = false by default
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: TeacherLessonContentsScreen(
             api: api,
             courseId: 'course',
@@ -274,6 +286,9 @@ void main() {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: CourseMetadataEditor(
             api: api,
             course: {
@@ -310,10 +325,10 @@ void main() {
     final api = _Api();
     await tester.pumpWidget(
       MaterialApp(
-        home: TeacherCourseOutlineScreen(
-          api: api,
-          courseId: 'course',
-        ),
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: TeacherCourseOutlineScreen(api: api, courseId: 'course'),
       ),
     );
     await tester.pumpAndSettle();
@@ -332,6 +347,9 @@ void main() {
         ..failWrites = true;
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: TeacherLessonContentEditor(
             api: api,
             courseId: 'course',
@@ -367,6 +385,9 @@ void main() {
     final api = _Api();
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

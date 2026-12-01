@@ -63,6 +63,33 @@ void main() {
       expect(cubit.state.count, 4);
     });
 
+    test('should prefer roster user_name over LiveKit name', () async {
+      repository.roster = const Result.success([
+        StudentLiveRosterEntry(
+          userId: 'u2',
+          role: 'student',
+          isActive: true,
+          userName: 'Bình Trần',
+        ),
+        StudentLiveRosterEntry(userId: 'u3', role: 'student', isActive: true),
+      ]);
+      connector.push(
+        const StudentLiveRoomSnapshot(
+          linkState: StudentLiveLinkState.connected,
+          localIdentity: 'me',
+          localName: 'Minh',
+          peers: [
+            StudentLivePeer(identity: 'u2', name: ''),
+            StudentLivePeer(identity: 'u3', name: 'An'),
+          ],
+        ),
+      );
+      await _flush();
+      await cubit.start('s1');
+      final names = {for (final p in cubit.state.participants) p.key: p.name};
+      expect(names, {'me': 'Minh', 'u2': 'Bình Trần', 'u3': 'An'});
+    });
+
     test(
       'should update list on leave and refetch roster for new peer',
       () async {

@@ -82,13 +82,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           );
         }
       } else {
-        emit(const LoginFailure('Có lỗi xảy ra khi đăng nhập'));
+        emit(const LoginFailure.incompleteResponse());
       }
     } on DioException catch (e) {
       emit(_dioFailure(e));
     } catch (_) {
       // Không lộ exception kỹ thuật; UI map sang l10n errorUnknown
-      emit(const LoginFailure('Đã có lỗi xảy ra', failure: UnknownFailure()));
+      emit(const LoginFailure.unknown());
     }
   }
 
@@ -115,7 +115,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(_dioFailure(e));
     } catch (_) {
       // Không lộ exception kỹ thuật; UI map sang l10n errorUnknown
-      emit(const LoginFailure('Đã có lỗi xảy ra', failure: UnknownFailure()));
+      emit(const LoginFailure.unknown());
     }
   }
 

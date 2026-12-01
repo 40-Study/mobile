@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/theme/app_spacing.dart';
 import '../../../data/teacher_api.dart';
 import '../../widgets/teacher_widgets.dart';
@@ -29,60 +30,86 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
   Future<void> create() async {
     final saved = await teacherToolForm(
       context,
-      title: 'Bài tập lập trình mới',
-      choices: const {
-        'Độ khó': {'easy': 'Dễ', 'medium': 'Trung bình', 'hard': 'Khó'},
-        'Loại bài tập': {'homework': 'Bài tập về nhà', 'project': 'Dự án'},
-        'Cho nộp muộn': {'true': 'Cho phép', 'false': 'Không cho phép'},
+      title: context.l10n.teacherAssignmentNewTitle,
+      multilineFields: {
+        context.l10n.teacherAssignmentFieldContent,
+        context.l10n.teacherAssignmentFieldStarterCode,
       },
-      dateFields: const {'Bắt đầu', 'Hạn nộp'},
+      choices: {
+        context.l10n.teacherAssignmentFieldDifficulty: {
+          'easy': context.l10n.teacherDifficultyEasy,
+          'medium': context.l10n.teacherDifficultyMedium,
+          'hard': context.l10n.teacherDifficultyHard,
+        },
+        context.l10n.teacherAssignmentFieldType: {
+          'homework': context.l10n.teacherAssignmentTypeHomework,
+          'project': context.l10n.teacherAssignmentTypeProject,
+        },
+        context.l10n.teacherAssignmentFieldAllowLate: {
+          'true': context.l10n.teacherAssignmentAllow,
+          'false': context.l10n.teacherAssignmentDisallow,
+        },
+      },
+      dateFields: {
+        context.l10n.teacherAssignmentFieldStart,
+        context.l10n.teacherAssignmentFieldDeadline,
+      },
       fields: {
-        'Loại bài tập': 'homework',
-        'Tiêu đề': '',
-        'Nội dung đề': '',
-        'Ngôn ngữ (phân cách dấu phẩy)': 'python',
-        'Độ khó': 'easy',
-        'Code mẫu': '',
-        'Bắt đầu': '',
-        'Hạn nộp': '',
-        'Cho nộp muộn': 'false',
-        'Trừ điểm muộn (%)': '0',
-        'Số ngày nộp muộn tối đa': '0',
-        'Thời gian ân hạn (phút)': '0',
+        context.l10n.teacherAssignmentFieldType: 'homework',
+        context.l10n.teacherAssignmentFieldTitle: '',
+        context.l10n.teacherAssignmentFieldContent: '',
+        context.l10n.teacherAssignmentFieldLanguages: 'python',
+        context.l10n.teacherAssignmentFieldDifficulty: 'easy',
+        context.l10n.teacherAssignmentFieldStarterCode: '',
+        context.l10n.teacherAssignmentFieldStart: '',
+        context.l10n.teacherAssignmentFieldDeadline: '',
+        context.l10n.teacherAssignmentFieldAllowLate: 'false',
+        context.l10n.teacherAssignmentFieldLatePenalty: '0',
+        context.l10n.teacherAssignmentFieldMaxLateDays: '0',
+        context.l10n.teacherAssignmentFieldGracePeriod: '0',
       },
       validate: (v) {
-        if (v['Tiêu đề']!.length < 3 || v['Nội dung đề']!.isEmpty) {
-          return 'Nhập tiêu đề ít nhất 3 ký tự và nội dung đề.';
+        if (v[context.l10n.teacherAssignmentFieldTitle]!.length < 3 ||
+            v[context.l10n.teacherAssignmentFieldContent]!.isEmpty) {
+          return context.l10n.teacherAssignmentCreateInvalidTitle;
         }
-        if (!['easy', 'medium', 'hard'].contains(v['Độ khó'])) {
-          return 'Độ khó không hợp lệ.';
+        if (![
+          'easy',
+          'medium',
+          'hard',
+        ].contains(v[context.l10n.teacherAssignmentFieldDifficulty])) {
+          return context.l10n.teacherAssignmentInvalidDifficulty;
         }
-        if (v['Ngôn ngữ (phân cách dấu phẩy)']!
+        if (v[context.l10n.teacherAssignmentFieldLanguages]!
             .split(',')
             .every((s) => s.trim().isEmpty)) {
-          return 'Chọn ít nhất một ngôn ngữ.';
+          return context.l10n.teacherAssignmentLanguageRequired;
         }
-        final start = v['Bắt đầu']!, end = v['Hạn nộp']!;
+        final start = v[context.l10n.teacherAssignmentFieldStart]!,
+            end = v[context.l10n.teacherAssignmentFieldDeadline]!;
         if ((start.isNotEmpty && DateTime.tryParse(start) == null) ||
             (end.isNotEmpty && DateTime.tryParse(end) == null)) {
-          return 'Vui lòng chọn lại thời gian bắt đầu và hạn nộp.';
+          return context.l10n.teacherAssignmentInvalidTimes;
         }
         if (start.isNotEmpty &&
             end.isNotEmpty &&
             !DateTime.parse(end).isAfter(DateTime.parse(start))) {
-          return 'Hạn nộp phải sau thời điểm bắt đầu.';
+          return context.l10n.teacherAssignmentDeadlineAfterStart;
         }
-        if (!['true', 'false'].contains(v['Cho nộp muộn'])) {
-          return 'Cho nộp muộn nhận true hoặc false.';
+        if (![
+          'true',
+          'false',
+        ].contains(v[context.l10n.teacherAssignmentFieldAllowLate])) {
+          return context.l10n.teacherAssignmentAllowLateInvalid;
         }
         for (final key in [
-          'Trừ điểm muộn (%)',
-          'Số ngày nộp muộn tối đa',
-          'Thời gian ân hạn (phút)',
+          context.l10n.teacherAssignmentFieldLatePenalty,
+          context.l10n.teacherAssignmentFieldMaxLateDays,
+          context.l10n.teacherAssignmentFieldGracePeriod,
         ]) {
           final n = int.tryParse(v[key]!);
           if (n == null || n < 0 || (key.contains('%') && n > 100)) {
-            return '$key không hợp lệ.';
+            return context.l10n.teacherFieldInvalid('$key');
           }
         }
         return null;
@@ -92,30 +119,37 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
           '/assignments',
           data: {
             'class_id': widget.classId,
-            'type': v['Loại bài tập'],
-            'title': v['Tiêu đề'],
-            'description': v['Nội dung đề'],
-            'difficulty': v['Độ khó'],
-            'language': v['Ngôn ngữ (phân cách dấu phẩy)']!
+            'type': v[context.l10n.teacherAssignmentFieldType],
+            'title': v[context.l10n.teacherAssignmentFieldTitle],
+            'description': v[context.l10n.teacherAssignmentFieldContent],
+            'difficulty': v[context.l10n.teacherAssignmentFieldDifficulty],
+            'language': v[context.l10n.teacherAssignmentFieldLanguages]!
                 .split(',')
                 .map((s) => s.trim())
                 .where((s) => s.isNotEmpty)
                 .toList(),
-            'starter_code': v['Code mẫu'],
+            'starter_code': v[context.l10n.teacherAssignmentFieldStarterCode],
             'time_limit': 2,
             'memory_limit': 256,
-            if (v['Bắt đầu']!.isNotEmpty)
+            if (v[context.l10n.teacherAssignmentFieldStart]!.isNotEmpty)
               'start_time': DateTime.parse(
-                v['Bắt đầu']!,
+                v[context.l10n.teacherAssignmentFieldStart]!,
               ).toUtc().toIso8601String(),
-            if (v['Hạn nộp']!.isNotEmpty)
+            if (v[context.l10n.teacherAssignmentFieldDeadline]!.isNotEmpty)
               'end_time': DateTime.parse(
-                v['Hạn nộp']!,
+                v[context.l10n.teacherAssignmentFieldDeadline]!,
               ).toUtc().toIso8601String(),
-            'allow_late_submission': v['Cho nộp muộn'] == 'true',
-            'late_penalty_percent': int.parse(v['Trừ điểm muộn (%)']!),
-            'max_late_days': int.parse(v['Số ngày nộp muộn tối đa']!),
-            'grace_period_minutes': int.parse(v['Thời gian ân hạn (phút)']!),
+            'allow_late_submission':
+                v[context.l10n.teacherAssignmentFieldAllowLate] == 'true',
+            'late_penalty_percent': int.parse(
+              v[context.l10n.teacherAssignmentFieldLatePenalty]!,
+            ),
+            'max_late_days': int.parse(
+              v[context.l10n.teacherAssignmentFieldMaxLateDays]!,
+            ),
+            'grace_period_minutes': int.parse(
+              v[context.l10n.teacherAssignmentFieldGracePeriod]!,
+            ),
           },
         );
       },
@@ -128,12 +162,12 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
     appBar: widget.embedded
         ? null
         : AppBar(
-            title: const Text('Bài tập lập trình'),
+            title: Text(context.l10n.teacherAssignmentListTitle),
             actions: [
               if (widget.canWrite)
                 IconButton(
                   onPressed: create,
-                  tooltip: 'Tạo bài tập',
+                  tooltip: context.l10n.teacherAssignmentCreate,
                   icon: const Icon(Icons.add),
                 ),
             ],
@@ -151,7 +185,7 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
               child: TextButton.icon(
                 onPressed: create,
                 icon: const Icon(Icons.add),
-                label: const Text('Tạo bài tập'),
+                label: Text(context.l10n.teacherAssignmentCreate),
               ),
             ),
           ),
@@ -161,19 +195,18 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
             load: () =>
                 toolPages(widget.api, '/classes/${widget.classId}/assignments'),
             builder: (context, rows) => rows.isEmpty
-                ? const Center(child: Text('Chưa có bài tập lập trình.'))
+                ? Center(child: Text(context.l10n.teacherAssignmentEmpty))
                 : ListView.separated(
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) => ListTile(
                       title: Text('${rows[i]['title']}'),
                       subtitle: Text(
-                        '${teacherAssignmentDeadline(rows[i]['end_time'])}\n${rows[i]['is_published'] == true ? 'Đã công bố' : 'Bản nháp'} · ${teacherAssignmentDifficulty(rows[i]['difficulty'])}',
+                        '${teacherAssignmentDeadline(context.l10n, rows[i]['end_time'])}\n${rows[i]['is_published'] == true ? 'Đã công bố' : 'Bản nháp'} · ${teacherAssignmentDifficulty(context.l10n, rows[i]['difficulty'])}',
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () async {
-                        final ids =
-                            rows.map((r) => '${r['id']}').toList();
+                        final ids = rows.map((r) => '${r['id']}').toList();
                         await Navigator.of(context).push(
                           teacherRoute<void>(
                             context,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Dải đo 4 chỉ số học thuật phẳng không viền hộp (Frameless Metric Strip)
@@ -28,18 +29,18 @@ class FramelessMetricStrip extends StatelessWidget {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  String _calculatePace(int seconds, int questions) {
-    if (seconds <= 0 || questions <= 0) return '~20s/câu';
+  String _calculatePace(AppLocalizations l10n, int seconds, int questions) {
+    if (seconds <= 0 || questions <= 0) return l10n.studentQuizPaceDefault;
     final pace = (seconds / questions).round();
-    return '${pace}s/câu';
+    return l10n.studentQuizPacePerQuestion(pace);
   }
 
-  String _paceEvaluation(int seconds, int questions) {
-    if (seconds <= 0 || questions <= 0) return 'Nhịp độ ổn';
+  String _paceEvaluation(AppLocalizations l10n, int seconds, int questions) {
+    if (seconds <= 0 || questions <= 0) return l10n.studentQuizPaceOk;
     final pace = (seconds / questions).round();
-    if (pace < 15) return 'Tốc độ nhanh';
-    if (pace <= 45) return 'Nhịp độ chuẩn';
-    return 'Cẩn trọng';
+    if (pace < 15) return l10n.studentQuizPaceFast;
+    if (pace <= 45) return l10n.studentQuizPaceStandard;
+    return l10n.studentQuizPaceCareful;
   }
 
   @override
@@ -48,10 +49,13 @@ class FramelessMetricStrip extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     final timeStr = _formatTime(timeSpentSeconds);
-    final paceStr = _calculatePace(timeSpentSeconds, totalCount);
-    final paceEval = _paceEvaluation(timeSpentSeconds, totalCount);
+    final l10n = AppLocalizations.of(context)!;
+    final paceStr = _calculatePace(l10n, timeSpentSeconds, totalCount);
+    final paceEval = _paceEvaluation(l10n, timeSpentSeconds, totalCount);
 
-    final percent = totalCount > 0 ? (correctCount / totalCount * 100).round() : 0;
+    final percent = totalCount > 0
+        ? (correctCount / totalCount * 100).round()
+        : 0;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -71,9 +75,9 @@ class FramelessMetricStrip extends StatelessWidget {
               child: _buildMetricItem(
                 tt,
                 cs,
-                title: 'THỜI GIAN',
+                title: l10n.studentQuizMetricTime,
                 value: timeStr,
-                subtitle: '${totalDurationMinutes}p tối đa',
+                subtitle: l10n.studentQuizMetricTimeLimit(totalDurationMinutes),
                 valueColor: cs.slate900,
               ),
             ),
@@ -84,7 +88,7 @@ class FramelessMetricStrip extends StatelessWidget {
               child: _buildMetricItem(
                 tt,
                 cs,
-                title: 'TỐC ĐỘ',
+                title: l10n.studentQuizMetricSpeed,
                 value: paceStr,
                 subtitle: paceEval,
                 subtitleColor: const Color(0xFF059669),
@@ -98,9 +102,9 @@ class FramelessMetricStrip extends StatelessWidget {
               child: _buildMetricItem(
                 tt,
                 cs,
-                title: 'CHÍNH XÁC',
+                title: l10n.studentQuizMetricAccuracy,
                 value: '${correctCount.toString().padLeft(2, '0')}/$totalCount',
-                subtitle: 'Đúng $percent%',
+                subtitle: l10n.studentQuizMetricCorrectPercent(percent),
                 valueColor: cs.slate900,
               ),
             ),
@@ -111,9 +115,9 @@ class FramelessMetricStrip extends StatelessWidget {
               child: _buildMetricItem(
                 tt,
                 cs,
-                title: 'PHẦN THƯỞNG',
+                title: l10n.studentQuizMetricReward,
                 value: '+$xpReward XP',
-                subtitle: '🔥 Chuỗi $streakDays ngày',
+                subtitle: l10n.studentQuizMetricStreak(streakDays),
                 valueColor: const Color(0xFF2563EB),
                 subtitleColor: const Color(0xFFD97706),
               ),
@@ -147,7 +151,6 @@ class FramelessMetricStrip extends StatelessWidget {
         Text(
           title,
           style: tt.labelSmall?.copyWith(
-            fontSize: 9.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
             color: cs.slate400,
@@ -158,7 +161,6 @@ class FramelessMetricStrip extends StatelessWidget {
         Text(
           value,
           style: tt.titleMedium?.copyWith(
-            fontSize: 15.5,
             fontWeight: FontWeight.w800,
             color: valueColor ?? cs.slate900,
             letterSpacing: -0.3,
@@ -169,11 +171,7 @@ class FramelessMetricStrip extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           subtitle,
-          style: tt.bodySmall?.copyWith(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-            color: subtitleColor ?? cs.slate500,
-          ),
+          style: tt.labelSmall?.copyWith(color: subtitleColor ?? cs.slate500),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,

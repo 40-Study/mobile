@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Mục xem lại câu hỏi phong cách Biên tập Tạp chí Học thuật (Editorial Question Review Entry)
@@ -16,6 +17,7 @@ class QuestionReviewCard extends StatelessWidget {
   final int index;
   final QuizReviewItemModel? reviewItem;
   final QuizQuestionModel? question;
+
   /// int (1 lựa chọn) hoặc Iterable<int> (nhiều lựa chọn)
   final Object? userAnswer;
 
@@ -76,21 +78,22 @@ class QuestionReviewCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
+    final l10n = AppLocalizations.of(context)!;
     final Color statusColor;
     final String statusLabel;
     final IconData statusIcon;
 
     if (isCorrect) {
       statusColor = const Color(0xFF059669);
-      statusLabel = 'Chính xác';
+      statusLabel = l10n.studentQuizReviewCorrect;
       statusIcon = Icons.check_circle_rounded;
     } else if (isSkipped) {
       statusColor = cs.slate400;
-      statusLabel = 'Chưa làm';
+      statusLabel = l10n.studentQuizNotAttempted;
       statusIcon = Icons.remove_circle_outline_rounded;
     } else {
       statusColor = const Color(0xFFDC2626);
-      statusLabel = 'Chưa chính xác';
+      statusLabel = l10n.studentQuizReviewIncorrect;
       statusIcon = Icons.cancel_rounded;
     }
 
@@ -113,10 +116,9 @@ class QuestionReviewCard extends StatelessWidget {
             children: [
               // Index Display: Câu X kiểu tạp chí
               Text(
-                'Câu $index',
+                l10n.studentQuizQuestionIndex(index),
                 style: tt.titleMedium?.copyWith(
                   fontWeight: FontWeight.w900,
-                  fontSize: 15.5,
                   color: cs.slate500,
                   height: 1.3,
                 ),
@@ -127,9 +129,8 @@ class QuestionReviewCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   questionTitle,
-                  style: tt.bodyLarge?.copyWith(
+                  style: tt.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15.5,
                     color: cs.slate900,
                     height: 1.4,
                   ),
@@ -147,7 +148,6 @@ class QuestionReviewCard extends StatelessWidget {
                     statusLabel,
                     style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w800,
-                      fontSize: 11.5,
                       color: statusColor,
                     ),
                   ),
@@ -161,27 +161,29 @@ class QuestionReviewCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEEF2FF),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
-                    'Chọn nhiều',
-                    style: TextStyle(
-                      fontSize: 10.5,
+                  child: Text(
+                    l10n.studentQuizMultiSelectTag,
+                    style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF4F46E5),
+                      color: const Color(0xFF4F46E5),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '• Câu hỏi chọn nhiều hơn một đáp án',
-                  style: tt.bodySmall?.copyWith(
-                    fontSize: 11.5,
+                  l10n.studentQuizMultiSelectNote,
+                  style: tt.labelSmall?.copyWith(
                     color: cs.slate500,
                     fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -200,7 +202,9 @@ class QuestionReviewCard extends StatelessWidget {
                 final isOptCorrect = _isAnswerCorrect(answer, optIndex);
                 final isOptSelected = _isAnswerSelected(answer, optIndex);
 
-                final labelLetter = String.fromCharCode(65 + optIndex); // A, B, C...
+                final labelLetter = String.fromCharCode(
+                  65 + optIndex,
+                ); // A, B, C...
 
                 var textColor = cs.slate700;
                 var itemBg = Colors.transparent;
@@ -216,12 +220,11 @@ class QuestionReviewCard extends StatelessWidget {
                     size: 16,
                     color: Color(0xFF059669),
                   );
-                  annotation = const Text(
-                    'Bạn đã chọn đúng',
-                    style: TextStyle(
-                      fontSize: 11.5,
+                  annotation = Text(
+                    l10n.studentQuizReviewYouChoseCorrect,
+                    style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF059669),
+                      color: const Color(0xFF059669),
                     ),
                   );
                 } else if (isOptCorrect && !isOptSelected) {
@@ -235,12 +238,11 @@ class QuestionReviewCard extends StatelessWidget {
                   );
                   annotation = Text(
                     isMultipleChoice
-                        ? 'Đáp án đúng (Chưa chọn)'
-                        : 'Đáp án đúng',
-                    style: const TextStyle(
-                      fontSize: 11.5,
+                        ? l10n.studentQuizReviewCorrectNotChosen
+                        : l10n.studentQuizReviewCorrectAnswer,
+                    style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF059669),
+                      color: const Color(0xFF059669),
                     ),
                   );
                 } else if (isOptSelected && !isOptCorrect) {
@@ -252,12 +254,11 @@ class QuestionReviewCard extends StatelessWidget {
                     size: 16,
                     color: Color(0xFFDC2626),
                   );
-                  annotation = const Text(
-                    '(Bạn đã chọn)',
-                    style: TextStyle(
-                      fontSize: 11.5,
+                  annotation = Text(
+                    l10n.studentQuizReviewYouChose,
+                    style: tt.labelSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFDC2626),
+                      color: const Color(0xFFDC2626),
                     ),
                   );
                 } else {
@@ -268,17 +269,17 @@ class QuestionReviewCard extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: cs.slate300,
-                        width: 1.2,
-                      ),
+                      border: Border.all(color: cs.slate300, width: 1.2),
                     ),
                   );
                 }
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: itemBg,
                     borderRadius: BorderRadius.circular(6),
@@ -289,9 +290,8 @@ class QuestionReviewCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         '$labelLetter.',
-                        style: tt.bodyMedium?.copyWith(
+                        style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
-                          fontSize: 13.5,
                           color: textColor,
                         ),
                       ),
@@ -300,7 +300,6 @@ class QuestionReviewCard extends StatelessWidget {
                         child: Text(
                           answer.answerText,
                           style: tt.bodyMedium?.copyWith(
-                            fontSize: 14,
                             color: textColor,
                             fontWeight: (isOptCorrect || isOptSelected)
                                 ? FontWeight.w600
@@ -350,9 +349,8 @@ class QuestionReviewCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Giải thích kiến thức',
+                        l10n.studentQuizReviewExplanation,
                         style: tt.labelSmall?.copyWith(
-                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.4,
                           color: const Color(0xFF2563EB),
@@ -363,9 +361,8 @@ class QuestionReviewCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     explanationText!,
-                    style: tt.bodySmall?.copyWith(
+                    style: tt.bodyMedium?.copyWith(
                       color: cs.slate700,
-                      fontSize: 13,
                       height: 1.45,
                     ),
                   ),

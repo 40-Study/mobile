@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 
 import '../../../data/grade_rules.dart';
 import '../../../data/teacher_api.dart';
@@ -118,7 +119,12 @@ class _GradeTable extends StatelessWidget {
             children: [
               Column(
                 children: [
-                  cell('Học viên', nameWidth, height, heading: true),
+                  cell(
+                    context.l10n.teacherStudentFallbackName,
+                    nameWidth,
+                    height,
+                    heading: true,
+                  ),
                   for (final student in students)
                     cell(
                       '${student['student_name'] ?? 'Học viên'}',
@@ -228,7 +234,10 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
         activeStudentIds.add(id);
         students[id] = {
           'student_id': id,
-          'student_name': row['full_name'] ?? row['user_name'] ?? 'Học viên',
+          'student_name':
+              row['full_name'] ??
+              row['user_name'] ??
+              context.l10n.teacherStudentFallbackName,
           ...?students[id],
           'user_name': row['user_name'],
         };
@@ -421,13 +430,16 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
       context,
       title: '${grade['title']}',
       fields: {
-        'Điểm': '${grade['score']}',
-        'Nhận xét': '${grade['feedback'] ?? ''}',
+        context.l10n.teacherGradeFieldScore: '${grade['score']}',
+        context.l10n.teacherGradeFieldFeedback: '${grade['feedback'] ?? ''}',
       },
-      validate: (v) => teacherScoreError(v['Điểm']!, grade['max_score']),
+      validate: (v) => teacherScoreError(
+        v[context.l10n.teacherGradeFieldScore]!,
+        grade['max_score'],
+      ),
       save: (v) async {
-        final score = num.parse(v['Điểm']!);
-        final feedback = v['Nhận xét']!;
+        final score = num.parse(v[context.l10n.teacherGradeFieldScore]!);
+        final feedback = v[context.l10n.teacherGradeFieldFeedback]!;
         final id = grade['id']?.toString();
         final response = teacherPayload(
           await widget.api.put(
@@ -466,7 +478,10 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
       canPop: !hasDrafts && !busy,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop || busy) return;
-        if (await teacherToolConfirm(context, 'Bỏ bản nháp điểm chưa lưu?')) {
+        if (await teacherToolConfirm(
+          context,
+          context.l10n.teacherGradeDiscardDrafts,
+        )) {
           if (mounted) {
             setState(drafts.clear);
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -479,16 +494,16 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
         appBar: widget.embedded
             ? null
             : AppBar(
-                title: const Text('Bảng điểm lớp'),
+                title: Text(context.l10n.teacherGradebookTitle),
                 actions: [
                   if (canWrite)
                     IconButton(
-                      tooltip: 'Quản lý cột điểm',
+                      tooltip: context.l10n.teacherGradeManageColumns,
                       onPressed: busy || hasDrafts ? null : manageColumns,
                       icon: const Icon(Icons.view_column_outlined),
                     ),
                   IconButton(
-                    tooltip: 'Tổng kết',
+                    tooltip: context.l10n.teacherGradeFinal,
                     icon: const Icon(Icons.fact_check_outlined),
                     onPressed: hasDrafts || busy
                         ? null
@@ -558,7 +573,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                                   ),
                                 ),
                           icon: const Icon(Icons.fact_check_outlined),
-                          label: const Text('Tổng kết'),
+                          label: Text(context.l10n.teacherGradeFinal),
                         ),
                         if (canWrite)
                           TextButton.icon(
@@ -566,7 +581,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                                 ? null
                                 : manageColumns,
                             icon: const Icon(Icons.view_column_outlined),
-                            label: const Text('Quản lý cột điểm'),
+                            label: Text(context.l10n.teacherGradeManageColumns),
                           ),
                       ],
                     ),
@@ -603,8 +618,8 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                     horizontal: AppSpacing.lg,
                   ),
                   child: TextField(
-                    decoration: const InputDecoration(
-                      labelText: 'Tìm học viên',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.teacherAttendanceSearch,
                       prefixIcon: Icon(Icons.search),
                       isDense: true,
                     ),
@@ -618,7 +633,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                     subtitle: Text(teacherErrorMessage(book.rosterError!)),
                     trailing: TextButton(
                       onPressed: savingBlocked ? null : reload,
-                      child: const Text('Thử lại'),
+                      child: Text(context.l10n.tryAgainButton),
                     ),
                   ),
                 Expanded(
@@ -626,7 +641,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
                       ? Center(
                           child: Text(
                             search.isEmpty
-                                ? 'Chưa có học viên trong bảng điểm.'
+                                ? context.l10n.teacherGradebookEmpty
                                 : 'Không tìm thấy học viên phù hợp.',
                           ),
                         )

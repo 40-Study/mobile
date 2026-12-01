@@ -172,12 +172,8 @@ class TeacherSessionStatusLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final (background, foreground) = switch (status) {
-      'unmarked' => (
-        cs.tertiaryContainer,
-        cs.onTertiaryContainer,
-      ),
-      'in_progress' ||
-      'soon' => (cs.primaryContainer, cs.onPrimaryContainer),
+      'unmarked' => (cs.tertiaryContainer, cs.onTertiaryContainer),
+      'in_progress' || 'soon' => (cs.primaryContainer, cs.onPrimaryContainer),
       'completed' ||
       'done' ||
       'live' => (cs.secondaryContainer, cs.onSecondaryContainer),

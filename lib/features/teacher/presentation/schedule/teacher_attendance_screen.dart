@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -188,9 +189,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       if (_dirty) {
         throw const FormatException('Máy chủ chưa xác nhận tất cả thay đổi.');
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Đã lưu điểm danh.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.teacherAttendanceSaved)),
+      );
       return true;
     } catch (error) {
       if (writeAttempted && mounted) {
@@ -404,8 +405,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     final weekday = date == null
         ? ''
         : date.weekday == DateTime.sunday
-        ? 'Chủ nhật'
-        : 'Thứ ${date.weekday + 1}';
+        ? context.l10n.teacherWeekdaySunday
+        : context.l10n.teacherWeekdayNumber('${date.weekday + 1}');
     final start = teacherTime(widget.startTime);
     final end = teacherTime(widget.endTime);
     return [
@@ -428,8 +429,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     final status = _draft[id]?['status']?.toString();
     if (status == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Chọn trạng thái trước khi thêm ghi chú.'),
+        SnackBar(
+          content: Text(context.l10n.teacherAttendanceSelectStatusFirst),
         ),
       );
       return;
@@ -438,22 +439,24 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     final note = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Ghi chú · $name'),
+        title: Text(context.l10n.teacherAttendanceNoteTitle('$name')),
         scrollable: true,
         content: TextFormField(
           initialValue: draftNote,
           maxLines: 4,
-          decoration: const InputDecoration(labelText: 'Ghi chú điểm danh'),
+          decoration: InputDecoration(
+            labelText: context.l10n.teacherAttendanceNoteLabel,
+          ),
           onChanged: (value) => draftNote = value,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, draftNote),
-            child: const Text('Áp dụng'),
+            child: Text(context.l10n.teacherAttendanceApply),
           ),
         ],
       ),
@@ -469,7 +472,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     final cs = theme.colorScheme;
     final scheduleLabel = _scheduleLabel;
     Widget page({required Widget body, Widget? footer}) => Scaffold(
-      appBar: AppBar(title: const Text('Điểm danh')),
+      appBar: AppBar(title: Text(context.l10n.teacherSessionAttendance)),
       body: body,
       bottomNavigationBar: footer,
     );
@@ -580,8 +583,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                             onChanged: (value) => setState(
                               () => _search = value.trim().toLowerCase(),
                             ),
-                            decoration: const InputDecoration(
-                              labelText: 'Tìm học viên',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.teacherAttendanceSearch,
                               prefixIcon: Icon(Icons.search),
                             ),
                           ),
@@ -596,7 +599,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     child: Center(
                       child: Text(
                         students.isEmpty
-                            ? 'Lớp chưa có học viên.'
+                            ? context.l10n.teacherAttendanceNoStudents
                             : 'Không tìm thấy học viên.',
                       ),
                     ),
@@ -664,7 +667,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                       ? null
                       : () => _save(students),
                   child: Text(
-                    _saving ? 'Đang lưu…' : 'Lưu điểm danh ($progress)',
+                    _saving
+                        ? context.l10n.teacherSaving
+                        : 'Lưu điểm danh ($progress)',
                   ),
                 ),
               ],
@@ -695,7 +700,7 @@ class _UnsavedAttendanceDialog extends StatelessWidget {
             Semantics(
               namesRoute: true,
               child: Text(
-                'Điểm danh chưa lưu',
+                context.l10n.teacherAttendanceUnsavedTitle,
                 style: theme.textTheme.titleLarge,
               ),
             ),
@@ -709,7 +714,10 @@ class _UnsavedAttendanceDialog extends StatelessWidget {
             AppSpacing.vGap24,
             FilledButton(
               onPressed: () => Navigator.pop(context, 'save'),
-              child: const Text('Lưu và quay lại', textAlign: TextAlign.center),
+              child: Text(
+                context.l10n.teacherAttendanceSaveAndBack,
+                textAlign: TextAlign.center,
+              ),
             ),
             AppSpacing.vGap8,
             FilledButton(
@@ -718,13 +726,19 @@ class _UnsavedAttendanceDialog extends StatelessWidget {
                 backgroundColor: cs.errorContainer,
                 foregroundColor: cs.onErrorContainer,
               ),
-              child: const Text('Bỏ thay đổi', textAlign: TextAlign.center),
+              child: Text(
+                context.l10n.teacherScheduleDiscard,
+                textAlign: TextAlign.center,
+              ),
             ),
             AppSpacing.vGap8,
             TextButton(
               onPressed: () => Navigator.pop(context, 'stay'),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              child: const Text('Tiếp tục chỉnh', textAlign: TextAlign.center),
+              child: Text(
+                context.l10n.teacherScheduleKeepEditing,
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),

@@ -52,6 +52,20 @@ class FakeStudentLiveRepository implements StudentLiveRepository {
     pageCalls.add(page);
     return pages[page] ?? const Result.failure(ServerFailure(statusCode: 500));
   }
+
+  /// Mỗi lần gọi lấy phần tử kế tiếp; hết thì giữ phần tử cuối
+  List<ApiResult<List<StudentLiveRecording>>> recordings = [
+    const Result.success([]),
+  ];
+  int recordingCalls = 0;
+
+  @override
+  Future<ApiResult<List<StudentLiveRecording>>> getRecordings(
+    String sessionId,
+  ) async {
+    final i = recordingCalls++;
+    return recordings[i < recordings.length ? i : recordings.length - 1];
+  }
 }
 
 class FakeStudentLiveConnector implements StudentLiveConnector {

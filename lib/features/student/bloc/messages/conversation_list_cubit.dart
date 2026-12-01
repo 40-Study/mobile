@@ -89,7 +89,8 @@ List<Conversation> sortConversations(Iterable<Conversation> items) {
   return list;
 }
 
-/// Danh sách hội thoại (M1) + cập nhật realtime.
+/// Danh sách hội thoại (M1) + cập nhật realtime qua kênh cá nhân `user:<id>`
+/// (không subscribe từng `conversation:<id>`; tin đầy đủ chỉ khi đang mở chat).
 class ConversationListCubit extends Cubit<ConversationListState> {
   ConversationListCubit(
     this._repository,
@@ -100,9 +101,8 @@ class ConversationListCubit extends Cubit<ConversationListState> {
     _subs
       ..add(_realtime.events.listen(_onRealtime))
       ..add(_realtime.connected.listen((_) => _resync()))
-      ..add(_repository.readMarks.listen(_onRead))
-      ..add(_realtime.deniedConversations.listen(_watched.remove));
-    // Hội thoại mới chưa watch không có sự kiện → làm mới định kỳ
+      ..add(_repository.readMarks.listen(_onRead));
+    // Sửa/xoá tin cuối không có trên kênh cá nhân → làm mới định kỳ
     _pollTimer = Timer.periodic(pollInterval, (_) => _resync());
   }
 
@@ -113,7 +113,6 @@ class ConversationListCubit extends Cubit<ConversationListState> {
   final MessagesRealtime _realtime;
   final String? viewerId;
   final _subs = <StreamSubscription<Object?>>[];
-  final _watched = <String>{};
   int _request = 0;
 
   Future<void> load() async {
@@ -135,7 +134,6 @@ class ConversationListCubit extends Cubit<ConversationListState> {
     if (isClosed || request != _request) return;
     result.when(
       success: (page) {
-        _watchAll(page.items);
         final keepPages = merge && state.page > 1;
         emit(
           state.copyWith(
@@ -171,7 +169,6 @@ class ConversationListCubit extends Cubit<ConversationListState> {
     }
     result.when(
       success: (page) {
-        _watchAll(page.items);
         final known = {for (final c in state.conversations) c.id};
         emit(
           state.copyWith(
@@ -251,9 +248,11 @@ class ConversationListCubit extends Cubit<ConversationListState> {
           _resync();
           return;
         }
-        if (conv.lastMessage?.id == message.id) return;
+        // Đã có bản rút gọn từ kênh cá nhân → chỉ thay nội dung đầy đủ
+        final known = conv.lastMessage?.id == message.id;
         final fromOther =
             message.senderId != null && message.senderId != viewerId;
+        final countUnread = !known && fromOther && !_realtime.isOpen(conv.id);
         emit(
           state.copyWith(
             conversations: _replace(
@@ -261,11 +260,35 @@ class ConversationListCubit extends Cubit<ConversationListState> {
               (c) => c.copyWith(
                 lastMessage: () => message,
                 lastMessageAt: message.createdAt,
-                unreadCount: fromOther ? c.unreadCount + 1 : c.unreadCount,
+                unreadCount: countUnread ? c.unreadCount + 1 : c.unreadCount,
               ),
             ),
           ),
         );
+      case ChatConversationActivity(:final messageId, :final isMuted):
+        if (conv == null) {
+          _resync();
+          return;
+        }
+        // Gói đầy đủ (màn chat đang mở) tới trước → giữ bản đầy đủ
+        if (conv.lastMessage?.id == messageId) return;
+        // Server vẫn tăng unread khi muted (mute chỉ tắt thông báo)
+        final countUnread = !_realtime.isOpen(conv.id);
+        emit(
+          state.copyWith(
+            conversations: _replace(
+              conv.id,
+              (c) => c.copyWith(
+                lastMessage: () => event.toPreviewMessage(),
+                lastMessageAt: event.createdAt,
+                isMuted: isMuted,
+                unreadCount: countUnread ? c.unreadCount + 1 : c.unreadCount,
+              ),
+            ),
+          ),
+        );
+      case ChatConversationCreated():
+        if (conv == null) _resync();
       case ChatMessageEdited(:final message):
         if (conv?.lastMessage?.id != message.id) return;
         emit(
@@ -329,12 +352,6 @@ class ConversationListCubit extends Cubit<ConversationListState> {
     return [...first, ...rest];
   }
 
-  void _watchAll(Iterable<Conversation> items) {
-    for (final c in items) {
-      if (_watched.add(c.id)) _realtime.watch(c.id);
-    }
-  }
-
   Conversation? _find(String id) {
     for (final c in state.conversations) {
       if (c.id == id) return c;
@@ -353,10 +370,6 @@ class ConversationListCubit extends Cubit<ConversationListState> {
     for (final s in _subs) {
       await s.cancel();
     }
-    for (final id in _watched) {
-      _realtime.unwatch(id);
-    }
-    _watched.clear();
     return super.close();
   }
 }

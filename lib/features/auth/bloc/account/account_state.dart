@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:study/features/auth/bloc/auth_error_reason.dart';
 import 'package:study/features/auth/data/models/models.dart';
 
 @immutable
@@ -46,11 +47,11 @@ final class AccountUpdateSuccess extends AccountState {
 }
 
 final class AccountFailure extends AccountState {
-  const AccountFailure({required this.message, this.user});
+  const AccountFailure({required this.reason, this.user});
 
-  final String message;
+  final AuthErrorReason reason;
   final UserModel? user;
 
   @override
-  List<Object?> get props => [message, user];
+  List<Object?> get props => [reason, user];
 }

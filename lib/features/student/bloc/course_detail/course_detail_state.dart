@@ -18,6 +18,9 @@ enum CourseAccessStatus {
   /// Khóa archived, server trả 409 COURSE_NOT_FOR_SALE.
   notForSale,
 
+  /// Khoá `cohort` chưa có lớp còn chỗ, server trả 409 COURSE_NO_OPEN_CLASS.
+  noOpenClass,
+
   /// Khóa không tồn tại/chưa xuất bản, server trả 404.
   unavailable,
 

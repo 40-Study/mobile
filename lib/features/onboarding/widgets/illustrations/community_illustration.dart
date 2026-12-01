@@ -35,7 +35,10 @@ class CommunityIllustration extends StatelessWidget {
           // Top - Expert Mentors badge
           Positioned(
             top: 20,
-            child: _PillBadge(text: 'EXPERT MENTORS', color: colorScheme.primary),
+            child: _PillBadge(
+              text: 'EXPERT MENTORS',
+              color: colorScheme.primary,
+            ),
           ),
 
           // Top-left - Graduation cap
@@ -56,7 +59,11 @@ class CommunityIllustration extends StatelessWidget {
             child: _CommunityNode(
               size: 48,
               color: colorScheme.primaryContainer,
-              child: Icon(Icons.psychology, size: 22, color: colorScheme.primary),
+              child: Icon(
+                Icons.psychology,
+                size: 22,
+                color: colorScheme.primary,
+              ),
             ),
           ),
 
@@ -75,7 +82,10 @@ class CommunityIllustration extends StatelessWidget {
           Positioned(
             left: 10,
             bottom: 50,
-            child: _PillBadge(text: 'ACTIVE LEARNERS', color: colorScheme.primary),
+            child: _PillBadge(
+              text: 'ACTIVE LEARNERS',
+              color: colorScheme.primary,
+            ),
           ),
 
           // Bottom-right - Star badge
@@ -85,7 +95,11 @@ class CommunityIllustration extends StatelessWidget {
             child: _CommunityNode(
               size: 44,
               color: colorScheme.primaryContainer,
-              child: Icon(Icons.workspace_premium, size: 20, color: colorScheme.primary),
+              child: Icon(
+                Icons.workspace_premium,
+                size: 20,
+                color: colorScheme.primary,
+              ),
             ),
           ),
         ],
@@ -152,8 +166,7 @@ class _PillBadge extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 10,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontWeight: FontWeight.w700,
           color: color,
           letterSpacing: 0.5,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/theme/app_spacing.dart';
 import '../../../data/teacher_api.dart';
 import '../../../data/grade_rules.dart';
@@ -14,37 +15,43 @@ Future<bool> teacherGradeColumnForm(
   final path = '/classes/$classId';
   return teacherToolForm(
     context,
-    title: column == null ? 'Thêm cột điểm' : 'Sửa cột điểm',
-    sectionTitles: const {
-      'Tên cột': 'Thông tin cột',
-      'Thang điểm': 'Cách tính điểm',
+    title: column == null
+        ? context.l10n.teacherGradeColumnAdd
+        : context.l10n.teacherGradeColumnEditTitle,
+    sectionTitles: {
+      context.l10n.teacherGradeFieldColumnName: 'Thông tin cột',
+      context.l10n.teacherGradeFieldMaxScore: 'Cách tính điểm',
     },
-    choices: const {
-      'Loại điểm': {
-        'assignment': 'Bài tập',
-        'quiz': 'Kiểm tra nhanh',
-        'midterm': 'Giữa kỳ',
-        'final': 'Cuối kỳ',
-        'attendance': 'Chuyên cần',
-        'participation': 'Tham gia',
-        'project': 'Dự án',
-        'other': 'Khác',
+    choices: {
+      context.l10n.teacherGradeFieldType: {
+        'assignment': context.l10n.teacherGradeTypeAssignment,
+        'quiz': context.l10n.teacherGradeTypeQuiz,
+        'midterm': context.l10n.teacherGradeTypeMidterm,
+        'final': context.l10n.teacherGradeTypeFinal,
+        'attendance': context.l10n.teacherGradeTypeAttendance,
+        'participation': context.l10n.teacherGradeTypeParticipation,
+        'project': context.l10n.teacherGradeTypeProject,
+        'other': context.l10n.teacherGradeTypeOther,
       },
     },
     fields: {
-      'Tên cột': '${column?['name'] ?? ''}',
-      'Loại điểm': '${column?['grade_type'] ?? 'assignment'}',
-      'Thang điểm': '${column?['max_score'] ?? 10}',
-      'Trọng số (0–1)': '${column?['weight'] ?? 1}',
+      context.l10n.teacherGradeFieldColumnName: '${column?['name'] ?? ''}',
+      context.l10n.teacherGradeFieldType:
+          '${column?['grade_type'] ?? 'assignment'}',
+      context.l10n.teacherGradeFieldMaxScore: '${column?['max_score'] ?? 10}',
+      context.l10n.teacherGradeFieldWeight: '${column?['weight'] ?? 1}',
     },
     validate: (v) {
-      final max = num.tryParse(v['Thang điểm']!),
-          weight = num.tryParse(v['Trọng số (0–1)']!);
-      if (v['Tên cột']!.isEmpty || v['Tên cột']!.length > 100) {
-        return 'Tên cột phải có 1–100 ký tự.';
+      final max = num.tryParse(v[context.l10n.teacherGradeFieldMaxScore]!),
+          weight = num.tryParse(v[context.l10n.teacherGradeFieldWeight]!);
+      if (v[context.l10n.teacherGradeFieldColumnName]!.isEmpty ||
+          v[context.l10n.teacherGradeFieldColumnName]!.length > 100) {
+        return context.l10n.teacherGradeColumnNameInvalid;
       }
-      if (!teacherGradeTypes.contains(v['Loại điểm'])) {
-        return 'Loại hợp lệ: ${teacherGradeTypes.join(', ')}';
+      if (!teacherGradeTypes.contains(v[context.l10n.teacherGradeFieldType])) {
+        return context.l10n.teacherGradeTypeInvalid(
+          '${teacherGradeTypes.join(', ')}',
+        );
       }
       if (max == null ||
           !max.isFinite ||
@@ -53,16 +60,16 @@ Future<bool> teacherGradeColumnForm(
           !weight.isFinite ||
           weight <= 0 ||
           weight > 1) {
-        return 'Thang điểm phải lớn hơn 0; trọng số trong (0, 1].';
+        return context.l10n.teacherGradeScaleInvalid;
       }
       return null;
     },
     save: (v) async {
       final data = {
-        'name': v['Tên cột'],
-        'grade_type': v['Loại điểm'],
-        'max_score': num.parse(v['Thang điểm']!),
-        'weight': num.parse(v['Trọng số (0–1)']!),
+        'name': v[context.l10n.teacherGradeFieldColumnName],
+        'grade_type': v[context.l10n.teacherGradeFieldType],
+        'max_score': num.parse(v[context.l10n.teacherGradeFieldMaxScore]!),
+        'weight': num.parse(v[context.l10n.teacherGradeFieldWeight]!),
       };
       if (column == null) {
         await api.post('$path/grade-columns', data: data);
@@ -116,7 +123,7 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
     if (action == 'delete' &&
         !await teacherToolConfirm(
           context,
-          'Xóa cấu hình cột “${column['name']}”? Điểm đã lưu của học viên vẫn được giữ. Thao tác này không xóa các điểm hoặc tính lại tổng kết.',
+          context.l10n.teacherGradeColumnDeleteConfirm('${column['name']}'),
         ))
       return;
     if (!mounted) return;
@@ -134,9 +141,9 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
       }
       if (mounted) {
         setState(() => revision++);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Đã cập nhật cột điểm.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.teacherGradeColumnUpdated)),
+        );
       }
     } catch (error) {
       if (mounted)
@@ -151,11 +158,11 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Quản lý cột điểm'),
+      title: Text(context.l10n.teacherGradeManageColumns),
       actions: [
         if (widget.canWrite)
           IconButton(
-            tooltip: 'Thêm cột điểm',
+            tooltip: context.l10n.teacherGradeColumnAdd,
             onPressed: busy ? null : edit,
             icon: const Icon(Icons.add),
           ),
@@ -179,7 +186,7 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
                 ? Center(
                     child: Text(
                       widget.canWrite
-                          ? 'Chưa có cột điểm. Thêm cột để bắt đầu.'
+                          ? context.l10n.teacherGradeColumnsEmpty
                           : 'Chưa có cột điểm.',
                     ),
                   )
@@ -191,9 +198,15 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
                         child: DataTable(
                           dataRowMaxHeight: double.infinity,
                           columns: [
-                            const DataColumn(label: Text('Cột điểm')),
-                            const DataColumn(
-                              label: Text('Thang điểm'),
+                            DataColumn(
+                              label: Text(
+                                context.l10n.teacherGradeColumnsTitle,
+                              ),
+                            ),
+                            DataColumn(
+                              label: Text(
+                                context.l10n.teacherGradeFieldMaxScore,
+                              ),
                               numeric: true,
                             ),
                             const DataColumn(
@@ -201,7 +214,9 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
                               numeric: true,
                             ),
                             if (widget.canWrite)
-                              const DataColumn(label: Text('Thao tác')),
+                              DataColumn(
+                                label: Text(context.l10n.teacherOutlineActions),
+                              ),
                           ],
                           rows: [
                             for (final (index, column) in columns.indexed)
@@ -220,31 +235,47 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
                                   if (widget.canWrite)
                                     DataCell(
                                       PopupMenuButton<String>(
-                                        tooltip:
-                                            'Thao tác cột ${column['name']}',
+                                        tooltip: context.l10n
+                                            .teacherGradeColumnActions(
+                                              '${column['name']}',
+                                            ),
                                         enabled: !busy,
                                         onSelected: (action) =>
                                             change(action, index, columns),
                                         itemBuilder: (_) => [
-                                          const PopupMenuItem(
+                                          PopupMenuItem(
                                             value: 'edit',
-                                            child: Text('Sửa cột'),
+                                            child: Text(
+                                              context
+                                                  .l10n
+                                                  .teacherGradeColumnEdit,
+                                            ),
                                           ),
                                           PopupMenuItem(
                                             value: 'up',
                                             enabled: index > 0,
-                                            child: const Text('Di chuyển lên'),
+                                            child: Text(
+                                              context
+                                                  .l10n
+                                                  .teacherGradeColumnMoveUp,
+                                            ),
                                           ),
                                           PopupMenuItem(
                                             value: 'down',
                                             enabled: index < columns.length - 1,
-                                            child: const Text(
-                                              'Di chuyển xuống',
+                                            child: Text(
+                                              context
+                                                  .l10n
+                                                  .teacherGradeColumnMoveDown,
                                             ),
                                           ),
-                                          const PopupMenuItem(
+                                          PopupMenuItem(
                                             value: 'delete',
-                                            child: Text('Xóa cấu hình cột'),
+                                            child: Text(
+                                              context
+                                                  .l10n
+                                                  .teacherGradeColumnDelete,
+                                            ),
                                           ),
                                         ],
                                       ),

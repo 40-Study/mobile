@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Card hiển thị thông tin session/buổi học và progress
@@ -55,17 +56,18 @@ class SessionInfoCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
                 child: Text(
-                  'Buổi $sessionNumber',
-                  style: TextStyle(
+                  AppLocalizations.of(
+                    context,
+                  )!.studentSessionNumber(sessionNumber),
+                  style: tt.labelMedium?.copyWith(
                     color: cs.primary,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
                   ),
                 ),
               ),
               const Spacer(),
               Text(
-                'Tiến độ bài học',
+                AppLocalizations.of(context)!.lessonProgress,
                 style: tt.labelSmall?.copyWith(color: cs.slate500),
               ),
               const SizedBox(width: 6),

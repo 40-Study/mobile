@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Section chuẩn bị trước buổi học (Tài liệu + Checklist)
@@ -15,6 +16,7 @@ class SessionPreparationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -26,18 +28,21 @@ class SessionPreparationSection extends StatelessWidget {
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: const [
-          BoxShadow(color: Color(0x050F172A), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x050F172A),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'CHUẨN BỊ TRƯỚC BUỔI HỌC',
+            l10n.parentSessionPrepHeader,
             style: tt.labelSmall?.copyWith(
               color: cs.slate400,
               fontWeight: FontWeight.w800,
-              fontSize: 11,
               letterSpacing: 0.6,
             ),
           ),
@@ -45,14 +50,16 @@ class SessionPreparationSection extends StatelessWidget {
 
           // Tài liệu đính kèm
           if (detail.hasMaterials)
-            ...detail.materials.map((mat) => _MaterialItem(
-                  material: mat,
-                  onDownload: () => onDownloadMaterial(mat),
-                ))
+            ...detail.materials.map(
+              (mat) => _MaterialItem(
+                material: mat,
+                onDownload: () => onDownloadMaterial(mat),
+              ),
+            )
           else
             _EmptyStateBox(
               icon: Icons.folder_open_outlined,
-              message: 'Tài liệu đính kèm: Chưa có tài liệu nào cho buổi học này.',
+              message: l10n.parentSessionNoMaterials,
             ),
           const SizedBox(height: 14),
 
@@ -62,7 +69,7 @@ class SessionPreparationSection extends StatelessWidget {
           else
             _EmptyStateBox(
               icon: Icons.assignment_outlined,
-              message: 'Nhiệm vụ chuẩn bị: Chưa có yêu cầu riêng cho buổi này.',
+              message: l10n.parentSessionNoPrepTasks,
             ),
         ],
       ),
@@ -71,17 +78,16 @@ class SessionPreparationSection extends StatelessWidget {
 }
 
 class _MaterialItem extends StatelessWidget {
-  const _MaterialItem({
-    required this.material,
-    required this.onDownload,
-  });
+  const _MaterialItem({required this.material, required this.onDownload});
 
   final SessionMaterial material;
   final VoidCallback onDownload;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -101,12 +107,11 @@ class _MaterialItem extends StatelessWidget {
               color: const Color(0xFFFEE2E2),
               borderRadius: AppRadius.borderSm,
             ),
-            child: const Text(
+            child: Text(
               'PDF',
-              style: TextStyle(
-                color: Color(0xFFDC2626),
+              style: tt.labelSmall?.copyWith(
+                color: const Color(0xFFDC2626),
                 fontWeight: FontWeight.w800,
-                fontSize: 11,
               ),
             ),
           ),
@@ -117,25 +122,24 @@ class _MaterialItem extends StatelessWidget {
               children: [
                 Text(
                   material.fileName,
-                  style: TextStyle(
-                    color: cs.slate900,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
+                  style: tt.titleSmall?.copyWith(color: cs.slate900),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${material.fileSize} • ${material.uploadTime}',
-                  style: TextStyle(color: cs.slate500, fontSize: 11),
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.slate500,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ],
             ),
           ),
           IconButton(
             icon: Icon(Icons.download_rounded, color: cs.blue600, size: 20),
-            tooltip: 'Tải về',
+            tooltip: l10n.parentSessionDownload,
             onPressed: onDownload,
           ),
         ],
@@ -152,6 +156,7 @@ class _ChecklistItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final isTask = item.type == ChecklistItemType.task;
 
     return Padding(
@@ -161,19 +166,32 @@ class _ChecklistItem extends StatelessWidget {
         children: [
           if (isTask)
             item.isCompleted
-                ? const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF16A34A))
-                : const Icon(Icons.schedule_rounded, size: 18, color: Color(0xFFD97706))
+                ? const Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: Color(0xFF16A34A),
+                  )
+                : const Icon(
+                    Icons.schedule_rounded,
+                    size: 18,
+                    color: Color(0xFFD97706),
+                  )
           else
-            const Icon(Icons.backpack_outlined, size: 18, color: Color(0xFF2563EB)),
+            const Icon(
+              Icons.backpack_outlined,
+              size: 18,
+              color: Color(0xFF2563EB),
+            ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               item.title,
-              style: TextStyle(
+              style: tt.bodyMedium?.copyWith(
                 color: cs.slate700,
-                fontSize: 13,
                 height: 1.4,
-                fontWeight: item.isCompleted ? FontWeight.w500 : FontWeight.w600,
+                fontWeight: item.isCompleted
+                    ? FontWeight.w500
+                    : FontWeight.w600,
               ),
             ),
           ),
@@ -185,15 +203,13 @@ class _ChecklistItem extends StatelessWidget {
 
 /// Section video bài giảng xem lại (Recording)
 class SessionRecordingVideoSection extends StatelessWidget {
-  const SessionRecordingVideoSection({
-    super.key,
-    required this.detail,
-  });
+  const SessionRecordingVideoSection({super.key, required this.detail});
 
   final ParentSessionDetail detail;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final analysis = detail.completedAnalysis;
@@ -207,7 +223,11 @@ class SessionRecordingVideoSection extends StatelessWidget {
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: const [
-          BoxShadow(color: Color(0x050F172A), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x050F172A),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -218,11 +238,10 @@ class SessionRecordingVideoSection extends StatelessWidget {
               Icon(Icons.videocam_outlined, size: 18, color: cs.primary),
               const SizedBox(width: 8),
               Text(
-                'VIDEO BÀI GIẢNG XEM LẠI',
+                l10n.parentSessionRecordingHeader,
                 style: tt.labelSmall?.copyWith(
                   color: cs.slate400,
                   fontWeight: FontWeight.w800,
-                  fontSize: 11,
                   letterSpacing: 0.6,
                 ),
               ),
@@ -254,25 +273,28 @@ class SessionRecordingVideoSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    bottom: 10,
-                    right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.75),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        analysis?.recordingDuration ?? '48 phút',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                  if (analysis?.recordingDuration != null)
+                    Positioned(
+                      bottom: 10,
+                      right: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.75),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          analysis!.recordingDuration!,
+                          style: tt.labelSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -280,22 +302,24 @@ class SessionRecordingVideoSection extends StatelessWidget {
             Text(
               detail.session.lessonTopic.isNotEmpty
                   ? detail.session.lessonTopic
-                  : 'Ghi hình buổi học',
-              style: TextStyle(
+                  : l10n.parentSessionRecordingFallbackTitle,
+              style: tt.titleSmall?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w700,
-                fontSize: 13.5,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Video chất lượng 1080p · Lưu trữ 30 ngày trong hồ sơ',
-              style: TextStyle(color: cs.slate500, fontSize: 11.5),
+              l10n.parentSessionRecordingQuality,
+              style: tt.labelSmall?.copyWith(
+                color: cs.slate500,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ] else
             _EmptyStateBox(
               icon: Icons.videocam_off_outlined,
-              message: 'Chưa có video ghi hình cho buổi học này.',
+              message: l10n.parentSessionNoRecording,
             ),
         ],
       ),
@@ -305,21 +329,19 @@ class SessionRecordingVideoSection extends StatelessWidget {
 
 /// Card gợi ý đồng hành cùng con (Parent Guidance)
 class SessionParentGuidanceCard extends StatelessWidget {
-  const SessionParentGuidanceCard({
-    super.key,
-    required this.detail,
-  });
+  const SessionParentGuidanceCard({super.key, required this.detail});
 
   final ParentSessionDetail detail;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
 
     if (!detail.hasGuidance) {
       return _EmptyStateBox(
         icon: Icons.lightbulb_outline,
-        message: 'Gợi ý đồng hành: Chưa có lưu ý đặc biệt từ giáo viên.',
+        message: l10n.parentSessionNoGuidance,
       );
     }
 
@@ -331,7 +353,11 @@ class SessionParentGuidanceCard extends StatelessWidget {
         borderRadius: AppRadius.borderLg,
         border: Border.all(color: const Color(0xFFDCFCE7)),
         boxShadow: const [
-          BoxShadow(color: Color(0x050F172A), blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x050F172A),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -339,14 +365,17 @@ class SessionParentGuidanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline_rounded, color: Color(0xFF16A34A), size: 20),
+              const Icon(
+                Icons.lightbulb_outline_rounded,
+                color: Color(0xFF16A34A),
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
-                'Gợi ý đồng hành cùng con',
+                l10n.parentSessionGuidanceTitle,
                 style: tt.titleSmall?.copyWith(
                   color: const Color(0xFF14532D),
                   fontWeight: FontWeight.w700,
-                  fontSize: 14,
                 ),
               ),
             ],
@@ -354,9 +383,8 @@ class SessionParentGuidanceCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             detail.parentGuidance!,
-            style: const TextStyle(
-              color: Color(0xFF166534),
-              fontSize: 13,
+            style: tt.bodyMedium?.copyWith(
+              color: const Color(0xFF166534),
               height: 1.45,
             ),
           ),
@@ -367,10 +395,7 @@ class SessionParentGuidanceCard extends StatelessWidget {
 }
 
 class _EmptyStateBox extends StatelessWidget {
-  const _EmptyStateBox({
-    required this.icon,
-    required this.message,
-  });
+  const _EmptyStateBox({required this.icon, required this.message});
 
   final IconData icon;
   final String message;
@@ -378,6 +403,7 @@ class _EmptyStateBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Container(
       width: double.infinity,
@@ -394,9 +420,8 @@ class _EmptyStateBox extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: TextStyle(
+              style: tt.bodySmall?.copyWith(
                 color: cs.slate500,
-                fontSize: 12,
                 fontStyle: FontStyle.italic,
               ),
             ),

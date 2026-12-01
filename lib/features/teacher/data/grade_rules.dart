@@ -1,3 +1,6 @@
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
+
 const teacherGradeTypes = [
   'assignment',
   'quiz',
@@ -8,7 +11,11 @@ const teacherGradeTypes = [
   'project',
   'other',
 ];
-String? teacherScoreError(String score, dynamic maxScore) {
+String? teacherScoreError(
+  String score,
+  dynamic maxScore, {
+  AppLocalizations? l10n,
+}) {
   final value = num.tryParse(score.trim());
   final max = num.tryParse('$maxScore');
   if (value == null ||
@@ -18,7 +25,7 @@ String? teacherScoreError(String score, dynamic maxScore) {
       max <= 0 ||
       value < 0 ||
       value > max) {
-    return 'Điểm phải từ 0 đến $maxScore.';
+    return teacherL10n(l10n).teacherScoreRange('$maxScore');
   }
   return null;
 }

@@ -13,29 +13,6 @@ Widget _host(Widget child, {Locale locale = const Locale('vi')}) => MaterialApp(
 );
 
 void main() {
-  group('AbsenceRequestBottomSheet', () {
-    testWidgets('should disable submit and never claim request was sent', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          const AbsenceRequestBottomSheet(
-            childName: 'Minh',
-            sessionTime: '18:00 - 19:30',
-          ),
-        ),
-      );
-
-      final button = tester.widget<FilledButton>(find.byType(FilledButton));
-      expect(button.onPressed, isNull);
-      expect(find.text('Gửi thông báo (Chưa khả dụng)'), findsOneWidget);
-
-      await tester.tap(find.byType(FilledButton), warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Đã gửi'), findsNothing);
-    });
-  });
-
   group('TeacherChatBottomSheet', () {
     testWidgets('should disable chat and not show fake opening message', (
       tester,
@@ -55,6 +32,24 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('Đang mở hộp thoại chat'), findsNothing);
+    });
+
+    testWidgets('should call onMessage when teacher can be messaged', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _host(
+          TeacherChatBottomSheet(
+            teacher: const TeacherDetailInfo(fullName: 'Cô Lan'),
+            onMessage: () => taps++,
+          ),
+        ),
+      );
+
+      expect(find.text('Trò chuyện (Chưa khả dụng)'), findsNothing);
+      await tester.tap(find.text('Trò chuyện'));
+      expect(taps, 1);
     });
   });
 

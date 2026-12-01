@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thẻ gợi ý bắt đầu học khi học sinh chưa có enrollment nào đang học dở
@@ -58,7 +59,7 @@ class ExploreCoursesCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Bắt đầu học ngay!',
+                        AppLocalizations.of(context)!.studentHomeExploreTitle,
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -66,10 +67,10 @@ class ExploreCoursesCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Khám phá khóa học & bài giảng dành cho bạn',
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.slate500,
-                        ),
+                        AppLocalizations.of(
+                          context,
+                        )!.studentHomeExploreSubtitle,
+                        style: tt.bodySmall?.copyWith(color: cs.slate500),
                       ),
                     ],
                   ),

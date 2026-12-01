@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
@@ -30,11 +31,11 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
   @override
   bool get wantKeepAlive => true;
 
-  static const _statuses = {
-    '': 'Tất cả',
-    'active': 'Đang hoạt động',
-    'draft': 'Nháp',
-    'archived': 'Lưu trữ',
+  Map<String, String> get _statuses => {
+    '': context.l10n.all,
+    'active': context.l10n.teacherStatusActive,
+    'draft': context.l10n.teacherClassesFilterDraft,
+    'archived': context.l10n.teacherClassesFilterArchived,
   };
   late Future<List<TeacherClassData>> _future;
   final _scrollController = ScrollController();
@@ -171,7 +172,7 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
                   spacing: AppSpacing.sm,
                   children: [
                     ChoiceChip(
-                      label: const Text('Được phân công'),
+                      label: Text(context.l10n.teacherClassesAssigned),
                       selected: !managed,
                       onSelected: (_) => update(() => managed = false),
                     ),
@@ -183,7 +184,7 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
                   ],
                 ),
                 AppSpacing.vGap8,
-                const Text('Trạng thái'),
+                Text(context.l10n.status),
                 Wrap(
                   spacing: AppSpacing.sm,
                   children: [
@@ -198,7 +199,7 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
                 AppSpacing.vGap12,
                 FilledButton(
                   onPressed: () => Navigator.pop(context, (managed, status)),
-                  child: const Text('Áp dụng'),
+                  child: Text(context.l10n.teacherAttendanceApply),
                 ),
               ],
             ),
@@ -221,7 +222,7 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
       controller: _searchController,
       onChanged: (value) => setState(() => _search = value),
       decoration: InputDecoration(
-        labelText: 'Tìm lớp',
+        labelText: context.l10n.teacherClassesSearch,
         prefixIcon: const Icon(Icons.search),
         suffixIcon: _search.isEmpty
             ? null
@@ -240,7 +241,9 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
       icon: const Icon(Icons.filter_list),
       label: const Text('Lọc'),
     );
-    final scope = _managed ? 'Lớp có quyền xem' : 'Được phân công';
+    final scope = _managed
+        ? 'Lớp có quyền xem'
+        : context.l10n.teacherClassesAssigned;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -336,11 +339,13 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
                       ? 'Không tìm thấy lớp phù hợp'
                       : 'Chưa có lớp',
                   message: _hasFilter
-                      ? 'Thử từ khóa khác hoặc xóa bộ lọc để xem thêm lớp.'
+                      ? context.l10n.teacherClassesNotFoundMessage
                       : _managed
                       ? 'Bạn chưa có lớp có thể xem tại nơi làm việc này.'
                       : 'Bạn chưa được phân công lớp tại nơi làm việc này.',
-                  actionLabel: _hasFilter ? 'Xóa bộ lọc' : null,
+                  actionLabel: _hasFilter
+                      ? context.l10n.teacherClassesClearFilters
+                      : null,
                   onAction: _hasFilter ? _clearFilters : null,
                 );
               final row = classes[index - 1];

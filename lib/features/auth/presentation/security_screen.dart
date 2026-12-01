@@ -6,6 +6,7 @@ import 'package:study/features/auth/bloc/security/security_cubit.dart';
 import 'package:study/features/auth/bloc/security/security_state.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/presentation/change_password_screen.dart';
+import 'package:study/features/auth/presentation/utils/auth_error_text.dart';
 import 'package:study/features/auth/presentation/widgets/security/widgets.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -214,9 +215,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
       );
     }
     if (state is SecurityFailure) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(state.message)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(authErrorText(l10n, state.reason))),
+      );
     }
   }
 

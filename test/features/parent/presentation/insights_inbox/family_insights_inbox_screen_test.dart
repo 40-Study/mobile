@@ -5,12 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
-import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/insights_inbox/family_insights_inbox_bloc.dart';
 import 'package:study/features/parent/bloc/insights_inbox/family_insights_inbox_event.dart';
 import 'package:study/features/parent/bloc/insights_inbox/family_insights_inbox_state.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/features/parent/presentation/insights_inbox/widgets/insight_card_item.dart';
 import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
 import 'package:study/features/parent/repository/family_insights_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
@@ -30,9 +32,45 @@ FamilyInsightItem _insight({bool isPreview = true}) => FamilyInsightItem(
   title: 'Tiến bộ',
   description: 'Mô tả',
   actionLabel: 'Xem chi tiết',
-  // Nút khen chỉ render trong streak section
   streakInfo: const InsightStreakInfo(currentDays: 3, activeDayLabels: ['T2']),
   isPreview: isPreview,
+);
+
+const _realInsight = FamilyInsightItem(
+  id: 'insight-c1-week',
+  childId: 'c1',
+  childName: 'An Nguyễn Hoàng Bảo Ngọc',
+  className: '6A',
+  subjectOrSkill: '',
+  category: FamilyInsightCategory.attention,
+  timeAgoText: '',
+  title: '',
+  description: 'Có 1 bài tập đã quá hạn.',
+  period: FamilyInsightPeriod.week,
+  metrics: [
+    InsightMetric(
+      kind: InsightMetricKind.averageScore,
+      label: '',
+      value: '80%',
+      delta: '+10',
+    ),
+    InsightMetric(
+      kind: InsightMetricKind.submittedCount,
+      label: '',
+      value: '3',
+    ),
+    InsightMetric(
+      kind: InsightMetricKind.overdueCount,
+      label: '',
+      value: '1',
+      isPositive: false,
+    ),
+    InsightMetric(
+      kind: InsightMetricKind.attendanceRate,
+      label: '',
+      value: '—',
+    ),
+  ],
 );
 
 void main() {
@@ -60,22 +98,47 @@ void main() {
       WidgetTester tester,
       FamilyInsightItem item, {
       Locale locale = const Locale('vi'),
+      Size size = const Size(1080, 4000),
+      double textScale = 1,
     }) async {
-      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       when(
         () => insightsRepo.getInsights(childId: any(named: 'childId')),
-      ).thenAnswer((_) async => [item]);
+      ).thenAnswer((_) async => ApiResult.success([item]));
       await tester.pumpWidget(
         MaterialApp(
           locale: locale,
           supportedLocales: appSupportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: const FamilyInsightsInboxScreen(),
         ),
       );
       await tester.pumpAndSettle();
+    }
+
+    for (final width in [320.0, 1024.0]) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('should lay out 4 metrics at ${width.toInt()}px x$scale', (
+          tester,
+        ) async {
+          await pump(
+            tester,
+            _realInsight,
+            size: Size(width, 3000),
+            textScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.text('Bài quá hạn'), findsOneWidget);
+        });
+      }
     }
 
     testWidgets('should render parent strings in English for en locale', (
@@ -84,109 +147,82 @@ void main() {
       await pump(tester, _insight(), locale: const Locale('en'));
 
       expect(find.text('Breakthrough progress'), findsOneWidget);
-      expect(find.text('Simulate praise for An'), findsOneWidget);
-      expect(find.text('Tiến bộ vượt bậc'), findsNothing);
-      expect(find.textContaining('Mô phỏng lời khen'), findsNothing);
-    });
-
-    testWidgets('should wait for repository before showing success', (
-      tester,
-    ) async {
-      final completer = Completer<void>();
-      when(
-        () => insightsRepo.sendEncouragement('i1'),
-      ).thenAnswer((_) => completer.future);
-      await pump(tester, _insight());
-
-      await tester.tap(find.textContaining('Mô phỏng lời khen cho An'));
-      await tester.pump();
-
-      expect(find.textContaining('Đã gửi lời khen'), findsNothing);
-      expect(find.text('Đang mô phỏng lời khen...'), findsOneWidget);
-
-      completer.complete();
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Đã gửi lời khen'), findsNothing);
-      expect(find.text('Đã mô phỏng lời khen'), findsNWidgets(2));
-    });
-
-    for (final completesDuringRefresh in [true, false]) {
-      testWidgets(
-        'should keep mutation across refresh (during=$completesDuringRefresh)',
-        (tester) async {
-          final send = Completer<void>();
-          final refresh = Completer<List<FamilyInsightItem>>();
-          when(
-            () => insightsRepo.sendEncouragement('i1'),
-          ).thenAnswer((_) => send.future);
-          await pump(tester, _insight());
-          final simulate = find.text('Mô phỏng lời khen cho An');
-          final bloc = tester.element(simulate).read<FamilyInsightsInboxBloc>();
-          when(
-            () => insightsRepo.getInsights(),
-          ).thenAnswer((_) => refresh.future);
-
-          await tester.tap(simulate);
-          await tester.pump();
-          bloc.add(const FamilyInsightsInboxRefreshed());
-          await tester.pump();
-
-          if (completesDuringRefresh) {
-            send.complete();
-            await tester.pump();
-          }
-
-          // Stale snapshot chưa có kết quả simulation.
-          refresh.complete([_insight()]);
-          await tester.pump();
-
-          if (!completesDuringRefresh) {
-            expect(find.text('Đang mô phỏng lời khen...'), findsOneWidget);
-            bloc.add(const FamilyInsightsInboxSendEncouraged('i1'));
-            await tester.pump();
-            send.complete();
-          }
-
-          await tester.pumpAndSettle();
-          expect(
-            find.widgetWithText(OutlinedButton, 'Đã mô phỏng lời khen'),
-            findsOneWidget,
-          );
-          verify(() => insightsRepo.sendEncouragement('i1')).called(1);
-        },
-      );
-    }
-
-    testWidgets('should show failure instead of success when repo throws', (
-      tester,
-    ) async {
-      when(
-        () => insightsRepo.sendEncouragement('i1'),
-      ).thenThrow(UnsupportedError('x'));
-      await pump(tester, _insight());
-
-      final simulate = find.text('Mô phỏng lời khen cho An');
-      final bloc = tester.element(simulate).read<FamilyInsightsInboxBloc>();
-      await tester.tap(simulate);
-      await tester.pumpAndSettle();
       expect(
-        (bloc.state as FamilyInsightsInboxSuccess).encourageFailure,
-        isA<Failure>(),
-      );
-
-      expect(find.textContaining('Đã gửi lời khen'), findsNothing);
-      expect(
-        find.text('Tính năng gửi lời khen chưa khả dụng.'),
+        find.text('Weekly learning trends for each child'),
         findsOneWidget,
       );
-      expect(find.text('Đã gửi lời khích lệ'), findsNothing);
+      expect(find.text('Tiến bộ vượt bậc'), findsNothing);
+    });
+
+    // Không có API gửi động viên => ẩn hẳn nút, kể cả dữ liệu demo
+    for (final isPreview in [true, false]) {
+      testWidgets('should hide encouragement button (preview=$isPreview)', (
+        tester,
+      ) async {
+        await pump(tester, _insight(isPreview: isPreview));
+
+        expect(find.textContaining('lời khen'), findsNothing);
+        expect(find.byIcon(Icons.favorite_rounded), findsNothing);
+      });
+    }
+
+    testWidgets('should render 4 real metrics with child name', (tester) async {
+      await pump(
+        tester,
+        const FamilyInsightItem(
+          id: 'insight-c1-week',
+          childId: 'c1',
+          childName: 'An',
+          className: '6A',
+          subjectOrSkill: '',
+          category: FamilyInsightCategory.attention,
+          timeAgoText: '',
+          title: '',
+          description: 'Có 1 bài tập đã quá hạn.',
+          period: FamilyInsightPeriod.week,
+          metrics: [
+            InsightMetric(
+              kind: InsightMetricKind.averageScore,
+              label: '',
+              value: '80%',
+              delta: '+10',
+            ),
+            InsightMetric(
+              kind: InsightMetricKind.submittedCount,
+              label: '',
+              value: '3',
+            ),
+            InsightMetric(
+              kind: InsightMetricKind.overdueCount,
+              label: '',
+              value: '1',
+              isPositive: false,
+            ),
+            InsightMetric(
+              kind: InsightMetricKind.attendanceRate,
+              label: '',
+              value: '—',
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('An • 6A'), findsOneWidget);
+      expect(find.text('Điểm TB'), findsOneWidget);
+      expect(find.text('Bài đã nộp'), findsOneWidget);
+      expect(find.text('Bài quá hạn'), findsOneWidget);
+      expect(find.text('Chuyên cần'), findsOneWidget);
+      expect(find.text('Có 1 bài tập đã quá hạn.'), findsOneWidget);
+      // Không còn badge "chưa đọc" vì không có trạng thái đọc trên server
+      expect(find.text('1'), findsOneWidget);
     });
 
     testWidgets('should show load fallback for unavailable inbox', (
       tester,
     ) async {
-      when(() => insightsRepo.getInsights()).thenThrow(UnsupportedError('x'));
+      when(
+        () => insightsRepo.getInsights(),
+      ).thenAnswer((_) async => const ApiResult.failure(ServerFailure()));
       await tester.pumpWidget(
         const MaterialApp(
           locale: Locale('vi'),
@@ -199,56 +235,54 @@ void main() {
 
       expect(find.text('Không thể tải phân tích học tập'), findsOneWidget);
       expect(find.text('Vui lòng thử lại.'), findsOneWidget);
-      expect(find.text('Tính năng gửi lời khen chưa khả dụng.'), findsNothing);
+    });
+
+    testWidgets('should show network message for NetworkFailure', (
+      tester,
+    ) async {
+      when(
+        () => insightsRepo.getInsights(),
+      ).thenAnswer((_) async => const ApiResult.failure(NetworkFailure()));
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: FamilyInsightsInboxScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Vui lòng thử lại.'), findsNothing);
+      expect(find.text('Không thể tải phân tích học tập'), findsOneWidget);
     });
 
     testWidgets('should retain cards and show refresh fallback on failure', (
       tester,
     ) async {
       await pump(tester, _insight());
-      final refresh = Completer<List<FamilyInsightItem>>();
+      final refresh = Completer<ApiResult<List<FamilyInsightItem>>>();
       when(() => insightsRepo.getInsights()).thenAnswer((_) => refresh.future);
       final bloc =
-          tester
-              .element(find.text('Mô phỏng lời khen cho An'))
-              .read<FamilyInsightsInboxBloc>()
+          tester.element(find.text('Mô tả')).read<FamilyInsightsInboxBloc>()
             ..add(const FamilyInsightsInboxRefreshed());
       await tester.pump();
       expect((bloc.state as FamilyInsightsInboxSuccess).isRefreshing, isTrue);
-      expect(find.text('Mô phỏng lời khen cho An'), findsOneWidget);
+      expect(find.text('Mô tả'), findsOneWidget);
       expect(
         find.text('Không thể làm mới hộp thư. Vui lòng thử lại.'),
         findsNothing,
       );
 
-      refresh.completeError(UnsupportedError('x'));
+      refresh.complete(const ApiResult.failure(ServerFailure()));
       await tester.pumpAndSettle();
 
       expect((bloc.state as FamilyInsightsInboxSuccess).isRefreshing, isFalse);
-      expect(find.text('Mô phỏng lời khen cho An'), findsOneWidget);
+      expect(find.text('Mô tả'), findsOneWidget);
       expect(
         find.text('Không thể làm mới hộp thư. Vui lòng thử lại.'),
         findsOneWidget,
       );
-      expect(find.text('Tính năng gửi lời khen chưa khả dụng.'), findsNothing);
-    });
-
-    testWidgets('should disable encourage for non-preview insight', (
-      tester,
-    ) async {
-      await pump(tester, _insight(isPreview: false));
-
-      final button = find.widgetWithText(
-        FilledButton,
-        'Gửi lời khen An (Chưa khả dụng)',
-      );
-      expect(button, findsOneWidget);
-      expect(tester.widget<FilledButton>(button).onPressed, isNull);
-
-      await tester.tap(button);
-      await tester.pumpAndSettle();
-      verifyNever(() => insightsRepo.sendEncouragement(any()));
-      expect(find.textContaining('Đã gửi lời khen'), findsNothing);
     });
 
     testWidgets('should not fake opening insight action link', (tester) async {
@@ -258,6 +292,28 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
+  group('insightRangeText', () {
+    // Backend trả [from, to) theo nửa đêm VN dưới dạng UTC (17:00Z)
+    test('should use VN calendar days regardless of device timezone', () {
+      expect(
+        insightRangeText(
+          DateTime.utc(2026, 11, 22, 17),
+          DateTime.utc(2026, 11, 29, 17),
+        ),
+        '23/11 – 29/11',
+      );
+    });
+
+    test('should give same result for equivalent local instant', () {
+      final from = DateTime.utc(2026, 11, 22, 17);
+      final to = DateTime.utc(2026, 11, 29, 17);
+      expect(
+        insightRangeText(from.toLocal(), to.toLocal()),
+        insightRangeText(from, to),
+      );
     });
   });
 }

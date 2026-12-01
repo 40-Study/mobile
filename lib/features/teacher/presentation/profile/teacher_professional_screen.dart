@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -34,17 +35,24 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   bool _dirty = false;
   bool _saving = false;
   Object? _error;
-  static const _labels = {
-    'specialization': 'Chuyên môn',
-    'education': 'Trình độ học vấn',
-    'experience_years': 'Số năm kinh nghiệm',
-    'department': 'Bộ môn',
-    'certificate_info': 'Thông tin chứng chỉ',
+  static const _fieldKeys = [
+    'specialization',
+    'education',
+    'experience_years',
+    'department',
+    'certificate_info',
+  ];
+  Map<String, String> get _labels => {
+    'specialization': context.l10n.teacherFieldSpecialization,
+    'education': context.l10n.teacherFieldEducationLevel,
+    'experience_years': context.l10n.teacherFieldExperienceYears,
+    'department': context.l10n.teacherFieldDepartment,
+    'certificate_info': context.l10n.teacherFieldCertificateInfo,
   };
   @override
   void initState() {
     super.initState();
-    for (final key in _labels.keys) {
+    for (final key in _fieldKeys) {
       _controllers[key] = TextEditingController(
         text: '${widget.application[key] ?? ''}',
       );
@@ -104,16 +112,16 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hồ sơ chưa lưu'),
-        content: const Text('Bỏ thay đổi và quay lại?'),
+        title: Text(context.l10n.teacherProfessionalUnsavedTitle),
+        content: Text(context.l10n.teacherDiscardChangesPrompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tiếp tục chỉnh'),
+            child: Text(context.l10n.teacherKeepEditing),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Bỏ thay đổi'),
+            child: Text(context.l10n.teacherDiscardChanges),
           ),
         ],
       ),
@@ -133,7 +141,7 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
       if (!didPop) _leave();
     },
     child: Scaffold(
-      appBar: AppBar(title: const Text('Hồ sơ nghề nghiệp')),
+      appBar: AppBar(title: Text(context.l10n.teacherProfessionalTitle)),
       body: Column(
         children: [
           Expanded(
@@ -146,10 +154,7 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
                 padding: AppSpacing.paddingLg,
                 children: [
                   if (widget.application.isEmpty)
-                    const Text(
-                      'Hoàn thiện thông tin chuyên môn để gửi hồ sơ '
-                      'xét duyệt giáo viên.',
-                    ),
+                    Text(context.l10n.teacherProfessionalIntro),
                   if (widget.application['approval_status'] == 'rejected')
                     const TeacherSurface(
                       showShadow: false,
@@ -192,10 +197,10 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
                     onPressed: _saving ? null : _save,
                     child: Text(
                       _saving
-                          ? 'Đang lưu…'
+                          ? context.l10n.teacherSaving
                           : widget.application.isEmpty
-                          ? 'Gửi hồ sơ'
-                          : 'Lưu hồ sơ',
+                          ? context.l10n.teacherProfessionalSubmit
+                          : context.l10n.teacherProfessionalSave,
                     ),
                   ),
                 ],
@@ -230,10 +235,10 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
         validator: (value) {
           final text = value?.trim() ?? '';
           if (required && text.isEmpty) {
-            return 'Vui lòng bổ sung thông tin này.';
+            return context.l10n.teacherProfessionalFieldRequired;
           }
           if (isYears && text.isNotEmpty && (int.tryParse(text) ?? -1) < 0) {
-            return 'Nhập số nguyên từ 0.';
+            return context.l10n.teacherProfessionalExperienceInvalid;
           }
           return null;
         },

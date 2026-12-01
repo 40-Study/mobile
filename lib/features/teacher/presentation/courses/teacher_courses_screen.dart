@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -49,17 +50,21 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
     _reload(reset: true);
   }
 
-  bool get _hasActiveFilters => _status.isNotEmpty || _search.text.trim().isNotEmpty;
+  bool get _hasActiveFilters =>
+      _status.isNotEmpty || _search.text.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Khóa học', style: theme.textTheme.titleMedium),
+        title: Text(
+          context.l10n.teacherNavCourses,
+          style: theme.textTheme.titleMedium,
+        ),
         actions: [
           IconButton(
-            tooltip: 'Tìm kiếm',
+            tooltip: context.l10n.drawerSearch,
             onPressed: () => setState(() => _showSearch = !_showSearch),
             icon: Icon(_showSearch ? Icons.search_off : Icons.search),
           ),
@@ -74,7 +79,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Tải lại',
+            tooltip: context.l10n.reload,
             onPressed: _reload,
             icon: const Icon(Icons.refresh),
           ),
@@ -104,7 +109,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _search.text.isNotEmpty
                             ? IconButton(
-                                tooltip: 'Xóa',
+                                tooltip: context.l10n.teacherDelete,
                                 onPressed: () {
                                   _search.clear();
                                   _reload(reset: true);
@@ -146,11 +151,13 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                           'archived',
                         ])
                           Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.sm),
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
                             child: ChoiceChip(
                               label: Text(
                                 status.isEmpty
-                                    ? 'Tất cả'
+                                    ? context.l10n.all
                                     : teacherCourseStatus(status),
                               ),
                               selected: _status == status,
@@ -198,19 +205,21 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                       return EmptyState(
                         style: EmptyStateStyle.inline,
                         title: filtered
-                            ? 'Không có khóa khớp bộ lọc'
+                            ? context.l10n.teacherCoursesEmptyFilteredTitle
                             : 'Chưa có khóa học',
                         message: filtered
-                            ? 'Thử từ khóa khác hoặc bỏ bộ lọc để xem các khóa còn lại.'
+                            ? context.l10n.teacherCoursesEmptyFilteredMessage
                             : 'Tạo khóa học trên web để bắt đầu. Khóa học luôn thuộc tài khoản cá nhân.',
-                        actionLabel: filtered ? 'Xóa bộ lọc' : null,
+                        actionLabel: filtered
+                            ? context.l10n.teacherCoursesClearFilters
+                            : null,
                         onAction: filtered ? _clearFilters : null,
                       );
                     if (index == 0)
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.md),
                         child: Text(
-                          '$total khóa học · Cá nhân',
+                          context.l10n.teacherCoursesTotalPersonal(total),
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -223,7 +232,7 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             IconButton(
-                              tooltip: 'Trang trước',
+                              tooltip: context.l10n.teacherPreviousPage,
                               onPressed: _page > 1
                                   ? () {
                                       _page--;
@@ -234,12 +243,15 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                             ),
                             Flexible(
                               child: Text(
-                                'Trang $_page · $total khóa',
+                                context.l10n.teacherCoursesPageSummary(
+                                  _page,
+                                  total,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Trang sau',
+                              tooltip: context.l10n.teacherNextPage,
                               onPressed: _page * 20 < total
                                   ? () {
                                       _page++;

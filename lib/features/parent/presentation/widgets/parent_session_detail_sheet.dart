@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Mở màn hình xem chi tiết ca học dành cho Phụ huynh.
@@ -17,15 +18,13 @@ void showParentSessionDetailSheet(
 }
 
 class ParentSessionDetailSheet extends StatelessWidget {
-  const ParentSessionDetailSheet({
-    super.key,
-    required this.session,
-  });
+  const ParentSessionDetailSheet({super.key, required this.session});
 
   final ParentScheduleSession session;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -56,12 +55,11 @@ class ParentSessionDetailSheet extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'CHI TIẾT BUỔI HỌC',
+                l10n.parentSessionSheetTitle,
                 style: tt.labelLarge?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
-                  fontSize: 14,
                 ),
               ),
               IconButton(
@@ -101,7 +99,6 @@ class ParentSessionDetailSheet extends StatelessWidget {
                   style: tt.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: cs.slate900,
-                    fontSize: 16,
                   ),
                 ),
               ),
@@ -130,7 +127,6 @@ class ParentSessionDetailSheet extends StatelessWidget {
                   style: tt.titleMedium?.copyWith(
                     color: cs.blue700,
                     fontWeight: FontWeight.w800,
-                    fontSize: 16,
                   ),
                 ),
                 const Spacer(),
@@ -159,11 +155,10 @@ class ParentSessionDetailSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'NỘI DUNG BÀI HỌC',
+                  l10n.parentSessionSheetLessonContent,
                   style: tt.labelSmall?.copyWith(
                     color: cs.slate500,
                     fontWeight: FontWeight.w700,
-                    fontSize: 11,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -171,7 +166,7 @@ class ParentSessionDetailSheet extends StatelessWidget {
                 Text(
                   session.lessonTopic.isNotEmpty
                       ? session.lessonTopic
-                      : 'Chưa cập nhật nội dung bài học',
+                      : l10n.parentSessionNoLessonContent,
                   style: tt.bodyMedium?.copyWith(
                     color: cs.slate900,
                     fontWeight: FontWeight.w600,
@@ -188,7 +183,7 @@ class ParentSessionDetailSheet extends StatelessWidget {
               Expanded(
                 child: _buildDetailTile(
                   icon: Icons.person_outline_rounded,
-                  label: 'Giáo viên',
+                  label: l10n.roleTeacher,
                   value: session.instructorName,
                   cs: cs,
                   tt: tt,
@@ -198,8 +193,8 @@ class ParentSessionDetailSheet extends StatelessWidget {
               Expanded(
                 child: _buildDetailTile(
                   icon: Icons.meeting_room_outlined,
-                  label: 'Hình thức / Phòng',
-                  value: session.roomOrPlatform ?? 'Trực tuyến',
+                  label: l10n.parentSessionSheetFormatRoom,
+                  value: session.roomOrPlatform ?? l10n.parentOnline,
                   cs: cs,
                   tt: tt,
                 ),
@@ -226,10 +221,9 @@ class ParentSessionDetailSheet extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Phụ huynh lưu ý nhắc con chuẩn bị tài liệu trước giờ học.',
+                    l10n.parentSessionSheetPrepNote,
                     style: tt.bodySmall?.copyWith(
                       color: const Color(0xFF92400E),
-                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -247,11 +241,9 @@ class ParentSessionDetailSheet extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: cs.slate900,
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.borderMd,
-                ),
+                shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
               ),
-              child: const Text('Đóng'),
+              child: Text(l10n.close),
             ),
           ),
         ],
@@ -280,14 +272,7 @@ class ParentSessionDetailSheet extends StatelessWidget {
             children: [
               Icon(icon, size: 14, color: cs.slate500),
               const SizedBox(width: 4),
-              Text(
-                label,
-                style: tt.labelSmall?.copyWith(
-                  color: cs.slate500,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              Text(label, style: tt.labelSmall?.copyWith(color: cs.slate500)),
             ],
           ),
           const SizedBox(height: 4),

@@ -43,36 +43,48 @@ void main() {
       expect(find.text('Total study time: 0 min'), findsOneWidget);
     });
 
-    testWidgets('có dữ liệu thật → vẽ biểu đồ, nhãn ngày qua l10n', (
+    testWidgets('có dữ liệu thật → nhãn ngày kết thúc ở hôm nay (giờ VN)', (
       tester,
     ) async {
       const stats = StudentStatsModel(
         totalStudyMinutes: 60,
-        weeklyStudyHours: [10, 0, 20, 0, 0, 30, 0],
+        weeklyStudyMinutes: [10, 0, 20, 0, 0, 30, 200],
       );
+      // 20:00 UTC thứ Ba = 03:00 thứ Tư giờ VN
+      final now = DateTime.utc(2026, 12, 1, 20);
       await tester.pumpWidget(
-        achievementTestApp(const LearningTrendChart(stats: stats)),
+        achievementTestApp(LearningTrendChart(stats: stats, now: now)),
       );
       expect(find.byKey(const ValueKey('learning_trend_empty')), findsNothing);
-      expect(find.text('T2'), findsOneWidget);
-      expect(find.text('CN'), findsOneWidget);
+      final labels = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(Row).last,
+              matching: find.byType(Text),
+            ),
+          )
+          .map((t) => t.data)
+          .toList();
+      expect(labels, ['T5', 'T6', 'T7', 'CN', 'T2', 'T3', 'T4']);
+      // Trục y nới theo max (200 phút), không cắt ở 150
+      expect(find.text('210 phút'), findsOneWidget);
 
       await tester.pumpWidget(
         achievementTestApp(
-          const LearningTrendChart(stats: stats),
+          LearningTrendChart(stats: stats, now: now),
           locale: const Locale('en'),
         ),
       );
       await tester.pump();
-      expect(find.text('Mon'), findsOneWidget);
-      expect(find.text('Sun'), findsOneWidget);
+      expect(find.text('Wed'), findsOneWidget);
+      expect(find.text('Thu'), findsOneWidget);
     });
 
     testWidgets('mảng rỗng cũng là trạng thái rỗng', (tester) async {
       await tester.pumpWidget(
         achievementTestApp(
           const LearningTrendChart(
-            stats: StudentStatsModel(weeklyStudyHours: []),
+            stats: StudentStatsModel(weeklyStudyMinutes: []),
           ),
         ),
       );

@@ -31,13 +31,12 @@ class InstructorStatItem extends StatelessWidget {
           AppSpacing.vGap4,
           Text(
             value,
-            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 16),
+            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           Text(
             label,
             style: tt.labelSmall?.copyWith(
               color: cs.onSurfaceVariant,
-              fontSize: 11,
               fontWeight: FontWeight.w500,
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
@@ -36,7 +37,7 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Nộp lại hồ sơ'),
+            child: Text(context.l10n.teacherApplicantResubmit),
           ),
         ],
       ),
@@ -72,9 +73,7 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
           )
           .toList();
       if (teachers.isEmpty) {
-        throw const FormatException(
-          'Quyền giáo viên chưa được cập nhật. Vui lòng thử lại hoặc đăng nhập lại.',
-        );
+        throw FormatException(context.l10n.teacherApplicantRoleNotReady);
       }
       final profile = teachers.first;
       final response = await repository.switchRole(
@@ -101,11 +100,11 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Đăng ký giảng dạy'),
+      title: Text(context.l10n.teacherApplicantTitle),
       actions: [
         IconButton(
           onPressed: _saving ? null : _reload,
-          tooltip: 'Kiểm tra cập nhật',
+          tooltip: context.l10n.teacherApplicantCheckUpdates,
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -130,7 +129,7 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
           'approved' => 'Hồ sơ đã được duyệt',
           'rejected' => 'Hồ sơ chưa được duyệt',
           'pending' => 'Hồ sơ đang được xét duyệt',
-          _ => 'Hoàn thiện hồ sơ giáo viên',
+          _ => context.l10n.teacherApplicantCompleteTitle,
         };
         final message = switch (status) {
           'pending' => 'Bạn có thể xem thông tin đã gửi và kiểm tra cập nhật.',
@@ -146,10 +145,16 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
                 'để gửi xét duyệt.',
         };
         final facts = <(String, Object?)>[
-          ('Chuyên môn', application['specialization']),
-          ('Học vấn', application['education']),
-          ('Số năm kinh nghiệm', application['experience_years']),
-          ('Bộ môn', application['department']),
+          (
+            context.l10n.teacherFieldSpecialization,
+            application['specialization'],
+          ),
+          (context.l10n.education, application['education']),
+          (
+            context.l10n.teacherFieldExperienceYears,
+            application['experience_years'],
+          ),
+          (context.l10n.teacherFieldDepartment, application['department']),
           ('Chứng chỉ', application['certificate_info']),
         ].where((fact) => '${fact.$2 ?? ''}'.trim().isNotEmpty).toList();
         return ListView(
@@ -182,7 +187,10 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
                       application['max_resubmissions'] != null) ...[
                     AppSpacing.vGap8,
                     Text(
-                      'Đã nộp lại ${application['resubmission_count']}/${application['max_resubmissions']} lần',
+                      context.l10n.teacherApplicantResubmissionCount(
+                        '${application['resubmission_count']}',
+                        '${application['max_resubmissions']}',
+                      ),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -195,18 +203,28 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
               FilledButton(
                 onPressed: _saving ? null : () => _openProfile(application),
                 child: Text(
-                  application.isEmpty ? 'Hoàn thiện hồ sơ' : 'Sửa hồ sơ',
+                  application.isEmpty
+                      ? context.l10n.teacherApplicantCompleteProfile
+                      : context.l10n.teacherApplicantEditProfile,
                 ),
               ),
             if (canResubmit)
               OutlinedButton(
                 onPressed: _saving ? null : _resubmit,
-                child: Text(_saving ? 'Đang gửi…' : 'Nộp lại hồ sơ'),
+                child: Text(
+                  _saving
+                      ? context.l10n.teacherApplicantSending
+                      : context.l10n.teacherApplicantResubmit,
+                ),
               ),
             if (status == 'approved')
               FilledButton(
                 onPressed: _saving ? null : _activate,
-                child: Text(_saving ? 'Đang cập nhật…' : 'Bắt đầu giảng dạy'),
+                child: Text(
+                  _saving
+                      ? context.l10n.teacherApplicantUpdating
+                      : context.l10n.teacherApplicantStartTeaching,
+                ),
               ),
             if (_error != null)
               Semantics(
@@ -233,7 +251,7 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
                 ),
               ),
             ],
-            const TeacherSectionTitle(title: 'Vai trò khác'),
+            TeacherSectionTitle(title: context.l10n.teacherApplicantOtherRoles),
             const TeacherRoleSwitcher(),
           ],
         );

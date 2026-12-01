@@ -2,40 +2,44 @@
 
 > Phát hiện khi nối mobile với backend `main` `72e8e6a` (30/11/2026). Mỗi mục theo mẫu báo bug của nhóm.
 > Mobile đã có cách xử lý tạm cho phần lớn mục (ghi ở dòng "Mobile hiện tại"); backend sửa xong thì mobile bỏ được workaround.
-> **Kiểm tra lại 01/12/2026** trên backend `main` `46641e2` (đã đồng bộ `origin/main`): **chưa mục nào được sửa**. Mục 7 là cấu hình môi trường: code đã hỗ trợ `MINIO_PUBLIC_ENDPOINT`, BE cần đặt biến này trên server QA.
+> **Kiểm tra lại 01/12/2026** trên backend `main` `46641e2` (đã đồng bộ `origin/main`): **chưa mục nào được sửa**.
+> **Cập nhật 01/12/2026** trên backend `main` `e54682f` (PR #174–#179): đối chiếu code + `API_DOCUMENTATION.md`, cột "Trạng thái BE" ghi mục đã sửa. Mục còn mở/một phần: 7 (môi trường QA), 10 (nháp cuộc thi), 16 (`email_*`), 21 (notification tin nhắn). Mục 7 là cấu hình môi trường: code đã hỗ trợ `MINIO_PUBLIC_ENDPOINT`, BE cần đặt biến này trên server QA.
 > Tài khoản demo (mật khẩu `Demo@123`): `student1@demo.com` (Học sinh), `teacher1@demo.com` (Giáo viên).
 
 **Mức ưu tiên:** 🔴 Cao (sai dữ liệu / riêng tư) · 🟠 Trung bình (sai contract, mobile phải đoán) · 🟢 Thấp (thiếu dữ liệu / đề xuất)
 
-| # | Mức | Tiêu đề | Khu vực |
-|---|---|---|---|
-| 1 | 🔴 | Hồ sơ công khai vẫn trả họ tên thật khi hồ sơ riêng tư hoặc đã chọn ẩn tên | Gamification / Riêng tư |
-| 2 | 🔴 | Vẫn cấp token vào phòng cho buổi livestream đã kết thúc | Livestream |
-| 3 | 🔴 | Cấp độ và % tiến độ cấp không bao giờ được cập nhật | Gamification |
-| 4 | 🟠 | API vào phòng livestream trả 500 kèm chuỗi lỗi thay vì mã lỗi | Livestream |
-| 5 | 🟠 | Bảng xếp hạng cuộc thi không trả `user_id` | Cuộc thi |
-| 6 | 🟠 | Không xem được cuộc thi theo id, chỉ theo slug | Cuộc thi |
-| 7 | 🟠 | Link tải tài liệu bài học là `http://localhost:9000` | Tài liệu bài học / MinIO |
-| 8 | 🟠 | `pending_assignments` vẫn tính bài đã nộp nhưng chưa chấm | Bài tập lớp |
-| 9 | 🟠 | Lỗi 403 khi viết đánh giá không có mã để phân biệt nguyên nhân | Đánh giá khoá học |
-| 10 | 🟢 | Bài thi cuộc thi không khôi phục được đáp án đang làm | Cuộc thi |
-| 11 | 🟢 | Thiếu số giờ học theo tuần trong thống kê học sinh | Gamification |
-| 12 | 🟢 | `/me/assignments` không trả tên lớp | Bài tập lớp |
-| 13 | 🟢 | Danh sách diễn đàn không trả trạng thái vote của người đang xem | Diễn đàn |
-| 14 | 🟢 | Không có API đánh giá theo giảng viên | Hồ sơ giảng viên |
-| 15 | 🟢 | Tìm kiếm chỉ trả khoá học, không có bài học / quiz | Tìm kiếm |
-| 16 | 🟢 | Cài đặt thông báo được lưu nhưng không được áp dụng khi gửi | Thông báo |
-| 17 | 🟠 | Chứng chỉ không bao giờ có `certificate_url` (không tải/in được PDF) | Chứng chỉ |
-| 18 | 🟠 | Push chat livestream thiếu người gửi; không có sự kiện ghim/xoá | Livestream |
-| 19 | 🔴 | Tên người tham gia livestream do client tự khai, giả mạo được | Livestream / Bảo mật |
-| 20 | 🟠 | Khoá bảng trắng chặn cả sự kiện của giáo viên | Livestream |
-| 21 | 🟠 | Tin nhắn mới không phát lên kênh cá nhân `user:<id>` | Tin nhắn |
-| 22 | 🟢 | Tin nhắn: không gửi được ảnh/tệp; bỏ reaction emoji trên path có thể không khớp | Tin nhắn |
-| 23 | 🟢 | Lỗi nhóm học không có `code`; thiếu API huỷ yêu cầu tham gia | Nhóm |
+| # | Mức | Tiêu đề | Khu vực | Trạng thái BE |
+|---|---|---|---|---|
+| 1 | 🔴 | Hồ sơ công khai vẫn trả họ tên thật khi hồ sơ riêng tư hoặc đã chọn ẩn tên | Gamification / Riêng tư | ✅ Đã sửa (PR #177) |
+| 2 | 🔴 | Vẫn cấp token vào phòng cho buổi livestream đã kết thúc | Livestream | ✅ Đã sửa (PR #175) |
+| 3 | 🔴 | Cấp độ và % tiến độ cấp không bao giờ được cập nhật | Gamification | ✅ Đã sửa (PR #177) |
+| 4 | 🟠 | API vào phòng livestream trả 500 kèm chuỗi lỗi thay vì mã lỗi | Livestream | ✅ Đã sửa (PR #175) |
+| 5 | 🟠 | Bảng xếp hạng cuộc thi không trả `user_id` | Cuộc thi | ✅ Đã sửa (PR #177) |
+| 6 | 🟠 | Không xem được cuộc thi theo id, chỉ theo slug | Cuộc thi | ✅ Đã sửa (PR #177) |
+| 7 | 🟠 | Link tải tài liệu bài học là `http://localhost:9000` | Tài liệu bài học / MinIO | ⚙️ Môi trường: code + tài liệu `MINIO_PUBLIC_ENDPOINT` (PR #177); QA cần đặt biến |
+| 8 | 🟠 | `pending_assignments` vẫn tính bài đã nộp nhưng chưa chấm | Bài tập lớp | ✅ Đã sửa (PR #177) |
+| 9 | 🟠 | Lỗi 403 khi viết đánh giá không có mã để phân biệt nguyên nhân | Đánh giá khoá học | ✅ Đã sửa (PR #177) |
+| 10 | 🟢 | Bài thi cuộc thi không khôi phục được đáp án đang làm | Cuộc thi | ⚠️ Một phần (PR #177): quiz thường có `saved_answers`; cuộc thi vẫn chưa có nháp phía server |
+| 11 | 🟢 | Thiếu số giờ học theo tuần trong thống kê học sinh | Gamification | ✅ Đã sửa (PR #177) |
+| 12 | 🟢 | `/me/assignments` không trả tên lớp | Bài tập lớp | ✅ Đã sửa (PR #177) |
+| 13 | 🟢 | Danh sách diễn đàn không trả trạng thái vote của người đang xem | Diễn đàn | ✅ Đã sửa (PR #177) |
+| 14 | 🟢 | Không có API đánh giá theo giảng viên | Hồ sơ giảng viên | ✅ Đã sửa (PR #178) |
+| 15 | 🟢 | Tìm kiếm chỉ trả khoá học, không có bài học / quiz | Tìm kiếm | ✅ Đã sửa (PR #178) |
+| 16 | 🟢 | Cài đặt thông báo được lưu nhưng không được áp dụng khi gửi | Thông báo | ✅ Đã sửa phần push/realtime (PR #176); `email_*` chưa có nơi gửi |
+| 17 | 🟠 | Chứng chỉ không bao giờ có `certificate_url` (không tải/in được PDF) | Chứng chỉ | ✅ Đã sửa (PR #179) |
+| 18 | 🟠 | Push chat livestream thiếu người gửi; không có sự kiện ghim/xoá | Livestream | ✅ Đã sửa (PR #175) |
+| 19 | 🔴 | Tên người tham gia livestream do client tự khai, giả mạo được | Livestream / Bảo mật | ✅ Đã sửa (PR #175) |
+| 20 | 🟠 | Khoá bảng trắng chặn cả sự kiện của giáo viên | Livestream | ✅ Đã sửa (PR #175) |
+| 21 | 🟠 | Tin nhắn mới không phát lên kênh cá nhân `user:<id>` | Tin nhắn | ✅ Đã sửa kênh cá nhân (PR #176); chưa tạo bản ghi notification cho tin nhắn |
+| 22 | 🟢 | Tin nhắn: không gửi được ảnh/tệp; bỏ reaction emoji trên path có thể không khớp | Tin nhắn | ✅ Đã sửa (PR #179 đính kèm, PR #176 emoji) |
+| 23 | 🟢 | Lỗi nhóm học không có `code`; thiếu API huỷ yêu cầu tham gia | Nhóm | ✅ Đã sửa (PR #178) |
+| 24 | 🟢 | `GET /api/enrollments` bỏ qua `?status=` dù tài liệu ghi `?status=active` | Ghi danh | Mở |
 
 ---
 
 ## 1. 🔴 [API] Hồ sơ công khai vẫn trả họ tên thật khi hồ sơ riêng tư hoặc đã chọn ẩn tên
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
 
 - **Nền tảng:** API (ảnh hưởng mobile + web)
 - **Tài khoản & vai trò:** Học sinh A đặt hồ sơ riêng tư và/hoặc `leaderboard_display = username`; Học sinh B (người xem)
@@ -50,6 +54,8 @@
 
 ## 2. 🔴 [API] Vẫn cấp token vào phòng cho buổi livestream đã kết thúc
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #175)
+
 - **Nền tảng:** API (ảnh hưởng mobile + web)
 - **Tài khoản & vai trò:** `student1@demo.com`, Học sinh trong lớp có buổi live
 - **Trình duyệt:** Không áp dụng
@@ -62,6 +68,8 @@
 - **Ảnh:**
 
 ## 3. 🔴 [API] Cấp độ và % tiến độ cấp không bao giờ được cập nhật
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
 
 - **Nền tảng:** API (ảnh hưởng mobile + web, màn Thành tích)
 - **Tài khoản & vai trò:** Bất kỳ học sinh mới (không phải dữ liệu seed)
@@ -76,6 +84,8 @@
 
 ## 4. 🟠 [API] API vào phòng livestream trả 500 kèm chuỗi lỗi thay vì mã lỗi
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #175)
+
 - **Nền tảng:** API
 - **Tài khoản & vai trò:** Học sinh
 - **Trình duyệt:** Không áp dụng
@@ -87,6 +97,8 @@
 
 ## 5. 🟠 [API] Bảng xếp hạng cuộc thi không trả `user_id`
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
+
 - **Nền tảng:** API (mobile + web)
 - **Tài khoản & vai trò:** Học sinh đã tham gia cuộc thi
 - **Trình duyệt:** Không áp dụng
@@ -97,6 +109,8 @@
 - **Ảnh:**
 
 ## 6. 🟠 [API] Không xem được cuộc thi theo id, chỉ theo slug
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
 
 - **Nền tảng:** API
 - **Tài khoản & vai trò:** Học sinh
@@ -111,6 +125,8 @@
 
 ## 7. 🟠 [Môi trường QA] Link tải tài liệu bài học là `http://localhost:9000`
 
+- **Trạng thái BE (`e54682f`):** ⚙️ Môi trường: code + tài liệu `MINIO_PUBLIC_ENDPOINT` (PR #177); QA cần đặt biến
+
 - **Nền tảng:** API / cấu hình MinIO (QA, staging)
 - **Tài khoản & vai trò:** `student1@demo.com`
 - **Trình duyệt:** Không áp dụng
@@ -123,6 +139,8 @@
 - **Ảnh:**
 
 ## 8. 🟠 [API] `pending_assignments` vẫn tính bài đã nộp nhưng chưa chấm
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
 
 - **Nền tảng:** API (`GET /api/enrollments`, field `pending_assignments`)
 - **Tài khoản & vai trò:** `student1@demo.com`
@@ -137,6 +155,8 @@
 
 ## 9. 🟠 [API] Lỗi 403 khi viết đánh giá không có mã để phân biệt nguyên nhân
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
+
 - **Nền tảng:** API (`POST /api/courses/{id}/reviews`)
 - **Tài khoản & vai trò:** (a) Học sinh chưa ghi danh; (b) Giáo viên đánh giá khoá của chính mình
 - **Trình duyệt:** Không áp dụng
@@ -147,6 +167,8 @@
 - **Ảnh:**
 
 ## 10. 🟢 [API] Bài thi cuộc thi không khôi phục được đáp án đang làm
+
+- **Trạng thái BE (`e54682f`):** ⚠️ Một phần (PR #177): quiz thường có `saved_answers`; cuộc thi vẫn chưa có nháp phía server
 
 - **Nền tảng:** API (cuộc thi QUIZ)
 - **Tài khoản & vai trò:** Học sinh đang làm bài thi
@@ -159,6 +181,8 @@
 
 ## 11. 🟢 [Đề xuất API] Thiếu số giờ học theo tuần trong thống kê học sinh
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
+
 - **Nền tảng:** API (`stats` trong public-profile, `UserStatsDTO`)
 - **Tài khoản & vai trò:** Học sinh
 - **Trình duyệt:** Không áp dụng
@@ -169,6 +193,8 @@
 - **Ảnh:**
 
 ## 12. 🟢 [Đề xuất API] `/me/assignments` không trả tên lớp
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
 
 - **Nền tảng:** API (`GET /api/me/assignments`)
 - **Tài khoản & vai trò:** Học sinh
@@ -181,6 +207,8 @@
 
 ## 13. 🟢 [API] Danh sách diễn đàn không trả trạng thái vote của người đang xem
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #177)
+
 - **Nền tảng:** API (`GET /api/discussions`)
 - **Tài khoản & vai trò:** Học sinh đã đăng nhập
 - **Trình duyệt:** Không áp dụng
@@ -192,6 +220,8 @@
 
 ## 14. 🟢 [Đề xuất API] Không có API đánh giá theo giảng viên
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #178)
+
 - **Nền tảng:** API
 - **Tài khoản & vai trò:** Học sinh xem trang giảng viên
 - **Trình duyệt:** Không áp dụng
@@ -202,6 +232,8 @@
 - **Ảnh:**
 
 ## 15. 🟢 [Đề xuất API] Tìm kiếm chỉ trả khoá học, không có bài học / quiz
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #178)
 
 - **Nền tảng:** API (tìm kiếm)
 - **Tài khoản & vai trò:** Học sinh
@@ -218,12 +250,16 @@
 
 ## 16. 🟢 [API] Cài đặt thông báo được lưu nhưng không được áp dụng khi gửi
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa phần push/realtime (PR #176); `email_*` chưa có nơi gửi
+
 - **Nền tảng:** API (`GET/PUT /api/notifications/settings`, `internal/router/notification_router.go:17-18`)
 - **Kết quả mong đợi:** Khi người dùng tắt một loại thông báo (vd `push_course_updates`, `email_promotions`), backend không gửi loại đó nữa.
 - **Kết quả thực tế:** Giá trị chỉ được lưu và trả về (`notification_service.go` Get/Update); không nơi gửi thông báo nào đọc các field này.
 - **Mobile hiện tại:** Ẩn các công tắc thông báo trong Cài đặt để không hiển thị lựa chọn không có tác dụng. Backend áp dụng xong thì mobile nối lại.
 
 ## 17. 🟠 [API] Chứng chỉ không bao giờ có `certificate_url` (không tải/in được PDF)
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #179)
 
 - **Nền tảng:** API (danh sách/chi tiết chứng chỉ của học sinh)
 - **Kết quả mong đợi:** Chứng chỉ đã cấp có `certificate_url` (link https tới file PDF) để tải, in và gắn vào LinkedIn.
@@ -232,12 +268,16 @@
 
 ## 18. 🟠 [API] Push chat livestream thiếu người gửi; không có sự kiện ghim/xoá
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #175)
+
 - **Khu vực:** Livestream
 - **Kết quả mong đợi:** Đẩy đủ `ChatMessageResponseDTO` (`user_id`, `user_name`, `is_pinned`, `created_at`) và thêm sự kiện realtime cho ghim / bỏ ghim / xoá tin.
 - **Kết quả thực tế:** `lk-chat-message` (`chat_service.go:110`) chỉ có `{id, timestamp, message}`.
 - **Mobile hiện tại:** Mobile coi push là tín hiệu, gọi lại REST (throttle 3s) để lấy tên và trạng thái ghim.
 
 ## 19. 🔴 [API] Tên người tham gia livestream do client tự khai, giả mạo được
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #175)
 
 - **Khu vực:** Livestream / Bảo mật
 - **Kết quả mong đợi:** Lấy tên từ hồ sơ người dùng khi cấp token (bỏ qua tên client gửi), và thêm `user_name` vào roster.
@@ -246,12 +286,16 @@
 
 ## 20. 🟠 [API] Khoá bảng trắng chặn cả sự kiện của giáo viên
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #175)
+
 - **Khu vực:** Livestream
 - **Kết quả mong đợi:** Cho người quản trị buổi phát sự kiện khi bảng khoá; server tự tăng `version` khi lưu snapshot.
 - **Kết quả thực tế:** `BroadcastEvent` trả nil khi bảng khoá (`whiteboard_service.go:137`), kể cả với host/người quản trị buổi; snapshot web lưu không kèm `version` nên version về 0.
 - **Mobile hiện tại:** Học sinh thấy nét giáo viên (mobile) khi tải lại snapshot; mobile đã tránh tải lại lặp.
 
 ## 21. 🟠 [API] Tin nhắn mới không phát lên kênh cá nhân `user:<id>`
+
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa kênh cá nhân (PR #176); chưa tạo bản ghi notification cho tin nhắn
 
 - **Khu vực:** Tin nhắn
 - **Kết quả mong đợi:** Phát sự kiện tin mới / hội thoại mới lên `user:<id>` của từng thành viên; tạo notification khi có tin mới.
@@ -260,6 +304,8 @@
 
 ## 22. 🟢 [API] Tin nhắn: không gửi được ảnh/tệp; bỏ reaction emoji trên path có thể không khớp
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #179 đính kèm, PR #176 emoji)
+
 - **Khu vực:** Tin nhắn
 - **Kết quả mong đợi:** Thêm API đính kèm cho tin nhắn; chuyển emoji sang query/body hoặc bật giải mã path.
 - **Kết quả thực tế:** `POST /api/attachments/upload` trả 501, `SendMessageRequest` không có trường đính kèm; `DELETE …/reactions/:emoji` để emoji trên path, Fiber không giải mã percent-encoding mặc định.
@@ -267,7 +313,18 @@
 
 ## 23. 🟢 [API] Lỗi nhóm học không có `code`; thiếu API huỷ yêu cầu tham gia
 
+- **Trạng thái BE (`e54682f`):** ✅ Đã sửa (PR #178)
+
 - **Khu vực:** Nhóm
 - **Kết quả mong đợi:** Thêm `code` cho các lỗi nhóm; thêm route huỷ yêu cầu tham gia.
 - **Kết quả thực tế:** Leave/remove/ban/reject/update trả 400 kèm câu tiếng Anh, không có `code`; không có route huỷ yêu cầu tham gia.
 - **Mobile hiện tại:** Mobile khớp theo câu tiếng Anh như web; trạng thái 'Đã gửi yêu cầu' chỉ là ghi chú.
+
+## 24. 🟢 [API] `GET /api/enrollments` bỏ qua `?status=` dù tài liệu ghi `?status=active`
+
+- **Trạng thái BE (`e54682f`):** Mở
+
+- **Khu vực:** Ghi danh
+- **Kết quả mong đợi:** `?status=active|completed` lọc danh sách như `API_DOCUMENTATION.md` (mục "API học viên": `GET /api/enrollments?status=active`) mô tả, hoặc tài liệu bỏ tham số này.
+- **Kết quả thực tế:** `EnrollmentHandler.GetMyEnrollments` (`internal/handler/enrollment_handler.go:145`) chỉ đọc `page`, `page_size`; mọi trạng thái (kể cả hoàn thành, hoàn tiền) đều trả về.
+- **Mobile hiện tại:** Mobile tự lọc theo `status` ở client (tìm kiếm bài học chỉ coi `active`/`completed` là có quyền vào bài); chỉ đọc trang đầu 20 ghi danh.

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/auth/bloc/auth_error_reason.dart';
 import 'package:study/features/auth/bloc/security/security_state.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
@@ -22,7 +23,7 @@ class SecurityCubit extends Cubit<SecurityState> {
       final linkedAccounts = results[1] as List<LinkedAccountModel>;
       emit(SecurityLoaded(devices: devices, linkedAccounts: linkedAccounts));
     } catch (e) {
-      emit(SecurityFailure(message: _parseError(e)));
+      emit(SecurityFailure(reason: _parseError(e)));
     }
   }
 
@@ -65,7 +66,7 @@ class SecurityCubit extends Cubit<SecurityState> {
       if (isClosed) return;
       emit(
         SecurityFailure(
-          message: _parseError(e),
+          reason: _parseError(e),
           devices: currentDevices,
           linkedAccounts: currentLinkedAccounts,
         ),
@@ -101,7 +102,7 @@ class SecurityCubit extends Cubit<SecurityState> {
     } catch (e) {
       emit(
         SecurityFailure(
-          message: _parseError(e),
+          reason: _parseError(e),
           devices: currentDevices,
           linkedAccounts: currentLinkedAccounts,
         ),
@@ -125,7 +126,7 @@ class SecurityCubit extends Cubit<SecurityState> {
     } catch (e) {
       emit(
         SecurityFailure(
-          message: _parseError(e),
+          reason: _parseError(e),
           devices: currentDevices,
           linkedAccounts: currentLinkedAccounts,
         ),
@@ -159,17 +160,11 @@ class SecurityCubit extends Cubit<SecurityState> {
     };
   }
 
-  String _parseError(dynamic error) {
+  AuthErrorReason _parseError(dynamic error) {
     final message = error.toString();
-    if (message.contains('401')) {
-      return 'Phiên đăng nhập hết hạn';
-    }
-    if (message.contains('400')) {
-      return 'Mật khẩu cũ không đúng';
-    }
-    if (message.contains('network')) {
-      return 'Lỗi kết nối mạng';
-    }
-    return 'Đã xảy ra lỗi. Vui lòng thử lại.';
+    if (message.contains('401')) return AuthErrorReason.sessionExpired;
+    if (message.contains('400')) return AuthErrorReason.wrongOldPassword;
+    if (message.contains('network')) return AuthErrorReason.network;
+    return AuthErrorReason.unknown;
   }
 }

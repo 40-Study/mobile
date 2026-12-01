@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thẻ ca học chuẩn dùng chung cho cả Màn hình Home và Tab Lịch học.
@@ -13,11 +14,7 @@ import 'package:study/theme/theme.dart';
 ///
 /// Phụ huynh chỉ có quyền xem, không vào lớp học.
 class ParentScheduleCard extends StatelessWidget {
-  const ParentScheduleCard({
-    super.key,
-    required this.session,
-    this.onTap,
-  });
+  const ParentScheduleCard({super.key, required this.session, this.onTap});
 
   final ParentScheduleSession session;
   final VoidCallback? onTap;
@@ -29,11 +26,9 @@ class ParentScheduleCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cs.surfaceContainerLowest,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.5),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
             color: cs.shadow.withValues(alpha: 0.05),
@@ -70,11 +65,7 @@ class ParentScheduleCard extends StatelessWidget {
   // =========================================================================
   // TẦNG 1: HEADER (CON, MÔN, STATUS BADGE)
   // =========================================================================
-  Widget _buildHeader(
-    BuildContext context,
-    ColorScheme cs,
-    TextTheme tt,
-  ) {
+  Widget _buildHeader(BuildContext context, ColorScheme cs, TextTheme tt) {
     final childTextColor = _deriveDarkerColor(session.childBadgeColor);
 
     return Row(
@@ -92,8 +83,8 @@ class ParentScheduleCard extends StatelessWidget {
             session.childInitial.isNotEmpty
                 ? session.childInitial
                 : (session.childName.isNotEmpty
-                    ? session.childName.characters.first
-                    : 'C'),
+                      ? session.childName.characters.first
+                      : 'C'),
             style: TextStyle(
               color: childTextColor,
               fontWeight: FontWeight.w800,
@@ -107,18 +98,17 @@ class ParentScheduleCard extends StatelessWidget {
         Expanded(
           child: Text(
             '${session.childName} — ${session.subjectName}',
-            style: tt.titleSmall?.copyWith(
+            style: tt.titleMedium?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
         const SizedBox(width: 8),
-        // Badge trạng thái
-        _buildStatusBadge(cs, tt),
+        // Badge trạng thái; Flexible để không tràn ở 320px / chữ to
+        Flexible(child: _buildStatusBadge(cs, tt)),
       ],
     );
   }
@@ -172,13 +162,16 @@ class ParentScheduleCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ?dot,
-          Text(
-            session.statusLabel,
-            style: tt.labelSmall?.copyWith(
-              color: text,
-              fontWeight: FontWeight.w700,
-              fontSize: 11,
-              height: 1.1,
+          Flexible(
+            child: Text(
+              session.statusLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.labelSmall?.copyWith(
+                color: text,
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+              ),
             ),
           ),
         ],
@@ -189,25 +182,18 @@ class ParentScheduleCard extends StatelessWidget {
   // =========================================================================
   // TẦNG 2: THỜI GIAN (GIỜ TO RÕ)
   // =========================================================================
-  Widget _buildTimeRow(
-    BuildContext context,
-    ColorScheme cs,
-    TextTheme tt,
-  ) {
+  Widget _buildTimeRow(BuildContext context, ColorScheme cs, TextTheme tt) {
     return Row(
       children: [
-        Icon(
-          Icons.access_time_rounded,
-          size: 16,
-          color: cs.blue600,
-        ),
+        Icon(Icons.access_time_rounded, size: 16, color: cs.blue600),
         const SizedBox(width: 6),
-        Text(
-          session.timeRangeText,
-          style: tt.titleMedium?.copyWith(
-            color: cs.slate900,
-            fontWeight: FontWeight.w700,
-            fontSize: 15.5,
+        Flexible(
+          child: Text(
+            session.timeRangeText,
+            style: tt.titleMedium?.copyWith(
+              color: cs.slate900,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -217,14 +203,11 @@ class ParentScheduleCard extends StatelessWidget {
   // =========================================================================
   // TẦNG 3: BÀI HỌC (BOX BO GÓC XÁM NHẠT)
   // =========================================================================
-  Widget _buildLessonBox(
-    BuildContext context,
-    ColorScheme cs,
-    TextTheme tt,
-  ) {
+  Widget _buildLessonBox(BuildContext context, ColorScheme cs, TextTheme tt) {
+    final l10n = AppLocalizations.of(context)!;
     final topic = session.lessonTopic.isNotEmpty
         ? session.lessonTopic
-        : 'Chưa cập nhật nội dung bài học';
+        : l10n.parentSessionNoLessonContent;
 
     return Container(
       width: double.infinity,
@@ -232,34 +215,30 @@ class ParentScheduleCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: AppRadius.borderSm,
-        border: Border.all(
-          color: const Color(0xFFE2E8F0),
-          width: 0.8,
-        ),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
       ),
-      child: RichText(
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        text: TextSpan(
+      // Text.rich để theo textScaler của hệ thống
+      child: Text.rich(
+        TextSpan(
           children: [
             TextSpan(
-              text: 'Bài học: ',
-              style: tt.bodySmall?.copyWith(
+              text: l10n.parentScheduleCardLessonLabel,
+              style: tt.titleSmall?.copyWith(
                 color: cs.slate700,
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
               ),
             ),
             TextSpan(
               text: topic,
-              style: tt.bodySmall?.copyWith(
+              style: tt.bodyMedium?.copyWith(
                 color: cs.slate800,
                 fontWeight: FontWeight.w500,
-                fontSize: 13,
               ),
             ),
           ],
         ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
@@ -267,16 +246,13 @@ class ParentScheduleCard extends StatelessWidget {
   // =========================================================================
   // TẦNG 4: FOOTER (GIÁO VIÊN/PHÒNG + XEM CHI TIẾT)
   // =========================================================================
-  Widget _buildFooter(
-    BuildContext context,
-    ColorScheme cs,
-    TextTheme tt,
-  ) {
-    final hasRoom = session.roomOrPlatform != null &&
-        session.roomOrPlatform!.isNotEmpty;
-    final teacherInfo = hasRoom
-        ? '${session.instructorName} · ${session.roomOrPlatform}'
-        : session.instructorName;
+  Widget _buildFooter(BuildContext context, ColorScheme cs, TextTheme tt) {
+    final l10n = AppLocalizations.of(context)!;
+    // Bỏ phần rỗng để không ra " · A1" hay "Cô Hà · "
+    final teacherInfo = [
+      session.instructorName,
+      session.roomOrPlatform ?? '',
+    ].where((s) => s.trim().isNotEmpty).join(' · ');
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -285,19 +261,12 @@ class ParentScheduleCard extends StatelessWidget {
         Expanded(
           child: Row(
             children: [
-              Icon(
-                Icons.person_outline_rounded,
-                size: 15,
-                color: cs.slate500,
-              ),
+              Icon(Icons.person_outline_rounded, size: 15, color: cs.slate500),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   teacherInfo,
-                  style: tt.bodySmall?.copyWith(
-                    color: cs.slate600,
-                    fontSize: 12.5,
-                  ),
+                  style: tt.bodySmall?.copyWith(color: cs.slate600),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -307,24 +276,22 @@ class ParentScheduleCard extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         // Nút text xem chi tiết bên phải (chỉ xem, không vào học)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Xem chi tiết buổi học',
-              style: tt.labelMedium?.copyWith(
-                color: cs.blue600,
-                fontWeight: FontWeight.w600,
-                fontSize: 12.5,
+        Flexible(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.parentScheduleCardViewDetail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelMedium?.copyWith(color: cs.blue600),
+                ),
               ),
-            ),
-            const SizedBox(width: 2),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 17,
-              color: cs.blue600,
-            ),
-          ],
+              const SizedBox(width: 2),
+              Icon(Icons.chevron_right_rounded, size: 17, color: cs.blue600),
+            ],
+          ),
         ),
       ],
     );

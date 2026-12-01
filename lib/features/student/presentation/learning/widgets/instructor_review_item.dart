@@ -11,6 +11,8 @@ class InstructorReviewItem extends StatelessWidget {
     required this.date,
     required this.rating,
     required this.content,
+    this.courseLabel,
+    this.onCourseTap,
   });
 
   final String name;
@@ -19,6 +21,10 @@ class InstructorReviewItem extends StatelessWidget {
   final String date;
   final int rating;
   final String content;
+
+  /// Khoá được đánh giá (đánh giá theo giảng viên gộp nhiều khoá).
+  final String? courseLabel;
+  final VoidCallback? onCourseTap;
 
   @override
   Widget build(BuildContext context) {
@@ -57,10 +63,14 @@ class InstructorReviewItem extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          name,
-                          style: tt.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         if (isVerified) ...[
@@ -95,14 +105,31 @@ class InstructorReviewItem extends StatelessWidget {
               ),
             ),
           ),
-          AppSpacing.vGap8,
-          Text(
-            content,
-            style: tt.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-              height: 1.5,
+          if (courseLabel case final label?) ...[
+            AppSpacing.vGap4,
+            InkWell(
+              onTap: onCourseTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelMedium?.copyWith(color: cs.primary),
+                ),
+              ),
             ),
-          ),
+          ],
+          if (content.isNotEmpty) ...[
+            AppSpacing.vGap8,
+            Text(
+              content,
+              style: tt.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.5,
+              ),
+            ),
+          ],
         ],
       ),
     );

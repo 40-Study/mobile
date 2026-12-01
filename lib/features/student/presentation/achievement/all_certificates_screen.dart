@@ -24,7 +24,6 @@ class CertificateData {
   String? get courseTitle => _nonEmpty(source.courseTitle);
   String? get instructorName => _nonEmpty(source.instructorName);
   String? get certificateNumber => _nonEmpty(source.certificateNumber);
-  String? get certificateUrl => _nonEmpty(source.certificateUrl);
   DateTime? get issueDate => source.issueDate;
   bool get isValid => source.isValid;
 

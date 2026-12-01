@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/security/security_cubit.dart';
 import 'package:study/features/auth/bloc/security/security_state.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/auth/presentation/utils/auth_error_text.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -71,7 +72,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             if (state is SecurityFailure) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(state.message),
+                  content: Text(authErrorText(l10n, state.reason)),
                   backgroundColor: cs.error,
                 ),
               );
@@ -103,8 +104,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                 AppSpacing.hGap12,
                                 Expanded(
                                   child: Text(
-                                    'Nên sử dụng mật khẩu mạnh mà bạn không '
-                                    'dùng ở nơi khác',
+                                    l10n.changePasswordHint,
                                     style: tt.bodySmall?.copyWith(
                                       color: cs.onPrimaryContainer,
                                     ),
@@ -219,9 +219,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             )
                           : Text(
                               l10n.changePasswordButton,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                              style: tt.titleMedium?.copyWith(
+                                color: cs.onPrimary,
                               ),
                             ),
                     ),
@@ -239,8 +238,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final cs = Theme.of(context).colorScheme;
     return Text(
       text,
-      style: TextStyle(
-        fontSize: 14,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
         color: cs.onSurface,
         fontWeight: FontWeight.w500,
       ),

@@ -85,7 +85,6 @@ class LessonBottomBar extends StatelessWidget {
                               l10n.studentLessonPrevious,
                               style: tt.labelSmall?.copyWith(
                                 color: cs.slate500,
-                                fontSize: 10,
                               ),
                             ),
                             Text(
@@ -123,10 +122,7 @@ class LessonBottomBar extends StatelessWidget {
               ),
               Text(
                 l10n.studentLessonCounterLabel,
-                style: tt.labelSmall?.copyWith(
-                  color: cs.slate500,
-                  fontSize: 10,
-                ),
+                style: tt.labelSmall?.copyWith(color: cs.slate500),
               ),
             ],
           ),

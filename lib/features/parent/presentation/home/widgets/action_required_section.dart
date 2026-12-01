@@ -64,13 +64,14 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
   }
 
   Widget _buildContent(BuildContext context, ColorScheme cs, bool isEmpty) {
+    final l10n = AppLocalizations.of(context)!;
     if (widget.status == HomeSectionStatus.loading) {
       return const ActionRequiredSkeleton();
     }
 
     if (widget.status == HomeSectionStatus.failure) {
       return SectionErrorCard(
-        message: widget.errorMessage ?? 'Không thể tải danh sách cần xử lý',
+        message: widget.errorMessage ?? l10n.parentHomeActionLoadFailed,
         onRetry: widget.onRetry ?? () {},
       );
     }
@@ -131,7 +132,9 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
                     ),
                     child: ChildGroupSubHeader(
                       child: child,
-                      countLabel: '${childAlerts.length} cần xử lý',
+                      countLabel: l10n.parentHomeActionChildCount(
+                        childAlerts.length,
+                      ),
                     ),
                   ),
                   for (final alert in childAlerts)
@@ -211,6 +214,7 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
   }
 
   Widget _buildHeader(BuildContext context, bool isEmpty, bool hasEmergency) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -219,8 +223,8 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
         : (hasEmergency ? AchievementColors.red : const Color(0xFFD97706));
 
     final countLabel = isEmpty
-        ? '0 việc tồn đọng'
-        : '${widget.alerts.length} nhắc nhở';
+        ? l10n.parentHomeActionNoBacklog
+        : l10n.parentHomeActionReminderCount(widget.alerts.length);
 
     final badgeBg = isEmpty
         ? const Color(0xFFECFDF5)
@@ -255,11 +259,10 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
               ),
               AppSpacing.hGap8,
               Text(
-                'CẦN XỬ LÝ',
+                l10n.parentHomeActionTitle,
                 style: tt.labelLarge?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -279,10 +282,9 @@ class _ActionRequiredSectionState extends State<ActionRequiredSection> {
                   ),
                   child: Text(
                     countLabel,
-                    style: tt.labelSmall?.copyWith(
+                    style: tt.labelMedium?.copyWith(
                       color: badgeTextColor,
                       fontWeight: FontWeight.w700,
-                      fontSize: 12,
                     ),
                   ),
                 ),
@@ -311,6 +313,7 @@ class _EmptyAlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -336,7 +339,7 @@ class _EmptyAlertCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Không có việc cần xử lý hôm nay',
+                l10n.parentHomeActionEmptyTitle,
                 style: tt.titleSmall?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
@@ -344,8 +347,7 @@ class _EmptyAlertCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'Không có bài tập quá hạn hay ca học bị thay đổi giờ của '
-                '$childrenNames',
+                l10n.parentHomeActionEmptyBody(childrenNames),
                 style: tt.bodySmall?.copyWith(color: cs.slate500),
               ),
             ],
@@ -353,7 +355,7 @@ class _EmptyAlertCard extends StatelessWidget {
         ),
         AppSpacing.hGap8,
         Text(
-          'Tất cả ổn định',
+          l10n.parentHomeActionAllStable,
           style: tt.labelSmall?.copyWith(
             color: const Color(0xFF059669),
             fontWeight: FontWeight.w600,
@@ -444,16 +446,12 @@ class _AlertItemCard extends StatelessWidget {
                         style: tt.titleSmall?.copyWith(
                           color: cs.slate900,
                           fontWeight: FontWeight.w700,
-                          fontSize: 14.5,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         texts.detail,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.slate600,
-                          fontSize: 12.5,
-                        ),
+                        style: tt.bodySmall?.copyWith(color: cs.slate600),
                       ),
                       const SizedBox(height: 4),
                       Row(
@@ -463,11 +461,7 @@ class _AlertItemCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               texts.meta,
-                              style: tt.labelSmall?.copyWith(
-                                color: accent,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 11.5,
-                              ),
+                              style: tt.labelSmall?.copyWith(color: accent),
                             ),
                           ),
                         ],
@@ -493,7 +487,6 @@ class _AlertItemCard extends StatelessWidget {
                         style: tt.labelSmall?.copyWith(
                           color: accent,
                           fontWeight: FontWeight.w700,
-                          fontSize: 11,
                         ),
                       ),
                     ),
@@ -514,11 +507,28 @@ class _AlertItemCard extends StatelessWidget {
   }
 }
 
-// Thông báo list chưa tải đủ: dựng text theo locale; alert khác giữ text sẵn
+// Alert quá hạn / list chưa tải đủ: dựng text theo locale; alert khác giữ text sẵn
 ({String title, String detail, String meta, String tag}) _alertTexts(
   AppLocalizations l10n,
   ParentAlertItem alert,
 ) {
+  final overdue = alert.overdueNotice;
+  if (overdue != null) {
+    final childName = alert.childName.isEmpty
+        ? l10n.parentChildDefaultName
+        : alert.childName;
+
+    return (
+      title: '$childName • ${alert.subjectName}',
+      detail: l10n.parentAlertOverdueDetail(
+        overdue.title ?? l10n.parentAlertHomework,
+      ),
+      meta: overdue.dueDate.isNotEmpty
+          ? l10n.parentAlertDueDate(overdue.dueDate)
+          : l10n.parentAlertDuePassed,
+      tag: l10n.parentHomeworkFilterOverdue,
+    );
+  }
   final partial = alert.partialNotice;
   if (partial == null) {
     return (

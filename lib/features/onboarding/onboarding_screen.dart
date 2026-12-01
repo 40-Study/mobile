@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/constants/durations.dart';
 import 'package:study/features/onboarding/onboarding_content.dart';
 import 'package:study/features/onboarding/widgets/animated_onboarding_page_content.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/repository/repository.dart';
 import 'package:study/routes/router.dart';
 
@@ -36,7 +37,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final pages = onboardingPages;
+    final l10n = AppLocalizations.of(context)!;
+    final pages = onboardingPages(l10n);
 
     return Scaffold(
       body: ColoredBox(
@@ -67,11 +69,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               )
                             : null,
                         child: Text(
-                          'Bỏ qua',
-                          style: TextStyle(
+                          l10n.onboardingSkip,
+                          style: theme.textTheme.titleMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
                           ),
                         ),
                       ),
@@ -104,7 +104,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(height: 24),
                     _OnboardingCtaButton(
-                      label: pages[_currentPage].buttonLabel ?? 'Tiếp tục',
+                      label:
+                          pages[_currentPage].buttonLabel ?? l10n.authContinue,
                       onPressed: () {
                         if (_currentPage < _pageCount - 1) {
                           _pageController.nextPage(

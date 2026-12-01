@@ -39,8 +39,8 @@ class ContestRepositoryImpl implements ContestRepository {
   };
 
   @override
-  Future<ApiResult<ContestDetail>> detail(String slug) {
-    final value = slug.trim();
+  Future<ApiResult<ContestDetail>> detail(String slugOrId) {
+    final value = slugOrId.trim();
     // Không gọi `/contests/` rỗng (sẽ khớp route list)
     if (value.isEmpty) {
       return Future.value(

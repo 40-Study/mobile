@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_bottom_bar.dart';
 
 class TeacherGradeSaveBar extends StatelessWidget {
@@ -19,26 +20,26 @@ class TeacherGradeSaveBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TeacherBottomBar(
     children: [
-          Text(
-            '$draftCount điểm nháp',
-            style: Theme.of(context).textTheme.labelMedium,
+      Text(
+        '$draftCount điểm nháp',
+        style: Theme.of(context).textTheme.labelMedium,
+      ),
+      if (uncertain)
+        OutlinedButton(
+          onPressed: busy ? null : onCheck,
+          child: const Text('Kiểm tra điểm đã lưu'),
+        )
+      else
+        FilledButton(
+          onPressed: busy || !hasDrafts ? null : onSave,
+          child: Text(
+            busy
+                ? context.l10n.teacherProcessing
+                : changedCount == 0
+                ? 'Lưu điểm'
+                : 'Lưu $changedCount điểm',
           ),
-          if (uncertain)
-            OutlinedButton(
-              onPressed: busy ? null : onCheck,
-              child: const Text('Kiểm tra điểm đã lưu'),
-            )
-          else
-            FilledButton(
-              onPressed: busy || !hasDrafts ? null : onSave,
-              child: Text(
-                busy
-                    ? 'Đang xử lý…'
-                    : changedCount == 0
-                    ? 'Lưu điểm'
-                    : 'Lưu $changedCount điểm',
-              ),
-            ),
+        ),
     ],
   );
 }

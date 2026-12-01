@@ -97,9 +97,8 @@ class StatCard extends StatelessWidget {
                 AppSpacing.vGap8,
                 Text(
                   value,
-                  style: tt.titleLarge?.copyWith(
+                  style: tt.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    fontSize: 20,
                     color: cs.onSurface,
                   ),
                 ),
@@ -109,7 +108,6 @@ class StatCard extends StatelessWidget {
                   style: tt.bodySmall?.copyWith(
                     color: isSelected ? iconColor : cs.onSurfaceVariant,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    fontSize: 12,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,

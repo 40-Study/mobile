@@ -16,6 +16,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,19 +27,16 @@ class ClassLessonTimelineWidget extends StatelessWidget {
           children: [
             Text(
               l10n.parentClassSessionsTitle,
-              style: const TextStyle(
-                color: Color(0xFF64748B),
+              style: textTheme.labelMedium?.copyWith(
+                color: const Color(0xFF64748B),
                 fontWeight: FontWeight.w700,
-                fontSize: 12,
                 letterSpacing: 0.5,
               ),
             ),
             Text(
               l10n.parentClassSessionCount(lessons.length),
-              style: const TextStyle(
-                color: Color(0xFF94A3B8),
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
+              style: textTheme.labelMedium?.copyWith(
+                color: const Color(0xFF94A3B8),
               ),
             ),
           ],
@@ -63,9 +61,8 @@ class ClassLessonTimelineWidget extends StatelessWidget {
           child: lessons.isEmpty
               ? Text(
                   l10n.parentClassNoSessions,
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
-                    fontSize: 13,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF64748B),
                   ),
                 )
               : ListView.builder(
@@ -89,6 +86,7 @@ class ClassLessonTimelineWidget extends StatelessWidget {
     ClassLessonItem item,
     bool isLast,
   ) {
+    final textTheme = Theme.of(context).textTheme;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,18 +121,21 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.title,
-                          style: TextStyle(
+                          style: textTheme.titleSmall?.copyWith(
                             color: const Color(0xFF0F172A),
                             fontWeight:
                                 item.status == ClassLessonStatus.completedToday
                                 ? FontWeight.w800
                                 : FontWeight.w600,
-                            fontSize: 14.5,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      _buildStatusBadge(item, _statusLabel(context, item)),
+                      _buildStatusBadge(
+                        textTheme,
+                        item,
+                        _statusLabel(context, item),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -145,9 +146,8 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                       Flexible(
                         child: Text(
                           _buildSubtitleText(context, item),
-                          style: const TextStyle(
-                            color: Color(0xFF64748B),
-                            fontSize: 12.5,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFF64748B),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -174,12 +174,11 @@ class ClassLessonTimelineWidget extends StatelessWidget {
                                 )!.parentClassViewLesson,
                               )
                             : '${AppLocalizations.of(context)!.parentClassViewLesson} →',
-                        style: TextStyle(
+                        style: textTheme.titleSmall?.copyWith(
                           color: onTapLesson == null
                               ? const Color(0xFF94A3B8)
                               : const Color(0xFF2563EB),
                           fontWeight: FontWeight.w700,
-                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -258,7 +257,11 @@ class ClassLessonTimelineWidget extends StatelessWidget {
     };
   }
 
-  Widget _buildStatusBadge(ClassLessonItem item, String label) {
+  Widget _buildStatusBadge(
+    TextTheme textTheme,
+    ClassLessonItem item,
+    String label,
+  ) {
     switch (item.status) {
       case ClassLessonStatus.completedToday:
         return Container(
@@ -269,20 +272,17 @@ class ClassLessonTimelineWidget extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF15803D),
-              fontWeight: FontWeight.w600,
-              fontSize: 11,
+            style: textTheme.labelSmall?.copyWith(
+              color: const Color(0xFF15803D),
             ),
           ),
         );
       case ClassLessonStatus.completed:
         return Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
+          style: textTheme.bodySmall?.copyWith(
+            color: const Color(0xFF94A3B8),
             fontWeight: FontWeight.w500,
-            fontSize: 12,
           ),
         );
       case ClassLessonStatus.inProgress:
@@ -294,20 +294,17 @@ class ClassLessonTimelineWidget extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF1D4ED8),
-              fontWeight: FontWeight.w600,
-              fontSize: 11,
+            style: textTheme.labelSmall?.copyWith(
+              color: const Color(0xFF1D4ED8),
             ),
           ),
         );
       case ClassLessonStatus.cancelled:
         return Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFFDC2626),
+          style: textTheme.bodySmall?.copyWith(
+            color: const Color(0xFFDC2626),
             fontWeight: FontWeight.w500,
-            fontSize: 12,
           ),
         );
       case ClassLessonStatus.upcoming:
@@ -319,10 +316,8 @@ class ClassLessonTimelineWidget extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF64748B),
-              fontWeight: FontWeight.w600,
-              fontSize: 11,
+            style: textTheme.labelSmall?.copyWith(
+              color: const Color(0xFF64748B),
             ),
           ),
         );
@@ -336,10 +331,10 @@ class ClassLessonTimelineWidget extends StatelessWidget {
       parts.add(item.timeSubtitle);
     }
     if (item.quizScoreText != null) {
-      parts.add('Điểm quiz: ${item.quizScoreText}');
+      parts.add(l10n.parentClassQuizScore(item.quizScoreText!));
     }
     if (item.hasVideoRecording) {
-      parts.add('Có video xem lại');
+      parts.add(l10n.parentClassHasRecording);
     }
     if (item.noteText != null) {
       parts.add(item.noteText!);

@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_learning_insights_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Widget hiển thị biểu đồ xu hướng độ tập trung theo tuần
 /// và phân tích định tính.
 class FocusTrendChartWidget extends StatelessWidget {
-  const FocusTrendChartWidget({
-    super.key,
-    required this.insights,
-  });
+  const FocusTrendChartWidget({super.key, required this.insights});
 
   final ParentLearningInsightsModel insights;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -22,12 +21,11 @@ class FocusTrendChartWidget extends StatelessWidget {
       children: [
         // Nhãn phụ UPPERCASE
         Text(
-          'THEO DÕI NĂNG LỰC',
+          l10n.parentInsightsCompetencyTracking,
           style: tt.labelSmall?.copyWith(
             color: cs.slate500,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
-            fontSize: 11,
           ),
         ),
         const SizedBox(height: 6),
@@ -38,11 +36,10 @@ class FocusTrendChartWidget extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Mức độ tập trung theo thời gian',
-                style: tt.titleMedium?.copyWith(
+                l10n.parentInsightsFocusOverTime,
+                style: tt.titleLarge?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w800,
-                  fontSize: 18,
                   height: 1.25,
                 ),
               ),
@@ -56,10 +53,9 @@ class FocusTrendChartWidget extends StatelessWidget {
               ),
               child: Text(
                 insights.focusTrendAverageDelta,
-                style: const TextStyle(
-                  color: Color(0xFF15803D),
+                style: tt.labelMedium?.copyWith(
+                  color: const Color(0xFF15803D),
                   fontWeight: FontWeight.w700,
-                  fontSize: 12.5,
                 ),
               ),
             ),
@@ -74,9 +70,7 @@ class FocusTrendChartWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: AppRadius.borderLg,
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: 0.4),
-            ),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
             boxShadow: [
               BoxShadow(
                 color: cs.shadow.withValues(alpha: 0.03),
@@ -94,10 +88,12 @@ class FocusTrendChartWidget extends StatelessWidget {
                   painter: _FocusAreaChartPainter(
                     points: insights.focusTrendPoints,
                     lineColor: const Color(0xFF2563EB),
-                    fillGradientStart:
-                        const Color(0xFF2563EB).withValues(alpha: 0.25),
-                    fillGradientEnd:
-                        const Color(0xFF2563EB).withValues(alpha: 0.01),
+                    fillGradientStart: const Color(
+                      0xFF2563EB,
+                    ).withValues(alpha: 0.25),
+                    fillGradientEnd: const Color(
+                      0xFF2563EB,
+                    ).withValues(alpha: 0.01),
                   ),
                 ),
               ),
@@ -107,14 +103,11 @@ class FocusTrendChartWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (final pt in _filterDisplayPoints(
-                      insights.focusTrendPoints))
+                    insights.focusTrendPoints,
+                  ))
                     Text(
                       pt.label,
-                      style: TextStyle(
-                        color: cs.slate400,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: tt.labelSmall?.copyWith(color: cs.slate400),
                     ),
                 ],
               ),
@@ -129,14 +122,10 @@ class FocusTrendChartWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: RichText(
             text: TextSpan(
-              style: TextStyle(
-                color: cs.slate600,
-                fontSize: 13,
-                height: 1.45,
-              ),
+              style: tt.bodyMedium?.copyWith(color: cs.slate600, height: 1.45),
               children: [
                 TextSpan(
-                  text: 'Ghi chú: ',
+                  text: l10n.parentInsightsNoteLabel,
                   style: TextStyle(
                     color: cs.slate900,
                     fontWeight: FontWeight.w700,
@@ -152,7 +141,8 @@ class FocusTrendChartWidget extends StatelessWidget {
   }
 
   List<FocusTrendDataPoint> _filterDisplayPoints(
-      List<FocusTrendDataPoint> all) {
+    List<FocusTrendDataPoint> all,
+  ) {
     if (all.length <= 6) return all;
     // Lọc lấy 5-6 mốc tiêu biểu: T1, T3, T6, T9, T12
     return [
@@ -205,8 +195,10 @@ class _FocusAreaChartPainter extends CustomPainter {
     final dx = size.width / (points.length - 1);
 
     for (var i = 0; i < points.length; i++) {
-      final normalized =
-          ((points[i].score - minScore) / scoreRange).clamp(0.0, 1.0);
+      final normalized = ((points[i].score - minScore) / scoreRange).clamp(
+        0.0,
+        1.0,
+      );
       final y = size.height - (normalized * (size.height - 16)) - 8;
       final x = i * dx;
       offsets.add(Offset(x, y));

@@ -184,11 +184,11 @@ class OtpBoxesState extends State<OtpBoxes> with TickerProviderStateMixin {
                           textAlign: TextAlign.center,
                           keyboardType: TextInputType.number,
                           maxLength: 1,
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: cs.onSurface,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: cs.onSurface,
+                              ),
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],

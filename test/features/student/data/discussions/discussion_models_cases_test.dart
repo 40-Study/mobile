@@ -82,5 +82,36 @@ void main() {
         expect(comment.replies.clear, throwsUnsupportedError);
       },
     );
+
+    test('should read user_vote and hide anonymous author id', () {
+      final up = DiscussionPost.tryParse({
+        'id': 'p1',
+        'slug': 's1',
+        'author_id': '00000000-0000-0000-0000-000000000000',
+        'author_name': 'Học viên ẩn danh',
+        'user_vote': 'upvote',
+      })!;
+      final down = DiscussionPost.tryParse({
+        'id': 'p2',
+        'slug': 's2',
+        'author_id': 'u2',
+        'user_vote': 'downvote',
+      })!;
+      final none = DiscussionPost.tryParse({'id': 'p3', 'slug': 's3'})!;
+
+      expect(up.authorId, isEmpty);
+      expect(up.authorName, 'Học viên ẩn danh');
+      expect(up.hasUpvoted, isTrue);
+      expect(up.hasDownvoted, isFalse);
+      expect(down.authorId, 'u2');
+      expect(down.hasDownvoted, isTrue);
+      expect(down.hasUpvoted, isFalse);
+      expect(none.userVote, isNull);
+      final comment = DiscussionComment.tryParse({
+        'id': 'c1',
+        'author_id': '00000000-0000-0000-0000-000000000000',
+      })!;
+      expect(comment.authorId, isEmpty);
+    });
   });
 }

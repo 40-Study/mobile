@@ -5,6 +5,7 @@ import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/parent/bloc/manage_children/manage_children_cubit.dart';
 import 'package:study/features/parent/bloc/manage_children/manage_children_state.dart';
+import 'package:study/features/parent/bloc/parent_invitations/parent_invitations_cubit.dart';
 import 'package:study/features/parent/bloc/parent_link/parent_link_cubit.dart';
 import 'package:study/features/parent/bloc/parent_link/parent_link_state.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
@@ -12,6 +13,7 @@ import 'package:study/features/parent/presentation/children/add_child_screen.dar
 import 'package:study/features/parent/presentation/children/child_detail_screen.dart';
 import 'package:study/features/parent/presentation/children/parent_link_messages.dart';
 import 'package:study/features/parent/presentation/children/widgets/widgets.dart';
+import 'package:study/features/parent/repository/parent_invitation_repository.dart';
 import 'package:study/features/parent/repository/parent_link_repository.dart';
 import 'package:study/features/parent/repository/parent_link_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -33,12 +35,16 @@ class ManageChildrenScreen extends StatelessWidget {
   const ManageChildrenScreen({
     super.key,
     this.linkRepository,
+    this.invitationRepository,
     this.onChildrenChanged,
     this.onChildrenLoaded,
   });
 
   /// Inject cho test; mặc định build từ [ParentHomeApiClient] trong DI.
   final ParentLinkRepository? linkRepository;
+
+  /// Lời mời từ con; null + chưa đăng ký DI → ẩn mục lời mời.
+  final ParentInvitationRepository? invitationRepository;
 
   /// Gọi khi danh sách con khác lúc mở màn.
   final VoidCallback? onChildrenChanged;
@@ -64,8 +70,17 @@ class ManageChildrenScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final invitations =
+        invitationRepository ??
+        (diContainer.isRegistered<ParentInvitationRepository>()
+            ? diContainer<ParentInvitationRepository>()
+            : null);
     return MultiBlocProvider(
       providers: [
+        if (invitations != null)
+          BlocProvider(
+            create: (_) => ParentInvitationsCubit(invitations)..load(),
+          ),
         BlocProvider(
           create: (_) =>
               ManageChildrenCubit(context.read<AuthRepository>())
@@ -98,6 +113,7 @@ class _ManageChildrenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasInvitations = context.read<ParentInvitationsCubit?>() != null;
     return MultiBlocListener(
       listeners: [
         BlocListener<ManageChildrenCubit, ManageChildrenState>(
@@ -121,6 +137,40 @@ class _ManageChildrenContent extends StatelessWidget {
             context.read<ManageChildrenCubit>().refresh();
           },
         ),
+        if (hasInvitations) ...[
+          // Chấp nhận lời mời → con mới: báo changed + reload list
+          BlocListener<ParentInvitationsCubit, ParentInvitationsState>(
+            listenWhen: (prev, curr) =>
+                prev.childrenSyncSeq != curr.childrenSyncSeq,
+            listener: (context, _) {
+              onChildrenChanged?.call();
+              context.read<ManageChildrenCubit>().refresh();
+            },
+          ),
+          BlocListener<ParentInvitationsCubit, ParentInvitationsState>(
+            listenWhen: (prev, curr) =>
+                curr.notice != null && prev.notice != curr.notice,
+            listener: (context, state) {
+              final notice = state.notice!;
+              final l10n = AppLocalizations.of(context)!;
+              final text = notice.isError
+                  ? l10n.parentP5InvitationRespondFailed
+                  : notice.accepted
+                  ? l10n.parentP5InvitationAccepted
+                  : l10n.parentP5InvitationRejected;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(text),
+                    backgroundColor: notice.isError
+                        ? Theme.of(context).colorScheme.error
+                        : null,
+                  ),
+                );
+            },
+          ),
+        ],
         BlocListener<ParentLinkCubit, ParentLinkState>(
           listenWhen: (prev, curr) =>
               curr.notice != null && prev.notice != curr.notice,
@@ -159,32 +209,61 @@ class _ManageChildrenContent extends StatelessWidget {
                 AppSpacing.hGap8,
               ],
             ),
-            body: BlocBuilder<ManageChildrenCubit, ManageChildrenState>(
-              builder: (context, state) {
-                return switch (state) {
-                  ManageChildrenInitial() ||
-                  ManageChildrenLoading() => const ChildrenLoading(),
-                  ManageChildrenSuccess(:final children) =>
-                    children.isEmpty
-                        ? ChildrenEmptyState(
-                            onAddChild: () => _navigateToAddChild(context),
-                          )
-                        : _ChildrenList(
-                            children: children,
-                            onChildTap: (child) =>
-                                _navigateToChildDetail(context, child),
-                            onAddChild: () => _navigateToAddChild(context),
-                          ),
-                  ManageChildrenFailure(:final message) => ChildrenError(
-                    message: message,
-                    onRetry: () =>
-                        context.read<ManageChildrenCubit>().refresh(),
-                  ),
-                };
-              },
+            body: _withInvitations(
+              hasInvitations,
+              BlocBuilder<ManageChildrenCubit, ManageChildrenState>(
+                builder: (context, state) {
+                  return switch (state) {
+                    ManageChildrenInitial() ||
+                    ManageChildrenLoading() => const ChildrenLoading(),
+                    ManageChildrenSuccess(:final children) =>
+                      children.isEmpty
+                          ? ChildrenEmptyState(
+                              onAddChild: () => _navigateToAddChild(context),
+                            )
+                          : _ChildrenList(
+                              children: children,
+                              onChildTap: (child) =>
+                                  _navigateToChildDetail(context, child),
+                              onAddChild: () => _navigateToAddChild(context),
+                            ),
+                    ManageChildrenFailure(
+                      :final message,
+                      :final isUnexpected,
+                    ) =>
+                      ChildrenError(
+                        message: isUnexpected
+                            ? AppLocalizations.of(
+                                context,
+                              )!.parentManageChildrenError(message)
+                            : message,
+                        onRetry: () =>
+                            context.read<ManageChildrenCubit>().refresh(),
+                      ),
+                  };
+                },
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  // Lời mời từ con ở trên, giới hạn chiều cao để list con vẫn cuộn được
+  Widget _withInvitations(bool enabled, Widget body) {
+    if (!enabled) return body;
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.5),
+            child: const SingleChildScrollView(
+              child: PendingInvitationsSection(),
+            ),
+          ),
+          Expanded(child: body),
+        ],
       ),
     );
   }

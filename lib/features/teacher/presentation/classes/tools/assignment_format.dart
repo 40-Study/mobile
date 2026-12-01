@@ -1,28 +1,38 @@
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/l10n/app_localizations.dart';
 
-String teacherAssignmentDeadline(dynamic value) {
+String teacherAssignmentDeadline(AppLocalizations l10n, dynamic value) {
   final date = DateTime.tryParse('$value');
   return date == null
-      ? 'Chưa đặt hạn nộp'
-      : 'Hạn nộp ${DateFormat('dd/MM/yyyy · HH:mm').format(date.toLocal())}';
+      ? l10n.teacherAssignmentNoDeadline
+      : l10n.teacherAssignmentDeadline(
+          DateFormat('dd/MM/yyyy · HH:mm').format(date.toLocal()),
+        );
 }
 
-String teacherAssignmentDifficulty(dynamic value) => switch (value) {
-  'easy' => 'Dễ',
-  'medium' => 'Trung bình',
-  'hard' => 'Khó',
-  _ => '$value',
-};
+String teacherAssignmentDifficulty(AppLocalizations l10n, dynamic value) =>
+    switch (value) {
+      'easy' => l10n.teacherDifficultyEasy,
+      'medium' => l10n.teacherDifficultyMedium,
+      'hard' => l10n.teacherDifficultyHard,
+      _ => '$value',
+    };
 
-String? teacherAssignmentDateError(String start, String end) {
+String? teacherAssignmentDateError(
+  String start,
+  String end, {
+  AppLocalizations? l10n,
+}) {
+  final t = teacherL10n(l10n);
   final startDate = DateTime.tryParse(start);
   final endDate = DateTime.tryParse(end);
   if ((start.isNotEmpty && startDate == null) ||
       (end.isNotEmpty && endDate == null)) {
-    return 'Vui lòng chọn lại thời gian bắt đầu và hạn nộp.';
+    return t.teacherAssignmentInvalidTimes;
   }
   if (startDate != null && endDate != null && !endDate.isAfter(startDate)) {
-    return 'Hạn nộp phải sau thời điểm bắt đầu.';
+    return t.teacherAssignmentDeadlineAfterStart;
   }
   return null;
 }

@@ -166,9 +166,8 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                       AppLocalizations.of(
                         context,
                       )!.studentW2AcademicJourneyLabel,
-                      style: TextStyle(
+                      style: tt.labelSmall?.copyWith(
                         color: cs.brandBlueDark,
-                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
                       ),
@@ -176,9 +175,8 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                     const SizedBox(height: 2),
                     Text(
                       AppLocalizations.of(context)!.studentW2LevelRoadmapTitle,
-                      style: tt.titleMedium?.copyWith(
+                      style: tt.titleLarge?.copyWith(
                         fontWeight: FontWeight.w900,
-                        fontSize: 17,
                         color: cs.slate900,
                         letterSpacing: -0.3,
                       ),
@@ -230,7 +228,6 @@ class _AcademicLevelRoadmapState extends State<AcademicLevelRoadmap>
                                 ? const Color(0xFF6EE7B7)
                                 : const Color(0xFF047857),
                             fontWeight: FontWeight.w700,
-                            fontSize: 11,
                           ),
                         ),
                       ),
@@ -381,11 +378,11 @@ class _RoadmapPathBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Đảm bảo không gian rộng rãi (tối thiểu 420px) cho 5 trạm cấp độ thở
+        // Tối thiểu 500px × text scale cho 5 trạm cấp độ thở
         // Khi màn hình hẹp, thanh bản đồ cho phép lướt ngang mượt mà chuẩn RPG map
         // Nhãn trạm to theo text scale → bề ngang tối thiểu cũng tăng theo
         final scale = MediaQuery.textScalerOf(context).scale(1);
-        final totalWidth = math.max(constraints.maxWidth, 460.0 * scale);
+        final totalWidth = math.max(constraints.maxWidth, 500.0 * scale);
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -426,6 +423,7 @@ class _RoadmapPathBar extends StatelessWidget {
   }
 
   Widget _buildWaypointNode(BuildContext context, _RoadmapWaypoint wp) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
     if (wp.isActive) {
@@ -461,20 +459,18 @@ class _RoadmapPathBar extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               'Lv.${wp.level}',
-              style: TextStyle(
+              style: tt.labelSmall?.copyWith(
                 color: isDark
                     ? const Color(0xFFFBBF24)
                     : const Color(0xFFB45309),
                 fontWeight: FontWeight.w900,
-                fontSize: 11,
               ),
             ),
             Text(
               wp.title,
-              style: TextStyle(
+              style: tt.labelSmall?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w800,
-                fontSize: 10,
               ),
             ),
           ],
@@ -516,18 +512,16 @@ class _RoadmapPathBar extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               'Lv.${wp.level}',
-              style: TextStyle(
+              style: tt.labelSmall?.copyWith(
                 color: isDark ? cs.slate500 : const Color(0xFF92400E),
                 fontWeight: FontWeight.w800,
-                fontSize: 10.5,
               ),
             ),
             Text(
               wp.title,
-              style: TextStyle(
+              style: tt.labelSmall?.copyWith(
                 color: isDark ? cs.slate500 : const Color(0xFF92400E),
                 fontWeight: FontWeight.w700,
-                fontSize: 9.5,
               ),
             ),
           ],
@@ -575,20 +569,9 @@ class _RoadmapPathBar extends StatelessWidget {
           const SizedBox(height: 5),
           Text(
             'Lv.${wp.level}',
-            style: TextStyle(
-              color: cs.slate400,
-              fontWeight: FontWeight.w600,
-              fontSize: 10.5,
-            ),
+            style: tt.labelSmall?.copyWith(color: cs.slate400),
           ),
-          Text(
-            wp.title,
-            style: TextStyle(
-              color: cs.slate400,
-              fontWeight: FontWeight.w600,
-              fontSize: 9.5,
-            ),
-          ),
+          Text(wp.title, style: tt.labelSmall?.copyWith(color: cs.slate400)),
         ],
       ),
     );
@@ -849,9 +832,8 @@ class _HeroZenithEmblem extends StatelessWidget {
           children: [
             Text(
               currentTitle,
-              style: tt.titleMedium?.copyWith(
+              style: tt.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
-                fontSize: 19,
                 color: cs.slate900,
                 letterSpacing: -0.3,
               ),
@@ -867,10 +849,9 @@ class _HeroZenithEmblem extends StatelessWidget {
               ),
               child: Text(
                 l10n.studentAchievementLevelBadge(progress.currentLevel),
-                style: const TextStyle(
-                  color: Color(0xFFB45309),
+                style: tt.labelSmall?.copyWith(
+                  color: const Color(0xFFB45309),
                   fontWeight: FontWeight.w900,
-                  fontSize: 10.5,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -898,12 +879,11 @@ class _HeroZenithEmblem extends StatelessWidget {
                   child: Text(
                     _formatNumber(progress.totalXp),
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: tt.headlineLarge?.copyWith(
                       color: isDark
                           ? const Color(0xFFFBBF24)
                           : const Color(0xFFD97706),
                       fontWeight: FontWeight.w900,
-                      fontSize: 27,
                       letterSpacing: -0.5,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -912,23 +892,21 @@ class _HeroZenithEmblem extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   'XP',
-                  style: TextStyle(
+                  style: tt.titleSmall?.copyWith(
                     color: isDark
                         ? const Color(0xFFFBBF24)
                         : const Color(0xFFD97706),
                     fontWeight: FontWeight.w800,
-                    fontSize: 14,
                   ),
                 ),
               ],
             ),
-            Text('•', style: TextStyle(color: cs.slate400, fontSize: 13)),
+            Text('•', style: tt.bodyMedium?.copyWith(color: cs.slate400)),
             Text(
               l10n.studentAchievementBadgeCount(badgesCount),
-              style: TextStyle(
+              style: tt.titleSmall?.copyWith(
                 color: cs.slate600,
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
               ),
             ),
           ],
@@ -950,7 +928,6 @@ class _HeroZenithEmblem extends StatelessWidget {
                 ),
                 style: tt.labelSmall?.copyWith(
                   color: cs.slate600,
-                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -959,9 +936,8 @@ class _HeroZenithEmblem extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               '${progress.progressPercent}%',
-              style: TextStyle(
+              style: tt.labelMedium?.copyWith(
                 color: cs.brandBlueDark,
-                fontSize: 12,
                 fontWeight: FontWeight.w900,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -1074,12 +1050,11 @@ class _HeroZenithEmblem extends StatelessWidget {
                           progress.currentLevel,
                         )
                       : l10n.studentAchievementLevelProgressComplete,
-                  style: TextStyle(
+                  style: tt.labelSmall?.copyWith(
                     color: isDark
                         ? const Color(0xFF93C5FD)
                         : const Color(0xFF1D4ED8),
                     fontWeight: FontWeight.w700,
-                    fontSize: 11.5,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1178,6 +1153,7 @@ class _SatellitePod extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
 
     return GestureDetector(
@@ -1211,10 +1187,9 @@ class _SatellitePod extends StatelessWidget {
                 Flexible(
                   child: Text(
                     value,
-                    style: TextStyle(
+                    style: tt.titleSmall?.copyWith(
                       color: cs.slate900,
                       fontWeight: FontWeight.w900,
-                      fontSize: 13.5,
                       letterSpacing: -0.2,
                     ),
                     maxLines: 1,
@@ -1226,11 +1201,7 @@ class _SatellitePod extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(
-                color: cs.slate500,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-              ),
+              style: tt.labelSmall?.copyWith(color: cs.slate500),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

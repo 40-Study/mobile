@@ -25,10 +25,13 @@ final class SelectRoleLoaded extends SelectRoleState {
 }
 
 final class SelectRoleFailure extends SelectRoleState {
-  const SelectRoleFailure({required this.message});
+  const SelectRoleFailure({required this.message, this.unexpected = false});
 
   final String message;
 
+  /// True khi [message] là raw error; UI bọc bằng l10n `errorGeneric`.
+  final bool unexpected;
+
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, unexpected];
 }

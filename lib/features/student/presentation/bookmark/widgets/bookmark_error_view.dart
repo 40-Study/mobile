@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class BookmarkErrorView extends StatelessWidget {
@@ -33,7 +34,7 @@ class BookmarkErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Không thể tải dữ liệu',
+              AppLocalizations.of(context)!.scheduleErrorLoadData,
               style: tt.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -47,7 +48,7 @@ class BookmarkErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Thử lại'),
+              label: Text(AppLocalizations.of(context)!.tryAgainButton),
             ),
           ],
         ),

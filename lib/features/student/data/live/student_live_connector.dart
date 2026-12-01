@@ -158,6 +158,9 @@ class StudentLiveDataPacket extends Equatable {
 /// Topic data channel dùng trong phòng (khớp backend + web).
 abstract final class StudentLiveTopics {
   static const chat = 'lk-chat-message';
+
+  /// Server phát khi ghim / bỏ ghim / xoá tin chat
+  static const chatEvent = 'lk-chat-event';
   static const whiteboard = 'whiteboard';
 }
 

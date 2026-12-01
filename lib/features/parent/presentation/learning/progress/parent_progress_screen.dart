@@ -176,6 +176,7 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
   }
 
   void _showCertificateBottomSheet(ParentCourseProgressItem course) {
+    final textTheme = Theme.of(context).textTheme;
     final currentChild = _children.firstWhere(
       (c) => c.id == _selectedChildId,
       orElse: () => FamilyScopeChild.sample(
@@ -220,12 +221,11 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'CHỨNG NHẬN HOÀN THÀNH KHÓA HỌC',
-                style: TextStyle(
-                  fontSize: 14,
+              Text(
+                AppLocalizations.of(context)!.parentCertificateTitle,
+                style: textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFB45309),
+                  color: const Color(0xFFB45309),
                   letterSpacing: 0.5,
                 ),
                 textAlign: TextAlign.center,
@@ -235,21 +235,19 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                 course.courseName.isEmpty
                     ? AppLocalizations.of(context)!.parentCourseDefaultName
                     : course.courseName,
-                style: const TextStyle(
-                  fontSize: 18,
+                style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E293B),
+                  color: const Color(0xFF1E293B),
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'Chứng nhận học sinh ${currentChild.name} đã hoàn thành '
-                'xuất sắc toàn bộ 12/12 buổi học với điểm đánh giá tổng '
-                'kết 9.2/10.',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF475569),
+                AppLocalizations.of(
+                  context,
+                )!.parentCertificateBody(currentChild.name),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF475569),
                   height: 1.45,
                 ),
                 textAlign: TextAlign.center,
@@ -265,23 +263,23 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    const Column(
+                    Column(
                       children: [
                         Text(
-                          'XẾP LOẠI',
-                          style: TextStyle(
-                            fontSize: 10,
+                          AppLocalizations.of(context)!.parentCertificateRank,
+                          style: textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF64748B),
+                            color: const Color(0xFF64748B),
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'Xuất sắc',
-                          style: TextStyle(
-                            fontSize: 13,
+                          AppLocalizations.of(
+                            context,
+                          )!.parentCertificateExcellent,
+                          style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF16A34A),
+                            color: const Color(0xFF16A34A),
                           ),
                         ),
                       ],
@@ -291,23 +289,23 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                       height: 24,
                       color: const Color(0xFFE2E8F0),
                     ),
-                    const Column(
+                    Column(
                       children: [
                         Text(
-                          'NGÀY CẤP',
-                          style: TextStyle(
-                            fontSize: 10,
+                          AppLocalizations.of(
+                            context,
+                          )!.parentCertificateIssueDate,
+                          style: textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF64748B),
+                            color: const Color(0xFF64748B),
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           '28/09/2024',
-                          style: TextStyle(
-                            fontSize: 13,
+                          style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF1E293B),
+                            color: const Color(0xFF1E293B),
                           ),
                         ),
                       ],
@@ -322,19 +320,23 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                   onPressed: () {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text(
-                          'Đang tải bản chứng nhận điện tử (PDF)...',
+                          AppLocalizations.of(
+                            context,
+                          )!.parentCertificateDownloading,
                         ),
                       ),
                     );
                   },
                   icon: const Icon(Icons.download_rounded, size: 18),
-                  label: const Text(
-                    'Tải chứng nhận PDF',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  label: Text(
+                    AppLocalizations.of(context)!.parentCertificateDownload,
                   ),
                   style: ElevatedButton.styleFrom(
+                    textStyle: textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                     backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -353,6 +355,8 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
@@ -364,12 +368,11 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
     return Scaffold(
       backgroundColor: surfaceBg,
       appBar: AppBar(
-        title: const Text(
-          'Tiến độ học tập',
-          style: TextStyle(
-            fontSize: 18,
+        title: Text(
+          l10n.parentProgressTitle,
+          style: textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1E293B),
+            color: const Color(0xFF1E293B),
           ),
         ),
         backgroundColor: surfaceBg,
@@ -440,17 +443,16 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                     const SizedBox(height: 12),
 
                     // Tiêu đề danh sách khóa học
-                    const Padding(
-                      padding: EdgeInsets.symmetric(
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 4,
                       ),
                       child: Text(
-                        'CÁC KHÓA HỌC THEO DÕI',
-                        style: TextStyle(
-                          fontSize: 12,
+                        l10n.parentProgressTrackedCourses,
+                        style: textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF64748B),
+                          color: const Color(0xFF64748B),
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -486,22 +488,21 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            const Text(
-                              'Chưa có khóa học nào',
-                              style: TextStyle(
-                                fontSize: 15,
+                            Text(
+                              l10n.parentProgressNoCourses,
+                              style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1E293B),
+                                color: const Color(0xFF1E293B),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '$_selectedChildName '
-                              'hiện chưa đăng ký theo dõi khóa học nào.',
+                              l10n.parentProgressNoCoursesBody(
+                                _selectedChildName,
+                              ),
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Color(0xFF64748B),
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: const Color(0xFF64748B),
                               ),
                             ),
                           ],
@@ -534,9 +535,8 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                             _progressData!.courses.length,
                             _progressData!.totalCourseCount ?? 0,
                           ),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ),
@@ -571,6 +571,7 @@ class _ProgressMessageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
       child: Column(
@@ -580,17 +581,18 @@ class _ProgressMessageView extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
+            style: textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1E293B),
+              color: const Color(0xFF1E293B),
             ),
           ),
           const SizedBox(height: 6),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+            style: textTheme.bodyMedium?.copyWith(
+              color: const Color(0xFF64748B),
+            ),
           ),
           if (onRetry != null) ...[
             const SizedBox(height: 16),

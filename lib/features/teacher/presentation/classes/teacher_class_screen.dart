@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
@@ -90,11 +91,11 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
     appBar: AppBar(
-      title: const Text('Chi tiết lớp'),
+      title: Text(context.l10n.teacherClassDetailTitle),
       actions: [
         IconButton(
           onPressed: _reload,
-          tooltip: 'Tải lại',
+          tooltip: context.l10n.reload,
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -141,12 +142,12 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
               labelStyle: Theme.of(
                 context,
               ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-              tabs: const [
-                Tab(text: 'Tổng quan'),
-                Tab(text: 'Buổi học'),
-                Tab(text: 'Học viên'),
-                Tab(text: 'Bài tập'),
-                Tab(text: 'Bảng điểm'),
+              tabs: [
+                Tab(text: context.l10n.tabOverview),
+                Tab(text: context.l10n.teacherClassTabSessions),
+                Tab(text: context.l10n.teacherStudentFallbackName),
+                Tab(text: context.l10n.teacherClassTabAssignments),
+                Tab(text: context.l10n.teacherClassTabGradebook),
               ],
             ),
           ),
@@ -211,7 +212,7 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
                             },
                           ),
                           icon: const Icon(Icons.person_add_outlined),
-                          label: const Text('Quản lý học viên'),
+                          label: Text(context.l10n.teacherClassManageStudents),
                         ),
                       ),
                     Expanded(
@@ -368,7 +369,7 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Quay lại'),
+            child: Text(context.l10n.goBack),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -376,7 +377,7 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: const Text('Xóa lịch'),
+            child: Text(context.l10n.teacherClassDeleteSchedule),
           ),
         ],
       ),
@@ -409,7 +410,7 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
     teacherPush<Object?>(
       context,
       Scaffold(
-        appBar: AppBar(title: const Text('Học viên trong lớp')),
+        appBar: AppBar(title: Text(context.l10n.teacherClassStudentsInClass)),
         body: Builder(
           builder: (detailContext) => ListView(
             padding: AppSpacing.paddingLg,
@@ -440,7 +441,9 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
                     if (student['enrolled_at'] != null) ...[
                       AppSpacing.vGap8,
                       Text(
-                        'Ngày ghi danh: ${teacherClassDate(student['enrolled_at'])}',
+                        context.l10n.teacherClassEnrolledDate(
+                          '${teacherClassDate(student['enrolled_at'])}',
+                        ),
                       ),
                     ],
                   ],
@@ -460,7 +463,7 @@ class _TeacherClassScreenState extends State<TeacherClassScreen>
                   ),
                 ),
                 icon: const Icon(Icons.fact_check_outlined),
-                label: const Text('Xem bảng điểm của lớp'),
+                label: Text(context.l10n.teacherClassViewGradebook),
               ),
             ],
           ),

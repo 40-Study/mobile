@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
+/// Khoảng ngày kỳ insight theo giờ VN; `to` là nửa đêm sau ngày cuối.
+@visibleForTesting
+String insightRangeText(DateTime from, DateTime to) {
+  final format = DateFormat('dd/MM');
+  final first = ParentSessionTime.vnDay(from);
+  final last = ParentSessionTime.vnDay(to).subtract(const Duration(days: 1));
+  return '${format.format(first)} – ${format.format(last)}';
+}
+
 /// Thẻ hiển thị một phân tích học tập chi tiết trong Family Insights Inbox
 class InsightCardItem extends StatelessWidget {
-  const InsightCardItem({
-    super.key,
-    required this.item,
-    this.onActionTap,
-    this.onEncourageTap,
-    this.isEncouraging = false,
-  });
+  const InsightCardItem({super.key, required this.item, this.onActionTap});
 
   final FamilyInsightItem item;
 
   // null => chưa có màn đích, link hiện "(Chưa khả dụng)"
   final VoidCallback? onActionTap;
-
-  // null và không đang gửi => chưa có API, nút disable "(Chưa khả dụng)"
-  final VoidCallback? onEncourageTap;
-  final bool isEncouraging;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +31,7 @@ class InsightCardItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cs.surfaceContainerLowest,
           borderRadius: AppRadius.borderLg,
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
           boxShadow: [
@@ -154,59 +154,63 @@ class InsightCardItem extends StatelessWidget {
                 style: tt.titleSmall?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 _subtitle(context),
-                style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
+                style: tt.bodySmall?.copyWith(color: cs.slate500),
               ),
             ],
           ),
         ),
-        // Badge phân loại và Thời gian
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-              decoration: BoxDecoration(
-                color: tagBg,
-                borderRadius: AppRadius.borderFull,
+        // Badge phân loại và Thời gian; Flexible để không tràn ở màn hẹp/chữ to
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3.5,
+                ),
+                decoration: BoxDecoration(
+                  color: tagBg,
+                  borderRadius: AppRadius.borderFull,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(tagIcon, size: 12.5, color: tagTextColor),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        tagText,
+                        style: tt.labelSmall?.copyWith(
+                          color: tagTextColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
+              const SizedBox(height: 4),
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(tagIcon, size: 12.5, color: tagTextColor),
-                  const SizedBox(width: 4),
-                  Text(
-                    tagText,
-                    style: tt.labelSmall?.copyWith(
-                      color: tagTextColor,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 10.5,
+                  Icon(Icons.access_time_rounded, size: 12, color: cs.slate400),
+                  const SizedBox(width: 3),
+                  Flexible(
+                    child: Text(
+                      _timeText(),
+                      style: tt.labelSmall?.copyWith(color: cs.slate400),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.access_time_rounded, size: 12, color: cs.slate400),
-                const SizedBox(width: 3),
-                Text(
-                  _timeText(),
-                  style: tt.labelSmall?.copyWith(
-                    color: cs.slate400,
-                    fontSize: 10.5,
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -222,16 +226,13 @@ class InsightCardItem extends StatelessWidget {
     };
   }
 
-  // `to` là nửa đêm sau ngày cuối => lùi 1 ngày khi hiển thị
   String _timeText() {
     final from = item.rangeFrom;
     final to = item.rangeTo;
     if (item.timeAgoText.isNotEmpty || from == null || to == null) {
       return item.timeAgoText;
     }
-    final format = DateFormat('dd/MM');
-    final last = to.toLocal().subtract(const Duration(days: 1));
-    return '${format.format(from.toLocal())} – ${format.format(last)}';
+    return insightRangeText(from, to);
   }
 
   String _metricLabel(BuildContext context, InsightMetric metric) {
@@ -239,6 +240,8 @@ class InsightCardItem extends StatelessWidget {
     return switch (metric.kind) {
       InsightMetricKind.averageScore => l10n.parentInsightsAverageScore,
       InsightMetricKind.attendanceRate => l10n.parentInsightsAttendanceRate,
+      InsightMetricKind.submittedCount => l10n.parentInsightsSubmitted,
+      InsightMetricKind.overdueCount => l10n.parentInsightsOverdue,
       null => metric.label,
     };
   }
@@ -255,11 +258,7 @@ class InsightCardItem extends StatelessWidget {
     if (highlight == null || !text.contains(highlight)) {
       return Text(
         text,
-        style: tt.bodyMedium?.copyWith(
-          color: cs.slate700,
-          height: 1.45,
-          fontSize: 13,
-        ),
+        style: tt.bodyMedium?.copyWith(color: cs.slate700, height: 1.45),
       );
     }
 
@@ -277,92 +276,123 @@ class InsightCardItem extends StatelessWidget {
           TextSpan(text: text.substring(end)),
         ],
       ),
-      style: tt.bodyMedium?.copyWith(
-        color: cs.slate700,
-        height: 1.45,
-        fontSize: 13,
-      ),
+      style: tt.bodyMedium?.copyWith(color: cs.slate700, height: 1.45),
     );
   }
 
+  // Lưới 2 cột: 4 chỉ số API vẫn đọc được ở màn hẹp 320
   Widget _buildMetricsRow(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Row(
+    final metrics = item.metrics;
+    return Column(
       children: [
-        for (var i = 0; i < item.metrics.length; i++) ...[
-          if (i > 0) const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: AppRadius.borderMd,
-                border: Border.all(
-                  color: cs.outlineVariant.withValues(alpha: 0.35),
+        for (var row = 0; row < metrics.length; row += 2) ...[
+          if (row > 0) const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _buildMetricTile(context, metrics[row], row)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: row + 1 < metrics.length
+                      ? _buildMetricTile(context, metrics[row + 1], row + 1)
+                      : const SizedBox.shrink(),
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        i == 0
-                            ? Icons.check_circle_outline_rounded
-                            : Icons.speed_rounded,
-                        size: 13.5,
-                        color: const Color(0xFF0284C7),
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          _metricLabel(context, item.metrics[i]),
-                          style: tt.labelSmall?.copyWith(
-                            color: cs.slate500,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 10,
-                            letterSpacing: 0.2,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Text(
-                        item.metrics[i].value,
-                        style: tt.titleMedium?.copyWith(
-                          color: cs.slate900,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
-                      ),
-                      if (item.metrics[i].delta != null) ...[
-                        const SizedBox(width: 4),
-                        Text(
-                          item.metrics[i].delta!,
-                          style: tt.labelSmall?.copyWith(
-                            color: item.metrics[i].isPositive
-                                ? const Color(0xFF16A34A)
-                                : AchievementColors.red,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 11.5,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
         ],
       ],
+    );
+  }
+
+  IconData _metricIcon(InsightMetric metric, int index) =>
+      switch (metric.kind) {
+        InsightMetricKind.averageScore => Icons.grade_outlined,
+        InsightMetricKind.attendanceRate => Icons.event_available_outlined,
+        InsightMetricKind.submittedCount => Icons.task_alt_rounded,
+        InsightMetricKind.overdueCount => Icons.assignment_late_outlined,
+        null =>
+          index == 0 ? Icons.check_circle_outline_rounded : Icons.speed_rounded,
+      };
+
+  Widget _buildMetricTile(
+    BuildContext context,
+    InsightMetric metric,
+    int index,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final isOverdueAlert =
+        metric.kind == InsightMetricKind.overdueCount && !metric.isPositive;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: AppRadius.borderMd,
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                _metricIcon(metric, index),
+                size: 13.5,
+                color: const Color(0xFF0284C7),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  _metricLabel(context, metric),
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.slate500,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.2,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 4,
+            children: [
+              Text(
+                metric.value,
+                style: tt.titleMedium?.copyWith(
+                  color: isOverdueAlert ? AchievementColors.red : cs.slate900,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (metric.delta != null)
+                Text(
+                  metric.delta!,
+                  style: tt.labelSmall?.copyWith(
+                    color: metric.isPositive
+                        ? const Color(0xFF16A34A)
+                        : AchievementColors.red,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
+          if (metric.denied)
+            Text(
+              metric.kind == InsightMetricKind.attendanceRate
+                  ? AppLocalizations.of(
+                      context,
+                    )!.parentP1InsightAttendanceDenied
+                  : AppLocalizations.of(context)!.parentP1InsightGradesDenied,
+              style: tt.labelSmall?.copyWith(color: cs.slate500),
+            ),
+        ],
+      ),
     );
   }
 
@@ -396,7 +426,6 @@ class InsightCardItem extends StatelessWidget {
                 color: cs.slate800,
                 fontStyle: FontStyle.italic,
                 height: 1.4,
-                fontSize: 12,
               ),
             ),
           ),
@@ -432,7 +461,6 @@ class InsightCardItem extends StatelessWidget {
                     style: tt.labelSmall?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11,
                     ),
                   ),
                 ),
@@ -452,88 +480,18 @@ class InsightCardItem extends StatelessWidget {
                   const Text('🔥', style: TextStyle(fontSize: 13)),
                   const SizedBox(width: 4),
                   Text(
-                    'Chuỗi ${streakInfo.currentDays} ngày',
+                    AppLocalizations.of(
+                      context,
+                    )!.parentInsightsStreakDays(streakInfo.currentDays),
                     style: tt.labelSmall?.copyWith(
                       color: const Color(0xFFC2410C),
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
                     ),
                   ),
                 ],
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 14),
-
-        // Nút Primary: Gửi lời khen & khích lệ
-        SizedBox(
-          width: double.infinity,
-          height: 44,
-          child: item.hasEncouraged
-              ? OutlinedButton.icon(
-                  onPressed: null,
-                  icon: const Icon(
-                    Icons.check_rounded,
-                    size: 16,
-                    color: Color(0xFF16A34A),
-                  ),
-                  label: Text(
-                    item.isPreview
-                        ? AppLocalizations.of(
-                            context,
-                          )!.parentInboxPraiseSimulated
-                        : AppLocalizations.of(
-                            context,
-                          )!.parentInsightEncouragementSent,
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(
-                      color: const Color(0xFF16A34A).withValues(alpha: 0.5),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadius.borderMd,
-                    ),
-                  ),
-                )
-              : FilledButton.icon(
-                  onPressed: isEncouraging ? null : onEncourageTap,
-                  icon: isEncouraging
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.favorite_rounded,
-                          size: 16,
-                          color: Colors.white,
-                        ),
-                  label: Text(
-                    isEncouraging
-                        ? AppLocalizations.of(
-                            context,
-                          )!.parentInsightSimulatingPraise
-                        : onEncourageTap == null
-                        ? AppLocalizations.of(context)!.parentLabelUnavailable(
-                            AppLocalizations.of(
-                              context,
-                            )!.parentInsightSendPraise(item.childName),
-                          )
-                        : AppLocalizations.of(
-                            context,
-                          )!.parentInsightSimulatePraise(item.childName),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadius.borderMd,
-                    ),
-                  ),
-                ),
         ),
       ],
     );
@@ -559,7 +517,6 @@ class InsightCardItem extends StatelessWidget {
                     ? const Color(0xFF94A3B8)
                     : const Color(0xFF2563EB),
                 fontWeight: FontWeight.w700,
-                fontSize: 12.5,
               ),
             ),
           ],

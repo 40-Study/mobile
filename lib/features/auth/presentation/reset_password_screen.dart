@@ -169,7 +169,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                   () => _obscurePassword = !_obscurePassword,
                                 );
                               },
-                              validator: AuthValidators.password,
+                              validator: (v) =>
+                                  AuthValidators.password(l10n, v),
                             ),
                             AuthTextField(
                               controller: _confirmCtrl,
@@ -183,6 +184,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                 );
                               },
                               validator: AuthValidators.confirmPassword(
+                                l10n,
                                 _passwordCtrl.text,
                               ),
                             ),

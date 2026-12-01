@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class DailyGoalCard extends StatelessWidget {
@@ -16,8 +17,8 @@ class DailyGoalCard extends StatelessWidget {
     final progress = (enrollment.progressPercentage / 100).clamp(0.0, 1.0);
     final maxLesson = enrollment.totalLessons > 0 ? enrollment.totalLessons : 1;
     final nextLesson = (enrollment.completedLessons + 1).clamp(1, maxLesson);
-    final goalDescription =
-        'Tiếp tục bài $nextLesson trong khóa học đang theo dõi.';
+    final l10n = AppLocalizations.of(context)!;
+    final goalDescription = l10n.studentHomeNextLessonGoalDesc(nextLesson);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -66,7 +67,7 @@ class DailyGoalCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Hoàn thành bài học tiếp theo',
+                        l10n.studentHomeNextLessonGoalTitle,
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

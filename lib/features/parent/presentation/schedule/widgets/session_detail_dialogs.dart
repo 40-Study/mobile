@@ -8,6 +8,7 @@ import 'package:study/theme/theme.dart';
 /// Bottom Sheet chi tiết bài Quiz trên lớp
 void showQuizAnswersSheet(BuildContext context) {
   final cs = Theme.of(context).colorScheme;
+  final tt = Theme.of(context).textTheme;
 
   showModalBottomSheet<void>(
     context: context,
@@ -37,12 +38,11 @@ void showQuizAnswersSheet(BuildContext context) {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'CHI TIẾT BÀI QUIZ TRÊN LỚP',
-                style: TextStyle(
+              Text(
+                AppLocalizations.of(context)!.parentQuizSheetTitle,
+                style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                  color: Color(0xFF0F172A),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               IconButton(
@@ -54,7 +54,7 @@ void showQuizAnswersSheet(BuildContext context) {
           const SizedBox(height: 6),
           Text(
             'Học sinh làm đúng 3 / 5 câu trắc nghiệm (60%)',
-            style: TextStyle(color: cs.slate600, fontSize: 13),
+            style: tt.bodyMedium?.copyWith(color: cs.slate600),
           ),
           const Divider(height: 24),
           _QuizAnswerTile(
@@ -108,6 +108,7 @@ class _QuizAnswerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -137,21 +138,22 @@ class _QuizAnswerTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Câu $questionNum: $topic',
-                  style: const TextStyle(
+                  AppLocalizations.of(
+                    context,
+                  )!.parentQuizQuestionTitle(questionNum, topic),
+                  style: tt.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: Color(0xFF0F172A),
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   detail,
-                  style: TextStyle(
-                    fontSize: 11.5,
+                  style: tt.labelSmall?.copyWith(
                     color: isCorrect
                         ? const Color(0xFF15803D)
                         : const Color(0xFFB91C1C),
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -170,7 +172,9 @@ void showReminderActionSheet(
   String? homeworkTitle,
 }) {
   final cs = Theme.of(context).colorScheme;
-  final homework = homeworkTitle ?? 'Bài luyện tập sau buổi học';
+  final tt = Theme.of(context).textTheme;
+  final sheetL10n = AppLocalizations.of(context)!;
+  final homework = homeworkTitle ?? sheetL10n.parentReminderDefaultHomework;
 
   showModalBottomSheet<void>(
     context: context,
@@ -200,12 +204,11 @@ void showReminderActionSheet(
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'NHẮC CON ÔN LUYỆN BÀI HỌC',
-                style: TextStyle(
+              Text(
+                sheetL10n.parentReminderSheetTitle,
+                style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                  color: Color(0xFF0F172A),
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               IconButton(
@@ -216,8 +219,8 @@ void showReminderActionSheet(
           ),
           const SizedBox(height: 6),
           Text(
-            'Gửi nhắc nhở học tập đến $childName để con hoàn thành bài tập đúng hạn.',
-            style: TextStyle(color: cs.slate600, fontSize: 13, height: 1.4),
+            sheetL10n.parentReminderSheetBody(childName),
+            style: tt.bodyMedium?.copyWith(color: cs.slate600, height: 1.4),
           ),
           const Divider(height: 24),
           // Backend chưa có API nhắc con -> disable, không báo đã gửi
@@ -226,7 +229,7 @@ void showReminderActionSheet(
             iconColor: const Color(0xFF2563EB),
             bgColor: const Color(0xFFEFF6FF),
             borderColor: const Color(0xFFDBEAFE),
-            title: 'Gửi thông báo vào máy của con',
+            title: sheetL10n.parentReminderPushOption,
             subtitle: AppLocalizations.of(context)!.parentUnavailable,
             titleColor: const Color(0xFF1E3A8A),
             onTap: null,
@@ -237,8 +240,8 @@ void showReminderActionSheet(
             iconColor: const Color(0xFF475569),
             bgColor: const Color(0xFFF8FAFC),
             borderColor: const Color(0xFFE2E8F0),
-            title: 'Sao chép lời nhắn gửi qua Zalo / SMS',
-            subtitle: 'Mẫu: "$childName ơi, con nhớ hoàn thành $homework..."',
+            title: sheetL10n.parentReminderCopyOption,
+            subtitle: sheetL10n.parentReminderCopyPreview(childName, homework),
             titleColor: const Color(0xFF0F172A),
             onTap: () async {
               final messenger = ScaffoldMessenger.of(context);
@@ -298,6 +301,7 @@ class _ReminderOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return InkWell(
       onTap: onTap,
@@ -328,16 +332,18 @@ class _ReminderOption extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
+                      style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        fontSize: 13,
                         color: titleColor,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: TextStyle(fontSize: 11.5, color: cs.slate600),
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.slate600,
+                        fontWeight: FontWeight.w400,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -352,153 +358,23 @@ class _ReminderOption extends StatelessWidget {
   }
 }
 
-/// Bottom Sheet xin phép vắng hoặc đến muộn
-class AbsenceRequestBottomSheet extends StatefulWidget {
-  const AbsenceRequestBottomSheet({
-    super.key,
-    required this.childName,
-    required this.sessionTime,
-  });
-
-  final String childName;
-  final String sessionTime;
-
-  @override
-  State<AbsenceRequestBottomSheet> createState() =>
-      _AbsenceRequestBottomSheetState();
-}
-
-class _AbsenceRequestBottomSheetState extends State<AbsenceRequestBottomSheet> {
-  int _requestType = 0;
-  final _reasonController = TextEditingController();
-
-  @override
-  void dispose() {
-    _reasonController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                color: cs.slate300,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'XIN PHÉP VẮNG / ĐẾN MUỘN',
-                style: TextStyle(
-                  color: cs.slate900,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded, size: 20),
-                visualDensity: VisualDensity.compact,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Học sinh: ${widget.childName} • Ca học: ${widget.sessionTime}',
-            style: TextStyle(color: cs.slate600, fontSize: 13),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: const Text('Xin vắng cả buổi'),
-                  selected: _requestType == 0,
-                  onSelected: (val) => setState(() => _requestType = 0),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ChoiceChip(
-                  label: const Text('Báo đến muộn'),
-                  selected: _requestType == 1,
-                  onSelected: (val) => setState(() => _requestType = 1),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _reasonController,
-            maxLines: 3,
-            decoration: InputDecoration(
-              hintText: 'Nhập lý do gửi giáo viên (bị ốm, bận việc...)',
-              hintStyle: TextStyle(color: cs.slate400, fontSize: 13),
-              filled: true,
-              fillColor: const Color(0xFFF8FAFC),
-              border: OutlineInputBorder(
-                borderRadius: AppRadius.borderMd,
-                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 46,
-            // Backend chưa có API xin phép vắng → disable, không báo đã gửi
-            child: FilledButton(
-              onPressed: null,
-              style: FilledButton.styleFrom(
-                backgroundColor: cs.slate900,
-                shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.parentLabelUnavailable(
-                  AppLocalizations.of(context)!.parentSendNotice,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Bottom Sheet thông tin và nhắn tin cho Giáo viên
 class TeacherChatBottomSheet extends StatelessWidget {
-  const TeacherChatBottomSheet({super.key, required this.teacher});
+  const TeacherChatBottomSheet({
+    super.key,
+    required this.teacher,
+    this.onMessage,
+  });
 
   final TeacherDetailInfo teacher;
 
+  /// null = không có instructor_id thật (preview/lớp chưa có GV) → disable.
+  final VoidCallback? onMessage;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Container(
       decoration: const BoxDecoration(
@@ -544,17 +420,16 @@ class TeacherChatBottomSheet extends StatelessWidget {
                   children: [
                     Text(
                       teacher.displayTitleWithName,
-                      style: TextStyle(
+                      style: tt.titleMedium?.copyWith(
                         color: cs.slate900,
                         fontWeight: FontWeight.w700,
-                        fontSize: 16,
                       ),
                     ),
                     if (teacher.school != null) ...[
                       const SizedBox(height: 2),
                       Text(
                         teacher.school!,
-                        style: TextStyle(color: cs.slate500, fontSize: 12),
+                        style: tt.bodySmall?.copyWith(color: cs.slate500),
                       ),
                     ],
                   ],
@@ -567,22 +442,23 @@ class TeacherChatBottomSheet extends StatelessWidget {
             ],
           ),
           const Divider(height: 24),
-          const Text(
-            'Gửi tin nhắn trực tiếp cho giáo viên phụ trách ca học.',
-            style: TextStyle(fontSize: 13, height: 1.4),
+          Text(
+            AppLocalizations.of(context)!.parentTeacherChatSheetBody,
+            style: tt.bodyMedium?.copyWith(height: 1.4),
           ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             height: 46,
-            // Parent chưa có màn chat (API /conversations chỉ nối cho teacher) → disable
             child: FilledButton.icon(
-              onPressed: null,
+              onPressed: onMessage,
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
               label: Text(
-                AppLocalizations.of(context)!.parentLabelUnavailable(
-                  AppLocalizations.of(context)!.parentChat,
-                ),
+                onMessage != null
+                    ? AppLocalizations.of(context)!.parentChat
+                    : AppLocalizations.of(context)!.parentLabelUnavailable(
+                        AppLocalizations.of(context)!.parentChat,
+                      ),
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: cs.blue600,
@@ -626,6 +502,7 @@ class _SessionFeedbackBottomSheetState
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return Container(
       decoration: const BoxDecoration(
@@ -657,11 +534,10 @@ class _SessionFeedbackBottomSheetState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'ĐÁNH GIÁ BUỔI HỌC',
-                style: TextStyle(
+                AppLocalizations.of(context)!.parentFeedbackSheetTitle,
+                style: tt.titleSmall?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w800,
-                  fontSize: 14,
                 ),
               ),
               IconButton(
@@ -673,8 +549,11 @@ class _SessionFeedbackBottomSheetState
           ),
           const SizedBox(height: 6),
           Text(
-            'Môn: ${widget.subjectName} • GV: ${widget.instructorName}',
-            style: TextStyle(color: cs.slate600, fontSize: 13),
+            AppLocalizations.of(context)!.parentFeedbackSheetSubtitle(
+              widget.subjectName,
+              widget.instructorName,
+            ),
+            style: tt.bodyMedium?.copyWith(color: cs.slate600),
           ),
           const SizedBox(height: 16),
           Center(
@@ -700,8 +579,8 @@ class _SessionFeedbackBottomSheetState
             controller: _feedbackController,
             maxLines: 3,
             decoration: InputDecoration(
-              hintText: 'Nhập ý kiến góp ý của phụ huynh (tùy chọn)...',
-              hintStyle: TextStyle(color: cs.slate400, fontSize: 13),
+              hintText: AppLocalizations.of(context)!.parentFeedbackHint,
+              hintStyle: tt.bodyMedium?.copyWith(color: cs.slate400),
               filled: true,
               fillColor: const Color(0xFFF8FAFC),
               border: OutlineInputBorder(
@@ -745,6 +624,7 @@ void showShareSessionSheet(
   required String instructorName,
 }) {
   final l10n = AppLocalizations.of(context)!;
+  final tt = Theme.of(context).textTheme;
   final summary = l10n.parentSessionShareSummary(
     childName,
     subjectName,
@@ -767,7 +647,7 @@ void showShareSessionSheet(
         children: [
           Text(
             l10n.parentShareSessionTitle,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+            style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
           Container(
@@ -777,10 +657,7 @@ void showShareSessionSheet(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
-            child: Text(
-              summary,
-              style: const TextStyle(fontSize: 13, height: 1.4),
-            ),
+            child: Text(summary, style: tt.bodyMedium?.copyWith(height: 1.4)),
           ),
           const SizedBox(height: 16),
           SizedBox(

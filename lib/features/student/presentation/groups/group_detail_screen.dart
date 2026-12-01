@@ -56,6 +56,8 @@ class _GroupDetailView extends StatelessWidget {
                 GroupMembershipOutcome.joined => l10n.studentGroupJoinedToast,
                 GroupMembershipOutcome.requested =>
                   l10n.studentGroupRequestedToast,
+                GroupMembershipOutcome.requestCancelled =>
+                  l10n.studentGroupRequestCancelledToast,
                 GroupMembershipOutcome.left => l10n.studentGroupLeftToast,
                 GroupMembershipOutcome.deleted => l10n.studentGroupDeletedToast,
               }),
@@ -411,6 +413,20 @@ class _MembershipActions extends StatelessWidget {
     await cubit.join(message: message);
   }
 
+  Future<void> _cancelRequest(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<GroupDetailCubit>();
+    final ok = await confirmGroupAction(
+      context,
+      title: l10n.studentGroupCancelRequestTitle,
+      message: l10n.studentGroupCancelRequestMessage(group.name),
+      confirmLabel: l10n.studentGroupCancelRequest,
+      destructive: true,
+    );
+    if (ok == null) return;
+    await cubit.cancelRequest();
+  }
+
   Future<void> _leave(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<GroupDetailCubit>();
@@ -486,13 +502,21 @@ class _MembershipActions extends StatelessWidget {
         );
       }
     } else if (group.hasPendingRequest) {
-      children.add(
+      children.addAll([
         note(
           Icons.schedule_rounded,
           l10n.studentGroupRequested,
           key: const ValueKey('group-requested'),
         ),
-      );
+        OutlinedButton.icon(
+          key: const ValueKey('group-cancel-request'),
+          onPressed: busy ? null : () => _cancelRequest(context),
+          icon: state.running == GroupMembershipAction.cancelRequest
+              ? spinner
+              : const Icon(Icons.close_rounded),
+          label: Text(l10n.studentGroupCancelRequest),
+        ),
+      ]);
     } else if (group.isFull) {
       children.add(note(Icons.block_outlined, l10n.studentGroupFullNote));
     } else if (group.privacy == GroupPrivacy.public) {

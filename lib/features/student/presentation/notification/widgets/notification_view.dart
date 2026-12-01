@@ -4,6 +4,7 @@ import 'package:study/features/student/bloc/notification/notification_bloc.dart'
 import 'package:study/features/student/bloc/notification/notification_event.dart';
 import 'package:study/features/student/bloc/notification/notification_state.dart';
 import 'package:study/features/student/presentation/notification/notification_failure_message.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 import 'empty_view.dart';
 import 'error_view.dart';
@@ -21,7 +22,7 @@ class NotificationView extends StatelessWidget {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
-        title: const Text('Thông báo'),
+        title: Text(AppLocalizations.of(context)!.notifications),
         centerTitle: false,
         actions: [
           BlocBuilder<NotificationBloc, NotificationState>(
@@ -45,7 +46,7 @@ class NotificationView extends StatelessWidget {
                         )
                       : Icon(Icons.done_all, size: 18, color: cs.primary),
                   label: Text(
-                    'Đọc tất cả',
+                    AppLocalizations.of(context)!.studentNotifMarkAllRead,
                     style: tt.labelMedium?.copyWith(
                       color: disabled
                           ? cs.onSurface.withValues(alpha: 0.38)
@@ -122,7 +123,7 @@ class NotificationView extends StatelessWidget {
                   children: [
                     if (state.todayList.isNotEmpty) ...[
                       SectionHeader(
-                        title: 'Hôm nay',
+                        title: AppLocalizations.of(context)!.studentMsgToday,
                         count: state.todayList.where((n) => !n.isRead).length,
                       ),
                       ...state.todayList.map(
@@ -134,7 +135,9 @@ class NotificationView extends StatelessWidget {
                     ],
                     if (state.yesterdayList.isNotEmpty) ...[
                       SectionHeader(
-                        title: 'Hôm qua',
+                        title: AppLocalizations.of(
+                          context,
+                        )!.studentMsgYesterday,
                         count: state.yesterdayList
                             .where((n) => !n.isRead)
                             .length,
@@ -148,7 +151,9 @@ class NotificationView extends StatelessWidget {
                     ],
                     if (state.olderList.isNotEmpty) ...[
                       SectionHeader(
-                        title: 'Trước đó',
+                        title: AppLocalizations.of(
+                          context,
+                        )!.studentNotifEarlier,
                         count: state.olderList.where((n) => !n.isRead).length,
                       ),
                       ...state.olderList.map(

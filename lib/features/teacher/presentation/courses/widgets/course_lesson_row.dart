@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseLessonRow extends StatelessWidget {
@@ -17,7 +18,7 @@ class CourseLessonRow extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final facts = [
       if (lesson['duration_minutes'] case final num minutes when minutes > 0)
-        '$minutes phút',
+        context.l10n.teacherLessonMinutes('$minutes'),
       if (lesson['is_preview'] == true) 'Học thử',
     ].join(' · ');
     return ListTile(

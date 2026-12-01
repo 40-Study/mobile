@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/theme/theme.dart';
 
@@ -32,7 +33,7 @@ class CourseSectionCard extends StatelessWidget {
             ),
           ),
           subtitle: Text(
-            '${lessonRows.length} bài học',
+            context.l10n.lessonCount(lessonRows.length),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

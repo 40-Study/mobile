@@ -34,6 +34,7 @@ class FilterTabs extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(right: 8),
               child: InkWell(
+                key: ValueKey('search-filter-${filter.name}'),
                 onTap: () =>
                     context.read<SearchBloc>().add(SearchFilterChanged(filter)),
                 borderRadius: BorderRadius.circular(AppRadius.full),
@@ -72,5 +73,4 @@ class FilterTabs extends StatelessWidget {
   }
 }
 
-// API tìm kiếm hiện chỉ trả khoá học → ẩn tab Bài học / Trắc nghiệm luôn rỗng
-const _availableFilters = [SearchFilter.all, SearchFilter.course];
+const _availableFilters = SearchFilter.values;

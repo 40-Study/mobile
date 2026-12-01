@@ -114,6 +114,70 @@ void main() {
       verify(() => repo.listPosts(category: 'project', page: 1)).called(1);
     });
 
+    testWidgets('should show own vote state and lock anonymous author', (
+      tester,
+    ) async {
+      final posts = [
+        DiscussionPost.tryParse({
+          'id': 'up',
+          'slug': 'up',
+          'title': 'Đã thích',
+          'author_id': '00000000-0000-0000-0000-000000000000',
+          'author_name': 'Học viên ẩn danh',
+          'user_vote': 'upvote',
+          'upvote_count': 3,
+        })!,
+        DiscussionPost.tryParse({
+          'id': 'down',
+          'slug': 'down',
+          'title': 'Không thích',
+          'author_id': 'u2',
+          'author_name': 'Bình',
+          'user_vote': 'downvote',
+        })!,
+        DiscussionPost.tryParse({'id': 'none', 'slug': 'none', 'title': 'X'})!,
+      ];
+      when(
+        () => repo.listPosts(
+          category: any(named: 'category'),
+          page: any(named: 'page'),
+        ),
+      ).thenAnswer((_) async => _page(posts));
+
+      await pump(tester);
+
+      Icon icon(String key) => tester.widget<Icon>(find.byKey(ValueKey(key)));
+      expect(icon('discussion-card-upvote-up').icon, Icons.thumb_up_alt);
+      expect(
+        icon('discussion-card-upvote-none').icon,
+        Icons.thumb_up_alt_outlined,
+      );
+      expect(
+        find.byKey(const ValueKey('discussion-card-downvote-down')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('discussion-card-downvote-up')),
+        findsNothing,
+      );
+      // Ẩn danh: tên không bấm được (không mở hồ sơ)
+      final anonLink = tester.widget<InkWell>(
+        find
+            .ancestor(
+              of: find.text('Học viên ẩn danh'),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      expect(anonLink.onTap, isNull);
+      final namedLink = tester.widget<InkWell>(
+        find
+            .ancestor(of: find.text('Bình'), matching: find.byType(InkWell))
+            .first,
+      );
+      expect(namedLink.onTap, isNotNull);
+    });
+
     testWidgets('should show empty state in English', (tester) async {
       when(
         () => repo.listPosts(

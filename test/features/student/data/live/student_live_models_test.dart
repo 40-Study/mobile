@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/features/student/data/live/student_live_collab_models.dart';
 import 'package:study/features/student/data/live/student_live_models.dart';
 
 void main() {
@@ -29,6 +30,53 @@ void main() {
       })!;
       expect(session.hostId, 'teacher-1');
       expect(session.whiteboardLocked, isFalse);
+    });
+  });
+
+  group('StudentLiveChatEvent', () {
+    test('should parse pin, unpin and delete events', () {
+      final cases = {
+        'message_pinned': StudentLiveChatEventType.pinned,
+        'message_unpinned': StudentLiveChatEventType.unpinned,
+        'message_deleted': StudentLiveChatEventType.deleted,
+      };
+      for (final MapEntry(:key, :value) in cases.entries) {
+        final event = StudentLiveChatEvent.tryParse({
+          'type': key,
+          'message_id': 'm1',
+          'session_id': 's1',
+        });
+        expect(event?.type, value);
+        expect(event?.messageId, 'm1');
+        expect(event?.sessionId, 's1');
+      }
+    });
+
+    test('should drop unknown type or missing message id', () {
+      expect(
+        StudentLiveChatEvent.tryParse({'type': 'x', 'message_id': 'm1'}),
+        isNull,
+      );
+      expect(
+        StudentLiveChatEvent.tryParse({'type': 'message_deleted'}),
+        isNull,
+      );
+      expect(StudentLiveChatEvent.tryParse('oops'), isNull);
+    });
+  });
+
+  group('StudentLiveRosterEntry', () {
+    test('should read user_name when present', () {
+      final entry = StudentLiveRosterEntry.tryParse({
+        'user_id': 'u1',
+        'role': 'student',
+        'user_name': ' Lan ',
+      });
+      expect(entry?.userName, 'Lan');
+      expect(
+        StudentLiveRosterEntry.tryParse({'user_id': 'u1'})?.userName,
+        isNull,
+      );
     });
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_teachers_panel.dart';
@@ -52,7 +53,7 @@ class TeacherClassOverview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Thông tin chung',
+              context.l10n.teacherClassGeneralInfo,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -71,7 +72,7 @@ class TeacherClassOverview extends StatelessWidget {
             _classFact(
               context,
               Icons.info_outline,
-              'Trạng thái',
+              context.l10n.status,
               teacherStatus(detail.json['status']),
             ),
             _classFact(
@@ -86,7 +87,7 @@ class TeacherClassOverview extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: onEditClass,
                   icon: const Icon(Icons.edit_outlined),
-                  label: const Text('Chỉnh sửa lớp'),
+                  label: Text(context.l10n.teacherClassEditTitle),
                 ),
               ),
             AppSpacing.vGap12,
@@ -98,13 +99,13 @@ class TeacherClassOverview extends StatelessWidget {
                   context,
                   Icons.people_outline,
                   '${detail.json['student_count'] ?? '—'}',
-                  'Học viên',
+                  context.l10n.students,
                 ),
                 _summary(
                   context,
                   Icons.school_outlined,
                   '${detail.json['teacher_count'] ?? '—'}',
-                  'Giáo viên',
+                  context.l10n.teacherClassSummaryTeachers,
                 ),
               ],
             ),
@@ -118,20 +119,20 @@ class TeacherClassOverview extends StatelessWidget {
               _classFact(
                 context,
                 Icons.event_available_outlined,
-                'Bắt đầu',
+                context.l10n.teacherClassStart,
                 teacherClassDate(detail.json['start_date']),
               ),
             if (detail.json['end_date'] != null)
               _classFact(
                 context,
                 Icons.event_outlined,
-                'Kết thúc',
+                context.l10n.teacherClassEnd,
                 teacherClassDate(detail.json['end_date']),
               ),
           ],
         ),
       ),
-      const TeacherSectionTitle(title: 'Giáo viên được phân công'),
+      TeacherSectionTitle(title: context.l10n.teacherClassAssignedTeachers),
       TeacherClassTeachersPanel(
         load: loadTeachers,
         refreshToken: teachersRevision,

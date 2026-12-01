@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Bộ lọc dạng chip ngang cho danh sách khóa học đề xuất
 class CourseFilterChips extends StatelessWidget {
@@ -15,11 +16,16 @@ class CourseFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final filters = [
-      {'key': 'all', 'label': 'Tất cả'},
-      {'key': 'best_match', 'label': 'Phù hợp nhất với $childName'},
-      {'key': 'toan', 'label': 'Bổ trợ môn Toán'},
-      {'key': 'tieng_anh', 'label': 'Tiếng Anh'},
+      {'key': 'all', 'label': l10n.all},
+      {
+        'key': 'best_match',
+        'label': l10n.parentRecommendedFilterBestMatch(childName),
+      },
+      {'key': 'toan', 'label': l10n.parentRecommendedFilterMath},
+      {'key': 'tieng_anh', 'label': l10n.parentRecommendedFilterEnglish},
     ];
 
     return SizedBox(
@@ -48,10 +54,9 @@ class CourseFilterChips extends StatelessWidget {
               child: Center(
                 child: Text(
                   label,
-                  style: TextStyle(
+                  style: textTheme.labelLarge?.copyWith(
                     color: isSelected ? Colors.white : const Color(0xFF334155),
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    fontSize: 13,
                   ),
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/theme/theme.dart';
@@ -67,11 +68,13 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
           await showDialog<void>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Giáo trình chưa sẵn sàng'),
+              title: Text(context.l10n.teacherCourseOutlineNotReady),
               content: Text(
                 lessons.isEmpty
-                    ? 'Thêm ít nhất một bài học trước khi gửi duyệt.'
-                    : 'Các bài chưa có nội dung:\n${empty.join('\n')}',
+                    ? context.l10n.teacherCourseNeedLesson
+                    : context.l10n.teacherCourseEmptyLessons(
+                        '${empty.join('\n')}',
+                      ),
               ),
               actions: [
                 OutlinedButton(
@@ -84,11 +87,11 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
                       ),
                     );
                   },
-                  child: const Text('Mở giáo trình'),
+                  child: Text(context.l10n.teacherCourseOpenOutline),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Đã hiểu'),
+                  child: Text(context.l10n.teacherGotIt),
                 ),
               ],
             ),
@@ -103,10 +106,12 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
     if (!mounted) return;
     if (!await courseConfirm(
       context,
-      pending ? 'Rút yêu cầu duyệt?' : 'Gửi khóa học để duyệt?',
       pending
-          ? 'Khóa trở về nháp để bạn tiếp tục chỉnh sửa.'
-          : 'Giáo trình đã có nội dung. Hệ thống sẽ kiểm tra lại trước khi tiếp nhận. Bạn không thể chỉnh sửa khi đang chờ duyệt.',
+          ? context.l10n.teacherCourseWithdrawTitle
+          : context.l10n.teacherCourseSubmitTitle,
+      pending
+          ? context.l10n.teacherCourseWithdrawBody
+          : context.l10n.teacherCourseSubmitBody,
     )) {
       return;
     }
@@ -139,11 +144,11 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
     appBar: AppBar(
-      title: const Text('Quản lý khóa cá nhân'),
+      title: Text(context.l10n.teacherCourseDetailTitle),
       actions: [
         IconButton(
           onPressed: _reload,
-          tooltip: 'Tải lại',
+          tooltip: context.l10n.reload,
           icon: const Icon(Icons.refresh),
         ),
       ],

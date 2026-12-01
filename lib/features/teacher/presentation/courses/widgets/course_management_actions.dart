@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseManagementActions extends StatelessWidget {
-  const CourseManagementActions({
-    super.key,
-    required this.onEnrollments,
-  });
+  const CourseManagementActions({super.key, required this.onEnrollments});
   final VoidCallback onEnrollments;
   @override
   Widget build(BuildContext context) {
@@ -15,7 +13,7 @@ class CourseManagementActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Học viên',
+          context.l10n.teacherStudentFallbackName,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
             color: cs.onSurface,
@@ -28,8 +26,8 @@ class CourseManagementActions extends StatelessWidget {
             children: [
               TeacherActionTile(
                 icon: Icons.people_outline,
-                title: 'Học viên đã đăng ký khóa',
-                subtitle: 'Theo dõi học viên và tiến độ học tập',
+                title: context.l10n.teacherCourseEnrolledTitle,
+                subtitle: context.l10n.teacherCourseEnrolledSubtitle,
                 onTap: onEnrollments,
               ),
             ],

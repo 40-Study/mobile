@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Sticky Bottom Action Bar cho màn hình chi tiết ca học
@@ -6,19 +7,25 @@ class SessionDetailBottomBar extends StatelessWidget {
   const SessionDetailBottomBar({
     super.key,
     required this.isCompleted,
-    required this.onTeacherChat,
+    this.onTeacherChat,
     required this.onReminder,
-    required this.onAbsenceRequest,
+    this.onAbsenceRequest,
   });
 
   final bool isCompleted;
-  final VoidCallback onTeacherChat;
+
+  /// null = chưa xác định được giáo viên (preview/thiếu instructor_id).
+  final VoidCallback? onTeacherChat;
   final VoidCallback onReminder;
-  final VoidCallback onAbsenceRequest;
+
+  /// null = buổi đã/đang diễn ra hoặc đã có đơn.
+  final VoidCallback? onAbsenceRequest;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
 
     return SafeArea(
       top: false,
@@ -28,15 +35,25 @@ class SessionDetailBottomBar extends StatelessWidget {
           color: Colors.white,
           border: Border(top: BorderSide(color: Color(0xFFF1F5F9), width: 1)),
           boxShadow: [
-            BoxShadow(color: Color(0x0A0F172A), blurRadius: 10, offset: Offset(0, -3)),
+            BoxShadow(
+              color: Color(0x0A0F172A),
+              blurRadius: 10,
+              offset: Offset(0, -3),
+            ),
           ],
         ),
-        child: isCompleted ? _buildCompletedActions(cs) : _buildUpcomingActions(cs),
+        child: isCompleted
+            ? _buildCompletedActions(cs, tt, l10n)
+            : _buildUpcomingActions(cs, tt, l10n),
       ),
     );
   }
 
-  Widget _buildCompletedActions(ColorScheme cs) {
+  Widget _buildCompletedActions(
+    ColorScheme cs,
+    TextTheme tt,
+    AppLocalizations l10n,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -46,11 +63,9 @@ class SessionDetailBottomBar extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onTeacherChat,
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-              label: const Text(
-                'Nhắn tin',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-              ),
+              label: Text(l10n.parentMessageTeacher),
               style: OutlinedButton.styleFrom(
+                textStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                 foregroundColor: cs.slate700,
                 side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
@@ -66,11 +81,9 @@ class SessionDetailBottomBar extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onReminder,
               icon: const Icon(Icons.notifications_active_rounded, size: 17),
-              label: const Text(
-                'Nhắc con ôn luyện',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-              ),
+              label: Text(l10n.parentSessionRemindChild),
               style: FilledButton.styleFrom(
+                textStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                 backgroundColor: const Color(0xFF2563EB),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
@@ -82,7 +95,11 @@ class SessionDetailBottomBar extends StatelessWidget {
     );
   }
 
-  Widget _buildUpcomingActions(ColorScheme cs) {
+  Widget _buildUpcomingActions(
+    ColorScheme cs,
+    TextTheme tt,
+    AppLocalizations l10n,
+  ) {
     return Row(
       children: [
         Expanded(
@@ -90,16 +107,16 @@ class SessionDetailBottomBar extends StatelessWidget {
             height: 46,
             child: OutlinedButton.icon(
               onPressed: onAbsenceRequest,
-              icon: const Icon(
+              icon: Icon(
                 Icons.warning_amber_rounded,
                 size: 16,
-                color: Color(0xFFD97706),
+                color: onAbsenceRequest == null
+                    ? null
+                    : const Color(0xFFD97706),
               ),
-              label: const Text(
-                'Xin vắng / Muộn',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-              ),
+              label: Text(l10n.parentSessionAbsenceLate),
               style: OutlinedButton.styleFrom(
+                textStyle: tt.labelLarge,
                 foregroundColor: cs.slate700,
                 side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
@@ -114,11 +131,9 @@ class SessionDetailBottomBar extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onTeacherChat,
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-              label: const Text(
-                'Nhắn tin giáo viên',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-              ),
+              label: Text(l10n.parentSessionMessageTeacher),
               style: FilledButton.styleFrom(
+                textStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                 backgroundColor: const Color(0xFF2563EB),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),

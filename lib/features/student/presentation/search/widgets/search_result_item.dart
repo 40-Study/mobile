@@ -4,9 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
+import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
+import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/search/search_event.dart';
 import 'package:study/features/student/bloc/search/search_state.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/features/student/presentation/learning/lesson_detail/lesson_detail_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -21,18 +24,34 @@ class SearchResultItem extends StatelessWidget {
 
   void _onTap(BuildContext context) {
     onOpen?.call();
-    if (result.type == SearchFilter.course) {
+    final lessonId = result.lessonId;
+    // Bài học thử / đã ghi danh → mở thẳng bài; còn lại mở chi tiết khoá
+    if (result.type != SearchFilter.course &&
+        result.canOpenLesson &&
+        lessonId != null) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
             create: (_) =>
-                diContainer<CourseDetailBloc>()
-                  ..add(CourseDetailStarted(result.id, isEnrollment: false)),
-            child: const CourseDetailScreen(),
+                diContainer<LessonBloc>()..add(LessonStarted(lessonId)),
+            child: LessonDetailScreen(courseId: result.courseId),
           ),
         ),
       );
+      return;
     }
+    final courseId = result.courseId ?? result.id;
+    if (courseId.isEmpty) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) =>
+              diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(courseId, isEnrollment: false)),
+          child: const CourseDetailScreen(),
+        ),
+      ),
+    );
   }
 
   @override
@@ -111,7 +130,7 @@ class SearchResultItem extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            result.subtitle,
+                            _subtitle(context),
                             style: tt.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
@@ -130,6 +149,15 @@ class SearchResultItem extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // Quiz mở bài học chứa nó (không có màn quiz riêng) → ghi rõ cho người dùng
+  String _subtitle(BuildContext context) {
+    if (result.type != SearchFilter.quiz) return result.subtitle;
+    final l10n = AppLocalizations.of(context)!;
+    return result.lessonId != null
+        ? l10n.studentSearchQuizInLesson(result.subtitle)
+        : l10n.studentSearchInCourse(result.subtitle);
   }
 
   Widget _buildFallbackIcon(Color typeColor) {

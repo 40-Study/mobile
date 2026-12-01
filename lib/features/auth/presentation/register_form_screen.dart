@@ -76,7 +76,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedRole == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng quay lại chọn vai trò')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.pleaseSelectRole)),
       );
       return;
     }
@@ -220,13 +220,14 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                               hint: l10n.emailHint,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
-                              validator: AuthValidators.email,
+                              validator: (v) => AuthValidators.email(l10n, v),
                             ),
                             AuthTextField(
                               controller: _userNameCtrl,
                               label: l10n.usernameLabel,
                               textInputAction: TextInputAction.next,
-                              validator: AuthValidators.username,
+                              validator: (v) =>
+                                  AuthValidators.username(l10n, v),
                             ),
                             AuthTextField(
                               controller: _fullNameCtrl,
@@ -245,7 +246,8 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                                   () => _obscurePassword = !_obscurePassword,
                                 );
                               },
-                              validator: AuthValidators.password,
+                              validator: (v) =>
+                                  AuthValidators.password(l10n, v),
                             ),
                             AuthTextField(
                               controller: _confirmCtrl,
@@ -259,6 +261,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                                 );
                               },
                               validator: AuthValidators.confirmPassword(
+                                l10n,
                                 _passwordCtrl.text,
                               ),
                             ),
@@ -278,9 +281,8 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                               children: [
                                 Text(
                                   '${l10n.alreadyHaveAccount} ',
-                                  style: TextStyle(
+                                  style: tt.bodyMedium?.copyWith(
                                     color: cs.onSurfaceVariant,
-                                    fontSize: 14,
                                   ),
                                 ),
                                 GestureDetector(
@@ -288,10 +290,8 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                                       navigator.pushAndRemoveAll(Routes.login),
                                   child: Text(
                                     l10n.login,
-                                    style: TextStyle(
+                                    style: tt.labelLarge?.copyWith(
                                       color: cs.primary,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
                                     ),
                                   ),
                                 ),

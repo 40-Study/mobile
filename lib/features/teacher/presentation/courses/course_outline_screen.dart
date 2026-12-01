@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
@@ -48,10 +49,10 @@ class _TeacherCourseOutlineScreenState
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
     appBar: AppBar(
-      title: const Text('Giáo trình'),
+      title: Text(context.l10n.teacherCourseOutline),
       actions: [
         IconButton(
-          tooltip: 'Tải lại',
+          tooltip: context.l10n.reload,
           onPressed: () => setState(() => _revision++),
           icon: const Icon(Icons.refresh),
         ),
@@ -79,7 +80,7 @@ class _TeacherCourseOutlineScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Chỉ xem giáo trình',
+                          context.l10n.teacherOutlineReadOnlyTitle,
                           style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.onSurface,
@@ -101,7 +102,14 @@ class _TeacherCourseOutlineScreenState
             AppSpacing.vGap24,
             if (sections.isNotEmpty) ...[
               Text(
-                '${sections.length} chương · ${sections.fold<int>(0, (total, section) => total + teacherList(section['lessons']).length)} bài học',
+                context.l10n.teacherOutlineSummary(
+                  sections.length,
+                  sections.fold<int>(
+                    0,
+                    (total, section) =>
+                        total + teacherList(section['lessons']).length,
+                  ),
+                ),
                 style: tt.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.onSurface,
@@ -109,7 +117,7 @@ class _TeacherCourseOutlineScreenState
               ),
               AppSpacing.vGap8,
               Text(
-                'Mở từng chương để xem các bài học và học liệu.',
+                context.l10n.teacherOutlineHintReadOnly,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
               AppSpacing.vGap24,
@@ -128,9 +136,11 @@ class _TeacherCourseOutlineScreenState
                     section: section,
                     index: index,
                     lessonRows: [
-                      for (var lessonIndex = 0;
-                          lessonIndex < lessons.length;
-                          lessonIndex++)
+                      for (
+                        var lessonIndex = 0;
+                        lessonIndex < lessons.length;
+                        lessonIndex++
+                      )
                         CourseLessonRow(
                           lesson: lessons[lessonIndex],
                           index: lessonIndex,

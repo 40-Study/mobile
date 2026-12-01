@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Thành phần Vinh danh Điểm số & Con dấu Thẩm định Học thuật (Academic Score Hero)
@@ -114,6 +115,7 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
     final percent = widget.score.round();
     final isPassed = percent >= widget.passingPercentage;
@@ -131,46 +133,41 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
           ? const Color(0xFF1E3A8A).withValues(alpha: 0.3)
           : const Color(0xFFEFF6FF);
       stampBorder = const Color(0xFF2563EB);
-      stampText = '★ CHỨNG NHẬN XUẤT SẮC ★';
+      stampText = l10n.studentQuizStampMastery;
     } else if (isPassed) {
       primaryColor = const Color(0xFF059669); // Emerald Green
       stampBg = isDark
           ? const Color(0xFF064E3B).withValues(alpha: 0.3)
           : const Color(0xFFECFDF5);
       stampBorder = const Color(0xFF059669);
-      stampText = '✓ ĐẠT YÊU CẦU CHUẨN';
+      stampText = l10n.studentQuizStampPassed;
     } else {
       primaryColor = const Color(0xFFD97706); // Amber Slate
       stampBg = isDark
           ? const Color(0xFF78350F).withValues(alpha: 0.3)
           : const Color(0xFFFFFBEB);
       stampBorder = const Color(0xFFD97706);
-      stampText = '⚑ CẦN BỔ SUNG KIẾN THỨC';
+      stampText = l10n.studentQuizStampNeedsWork;
     }
 
     // Personalized Pedagogical Feedback
     final String feedbackTitle;
     final String feedbackSubtitle;
     if (percent == 100) {
-      feedbackTitle = 'Tuyệt đối 100%! Năng lực hoàn hảo';
-      feedbackSubtitle =
-          'Bạn đã nắm trọn vẹn toàn bộ kiến thức chuyên sâu của học phần này.';
+      feedbackTitle = l10n.studentQuizFeedbackPerfectTitle;
+      feedbackSubtitle = l10n.studentQuizFeedbackPerfectDesc;
     } else if (percent >= 90) {
-      feedbackTitle = 'Xuất sắc! Nắm rất vững kiến thức';
-      feedbackSubtitle =
-          'Bạn thể hiện tư duy học thuật vượt trội và sẵn sàng cho bài tiếp theo.';
+      feedbackTitle = l10n.studentQuizFeedbackExcellentTitle;
+      feedbackSubtitle = l10n.studentQuizFeedbackExcellentDesc;
     } else if (percent >= 70) {
-      feedbackTitle = 'Chúc mừng bạn đã đạt! 👏';
-      feedbackSubtitle =
-          'Nền tảng kiến thức bài học được hoàn thành đạt chuẩn học vụ.';
+      feedbackTitle = l10n.studentQuizFeedbackPassedTitle;
+      feedbackSubtitle = l10n.studentQuizFeedbackPassedDesc;
     } else if (percent >= 50) {
-      feedbackTitle = 'Cần cố gắng thêm một chút nữa!';
-      feedbackSubtitle =
-          'Bạn chỉ còn thiếu một chút để đạt 70%. Hãy ôn lại câu sai và thử lại nhé.';
+      feedbackTitle = l10n.studentQuizFeedbackAlmostTitle;
+      feedbackSubtitle = l10n.studentQuizFeedbackAlmostDesc;
     } else {
-      feedbackTitle = 'Chưa đạt yêu cầu học vụ';
-      feedbackSubtitle =
-          'Hãy dành ít phút xem lại bài giảng lý thuyết trước khi làm lại bài.';
+      feedbackTitle = l10n.studentQuizFeedbackFailedTitle;
+      feedbackSubtitle = l10n.studentQuizFeedbackFailedDesc;
     }
 
     return Column(
@@ -208,7 +205,9 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
               animation: _scoreAnimation,
               builder: (context, _) {
                 final currentScore = _scoreAnimation.value;
-                final current10 = ((currentScore / 100) * 10).toStringAsFixed(1);
+                final current10 = ((currentScore / 100) * 10).toStringAsFixed(
+                  1,
+                );
                 final currentPercent = currentScore.round();
 
                 return Column(
@@ -222,33 +221,26 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
                         Text(
                           current10,
                           style: tt.displayLarge?.copyWith(
-                            fontSize: 54,
                             fontWeight: FontWeight.w900,
                             letterSpacing: -1.5,
                             color: cs.slate900,
-                            fontFeatures: const [
-                              FontFeature.tabularFigures(),
-                            ],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                         const SizedBox(width: 4),
                         Text(
                           '/ 10',
-                          style: tt.titleMedium?.copyWith(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: cs.slate400,
-                          ),
+                          style: tt.headlineSmall?.copyWith(color: cs.slate400),
                         ),
                       ],
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Tỉ lệ đạt: $currentPercent%',
-                      style: tt.labelMedium?.copyWith(
+                      AppLocalizations.of(
+                        context,
+                      )!.studentQuizPassRate(currentPercent),
+                      style: tt.titleSmall?.copyWith(
                         color: cs.slate500,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -279,7 +271,6 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
               style: tt.labelMedium?.copyWith(
                 color: stampBorder,
                 fontWeight: FontWeight.w800,
-                fontSize: 12,
                 letterSpacing: 0.8,
               ),
             ),
@@ -297,7 +288,6 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
                 feedbackTitle,
                 style: tt.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
-                  fontSize: 16.5,
                   color: cs.slate900,
                   letterSpacing: -0.2,
                 ),
@@ -306,11 +296,7 @@ class _AcademicScoreHeroState extends State<AcademicScoreHero>
               const SizedBox(height: 4),
               Text(
                 feedbackSubtitle,
-                style: tt.bodySmall?.copyWith(
-                  color: cs.slate500,
-                  fontSize: 13,
-                  height: 1.4,
-                ),
+                style: tt.bodyMedium?.copyWith(color: cs.slate500, height: 1.4),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -359,9 +345,10 @@ class _AcademicBenchmarkLine extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Đạt yêu cầu (≥${benchmark.round()}%)',
+              AppLocalizations.of(
+                context,
+              )!.studentQuizBenchmarkLabel(benchmark.round()),
               style: tt.labelSmall?.copyWith(
-                fontSize: 10.5,
                 fontWeight: FontWeight.w700,
                 color: cs.slate400,
                 letterSpacing: 0.4,
@@ -369,10 +356,13 @@ class _AcademicBenchmarkLine extends StatelessWidget {
             ),
             Text(
               isAbove
-                  ? '+${diff.round()}% vượt chuẩn'
-                  : '${diff.abs().round()}% còn thiếu',
+                  ? AppLocalizations.of(
+                      context,
+                    )!.studentQuizBenchmarkAbove(diff.round())
+                  : AppLocalizations.of(
+                      context,
+                    )!.studentQuizBenchmarkBelow(diff.abs().round()),
               style: tt.labelSmall?.copyWith(
-                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: isAbove
                     ? const Color(0xFF059669)
@@ -420,11 +410,7 @@ class _AcademicBenchmarkLine extends StatelessWidget {
                   Positioned(
                     left: benchmarkPos - 1,
                     top: -1,
-                    child: Container(
-                      width: 2,
-                      height: 6,
-                      color: cs.slate700,
-                    ),
+                    child: Container(width: 2, height: 6, color: cs.slate700),
                   ),
 
                   // Current Score Indicator Head
@@ -439,10 +425,7 @@ class _AcademicBenchmarkLine extends StatelessWidget {
                             ? const Color(0xFF059669)
                             : const Color(0xFFD97706),
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 1.5,
-                        ),
+                        border: Border.all(color: Colors.white, width: 1.5),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.1),

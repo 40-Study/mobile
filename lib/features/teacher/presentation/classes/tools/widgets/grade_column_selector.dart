@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/theme/app_spacing.dart';
 
 class TeacherGradeColumnSelector extends StatelessWidget {
@@ -67,7 +68,7 @@ class TeacherGradeColumnSelector extends StatelessWidget {
                       decoration: InputDecoration(
                         labelText: columns.length > 1
                             ? 'Cột ${current + 1}/${columns.length}'
-                            : 'Cột điểm',
+                            : context.l10n.teacherGradeColumnsTitle,
                         isDense: true,
                       ),
                       items: columns

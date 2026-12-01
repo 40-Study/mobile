@@ -7,7 +7,9 @@ import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 
 class QuizBloc extends Bloc<QuizEvent, QuizState> {
-  QuizBloc(this._repository) : super(const QuizInitial()) {
+  QuizBloc(this._repository, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const QuizInitial()) {
     on<QuizStarted>(_onStarted);
     on<QuizAnswerSelected>(_onAnswerSelected);
     on<QuizNextQuestion>(_onNextQuestion);
@@ -15,14 +17,31 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
     on<QuizGoToQuestion>(_onGoToQuestion);
     on<QuizQuestionFlagToggled>(_onQuestionFlagToggled);
     on<QuizSubmitted>(_onSubmitted);
+    on<QuizDraftSaveRejected>(_onDraftSaveRejected);
   }
 
   final StudentRepository _repository;
+  final DateTime Function() _clock;
   int _requestVersion = 0;
+
+  // Serialize save-answer để bản lưu mới không bị bản cũ về sau ghi đè
+  Future<void> _draftChain = Future.value();
+
+  // Lượt đã ngừng lưu nháp (server từ chối / đang nộp) → không retry
+  final _draftStopped = <String>{};
 
   Future<void> _onStarted(QuizStarted event, Emitter<QuizState> emit) async {
     final version = ++_requestVersion;
+    final previous = state;
     emit(const QuizLoading());
+
+    // Có lượt dở → làm tiếp với nháp server; lỗi khác thì bắt đầu lượt mới
+    final resumed = await _resume(event.quizId, previous);
+    if (version != _requestVersion) return;
+    if (resumed != null) {
+      emit(resumed);
+      return;
+    }
 
     final result = await _repository.startQuiz(event.quizId);
     if (version != _requestVersion) return;
@@ -48,6 +67,77 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
         emit(QuizFailure(failure));
       },
     );
+  }
+
+  Future<QuizState?> _resume(String quizId, QuizState previous) async {
+    final ApiResult<QuizResumeData?> result;
+    try {
+      result = await _repository.resumeQuiz(quizId);
+    } catch (_) {
+      // Repository luôn trả ApiResult; throw chỉ khi repo giả chưa stub
+      return null;
+    }
+    switch (result) {
+      case FailureResult(error: final error):
+        if (error is ServerFailure && error.code == quizLockedByContestCode) {
+          return QuizFailure(error);
+        }
+        // Lỗi tạm thời: KHÔNG start lượt mới (tốn lượt, mất nháp) → thử lại
+        return QuizFailure(error, retryable: true);
+      case Success(value: final data):
+        if (data == null) return null;
+        if (data.questions.isEmpty) {
+          return const QuizFailure(ServerFailure(code: 'QUIZ_EMPTY'));
+        }
+        // Đáp án đã chọn trong phiên (cùng lượt) thắng bản nháp server
+        final session =
+            previous is QuizReady && previous.attemptId == data.attemptId
+            ? previous.answers
+            : const <int, Set<int>>{};
+        final startedAt = data.startedAt;
+        final elapsed = startedAt == null
+            ? 0
+            : _clock().difference(startedAt).inSeconds;
+        return QuizReady(
+          quizId: quizId,
+          attemptId: data.attemptId,
+          questions: data.questions,
+          currentIndex: 0,
+          answers: restoreDraftAnswers(
+            data.questions,
+            data.savedAnswers,
+            current: session,
+          ),
+          timeLimitMinutes: data.timeLimitMinutes,
+          elapsedSeconds: elapsed < 0 ? 0 : elapsed,
+        );
+    }
+  }
+
+  /// Map `saved_answers` (id) → index đáp án; giữ câu trong [current].
+  static Map<int, Set<int>> restoreDraftAnswers(
+    List<QuizQuestionModel> questions,
+    List<QuizSavedAnswer> saved, {
+    Map<int, Set<int>> current = const {},
+  }) {
+    final byQuestion = {for (final a in saved) a.questionId: a};
+    final restored = <int, Set<int>>{
+      for (final e in current.entries) e.key: Set<int>.of(e.value),
+    };
+    for (var i = 0; i < questions.length; i++) {
+      if (restored.containsKey(i)) continue;
+      final draft = byQuestion[questions[i].id];
+      if (draft == null) continue;
+      final answers = questions[i].answers;
+      final picked = <int>{
+        for (var j = 0; j < answers.length; j++)
+          if (draft.selectedAnswerIds.contains(answers[j].id)) j,
+      };
+      if (picked.isEmpty) continue;
+      // Câu một đáp án: nháp lệch (nhiều id) chỉ lấy một
+      restored[i] = questions[i].isMultipleChoice ? picked : {picked.first};
+    }
+    return restored;
   }
 
   void _onAnswerSelected(QuizAnswerSelected event, Emitter<QuizState> emit) {
@@ -85,6 +175,66 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
     }
 
     emit(current.copyWith(answers: newAnswers));
+    _saveDraft(
+      current.attemptId,
+      question,
+      newAnswers[event.questionIndex] ?? const {},
+    );
+  }
+
+  void _saveDraft(
+    String attemptId,
+    QuizQuestionModel question,
+    Set<int> indices,
+  ) {
+    if (attemptId.isEmpty || _draftStopped.contains(attemptId)) return;
+    final answer = QuizSavedAnswer(
+      questionId: question.id,
+      selectedAnswerIds: [
+        for (final i in indices.toList()..sort())
+          if (i < question.answers.length) question.answers[i].id,
+      ],
+    );
+    _draftChain = _draftChain.then((_) => _sendDraft(attemptId, answer));
+  }
+
+  Future<void> _sendDraft(String attemptId, QuizSavedAnswer answer) async {
+    if (isClosed || _draftStopped.contains(attemptId)) return;
+    final ApiResult<void> result;
+    try {
+      result = await _repository.saveQuizAnswer(attemptId, answer);
+    } catch (_) {
+      return;
+    }
+    // Lỗi tạm thời: bỏ qua, lần chọn sau lưu lại; 403/404: ngừng hẳn
+    if (result case FailureResult(
+      error: final ServerFailure error,
+    ) when error.statusCode == 403 || error.statusCode == 404) {
+      _draftStopped.add(attemptId);
+      if (error.code == quizLockedByContestCode && !isClosed) {
+        add(QuizDraftSaveRejected(attemptId, error));
+      }
+    }
+  }
+
+  Future<void> _onDraftSaveRejected(
+    QuizDraftSaveRejected event,
+    Emitter<QuizState> emit,
+  ) async {
+    final current = state;
+    if (current is! QuizReady || current.attemptId != event.attemptId) return;
+    // Quiz đã bị khoá cho cuộc thi: nộp cũng bị chặn → báo ngay
+    ++_requestVersion;
+    await _forget(current.quizId);
+    emit(QuizFailure(event.failure));
+  }
+
+  Future<void> _forget(String quizId) async {
+    try {
+      await _repository.forgetActiveQuiz(quizId);
+    } catch (_) {
+      // Bản nhớ cũ bị loại ở lần resume sau
+    }
   }
 
   void _onNextQuestion(QuizNextQuestion event, Emitter<QuizState> emit) {
@@ -143,6 +293,8 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
     if (current is! QuizReady) return;
 
     final version = ++_requestVersion;
+    // Đang nộp → bỏ các bản nháp chưa gửi
+    _draftStopped.add(current.attemptId);
     emit(const QuizSubmitting());
 
     // Convert answers: questionIndex -> Set<answerIndex> to [{question_id, selected_answer_ids}]
@@ -193,10 +345,13 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
         // 403/404: lượt làm/quyền đã mất, nộp lại vô ích → màn lỗi
         if (error is ServerFailure &&
             (error.statusCode == 403 || error.statusCode == 404)) {
+          await _forget(current.quizId);
+          if (version != _requestVersion) return;
           emit(QuizFailure(error, submissionFailed: true));
           return;
         }
         // Lỗi tạm thời: giữ bài làm + attemptId để nộp lại cùng lượt
+        _draftStopped.remove(current.attemptId);
         emit(current.copyWith(submitFailure: error));
     }
   }
@@ -217,6 +372,8 @@ class QuizBloc extends Bloc<QuizEvent, QuizState> {
       emit(current.copyWith(submitFailure: error));
       return;
     }
+    await _forget(current.quizId);
+    if (version != _requestVersion) return;
     await _emitCompleted(
       emit,
       current,

@@ -21,24 +21,31 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
   Future<void> action(String name) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(name == 'delete' ? 'Xóa bản nháp?' : 'Gửi duyệt cuộc thi?'),
-        content: Text(
-          name == 'delete'
-              ? 'Cuộc thi này sẽ bị xóa.'
-              : 'Sau khi gửi, nội dung sẽ được khóa trong thời gian xét duyệt.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Quay lại'),
+      builder: (c) {
+        final l10n = AppLocalizations.of(c)!;
+        return AlertDialog(
+          title: Text(
+            name == 'delete'
+                ? l10n.teacherContestDeleteTitle
+                : l10n.teacherContestSubmitTitle,
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Xác nhận'),
+          content: Text(
+            name == 'delete'
+                ? l10n.teacherContestDeleteMessage
+                : l10n.teacherContestSubmitMessage,
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(l10n.goBack),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(l10n.confirm),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed != true || !mounted) return;
     setState(() => busy = true);
@@ -52,9 +59,13 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(e))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -78,125 +89,138 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Chi tiết cuộc thi'),
-      actions: [
-        IconButton(
-          tooltip: 'Tải lại',
-          onPressed: () => setState(() => revision++),
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: TeacherAsyncView<dynamic>(
-      key: ValueKey(revision),
-      load: () => api.get('/contests/manage/${widget.contestId}'),
-      builder: (context, raw) {
-        final item = teacherMap(raw);
-        final editable = ['DRAFT', 'REJECTED'].contains(item['status']);
-        return ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Text(
-              '${item['title']}',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            Text(contestStatus(item['status'])),
-            const SizedBox(height: 16),
-            Text('${item['description'] ?? ''}'),
-            Text(
-              '${item['question_count'] ?? 0} câu · ${item['duration_minutes'] ?? 0} phút',
-            ),
-            Text('Bắt đầu: ${teacherDisplayDate(item['start_time'])}'),
-            Text('Kết thúc: ${teacherDisplayDate(item['end_time'])}'),
-            if (item['reject_reason'] != null)
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.teacherContestDetailTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.reload,
+            onPressed: () => setState(() => revision++),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: TeacherAsyncView<dynamic>(
+        key: ValueKey(revision),
+        load: () => api.get('/contests/manage/${widget.contestId}'),
+        builder: (context, raw) {
+          final item = teacherMap(raw);
+          final editable = ['DRAFT', 'REJECTED'].contains(item['status']);
+          return ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
               Text(
-                'Lý do cần sửa: ${item['reject_reason']}',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                '${item['title']}',
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
-            if (editable) ...[
-              FilledButton(
-                onPressed: busy ? null : () => action('review'),
-                child: const Text('Gửi duyệt'),
-              ),
-              // Form mobile chưa gửi `problems`, sửa CODING luôn bị 400
-              if (item['type'] == 'CODING')
-                OutlinedButton.icon(
-                  onPressed: busy ? null : editOnWeb,
-                  icon: const Icon(Icons.open_in_browser),
-                  label: Text(AppLocalizations.of(context)!.teacherEditOnWeb),
-                )
-              else
-                OutlinedButton(
-                  onPressed: busy
-                      ? null
-                      : () async {
-                          await teacherPush<void>(
-                            context,
-                            TeacherContestEditor(api: api, initial: item),
-                          );
-                          if (mounted) setState(() => revision++);
-                        },
-                  child: Text(AppLocalizations.of(context)!.teacherEdit),
+              Text(contestStatus(item['status'], l10n)),
+              const SizedBox(height: 16),
+              Text('${item['description'] ?? ''}'),
+              Text(
+                l10n.teacherContestQuestionsDuration(
+                  '${item['question_count'] ?? 0}',
+                  '${item['duration_minutes'] ?? 0}',
                 ),
-              TextButton(
-                onPressed: busy ? null : () => action('delete'),
-                child: const Text('Xóa bản nháp'),
               ),
-            ],
-            const TeacherSectionTitle(title: 'Thí sinh'),
-            TeacherAsyncView<dynamic>(
-              key: ValueKey('participants-$page-$revision'),
-              load: () => api.get(
-                '/contests/manage/${widget.contestId}/participants',
-                query: {'page': page, 'limit': 20},
+              Text(
+                l10n.teacherContestStart(
+                  teacherDisplayDate(item['start_time']),
+                ),
               ),
-              builder: (context, raw) {
-                final people = teacherList(raw);
-                final total =
-                    (teacherMap(raw)['total_count'] as num?)?.toInt() ??
-                    people.length;
-                return Column(
-                  children: [
-                    if (people.isEmpty) const Text('Chưa có thí sinh.'),
-                    ...people.map(
-                      (p) => ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text('${p['user_name'] ?? ''}'),
-                        subtitle: Text('${p['attempt_status'] ?? ''}'),
-                        trailing: Text(
-                          p['score'] == null
-                              ? 'Chưa có điểm'
-                              : '${p['score']} điểm',
+              Text(
+                l10n.teacherContestEnd(teacherDisplayDate(item['end_time'])),
+              ),
+              if (item['reject_reason'] != null)
+                Text(
+                  l10n.teacherContestRejectReason('${item['reject_reason']}'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              if (editable) ...[
+                FilledButton(
+                  onPressed: busy ? null : () => action('review'),
+                  child: Text(l10n.teacherContestSubmit),
+                ),
+                // Form mobile chưa gửi `problems`, sửa CODING luôn bị 400
+                if (item['type'] == 'CODING')
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : editOnWeb,
+                    icon: const Icon(Icons.open_in_browser),
+                    label: Text(l10n.teacherEditOnWeb),
+                  )
+                else
+                  OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            await teacherPush<void>(
+                              context,
+                              TeacherContestEditor(api: api, initial: item),
+                            );
+                            if (mounted) setState(() => revision++);
+                          },
+                    child: Text(l10n.teacherEdit),
+                  ),
+                TextButton(
+                  onPressed: busy ? null : () => action('delete'),
+                  child: Text(l10n.teacherContestDeleteDraft),
+                ),
+              ],
+              TeacherSectionTitle(title: l10n.teacherContestParticipants),
+              TeacherAsyncView<dynamic>(
+                key: ValueKey('participants-$page-$revision'),
+                load: () => api.get(
+                  '/contests/manage/${widget.contestId}/participants',
+                  query: {'page': page, 'limit': 20},
+                ),
+                builder: (context, raw) {
+                  final people = teacherList(raw);
+                  final total =
+                      (teacherMap(raw)['total_count'] as num?)?.toInt() ??
+                      people.length;
+                  return Column(
+                    children: [
+                      if (people.isEmpty)
+                        Text(l10n.teacherContestNoParticipants),
+                      ...people.map(
+                        (p) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text('${p['user_name'] ?? ''}'),
+                          subtitle: Text('${p['attempt_status'] ?? ''}'),
+                          trailing: Text(
+                            p['score'] == null
+                                ? l10n.teacherContestNoScore
+                                : l10n.teacherContestScore('${p['score']}'),
+                          ),
                         ),
                       ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TextButton(
-                          onPressed: page > 1
-                              ? () => setState(() => page--)
-                              : null,
-                          child: const Text('Trước'),
-                        ),
-                        Text('$page'),
-                        TextButton(
-                          onPressed: page * 20 < total
-                              ? () => setState(() => page++)
-                              : null,
-                          child: const Text('Tiếp'),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        );
-      },
-    ),
-  );
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          TextButton(
+                            onPressed: page > 1
+                                ? () => setState(() => page--)
+                                : null,
+                            child: Text(l10n.teacherPrevious),
+                          ),
+                          Text('$page'),
+                          TextButton(
+                            onPressed: page * 20 < total
+                                ? () => setState(() => page++)
+                                : null,
+                            child: Text(l10n.teacherNext),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }

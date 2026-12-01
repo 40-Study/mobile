@@ -349,9 +349,13 @@ void main() {
     test('should fail with not found when channel is denied', () async {
       final cubit = build();
       await cubit.load();
+      expect(realtime.isOpen(convId), isTrue);
       client.denied.add('conversation:$convId');
       expect(cubit.state.status, ConversationChatStatus.failure);
+      // Bị gỡ → không còn tính là đang mở (unread vẫn tăng ở danh sách)
+      expect(realtime.isOpen(convId), isFalse);
       await cubit.close();
+      expect(realtime.isOpen(convId), isFalse);
     });
 
     test(
@@ -377,8 +381,12 @@ void main() {
         messageJson(id: 'm-3', createdAt: '2026-11-30T08:03:00Z'),
         messageJson(id: 'm-1', createdAt: '2026-11-30T08:01:00Z'),
       ];
+      // Chờ state thay vì delay cố định (máy bận dễ flaky)
+      final synced = cubit.stream.firstWhere(
+        (s) => s.messages.any((m) => m.id == 'm-3'),
+      );
       client.reconnect();
-      await _settle();
+      await synced.timeout(const Duration(seconds: 5));
       expect(cubit.state.messages.map((m) => m.id), ['m-1', 'm-3']);
       await cubit.close();
     });
@@ -515,10 +523,8 @@ void main() {
         convUuid('c-a'),
         convUuid('c-b'),
       ]);
-      expect(
-        client.channels.keys,
-        containsAll(['conversation:${convUuid('c-a')}']),
-      );
+      // Danh sách không subscribe từng hội thoại (dựa vào kênh cá nhân)
+      expect(client.channels, isEmpty);
 
       client.emit(
         'conversation_message',
@@ -592,71 +598,15 @@ void main() {
 
   group('MessagesUnreadCubit', () {
     test(
-      'should watch new conversation found by unread and on reconnect',
-      () async {
-        final fresh = convUuid('new');
-        var unreadConvs = <Object>[];
-        var list = [conversationJson()];
-        backend
-          ..on(
-            'GET',
-            '/api/messages/unread',
-            (_) => (
-              200,
-              ok({
-                'total_unread': unreadConvs.length,
-                'conversations': unreadConvs,
-              }),
-            ),
-          )
-          ..on(
-            'GET',
-            '/api/conversations',
-            (_) => (200, ok(pageJson('conversations', list))),
-          );
-        final cubit = MessagesUnreadCubit(
-          repo,
-          realtime,
-          debounce: const Duration(milliseconds: 5),
-        );
-        await cubit.start();
-        expect(client.channels.keys, ['conversation:$convId']);
-        // Người khác vừa mở hội thoại mới (chưa watch) → unread trả id mới
-        unreadConvs = [
-          {'conversation_id': fresh, 'unread_count': 1},
-        ];
-        await cubit.refresh();
-        expect(client.channels.keys, contains('conversation:$fresh'));
-        expect(cubit.state.total, 1);
-
-        // Nối lại → watch lại danh sách gần đây
-        final other = convUuid('other');
-        list = [conversationJson(), conversationJson(id: other)];
-        client.reconnect();
-        await _settle(40);
-        expect(client.channels.keys, contains('conversation:$other'));
-        await cubit.close();
-        expect(client.channels, isEmpty);
-      },
-    );
-
-    test(
-      'should load total, watch recent and refresh on new message',
+      'should refresh badge from personal channel without watching conversations',
       () async {
         var total = 2;
-        backend
-          ..on(
-            'GET',
-            '/api/messages/unread',
-            (_) =>
-                (200, ok({'total_unread': total, 'conversations': <Object>[]})),
-          )
-          ..reply(
-            'GET',
-            '/api/conversations',
-            200,
-            ok(pageJson('conversations', [conversationJson()])),
-          );
+        backend.on(
+          'GET',
+          '/api/messages/unread',
+          (_) =>
+              (200, ok({'total_unread': total, 'conversations': <Object>[]})),
+        );
         final cubit = MessagesUnreadCubit(
           repo,
           realtime,
@@ -664,16 +614,61 @@ void main() {
         );
         await cubit.start();
         expect(cubit.state.total, 2);
-        expect(client.channels, {'conversation:$convId': 1});
+        expect(client.channels, isEmpty);
         expect(client.connectCalls, greaterThan(0));
+        expect(backend.callsTo('GET', '/api/conversations'), isEmpty);
+
         total = 3;
-        client.emit('conversation_message', messageJson(id: 'z'));
-        await _settle(40);
-        expect(cubit.state.total, 3);
+        final refreshed = cubit.stream.firstWhere((s) => s.total == 3);
+        client.emit('conversation_new_message', {
+          'conversation_id': convUuid('fresh'),
+          'message_id': 'z',
+          'sender_id': peerId,
+          'sender_name': 'peer',
+          'type': 'TEXT',
+          'preview': 'Hi',
+          'is_muted': false,
+          'created_at': '2026-12-01T08:00:00Z',
+        });
+        await refreshed.timeout(const Duration(seconds: 5));
+
+        total = 4;
+        final created = cubit.stream.firstWhere((s) => s.total == 4);
+        client.emit('conversation_created', {
+          'conversation_id': convUuid('dm'),
+          'type': 'DIRECT',
+          'created_by': peerId,
+          'created_at': '2026-12-01T08:00:00Z',
+        });
+        await created.timeout(const Duration(seconds: 5));
         await cubit.close();
         expect(client.channels, isEmpty);
       },
     );
+
+    test('should refresh on reconnect and on full message packet', () async {
+      var total = 1;
+      backend.on(
+        'GET',
+        '/api/messages/unread',
+        (_) => (200, ok({'total_unread': total, 'conversations': <Object>[]})),
+      );
+      final cubit = MessagesUnreadCubit(
+        repo,
+        realtime,
+        debounce: const Duration(milliseconds: 5),
+      );
+      await cubit.start();
+      total = 2;
+      final reconnected = cubit.stream.firstWhere((s) => s.total == 2);
+      client.reconnect();
+      await reconnected.timeout(const Duration(seconds: 5));
+      total = 3;
+      final refreshed = cubit.stream.firstWhere((s) => s.total == 3);
+      client.emit('conversation_message', messageJson(id: 'z'));
+      await refreshed.timeout(const Duration(seconds: 5));
+      await cubit.close();
+    });
   });
 
   group('MessageSearchCubit', () {

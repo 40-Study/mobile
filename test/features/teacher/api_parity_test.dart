@@ -75,6 +75,10 @@ void main() {
       });
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: TeacherDiscussionsScreen(api: api, lessonId: 'lesson-1'),
         ),
       );
@@ -92,7 +96,12 @@ void main() {
         'data': {'posts': <dynamic>[], 'total': 0},
       });
       await tester.pumpWidget(
-        MaterialApp(home: TeacherDiscussionsScreen(api: api)),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherDiscussionsScreen(api: api),
+        ),
       );
       await tester.pumpAndSettle();
       final first = api.calls.first;

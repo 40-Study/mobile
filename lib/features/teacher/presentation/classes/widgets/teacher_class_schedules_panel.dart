@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -50,9 +51,9 @@ class TeacherClassSchedulesPanel extends StatelessWidget {
           children: [
             TeacherClassPanel(
               rows.isEmpty
-                  ? const TeacherClassEmpty(
+                  ? TeacherClassEmpty(
                       Icons.calendar_month_outlined,
-                      'Chưa có lịch dạy định kỳ.',
+                      context.l10n.teacherClassNoSchedules,
                     )
                   : Column(
                       children: [
@@ -112,8 +113,12 @@ class TeacherClassSchedulesPanel extends StatelessWidget {
                                                 .isNotEmpty)
                                               '${row['room']}',
                                             row['is_active'] == false
-                                                ? 'Ngừng áp dụng'
-                                                : 'Đang áp dụng',
+                                                ? context
+                                                      .l10n
+                                                      .teacherClassScheduleInactive
+                                                : context
+                                                      .l10n
+                                                      .teacherClassScheduleActive,
                                           ].join(' · '),
                                           style: Theme.of(context)
                                               .textTheme
@@ -129,7 +134,9 @@ class TeacherClassSchedulesPanel extends StatelessWidget {
                                   ),
                                   if (detail.canManage)
                                     PopupMenuButton<String>(
-                                      tooltip: 'Thao tác lịch dạy',
+                                      tooltip: context
+                                          .l10n
+                                          .teacherClassScheduleActions,
                                       onSelected: (action) {
                                         if (action == 'edit') {
                                           onEdit(row);
@@ -137,10 +144,10 @@ class TeacherClassSchedulesPanel extends StatelessWidget {
                                           onDelete(row);
                                         }
                                       },
-                                      itemBuilder: (_) => const [
+                                      itemBuilder: (_) => [
                                         PopupMenuItem(
                                           value: 'edit',
-                                          child: Text('Chỉnh sửa'),
+                                          child: Text(context.l10n.teacherEdit),
                                         ),
                                         PopupMenuItem(
                                           value: 'delete',

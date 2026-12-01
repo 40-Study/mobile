@@ -41,6 +41,7 @@ class ParentAlertItem {
     this.targetId,
     this.timestamp,
     this.partialNotice,
+    this.overdueNotice,
   });
 
   final ParentAlertTier tier;
@@ -65,4 +66,7 @@ class ParentAlertItem {
   /// Khác null → thông báo danh sách bài tập chưa tải đủ; UI dựng toàn bộ
   /// text theo locale từ số bài đã tải / tổng, bỏ qua các field text.
   final ({int loaded, int? total})? partialNotice;
+
+  /// Khác null → alert bài quá hạn từ API; UI dựng detail/meta/tag theo locale.
+  final ({String? title, String dueDate})? overdueNotice;
 }

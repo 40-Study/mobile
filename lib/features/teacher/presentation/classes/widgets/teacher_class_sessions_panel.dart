@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_session_phase.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
@@ -125,7 +126,9 @@ class _TeacherClassSessionsPanelState extends State<TeacherClassSessionsPanel> {
                   ListTile(
                     contentPadding: AppSpacing.paddingHorizontalLg,
                     title: Text(
-                      topic.isEmpty ? 'Buổi học' : topic,
+                      topic.isEmpty
+                          ? context.l10n.teacherClassSessionFallback
+                          : topic,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

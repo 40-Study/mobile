@@ -1,22 +1,26 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/student_stats_model.dart';
+import 'package:study/features/student/presentation/public_profile/weekly_study_chart.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class LearningTrendChart extends StatelessWidget {
-  const LearningTrendChart({super.key, required this.stats});
+  const LearningTrendChart({super.key, required this.stats, this.now});
 
   final StudentStatsModel stats;
+
+  /// Chỉ để test cố định ngày.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    // Backend UserStatsDTO chưa có weekly_study_hours → không vẽ số giả.
-    final data = stats.weeklyStudyHours;
-    final hasData = data != null && data.isNotEmpty;
+    // weekly_study_minutes rỗng → empty state, không vẽ số giả.
+    final data = [for (final m in stats.weeklyStudyMinutes) m.toDouble()];
+    final hasData = data.isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -107,16 +111,10 @@ class LearningTrendChart extends StatelessWidget {
     ColorScheme cs,
   ) {
     final maxVal = data.reduce(math.max);
-    final yMax = ((maxVal / 30).ceil() * 30).toDouble().clamp(60.0, 150.0);
-    final dayLabels = [
-      l10n.studentAchievementWeekdayMon,
-      l10n.studentAchievementWeekdayTue,
-      l10n.studentAchievementWeekdayWed,
-      l10n.studentAchievementWeekdayThu,
-      l10n.studentAchievementWeekdayFri,
-      l10n.studentAchievementWeekdaySat,
-      l10n.studentAchievementWeekdaySun,
-    ];
+    // Không chặn trần: ngày học > 150 phút không bị cắt đỉnh.
+    final yMax = math.max(60.0, ((maxVal / 30).ceil() * 30).toDouble());
+    // Cuối mảng là hôm nay (giờ VN), không phải T2..CN cố định.
+    final dayLabels = recentWeekdayLabels(l10n, count: data.length, now: now);
 
     return Column(
       children: [

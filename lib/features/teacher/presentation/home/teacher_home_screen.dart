@@ -10,6 +10,7 @@ import 'package:study/features/teacher/presentation/schedule/teacher_session_row
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 import 'package:study/widgets/section_header.dart';
@@ -80,13 +81,14 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final greeting = now.hour < 12
-        ? 'Chào buổi sáng'
+        ? l10n.goodMorning
         : now.hour < 18
-        ? 'Chào buổi chiều'
-        : 'Chào buổi tối';
+        ? l10n.goodAfternoon
+        : l10n.goodEvening;
     return ListView(
       padding: EdgeInsets.zero,
       children: [
@@ -101,7 +103,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                   children: [
                     Text(
                       widget.greetingName?.trim().isNotEmpty == true
-                          ? 'Chào ${widget.greetingName}'
+                          ? l10n.teacherHomeGreetingName(widget.greetingName!)
                           : greeting,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
@@ -118,7 +120,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Hộp thư',
+                tooltip: l10n.teacherHomeInbox,
                 icon: const Icon(Icons.chat_bubble_outline),
                 onPressed: () => teacherPush<Object?>(
                   context,
@@ -126,7 +128,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'Tải lại',
+                tooltip: l10n.reload,
                 onPressed: _reload,
                 icon: const Icon(Icons.refresh),
               ),
@@ -182,7 +184,9 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                                 size: 16,
                                 color: theme.colorScheme.primary,
                               ),
-                              label: Text('${sessions.length} buổi dạy'),
+                              label: Text(
+                                l10n.teacherHomeSessionCount(sessions.length),
+                              ),
                               onPressed: widget.onSchedule,
                             ),
                             Chip(
@@ -195,7 +199,11 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                                   theme.colorScheme.secondaryContainer,
                               side: BorderSide.none,
                               label: Text(
-                                '${sessions.where((s) => s.status == 'completed').length} đã hoàn thành',
+                                l10n.teacherHomeCompletedCount(
+                                  sessions
+                                      .where((s) => s.status == 'completed')
+                                      .length,
+                                ),
                                 style: TextStyle(
                                   color: theme.colorScheme.onSecondaryContainer,
                                 ),
@@ -206,7 +214,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                         AppSpacing.vGap24,
                       ],
                       if (next != null) ...[
-                        const SectionHeader(title: 'Buổi tiếp theo'),
+                        SectionHeader(title: l10n.teacherHomeNextSession),
                         AppSpacing.vGap12,
                         TeacherNextSessionCard(
                           session: next,
@@ -224,19 +232,17 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                                 color: theme.colorScheme.tertiary,
                               ),
                               AppSpacing.hGap8,
-                              const Expanded(
-                                child: Text(
-                                  'Có các buổi trùng giờ. Kiểm tra lịch trước khi bắt đầu.',
-                                ),
+                              Expanded(
+                                child: Text(l10n.teacherHomeOverlapWarning),
                               ),
                             ],
                           ),
                         ),
                       TeacherSectionTitle(
-                        title: 'Lịch hôm nay',
+                        title: l10n.teacherHomeTodaySchedule,
                         trailing: TextButton(
                           onPressed: widget.onSchedule,
-                          child: const Text('Xem lịch'),
+                          child: Text(l10n.teacherHomeViewSchedule),
                         ),
                       ),
                       if (sessions.isEmpty)
@@ -244,10 +250,9 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                           child: EmptyState(
                             style: EmptyStateStyle.inline,
                             icon: Icons.event_available_outlined,
-                            title: 'Hôm nay bạn không có buổi dạy.',
-                            message:
-                                'Bạn có thể xem lịch sắp tới hoặc tiếp tục chuẩn bị học liệu.',
-                            actionLabel: 'Xem lịch dạy',
+                            title: l10n.teacherHomeEmptyTitle,
+                            message: l10n.teacherHomeEmptyMessage,
+                            actionLabel: l10n.teacherHomeEmptyAction,
                             onAction: widget.onSchedule,
                           ),
                         ),
@@ -263,7 +268,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                   );
                 },
               ),
-              const TeacherSectionTitle(title: 'Công việc giảng dạy'),
+              TeacherSectionTitle(title: l10n.teacherHomeTeachingWork),
               TeacherQuickActions(
                 onClasses: widget.onClasses,
                 onCourses: widget.onCourses,
@@ -275,16 +280,16 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                   children: [
                     TeacherActionTile(
                       icon: Icons.badge_outlined,
-                      title: 'Hồ sơ giảng dạy',
-                      subtitle: 'Chuyên môn, kinh nghiệm và chứng chỉ',
+                      title: l10n.teacherTeachingProfile,
+                      subtitle: l10n.teacherHomeProfileSubtitle,
                       busy: _openingProfile,
                       onTap: _openingProfile ? null : _professional,
                     ),
                     const Divider(height: 1, indent: 68),
                     TeacherActionTile(
                       icon: Icons.apps_rounded,
-                      title: 'Công cụ giảng dạy',
-                      subtitle: 'Phòng học, trao đổi và học liệu',
+                      title: l10n.teacherHomeToolsTitle,
+                      subtitle: l10n.teacherHomeToolsSubtitle,
                       onTap: () => teacherPush<Object?>(
                         context,
                         TeacherAdvancedScreen(api: widget.api),

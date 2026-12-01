@@ -107,6 +107,7 @@ Map<String, Object?> courseJson(
   String? createdAt,
   bool? isEnrolled,
   String? enrollmentId,
+  String? deliveryMode,
   List<Map<String, Object?>>? sections,
 }) => {
   'id': id,
@@ -128,6 +129,7 @@ Map<String, Object?> courseJson(
   'created_at': ?createdAt,
   'is_enrolled': ?isEnrolled,
   'enrollment_id': ?enrollmentId,
+  'delivery_mode': ?deliveryMode,
   'sections':
       sections ??
       [

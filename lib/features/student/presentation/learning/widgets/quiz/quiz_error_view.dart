@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Error view khi quiz load fail hoặc hết lượt
@@ -8,11 +9,15 @@ class QuizErrorView extends StatelessWidget {
     required this.title,
     required this.message,
     required this.isMaxAttempts,
+    this.onRetry,
   });
 
   final String title;
   final String message;
   final bool isMaxAttempts;
+
+  /// Có → hiện nút "Thử lại" (lỗi tạm thời khi mở lại lượt dở)
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +39,9 @@ class QuizErrorView extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                    style: tt.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -53,7 +60,9 @@ class QuizErrorView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: cs.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: cs.outlineVariant.withValues(alpha: 0.5),
+                ),
               ),
               child: Column(
                 children: [
@@ -66,14 +75,18 @@ class QuizErrorView extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      isMaxAttempts ? Icons.block_rounded : Icons.error_outline_rounded,
+                      isMaxAttempts
+                          ? Icons.block_rounded
+                          : Icons.error_outline_rounded,
                       size: 48,
                       color: isMaxAttempts ? cs.tertiary : cs.error,
                     ),
                   ),
                   AppSpacing.vGap24,
                   Text(
-                    isMaxAttempts ? 'Đã hết lượt làm bài' : 'Không thể tải bài kiểm tra',
+                    isMaxAttempts
+                        ? AppLocalizations.of(context)!.studentQuizOutOfAttempts
+                        : AppLocalizations.of(context)!.studentQuizCannotLoad,
                     style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                     textAlign: TextAlign.center,
                   ),
@@ -97,11 +110,19 @@ class QuizErrorView extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.info_outline, size: 16, color: cs.onSurfaceVariant),
+                          Icon(
+                            Icons.info_outline,
+                            size: 16,
+                            color: cs.onSurfaceVariant,
+                          ),
                           AppSpacing.hGap8,
                           Text(
-                            'Mỗi bài kiểm tra giới hạn 5 lượt',
-                            style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+                            AppLocalizations.of(
+                              context,
+                            )!.studentQuizAttemptLimitNote,
+                            style: tt.labelMedium?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -112,6 +133,28 @@ class QuizErrorView extends StatelessWidget {
             ),
 
             const Spacer(),
+
+            if (onRetry != null) ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('quiz_error_retry'),
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 14,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                  label: Text(AppLocalizations.of(context)!.tryAgainButton),
+                ),
+              ),
+              AppSpacing.vGap8,
+            ],
 
             // Button
             SizedBox(
@@ -128,7 +171,7 @@ class QuizErrorView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
-                label: const Text('Quay lại bài học'),
+                label: Text(AppLocalizations.of(context)!.quizBackToLesson),
               ),
             ),
           ],

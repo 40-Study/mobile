@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -78,12 +79,14 @@ class RoleAppHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         final isAuth = state is AuthAuthenticated;
         final user = isAuth ? state.user : null;
-        final displayName = user?.fullName ?? user?.username ?? 'Bạn';
+        final displayName =
+            user?.fullName ?? user?.username ?? l10n.commonDefaultUserName;
 
         final effectiveLeadingTap = onLeadingTap ?? onDrawerTap;
         final effectiveIcon =
@@ -147,10 +150,9 @@ class RoleAppHeader extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       title,
-                      style: tt.titleMedium?.copyWith(
+                      style: tt.titleLarge?.copyWith(
                         color: cs.onSurface,
                         fontWeight: FontWeight.w700,
-                        fontSize: 18,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -172,7 +174,7 @@ class RoleAppHeader extends StatelessWidget {
                       Icons.notifications_outlined,
                       color: cs.onSurfaceVariant,
                     ),
-                    tooltip: 'Thông báo',
+                    tooltip: l10n.notifications,
                   ),
                 ),
                 AppSpacing.hGap8,

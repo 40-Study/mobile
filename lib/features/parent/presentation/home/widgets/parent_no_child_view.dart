@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Giao diện khi phụ huynh chưa liên kết tài khoản con (No-child Onboarding State).
@@ -36,6 +37,7 @@ class ParentNoChildView extends StatelessWidget {
   }
 
   void _showSupportDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -69,7 +71,7 @@ class ParentNoChildView extends StatelessWidget {
                     AppSpacing.hGap12,
                     Expanded(
                       child: Text(
-                        'Hỗ trợ lấy mã học viên',
+                        l10n.parentNoChildSupportTitle,
                         style: tt.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: cs.slate900,
@@ -84,8 +86,7 @@ class ParentNoChildView extends StatelessWidget {
                 ),
                 AppSpacing.vGap16,
                 Text(
-                  'Mã học viên (Student Code) được cấp khi học sinh đăng ký khóa học tại trung tâm 40Study. '
-                  'Nếu chưa có mã hoặc làm mất mã, vui lòng liên hệ trực tiếp văn phòng Giáo vụ:',
+                  l10n.parentNoChildSupportBody,
                   style: tt.bodyMedium?.copyWith(
                     color: cs.slate600,
                     height: 1.5,
@@ -112,13 +113,13 @@ class ParentNoChildView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Hotline Giáo vụ 40Study',
+                              l10n.parentNoChildHotlineLabel,
                               style: tt.labelSmall?.copyWith(
                                 color: cs.slate500,
                               ),
                             ),
                             Text(
-                              '1900 6868 (8:00 - 21:00 hàng ngày)',
+                              l10n.parentNoChildHotlineValue,
                               style: tt.titleSmall?.copyWith(
                                 color: cs.slate900,
                                 fontWeight: FontWeight.w700,
@@ -141,7 +142,7 @@ class ParentNoChildView extends StatelessWidget {
                         borderRadius: AppRadius.borderLg,
                       ),
                     ),
-                    child: const Text('Đã hiểu'),
+                    child: Text(l10n.teacherGotIt),
                   ),
                 ),
               ],
@@ -165,6 +166,7 @@ class _HeroLinkChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -239,11 +241,10 @@ class _HeroLinkChildCard extends StatelessWidget {
           const SizedBox(height: 20),
           // Tiêu đề chính
           Text(
-            'Chưa có hồ sơ con được liên kết',
-            style: tt.titleMedium?.copyWith(
+            l10n.parentNoChildTitle,
+            style: tt.titleLarge?.copyWith(
               color: cs.slate900,
               fontWeight: FontWeight.w800,
-              fontSize: 18,
             ),
             textAlign: TextAlign.center,
           ),
@@ -252,12 +253,8 @@ class _HeroLinkChildCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Text(
-              'Liên kết tài khoản của con bằng mã học viên do trung tâm cung cấp để bắt đầu theo dõi tiến độ, lịch học và kết quả.',
-              style: tt.bodySmall?.copyWith(
-                color: cs.slate500,
-                height: 1.5,
-                fontSize: 13.5,
-              ),
+              l10n.parentNoChildDescription,
+              style: tt.bodyMedium?.copyWith(color: cs.slate500, height: 1.5),
               textAlign: TextAlign.center,
             ),
           ),
@@ -283,13 +280,12 @@ class _HeroLinkChildCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'Liên kết hồ sơ con ngay',
+                      l10n.parentNoChildLinkNow,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tt.labelLarge?.copyWith(
+                      style: tt.titleMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
                       ),
                     ),
                   ),
@@ -318,13 +314,12 @@ class _HeroLinkChildCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'Chưa có mã học viên? Liên hệ Giáo vụ hỗ trợ',
+                      l10n.parentNoChildNoCodeHelp,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tt.bodySmall?.copyWith(
                         color: cs.slate600,
                         fontWeight: FontWeight.w500,
-                        fontSize: 12.5,
                       ),
                     ),
                   ),
@@ -344,6 +339,7 @@ class _FeatureHighlightsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -354,15 +350,19 @@ class _FeatureHighlightsSection extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Divider(color: cs.slate200, height: 1)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Text(
-                'SAU KHI LIÊN KẾT BẠN SẼ THEO DÕI ĐƯỢC',
-                style: tt.labelSmall?.copyWith(
-                  color: cs.slate400,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  fontSize: 11,
+            // Flexible để không tràn ở màn hẹp / chữ to
+            Flexible(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Text(
+                  l10n.parentNoChildFeaturesHeader,
+                  textAlign: TextAlign.center,
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.slate400,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
             ),
@@ -371,31 +371,28 @@ class _FeatureHighlightsSection extends StatelessWidget {
         ),
         AppSpacing.vGap16,
         // 3 Feature Cards
-        const _FeatureHighlightItem(
+        _FeatureHighlightItem(
           icon: Icons.calendar_month_rounded,
-          iconBgColor: Color(0xFFEEF2FF),
-          iconColor: Color(0xFF4F46E5),
-          title: 'Lịch học & Điểm danh thời gian thực',
-          description:
-              'Nhận thông báo khi con vào lớp, ca học sắp tới, đổi phòng hoặc đổi giáo viên.',
+          iconBgColor: const Color(0xFFEEF2FF),
+          iconColor: const Color(0xFF4F46E5),
+          title: l10n.parentNoChildFeatureScheduleTitle,
+          description: l10n.parentNoChildFeatureScheduleBody,
         ),
         AppSpacing.vGap12,
-        const _FeatureHighlightItem(
+        _FeatureHighlightItem(
           icon: Icons.assignment_turned_in_rounded,
-          iconBgColor: Color(0xFFFEF3C7),
-          iconColor: Color(0xFFD97706),
-          title: 'Bài tập về nhà, Hạn nộp & Chấm điểm',
-          description:
-              'Biết ngay khi có bài tập mới, bài sắp quá hạn và kết quả điểm số sau khi thầy cô chấm.',
+          iconBgColor: const Color(0xFFFEF3C7),
+          iconColor: const Color(0xFFD97706),
+          title: l10n.parentNoChildFeatureHomeworkTitle,
+          description: l10n.parentNoChildFeatureHomeworkBody,
         ),
         AppSpacing.vGap12,
-        const _FeatureHighlightItem(
+        _FeatureHighlightItem(
           icon: Icons.insights_rounded,
-          iconBgColor: Color(0xFFECFDF5),
-          iconColor: Color(0xFF059669),
-          title: 'Live Tracking & Báo cáo phân tích học tập',
-          description:
-              'Theo dõi con làm bài trực tiếp theo thời gian thực và xem phân tích điểm mạnh, điểm cần cải thiện mỗi tuần.',
+          iconBgColor: const Color(0xFFECFDF5),
+          iconColor: const Color(0xFF059669),
+          title: l10n.parentNoChildFeatureInsightsTitle,
+          description: l10n.parentNoChildFeatureInsightsBody,
         ),
       ],
     );
@@ -452,7 +449,6 @@ class _FeatureHighlightItem extends StatelessWidget {
                   style: tt.titleSmall?.copyWith(
                     color: cs.slate900,
                     fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -461,7 +457,6 @@ class _FeatureHighlightItem extends StatelessWidget {
                   style: tt.bodySmall?.copyWith(
                     color: cs.slate500,
                     height: 1.45,
-                    fontSize: 12.5,
                   ),
                 ),
               ],

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_absence_request_api.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_status_badge.dart';
 import 'package:study/theme/theme.dart';
 
@@ -56,25 +55,20 @@ class AbsenceRequestCard extends StatelessWidget {
             AppSpacing.vGap8,
 
             // Class name
-            _InfoRow(
-              icon: Icons.class_outlined,
-              text: request.className,
-            ),
+            _InfoRow(icon: Icons.class_outlined, text: request.className),
 
             // Session date + time
             _InfoRow(
               icon: Icons.schedule_outlined,
-              text: '${dateFormat.format(request.sessionDate)} | '
+              text:
+                  '${dateFormat.format(request.sessionDate)} | '
                   '${request.startTime} - ${request.endTime}',
             ),
 
             // Reason
             if (request.reason.isNotEmpty) ...[
               AppSpacing.vGap8,
-              Text(
-                'Lý do: ${request.reason}',
-                style: tt.bodyMedium,
-              ),
+              Text('Lý do: ${request.reason}', style: tt.bodyMedium),
             ],
 
             // Review note (nếu đã xử lý)
@@ -152,12 +146,12 @@ class AbsenceRequestCard extends StatelessWidget {
   }
 
   String _statusLabel(String status) => switch (status) {
-        'pending' => 'Chờ duyệt',
-        'approved' => 'Đã cho phép',
-        'rejected' => 'Bị từ chối',
-        'cancelled' => 'Đã huỷ',
-        _ => status,
-      };
+    'pending' => 'Chờ duyệt',
+    'approved' => 'Đã cho phép',
+    'rejected' => 'Bị từ chối',
+    'cancelled' => 'Đã huỷ',
+    _ => status,
+  };
 
   Future<void> _showRejectDialog(BuildContext context) async {
     final noteController = TextEditingController();
@@ -215,9 +209,9 @@ class _InfoRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
         ],

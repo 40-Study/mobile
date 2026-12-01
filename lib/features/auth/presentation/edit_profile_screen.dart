@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:study/features/auth/bloc/account/account_cubit.dart';
 import 'package:study/features/auth/bloc/account/account_state.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/auth/presentation/utils/auth_error_text.dart';
 import 'package:study/features/auth/presentation/widgets/widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -116,7 +117,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             context.read<AuthBloc>().add(AuthUserUpdated(state.user));
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: const Text('Cập nhật thành công'),
+                content: Text(l10n.updateSuccess),
                 backgroundColor: AchievementColors.green,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -126,7 +127,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (state is AccountFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message),
+                content: Text(authErrorText(l10n, state.reason)),
                 backgroundColor: cs.error,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -154,7 +155,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   validator: (v) {
                     if (v == null || v.trim().isEmpty)
                       return l10n.authFullNameRequired;
-                    if (v.trim().length < 2) return 'Họ tên ít nhất 2 ký tự';
+                    if (v.trim().length < 2) return l10n.authFullNameTooShort;
                     return null;
                   },
                 ),
@@ -169,7 +170,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     if (v == null || v.trim().isEmpty) return null;
                     final digits = v.replaceAll(RegExp(r'\D'), '');
                     if (digits.length < 10 || digits.length > 11) {
-                      return 'Số điện thoại 10-11 số';
+                      return l10n.authPhoneInvalidLength;
                     }
                     return null;
                   },
@@ -228,6 +229,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _pickAndUploadImage() async {
     final picker = ImagePicker();
+    final l10n = AppLocalizations.of(context)!;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -241,12 +243,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.camera_alt_rounded),
-                title: const Text('Chụp ảnh'),
+                title: Text(l10n.takePhoto),
                 onTap: () => Navigator.pop(ctx, ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_rounded),
-                title: const Text('Chọn từ thư viện'),
+                title: Text(l10n.chooseFromGallery),
                 onTap: () => Navigator.pop(ctx, ImageSource.gallery),
               ),
             ],

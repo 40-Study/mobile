@@ -1,4 +1,8 @@
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:equatable/equatable.dart';
+
+// isUuid chuyển sang core; re-export để import cũ vẫn chạy
+export 'package:study/core/utils/uuid.dart' show isUuid;
 
 /// Loại hội thoại backend: `DIRECT` | `GROUP`.
 enum ConversationType { direct, group }
@@ -8,13 +12,6 @@ const messagePageSize = 30;
 
 /// Giới hạn độ dài tin nhắn phía client.
 const messageMaxLength = 4000;
-
-final _uuid = RegExp(
-  r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-);
-
-/// Id hội thoại/user của backend là UUID.
-bool isUuid(String? raw) => raw != null && _uuid.hasMatch(raw.trim());
 
 int _toInt(Object? raw) => switch (raw) {
   num v => v.toInt(),
@@ -92,8 +89,156 @@ class MessageReaction extends Equatable {
   List<Object?> get props => [emoji, userIds];
 }
 
+/// Giới hạn tệp đính kèm (`POST /attachments/upload`, mục 20c).
+const attachmentMaxBytes = 4 * 1024 * 1024;
+
+/// Số tệp tối đa trong một tin.
+const messageMaxAttachments = 10;
+
+/// Đuôi tệp backend nhận (còn kiểm magic bytes phía server).
+const attachmentAllowedExtensions = {
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'webp',
+  'pdf',
+  'docx',
+  'xlsx',
+  'pptx',
+  'zip',
+  'txt',
+};
+
+const _imageExtensions = {'png', 'jpg', 'jpeg', 'gif', 'webp'};
+
+String _extensionOf(String name) {
+  final dot = name.lastIndexOf('.');
+  return dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+}
+
+/// Mã lỗi tệp đính kèm của backend (dùng chung cho kiểm tra phía client).
+abstract final class AttachmentErrorCodes {
+  static const fileRequired = 'ATTACHMENT_FILE_REQUIRED';
+  static const typeNotAllowed = 'ATTACHMENT_TYPE_NOT_ALLOWED';
+  static const tooLarge = 'ATTACHMENT_TOO_LARGE';
+  static const notFound = 'ATTACHMENT_NOT_FOUND';
+  static const alreadyUsed = 'ATTACHMENT_ALREADY_USED';
+  static const tooMany = 'TOO_MANY_ATTACHMENTS';
+  static const unavailable = 'ATTACHMENTS_UNAVAILABLE';
+
+  /// Client: không mở được link tệp sau khi đã lấy lại link.
+  static const openFailed = 'ATTACHMENT_OPEN_FAILED';
+}
+
+/// Validate trước khi upload; null = hợp lệ, ngược lại là mã lỗi backend.
+String? validateAttachment(String fileName, int sizeBytes) {
+  if (!attachmentAllowedExtensions.contains(_extensionOf(fileName))) {
+    return AttachmentErrorCodes.typeNotAllowed;
+  }
+  if (sizeBytes <= 0) return AttachmentErrorCodes.fileRequired;
+  if (sizeBytes > attachmentMaxBytes) return AttachmentErrorCodes.tooLarge;
+  return null;
+}
+
+/// Tệp đính kèm của tin (`MessageAttachmentResponse`).
+/// [url] là presigned GET ngắn hạn; hết hạn thì đọc lại tin để lấy link mới.
+class MessageAttachment extends Equatable {
+  const MessageAttachment({
+    required this.id,
+    this.fileName = '',
+    this.url,
+    this.urlExpiresAt,
+    this.fileSize,
+    this.mimeType,
+  });
+
+  final String id;
+  final String fileName;
+  final String? url;
+  final DateTime? urlExpiresAt;
+  final int? fileSize;
+  final String? mimeType;
+
+  bool get isImage {
+    final mime = mimeType?.toLowerCase();
+    if (mime != null && mime.isNotEmpty) return mime.startsWith('image/');
+    return _imageExtensions.contains(_extensionOf(fileName));
+  }
+
+  /// https (release) / http+https (dev), không userinfo; còn lại null.
+  Uri? get safeUri => safeServerFileUri(url);
+
+  /// Hết hạn (trừ hao [margin] cho đồng hồ lệch / thời gian mở).
+  bool isExpired({
+    DateTime? now,
+    Duration margin = const Duration(seconds: 30),
+  }) {
+    final at = urlExpiresAt;
+    if (safeUri == null) return true;
+    if (at == null) return false;
+    return !(now ?? DateTime.now()).add(margin).isBefore(at);
+  }
+
+  static MessageAttachment? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final id = _text(raw['id']);
+    if (id == null) return null;
+    final size = raw['file_size'];
+    return MessageAttachment(
+      id: id,
+      fileName: _text(raw['file_name']) ?? '',
+      url: _text(raw['file_url']),
+      urlExpiresAt: _date(raw['url_expires_at']),
+      fileSize: size is num ? size.toInt() : null,
+      mimeType: _text(raw['mime_type']),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    id,
+    fileName,
+    url,
+    urlExpiresAt,
+    fileSize,
+    mimeType,
+  ];
+}
+
+/// Kết quả `POST /attachments/upload`; [uploadId] gửi kèm tin.
+class MessageUpload extends Equatable {
+  const MessageUpload({
+    required this.uploadId,
+    this.fileName = '',
+    this.mimeType,
+    this.fileSize = 0,
+  });
+
+  final String uploadId;
+  final String fileName;
+  final String? mimeType;
+  final int fileSize;
+
+  static MessageUpload? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final id = _text(raw['upload_id']);
+    if (id == null) return null;
+    return MessageUpload(
+      uploadId: id,
+      fileName: _text(raw['file_name']) ?? '',
+      mimeType: _text(raw['mime_type']),
+      fileSize: _toInt(raw['file_size']),
+    );
+  }
+
+  @override
+  List<Object?> get props => [uploadId, fileName, mimeType, fileSize];
+}
+
 /// Trạng thái gửi phía client (tin đã có trên server luôn là [sent]).
-enum MessageSendState { sending, sent, failed }
+/// [rejected]: lỗi không gửi lại được (vd tệp đã bị dọn) → chỉ cho bỏ tin.
+enum MessageSendState { sending, sent, failed, rejected }
 
 /// Một tin nhắn (`MessageResponse`).
 class ConversationMessage extends Equatable {
@@ -109,12 +254,13 @@ class ConversationMessage extends Equatable {
     this.isEdited = false,
     this.isPinned = false,
     this.reactions = const [],
-    this.attachmentCount = 0,
+    this.attachments = const [],
+    int attachmentCount = 0,
     this.replyToContent,
     this.createdAt,
     this.sendState = MessageSendState.sent,
     this.localId,
-  });
+  }) : _attachmentCount = attachmentCount;
 
   final String id;
   final String conversationId;
@@ -127,7 +273,12 @@ class ConversationMessage extends Equatable {
   final bool isEdited;
   final bool isPinned;
   final List<MessageReaction> reactions;
-  final int attachmentCount;
+
+  /// Đủ thông tin tệp (REST / gói `conversation_message`).
+  final List<MessageAttachment> attachments;
+
+  /// Gói nhẹ (`conversation_new_message`) chỉ có số tệp.
+  final int _attachmentCount;
   final String? replyToContent;
   final DateTime? createdAt;
   final MessageSendState sendState;
@@ -136,6 +287,15 @@ class ConversationMessage extends Equatable {
   final String? localId;
 
   String get senderDisplayName => senderFullName ?? senderName;
+
+  int get attachmentCount => attachments.length > _attachmentCount
+      ? attachments.length
+      : _attachmentCount;
+
+  /// Tin có tệp mà toàn là ảnh (theo tệp, hoặc theo `type` khi chỉ có số tệp).
+  bool get isImageOnly => attachments.isNotEmpty
+      ? attachments.every((a) => a.isImage)
+      : type == 'IMAGE';
 
   bool get isLocal => localId != null;
 
@@ -159,6 +319,9 @@ class ConversationMessage extends Equatable {
       reactions: _list(
         raw['reactions'],
       ).map(MessageReaction.tryParse).whereType<MessageReaction>().toList(),
+      attachments: _list(
+        raw['attachments'],
+      ).map(MessageAttachment.tryParse).whereType<MessageAttachment>().toList(),
       attachmentCount: _list(raw['attachments']).length,
       replyToContent: reply is Map ? _text(reply['content']) : null,
       createdAt: _date(raw['created_at']),
@@ -171,6 +334,7 @@ class ConversationMessage extends Equatable {
     bool? isEdited,
     bool? isPinned,
     List<MessageReaction>? reactions,
+    List<MessageAttachment>? attachments,
     MessageSendState? sendState,
     String? Function()? localId,
   }) => ConversationMessage(
@@ -185,7 +349,8 @@ class ConversationMessage extends Equatable {
     isEdited: isEdited ?? this.isEdited,
     isPinned: isPinned ?? this.isPinned,
     reactions: reactions ?? this.reactions,
-    attachmentCount: attachmentCount,
+    attachments: attachments ?? this.attachments,
+    attachmentCount: _attachmentCount,
     replyToContent: replyToContent,
     createdAt: createdAt,
     sendState: sendState ?? this.sendState,
@@ -232,7 +397,8 @@ class ConversationMessage extends Equatable {
     isEdited,
     isPinned,
     reactions,
-    attachmentCount,
+    attachments,
+    _attachmentCount,
     replyToContent,
     createdAt,
     sendState,

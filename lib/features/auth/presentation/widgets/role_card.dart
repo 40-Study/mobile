@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/presentation/utils/role_utils.dart';
 import 'package:study/features/auth/presentation/widgets/role_capability.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Role card - soft, refined design
@@ -21,13 +22,14 @@ class RoleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     final label = role.displayName ?? RoleUtils.labelOf(context, role.name);
     final description = role.description?.isNotEmpty == true
         ? role.description!
         : RoleUtils.descriptionOf(context, role.name);
     final icon = RoleUtils.getIcon(role.name);
-    final capabilities = _getCapabilities(role.name);
+    final capabilities = _getCapabilities(l10n, role.name);
 
     return GestureDetector(
       onTap: onTap,
@@ -76,7 +78,7 @@ class RoleCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    'Đang chọn',
+                    l10n.authRoleCardSelected,
                     style: tt.labelSmall?.copyWith(
                       color: cs.brandBlue,
                       fontWeight: FontWeight.w600,
@@ -191,44 +193,47 @@ class RoleCard extends StatelessWidget {
     );
   }
 
-  List<RoleCapability> _getCapabilities(String roleName) {
+  List<RoleCapability> _getCapabilities(
+    AppLocalizations l10n,
+    String roleName,
+  ) {
     final name = roleName.toUpperCase();
 
     if (name.contains('STUDENT')) {
-      return const [
-        RoleCapability(Icons.menu_book_outlined, 'Học tập mọi lúc mọi nơi'),
-        RoleCapability(Icons.assignment_outlined, 'Làm bài và kiểm tra'),
-        RoleCapability(Icons.insights_outlined, 'Theo dõi tiến độ cá nhân'),
+      return [
+        RoleCapability(Icons.menu_book_outlined, l10n.authCapStudentAnywhere),
+        RoleCapability(Icons.assignment_outlined, l10n.authCapStudentTests),
+        RoleCapability(Icons.insights_outlined, l10n.authCapStudentProgress),
       ];
     }
 
     if (name.contains('PARENT')) {
-      return const [
-        RoleCapability(Icons.visibility_outlined, 'Theo dõi tiến độ học tập'),
-        RoleCapability(Icons.notifications_outlined, 'Nhận thông báo, báo cáo'),
-        RoleCapability(Icons.chat_outlined, 'Kết nối với giáo viên'),
+      return [
+        RoleCapability(Icons.visibility_outlined, l10n.authCapParentProgress),
+        RoleCapability(Icons.notifications_outlined, l10n.authCapParentReports),
+        RoleCapability(Icons.chat_outlined, l10n.authCapParentTeachers),
       ];
     }
 
     if (name.contains('TEACHER')) {
-      return const [
-        RoleCapability(Icons.groups_outlined, 'Quản lý lớp học dễ dàng'),
-        RoleCapability(Icons.add_task_outlined, 'Tạo và giao bài giảng'),
-        RoleCapability(Icons.analytics_outlined, 'Theo dõi kết quả học sinh'),
+      return [
+        RoleCapability(Icons.groups_outlined, l10n.authCapTeacherClasses),
+        RoleCapability(Icons.add_task_outlined, l10n.authCapTeacherLessons),
+        RoleCapability(Icons.analytics_outlined, l10n.authCapTeacherResults),
       ];
     }
 
     if (name.contains('OWNER') || name.contains('ORG')) {
-      return const [
-        RoleCapability(Icons.domain_outlined, 'Quản lý tổ chức'),
-        RoleCapability(Icons.people_outline, 'Quản lý nhân sự'),
-        RoleCapability(Icons.bar_chart_outlined, 'Báo cáo và thống kê'),
+      return [
+        RoleCapability(Icons.domain_outlined, l10n.authCapOrgManage),
+        RoleCapability(Icons.people_outline, l10n.authCapOrgStaff),
+        RoleCapability(Icons.bar_chart_outlined, l10n.authCapOrgReports),
       ];
     }
 
-    return const [
-      RoleCapability(Icons.dashboard_outlined, 'Không gian làm việc riêng'),
-      RoleCapability(Icons.security_outlined, 'Quyền truy cập phù hợp'),
+    return [
+      RoleCapability(Icons.dashboard_outlined, l10n.authCapDefaultWorkspace),
+      RoleCapability(Icons.security_outlined, l10n.authCapDefaultAccess),
     ];
   }
 }

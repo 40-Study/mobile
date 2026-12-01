@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -77,7 +78,7 @@ class _TeacherClassStudentsPanelState extends State<TeacherClassStudentsPanel> {
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              labelText: 'Tìm học viên',
+              labelText: context.l10n.teacherAttendanceSearch,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _searchController.text.isEmpty
                   ? null
@@ -132,7 +133,9 @@ class _TeacherClassStudentsPanelState extends State<TeacherClassStudentsPanel> {
                               if (student['status'] != null)
                                 teacherClassStudentStatus(student['status']),
                               if (student['enrolled_at'] != null)
-                                'Tham gia ${teacherClassDate(student['enrolled_at'])}',
+                                context.l10n.teacherClassStudentJoined(
+                                  '${teacherClassDate(student['enrolled_at'])}',
+                                ),
                             ].join(' · '),
                           ),
                         ),

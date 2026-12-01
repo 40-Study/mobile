@@ -15,6 +15,7 @@ class ParentPreviewDataBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       margin: margin,
@@ -35,11 +36,7 @@ class ParentPreviewDataBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message ?? AppLocalizations.of(context)!.parentPreviewDataDefault,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFFC2410C),
-              ),
+              style: tt.labelMedium?.copyWith(color: const Color(0xFFC2410C)),
             ),
           ),
         ],

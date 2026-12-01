@@ -26,6 +26,7 @@ class ChildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -60,7 +61,7 @@ class ChildCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    child.fullName ?? 'Chưa có tên',
+                    child.fullName ?? l10n.parentChildNoName,
                     style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   if (child.email.isNotEmpty) ...[
@@ -104,6 +105,7 @@ class AddChildButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -122,11 +124,15 @@ class AddChildButton extends StatelessWidget {
           children: [
             Icon(Icons.add_rounded, color: cs.primary, size: 20),
             AppSpacing.hGap8,
-            Text(
-              'Liên kết thêm hồ sơ con',
-              style: tt.labelLarge?.copyWith(
-                color: cs.primary,
-                fontWeight: FontWeight.w600,
+            // Flexible để không tràn ở màn hẹp / chữ lớn
+            Flexible(
+              child: Text(
+                l10n.parentChildLinkMore,
+                textAlign: TextAlign.center,
+                style: tt.labelLarge?.copyWith(
+                  color: cs.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

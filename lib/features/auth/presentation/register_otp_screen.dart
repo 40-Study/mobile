@@ -148,9 +148,8 @@ class _RegisterOtpScreenState extends State<RegisterOtpScreen>
                           ),
                           Center(
                             child: Text(
-                              'Hết hạn sau $countdownText',
-                              style: TextStyle(
-                                fontSize: 14,
+                              l10n.authOtpExpiresIn(countdownText),
+                              style: tt.bodyMedium?.copyWith(
                                 color: isCountdownActive
                                     ? cs.primary
                                     : cs.error,
@@ -173,9 +172,8 @@ class _RegisterOtpScreenState extends State<RegisterOtpScreen>
                             children: [
                               Text(
                                 '${l10n.resendOtp}? ',
-                                style: TextStyle(
+                                style: tt.bodyMedium?.copyWith(
                                   color: cs.onSurfaceVariant,
-                                  fontSize: 14,
                                 ),
                               ),
                               GestureDetector(
@@ -201,12 +199,10 @@ class _RegisterOtpScreenState extends State<RegisterOtpScreen>
                                   isCountdownActive
                                       ? l10n.resendOtpIn(countdownText)
                                       : l10n.resendOtp,
-                                  style: TextStyle(
+                                  style: tt.labelLarge?.copyWith(
                                     color: isCountdownActive
                                         ? cs.onSurfaceVariant
                                         : cs.primary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
                                   ),
                                 ),
                               ),

@@ -23,8 +23,11 @@ class AssignmentItem extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final status = assignment.statusAt(now);
     final color = assignmentStatusColor(cs, status);
-    final subtitle =
-        assignment.courseName ?? l10n.assignmentType(assignment.type);
+    final subtitle = assignmentSubtitle(
+      courseName: assignment.courseName,
+      className: assignment.className,
+      fallback: l10n.assignmentType(assignment.type),
+    );
 
     return ListTile(
       key: Key('assignment_item_${assignment.id}'),

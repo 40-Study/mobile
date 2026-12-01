@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/utils/server_file_url.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/course/data/models/lesson_attachment.dart';
 import 'package:study/features/course/repository/course_repository.dart';
@@ -121,14 +122,10 @@ class LessonDocumentsCubit extends Cubit<LessonDocumentsState> {
           openingId: id,
         ),
       );
-      final uri = Uri.tryParse(item?.url ?? '');
+      final uri = safeServerFileUri(item?.url);
       // Không chặn theo isExpired ở đây: đồng hồ máy lệch vẫn mở được,
       // chữ ký URL do server kiểm
-      if (item == null ||
-          uri == null ||
-          uri.scheme != 'https' ||
-          uri.host.isEmpty ||
-          uri.userInfo.isNotEmpty) {
+      if (item == null || uri == null) {
         break;
       }
       try {

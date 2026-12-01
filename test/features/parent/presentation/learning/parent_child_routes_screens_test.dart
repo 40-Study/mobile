@@ -81,12 +81,10 @@ void main() {
       expect(find.text('—'), findsOneWidget);
       expect(find.textContaining('Đi muộn'), findsOneWidget);
       expect(find.text('Đã học'), findsOneWidget);
-      // Parent chưa có màn chat => nút vẫn disable dù có instructor_id
-      final message = find.widgetWithText(
-        TextButton,
-        'Nhắn tin (Chưa khả dụng)',
-      );
-      expect(tester.widget<TextButton>(message).onPressed, isNull);
+      // Có instructor_id => nút nhắn giáo viên bật (mở chat 1-1)
+      final message = find.widgetWithText(TextButton, 'Nhắn tin');
+      expect(tester.widget<TextButton>(message).onPressed, isNotNull);
+      expect(find.text('Nhắn tin (Chưa khả dụng)'), findsNothing);
       // Không còn câu "hệ thống chưa cung cấp" khi đã có dữ liệu
       expect(find.textContaining('chưa cung cấp'), findsNothing);
     });

@@ -94,6 +94,7 @@ class _ParentRecommendedCoursesScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final surfaceBg = Color.alphaBlend(
@@ -122,13 +123,12 @@ class _ParentRecommendedCoursesScreenState
                 // Tên con dài → cắt bằng ellipsis thay vì tràn khỏi AppBar
                 Flexible(
                   child: Text(
-                    'Gợi ý khóa học · ${widget.childName}',
+                    l10n.parentRecommendedAppBarTitle(widget.childName),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tt.titleMedium?.copyWith(
                       color: const Color(0xFF0F172A),
                       fontWeight: FontWeight.w800,
-                      fontSize: 16.5,
                     ),
                   ),
                 ),
@@ -144,10 +144,9 @@ class _ParentRecommendedCoursesScreenState
                   ),
                   child: Text(
                     widget.className,
-                    style: const TextStyle(
-                      color: Color(0xFF2563EB),
+                    style: tt.labelSmall?.copyWith(
+                      color: const Color(0xFF2563EB),
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
                     ),
                   ),
                 ),
@@ -156,8 +155,8 @@ class _ParentRecommendedCoursesScreenState
             Text(
               _courses.isNotEmpty && _courses.every((c) => !c.isPreview)
                   ? AppLocalizations.of(context)!.parentRecommendedRuleSubtitle
-                  : 'Dựa trên phân tích năng lực học tập',
-              style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
+                  : l10n.parentRecommendedSkillSubtitle,
+              style: tt.bodySmall?.copyWith(color: cs.slate500),
             ),
           ],
         ),
@@ -179,6 +178,8 @@ class _ParentRecommendedCoursesScreenState
   }
 
   Widget _buildBody(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -262,21 +263,21 @@ class _ParentRecommendedCoursesScreenState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'KHÓA HỌC ĐỀ XUẤT CHO ${widget.childName.toUpperCase()} '
-                  '(${courses.length})',
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
+                  l10n.parentRecommendedListHeader(
+                    widget.childName.toUpperCase(),
+                    courses.length,
+                  ),
+                  style: tt.labelMedium?.copyWith(
+                    color: const Color(0xFF64748B),
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
-                    fontSize: 12,
                   ),
                 ),
                 if (isPreview)
-                  const Text(
+                  Text(
                     'Học kỳ II · 2024',
-                    style: TextStyle(
-                      color: Color(0xFF94A3B8),
-                      fontSize: 12,
+                    style: tt.bodySmall?.copyWith(
+                      color: const Color(0xFF94A3B8),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -312,12 +313,11 @@ class _ParentRecommendedCoursesScreenState
             ],
 
             // 6. Footer thương hiệu
-            const Center(
+            Center(
               child: Text(
-                '© 40Study Mobile · Học tập chủ động & Cá nhân hóa',
-                style: TextStyle(
-                  color: Color(0xFF94A3B8),
-                  fontSize: 12,
+                l10n.parentRecommendedFooter,
+                style: tt.bodySmall?.copyWith(
+                  color: const Color(0xFF94A3B8),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -329,6 +329,7 @@ class _ParentRecommendedCoursesScreenState
   }
 
   Widget _buildNoSourceState() {
+    final tt = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
@@ -350,17 +351,16 @@ class _ParentRecommendedCoursesScreenState
               context,
             )!.parentRecommendedEmptyTitle(widget.childName),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: tt.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: 14.5,
-              color: Color(0xFF0F172A),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 6),
           Text(
             AppLocalizations.of(context)!.parentRecommendedEmptyMessage,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+            style: tt.bodyMedium?.copyWith(color: const Color(0xFF64748B)),
           ),
         ],
       ),
@@ -368,6 +368,8 @@ class _ParentRecommendedCoursesScreenState
   }
 
   Widget _buildEmptyState() {
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
@@ -385,19 +387,18 @@ class _ParentRecommendedCoursesScreenState
           ),
           const SizedBox(height: 10),
           Text(
-            'Hiện tại ${widget.childName} đang theo sát tiến độ rất tốt!',
+            l10n.parentRecommendedOnTrack(widget.childName),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: tt.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              fontSize: 14.5,
-              color: Color(0xFF0F172A),
+              color: const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Chưa có chuyên đề bổ trợ nào cần thiết trong danh mục này.',
+          Text(
+            l10n.parentRecommendedNoSupplementary,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+            style: tt.bodyMedium?.copyWith(color: const Color(0xFF64748B)),
           ),
         ],
       ),

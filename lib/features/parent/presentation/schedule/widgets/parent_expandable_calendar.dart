@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Quyển lịch thông minh dành cho Phụ huynh:
@@ -33,7 +34,16 @@ class ParentExpandableCalendar extends StatelessWidget {
   final ValueChanged<DateTime> onMonthChanged;
   final VoidCallback onToggleExpand;
 
-  static const _weekdayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  // Nhãn thứ viết tắt T2 -> CN theo locale
+  static List<String> _weekdayLabels(AppLocalizations l10n) => [
+    l10n.studentAchievementWeekdayMon,
+    l10n.studentAchievementWeekdayTue,
+    l10n.studentAchievementWeekdayWed,
+    l10n.studentAchievementWeekdayThu,
+    l10n.studentAchievementWeekdayFri,
+    l10n.studentAchievementWeekdaySat,
+    l10n.studentAchievementWeekdaySun,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +55,7 @@ class ParentExpandableCalendar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: AppRadius.borderLg,
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
         boxShadow: [
           BoxShadow(
             color: cs.shadow.withValues(alpha: 0.05),
@@ -70,11 +78,8 @@ class ParentExpandableCalendar extends StatelessWidget {
   // =========================================================================
   // TRẠNG THÁI 1: THU GỌN (WEEKLY VIEW - MẪU ẢNH 2)
   // =========================================================================
-  Widget _buildWeekView(
-    BuildContext context,
-    ColorScheme cs,
-    TextTheme tt,
-  ) {
+  Widget _buildWeekView(BuildContext context, ColorScheme cs, TextTheme tt) {
+    final l10n = AppLocalizations.of(context)!;
     final monday = selectedDate.subtract(
       Duration(days: selectedDate.weekday - 1),
     );
@@ -87,11 +92,20 @@ class ParentExpandableCalendar extends StatelessWidget {
     final weekNumber = _weekOfYear(monday);
     final String weekTitle;
     if (monday.month == sunday.month) {
-      weekTitle = 'Tuần $weekNumber · ${monday.day} - ${sunday.day} '
-          'Tháng ${monday.month}';
+      weekTitle = l10n.parentCalendarWeekSameMonth(
+        weekNumber,
+        monday.day,
+        sunday.day,
+        monday.month,
+      );
     } else {
-      weekTitle =
-          'Tuần $weekNumber · ${monday.day}/${monday.month} - ${sunday.day}/${sunday.month}';
+      weekTitle = l10n.parentCalendarWeekCrossMonth(
+        weekNumber,
+        monday.day,
+        monday.month,
+        sunday.day,
+        sunday.month,
+      );
     }
 
     return Column(
@@ -99,11 +113,7 @@ class ParentExpandableCalendar extends StatelessWidget {
         // Header Tuần: Icon + Tiêu đề tuần + Badge số buổi học + Nút mở rộng
         Row(
           children: [
-            Icon(
-              Icons.calendar_month_outlined,
-              color: cs.blue600,
-              size: 20,
-            ),
+            Icon(Icons.calendar_month_outlined, color: cs.blue600, size: 20),
             const SizedBox(width: 8),
             Expanded(
               child: GestureDetector(
@@ -113,7 +123,6 @@ class ParentExpandableCalendar extends StatelessWidget {
                   style: tt.titleSmall?.copyWith(
                     color: cs.slate900,
                     fontWeight: FontWeight.w700,
-                    fontSize: 14.5,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -121,23 +130,29 @@ class ParentExpandableCalendar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            // Badge số buổi học trong tuần
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: AppRadius.borderFull,
-                border: Border.all(
-                  color: const Color(0xFFBFDBFE),
-                  width: 0.8,
+            // Badge số buổi học trong tuần; Flexible để không tràn khi chữ to
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 3.5,
                 ),
-              ),
-              child: Text(
-                '• $totalSessionsInWeek buổi học trong tuần',
-                style: tt.labelSmall?.copyWith(
-                  color: const Color(0xFF2563EB),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: AppRadius.borderFull,
+                  border: Border.all(
+                    color: const Color(0xFFBFDBFE),
+                    width: 0.8,
+                  ),
+                ),
+                child: Text(
+                  l10n.parentCalendarWeekSessions(totalSessionsInWeek),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelSmall?.copyWith(
+                    color: const Color(0xFF2563EB),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -145,15 +160,12 @@ class ParentExpandableCalendar extends StatelessWidget {
             // Nút mở rộng sang lịch tháng
             IconButton(
               onPressed: onToggleExpand,
-              icon: const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 22,
-              ),
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               color: cs.slate600,
-              tooltip: 'Mở rộng lịch tháng',
+              tooltip: l10n.parentCalendarExpand,
             ),
           ],
         ),
@@ -177,7 +189,9 @@ class ParentExpandableCalendar extends StatelessWidget {
     DateTime day,
   ) {
     final isSelected = _isSameDay(day, selectedDate);
-    final weekdayLabel = _weekdayLabels[day.weekday - 1];
+    final weekdayLabel = _weekdayLabels(
+      AppLocalizations.of(context)!,
+    )[day.weekday - 1];
     final childIds = _getChildIdsForDate(day);
 
     // Style ngày chọn theo Ảnh 2: Capsule xanh nhạt bo tròn
@@ -207,19 +221,14 @@ class ParentExpandableCalendar extends StatelessWidget {
             children: [
               Text(
                 weekdayLabel,
-                style: tt.labelSmall?.copyWith(
-                  color: weekdayColor,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 11.5,
-                ),
+                style: tt.labelSmall?.copyWith(color: weekdayColor),
               ),
               const SizedBox(height: 4),
               Text(
                 '${day.day}',
-                style: tt.titleSmall?.copyWith(
+                style: tt.titleMedium?.copyWith(
                   color: textColor,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-                  fontSize: 15,
                 ),
               ),
               const SizedBox(height: 5),
@@ -235,11 +244,8 @@ class ParentExpandableCalendar extends StatelessWidget {
   // =========================================================================
   // TRẠNG THÁI 2: MỞ RỘNG (MONTHLY VIEW - MẪU ẢNH 3)
   // =========================================================================
-  Widget _buildMonthView(
-    BuildContext context,
-    ColorScheme cs,
-    TextTheme tt,
-  ) {
+  Widget _buildMonthView(BuildContext context, ColorScheme cs, TextTheme tt) {
+    final l10n = AppLocalizations.of(context)!;
     final y = currentMonth.year;
     final m = currentMonth.month;
     final firstDayOfMonth = DateTime(y, m, 1);
@@ -261,19 +267,14 @@ class ParentExpandableCalendar extends StatelessWidget {
         Row(
           children: [
             Text(
-              'Tháng $m, $y',
+              l10n.parentCalendarMonthTitle(m, '$y'),
               style: tt.titleMedium?.copyWith(
                 color: cs.slate900,
                 fontWeight: FontWeight.w800,
-                fontSize: 16.5,
               ),
             ),
             const SizedBox(width: 6),
-            Icon(
-              Icons.calendar_month_outlined,
-              color: cs.blue600,
-              size: 19,
-            ),
+            Icon(Icons.calendar_month_outlined, color: cs.blue600, size: 19),
             const Spacer(),
             // Nút chuyển tháng trước
             _buildRoundNavButton(
@@ -292,15 +293,12 @@ class ParentExpandableCalendar extends StatelessWidget {
             // Nút thu gọn về tuần
             IconButton(
               onPressed: onToggleExpand,
-              icon: const Icon(
-                Icons.keyboard_arrow_up_rounded,
-                size: 22,
-              ),
+              icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 22),
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               color: cs.slate600,
-              tooltip: 'Thu gọn về tuần',
+              tooltip: l10n.parentCalendarCollapse,
             ),
           ],
         ),
@@ -309,16 +307,12 @@ class ParentExpandableCalendar extends StatelessWidget {
         // Hàng tiêu đề thứ: T2 -> CN
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: _weekdayLabels.map((label) {
+          children: _weekdayLabels(l10n).map((label) {
             return Expanded(
               child: Center(
                 child: Text(
                   label,
-                  style: tt.labelSmall?.copyWith(
-                    color: cs.slate400,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                  ),
+                  style: tt.labelMedium?.copyWith(color: cs.slate400),
                 ),
               ),
             );
@@ -339,15 +333,11 @@ class ParentExpandableCalendar extends StatelessWidget {
           itemBuilder: (context, index) {
             if (index < leadingEmptyDays) {
               // Ngày tháng trước (chữ mờ)
-              final prevDay =
-                  daysInPrevMonth - (leadingEmptyDays - index - 1);
+              final prevDay = daysInPrevMonth - (leadingEmptyDays - index - 1);
               return Center(
                 child: Text(
                   '$prevDay',
-                  style: tt.bodySmall?.copyWith(
-                    color: cs.slate300,
-                    fontSize: 13,
-                  ),
+                  style: tt.bodyMedium?.copyWith(color: cs.slate300),
                 ),
               );
             }
@@ -359,10 +349,7 @@ class ParentExpandableCalendar extends StatelessWidget {
               return Center(
                 child: Text(
                   '$nextDay',
-                  style: tt.bodySmall?.copyWith(
-                    color: cs.slate300,
-                    fontSize: 13,
-                  ),
+                  style: tt.bodyMedium?.copyWith(color: cs.slate300),
                 ),
               );
             }
@@ -388,11 +375,11 @@ class ParentExpandableCalendar extends StatelessWidget {
                     ),
                     child: Text(
                       '$dayNumber',
-                      style: tt.bodyMedium?.copyWith(
+                      style: tt.titleSmall?.copyWith(
                         color: isSelected ? Colors.white : cs.slate800,
-                        fontWeight:
-                            isSelected ? FontWeight.w800 : FontWeight.w600,
-                        fontSize: 13.5,
+                        fontWeight: isSelected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
                       ),
                     ),
                   ),
@@ -427,9 +414,7 @@ class ParentExpandableCalendar extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFF1F5F9),
           shape: BoxShape.circle,
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.3),
-          ),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
         ),
         child: Icon(icon, size: 18, color: cs.slate700),
       ),
@@ -455,10 +440,7 @@ class ParentExpandableCalendar extends StatelessWidget {
             width: 4.5,
             height: 4.5,
             margin: const EdgeInsets.symmetric(horizontal: 1),
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
           );
         }).toList(),
       ),
@@ -472,10 +454,7 @@ class ParentExpandableCalendar extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFFE2E8F0),
-          width: 0.8,
-        ),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
       ),
       child: Wrap(
         alignment: WrapAlignment.center,
@@ -513,20 +492,10 @@ class ParentExpandableCalendar extends StatelessWidget {
         Container(
           width: 7,
           height: 7,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(
-          text,
-          style: tt.labelSmall?.copyWith(
-            color: cs.slate700,
-            fontWeight: FontWeight.w600,
-            fontSize: 11.5,
-          ),
-        ),
+        Text(text, style: tt.labelSmall?.copyWith(color: cs.slate700)),
       ],
     );
   }

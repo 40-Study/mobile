@@ -45,7 +45,6 @@ class RecentSearches extends StatelessWidget {
                     style: tt.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: cs.slate900,
-                      fontSize: 14,
                     ),
                   ),
                 ],
@@ -60,10 +59,8 @@ class RecentSearches extends StatelessWidget {
                   ),
                   child: Text(
                     AppLocalizations.of(context)!.studentSearchClearAll,
-                    style: TextStyle(
+                    style: tt.labelMedium?.copyWith(
                       color: isDark ? cs.primary : const Color(0xFF2563EB),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -108,8 +105,7 @@ class RecentSearches extends StatelessWidget {
                         const SizedBox(width: 5),
                         Text(
                           s,
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: tt.bodySmall?.copyWith(
                             color: cs.slate800,
                             fontWeight: FontWeight.w500,
                           ),

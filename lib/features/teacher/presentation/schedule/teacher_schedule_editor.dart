@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -61,7 +62,9 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
       ? 'Sinh buổi từ lịch định kỳ'
       : widget.recurring
       ? (widget.scheduleId == null ? 'Thêm lịch định kỳ' : 'Sửa lịch định kỳ')
-      : (widget.sessionId == null ? 'Tạo buổi học' : 'Sửa buổi học');
+      : (widget.sessionId == null
+            ? context.l10n.teacherClassCreateSession
+            : 'Sửa buổi học');
   @override
   void initState() {
     super.initState();
@@ -167,9 +170,7 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
         teacherPayload(await widget.api.get('/classes/${widget.classId}')),
       );
       if (!detail.canManage) {
-        throw const FormatException(
-          'Lớp chỉ đọc hoặc bạn không có quyền sửa lịch.',
-        );
+        throw FormatException(context.l10n.teacherScheduleReadOnly);
       }
       final base = '/classes/${widget.classId}';
       Object result = true;
@@ -234,16 +235,16 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Lịch chưa lưu'),
-        content: const Text('Bỏ thay đổi và quay lại?'),
+        title: Text(context.l10n.teacherScheduleUnsavedTitle),
+        content: Text(context.l10n.teacherScheduleUnsavedMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tiếp tục chỉnh'),
+            child: Text(context.l10n.teacherScheduleKeepEditing),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Bỏ thay đổi'),
+            child: Text(context.l10n.teacherScheduleDiscard),
           ),
         ],
       ),
@@ -272,13 +273,13 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
             onPressed: _saving ? null : _save,
             child: Text(
               _saving
-                  ? 'Đang lưu…'
+                  ? context.l10n.teacherSaving
                   : widget.generate
-                  ? 'Sinh buổi học'
+                  ? context.l10n.teacherScheduleGenerate
                   : widget.recurring
                   ? 'Lưu lịch định kỳ'
                   : widget.sessionId == null
-                  ? 'Tạo buổi học'
+                  ? context.l10n.teacherClassCreateSession
                   : 'Lưu buổi học',
             ),
           ),
@@ -299,12 +300,18 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
             if (widget.recurring)
               DropdownButtonFormField<int>(
                 initialValue: _weekday,
-                decoration: const InputDecoration(labelText: 'Ngày trong tuần'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.teacherScheduleWeekdayLabel,
+                ),
                 items: List.generate(
                   7,
                   (i) => DropdownMenuItem(
                     value: i,
-                    child: Text(i == 0 ? 'Chủ nhật' : 'Thứ ${i + 1}'),
+                    child: Text(
+                      i == 0
+                          ? context.l10n.teacherScheduleSunday
+                          : context.l10n.teacherWeekdayNumber('${i + 1}'),
+                    ),
                   ),
                 ),
                 onChanged: _saving
@@ -316,7 +323,9 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
               ),
             ListTile(
               title: Text(
-                widget.recurring || widget.generate ? 'Từ ngày' : 'Ngày học',
+                widget.recurring || widget.generate
+                    ? context.l10n.teacherScheduleFromDate
+                    : context.l10n.teacherScheduleSessionDate,
               ),
               subtitle: Text(DateFormat('dd/MM/yyyy').format(_date)),
               trailing: const Icon(Icons.calendar_today_outlined),
@@ -324,10 +333,12 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
             ),
             if (widget.recurring || widget.generate)
               ListTile(
-                title: const Text('Đến ngày'),
+                title: Text(context.l10n.teacherScheduleToDate),
                 subtitle: Text(
                   _until == null
-                      ? (widget.generate ? 'Bắt buộc chọn' : 'Không giới hạn')
+                      ? (widget.generate
+                            ? context.l10n.teacherScheduleRequired
+                            : context.l10n.teacherScheduleNoLimit)
                       : DateFormat('dd/MM/yyyy').format(_until!),
                 ),
                 trailing: const Icon(Icons.calendar_today_outlined),
@@ -343,13 +354,13 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
               ),
             if (!widget.generate) ...[
               ListTile(
-                title: const Text('Bắt đầu'),
+                title: Text(context.l10n.teacherScheduleStart),
                 subtitle: Text(_time(_start)),
                 trailing: const Icon(Icons.schedule_outlined),
                 onTap: _saving ? null : () => _pickTime(false),
               ),
               ListTile(
-                title: const Text('Kết thúc'),
+                title: Text(context.l10n.teacherScheduleEnd),
                 subtitle: Text(_time(_end)),
                 trailing: const Icon(Icons.schedule_outlined),
                 onTap: _saving ? null : () => _pickTime(true),
@@ -369,20 +380,26 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
                 TextFormField(
                   controller: _room,
                   enabled: !_saving,
-                  decoration: const InputDecoration(labelText: 'Phòng học'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.teacherScheduleRoom,
+                  ),
                 )
               else ...[
                 TextFormField(
                   controller: _topic,
                   enabled: !_saving,
-                  decoration: const InputDecoration(labelText: 'Chủ đề'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.teacherScheduleTopic,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _notes,
                   enabled: !_saving,
                   maxLines: 4,
-                  decoration: const InputDecoration(labelText: 'Ghi chú'),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.teacherScheduleNotes,
+                  ),
                 ),
               ],
             ],
@@ -390,7 +407,9 @@ class _TeacherScheduleEditorState extends State<TeacherScheduleEditor> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
-                  'Chưa lưu được. ${teacherErrorMessage(_error!)}',
+                  context.l10n.teacherScheduleSaveFailed(
+                    '${teacherErrorMessage(_error!)}',
+                  ),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),

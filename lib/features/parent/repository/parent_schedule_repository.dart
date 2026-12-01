@@ -3,6 +3,10 @@ import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 
 /// Interface repository quản lý lịch học dành cho Phụ huynh.
 abstract class ParentScheduleRepository {
+  /// Bỏ cache `/me/children` + `/schedule`; bloc gọi đầu mỗi lần tải để
+  /// các method trong cùng lần tải dùng chung 1 response.
+  void invalidateCache() {}
+
   /// Lấy danh sách con để render Family Scope Selector
   Future<List<FamilyScopeChild>> getChildren();
 

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:intl/intl.dart';
 import 'package:study/theme/theme.dart';
 import '../course_status_badge.dart';
@@ -61,7 +62,6 @@ class TeacherCourseCard extends StatelessWidget {
                               Text(
                                 '${course['title'] ?? 'Khóa học'}',
                                 style: tt.titleLarge?.copyWith(
-                                  fontSize: 19,
                                   fontWeight: FontWeight.w700,
                                   color: cs.onSurface,
                                   height: 1.25,
@@ -93,13 +93,17 @@ class TeacherCourseCard extends StatelessWidget {
                           _fact(
                             context,
                             Icons.menu_book_outlined,
-                            '${course['total_lessons']} bài học',
+                            context.l10n.teacherCourseLessonCount(
+                              '${course['total_lessons']}',
+                            ),
                           ),
                         if (course['total_students'] != null)
                           _fact(
                             context,
                             Icons.people_outline,
-                            '${course['total_students']} học viên',
+                            context.l10n.teacherCourseStudentCount(
+                              '${course['total_students']}',
+                            ),
                           ),
                       ],
                     ),
@@ -118,7 +122,7 @@ class TeacherCourseCard extends StatelessWidget {
                     if (course['is_free'] == true || price != null)
                       Text(
                         course['is_free'] == true || price == 0
-                            ? 'Miễn phí'
+                            ? context.l10n.freeCourse
                             : '${NumberFormat.decimalPattern('vi').format(price)} ₫',
                         style: tt.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,

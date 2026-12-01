@@ -16,6 +16,7 @@ class RecommendedCourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final match = course.matchPercent;
     final sessionInfo =
@@ -59,10 +60,9 @@ class RecommendedCourseCard extends StatelessWidget {
                     ),
                     child: Text(
                       course.tagLabel,
-                      style: TextStyle(
+                      style: textTheme.labelMedium?.copyWith(
                         color: course.tagTextColor,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -85,11 +85,10 @@ class RecommendedCourseCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      '$match% Phù hợp',
-                      style: const TextStyle(
-                        color: Color(0xFF16A34A),
+                      l10n.parentRecommendedMatch('$match'),
+                      style: textTheme.labelMedium?.copyWith(
+                        color: const Color(0xFF16A34A),
                         fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
                       ),
                     ),
                   ],
@@ -101,10 +100,9 @@ class RecommendedCourseCard extends StatelessWidget {
           // 2. Tên khóa học
           Text(
             course.title,
-            style: const TextStyle(
-              color: Color(0xFF0F172A),
+            style: textTheme.titleMedium?.copyWith(
+              color: const Color(0xFF0F172A),
               fontWeight: FontWeight.w800,
-              fontSize: 16,
               height: 1.3,
             ),
           ),
@@ -113,9 +111,8 @@ class RecommendedCourseCard extends StatelessWidget {
           // 3. Lý do AI & Giáo viên đề xuất
           Text(
             course.reasonDescription,
-            style: const TextStyle(
-              color: Color(0xFF475569),
-              fontSize: 13,
+            style: textTheme.bodyMedium?.copyWith(
+              color: const Color(0xFF475569),
               height: 1.45,
             ),
           ),
@@ -133,9 +130,8 @@ class RecommendedCourseCard extends StatelessWidget {
                 const SizedBox(width: 5),
                 Text(
                   sessionInfo,
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
-                    fontSize: 12.5,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: const Color(0xFF64748B),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -151,9 +147,8 @@ class RecommendedCourseCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     course.teacherName!,
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
-                      fontSize: 12.5,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF64748B),
                       fontWeight: FontWeight.w500,
                     ),
                     maxLines: 1,
@@ -172,18 +167,19 @@ class RecommendedCourseCard extends StatelessWidget {
               RichText(
                 text: TextSpan(
                   children: [
-                    const TextSpan(
-                      text: 'Học phí: ',
-                      style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                    TextSpan(
+                      text: l10n.parentRecommendedTuitionLabel,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: const Color(0xFF64748B),
+                      ),
                     ),
                     TextSpan(
                       text: course.isFree
                           ? l10n.parentRecommendedFree
                           : _formatCurrency(course.tuitionFee),
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
+                      style: textTheme.titleMedium?.copyWith(
+                        color: const Color(0xFF0F172A),
                         fontWeight: FontWeight.w800,
-                        fontSize: 16,
                       ),
                     ),
                   ],
@@ -192,21 +188,23 @@ class RecommendedCourseCard extends StatelessWidget {
               InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(6),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Xem chi tiết & Đăng ký',
-                        style: TextStyle(
-                          color: Color(0xFF2563EB),
+                        l10n.parentRecommendedViewAndEnroll,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: const Color(0xFF2563EB),
                           fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
                         ),
                       ),
-                      SizedBox(width: 3),
-                      Icon(
+                      const SizedBox(width: 3),
+                      const Icon(
                         Icons.arrow_forward_ios_rounded,
                         color: Color(0xFF2563EB),
                         size: 13,

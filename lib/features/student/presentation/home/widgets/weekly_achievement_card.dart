@@ -113,10 +113,7 @@ class WeeklyAchievementCard extends StatelessWidget {
                         children: [
                           Text(
                             dayLabels[index],
-                            style: tt.labelSmall?.copyWith(
-                              color: cs.slate500,
-                              fontSize: 11,
-                            ),
+                            style: tt.labelSmall?.copyWith(color: cs.slate500),
                           ),
                           AppSpacing.vGap8,
                           Container(

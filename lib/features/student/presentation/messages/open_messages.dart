@@ -29,8 +29,11 @@ Widget _withDeps(Widget child) => MultiRepositoryProvider(
   child: child,
 );
 
-/// Mở danh sách hội thoại (M1).
-Future<void> openMessages(BuildContext context) {
+/// Mở danh sách hội thoại (M1); [appBarActions] cho vai khác (vd phụ huynh).
+Future<void> openMessages(
+  BuildContext context, {
+  List<Widget> appBarActions = const [],
+}) {
   final viewer = _viewer(context);
   if (viewer == null) return Future.value();
   return Navigator.of(context).push(
@@ -53,6 +56,7 @@ Future<void> openMessages(BuildContext context) {
           child: ConversationsScreen(
             viewerId: viewer.id,
             viewerName: viewer.name,
+            actions: appBarActions,
           ),
         ),
       ),

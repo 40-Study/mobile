@@ -16,6 +16,7 @@ import 'package:study/features/auth/data/models/role_model.dart';
 import 'package:study/features/auth/data/models/user_model.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/course/data/course_api_client.dart';
+import 'package:study/features/student/data/models/quiz_attempt_draft.dart';
 import 'package:study/features/student/data/models/quiz_progress.dart';
 import 'package:study/features/student/data/models/quiz_submit_result.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
@@ -36,6 +37,7 @@ class _FakeAdapter implements HttpClientAdapter {
 
   final Map<String, Object> routes;
   final List<Uri> requests = [];
+  final List<Object?> bodies = [];
 
   @override
   Future<ResponseBody> fetch(
@@ -44,16 +46,23 @@ class _FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options.uri);
-    final body = await routes[options.uri.path];
+    bodies.add(options.data);
+    var body = await routes[options.uri.path];
     if (body == null) {
       throw DioException(
         requestOptions: options,
         type: DioExceptionType.connectionError,
       );
     }
+    // `(status, body)` → trả lỗi HTTP
+    var status = 200;
+    if (body case (final int code, final Object payload)) {
+      status = code;
+      body = payload;
+    }
     return ResponseBody.fromString(
       jsonEncode(body),
-      200,
+      status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -359,6 +368,179 @@ void main() {
         adapter.requests.map((u) => u.path),
         contains('/api/quizzes/quiz-1/attempts/newest'),
       );
+    });
+
+    group('resume draft', () {
+      final startRoute = {
+        'data': {
+          'attempt_id': 'att-1',
+          'time_limit_minutes': 15,
+          'questions': [
+            {
+              'id': 'q1',
+              'answers': [
+                {'id': 'a1'},
+              ],
+            },
+          ],
+        },
+      };
+      final questionsRoute = {
+        'data': [
+          {
+            'id': 'q1',
+            'answers': [
+              {'id': 'a1'},
+            ],
+          },
+        ],
+      };
+
+      test('should return null when no attempt is remembered', () async {
+        repo = build({});
+
+        final result = await repo.resumeQuiz('quiz-1');
+
+        expect(result.valueOrNull, isNull);
+        expect(result.isSuccess, isTrue);
+        expect(adapter.requests, isEmpty);
+      });
+
+      test('should resume started attempt with saved answers', () async {
+        repo = build({
+          '/api/quizzes/quiz-1/start': startRoute,
+          '/api/attempts/att-1/progress': {
+            'data': {
+              'id': 'att-1',
+              'started_at': '2026-12-01T08:00:00Z',
+              'saved_answers': [
+                {
+                  'question_id': 'q1',
+                  'selected_answer_ids': ['a1'],
+                },
+              ],
+            },
+          },
+          '/api/quizzes/quiz-1/questions': questionsRoute,
+        });
+        await repo.startQuiz('quiz-1');
+
+        final data = (await repo.resumeQuiz('quiz-1')).valueOrNull!;
+
+        expect(data.attemptId, 'att-1');
+        expect(data.timeLimitMinutes, 15);
+        expect(data.questions.single.id, 'q1');
+        expect(data.startedAt, DateTime.utc(2026, 12, 1, 8));
+        expect(data.savedAnswers, const [
+          QuizSavedAnswer(questionId: 'q1', selectedAnswerIds: ['a1']),
+        ]);
+      });
+
+      test('should forget attempt once it was submitted', () async {
+        repo = build({
+          '/api/quizzes/quiz-1/start': startRoute,
+          '/api/attempts/att-1/progress': {
+            'data': {
+              'id': 'att-1',
+              'completed_at': '2026-12-01T08:10:00Z',
+              'saved_answers': <Object>[],
+            },
+          },
+        });
+        await repo.startQuiz('quiz-1');
+
+        expect((await repo.resumeQuiz('quiz-1')).valueOrNull, isNull);
+        adapter.requests.clear();
+        // Đã quên → lần sau không gọi progress nữa
+        expect((await repo.resumeQuiz('quiz-1')).valueOrNull, isNull);
+        expect(adapter.requests, isEmpty);
+      });
+
+      test('should keep remembered attempt when progress fails 500', () async {
+        repo = build({
+          '/api/quizzes/quiz-1/start': startRoute,
+          '/api/attempts/att-1/progress': (500, {'error': 'boom'}),
+        });
+        await repo.startQuiz('quiz-1');
+
+        final first = await repo.resumeQuiz('quiz-1');
+
+        expect(first.errorOrNull, isA<ServerFailure>());
+        expect(
+          await storage.getActiveAttempt('user-a', 'quiz-1'),
+          const QuizActiveAttempt(attemptId: 'att-1', timeLimitMinutes: 15),
+        );
+      });
+
+      test('should not resume when progress has no started_at', () async {
+        repo = build({
+          '/api/quizzes/quiz-1/start': startRoute,
+          '/api/attempts/att-1/progress': {
+            'data': {'id': 'att-1', 'saved_answers': <Object>[]},
+          },
+          '/api/quizzes/quiz-1/questions': questionsRoute,
+        });
+        await repo.startQuiz('quiz-1');
+
+        final result = await repo.resumeQuiz('quiz-1');
+
+        expect(result.isSuccess, isTrue);
+        expect(result.valueOrNull, isNull);
+        expect(await storage.getActiveAttempt('user-a', 'quiz-1'), isNull);
+      });
+
+      test('should surface contest lock and forget the attempt', () async {
+        repo = build({
+          '/api/quizzes/quiz-1/start': startRoute,
+          '/api/attempts/att-1/progress': (
+            403,
+            {
+              'code': 'QUIZ_LOCKED_BY_CONTEST',
+              'message': 'Quiz đang được dùng cho một cuộc thi',
+            },
+          ),
+        });
+        await repo.startQuiz('quiz-1');
+
+        final failure = (await repo.resumeQuiz('quiz-1')).errorOrNull;
+
+        expect(failure, isA<ServerFailure>());
+        expect((failure! as ServerFailure).code, quizLockedByContestCode);
+        expect((await repo.resumeQuiz('quiz-1')).valueOrNull, isNull);
+      });
+
+      test('should forget remembered attempt after submit', () async {
+        repo = build({
+          '/api/quizzes/quiz-1/start': startRoute,
+          '/api/quizzes/quiz-1/submit': {
+            'data': {'percentage': 100},
+          },
+        });
+        await repo.startQuiz('quiz-1');
+        await repo.submitQuiz('quiz-1', 'att-1', const []);
+        adapter.requests.clear();
+
+        expect((await repo.resumeQuiz('quiz-1')).valueOrNull, isNull);
+        expect(adapter.requests, isEmpty);
+      });
+
+      test('should post draft answer to save-answer route', () async {
+        repo = build({
+          '/api/attempts/att-1/save-answer': {'message': 'ok'},
+        });
+
+        final result = await repo.saveQuizAnswer(
+          'att-1',
+          const QuizSavedAnswer(questionId: 'q1', selectedAnswerIds: ['a1']),
+        );
+
+        expect(result.isSuccess, isTrue);
+        expect(adapter.requests.single.path, '/api/attempts/att-1/save-answer');
+        expect(adapter.bodies.single, {
+          'question_id': 'q1',
+          'selected_answer_ids': ['a1'],
+        });
+      });
     });
   });
 

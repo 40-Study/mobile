@@ -11,27 +11,37 @@ import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_event.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/features/student/presentation/learning/widgets/course_delivery_mode_badge.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 enum ExploreSortOption {
-  popular('Phổ biến nhất'),
-  newest('Mới nhất'),
-  rating('Đánh giá cao'),
-  priceLow('Giá: Thấp đến Cao'),
-  priceHigh('Giá: Cao đến Thấp');
+  popular,
+  newest,
+  rating,
+  priceLow,
+  priceHigh;
 
-  const ExploreSortOption(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    popular => l10n.studentExploreSortPopular,
+    newest => l10n.studentExploreSortNewest,
+    rating => l10n.studentExploreSortRating,
+    priceLow => l10n.studentExploreSortPriceLow,
+    priceHigh => l10n.studentExploreSortPriceHigh,
+  };
 }
 
 enum PriceFilterOption {
-  all('Tất cả'),
-  free('🎁 Miễn phí'),
-  paid('💳 Có phí');
+  all,
+  free,
+  paid;
 
-  const PriceFilterOption(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    all => l10n.all,
+    free => l10n.studentExplorePriceFree,
+    paid => l10n.studentExplorePricePaid,
+  };
 }
 
 class ExploreCoursesScreen extends StatefulWidget {
@@ -169,9 +179,9 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
     return Scaffold(
       backgroundColor: cs.surfaceContainerLowest,
       appBar: AppBar(
-        title: const Text(
-          'Khám phá khóa học',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+        title: Text(
+          AppLocalizations.of(context)!.studentLearningExploreCourses,
+          style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
         centerTitle: true,
         elevation: 0,
@@ -208,7 +218,7 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                     ),
                     AppSpacing.vGap16,
                     Text(
-                      'Không thể tải danh sách khóa học',
+                      AppLocalizations.of(context)!.studentExploreLoadError,
                       style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -230,7 +240,7 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                           borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
                       ),
-                      child: const Text('Thử lại'),
+                      child: Text(AppLocalizations.of(context)!.tryAgainButton),
                     ),
                   ],
                 ),
@@ -350,10 +360,10 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
       child: TextField(
         controller: _searchController,
         onChanged: (val) => setState(() => _searchQuery = val),
-        style: TextStyle(fontSize: 13.5, color: cs.onSurface),
+        style: tt.bodyMedium?.copyWith(color: cs.onSurface),
         decoration: InputDecoration(
-          hintText: 'Tìm khóa học, giảng viên, kỹ năng...',
-          hintStyle: TextStyle(fontSize: 13, color: cs.slate400),
+          hintText: AppLocalizations.of(context)!.studentExploreSearchHint,
+          hintStyle: tt.bodyMedium?.copyWith(color: cs.slate400),
           prefixIcon: const Icon(
             Icons.search_rounded,
             size: 20,
@@ -383,6 +393,7 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
   }
 
   Widget _buildCategoryChips(List<String> categories, ColorScheme cs) {
+    final tt = Theme.of(context).textTheme;
     return SizedBox(
       height: 34,
       child: ListView.separated(
@@ -422,10 +433,9 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                     : null,
               ),
               child: Text(
-                cat,
-                style: TextStyle(
+                cat == 'Tất cả' ? AppLocalizations.of(context)!.all : cat,
+                style: tt.bodySmall?.copyWith(
                   color: isSelected ? cs.onPrimary : cs.onSurfaceVariant,
-                  fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
@@ -468,9 +478,8 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                     ),
                   ),
                   child: Text(
-                    opt.label,
-                    style: TextStyle(
-                      fontSize: 11,
+                    opt.label(AppLocalizations.of(context)!),
+                    style: tt.labelSmall?.copyWith(
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w500,
@@ -515,12 +524,8 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      _sortOption.label,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurface,
-                      ),
+                      _sortOption.label(AppLocalizations.of(context)!),
+                      style: tt.labelSmall?.copyWith(color: cs.onSurface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -538,9 +543,8 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                 return PopupMenuItem<ExploreSortOption>(
                   value: opt,
                   child: Text(
-                    opt.label,
-                    style: TextStyle(
-                      fontSize: 12.5,
+                    opt.label(AppLocalizations.of(context)!),
+                    style: tt.bodySmall?.copyWith(
                       fontWeight: opt == _sortOption
                           ? FontWeight.w700
                           : FontWeight.w500,
@@ -600,21 +604,22 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                           color: const Color(0xFFF59E0B),
                           borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.local_fire_department_rounded,
                               size: 12,
                               color: Colors.white,
                             ),
-                            SizedBox(width: 3),
+                            const SizedBox(width: 3),
                             Flexible(
                               child: Text(
-                                'KHÓA HỌC NỔI BẬT',
-                                style: TextStyle(
+                                AppLocalizations.of(
+                                  context,
+                                )!.studentExploreFeaturedBadge,
+                                style: tt.labelSmall?.copyWith(
                                   color: Colors.white,
-                                  fontSize: 9.5,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.6,
                                 ),
@@ -628,9 +633,8 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                       const SizedBox(height: 8),
                       Text(
                         course.title,
-                        style: const TextStyle(
+                        style: tt.titleMedium?.copyWith(
                           color: Colors.white,
-                          fontSize: 15,
                           fontWeight: FontWeight.w700,
                           height: 1.3,
                         ),
@@ -641,31 +645,34 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            size: 14,
-                            color: Color(0xFFFDE047),
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            course.averageRating > 0
-                                ? course.averageRating.toStringAsFixed(1)
-                                : '4.9',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                          // Chưa có đánh giá → ẩn sao, không bịa số
+                          if (course.averageRating > 0) ...[
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 14,
+                              color: Color(0xFFFDE047),
                             ),
-                          ),
-                          const Text(
-                            ' • ',
-                            style: TextStyle(color: Colors.white70),
-                          ),
+                            const SizedBox(width: 3),
+                            Text(
+                              course.averageRating.toStringAsFixed(1),
+                              key: const Key('explore_spotlight_rating'),
+                              style: tt.labelSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const Text(
+                              ' • ',
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                          ],
                           Text(
-                            '${course.totalLessons} bài học',
-                            style: const TextStyle(
+                            AppLocalizations.of(
+                              context,
+                            )!.studentLessonCount(course.totalLessons),
+                            style: tt.labelSmall?.copyWith(
                               color: Colors.white70,
-                              fontSize: 11.5,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
@@ -721,7 +728,7 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
           ),
           AppSpacing.vGap16,
           Text(
-            'Không tìm thấy khóa học phù hợp',
+            AppLocalizations.of(context)!.studentCoursesNoMatchTitle,
             style: tt.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: cs.slate900,
@@ -729,7 +736,7 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Thử tìm với từ khóa khác hoặc xóa bớt các bộ lọc hiện tại.',
+            AppLocalizations.of(context)!.studentExploreNoMatchSubtitle,
             style: tt.bodySmall?.copyWith(color: cs.slate500),
             textAlign: TextAlign.center,
           ),
@@ -744,20 +751,19 @@ class _ExploreCoursesScreenState extends State<ExploreCoursesScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.full),
                 border: Border.all(color: const Color(0xFFBFDBFE), width: 0.8),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.refresh_rounded,
                     size: 14,
                     color: Color(0xFF3D5FC4),
                   ),
-                  SizedBox(width: 5),
+                  const SizedBox(width: 5),
                   Text(
-                    'Đặt lại bộ lọc',
-                    style: TextStyle(
-                      color: Color(0xFF3D5FC4),
-                      fontSize: 12,
+                    AppLocalizations.of(context)!.studentExploreResetFilters,
+                    style: tt.labelMedium?.copyWith(
+                      color: const Color(0xFF3D5FC4),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -828,36 +834,45 @@ class _ExploreCourseCard extends StatelessWidget {
     return words.last.isNotEmpty ? words.last[0].toUpperCase() : 'T';
   }
 
-  static _CourseLevelBadgeStyle _resolveLevelStyle(String? level) {
-    switch (level?.toLowerCase()) {
+  /// null khi thiếu/lạ level → ẩn badge, không đoán "Mọi trình độ".
+  static _CourseLevelBadgeStyle? _resolveLevelStyle(
+    AppLocalizations l10n,
+    String? level,
+  ) {
+    if (level == null || level.trim().isEmpty) return null;
+    switch (level.toLowerCase()) {
       case 'beginner':
-        return const _CourseLevelBadgeStyle(
-          label: 'Cơ bản',
-          textColor: Color(0xFF34D399),
-          backgroundColor: Color(0xDE062E25),
-          borderColor: Color(0x6634D399),
+        return _CourseLevelBadgeStyle(
+          label: l10n.studentInstructorLevelBeginner,
+          textColor: const Color(0xFF34D399),
+          backgroundColor: const Color(0xDE062E25),
+          borderColor: const Color(0x6634D399),
         );
       case 'intermediate':
-        return const _CourseLevelBadgeStyle(
-          label: 'Trung cấp',
-          textColor: Color(0xFF93C5FD),
-          backgroundColor: Color(0xDE0B1D3A),
-          borderColor: Color(0x6660A5FA),
+        return _CourseLevelBadgeStyle(
+          label: l10n.studentInstructorLevelIntermediate,
+          textColor: const Color(0xFF93C5FD),
+          backgroundColor: const Color(0xDE0B1D3A),
+          borderColor: const Color(0x6660A5FA),
         );
       case 'advanced':
-        return const _CourseLevelBadgeStyle(
-          label: 'Nâng cao',
-          textColor: Color(0xFFD8B4FE),
-          backgroundColor: Color(0xDE26113A),
-          borderColor: Color(0x66C084FC),
-        );
-      default:
         return _CourseLevelBadgeStyle(
-          label: level ?? 'Mọi trình độ',
+          label: l10n.studentInstructorLevelAdvanced,
+          textColor: const Color(0xFFD8B4FE),
+          backgroundColor: const Color(0xDE26113A),
+          borderColor: const Color(0x66C084FC),
+        );
+      // Style trung tính cũ (nhánh default trước đây)
+      case 'all_levels':
+        return _CourseLevelBadgeStyle(
+          label: l10n.studentExploreLevelAll,
           textColor: const Color(0xFFCBD5E1),
           backgroundColor: const Color(0xDE1E293B),
           borderColor: const Color(0x6694A3B8),
         );
+      // Giá trị lạ → ẩn badge, không hiện chuỗi thô từ server
+      default:
+        return null;
     }
   }
 
@@ -865,9 +880,9 @@ class _ExploreCourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final levelStyle = _resolveLevelStyle(course.level);
-    final rating = course.averageRating > 0 ? course.averageRating : 4.8;
-    final ratingsCount = course.totalRatings > 0 ? course.totalRatings : 120;
+    final l10n = AppLocalizations.of(context)!;
+    final levelStyle = _resolveLevelStyle(l10n, course.level);
+    final hasRating = course.averageRating > 0;
 
     return RepaintBoundary(
       child: Container(
@@ -918,33 +933,33 @@ class _ExploreCourseCard extends StatelessWidget {
                               : _Placeholder(),
                         ),
                       ),
-                      Positioned(
-                        top: 5,
-                        left: 5,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: levelStyle.backgroundColor,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: levelStyle.borderColor,
-                              width: 0.8,
+                      if (levelStyle != null)
+                        Positioned(
+                          top: 5,
+                          left: 5,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
                             ),
-                          ),
-                          child: Text(
-                            levelStyle.label,
-                            style: TextStyle(
-                              color: levelStyle.textColor,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.2,
+                            decoration: BoxDecoration(
+                              color: levelStyle.backgroundColor,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: levelStyle.borderColor,
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              levelStyle.label,
+                              style: tt.labelSmall?.copyWith(
+                                color: levelStyle.textColor,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.2,
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   const SizedBox(width: 12),
@@ -959,7 +974,6 @@ class _ExploreCourseCard extends StatelessWidget {
                           style: tt.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: cs.slate900,
-                            fontSize: 14,
                             height: 1.3,
                           ),
                           maxLines: 2,
@@ -990,10 +1004,11 @@ class _ExploreCourseCard extends StatelessWidget {
                             const SizedBox(width: 5),
                             Expanded(
                               child: Text(
-                                course.instructorName ?? 'Giảng viên',
-                                style: tt.bodySmall?.copyWith(
+                                course.instructorName ??
+                                    l10n.studentInstructorFallbackName,
+                                style: tt.labelSmall?.copyWith(
                                   color: cs.slate500,
-                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w400,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -1007,27 +1022,40 @@ class _ExploreCourseCard extends StatelessWidget {
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Icon(
-                              Icons.star_rounded,
+                            Icon(
+                              hasRating
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
                               size: 14,
-                              color: Color(0xFFF59E0B),
+                              color: hasRating
+                                  ? const Color(0xFFF59E0B)
+                                  : cs.slate400,
                             ),
                             const SizedBox(width: 2),
-                            Text(
-                              rating.toStringAsFixed(1),
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: cs.onSurface,
+                            // Chưa có đánh giá → nhãn l10n, không bịa số
+                            if (hasRating) ...[
+                              Text(
+                                course.averageRating.toStringAsFixed(1),
+                                style: tt.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.onSurface,
+                                ),
                               ),
-                            ),
-                            Text(
-                              ' ($ratingsCount)',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: cs.slate400,
+                              Text(
+                                ' (${course.totalRatings})',
+                                style: tt.labelSmall?.copyWith(
+                                  color: cs.slate400,
+                                  fontWeight: FontWeight.w400,
+                                ),
                               ),
-                            ),
+                            ] else
+                              Text(
+                                l10n.studentExploreNoRating,
+                                style: tt.labelSmall?.copyWith(
+                                  color: cs.slate500,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
                             Text(
                               ' • ',
                               style: TextStyle(color: cs.outlineVariant),
@@ -1039,10 +1067,10 @@ class _ExploreCourseCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 2),
                             Text(
-                              '${course.totalLessons} bài',
-                              style: TextStyle(
+                              l10n.studentLessonCountShort(course.totalLessons),
+                              style: tt.labelSmall?.copyWith(
                                 color: cs.slate500,
-                                fontSize: 11,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                           ],
@@ -1065,11 +1093,10 @@ class _ExploreCourseCard extends StatelessWidget {
                                       AppRadius.full,
                                     ),
                                   ),
-                                  child: const Text(
-                                    'Miễn phí',
-                                    style: TextStyle(
-                                      color: Color(0xFF059669),
-                                      fontSize: 11,
+                                  child: Text(
+                                    l10n.studentInstructorFree,
+                                    style: tt.labelSmall?.copyWith(
+                                      color: const Color(0xFF059669),
                                       fontWeight: FontWeight.w700,
                                     ),
                                     maxLines: 1,
@@ -1081,15 +1108,23 @@ class _ExploreCourseCard extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   _formatPrice(course.price),
-                                  style: const TextStyle(
-                                    color: Color(0xFF3D5FC4),
+                                  style: tt.titleSmall?.copyWith(
+                                    color: const Color(0xFF3D5FC4),
                                     fontWeight: FontWeight.w800,
-                                    fontSize: 13,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
+                            // Chỉ gắn nhãn khoá cohort; tự học là mặc định
+                            if (course.isCohort) ...[
+                              const SizedBox(width: 6),
+                              const Flexible(
+                                child: CourseDeliveryModeBadge(
+                                  mode: CourseDeliveryMode.cohort,
+                                ),
+                              ),
+                            ],
                             const Spacer(),
                             InkWell(
                               onTap: onBookmarkToggle,

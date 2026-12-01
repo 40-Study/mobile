@@ -1,4 +1,5 @@
 import 'parent_flow_fixtures.dart';
+import 'parent_records_fixtures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,6 +55,8 @@ import 'package:study/features/parent/presentation/learning/parent_learning_scre
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/parent_shell.dart';
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
+import 'package:study/features/parent/repository/parent_payment_repository.dart';
+import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
@@ -85,6 +88,7 @@ import 'package:study/features/student/bloc/contests/contest_result_cubit.dart';
 import 'package:study/features/student/bloc/discussions/discussion_detail_cubit.dart';
 import 'package:study/features/student/bloc/discussions/discussion_list_cubit.dart';
 import 'package:study/features/student/bloc/leaderboard/leaderboard_cubit.dart';
+import 'package:study/features/student/bloc/live/student_live_recordings_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
 import 'package:study/features/student/bloc/public_profile/public_profile_cubit.dart';
 import 'package:study/features/student/bloc/wallet/wallet_cubit.dart';
@@ -128,6 +132,7 @@ import 'package:study/features/student/presentation/discussions/discussion_forum
 import 'package:study/features/student/presentation/leaderboard/leaderboard_screen.dart';
 import 'package:study/features/student/presentation/live/open_live.dart';
 import 'package:study/features/student/presentation/live/student_live_room_screen.dart';
+import 'package:study/features/student/presentation/live/widgets/live_recordings_section.dart';
 import 'package:study/features/student/presentation/groups/group_banned_screen.dart';
 import 'package:study/features/student/presentation/groups/group_form_screen.dart';
 import 'package:study/features/student/presentation/groups/group_invite_screen.dart';
@@ -174,6 +179,9 @@ import 'package:study/features/student/presentation/settings/help_center_screen.
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/presentation/student_shell.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.dart';
+import 'package:study/features/student/data/search/content_search_models.dart';
+import 'package:study/features/student/data/search/content_search_repository.dart';
 import 'package:study/features/student/repository/wishlist_repository.dart';
 import 'package:study/repository/theme_repository.dart';
 import 'package:study/routes/router.dart';
@@ -186,6 +194,9 @@ class _StudentRepository extends Mock implements StudentRepository {}
 
 class _TeacherProfileRepository extends Mock
     implements TeacherProfileRepository {}
+
+class _ContentSearchRepository extends Mock
+    implements ContentSearchRepository {}
 
 class _StudentRecordsRepository extends Mock
     implements StudentRecordsRepository {}
@@ -512,6 +523,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ParentScheduleScreen(),
   const ParentPaymentScreen(),
   ...createParentFlowFixtures(),
+  ...createParentRecordsFixtures(),
   const ParentProfileScreen(),
   const ParentClassDetailScreen(),
   const ParentCourseDetailScreen(courseId: 'course', childName: 'Minh'),
@@ -556,6 +568,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const DiscussionForumScreen(),
   const DiscussionDetailScreen(),
   const StudentLiveRoomScreen(),
+  const LiveRecordingPlayerScreen(recordingId: 'r1', title: 'Toán T2'),
   const StudentContestsScreen(),
   const StudentContestDetailScreen(),
   StudentContestPlayScreen(contest: _contest),
@@ -712,15 +725,53 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     )),
   );
   final di = GetIt.instance..registerSingleton<StudentRepository>(student);
+  // Học phí phụ huynh: repo thật không API → không con, không dữ liệu mẫu
+  di.registerLazySingleton<ParentPaymentRepository>(
+    () => ParentPaymentRepositoryImpl(enablePreviewFallback: false),
+  );
   // Hồ sơ giảng viên lỗi 404 → màn giảng viên hiện trạng thái không tìm thấy
   final teacherProfile = _TeacherProfileRepository();
   when(() => teacherProfile.getPublicProfile(any())).thenAnswer(
     (_) async => const Result.failure(ServerFailure(statusCode: 404)),
   );
+  when(
+    () => teacherProfile.getReviews(
+      any(),
+      page: any(named: 'page'),
+      pageSize: any(named: 'pageSize'),
+    ),
+  ).thenAnswer(
+    (_) async => const Result.failure(ServerFailure(statusCode: 404)),
+  );
+  // Tìm bài học/quiz: không có kết quả mẫu
+  final contentSearch = _ContentSearchRepository();
+  when(
+    () => contentSearch.searchLessons(any(), page: any(named: 'page')),
+  ).thenAnswer(
+    (_) async => const Result.success(
+      SearchHitPage<LessonSearchHit>(
+        items: [],
+        total: 0,
+        page: 1,
+        pageSize: 20,
+      ),
+    ),
+  );
+  when(
+    () => contentSearch.searchQuizzes(any(), page: any(named: 'page')),
+  ).thenAnswer(
+    (_) async => const Result.success(
+      SearchHitPage<QuizSearchHit>(items: [], total: 0, page: 1, pageSize: 20),
+    ),
+  );
   di
     ..registerSingleton<TeacherProfileRepository>(teacherProfile)
+    ..registerSingleton<ContentSearchRepository>(contentSearch)
     ..registerFactory<InstructorProfileCubit>(
       () => InstructorProfileCubit(teacherProfile),
+    )
+    ..registerFactory<InstructorReviewsCubit>(
+      () => InstructorReviewsCubit(teacherProfile),
     );
   records = _StudentRecordsRepository();
   when(
@@ -755,7 +806,9 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
       childId: any(named: 'childId'),
     ),
   ).thenAnswer((_) async => null);
-  when(familyInsights.getInsights).thenAnswer((_) async => []);
+  when(
+    familyInsights.getInsights,
+  ).thenAnswer((_) async => const ApiResult.success([]));
   when(parentHome.getChildren).thenAnswer((_) async => []);
   when(parentHome.getAlerts).thenAnswer((_) async => []);
   when(parentHome.getSchedules).thenAnswer((_) async => []);
@@ -932,6 +985,7 @@ Future<void> pumpScreenFixture(
             create: (_) =>
                 ParentScheduleBloc(GetIt.instance<ParentScheduleRepository>()),
           ),
+          ...createParentRecordsBlocProviders(),
         ],
         child: Builder(
           builder: (context) => MaterialApp(
@@ -965,6 +1019,14 @@ Future<void> pumpScreenFixture(
                             connectorFactory: FakeStudentLiveConnector.new,
                             repository: FakeStudentLiveRepository(),
                             collab: FakeStudentLiveCollabRepository(),
+                            child: screen,
+                          )
+                        : screen is LiveRecordingPlayerScreen
+                        // Player bản ghi đọc URL từ cubit của danh sách bản ghi
+                        ? BlocProvider(
+                            create: (_) => StudentLiveRecordingsCubit(
+                              FakeStudentLiveRepository(),
+                            ),
                             child: screen,
                           )
                         : screen,
@@ -1440,19 +1502,21 @@ Future<void> _populateData(int count) async {
     ),
   );
   when(() => insights.getInsights(childId: any(named: 'childId'))).thenAnswer(
-    (_) async => List.generate(
-      count,
-      (i) => FamilyInsightItem(
-        id: 'insight-$i',
-        childId: children[i % children.length].id,
-        childName: children[i % children.length].fullName!,
-        className: '10A1',
-        subjectOrSkill: 'Toán',
-        category: FamilyInsightCategory.values[i % 3],
-        timeAgoText: 'Hôm nay',
-        title: 'Tiến bộ học tập $i',
-        description: 'Con đã hoàn thành tốt bài học',
-        metrics: const [InsightMetric(label: 'Điểm', value: '8.5')],
+    (_) async => ApiResult.success(
+      List.generate(
+        count,
+        (i) => FamilyInsightItem(
+          id: 'insight-$i',
+          childId: children[i % children.length].id,
+          childName: children[i % children.length].fullName!,
+          className: '10A1',
+          subjectOrSkill: 'Toán',
+          category: FamilyInsightCategory.values[i % 3],
+          timeAgoText: 'Hôm nay',
+          title: 'Tiến bộ học tập $i',
+          description: 'Con đã hoàn thành tốt bài học',
+          metrics: const [InsightMetric(label: 'Điểm', value: '8.5')],
+        ),
       ),
     ),
   );

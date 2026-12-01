@@ -3,6 +3,7 @@ import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
+import 'certificate_actions.dart';
 import 'certificate_links.dart';
 
 class CertificateTopBar extends StatelessWidget {
@@ -22,7 +23,8 @@ class CertificateTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final links = CertificateLinks(certificate, webBaseUrl: webBaseUrl);
-    final hasMore = links.pdfUri != null || links.canShare;
+    final pdf = certificatePdfAction(context, links, launcher);
+    final hasMore = pdf != null || links.canShare;
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -44,7 +46,7 @@ class CertificateTopBar extends StatelessWidget {
             CertificateIconButton(
               key: const Key('certificate_top_more'),
               icon: Icons.more_horiz_rounded,
-              onTap: () => _showMoreOptions(context, links),
+              onTap: () => _showMoreOptions(context, links, pdf),
             ),
           ],
         ],
@@ -52,9 +54,13 @@ class CertificateTopBar extends StatelessWidget {
     );
   }
 
-  void _showMoreOptions(BuildContext context, CertificateLinks links) {
+  void _showMoreOptions(
+    BuildContext context,
+    CertificateLinks links,
+    CertificatePdfAction? pdf,
+  ) {
+    final onPdf = pdf?.onTap;
     final cs = Theme.of(context).colorScheme;
-    final pdf = links.pdfUri;
 
     showModalBottomSheet<void>(
       context: context,
@@ -82,7 +88,7 @@ class CertificateTopBar extends StatelessWidget {
                 label: AppLocalizations.of(sheetContext)!.downloadPdf,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  CertificateLinks.open(context, pdf, launcher);
+                  onPdf?.call();
                 },
               ),
             if (links.canShare)

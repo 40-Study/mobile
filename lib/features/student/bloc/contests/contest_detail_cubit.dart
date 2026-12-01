@@ -46,21 +46,24 @@ class ContestDetailCubit extends Cubit<ContestDetailState> {
 
   final ContestRepository _repository;
 
-  String? _slug;
+  String? _key;
   int _request = 0;
 
-  Future<void> load(String slug) async {
-    _slug = slug;
+  /// [slugOrId]: slug hoặc id (UUID), vd từ thông báo/deep link.
+  Future<void> load(String slugOrId) async {
+    _key = slugOrId;
     final request = ++_request;
-    // Giữ detail cũ khi refresh cùng slug
-    final keep = state.detail?.summary.slug == slug;
+    // Giữ detail cũ khi refresh cùng cuộc thi (khớp slug hoặc id)
+    final current = state.detail?.summary;
+    final keep =
+        current != null && (current.slug == slugOrId || current.id == slugOrId);
     emit(
       ContestDetailState(
         status: ContestDetailStatus.loading,
         detail: keep ? state.detail : null,
       ),
     );
-    final result = await _repository.detail(slug);
+    final result = await _repository.detail(slugOrId);
     if (isClosed || request != _request) return;
     result.when(
       success: (detail) => emit(
@@ -76,9 +79,9 @@ class ContestDetailCubit extends Cubit<ContestDetailState> {
   }
 
   Future<void> refresh() async {
-    final slug = _slug;
-    if (slug == null) return;
-    await load(slug);
+    final key = _key;
+    if (key == null) return;
+    await load(key);
   }
 
   /// Đăng ký; chặn bấm lặp, thành công thì tải lại để lấy viewer mới.

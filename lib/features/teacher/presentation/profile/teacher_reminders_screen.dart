@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -71,7 +72,7 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Nhắc lịch')),
+    appBar: AppBar(title: Text(context.l10n.teacherRemindersTitle)),
     body: TeacherAsyncView<List<Map<String, dynamic>>>(
       load: () async =>
           teacherList(await widget.api.get('/reminders/settings')),
@@ -80,10 +81,10 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
         padding: AppSpacing.paddingLg,
         children: [
           if (_readOnly)
-            const ListTile(
+            ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.science_outlined),
-              title: Text('Dữ liệu mẫu · Chỉ xem giao diện'),
+              title: Text(context.l10n.teacherPreviewBanner),
             ),
           if (rows.isEmpty)
             const TeacherEmptyStateInline(
@@ -94,10 +95,11 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(switch (row['event_type']) {
-                'class' || 'class_session' => 'Buổi học',
-                'livestream' => 'Lớp trực tuyến',
-                'assignment' => 'Bài tập',
-                'quiz' => 'Kiểm tra',
+                'class' ||
+                'class_session' => context.l10n.teacherReminderEventClass,
+                'livestream' => context.l10n.teacherReminderEventLivestream,
+                'assignment' => context.l10n.teacherReminderEventAssignment,
+                'quiz' => context.l10n.teacherReminderEventQuiz,
                 _ => '${row['event_type']}',
               }),
               subtitle: Text(_reminderDescription(row)),
@@ -120,7 +122,7 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
                   ),
                   TextButton(
                     onPressed: () => _update(row, failure.enabled),
-                    child: const Text('Thử lại'),
+                    child: Text(context.l10n.tryAgainButton),
                   ),
                 ],
               ),

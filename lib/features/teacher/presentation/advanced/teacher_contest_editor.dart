@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherContestEditor extends StatefulWidget {
   const TeacherContestEditor({super.key, this.api, this.initial});
@@ -78,13 +79,11 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
 
   Future<void> save() async {
     if (!form.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context)!;
     if (quiz == null ||
         !end.isAfter(start) ||
         end.difference(start).inMinutes < int.parse(duration.text)) {
-      setState(
-        () => error =
-            'Chọn bộ câu hỏi và khung thời gian đủ cho thời lượng làm bài.',
-      );
+      setState(() => error = l10n.teacherContestEditorTimeInvalid);
       return;
     }
     setState(() {
@@ -125,120 +124,140 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
       }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      if (mounted) setState(() => error = teacherErrorMessage(e));
+      if (mounted) setState(() => error = teacherErrorMessage(e, l10n: l10n));
     } finally {
       if (mounted) setState(() => saving = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(widget.initial == null ? 'Tạo cuộc thi' : 'Sửa cuộc thi'),
-    ),
-    body: Form(
-      key: form,
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          TextFormField(
-            controller: title,
-            maxLength: 255,
-            decoration: const InputDecoration(labelText: 'Tên cuộc thi'),
-            validator: (v) =>
-                (v ?? '').trim().length < 2 ? 'Nhập ít nhất 2 ký tự' : null,
-          ),
-          TextFormField(
-            controller: description,
-            minLines: 3,
-            maxLines: 8,
-            decoration: const InputDecoration(labelText: 'Giới thiệu'),
-          ),
-          TeacherAsyncView<dynamic>(
-            load: () => api.get('/contests/manage/quiz-options'),
-            builder: (context, raw) {
-              final options = teacherList(raw, keys: const ['quizzes']);
-              return DropdownButtonFormField<String>(
-                initialValue: options.any((e) => '${e['id']}' == quiz)
-                    ? quiz
-                    : null,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Bộ câu hỏi của bạn',
-                ),
-                items: options
-                    .map(
-                      (e) => DropdownMenuItem(
-                        value: '${e['id']}',
-                        child: Text(
-                          '${e['title']} (${e['question_count']} câu)',
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: saving
-                    ? null
-                    : (value) => setState(() => quiz = value),
-              );
-            },
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Bắt đầu'),
-            subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(start)),
-            trailing: const Icon(Icons.calendar_month),
-            onTap: saving ? null : () => pick(true),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Kết thúc'),
-            subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(end)),
-            trailing: const Icon(Icons.calendar_month),
-            onTap: saving ? null : () => pick(false),
-          ),
-          TextFormField(
-            controller: duration,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Thời lượng (phút)'),
-            validator: (v) {
-              final n = int.tryParse(v ?? '');
-              return n == null || n < 1 || n > 600 ? 'Từ 1 đến 600 phút' : null;
-            },
-          ),
-          TextFormField(
-            controller: capacity,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Số thí sinh tối đa (0: không giới hạn)',
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.initial == null
+              ? l10n.teacherContestsCreate
+              : l10n.teacherContestEditTitle,
+        ),
+      ),
+      body: Form(
+        key: form,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            TextFormField(
+              controller: title,
+              maxLength: 255,
+              decoration: InputDecoration(
+                labelText: l10n.teacherContestNameLabel,
+              ),
+              validator: (v) =>
+                  (v ?? '').trim().length < 2 ? l10n.teacherMinTwoChars : null,
             ),
-            validator: (v) {
-              final n = int.tryParse(v ?? '');
-              return n == null || n < 0 || n > 100000
-                  ? 'Từ 0 đến 100.000'
-                  : null;
-            },
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Hiển thị công khai'),
-            value: isPublic,
-            onChanged: saving ? null : (v) => setState(() => isPublic = v),
-          ),
-          if (error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+            TextFormField(
+              controller: description,
+              minLines: 3,
+              maxLines: 8,
+              decoration: InputDecoration(
+                labelText: l10n.teacherContestDescriptionLabel,
               ),
             ),
-          FilledButton(
-            onPressed: saving ? null : save,
-            child: Text(saving ? 'Đang lưu…' : 'Lưu bản nháp'),
-          ),
-        ],
+            TeacherAsyncView<dynamic>(
+              load: () => api.get('/contests/manage/quiz-options'),
+              builder: (context, raw) {
+                final options = teacherList(raw, keys: const ['quizzes']);
+                return DropdownButtonFormField<String>(
+                  initialValue: options.any((e) => '${e['id']}' == quiz)
+                      ? quiz
+                      : null,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.teacherContestQuizLabel,
+                  ),
+                  items: options
+                      .map(
+                        (e) => DropdownMenuItem(
+                          value: '${e['id']}',
+                          child: Text(
+                            l10n.teacherContestQuizOption(
+                              '${e['title']}',
+                              '${e['question_count']}',
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: saving
+                      ? null
+                      : (value) => setState(() => quiz = value),
+                );
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.teacherScheduleStart),
+              subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(start)),
+              trailing: const Icon(Icons.calendar_month),
+              onTap: saving ? null : () => pick(true),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.teacherScheduleEnd),
+              subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(end)),
+              trailing: const Icon(Icons.calendar_month),
+              onTap: saving ? null : () => pick(false),
+            ),
+            TextFormField(
+              controller: duration,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: l10n.teacherContestDurationLabel,
+              ),
+              validator: (v) {
+                final n = int.tryParse(v ?? '');
+                return n == null || n < 1 || n > 600
+                    ? l10n.teacherContestDurationRange
+                    : null;
+              },
+            ),
+            TextFormField(
+              controller: capacity,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: l10n.teacherContestCapacityLabel,
+              ),
+              validator: (v) {
+                final n = int.tryParse(v ?? '');
+                return n == null || n < 0 || n > 100000
+                    ? l10n.teacherContestCapacityRange
+                    : null;
+              },
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.teacherContestPublic),
+              value: isPublic,
+              onChanged: saving ? null : (v) => setState(() => isPublic = v),
+            ),
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            FilledButton(
+              onPressed: saving ? null : save,
+              child: Text(
+                saving ? l10n.teacherSaving : l10n.teacherContestSaveDraft,
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

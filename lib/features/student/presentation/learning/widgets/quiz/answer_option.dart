@@ -123,11 +123,11 @@ class _AnswerOptionState extends State<AnswerOption> {
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    AnswerOption._labels[widget.index % AnswerOption._labels.length],
+                    AnswerOption._labels[widget.index %
+                        AnswerOption._labels.length],
                     style: tt.labelLarge?.copyWith(
                       color: letterColor,
                       fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
                     ),
                   ),
                 ),
@@ -138,7 +138,6 @@ class _AnswerOptionState extends State<AnswerOption> {
                   child: Text(
                     widget.text,
                     style: tt.bodyMedium?.copyWith(
-                      fontSize: 14.5,
                       fontWeight: widget.isSelected
                           ? FontWeight.w700
                           : FontWeight.w500,

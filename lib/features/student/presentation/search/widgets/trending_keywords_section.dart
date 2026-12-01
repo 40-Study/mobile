@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class TrendingKeywordsSection extends StatelessWidget {
@@ -36,11 +37,10 @@ class TrendingKeywordsSection extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'Xu hướng tìm kiếm',
+                AppLocalizations.of(context)!.studentSearchTrendingTitle,
                 style: tt.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.slate900,
-                  fontSize: 14,
                 ),
               ),
             ],
@@ -83,11 +83,7 @@ class TrendingKeywordsSection extends StatelessWidget {
                         const SizedBox(width: 5),
                         Text(
                           k,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: cs.slate800,
-                          ),
+                          style: tt.labelMedium?.copyWith(color: cs.slate800),
                         ),
                       ],
                     ),

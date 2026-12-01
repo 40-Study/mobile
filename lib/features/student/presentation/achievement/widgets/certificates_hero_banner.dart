@@ -13,6 +13,7 @@ class CertificatesHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
@@ -69,9 +70,8 @@ class CertificatesHeroBanner extends StatelessWidget {
                   children: [
                     Text(
                       l10n.studentCertificateHeroOverline,
-                      style: TextStyle(
+                      style: tt.labelSmall?.copyWith(
                         color: isDark ? cs.primary : cs.brandBlueDark,
-                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                       ),
@@ -79,9 +79,8 @@ class CertificatesHeroBanner extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       l10n.studentCertificateHeroTitle,
-                      style: TextStyle(
+                      style: tt.titleMedium?.copyWith(
                         color: cs.slate900,
-                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
                       maxLines: 1,
@@ -123,11 +122,10 @@ class CertificatesHeroBanner extends StatelessWidget {
                       Flexible(
                         child: Text(
                           l10n.verified,
-                          style: TextStyle(
+                          style: tt.labelSmall?.copyWith(
                             color: isDark
                                 ? const Color(0xFF34D399)
                                 : const Color(0xFF059669),
-                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
                           maxLines: 1,
@@ -171,10 +169,9 @@ class CertificatesHeroBanner extends StatelessWidget {
                     Flexible(
                       child: Text(
                         l10n.studentCertificateIssuedCount(issuedCount),
-                        style: TextStyle(
+                        style: tt.labelMedium?.copyWith(
                           color: cs.slate800,
                           fontWeight: FontWeight.w700,
-                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -183,7 +180,10 @@ class CertificatesHeroBanner extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   l10n.studentCertificateHeroVerifyNote,
-                  style: TextStyle(color: cs.slate500, fontSize: 11),
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.slate500,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ],
             ),

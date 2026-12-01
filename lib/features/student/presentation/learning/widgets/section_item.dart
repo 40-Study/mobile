@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_item.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class SectionItem extends StatelessWidget {
@@ -73,7 +74,9 @@ class SectionItem extends StatelessWidget {
                       borderRadius: AppRadius.borderMd,
                     ),
                     child: Text(
-                      completedCount == lessons.length ? 'Xong' : 'Dang hoc',
+                      completedCount == lessons.length
+                          ? AppLocalizations.of(context)!.done
+                          : AppLocalizations.of(context)!.studying,
                       style: tt.labelSmall?.copyWith(
                         color: completedCount == lessons.length
                             ? Colors.green

@@ -6,6 +6,7 @@ import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_tools.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 class TeacherLiveRoomScreen extends StatefulWidget {
   const TeacherLiveRoomScreen({
@@ -110,7 +111,9 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Không bật được thiết bị. Kiểm tra quyền camera/micro. ${teacherErrorMessage(e)}',
+              AppLocalizations.of(context)!.teacherLiveDeviceFailed(
+                teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
+              ),
             ),
           ),
         );
@@ -130,16 +133,17 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
         .expand((p) => p.videoTrackPublications.map((pub) => (p, pub.track)))
         .where((entry) => entry.$2 is lk.VideoTrack)
         .toList();
+    final l10n = AppLocalizations.of(context)!;
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Phòng học'),
-          bottom: const TabBar(
+          title: Text(l10n.teacherLiveRoomTitle),
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Video'),
-              Tab(text: 'Trò chuyện'),
-              Tab(text: 'Bảng trắng'),
+              Tab(text: l10n.teacherLiveTabVideo),
+              Tab(text: l10n.teacherLiveTabChat),
+              Tab(text: l10n.teacherLiveTabWhiteboard),
             ],
           ),
         ),
@@ -152,18 +156,19 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                   children: [
                     Text(
                       reconnecting
-                          ? 'Đang kết nối lại. Vui lòng giữ màn hình mở.'
+                          ? l10n.teacherLiveReconnectingKeepOpen
                           : connecting
-                          ? 'Đang kết nối…'
-                          : 'Camera và micro mặc định tắt. Bật sau khi vào phòng.',
+                          ? l10n.teacherLiveConnecting
+                          : l10n.teacherLiveMediaOffNote,
                     ),
-                    if (error != null) Text(teacherErrorMessage(error!)),
+                    if (error != null)
+                      Text(teacherErrorMessage(error!, l10n: l10n)),
                     FilledButton(
                       onPressed: connecting || reconnecting ? null : connect,
                       child: Text(
                         reconnecting
-                            ? 'Đang kết nối lại…'
-                            : 'Kết nối phòng học',
+                            ? l10n.teacherLiveReconnecting
+                            : l10n.teacherLiveConnect,
                       ),
                     ),
                   ],
@@ -176,11 +181,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                     children: [
                       Expanded(
                         child: videos.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  'Chưa có hình ảnh. Bật camera để bắt đầu.',
-                                ),
-                              )
+                            ? Center(child: Text(l10n.teacherLiveNoVideo))
                             : GridView.builder(
                                 padding: const EdgeInsets.all(12),
                                 gridDelegate:
@@ -229,8 +230,8 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                                     room?.localParticipant
                                             ?.isMicrophoneEnabled() ==
                                         true
-                                    ? 'Tắt micro'
-                                    : 'Bật micro',
+                                    ? l10n.teacherLiveMicOff
+                                    : l10n.teacherLiveMicOn,
                                 onPressed: working
                                     ? null
                                     : () => media(() async {
@@ -253,8 +254,8 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                                 tooltip:
                                     room?.localParticipant?.isCameraEnabled() ==
                                         true
-                                    ? 'Tắt camera'
-                                    : 'Bật camera',
+                                    ? l10n.teacherLiveCameraOff
+                                    : l10n.teacherLiveCameraOn,
                                 onPressed: working
                                     ? null
                                     : () => media(() async {
@@ -273,7 +274,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Thành viên',
+                                tooltip: l10n.teacherLiveMembers,
                                 onPressed: () => teacherPush<void>(
                                   context,
                                   TeacherLiveParticipantsScreen(
@@ -285,7 +286,7 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
                                 icon: const Icon(Icons.people_outline),
                               ),
                               IconButton.filled(
-                                tooltip: 'Rời phòng',
+                                tooltip: l10n.teacherLiveLeave,
                                 onPressed: () => Navigator.pop(context),
                                 icon: const Icon(Icons.call_end),
                               ),
@@ -360,23 +361,26 @@ class _TeacherLiveParticipantsScreenState
   Future<void> act(Map<String, dynamic> person, String action) async {
     final yes = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(
-          action == 'kick'
-              ? 'Mời người này rời phòng?'
-              : 'Tắt micro người này?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Quay lại'),
+      builder: (c) {
+        final l10n = AppLocalizations.of(c)!;
+        return AlertDialog(
+          title: Text(
+            action == 'kick'
+                ? l10n.teacherLiveKickConfirm
+                : l10n.teacherLiveMuteConfirm,
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Xác nhận'),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(l10n.goBack),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(l10n.confirm),
+            ),
+          ],
+        );
+      },
     );
     if (yes != true || !mounted) return;
     setState(() => busy = true);
@@ -391,9 +395,13 @@ class _TeacherLiveParticipantsScreenState
       if (mounted) setState(() => revision++);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(e))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
+            ),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -401,49 +409,52 @@ class _TeacherLiveParticipantsScreenState
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Người tham gia'),
-      actions: [
-        IconButton(
-          tooltip: 'Tải lại',
-          onPressed: () => setState(() => revision++),
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
-    body: TeacherAsyncView<dynamic>(
-      key: ValueKey(revision),
-      load: () => api.get('/livestream/${widget.sessionId}/participants'),
-      builder: (context, raw) {
-        final items = teacherList(raw, keys: const ['participants']);
-        return ListView(
-          children: items
-              .map(
-                (e) => ListTile(
-                  title: Text('${e['name'] ?? e['user_name'] ?? ''}'),
-                  subtitle: Text('${e['role'] ?? ''}'),
-                  trailing: widget.canManage
-                      ? PopupMenuButton<String>(
-                          enabled: !busy,
-                          onSelected: (v) => act(e, v),
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(
-                              value: 'mute',
-                              child: Text('Tắt micro'),
-                            ),
-                            PopupMenuItem(
-                              value: 'kick',
-                              child: Text('Mời rời phòng'),
-                            ),
-                          ],
-                        )
-                      : null,
-                ),
-              )
-              .toList(),
-        );
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.teacherLiveParticipantsTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.reload,
+            onPressed: () => setState(() => revision++),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: TeacherAsyncView<dynamic>(
+        key: ValueKey(revision),
+        load: () => api.get('/livestream/${widget.sessionId}/participants'),
+        builder: (context, raw) {
+          final items = teacherList(raw, keys: const ['participants']);
+          return ListView(
+            children: items
+                .map(
+                  (e) => ListTile(
+                    title: Text('${e['name'] ?? e['user_name'] ?? ''}'),
+                    subtitle: Text('${e['role'] ?? ''}'),
+                    trailing: widget.canManage
+                        ? PopupMenuButton<String>(
+                            enabled: !busy,
+                            onSelected: (v) => act(e, v),
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: 'mute',
+                                child: Text(l10n.teacherLiveMicOff),
+                              ),
+                              PopupMenuItem(
+                                value: 'kick',
+                                child: Text(l10n.teacherLiveKick),
+                              ),
+                            ],
+                          )
+                        : null,
+                  ),
+                )
+                .toList(),
+          );
+        },
+      ),
+    );
+  }
 }

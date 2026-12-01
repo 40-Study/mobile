@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class LinkedAccountItem extends StatelessWidget {
@@ -21,6 +22,7 @@ class LinkedAccountItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return ListTile(
       onTap: isLoading ? null : onTap,
@@ -49,7 +51,9 @@ class LinkedAccountItem extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        isLinked ? (email ?? 'Đã liên kết') : 'Chưa liên kết',
+        isLinked
+            ? (email ?? l10n.authLinkedAccountLinked)
+            : l10n.authLinkedAccountNotLinked,
         style: tt.bodySmall?.copyWith(
           color: isLinked ? cs.primary : cs.onSurfaceVariant,
         ),
@@ -70,7 +74,9 @@ class LinkedAccountItem extends StatelessWidget {
                 borderRadius: AppRadius.borderXl,
               ),
               child: Text(
-                isLinked ? 'Hủy' : 'Liên kết',
+                isLinked
+                    ? l10n.authLinkedAccountUnlink
+                    : l10n.authLinkedAccountLink,
                 style: tt.labelSmall?.copyWith(
                   color: isLinked ? cs.onErrorContainer : cs.onPrimaryContainer,
                   fontWeight: FontWeight.w600,

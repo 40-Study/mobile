@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseDetailTabBarDelegate extends SliverPersistentHeaderDelegate {
@@ -7,7 +8,11 @@ class CourseDetailTabBarDelegate extends SliverPersistentHeaderDelegate {
   final ColorScheme cs;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return Container(
       color: cs.surface,
       child: TabBar(
@@ -18,14 +23,16 @@ class CourseDetailTabBarDelegate extends SliverPersistentHeaderDelegate {
         unselectedLabelColor: cs.onSurfaceVariant,
         indicatorColor: cs.primary,
         indicatorWeight: 2,
-        labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+        labelStyle: Theme.of(
+          context,
+        ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
         unselectedLabelStyle: Theme.of(context).textTheme.labelLarge,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        tabs: const [
-          Tab(text: 'Tổng quan'),
-          Tab(text: 'Nội dung khóa học'),
-          Tab(text: 'Giảng viên'),
-          Tab(text: 'Đánh giá'),
+        tabs: [
+          Tab(text: AppLocalizations.of(context)!.tabOverview),
+          Tab(text: AppLocalizations.of(context)!.studentCourseTabContent),
+          Tab(text: AppLocalizations.of(context)!.instructor),
+          Tab(text: AppLocalizations.of(context)!.rating),
         ],
       ),
     );
@@ -36,5 +43,6 @@ class CourseDetailTabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   double get minExtent => 48;
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => false;
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
+      false;
 }

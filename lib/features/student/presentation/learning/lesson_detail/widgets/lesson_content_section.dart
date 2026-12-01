@@ -79,10 +79,9 @@ class LessonContentSection extends StatelessWidget {
                           sectionNumber,
                           lessonInSection,
                         ),
-                        style: TextStyle(
+                        style: tt.labelMedium?.copyWith(
                           color: cs.primary,
                           fontWeight: FontWeight.w700,
-                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -115,9 +114,7 @@ class LessonContentSection extends StatelessWidget {
                             isDone
                                 ? l10n.studentLessonContentStatusCompleted
                                 : l10n.studentLessonContentStatusInProgress,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                            style: tt.labelSmall?.copyWith(
                               color: isDone
                                   ? const Color(0xFF059669)
                                   : cs.primary,

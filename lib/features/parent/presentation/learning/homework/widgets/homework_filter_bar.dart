@@ -12,8 +12,7 @@ class HomeworkFilterOption {
   final String label;
   final int? badgeCount;
 
-  String get displayText =>
-      badgeCount != null ? '$label ($badgeCount)' : label;
+  String get displayText => badgeCount != null ? '$label ($badgeCount)' : label;
 }
 
 /// Thanh cuộn ngang các chip bộ lọc bài tập
@@ -31,6 +30,7 @@ class HomeworkFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -61,8 +61,7 @@ class HomeworkFilterBar extends StatelessWidget {
                 ),
                 child: Text(
                   option.displayText,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: textTheme.labelLarge?.copyWith(
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: isSelected ? Colors.white : const Color(0xFF475569),
                   ),

@@ -4,6 +4,7 @@ import 'package:study/core/orientation/orientation_scope.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/live/student_live_chat_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_participants_cubit.dart';
+import 'package:study/features/student/bloc/live/student_live_recordings_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_room_state.dart';
 import 'package:study/features/student/bloc/live/student_live_whiteboard_cubit.dart';
@@ -85,6 +86,11 @@ class _StudentLiveRoomScopeState extends State<StudentLiveRoomScope> {
           BlocProvider(
             lazy: false,
             create: (_) => StudentLiveParticipantsCubit(collab, connector),
+          ),
+          // Lazy: chỉ tải bản ghi khi màn "đã kết thúc" cần
+          BlocProvider(
+            create: (_) =>
+                StudentLiveRecordingsCubit(widget.repository)..load(sessionId),
           ),
         ],
         child: StudentLiveRoomCoordinator(

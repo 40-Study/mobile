@@ -52,4 +52,8 @@ abstract final class RealtimeEvents {
   static const messageReaction = 'message_reaction';
   static const conversationTyping = 'conversation_typing';
   static const conversationBlockedChanged = 'conversation_blocked_changed';
+
+  /// Kênh cá nhân `user:<id>` (server tự đăng ký khi nối).
+  static const conversationNewMessage = 'conversation_new_message';
+  static const conversationCreated = 'conversation_created';
 }

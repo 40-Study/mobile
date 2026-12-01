@@ -16,8 +16,17 @@ const discussionLessonCategory = 'qna';
 const discussionTitleMinLength = 3;
 const discussionTitleMaxLength = 255;
 
-/// `user_vote` backend: `upvote` | `downvote`.
+/// `user_vote` backend: `upvote` | `downvote` (vắng khi chưa vote).
 const discussionUpvote = 'upvote';
+const discussionDownvote = 'downvote';
+
+/// Tác giả ẩn danh: backend trả UUID rỗng → coi như không có id (không mở hồ sơ).
+const _anonymousAuthorId = '00000000-0000-0000-0000-000000000000';
+
+String _authorId(Object? raw) {
+  final id = _text(raw);
+  return id == null || id == _anonymousAuthorId ? '' : id;
+}
 
 int _toInt(Object? raw) => switch (raw) {
   num v => v.toInt(),
@@ -68,6 +77,8 @@ class DiscussionPost extends Equatable {
 
   bool get hasUpvoted => userVote == discussionUpvote;
 
+  bool get hasDownvoted => userVote == discussionDownvote;
+
   /// Thiếu id/slug thì không mở/vote được → bỏ item.
   static DiscussionPost? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -80,7 +91,7 @@ class DiscussionPost extends Equatable {
       title: _text(raw['title']) ?? '',
       content: raw['content'] is String ? raw['content'] as String : '',
       category: _text(raw['category']),
-      authorId: _text(raw['author_id']) ?? '',
+      authorId: _authorId(raw['author_id']),
       authorName: _text(raw['author_name']),
       avatarUrl: _text(raw['avatar_url']),
       createdAt: _date(raw['created_at']),
@@ -142,7 +153,7 @@ class DiscussionComment extends Equatable {
     return DiscussionComment(
       id: id,
       content: raw['content'] is String ? raw['content'] as String : '',
-      authorId: _text(raw['author_id']) ?? '',
+      authorId: _authorId(raw['author_id']),
       authorName: _text(raw['author_name']),
       avatarUrl: _text(raw['avatar_url']),
       createdAt: _date(raw['created_at']),

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/repository/family_insights_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_home_repository_impl.dart';
@@ -543,7 +544,7 @@ void main() {
         enablePreviewFallback: true,
       );
 
-      final items = await repo.getInsights();
+      final items = (await repo.getInsights()).valueOrNull!;
 
       expect(items.map((i) => i.childId), ['a', 'b']);
       expect(items.every((i) => !i.isPreview), isTrue);
@@ -561,41 +562,41 @@ void main() {
       );
     });
 
-    test('getInsights should rethrow server error for real child', () async {
-      final adapter = FakeParentAdapter((o) {
-        if (o.path == '/api/me/children') {
-          return ok([
-            {'id': 'a', 'username': 'a', 'full_name': 'An'},
-          ]);
-        }
-        return error(500, 'ERR_INTERNAL');
-      });
-      final repo = FamilyInsightsRepositoryImpl(
-        apiClient: fakeParentApi(adapter),
-        enablePreviewFallback: true,
-      );
+    test(
+      'getInsights should return failure on server error for real child',
+      () async {
+        final adapter = FakeParentAdapter((o) {
+          if (o.path == '/api/me/children') {
+            return ok([
+              {'id': 'a', 'username': 'a', 'full_name': 'An'},
+            ]);
+          }
+          return error(500, 'ERR_INTERNAL');
+        });
+        final repo = FamilyInsightsRepositoryImpl(
+          apiClient: fakeParentApi(adapter),
+          enablePreviewFallback: true,
+        );
 
-      await expectLater(repo.getInsights(), throwsA(isA<DioException>()));
-    });
+        expect((await repo.getInsights()).errorOrNull, isA<ServerFailure>());
+      },
+    );
 
     for (final childId in [null, 'a']) {
-      test(
-        'getInsights should rethrow children list error in preview '
-        '(childId=$childId)',
-        () async {
-          final adapter = FakeParentAdapter((_) => error(500, 'ERR_INTERNAL'));
-          final repo = FamilyInsightsRepositoryImpl(
-            apiClient: fakeParentApi(adapter),
-            enablePreviewFallback: true,
-          );
+      test('getInsights should fail on children list error in preview '
+          '(childId=$childId)', () async {
+        final adapter = FakeParentAdapter((_) => error(500, 'ERR_INTERNAL'));
+        final repo = FamilyInsightsRepositoryImpl(
+          apiClient: fakeParentApi(adapter),
+          enablePreviewFallback: true,
+        );
 
-          // Lỗi list con không được che thành sample hay rỗng
-          await expectLater(
-            repo.getInsights(childId: childId),
-            throwsA(isA<DioException>()),
-          );
-        },
-      );
+        // Lỗi list con không được che thành sample hay rỗng
+        expect(
+          (await repo.getInsights(childId: childId)).errorOrNull,
+          isA<ServerFailure>(),
+        );
+      });
     }
 
     test('getInsights should use samples only when no real child', () async {
@@ -605,7 +606,7 @@ void main() {
         enablePreviewFallback: true,
       );
 
-      final items = await repo.getInsights();
+      final items = (await repo.getInsights()).valueOrNull!;
 
       expect(items, isNotEmpty);
       expect(items.every((i) => i.isPreview), isTrue);

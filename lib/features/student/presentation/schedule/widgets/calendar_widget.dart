@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class CalendarWidget extends StatelessWidget {
@@ -140,13 +141,13 @@ class _MonthHeader extends StatelessWidget {
         _NavButton(
           icon: Icons.chevron_left_rounded,
           onTap: onPrevMonth,
-          tooltip: 'Tháng trước',
+          tooltip: AppLocalizations.of(context)!.studentCalendarPrevMonth,
         ),
         Flexible(
           child: Column(
             children: [
               Text(
-                _monthName(currentMonth.month),
+                _monthName(AppLocalizations.of(context)!, currentMonth.month),
                 style: tt.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: cs.onSurface,
@@ -162,26 +163,26 @@ class _MonthHeader extends StatelessWidget {
         _NavButton(
           icon: Icons.chevron_right_rounded,
           onTap: onNextMonth,
-          tooltip: 'Tháng sau',
+          tooltip: AppLocalizations.of(context)!.studentCalendarNextMonth,
         ),
       ],
     );
   }
 
-  String _monthName(int month) {
-    const months = [
-      'Tháng Một',
-      'Tháng Hai',
-      'Tháng Ba',
-      'Tháng Tư',
-      'Tháng Năm',
-      'Tháng Sáu',
-      'Tháng Bảy',
-      'Tháng Tám',
-      'Tháng Chín',
-      'Tháng Mười',
-      'Tháng 11',
-      'Tháng 12',
+  String _monthName(AppLocalizations l10n, int month) {
+    final months = [
+      l10n.studentMonthJanuary,
+      l10n.studentMonthFebruary,
+      l10n.studentMonthMarch,
+      l10n.studentMonthApril,
+      l10n.studentMonthMay,
+      l10n.studentMonthJune,
+      l10n.studentMonthJuly,
+      l10n.studentMonthAugust,
+      l10n.studentMonthSeptember,
+      l10n.studentMonthOctober,
+      l10n.studentMonthNovember,
+      l10n.studentMonthDecember,
     ];
     return months[month - 1];
   }
@@ -226,7 +227,16 @@ class _WeekdayHeaders extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    final l10n = AppLocalizations.of(context)!;
+    final weekdays = [
+      l10n.studentAchievementWeekdayMon,
+      l10n.studentAchievementWeekdayTue,
+      l10n.studentAchievementWeekdayWed,
+      l10n.studentAchievementWeekdayThu,
+      l10n.studentAchievementWeekdayFri,
+      l10n.studentAchievementWeekdaySat,
+      l10n.studentAchievementWeekdaySun,
+    ];
 
     return Row(
       children: weekdays.asMap().entries.map((entry) {

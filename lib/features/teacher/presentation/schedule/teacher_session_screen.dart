@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -98,7 +99,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
       if (!didPop) Navigator.of(context).pop(true);
     },
     child: Scaffold(
-      appBar: AppBar(title: const Text('Chi tiết buổi dạy')),
+      appBar: AppBar(title: Text(context.l10n.teacherSessionDetailTitle)),
       body: FutureBuilder<(TeacherClassData, Map<String, dynamic>)>(
         future: _future,
         builder: (context, snapshot) {
@@ -215,7 +216,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
             if (canAttend)
               (
                 Icons.fact_check_outlined,
-                'Điểm danh',
+                context.l10n.teacherSessionAttendance,
                 () => teacherPush<Object?>(
                   context,
                   TeacherAttendanceScreen(
@@ -234,7 +235,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
             if (canJoin)
               (
                 Icons.videocam_outlined,
-                'Vào phòng học',
+                context.l10n.teacherLiveJoin,
                 () {
                   if (livestreamId.isNotEmpty) {
                     teacherPush<void>(
@@ -295,8 +296,8 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
               topic.isNotEmpty || notes.isNotEmpty || room.isNotEmpty;
           final notices = [
             if (cancelled && cancelReason.isNotEmpty)
-              'Lý do hủy: $cancelReason',
-            if (detail.archived) 'Lớp đã lưu trữ · Chỉ xem',
+              context.l10n.teacherSessionCancelledReason('$cancelReason'),
+            if (detail.archived) context.l10n.teacherClassToolsArchived,
             if (canEdit && phase == TeacherSessionPhase.soon)
               'Điểm danh mở lúc $start.',
             if (role == 'substitute')
@@ -367,7 +368,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                               ),
                               if (canReschedule)
                                 PopupMenuButton<bool>(
-                                  tooltip: 'Quản lý buổi học',
+                                  tooltip: context.l10n.teacherSessionManage,
                                   iconColor: cs.onPrimaryContainer,
                                   onSelected: (cancel) {
                                     if (cancel) {
@@ -376,14 +377,18 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                                       openEditor();
                                     }
                                   },
-                                  itemBuilder: (context) => const [
+                                  itemBuilder: (context) => [
                                     PopupMenuItem(
                                       value: false,
-                                      child: Text('Chỉnh sửa buổi học'),
+                                      child: Text(
+                                        context.l10n.teacherSessionEdit,
+                                      ),
                                     ),
                                     PopupMenuItem(
                                       value: true,
-                                      child: Text('Hủy buổi học'),
+                                      child: Text(
+                                        context.l10n.teacherSessionCancel,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -460,7 +465,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                             Text(
                               topic.isEmpty && notes.isNotEmpty
                                   ? 'Nội dung đã dạy'
-                                  : 'Nội dung buổi học',
+                                  : context.l10n.teacherSessionContent,
                               style: tt.titleSmall,
                             ),
                             if (topic.isNotEmpty) ...[
@@ -478,7 +483,10 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                             ],
                             if (room.isNotEmpty) ...[
                               AppSpacing.vGap8,
-                              Text('Phòng: $room', style: tt.bodyMedium),
+                              Text(
+                                context.l10n.teacherSessionRoom('$room'),
+                                style: tt.bodyMedium,
+                              ),
                             ],
                           ],
                           if (showsConfirmation) ...[
@@ -594,7 +602,9 @@ class _CancelSessionDialogState extends State<_CancelSessionDialog> {
             TextField(
               maxLines: 3,
               readOnly: _busy,
-              decoration: const InputDecoration(labelText: 'Lý do hủy'),
+              decoration: InputDecoration(
+                labelText: context.l10n.teacherSessionCancelReason,
+              ),
               onChanged: (value) => setState(() => _reason = value),
             ),
             if (_error case final error?) ...[

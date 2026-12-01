@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/theme/theme.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -17,11 +18,17 @@ class CourseDetailHeader extends StatelessWidget {
     final price = num.tryParse('${course['price']}');
     final facts = <(IconData, String)>[
       if (course['total_lessons'] != null)
-        (Icons.menu_book_outlined, '${course['total_lessons']} bài học'),
+        (
+          Icons.menu_book_outlined,
+          context.l10n.teacherCourseLessonCount('${course['total_lessons']}'),
+        ),
       if (course['total_students'] != null)
-        (Icons.people_outline, '${course['total_students']} học viên'),
+        (
+          Icons.people_outline,
+          context.l10n.teacherCourseStudentCount('${course['total_students']}'),
+        ),
       if (course['is_free'] == true || price == 0)
-        (Icons.sell_outlined, 'Miễn phí')
+        (Icons.sell_outlined, context.l10n.freeCourse)
       else if (price != null && price.isFinite)
         (
           Icons.sell_outlined,

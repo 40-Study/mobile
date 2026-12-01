@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import '../wallet_format.dart';
 
@@ -24,7 +25,7 @@ class TeacherWalletBalanceCard extends StatelessWidget {
             AppSpacing.hGap8,
             Expanded(
               child: Text(
-                'Số dư khả dụng',
+                AppLocalizations.of(context)!.teacherWalletAvailableBalance,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),

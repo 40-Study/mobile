@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/main_screen.dart';
 
-class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
 
 void main() {
   setUpAll(() => registerFallbackValue(AuthLoggedOut()));
@@ -19,6 +21,9 @@ void main() {
       whenListen(bloc, const Stream<AuthState>.empty(), initialState: state);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: BlocProvider<AuthBloc>.value(
             value: bloc,
             child: const MainScreen(),
@@ -29,7 +34,9 @@ void main() {
 
     setUp(() => bloc = _MockAuthBloc());
 
-    testWidgets('should show logout recovery when profile is null', (tester) async {
+    testWidgets('should show logout recovery when profile is null', (
+      tester,
+    ) async {
       await pump(tester, const AuthAuthenticated(user: UserModel(id: 'u1')));
 
       expect(find.text('Đăng xuất'), findsOneWidget);
@@ -37,7 +44,9 @@ void main() {
       verify(() => bloc.add(any(that: isA<AuthLoggedOut>()))).called(1);
     });
 
-    testWidgets('should show logout recovery when role is unknown', (tester) async {
+    testWidgets('should show logout recovery when role is unknown', (
+      tester,
+    ) async {
       await pump(
         tester,
         const AuthAuthenticated(
@@ -46,7 +55,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Không xác định được vai trò của tài khoản.'), findsOneWidget);
+      expect(
+        find.text('Không xác định được vai trò của tài khoản.'),
+        findsOneWidget,
+      );
     });
   });
 }

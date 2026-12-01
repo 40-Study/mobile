@@ -294,5 +294,92 @@ void main() {
         expect(find.text('Nâng cao'), findsOneWidget);
       },
     );
+
+    testWidgets('should badge only cohort courses as class-based', (
+      tester,
+    ) async {
+      when(() => mockLearningBloc.state).thenReturn(
+        LearningSuccess(
+          recommendedCourses: [
+            testCourses[0].copyWith(deliveryMode: 'cohort'),
+            testCourses[1].copyWith(deliveryMode: 'self_paced'),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      // Tự học là mặc định → không gắn nhãn trên thẻ
+      expect(find.text('Học theo lớp'), findsOneWidget);
+      expect(find.text('Tự học'), findsNothing);
+    });
+
+    testWidgets('should not invent rating or level for unrated course', (
+      tester,
+    ) async {
+      when(() => mockLearningBloc.state).thenReturn(
+        const LearningSuccess(
+          recommendedCourses: [
+            CourseModel(id: 'n1', title: 'Spotlight chưa đánh giá'),
+            CourseModel(id: 'n2', title: 'Thẻ chưa đánh giá'),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('4.8'), findsNothing);
+      expect(find.text('4.9'), findsNothing);
+      expect(find.textContaining('(120)'), findsNothing);
+      expect(find.byKey(const Key('explore_spotlight_rating')), findsNothing);
+      expect(find.text('Chưa có đánh giá'), findsWidgets);
+      // Không có level → không gắn "Mọi trình độ"
+      expect(find.text('Mọi trình độ'), findsNothing);
+    });
+
+    testWidgets('should show real rating and all_levels label from server', (
+      tester,
+    ) async {
+      when(() => mockLearningBloc.state).thenReturn(
+        LearningSuccess(
+          recommendedCourses: [
+            testCourses[0],
+            testCourses[1].copyWith(
+              averageRating: 4.2,
+              totalRatings: 7,
+              level: 'all_levels',
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('4.2'), findsOneWidget);
+      expect(find.text(' (7)'), findsOneWidget);
+      expect(find.text('Mọi trình độ'), findsOneWidget);
+      expect(find.text('all_levels'), findsNothing);
+    });
+
+    testWidgets('should hide level badge for unknown server value', (
+      tester,
+    ) async {
+      when(() => mockLearningBloc.state).thenReturn(
+        LearningSuccess(
+          recommendedCourses: [
+            testCourses[0],
+            testCourses[1].copyWith(level: 'expert_plus'),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('expert_plus'), findsNothing);
+    });
   });
 }

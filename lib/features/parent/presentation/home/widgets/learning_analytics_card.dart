@@ -68,13 +68,14 @@ class _LearningAnalyticsCardState extends State<LearningAnalyticsCard> {
   }
 
   Widget _buildContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (widget.status == HomeSectionStatus.loading) {
       return const LearningAnalyticsSkeleton();
     }
 
     if (widget.status == HomeSectionStatus.failure) {
       return SectionErrorCard(
-        message: widget.errorMessage ?? 'Không thể tải phân tích học tập',
+        message: widget.errorMessage ?? l10n.parentHomeAnalyticsLoadFailed,
         onRetry: widget.onRetry ?? () {},
       );
     }
@@ -125,6 +126,7 @@ class _LearningAnalyticsCardState extends State<LearningAnalyticsCard> {
   }
 
   Widget _buildHeader(BuildContext context, bool hasData) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -150,11 +152,10 @@ class _LearningAnalyticsCardState extends State<LearningAnalyticsCard> {
               ),
               AppSpacing.hGap8,
               Text(
-                'PHÂN TÍCH HỌC TẬP',
+                l10n.parentHomeAnalyticsTitle,
                 style: tt.labelLarge?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -171,7 +172,7 @@ class _LearningAnalyticsCardState extends State<LearningAnalyticsCard> {
                     borderRadius: AppRadius.borderFull,
                   ),
                   child: Text(
-                    'Chưa có báo cáo',
+                    l10n.parentHomeAnalyticsNoReport,
                     style: tt.labelSmall?.copyWith(color: cs.slate500),
                   ),
                 ),
@@ -200,6 +201,7 @@ class _EmptyAnalyticsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -246,7 +248,7 @@ class _EmptyAnalyticsCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Xem bảng điểm các kỳ trước',
+                    l10n.parentHomeAnalyticsPastTranscripts,
                     style: tt.labelMedium?.copyWith(
                       color: cs.blue600,
                       fontWeight: FontWeight.w600,
@@ -342,19 +344,15 @@ class _AnalyticsContent extends StatelessWidget {
             children: [
               Text(
                 _childTitle(analytics),
-                style: tt.titleSmall?.copyWith(
+                style: tt.titleMedium?.copyWith(
                   color: cs.slate900,
                   fontWeight: FontWeight.w700,
-                  fontSize: 15,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 _reportLabel(AppLocalizations.of(context)!, analytics),
-                style: tt.bodySmall?.copyWith(
-                  color: cs.slate500,
-                  fontSize: 12.5,
-                ),
+                style: tt.bodySmall?.copyWith(color: cs.slate500),
               ),
               if (analytics.isPreview) ...[
                 const SizedBox(height: 4),
@@ -372,10 +370,9 @@ class _AnalyticsContent extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 '(+${analytics.progressPercent}%)',
-                style: tt.labelSmall?.copyWith(
+                style: tt.labelMedium?.copyWith(
                   color: AchievementColors.green,
                   fontWeight: FontWeight.w700,
-                  fontSize: 12,
                 ),
               ),
             ],
@@ -399,11 +396,7 @@ class _AnalyticsContent extends StatelessWidget {
       ),
       child: Text.rich(
         _buildInsightSpan(context),
-        style: tt.bodySmall?.copyWith(
-          color: cs.slate700,
-          height: 1.45,
-          fontSize: 13,
-        ),
+        style: tt.bodyMedium?.copyWith(color: cs.slate700, height: 1.45),
       ),
     );
   }
@@ -441,6 +434,7 @@ class _AnalyticsContent extends StatelessWidget {
   }
 
   Widget _buildActionLinksRow(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -455,11 +449,10 @@ class _AnalyticsContent extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Xem phân tích của ${analytics.childName} ->',
-                  style: tt.labelMedium?.copyWith(
+                  l10n.parentHomeAnalyticsViewChild(analytics.childName),
+                  style: tt.labelLarge?.copyWith(
                     color: cs.blue600,
                     fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
                   ),
                 ),
               ],
@@ -476,12 +469,8 @@ class _AnalyticsContent extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Tất cả phân tích >',
-                  style: tt.labelMedium?.copyWith(
-                    color: cs.blue600,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
+                  l10n.parentHomeAnalyticsViewAll,
+                  style: tt.labelLarge?.copyWith(color: cs.blue600),
                 ),
               ],
             ),
@@ -507,6 +496,7 @@ class _MultiChildAnalyticsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -562,10 +552,9 @@ class _MultiChildAnalyticsContent extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Tổng hợp toàn bộ con',
+                  l10n.parentHomeAnalyticsAllChildrenSummary,
                   style: tt.bodySmall?.copyWith(
                     color: cs.slate500,
-                    fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -581,11 +570,10 @@ class _MultiChildAnalyticsContent extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Tất cả phân tích >',
-                          style: tt.labelMedium?.copyWith(
+                          l10n.parentHomeAnalyticsViewAll,
+                          style: tt.labelLarge?.copyWith(
                             color: cs.blue600,
                             fontWeight: FontWeight.w700,
-                            fontSize: 13,
                           ),
                         ),
                       ],
@@ -612,6 +600,7 @@ class _SingleChildSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final initial = analytics.childName.isNotEmpty
@@ -653,16 +642,12 @@ class _SingleChildSection extends StatelessWidget {
                     style: tt.titleSmall?.copyWith(
                       color: cs.slate900,
                       fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     _reportLabel(AppLocalizations.of(context)!, analytics),
-                    style: tt.bodySmall?.copyWith(
-                      color: cs.slate500,
-                      fontSize: 12,
-                    ),
+                    style: tt.bodySmall?.copyWith(color: cs.slate500),
                   ),
                   if (analytics.isPreview) ...[
                     const SizedBox(height: 4),
@@ -682,7 +667,6 @@ class _SingleChildSection extends StatelessWidget {
                     style: tt.labelSmall?.copyWith(
                       color: AchievementColors.green,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
                     ),
                   ),
                 ],
@@ -709,11 +693,7 @@ class _SingleChildSection extends StatelessWidget {
           ),
           child: Text.rich(
             _buildInsightSpan(context),
-            style: tt.bodySmall?.copyWith(
-              color: cs.slate700,
-              height: 1.4,
-              fontSize: 12.5,
-            ),
+            style: tt.bodySmall?.copyWith(color: cs.slate700, height: 1.4),
           ),
         ),
         AppSpacing.vGap8,
@@ -727,11 +707,10 @@ class _SingleChildSection extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Xem phân tích của ${analytics.childName} ->',
-                  style: tt.labelMedium?.copyWith(
+                  l10n.parentHomeAnalyticsViewChild(analytics.childName),
+                  style: tt.labelLarge?.copyWith(
                     color: cs.blue600,
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
                   ),
                 ),
               ],
@@ -814,7 +793,6 @@ class _DemoBadge extends StatelessWidget {
         style: tt.labelSmall?.copyWith(
           color: const Color(0xFF059669),
           fontWeight: FontWeight.w700,
-          fontSize: 11,
         ),
       ),
     );
@@ -839,15 +817,11 @@ class _FinalScore extends StatelessWidget {
         children: [
           Text(
             AppLocalizations.of(context)!.parentAnalyticsFinalScore,
-            style: tt.bodySmall?.copyWith(
-              color: cs.slate600,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
-            ),
+            style: tt.labelMedium?.copyWith(color: cs.slate600),
           ),
           Text(
             AppLocalizations.of(context)!.parentNoData,
-            style: tt.bodySmall?.copyWith(color: cs.slate500, fontSize: 12),
+            style: tt.bodySmall?.copyWith(color: cs.slate500),
           ),
         ],
       );
@@ -857,11 +831,7 @@ class _FinalScore extends StatelessWidget {
       children: [
         Text(
           AppLocalizations.of(context)!.parentAnalyticsAverageScorePrefix,
-          style: tt.bodySmall?.copyWith(
-            color: cs.slate600,
-            fontWeight: FontWeight.w600,
-            fontSize: 13,
-          ),
+          style: tt.titleSmall?.copyWith(color: cs.slate600),
         ),
         Text(
           value.toStringAsFixed(1),
@@ -900,18 +870,14 @@ class _ClassGradeList extends StatelessWidget {
                         : g.className,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tt.bodySmall?.copyWith(
-                      color: cs.slate700,
-                      fontSize: 12.5,
-                    ),
+                    style: tt.bodySmall?.copyWith(color: cs.slate700),
                   ),
                 ),
                 Text(
                   '${g.score.toStringAsFixed(1)}/${_formatScale(g.maxScore)}',
-                  style: tt.bodySmall?.copyWith(
+                  style: tt.labelMedium?.copyWith(
                     color: cs.slate900,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12.5,
                   ),
                 ),
               ],

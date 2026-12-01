@@ -54,7 +54,6 @@ class CourseReviewsCubit extends Cubit<CourseReviewsState> {
       _courseId,
       page: state.page + 1,
       pageSize: pageSize,
-      userId: _viewerId,
     );
     if (isClosed || token != _listToken) return;
     result.when(
@@ -248,7 +247,6 @@ class CourseReviewsCubit extends Cubit<CourseReviewsState> {
     final result = await _repository.getCourseReviews(
       _courseId,
       pageSize: pageSize,
-      userId: _viewerId,
     );
     if (isClosed || token != _listToken) return;
     result.when(

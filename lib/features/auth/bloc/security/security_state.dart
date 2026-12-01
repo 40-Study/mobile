@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:study/features/auth/bloc/auth_error_reason.dart';
 import 'package:study/features/auth/data/models/models.dart';
 
 @immutable
@@ -103,15 +104,15 @@ final class SecurityLoggedOutAll extends SecurityState {
 
 final class SecurityFailure extends SecurityState {
   const SecurityFailure({
-    required this.message,
+    required this.reason,
     this.devices = const [],
     this.linkedAccounts = const [],
   });
 
-  final String message;
+  final AuthErrorReason reason;
   final List<DeviceModel> devices;
   final List<LinkedAccountModel> linkedAccounts;
 
   @override
-  List<Object?> get props => [message, devices, linkedAccounts];
+  List<Object?> get props => [reason, devices, linkedAccounts];
 }

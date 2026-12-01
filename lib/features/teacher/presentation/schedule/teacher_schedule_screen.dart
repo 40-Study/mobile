@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -168,11 +169,20 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
     final today = DateTime(now.year, now.month, now.day);
     final selected = DateTime(_selected.year, _selected.month, _selected.day);
 
-    if (selected == today) return 'Hôm nay';
+    if (selected == today) return context.l10n.teacherScheduleToday;
     if (selected == today.add(const Duration(days: 1))) return 'Ngày mai';
     if (selected == today.subtract(const Duration(days: 1))) return 'Hôm qua';
 
-    final weekdays = ['', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    final weekdays = [
+      '',
+      context.l10n.teacherScheduleWeekdayMon,
+      context.l10n.teacherScheduleWeekdayTue,
+      context.l10n.teacherScheduleWeekdayWed,
+      context.l10n.teacherScheduleWeekdayThu,
+      context.l10n.teacherScheduleWeekdayFri,
+      context.l10n.teacherScheduleWeekdaySat,
+      context.l10n.teacherScheduleWeekdaySun,
+    ];
     return '${weekdays[_selected.weekday]}, ${DateFormat('dd/MM').format(_selected)}';
   }
 
@@ -450,18 +460,18 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
               if (session.topic.isNotEmpty)
                 _PreviewInfoRow(
                   icon: Icons.subject,
-                  label: 'Chủ đề',
+                  label: context.l10n.teacherScheduleTopic,
                   value: session.topic,
                 ),
               if (studentCount is num)
                 _PreviewInfoRow(
                   icon: Icons.people_outline,
-                  label: 'Học viên',
+                  label: context.l10n.teacherStudentFallbackName,
                   value: '$studentCount',
                 ),
               _PreviewInfoRow(
                 icon: Icons.info_outline,
-                label: 'Trạng thái',
+                label: context.l10n.status,
                 value: session.phase(widget.now()).label,
               ),
               AppSpacing.vGap16,
@@ -518,12 +528,12 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
               Padding(
                 padding: AppSpacing.paddingScreenAll,
                 child: Text(
-                  'Lọc theo lớp',
+                  context.l10n.teacherScheduleFilterTitle,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
               ListTile(
-                title: const Text('Tất cả lớp'),
+                title: Text(context.l10n.teacherScheduleAllClasses),
                 selected: _classId == null,
                 trailing: _classId == null ? const Icon(Icons.check) : null,
                 onTap: () => Navigator.pop(context, ''),
@@ -580,7 +590,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
   }
 
   Widget _calendarMenu(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'Tùy chọn lịch dạy',
+    tooltip: context.l10n.teacherScheduleOptions,
     icon: const Icon(Icons.more_vert),
     onSelected: (value) {
       if (value == 'leave')
@@ -614,15 +624,21 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
         );
       }
     },
-    itemBuilder: (_) => const [
+    itemBuilder: (_) => [
       PopupMenuItem(value: 'leave', child: Text('Xin nghỉ')),
-      PopupMenuItem(value: 'reminders', child: Text('Nhắc lịch')),
+      PopupMenuItem(
+        value: 'reminders',
+        child: Text(context.l10n.teacherScheduleReminders),
+      ),
       if (teacherDevSamplesEnabled)
         PopupMenuItem(
           value: 'sample-needs-info',
           child: Text('Thử gửi bổ sung giờ dạy'),
         ),
-      PopupMenuItem(value: 'refresh', child: Text('Tải lại')),
+      PopupMenuItem(
+        value: 'refresh',
+        child: Text(context.l10n.teacherScheduleReload),
+      ),
     ],
   );
 
@@ -743,9 +759,13 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                                         icon: const Icon(Icons.filter_list),
                                         label: Text(
                                           _classId == null
-                                              ? 'Tất cả lớp'
+                                              ? context
+                                                    .l10n
+                                                    .teacherScheduleAllClasses
                                               : _classNames[_classId] ??
-                                                    'Lớp đã chọn',
+                                                    context
+                                                        .l10n
+                                                        .teacherScheduleSelectedClass,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -865,7 +885,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                             ),
                             TextButton(
                               onPressed: _showCalendar,
-                              child: const Text('Xem lịch'),
+                              child: Text(context.l10n.teacherHomeViewSchedule),
                             ),
                           ],
                         ),
@@ -880,7 +900,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                               const Text('Chưa kiểm tra được một số buổi.'),
                               TextButton(
                                 onPressed: _reload,
-                                child: const Text('Thử lại'),
+                                child: Text(context.l10n.tryAgainButton),
                               ),
                             ],
                           ),
@@ -1198,7 +1218,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
           session.start,
         )),
         icon: Icons.fact_check_outlined,
-        label: 'Điểm danh',
+        label: context.l10n.teacherSessionAttendance,
         color: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         enabled: _wantsAttendance(session, session.phase(now)),
@@ -1229,7 +1249,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
             FilledButton.icon(
               onPressed: _reload,
               icon: const Icon(Icons.refresh),
-              label: const Text('Thử lại'),
+              label: Text(context.l10n.tryAgainButton),
             ),
           ],
         ),
@@ -1244,7 +1264,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
     final mins = data.monthMinutes % 60;
     final hoursText = hours > 0
         ? '$hours giờ${mins > 0 ? ' $mins phút' : ''}'
-        : '$mins phút';
+        : context.l10n.teacherLessonMinutes('$mins');
 
     return Padding(
       padding: AppSpacing.paddingHorizontalLg.copyWith(top: AppSpacing.lg),

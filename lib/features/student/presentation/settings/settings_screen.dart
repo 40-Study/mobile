@@ -4,13 +4,18 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/app_theme.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart';
+import 'package:study/features/student/data/notification_settings/notification_settings_models.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/utils/network_failure_text.dart';
 import 'package:study/widgets/app_header_bar.dart';
 
-// Chỉ giữ mục có tác dụng thật; switch thông báo/autoplay/Wi-Fi chưa có
-// nơi đọc giá trị (backend không dùng notification settings khi gửi) nên ẩn.
+// Chỉ giữ mục có tác dụng thật; autoplay/Wi-Fi chưa có nơi đọc giá trị nên ẩn.
+// Thông báo: chỉ push_* (backend áp dụng khi gửi); email_* chưa gửi nên ẩn.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -41,6 +46,12 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
           AppSpacing.vGap24,
+
+          if (diContainer.isRegistered<NotificationSettingsCubit>())
+            BlocProvider(
+              create: (_) => diContainer<NotificationSettingsCubit>()..load(),
+              child: const _NotificationSection(),
+            ),
 
           // Family Link section
           _SectionTitle(title: l10n.settingsFamily),
@@ -165,6 +176,140 @@ class _SettingsTile extends StatelessWidget {
       onTap: onTap,
     );
   }
+}
+
+// Công tắc push_* theo server; lỗi lưu → cubit đã hoàn tác, báo snackbar
+class _NotificationSection extends StatelessWidget {
+  const _NotificationSection();
+
+  static String _label(
+    AppLocalizations l10n,
+    NotificationPushSetting s,
+  ) => switch (s) {
+    NotificationPushSetting.courseUpdates => l10n.settingsNotifCourseUpdates,
+    NotificationPushSetting.quizReminders => l10n.settingsNotifQuizReminders,
+    NotificationPushSetting.promotions => l10n.settingsNotifPromotions,
+    NotificationPushSetting.achievements => l10n.settingsNotifAchievements,
+    NotificationPushSetting.streakReminders =>
+      l10n.settingsNotifStreakReminders,
+  };
+
+  static IconData _icon(NotificationPushSetting s) => switch (s) {
+    NotificationPushSetting.courseUpdates => Icons.menu_book_outlined,
+    NotificationPushSetting.quizReminders => Icons.quiz_outlined,
+    NotificationPushSetting.promotions => Icons.local_offer_outlined,
+    NotificationPushSetting.achievements => Icons.emoji_events_outlined,
+    NotificationPushSetting.streakReminders =>
+      Icons.local_fire_department_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+
+    return BlocConsumer<NotificationSettingsCubit, NotificationSettingsState>(
+      listenWhen: (a, b) => a.saveFailureCount != b.saveFailureCount,
+      listener: (context, _) => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.settingsNotifSaveFailed))),
+      builder: (context, state) {
+        final settings = state.settings;
+        final Widget body;
+        if (state.status == NotificationSettingsStatus.failure) {
+          body = _SettingsCard(
+            children: [
+              ListTile(
+                key: const Key('settings_notif_error'),
+                leading: Icon(
+                  Icons.error_outline,
+                  color: cs.onSurfaceVariant,
+                  size: 22,
+                ),
+                title: Text(
+                  l10n.settingsNotifLoadFailed(
+                    _failureText(l10n, state.loadFailure),
+                  ),
+                  style: tt.bodyMedium,
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    right: AppSpacing.sm,
+                    bottom: AppSpacing.sm,
+                  ),
+                  child: TextButton(
+                    key: const Key('settings_notif_retry'),
+                    onPressed: () =>
+                        context.read<NotificationSettingsCubit>().load(),
+                    child: Text(l10n.tryAgainButton),
+                  ),
+                ),
+              ),
+            ],
+          );
+        } else if (settings == null) {
+          body = const _SettingsCard(
+            children: [
+              Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    key: Key('settings_notif_loading'),
+                  ),
+                ),
+              ),
+            ],
+          );
+        } else {
+          final cubit = context.read<NotificationSettingsCubit>();
+          body = _SettingsCard(
+            children: [
+              for (final s in NotificationPushSetting.values) ...[
+                if (s.index > 0) const Divider(height: 1),
+                ListTile(
+                  key: Key('settings_notif_${s.apiKey}'),
+                  leading: Icon(_icon(s), color: cs.onSurfaceVariant, size: 22),
+                  title: Text(_label(l10n, s), style: tt.bodyMedium),
+                  trailing: Switch.adaptive(
+                    value: settings[s],
+                    onChanged: (v) => cubit.toggle(s, v),
+                  ),
+                  onTap: () => cubit.toggle(s, !settings[s]),
+                ),
+              ],
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SectionTitle(title: l10n.settingsNotifications),
+            body,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, AppSpacing.sm, 4, 0),
+              child: Text(
+                l10n.settingsNotifNote,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ),
+            AppSpacing.vGap24,
+          ],
+        );
+      },
+    );
+  }
+
+  static String _failureText(AppLocalizations l10n, Failure? failure) =>
+      switch (failure) {
+        final NetworkFailure f => networkFailureText(l10n, f),
+        UnauthorizedFailure() => l10n.studentSessionExpired,
+        _ => l10n.errorUnknown,
+      };
 }
 
 // Version thật từ package_info (version + build number)

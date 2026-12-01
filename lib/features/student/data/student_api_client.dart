@@ -72,6 +72,19 @@ abstract class StudentApiClient {
   @GET('/api/quizzes/{quizId}/attempts')
   Future<HttpResponse<dynamic>> getMyAttempts(@Path('quizId') String quizId);
 
+  /// Lưu nháp một câu của lượt đang làm (server giữ 24h, xoá khi nộp).
+  @POST('/api/attempts/{attemptId}/save-answer')
+  Future<HttpResponse<dynamic>> saveAttemptAnswer(
+    @Path('attemptId') String attemptId,
+    @Body() Map<String, dynamic> answer,
+  );
+
+  /// Tiến độ lượt làm + `saved_answers` để khôi phục bài đang làm.
+  @GET('/api/attempts/{attemptId}/progress')
+  Future<HttpResponse<dynamic>> getAttemptProgress(
+    @Path('attemptId') String attemptId,
+  );
+
   // Search courses
   @GET('/api/courses')
   Future<HttpResponse<dynamic>> searchCourses({

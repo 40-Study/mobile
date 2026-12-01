@@ -15,6 +15,8 @@ class LessonVideoPlayer extends StatefulWidget {
     this.videoUrl,
     this.onProgressThreshold,
     this.onPositionChanged,
+    this.onLoadError,
+    this.attachAuth = true,
     bool? allowSampleVideo,
     // Backend mặc định chốt bài ở watched_pct >= 90
     this.progressThreshold = 0.9,
@@ -28,6 +30,12 @@ class LessonVideoPlayer extends StatefulWidget {
 
   /// Vị trí phát (giây) để ghi chú gắn mốc; chỉ gọi khi giây thay đổi
   final ValueChanged<int>? onPositionChanged;
+
+  /// Mở [videoUrl] lỗi (vd link presigned hết hạn) → parent lấy link mới
+  final VoidCallback? onLoadError;
+
+  /// false với URL presigned: thêm Bearer sẽ làm hỏng chữ ký S3
+  final bool attachAuth;
 
   /// Video mẫu khi URL lỗi/thiếu chỉ cho preview build (nhãn DEMO)
   final bool allowSampleVideo;
@@ -75,7 +83,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
       final apiBase = Uri.parse(diContainer<Dio>().options.baseUrl);
       // Backend trả URL HLS tương đối → resolve theo API base
       final uri = apiBase.resolve(url);
-      final headers = isSameOrigin(uri, apiBase)
+      final headers = widget.attachAuth && isSameOrigin(uri, apiBase)
           ? videoAuthHeaders(
               uri,
               apiBase: apiBase,
@@ -120,7 +128,9 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
               AppSpacing.vGap8,
               Text(
                 AppLocalizations.of(ctx)!.videoLoadError,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: Theme.of(
+                  ctx,
+                ).textTheme.bodySmall?.copyWith(color: Colors.white70),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -145,6 +155,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
       }
 
       if (mounted) setState(() => _hasError = true);
+      if (!useFallback && widget.videoUrl != null) widget.onLoadError?.call();
     }
   }
 
@@ -229,6 +240,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     // Bài không có video và không preview: không hiện video giả
     if (!_hasSource) return const SizedBox.shrink();
@@ -249,7 +261,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
                 AppSpacing.vGap12,
                 Text(
                   l10n.videoLoadError,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  style: tt.bodyMedium?.copyWith(color: Colors.white70),
                 ),
                 AppSpacing.vGap16,
                 OutlinedButton.icon(
@@ -297,7 +309,10 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
                 ),
                 child: Text(
                   l10n.studentNotesVideoDemoBadge,
-                  style: const TextStyle(color: Colors.white70, fontSize: 10),
+                  style: tt.labelSmall?.copyWith(
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ),
             ),

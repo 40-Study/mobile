@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseOutlineAction extends StatelessWidget {
-  const CourseOutlineAction({
-    super.key,
-    required this.onOpen,
-  });
+  const CourseOutlineAction({super.key, required this.onOpen});
   final VoidCallback onOpen;
   @override
   Widget build(BuildContext context) {
@@ -36,7 +34,7 @@ class CourseOutlineAction extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Giáo trình',
+                      context.l10n.teacherCourseOutline,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: cs.onSurface,
@@ -44,7 +42,7 @@ class CourseOutlineAction extends StatelessWidget {
                     ),
                     AppSpacing.vGap4,
                     Text(
-                      'Xem các chương, bài học và nội dung hiện có.',
+                      context.l10n.teacherCourseOutlineReadOnly,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -58,7 +56,7 @@ class CourseOutlineAction extends StatelessWidget {
           FilledButton.icon(
             onPressed: onOpen,
             icon: const Icon(Icons.arrow_forward_rounded),
-            label: const Text('Mở giáo trình'),
+            label: Text(context.l10n.teacherCourseOpenOutline),
           ),
         ],
       ),

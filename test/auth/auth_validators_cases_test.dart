@@ -1,13 +1,19 @@
 // T1 — AuthValidators: biên email/mật khẩu/tên đăng nhập/OTP (UT).
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/auth/presentation/utils/validators.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 void main() {
+  final l10n = lookupAppLocalizations(const Locale('vi'));
   group('AuthValidators', () {
     test('email should accept demo accounts and trim spaces', () {
-      expect(AuthValidators.email('student1@demo.com'), isNull);
-      expect(AuthValidators.email('  student1@demo.com  '), isNull);
-      expect(AuthValidators.email('hs.nguyen-van_a@truong.edu.vn'), isNull);
+      expect(AuthValidators.email(l10n, 'student1@demo.com'), isNull);
+      expect(AuthValidators.email(l10n, '  student1@demo.com  '), isNull);
+      expect(
+        AuthValidators.email(l10n, 'hs.nguyen-van_a@truong.edu.vn'),
+        isNull,
+      );
     });
 
     test('email should reject missing domain, spaces and script input', () {
@@ -19,13 +25,17 @@ void main() {
         '<script>@x.com',
         'a@example.123',
       ]) {
-        expect(AuthValidators.email(bad), 'Email không hợp lệ', reason: bad);
+        expect(
+          AuthValidators.email(l10n, bad),
+          'Email không hợp lệ',
+          reason: bad,
+        );
       }
     });
 
     test('email should accept valid plus-address and long TLD', () {
-      expect(AuthValidators.email('student+qa@gmail.com'), isNull);
-      expect(AuthValidators.email('hs@school.academy'), isNull);
+      expect(AuthValidators.email(l10n, 'student+qa@gmail.com'), isNull);
+      expect(AuthValidators.email(l10n, 'hs@school.academy'), isNull);
     });
 
     // Bảng đối chiếu sinh từ go-playground/validator v10.30.1 (isEmail:
@@ -79,15 +89,19 @@ void main() {
         'a\\b@example.com',
       ];
       for (final ok in backendValid) {
-        expect(AuthValidators.email(ok), isNull, reason: ok);
+        expect(AuthValidators.email(l10n, ok), isNull, reason: ok);
       }
       for (final bad in backendInvalid) {
-        expect(AuthValidators.email(bad), 'Email không hợp lệ', reason: bad);
+        expect(
+          AuthValidators.email(l10n, bad),
+          'Email không hợp lệ',
+          reason: bad,
+        );
       }
     });
 
     test('confirmPassword should require exact match including case', () {
-      final validate = AuthValidators.confirmPassword('Secret123!');
+      final validate = AuthValidators.confirmPassword(l10n, 'Secret123!');
       expect(validate('Secret123!'), isNull);
       expect(validate('secret123!'), 'Mật khẩu không khớp');
       expect(validate(''), 'Mật khẩu không khớp');
@@ -95,25 +109,28 @@ void main() {
     });
 
     test('username should require 3 trimmed characters', () {
-      expect(AuthValidators.username('ab'), 'Tên đăng nhập tối thiểu 3 ký tự');
       expect(
-        AuthValidators.username('  ab  '),
+        AuthValidators.username(l10n, 'ab'),
         'Tên đăng nhập tối thiểu 3 ký tự',
       );
-      expect(AuthValidators.username('abc'), isNull);
-      expect(AuthValidators.username('Nguyễn Văn Á'), isNull);
+      expect(
+        AuthValidators.username(l10n, '  ab  '),
+        'Tên đăng nhập tối thiểu 3 ký tự',
+      );
+      expect(AuthValidators.username(l10n, 'abc'), isNull);
+      expect(AuthValidators.username(l10n, 'Nguyễn Văn Á'), isNull);
     });
 
     test('password should accept very long value and emoji', () {
-      expect(AuthValidators.password('a' * 72), isNull);
-      expect(AuthValidators.password('🔒🔒🔒🔒'), isNull);
+      expect(AuthValidators.password(l10n, 'a' * 72), isNull);
+      expect(AuthValidators.password(l10n, '🔒🔒🔒🔒'), isNull);
     });
 
     test('otp should reject letters, spaces and full-width digits', () {
-      expect(AuthValidators.otp('12345a'), 'Mã OTP phải có 6 chữ số');
-      expect(AuthValidators.otp('123 456'), 'Mã OTP phải có 6 chữ số');
-      expect(AuthValidators.otp('１２３４５６'), 'Mã OTP phải có 6 chữ số');
-      expect(AuthValidators.otp('000000'), isNull);
+      expect(AuthValidators.otp(l10n, '12345a'), 'Mã OTP phải có 6 chữ số');
+      expect(AuthValidators.otp(l10n, '123 456'), 'Mã OTP phải có 6 chữ số');
+      expect(AuthValidators.otp(l10n, '１２３４５６'), 'Mã OTP phải có 6 chữ số');
+      expect(AuthValidators.otp(l10n, '000000'), isNull);
     });
   });
 }

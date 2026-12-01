@@ -55,14 +55,28 @@ final class ProfileSwitched extends ProfileState {
   List<Object?> get props => [profiles, newProfile, authResponse];
 }
 
+/// Nguồn lỗi switch role để UI chọn câu l10n.
+enum ProfileSwitchFailureReason { server, missingRole, unexpected }
+
 final class ProfileSwitchFailure extends ProfileState {
-  const ProfileSwitchFailure({required this.profiles, required this.message});
+  const ProfileSwitchFailure({
+    required this.profiles,
+    required this.message,
+    this.reason = ProfileSwitchFailureReason.server,
+    this.detail,
+  });
 
   final List<ProfileModel> profiles;
+
+  /// Message server; lỗi client giữ câu tiếng Việt cho caller chưa map l10n.
   final String message;
+  final ProfileSwitchFailureReason reason;
+
+  /// Raw error cho [ProfileSwitchFailureReason.unexpected].
+  final String? detail;
 
   @override
-  List<Object?> get props => [profiles, message];
+  List<Object?> get props => [profiles, message, reason, detail];
 }
 
 final class ProfileFailure extends ProfileState {

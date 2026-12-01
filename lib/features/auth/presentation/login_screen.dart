@@ -187,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               hint: l10n.emailHint,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
-                              validator: AuthValidators.email,
+                              validator: (v) => AuthValidators.email(l10n, v),
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
@@ -202,7 +202,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   onToggleObscure: () {
                                     setState(() => _obscure = !_obscure);
                                   },
-                                  validator: AuthValidators.password,
+                                  validator: (v) =>
+                                      AuthValidators.password(l10n, v),
                                 ),
                                 TextButton(
                                   onPressed: () => navigator.navigateTo(
@@ -216,10 +217,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                   child: Text(
                                     l10n.forgotPassword,
-                                    style: TextStyle(
+                                    style: tt.bodyMedium?.copyWith(
                                       color: cs.primary,
                                       fontWeight: FontWeight.w500,
-                                      fontSize: 13,
                                     ),
                                   ),
                                 ),
@@ -237,9 +237,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               children: [
                                 Text(
                                   '${l10n.dontHaveAccount} ',
-                                  style: TextStyle(
+                                  style: tt.bodyMedium?.copyWith(
                                     color: cs.onSurfaceVariant,
-                                    fontSize: 13,
                                   ),
                                 ),
                                 GestureDetector(
@@ -247,10 +246,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                       navigator.navigateTo(Routes.selectRole),
                                   child: Text(
                                     l10n.register,
-                                    style: TextStyle(
+                                    style: tt.labelLarge?.copyWith(
                                       color: cs.primary,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
                                     ),
                                   ),
                                 ),
@@ -271,9 +268,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     child: Text(
                                       l10n.orContinueWith,
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(
+                                      style: tt.bodySmall?.copyWith(
                                         color: cs.onSurfaceVariant,
-                                        fontSize: 12,
                                       ),
                                     ),
                                   ),
@@ -320,17 +316,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _loginWithOAuth(String provider) async {
     final providerName = _getProviderName(provider);
+    final l10n = AppLocalizations.of(context)!;
     final baseUrl = dotenv.get('BASE_URL', fallback: '');
 
     // Check if running on localhost (dev environment)
     if (baseUrl.contains('127.0.0.1') || baseUrl.contains('localhost')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đăng nhập bằng $providerName chỉ khả dụng trên '
-            'môi trường production',
-          ),
-        ),
+        SnackBar(content: Text(l10n.authOAuthProductionOnly(providerName))),
       );
       return;
     }
@@ -354,7 +346,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Không thể đăng nhập bằng $providerName'),
+          content: Text(l10n.authOAuthFailed(providerName)),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );

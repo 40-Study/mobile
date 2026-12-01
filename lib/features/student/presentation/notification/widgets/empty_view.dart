@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class EmptyView extends StatelessWidget {
@@ -30,12 +31,12 @@ class EmptyView extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'Không có thông báo',
+              AppLocalizations.of(context)!.studentNotifEmptyTitle,
               style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Bạn sẽ nhận được thông báo khi có cập nhật mới về khóa học, bài tập hoặc sự kiện.',
+              AppLocalizations.of(context)!.studentNotifEmptySubtitle,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),

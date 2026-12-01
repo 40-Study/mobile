@@ -23,6 +23,7 @@ class AchievementsHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
@@ -93,9 +94,8 @@ class AchievementsHeroBanner extends StatelessWidget {
                   children: [
                     Text(
                       l10n.studentW2HallOfFameLabel,
-                      style: TextStyle(
+                      style: tt.labelSmall?.copyWith(
                         color: isDark ? cs.primary : cs.brandBlueDark,
-                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                       ),
@@ -103,9 +103,8 @@ class AchievementsHeroBanner extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       l10n.studentW2HallOfFameTitle,
-                      style: TextStyle(
+                      style: tt.titleMedium?.copyWith(
                         color: cs.slate900,
-                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
                       maxLines: 1,
@@ -134,9 +133,8 @@ class AchievementsHeroBanner extends StatelessWidget {
                       Flexible(
                         child: Text(
                           tierLabel,
-                          style: TextStyle(
+                          style: tt.labelSmall?.copyWith(
                             color: tierColor,
-                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
                           maxLines: 1,
@@ -159,19 +157,14 @@ class AchievementsHeroBanner extends StatelessWidget {
               Flexible(
                 child: Text(
                   l10n.studentW2BadgesUnlocked(earnedCount, totalBadges),
-                  style: TextStyle(
-                    color: cs.slate700,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: tt.labelMedium?.copyWith(color: cs.slate700),
                 ),
               ),
               Flexible(
                 child: Text(
                   l10n.studentW2PercentComplete((progressVal * 100).round()),
-                  style: TextStyle(
+                  style: tt.labelMedium?.copyWith(
                     color: isDark ? cs.primary : cs.brandBlue,
-                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -208,6 +201,7 @@ class AchievementsHeroBanner extends StatelessWidget {
                   learningCount!,
                   cs,
                   isDark,
+                  tt,
                 ),
                 AppSpacing.hGap8,
                 _buildStatPill(
@@ -215,6 +209,7 @@ class AchievementsHeroBanner extends StatelessWidget {
                   habitCount!,
                   cs,
                   isDark,
+                  tt,
                 ),
                 AppSpacing.hGap8,
                 _buildStatPill(
@@ -222,6 +217,7 @@ class AchievementsHeroBanner extends StatelessWidget {
                   achievementCount!,
                   cs,
                   isDark,
+                  tt,
                 ),
               ],
             ),
@@ -231,7 +227,13 @@ class AchievementsHeroBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildStatPill(String label, int count, ColorScheme cs, bool isDark) {
+  Widget _buildStatPill(
+    String label,
+    int count,
+    ColorScheme cs,
+    bool isDark,
+    TextTheme tt,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
@@ -248,11 +250,7 @@ class AchievementsHeroBanner extends StatelessWidget {
         ),
         child: Text(
           '$label: $count',
-          style: TextStyle(
-            color: cs.slate600,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-          ),
+          style: tt.labelSmall?.copyWith(color: cs.slate600),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

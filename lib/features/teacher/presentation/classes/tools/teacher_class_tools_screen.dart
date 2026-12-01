@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/utils/string_resources.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/theme/theme.dart';
@@ -27,7 +28,7 @@ class TeacherClassToolsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final service = api ?? TeacherApi();
     return Scaffold(
-      appBar: AppBar(title: const Text('Công cụ lớp học')),
+      appBar: AppBar(title: Text(context.l10n.teacherClassToolsTitle)),
       body: TeacherAsyncView<Map<String, dynamic>>(
         load: () async {
           final detail = toolPayload(await service.get('/classes/$classId'));
@@ -49,14 +50,18 @@ class TeacherClassToolsScreen extends StatelessWidget {
           return ListView(
             children: [
               if (!writable)
-                const ListTile(title: Text('Lớp đã lưu trữ · Chỉ xem')),
+                ListTile(title: Text(context.l10n.teacherClassToolsArchived)),
               ListTile(
                 title: Text('${detail['name'] ?? 'Lớp học'}'),
-                subtitle: const Text('Quyền thao tác theo phân công của bạn.'),
+                subtitle: Text(context.l10n.teacherClassToolsPermissionNote),
               ),
               for (final teachers in [false, true])
                 ListTile(
-                  title: Text(teachers ? 'Giáo viên' : 'Học viên'),
+                  title: Text(
+                    teachers
+                        ? context.l10n.teacherClassSummaryTeachers
+                        : context.l10n.students,
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => teacherPush<void>(
                     context,
@@ -73,8 +78,10 @@ class TeacherClassToolsScreen extends StatelessWidget {
                   ),
                 ),
               ListTile(
-                title: const Text('Bài tập lập trình'),
-                subtitle: const Text('Bài giao, testcase và bài nộp'),
+                title: Text(context.l10n.teacherAssignmentListTitle),
+                subtitle: Text(
+                  context.l10n.teacherClassToolsAssignmentsSubtitle,
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => teacherPush<void>(
                   context,
@@ -86,7 +93,7 @@ class TeacherClassToolsScreen extends StatelessWidget {
                 ),
               ),
               ListTile(
-                title: const Text('Bảng điểm và tổng kết'),
+                title: Text(context.l10n.teacherClassToolsGradebook),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => teacherPush<void>(
                   context,
@@ -170,7 +177,10 @@ class _TeacherClassPeopleScreenState extends State<TeacherClassPeopleScreen> {
   }
 
   String _name(Map<String, dynamic> person) =>
-      (person['full_name'] ?? person['user_name'] ?? 'Thành viên').toString();
+      (person['full_name'] ??
+              person['user_name'] ??
+              context.l10n.teacherPeopleMemberFallback)
+          .toString();
 
   bool _canRemove(Map<String, dynamic> row) {
     if (!canWrite) return false;
@@ -234,7 +244,9 @@ class _TeacherClassPeopleScreenState extends State<TeacherClassPeopleScreen> {
     child: Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.teachers ? 'Giáo viên trong lớp' : 'Học viên trong lớp',
+          widget.teachers
+              ? context.l10n.teacherClassTeachersInClass
+              : context.l10n.teacherClassStudentsInClass,
         ),
       ),
       body: TeacherAsyncView<List<Map<String, dynamic>>>(
@@ -264,13 +276,15 @@ class _TeacherClassPeopleScreenState extends State<TeacherClassPeopleScreen> {
                       TextButton.icon(
                         onPressed: busy ? null : add,
                         icon: const Icon(Icons.person_add_outlined),
-                        label: Text('Thêm $personLabel'),
+                        label: Text(
+                          context.l10n.teacherContentAddTitle('$personLabel'),
+                        ),
                       )
                     else
                       Text(
                         widget.api is TeacherPreviewApi
                             ? 'Dữ liệu mẫu · Chỉ xem'
-                            : 'Chỉ xem',
+                            : context.l10n.teacherClassReadOnly,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     if (rows.isNotEmpty) ...[
@@ -331,9 +345,10 @@ class _TeacherClassPeopleScreenState extends State<TeacherClassPeopleScreen> {
                           final name = _name(person);
                           final status = widget.teachers
                               ? switch (row['role']) {
-                                  'primary' => 'Giáo viên chính',
-                                  'assistant' => 'Trợ giảng',
-                                  _ => 'Giáo viên',
+                                  'primary' => context.l10n.teacherRolePrimary,
+                                  'assistant' =>
+                                    context.l10n.teacherRoleAssistant,
+                                  _ => context.l10n.teacherClassSummaryTeachers,
                                 }
                               : teacherClassStudentStatus(row['status']);
                           final userName = person['user_name']?.toString();

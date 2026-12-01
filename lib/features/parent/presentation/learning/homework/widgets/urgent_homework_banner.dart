@@ -16,6 +16,7 @@ class UrgentHomeworkBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(12),
@@ -48,10 +49,9 @@ class UrgentHomeworkBanner extends StatelessWidget {
                   children: [
                     Text(
                       AppLocalizations.of(context)!.parentHomeworkTagUrgent,
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style: textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFDC2626),
+                        color: const Color(0xFFDC2626),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -69,9 +69,7 @@ class UrgentHomeworkBanner extends StatelessWidget {
                         AppLocalizations.of(
                           context,
                         )!.parentHomeworkItemTime(urgentItem),
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
+                        style: textTheme.labelSmall?.copyWith(
                           color: Colors.white,
                         ),
                       ),
@@ -86,10 +84,8 @@ class UrgentHomeworkBanner extends StatelessWidget {
                       : AppLocalizations.of(
                           context,
                         )!.parentHomeworkTitleOf(urgentItem.title),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E293B),
+                  style: textTheme.titleSmall?.copyWith(
+                    color: const Color(0xFF1E293B),
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -110,10 +106,9 @@ class UrgentHomeworkBanner extends StatelessWidget {
               children: [
                 Text(
                   AppLocalizations.of(context)!.parentDetails,
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFDC2626),
+                    color: const Color(0xFFDC2626),
                   ),
                 ),
                 Icon(Icons.chevron_right, size: 16, color: Color(0xFFDC2626)),

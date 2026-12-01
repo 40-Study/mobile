@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:study/features/auth/data/models/organization_model.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
@@ -76,6 +77,9 @@ void main() {
     var now = start.subtract(const Duration(seconds: 1));
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: api,
           organizationId: null,
@@ -119,6 +123,9 @@ void main() {
     ]);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: api,
           organizationId: null,
@@ -166,6 +173,9 @@ void main() {
     ]);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: api,
           organizationId: null,
@@ -203,24 +213,29 @@ void main() {
       final taps = <String>[];
       Future<void> show({required bool allActions}) => tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: theme,
           home: Scaffold(
             body: SingleChildScrollView(
               child: TeacherScheduleTimeline(
-              rows: [session],
-              daySessions: [session],
-              dotFor: (_) => TeacherCalendarDot.upcoming,
-              buildCard: (_) => TeacherTimelineCard(
-                session: session,
-                now: now,
-                dot: TeacherCalendarDot.upcoming,
-                heroLabel: 'Đến giờ dạy',
-                onDetails: () => taps.add('details'),
-                onPreview: () {},
-                onAttendance: allActions ? () => taps.add('attendance') : null,
-                onJoin: allActions ? () => taps.add('join') : null,
+                rows: [session],
+                daySessions: [session],
+                dotFor: (_) => TeacherCalendarDot.upcoming,
+                buildCard: (_) => TeacherTimelineCard(
+                  session: session,
+                  now: now,
+                  dot: TeacherCalendarDot.upcoming,
+                  heroLabel: 'Đến giờ dạy',
+                  onDetails: () => taps.add('details'),
+                  onPreview: () {},
+                  onAttendance: allActions
+                      ? () => taps.add('attendance')
+                      : null,
+                  onJoin: allActions ? () => taps.add('join') : null,
+                ),
               ),
-            ),
             ),
           ),
         ),
@@ -271,6 +286,9 @@ void main() {
       final rows = [first, overlap, after29, after30];
       Future<void> show(List<TeacherOccurrence> day) => tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: TeacherScheduleTimeline(
               rows: rows,
@@ -307,6 +325,9 @@ void main() {
         ];
       Widget screen(_ScheduleApi testApi, String? organizationId) =>
           MaterialApp(
+            locale: const Locale('vi'),
+            supportedLocales: appSupportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
             home: TeacherScheduleScreen(
               api: testApi,
               organizationId: organizationId,
@@ -337,6 +358,9 @@ void main() {
     Future<void> show(WidgetTester tester, _ScheduleApi api) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: TeacherScheduleScreen(
             api: api,
             organizationId: null,
@@ -386,6 +410,9 @@ void main() {
     ]);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: api,
           organizationId: null,

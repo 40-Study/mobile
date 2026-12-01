@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class FilterChipsRow extends StatelessWidget {
@@ -20,25 +21,25 @@ class FilterChipsRow extends StatelessWidget {
       child: Row(
         children: [
           _FilterChip(
-            label: 'Tất cả',
+            label: AppLocalizations.of(context)!.all,
             isSelected: selectedFilter == EnrollmentFilter.all,
             onTap: () => onFilterChanged(EnrollmentFilter.all),
           ),
           AppSpacing.hGap8,
           _FilterChip(
-            label: 'Đang học',
+            label: AppLocalizations.of(context)!.studying,
             isSelected: selectedFilter == EnrollmentFilter.inProgress,
             onTap: () => onFilterChanged(EnrollmentFilter.inProgress),
           ),
           AppSpacing.hGap8,
           _FilterChip(
-            label: 'Chưa bắt đầu',
+            label: AppLocalizations.of(context)!.studentCourseHeroNotStarted,
             isSelected: selectedFilter == EnrollmentFilter.upcoming,
             onTap: () => onFilterChanged(EnrollmentFilter.upcoming),
           ),
           AppSpacing.hGap8,
           _FilterChip(
-            label: 'Đã hoàn thành',
+            label: AppLocalizations.of(context)!.completed,
             isSelected: selectedFilter == EnrollmentFilter.completed,
             onTap: () => onFilterChanged(EnrollmentFilter.completed),
           ),
@@ -68,7 +69,9 @@ class _FilterChip extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: isSelected ? cs.primary.withValues(alpha: 0.1) : Colors.transparent,
+        color: isSelected
+            ? cs.primary.withValues(alpha: 0.1)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.full),
         border: Border.all(
           color: isSelected

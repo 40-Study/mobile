@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
 import 'package:study/features/student/presentation/home/widgets/continue_learning_card.dart';
@@ -9,15 +10,16 @@ import 'package:study/l10n/app_localizations.dart';
 
 void main() {
   group('TodaySummary Capsule Pills', () {
-    testWidgets('hiển thị đầy đủ số ca học và bài tập dạng pill',
-        (tester) async {
+    testWidgets('hiển thị đầy đủ số ca học và bài tập dạng pill', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
+          locale: Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
-            body: TodaySummary(
-              scheduleCount: 3,
-              assignmentCount: 5,
-            ),
+            body: TodaySummary(scheduleCount: 3, assignmentCount: 5),
           ),
         ),
       );
@@ -30,8 +32,9 @@ void main() {
   });
 
   group('ContinueLearningCard Hybrid CTA', () {
-    testWidgets('hiển thị nút CTA tròn xanh và avatar giảng viên',
-        (tester) async {
+    testWidgets('hiển thị nút CTA tròn xanh và avatar giảng viên', (
+      tester,
+    ) async {
       final enrollment = EnrollmentModel(
         id: 'enroll-1',
         courseId: 'course-1',
@@ -40,7 +43,7 @@ void main() {
         progressPercentage: 45.0,
         completedLessons: 4,
         totalLessons: 10,
-        course: CourseModel(
+        course: const CourseModel(
           id: 'course-1',
           title: 'Lập trình Flutter Chuyên Sâu',
           instructorName: 'Thầy Nam',
@@ -83,14 +86,14 @@ void main() {
   });
 
   group('CurvedSurfaceTray', () {
-    testWidgets('render nội dung bên trong khay bề mặt cong',
-        (tester) async {
+    testWidgets('render nội dung bên trong khay bề mặt cong', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
+          locale: Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
-            body: CurvedSurfaceTray(
-              child: Text('Nội dung bàn làm việc'),
-            ),
+            body: CurvedSurfaceTray(child: Text('Nội dung bàn làm việc')),
           ),
         ),
       );

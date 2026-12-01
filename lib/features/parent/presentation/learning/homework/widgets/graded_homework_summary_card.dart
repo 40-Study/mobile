@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
+import 'package:study/l10n/app_localizations.dart';
 
 /// Khối tổng hợp kết quả bài tập đã chấm tuần gần nhất
 class GradedHomeworkSummaryCard extends StatelessWidget {
@@ -16,6 +17,8 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
@@ -25,24 +28,21 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'KẾT QUẢ TUẦN GẦN NHẤT',
-                style: TextStyle(
-                  fontSize: 12,
+              Text(
+                l10n.parentHomeworkLatestWeekResults,
+                style: textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF64748B),
+                  color: const Color(0xFF64748B),
                   letterSpacing: 0.5,
                 ),
               ),
               if (onTapViewAllGraded != null)
                 InkWell(
                   onTap: onTapViewAllGraded,
-                  child: const Text(
-                    'Xem tất cả >',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF2563EB),
+                  child: Text(
+                    l10n.parentHomeworkViewAllArrow,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: const Color(0xFF2563EB),
                     ),
                   ),
                 ),
@@ -82,10 +82,9 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
                       ),
                       child: Text(
                         summary.submissionRatio,
-                        style: const TextStyle(
-                          fontSize: 11,
+                        style: textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF334155),
+                          color: const Color(0xFF334155),
                         ),
                       ),
                     ),
@@ -99,10 +98,9 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   summary.assessmentLabel,
-                                  style: const TextStyle(
-                                    fontSize: 12,
+                                  style: textTheme.bodySmall?.copyWith(
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF475569),
+                                    color: const Color(0xFF475569),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -119,10 +117,9 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
                                 ),
                                 child: Text(
                                   summary.ratingBadge,
-                                  style: const TextStyle(
-                                    fontSize: 10,
+                                  style: textTheme.labelSmall?.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF15803D),
+                                    color: const Color(0xFF15803D),
                                   ),
                                 ),
                               ),
@@ -137,18 +134,16 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
                       children: [
                         Text(
                           summary.averageScore.toStringAsFixed(1),
-                          style: const TextStyle(
-                            fontSize: 22,
+                          style: textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF1E293B),
+                            color: const Color(0xFF1E293B),
                           ),
                         ),
                         Text(
                           ' / ${summary.maxScore.toInt()}',
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style: textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF94A3B8),
+                            color: const Color(0xFF94A3B8),
                           ),
                         ),
                       ],
@@ -190,18 +185,16 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
                               children: [
                                 Text(
                                   gradedItem.title,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1E293B),
+                                  style: textTheme.titleSmall?.copyWith(
+                                    color: const Color(0xFF1E293B),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   gradedItem.gradedDateText,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF94A3B8),
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: const Color(0xFF94A3B8),
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ],
@@ -221,10 +214,9 @@ class GradedHomeworkSummaryCard extends StatelessWidget {
                             ),
                             child: Text(
                               '${gradedItem.score.toStringAsFixed(1)} / 10',
-                              style: const TextStyle(
-                                fontSize: 12,
+                              style: textTheme.labelMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1E293B),
+                                color: const Color(0xFF1E293B),
                               ),
                             ),
                           ),
