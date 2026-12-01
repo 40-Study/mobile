@@ -11,6 +11,7 @@ import 'package:study/app/localization.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
 import 'package:study/core/error/failures.dart';
+import '../features/student/bloc/live/student_live_fakes.dart';
 import '../features/student/fixtures/contest_fixture.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/data/locale_storage.dart';
@@ -84,16 +85,35 @@ import 'package:study/features/student/bloc/contests/contest_result_cubit.dart';
 import 'package:study/features/student/bloc/discussions/discussion_detail_cubit.dart';
 import 'package:study/features/student/bloc/discussions/discussion_list_cubit.dart';
 import 'package:study/features/student/bloc/leaderboard/leaderboard_cubit.dart';
-import 'package:study/features/student/bloc/live/student_live_room_cubit.dart';
 import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
 import 'package:study/features/student/bloc/public_profile/public_profile_cubit.dart';
 import 'package:study/features/student/bloc/wallet/wallet_cubit.dart';
+import 'package:study/features/student/bloc/ai/ai_assistant_cubit.dart';
+import 'package:study/features/student/bloc/messages/conversation_chat_cubit.dart';
+import 'package:study/features/student/bloc/messages/conversation_list_cubit.dart';
+import 'package:study/features/student/bloc/messages/message_search_cubit.dart';
+import 'package:study/features/student/data/ai/ai_repository.dart';
+import 'package:study/features/student/data/friends/friend_models.dart';
+import 'package:study/features/student/data/friends/friends_repository.dart';
+import 'package:study/features/student/data/groups/group_models.dart';
+import 'package:study/features/student/data/groups/groups_repository.dart';
+import 'package:study/features/student/data/messages/messages_realtime.dart';
+import 'package:study/features/student/data/messages/messages_repository.dart';
+import 'package:study/features/student/presentation/ai/ai_assistant_screen.dart';
+import 'package:study/features/student/presentation/friends/friends_screen.dart';
+import 'package:study/features/student/presentation/groups/group_detail_screen.dart';
+import 'package:study/features/student/presentation/groups/group_members_screen.dart';
+import 'package:study/features/student/presentation/groups/group_requests_screen.dart';
+import 'package:study/features/student/presentation/groups/groups_screen.dart';
+import 'package:study/features/student/presentation/groups/open_groups.dart';
+import 'package:study/features/student/presentation/messages/conversation_chat_screen.dart';
+import 'package:study/features/student/presentation/messages/conversations_screen.dart';
+import 'package:study/widgets/chat/chat_draft_store.dart';
 import 'package:study/features/student/data/contests/contest_models.dart';
 import 'package:study/features/student/data/contests/contest_repository.dart';
 import 'package:study/features/student/data/discussions/discussions_repository.dart';
 import 'package:study/features/student/data/leaderboard/leaderboard_models.dart';
 import 'package:study/features/student/data/leaderboard/leaderboard_repository.dart';
-import 'package:study/features/student/data/live/student_live_connector.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
 import 'package:study/features/student/data/public_profile/public_profile_repository.dart';
 import 'package:study/features/student/data/wallet/wallet_repository.dart';
@@ -106,7 +126,11 @@ import 'package:study/features/student/presentation/contests/student_contests_sc
 import 'package:study/features/student/presentation/discussions/discussion_detail_screen.dart';
 import 'package:study/features/student/presentation/discussions/discussion_forum_screen.dart';
 import 'package:study/features/student/presentation/leaderboard/leaderboard_screen.dart';
+import 'package:study/features/student/presentation/live/open_live.dart';
 import 'package:study/features/student/presentation/live/student_live_room_screen.dart';
+import 'package:study/features/student/presentation/groups/group_banned_screen.dart';
+import 'package:study/features/student/presentation/groups/group_form_screen.dart';
+import 'package:study/features/student/presentation/groups/group_invite_screen.dart';
 import 'package:study/features/student/presentation/public_profile/certificate_verify_screen.dart';
 import 'package:study/features/student/presentation/public_profile/public_profile_screen.dart';
 import 'package:study/features/student/presentation/wallet/coins_screen.dart';
@@ -179,8 +203,6 @@ class _ContestRepository extends Mock implements ContestRepository {}
 
 class _StudentLiveRepository extends Mock implements StudentLiveRepository {}
 
-class _StudentLiveConnector extends Mock implements StudentLiveConnector {}
-
 // Phase C: mọi repo trả lỗi chung → màn render trạng thái lỗi, không gọi mạng
 late _LeaderboardRepository _leaderboardRepo;
 late _WalletRepository _walletRepo;
@@ -188,7 +210,6 @@ late _PublicProfileRepository _publicProfileRepo;
 late _DiscussionsRepository _discussionsRepo;
 late _ContestRepository _contestRepo;
 late _StudentLiveRepository _liveRepo;
-late _StudentLiveConnector _liveConnector;
 
 void _setUpPhaseCRepositories(GetIt di) {
   registerFallbackValue(LeaderboardPeriod.values.first);
@@ -259,16 +280,138 @@ void _setUpPhaseCRepositories(GetIt di) {
   when(
     () => _liveRepo.getLiveSessions(page: any(named: 'page')),
   ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
-  _liveConnector = _StudentLiveConnector();
-  when(() => _liveConnector.snapshots).thenAnswer((_) => const Stream.empty());
-  when(() => _liveConnector.disconnect()).thenAnswer((_) async {});
-  when(() => _liveConnector.dispose()).thenAnswer((_) async {});
   di
     ..registerSingleton<DiscussionsRepository>(_discussionsRepo)
     ..registerSingleton<ContestRepository>(_contestRepo)
     ..registerFactory<StudentLiveSessionsCubit>(
       () => StudentLiveSessionsCubit(_liveRepo),
     );
+}
+
+class _AiRepository extends Mock implements AiRepository {}
+
+class _MessagesRepository extends Mock implements MessagesRepository {}
+
+class _MessagesRealtime extends Mock implements MessagesRealtime {}
+
+class _FriendsRepository extends Mock implements FriendsRepository {}
+
+class _GroupsRepository extends Mock implements GroupsRepository {}
+
+// Social: màn nhận repo qua constructor → mock top-level, stub lại mỗi setUp
+final _aiRepo = _AiRepository();
+final _messagesRepo = _MessagesRepository();
+final _messagesRealtime = _MessagesRealtime();
+final _friendsRepo = _FriendsRepository();
+final _groupsRepo = _GroupsRepository();
+final _groupsDeps = GroupsDeps(
+  repository: _groupsRepo,
+  friendsRepository: _friendsRepo,
+  viewerId: 'user',
+  openChat: (_, _) async {},
+  openProfile: (_, _) async {},
+);
+const _group = StudyGroup(
+  id: 'group',
+  name: 'Nhóm Toán 10A1',
+  slug: 'nhom-toan',
+  privacy: GroupPrivacy.private,
+  memberCount: 12,
+  maxMembers: 50,
+  myRole: GroupRole.owner,
+);
+
+// Mọi repo social trả lỗi chung; realtime không mở socket thật
+void _setUpSocialRepositories(GetIt di) {
+  registerFallbackValue(MyGroupsKind.joined);
+  registerFallbackValue(FriendRequestDirection.incoming);
+  when(
+    () => _aiRepo.health(),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _messagesRepo.listConversations(page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _messagesRepo.getConversation(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _messagesRepo.listMessages(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _messagesRepo.search(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _messagesRepo.markRead(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _messagesRepo.unread(),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(() => _messagesRepo.readMarks).thenAnswer((_) => const Stream.empty());
+  when(() => _messagesRealtime.events).thenAnswer((_) => const Stream.empty());
+  when(
+    () => _messagesRealtime.connected,
+  ).thenAnswer((_) => const Stream.empty());
+  when(
+    () => _messagesRealtime.deniedConversations,
+  ).thenAnswer((_) => const Stream.empty());
+  when(() => _messagesRealtime.isConnected).thenReturn(false);
+  when(() => _messagesRealtime.watch(any())).thenReturn(null);
+  when(() => _messagesRealtime.unwatch(any())).thenReturn(null);
+  when(() => _messagesRealtime.ensureConnected()).thenReturn(null);
+  when(
+    () => _messagesRealtime.sendTyping(any(), isTyping: any(named: 'isTyping')),
+  ).thenReturn(false);
+  when(
+    () => _friendsRepo.listFriends(
+      page: any(named: 'page'),
+      keyword: any(named: 'keyword'),
+    ),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _friendsRepo.summary(),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _friendsRepo.listRequests(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _friendsRepo.search(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _friendsRepo.relationship(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _friendsRepo.listBlocks(page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _groupsRepo.listGroups(
+      page: any(named: 'page'),
+      keyword: any(named: 'keyword'),
+      privacy: any(named: 'privacy'),
+    ),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _groupsRepo.myGroups(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _groupsRepo.getGroup(any()),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _groupsRepo.members(
+      any(),
+      page: any(named: 'page'),
+      banned: any(named: 'banned'),
+    ),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  when(
+    () => _groupsRepo.joinRequests(any(), page: any(named: 'page')),
+  ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
+  di
+    ..registerSingleton<AiRepository>(_aiRepo)
+    ..registerSingleton<MessagesRepository>(_messagesRepo)
+    ..registerSingleton<MessagesRealtime>(_messagesRealtime)
+    ..registerSingleton<ChatDraftStore>(ChatDraftStore())
+    ..registerSingleton<FriendsRepository>(_friendsRepo)
+    ..registerSingleton<GroupsRepository>(_groupsRepo);
 }
 
 class _CourseRepository extends Mock implements CourseRepository {}
@@ -424,6 +567,17 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const StudentAssignmentDetailScreen(
     assignment: StudentAssignment(id: 'assignment', title: 'Bài tập lớp'),
   ),
+  const AiAssistantScreen(),
+  const ConversationsScreen(viewerId: 'user', viewerName: 'Test Student'),
+  const ConversationChatScreen(viewerId: 'user'),
+  FriendsScreen(repository: _friendsRepo),
+  GroupsScreen(deps: _groupsDeps),
+  GroupDetailScreen(deps: _groupsDeps, slug: _group.slug),
+  GroupMembersScreen(deps: _groupsDeps, group: _group),
+  GroupRequestsScreen(deps: _groupsDeps, group: _group),
+  GroupFormScreen(repository: _groupsRepo),
+  GroupInviteScreen(deps: _groupsDeps, friends: _friendsRepo, group: _group),
+  GroupBannedScreen(deps: _groupsDeps, group: _group),
   const HelpCenterScreen(),
   const PortfolioScreen(),
   const PortfolioPreviewScreen(
@@ -579,6 +733,7 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
   );
   di.registerSingleton<StudentRecordsRepository>(records);
   _setUpPhaseCRepositories(di);
+  _setUpSocialRepositories(di);
   final parentLearning = _ParentLearningRepository();
   final familyInsights = _FamilyInsightsRepository();
   final parentHome = _ParentHomeRepository();
@@ -673,6 +828,9 @@ Future<void> pumpScreenFixture(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AuthRepository>.value(value: auth),
+        RepositoryProvider<MessagesRepository>.value(value: _messagesRepo),
+        RepositoryProvider<MessagesRealtime>.value(value: _messagesRealtime),
+        RepositoryProvider<ChatDraftStore>(create: (_) => ChatDraftStore()),
         RepositoryProvider<AuthStorage>.value(
           value: SharedPreferencesAuthStorage(prefs),
         ),
@@ -716,8 +874,22 @@ Future<void> pumpScreenFixture(
           BlocProvider(
             create: (_) => DiscussionDetailCubit(_discussionsRepo, 'slug'),
           ),
+          BlocProvider(create: (_) => AiAssistantCubit(_aiRepo)..checkHealth()),
           BlocProvider(
-            create: (_) => StudentLiveRoomCubit(_liveRepo, _liveConnector),
+            create: (_) => ConversationListCubit(
+              _messagesRepo,
+              _messagesRealtime,
+              viewerId: 'user',
+            )..load(),
+          ),
+          BlocProvider(create: (_) => MessageSearchCubit(_messagesRepo)),
+          BlocProvider(
+            create: (_) => ConversationChatCubit(
+              _messagesRepo,
+              _messagesRealtime,
+              conversationId: 'conversation',
+              viewerId: 'user',
+            )..load(),
           ),
           BlocProvider(create: (_) => ContestListCubit(_contestRepo)),
           BlocProvider(create: (_) => ContestDetailCubit(_contestRepo)),
@@ -786,6 +958,15 @@ Future<void> pumpScreenFixture(
                     ),
                     builder: (_) => deferScreen && settings.name == '/'
                         ? const Scaffold(body: SizedBox.shrink())
+                        : screen is StudentLiveRoomScreen
+                        // Live room cần scope thật (4 cubit + connector fake)
+                        ? StudentLiveRoomScope(
+                            sessionId: 's1',
+                            connectorFactory: FakeStudentLiveConnector.new,
+                            repository: FakeStudentLiveRepository(),
+                            collab: FakeStudentLiveCollabRepository(),
+                            child: screen,
+                          )
                         : screen,
                   )
                 : navigation.onGenerateRoute(settings),

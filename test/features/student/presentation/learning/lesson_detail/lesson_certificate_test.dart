@@ -9,6 +9,7 @@ import 'package:study/app/localization.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
@@ -24,6 +25,7 @@ import 'package:study/features/student/presentation/learning/lesson_detail/lesso
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/features/student/presentation/learning/widgets/open_lesson_certificate.dart';
+import 'package:study/features/student/repository/wishlist_repository.dart';
 
 class _LessonBloc extends MockBloc<LessonEvent, LessonState>
     implements LessonBloc {}
@@ -32,6 +34,8 @@ class _CourseBloc extends MockBloc<CourseDetailEvent, CourseDetailState>
     implements CourseDetailBloc {}
 
 class _QuizBloc extends MockBloc<QuizEvent, QuizState> implements QuizBloc {}
+
+class _WishlistRepo extends Mock implements WishlistRepository {}
 
 void main() {
   group('LessonDetailScreen', () {
@@ -371,6 +375,14 @@ void main() {
         when(() => courseBloc.state).thenReturn(const CourseDetailInProgress());
         diContainer.registerFactory<CourseDetailBloc>(() => courseBloc);
         addTearDown(() => diContainer.unregister<CourseDetailBloc>());
+        // Header có nút bookmark khi biết courseId
+        final wishlist = _WishlistRepo();
+        when(() => wishlist.changes).thenAnswer((_) => const Stream.empty());
+        when(wishlist.getWishlistIds).thenAnswer((_) async => {});
+        diContainer.registerFactory<CourseWishlistCubit>(
+          () => CourseWishlistCubit(wishlist),
+        );
+        addTearDown(() => diContainer.unregister<CourseWishlistCubit>());
 
         await tester.pumpWidget(
           MaterialApp(

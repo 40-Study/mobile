@@ -13,11 +13,21 @@ import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
+import 'package:study/features/student/bloc/bookmark/course_wishlist_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
+import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
+import 'package:study/features/student/bloc/lesson/lesson_event.dart';
+import 'package:study/features/student/bloc/lesson/lesson_state.dart';
 import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/features/student/repository/wishlist_repository.dart';
+
+class _LessonBloc extends MockBloc<LessonEvent, LessonState>
+    implements LessonBloc {}
+
+class _WishlistRepo extends Mock implements WishlistRepository {}
 
 class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
@@ -590,5 +600,53 @@ void main() {
         );
       },
     );
+
+    testWidgets('should pass course id so lesson header can save course', (
+      tester,
+    ) async {
+      const lesson = LessonModel(id: 'lesson-1', title: 'Bài 1');
+      when(() => bloc.state).thenReturn(
+        const CourseDetailSuccess(
+          enrollment: EnrollmentModel(
+            id: _enrollmentId,
+            courseId: _courseId,
+            status: 'active',
+            course: CourseModel(
+              id: _courseId,
+              title: 'Đang học',
+              sections: [
+                SectionModel(id: 's1', title: 'Chương 1', lessons: [lesson]),
+              ],
+            ),
+          ),
+        ),
+      );
+      final lessonBloc = _LessonBloc();
+      when(
+        () => lessonBloc.state,
+      ).thenReturn(const LessonSuccess(lesson: lesson));
+      final wishlist = _WishlistRepo();
+      when(() => wishlist.changes).thenAnswer((_) => const Stream.empty());
+      when(wishlist.getWishlistIds).thenAnswer((_) async => {});
+      when(() => wishlist.add(_courseId)).thenAnswer((_) async {});
+      diContainer
+        ..registerFactory<LessonBloc>(() => lessonBloc)
+        ..registerFactory<CourseWishlistCubit>(
+          () => CourseWishlistCubit(wishlist),
+        );
+      addTearDown(() {
+        diContainer
+          ..unregister<LessonBloc>()
+          ..unregister<CourseWishlistCubit>();
+      });
+
+      await pump(tester);
+      await tester.tap(find.text('Tiếp tục học'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Lưu khóa học'));
+      await tester.pumpAndSettle();
+
+      verify(() => wishlist.add(_courseId)).called(1);
+    });
   });
 }

@@ -209,20 +209,4 @@ void main() {
       expect(find.text('5 parts'), findsOneWidget);
     });
   });
-
-  group('articleBodyToPlainText', () {
-    test('should convert html blocks to plain text with line breaks', () {
-      expect(
-        articleBodyToPlainText(
-          '<h2>Tiêu đề</h2><p>Dòng 1<br>Dòng 2</p>'
-          '<ul><li>A &amp; B</li><li>&lt;x&gt;</li></ul>',
-        ),
-        'Tiêu đề\nDòng 1\nDòng 2\n• A & B\n• <x>',
-      );
-    });
-
-    test('should keep plain text line breaks unchanged', () {
-      expect(articleBodyToPlainText('Một\n\nHai'), 'Một\n\nHai');
-    });
-  });
 }

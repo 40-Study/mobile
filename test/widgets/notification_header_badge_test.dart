@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/presentation/home/widgets/parent_home_header.dart';
 import 'package:study/features/parent/presentation/widgets/parent_app_header.dart';
@@ -21,11 +22,21 @@ Badge _bellBadge(WidgetTester tester) => tester.widget<Badge>(
 
 Future<void> _pump(WidgetTester tester, Widget header) async {
   final auth = _AuthBloc();
-  whenListen(auth, const Stream<AuthState>.empty(), initialState: AuthInitial());
+  whenListen(
+    auth,
+    const Stream<AuthState>.empty(),
+    initialState: AuthInitial(),
+  );
   await tester.pumpWidget(
     BlocProvider<AuthBloc>.value(
       value: auth,
-      child: MaterialApp(home: Scaffold(body: header)),
+      // StudentAppHeader có MessagesHeaderButton → cần AppLocalizations
+      child: MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: Scaffold(body: header),
+      ),
     ),
   );
 }
@@ -103,9 +114,7 @@ void main() {
       );
     });
 
-    testWidgets('should show badge and use caller tap handler', (
-      tester,
-    ) async {
+    testWidgets('should show badge and use caller tap handler', (tester) async {
       var tapped = 0;
       await _pump(
         tester,

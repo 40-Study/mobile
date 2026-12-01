@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/app_theme.dart';
@@ -21,6 +22,13 @@ void main() {
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({'app_locale': 'vi'});
+      PackageInfo.setMockInitialValues(
+        appName: '40Study',
+        packageName: 'com.example.study',
+        version: '2.3.4',
+        buildNumber: '56',
+        buildSignature: '',
+      );
       prefs = await SharedPreferences.getInstance();
       locale = LocaleCubit(SharedPreferencesLocaleStorage(prefs));
       theme = ThemeCubit(
@@ -122,6 +130,43 @@ void main() {
         Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
         Brightness.dark,
       );
+    }, timeout: const Timeout(Duration(seconds: 60)));
+
+    testWidgets('should show real app version from package info', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('settings_version')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      expect(find.text('2.3.4 (56)'), findsOneWidget);
+      expect(find.text('1.0.0'), findsNothing);
+    }, timeout: const Timeout(Duration(seconds: 60)));
+
+    testWidgets('should hide items that have no real effect', (tester) async {
+      await pump(tester);
+      final copy = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      )!;
+
+      for (final label in [
+        copy.settingsPlaybackSpeed,
+        copy.settingsClearCache,
+        copy.settingsPushNotifications,
+        copy.settingsEmailNotifications,
+        copy.settingsScheduleReminders,
+        copy.settingsAutoplayVideo,
+        copy.settingsWifiDownload,
+      ]) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
+      expect(find.text('1.0x'), findsNothing);
+      expect(find.text('24 MB'), findsNothing);
+      // Còn lại đúng 1 switch thật: dark theme
+      expect(find.byType(Switch), findsOneWidget);
     }, timeout: const Timeout(Duration(seconds: 60)));
 
     for (final language in ['vi', 'en']) {

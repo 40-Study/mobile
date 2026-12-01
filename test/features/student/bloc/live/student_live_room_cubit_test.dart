@@ -276,4 +276,272 @@ void main() {
       },
     );
   });
+
+  group('StudentLiveRoomCubit room events', () {
+    late FakeStudentLiveRepository repository;
+    late FakeStudentLiveConnector connector;
+
+    setUp(() {
+      repository = FakeStudentLiveRepository()
+        ..session = const Result.success(
+          StudentLiveSession(
+            id: 's1',
+            title: 'Toán 10',
+            status: 'live',
+            hostId: 'teacher-1',
+            whiteboardLocked: true,
+          ),
+        );
+      connector = FakeStudentLiveConnector();
+    });
+
+    StudentLiveRoomCubit build() => StudentLiveRoomCubit(repository, connector);
+
+    blocTest<StudentLiveRoomCubit, StudentLiveRoomState>(
+      'should keep host and lock from session then follow room metadata',
+      build: build,
+      act: (c) async {
+        await c.start('s1');
+        connector.push(
+          const StudentLiveRoomSnapshot(
+            linkState: StudentLiveLinkState.connected,
+            metadata: '{"whiteboard_locked":false}',
+          ),
+        );
+      },
+      verify: (c) {
+        expect(c.state.hostId, 'teacher-1');
+        expect(c.state.whiteboardLocked, isFalse);
+      },
+    );
+
+    blocTest<StudentLiveRoomCubit, StudentLiveRoomState>(
+      'should keep session lock when room metadata is empty',
+      build: build,
+      act: (c) async {
+        await c.start('s1');
+        connector.push(
+          const StudentLiveRoomSnapshot(
+            linkState: StudentLiveLinkState.connected,
+            metadata: '',
+          ),
+        );
+      },
+      verify: (c) => expect(c.state.whiteboardLocked, isTrue),
+    );
+
+    blocTest<StudentLiveRoomCubit, StudentLiveRoomState>(
+      'should fail with kicked code when removed by teacher',
+      build: build,
+      act: (c) async {
+        await c.start('s1');
+        connector.push(
+          const StudentLiveRoomSnapshot(
+            linkState: StudentLiveLinkState.disconnected,
+            cause: StudentLiveDisconnectCause.removed,
+          ),
+        );
+      },
+      verify: (c) {
+        expect(c.state.status, StudentLiveRoomStatus.failure);
+        expect(
+          c.state.failure,
+          const ServerFailure(code: StudentLiveErrorCodes.kicked),
+        );
+        expect(c.state.inRoom, isFalse);
+      },
+    );
+
+    blocTest<StudentLiveRoomCubit, StudentLiveRoomState>(
+      'should toggle speaker and reapply mute after rejoin',
+      build: build,
+      act: (c) async {
+        await c.start('s1');
+        await c.toggleSpeaker();
+        connector.push(
+          const StudentLiveRoomSnapshot(
+            linkState: StudentLiveLinkState.disconnected,
+            cause: StudentLiveDisconnectCause.network,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        await c.retry();
+      },
+      verify: (c) {
+        expect(c.state.speakerMuted, isTrue);
+        expect(connector.speakerCalls, [true, true]);
+      },
+    );
+  });
+
+  group('StudentLiveRoomCubit publish', () {
+    late FakeStudentLiveRepository repository;
+    late FakeStudentLiveConnector connector;
+    late StudentLiveRoomCubit cubit;
+
+    setUp(() async {
+      repository = FakeStudentLiveRepository();
+      connector = FakeStudentLiveConnector();
+      cubit = StudentLiveRoomCubit(repository, connector);
+      await cubit.start('s1');
+    });
+
+    tearDown(() async {
+      if (!cubit.isClosed) await cubit.close();
+    });
+
+    Future<void> push(StudentLiveRoomSnapshot snapshot) async {
+      connector.push(snapshot);
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    const granted = StudentLiveRoomSnapshot(
+      linkState: StudentLiveLinkState.connected,
+      canPublishMicrophone: true,
+    );
+
+    test('should notify grant without turning microphone on', () async {
+      await push(granted);
+      expect(cubit.state.canPublishMicrophone, isTrue);
+      expect(cubit.state.canPublishCamera, isFalse);
+      expect(cubit.state.publishNotice, StudentLivePublishNotice.granted);
+      expect(connector.micCalls, isEmpty);
+    });
+
+    test('should ignore toggle when teacher has not granted', () async {
+      await cubit.toggleMicrophone();
+      await cubit.toggleCamera();
+      expect(connector.micCalls, isEmpty);
+      expect(connector.cameraCalls, isEmpty);
+    });
+
+    test('should toggle microphone and reflect server mute', () async {
+      await push(granted);
+      await cubit.toggleMicrophone();
+      expect(connector.micCalls, [true]);
+      expect(cubit.state.microphoneOn, isTrue);
+      // Giáo viên mute → track local tắt
+      await push(granted);
+      expect(cubit.state.microphoneOn, isFalse);
+    });
+
+    test('should turn off mic and notify when permission revoked', () async {
+      await push(granted);
+      await cubit.toggleMicrophone();
+      await push(
+        const StudentLiveRoomSnapshot(
+          linkState: StudentLiveLinkState.connected,
+          microphoneOn: true,
+        ),
+      );
+      expect(connector.micCalls, [true, false]);
+      expect(cubit.state.canPublishMicrophone, isFalse);
+      expect(cubit.state.publishNotice, StudentLivePublishNotice.revoked);
+    });
+
+    test('should report OS permission denial', () async {
+      await push(granted);
+      connector.publishError = const StudentLivePublishException(
+        StudentLivePublishError.permissionDenied,
+      );
+      await cubit.toggleMicrophone();
+      expect(cubit.state.microphoneOn, isFalse);
+      expect(cubit.state.publishBusy, isFalse);
+      expect(cubit.state.publishNotice, StudentLivePublishNotice.osDenied);
+    });
+
+    test('should stop local tracks when kicked and when leaving', () async {
+      await push(granted);
+      await push(
+        const StudentLiveRoomSnapshot(
+          linkState: StudentLiveLinkState.disconnected,
+          cause: StudentLiveDisconnectCause.removed,
+        ),
+      );
+      expect(connector.stopTracksCalls, 1);
+      expect(cubit.state.canPublishMicrophone, isFalse);
+      await cubit.close();
+      expect(connector.stopTracksCalls, 2);
+    });
+
+    test('should turn off only the revoked camera', () async {
+      await push(
+        const StudentLiveRoomSnapshot(
+          linkState: StudentLiveLinkState.connected,
+          canPublishMicrophone: true,
+          canPublishCamera: true,
+        ),
+      );
+      await cubit.toggleMicrophone();
+      await cubit.toggleCamera();
+      await push(
+        const StudentLiveRoomSnapshot(
+          linkState: StudentLiveLinkState.connected,
+          canPublishMicrophone: true,
+          microphoneOn: true,
+          cameraOn: true,
+        ),
+      );
+      expect(connector.cameraCalls, [true, false]);
+      expect(connector.micCalls, [true]);
+      // Vẫn còn quyền mic → không báo thu quyền
+      expect(cubit.state.publishNotice, StudentLivePublishNotice.granted);
+    });
+
+    test('should not report mic on when revoked during toggle', () async {
+      await push(granted);
+      connector.publishGate = Completer<void>();
+      final toggling = cubit.toggleMicrophone();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.publishBusy, isTrue);
+      await push(
+        const StudentLiveRoomSnapshot(
+          linkState: StudentLiveLinkState.connected,
+        ),
+      );
+      connector.publishGate!.complete();
+      await toggling;
+      expect(cubit.state.microphoneOn, isFalse);
+      expect(cubit.state.publishBusy, isFalse);
+      expect(connector.micCalls.last, isFalse);
+    });
+  });
+
+  group('studentLiveAllowsSource', () {
+    test('should deny mic and camera when only screen share granted', () {
+      const screen = [StudentLiveSources.screenShare, 4];
+      for (final source in [
+        StudentLiveSources.microphone,
+        StudentLiveSources.camera,
+      ]) {
+        expect(
+          studentLiveAllowsSource(
+            canPublish: true,
+            sources: screen,
+            source: source,
+          ),
+          isFalse,
+        );
+      }
+    });
+
+    test('should allow any source when list is empty', () {
+      expect(
+        studentLiveAllowsSource(
+          canPublish: true,
+          sources: const [],
+          source: StudentLiveSources.microphone,
+        ),
+        isTrue,
+      );
+      expect(
+        studentLiveAllowsSource(
+          canPublish: false,
+          sources: const [],
+          source: StudentLiveSources.microphone,
+        ),
+        isFalse,
+      );
+    });
+  });
 }

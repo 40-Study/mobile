@@ -6,6 +6,7 @@ import 'package:study/features/student/presentation/achievement/widgets/academic
 import 'package:study/features/student/presentation/achievement/widgets/overview_statistics.dart';
 
 void main() {
+  final vi = lookupAppLocalizations(const Locale('vi'));
   group('AcademicLevelRoadmap Test Suite', () {
     testWidgets(
       'renders RPG progression track with Lv.1 to Lv.5 waypoints cleanly',
@@ -148,15 +149,34 @@ void main() {
       expect(pOver.progressRatio, 1.0);
 
       // Dynamic titles verification
-      expect(LevelProgressData.resolveAcademicTitle(1), 'Tân Khoa Nhập Môn');
-      expect(LevelProgressData.resolveAcademicTitle(2), 'Tân Khoa Tinh Thông');
-      expect(LevelProgressData.resolveAcademicTitle(3), 'Học Giả Tiến Bộ');
-      expect(LevelProgressData.resolveAcademicTitle(4), 'Học Giả Vững Vàng');
-      expect(LevelProgressData.resolveAcademicTitle(5), 'Học Giả Tinh Hoa');
-      expect(LevelProgressData.resolveAcademicTitle(6), 'Học Viện Danh Dự');
-      expect(LevelProgressData.resolveAcademicTitle(7), 'Học Sĩ Uyên Bác');
-      expect(LevelProgressData.resolveAcademicTitle(8), 'Học Sĩ Tinh Thông');
-      expect(LevelProgressData.resolveAcademicTitle(9), 'Đại Học Sĩ ForteX');
+      expect(
+        LevelProgressData.resolveAcademicTitle(vi, 1),
+        'Tân Khoa Nhập Môn',
+      );
+      expect(
+        LevelProgressData.resolveAcademicTitle(vi, 2),
+        'Tân Khoa Tinh Thông',
+      );
+      expect(LevelProgressData.resolveAcademicTitle(vi, 3), 'Học Giả Tiến Bộ');
+      expect(
+        LevelProgressData.resolveAcademicTitle(vi, 4),
+        'Học Giả Vững Vàng',
+      );
+      expect(LevelProgressData.resolveAcademicTitle(vi, 5), 'Học Giả Tinh Hoa');
+      expect(LevelProgressData.resolveAcademicTitle(vi, 6), 'Học Viện Danh Dự');
+      expect(LevelProgressData.resolveAcademicTitle(vi, 7), 'Học Sĩ Uyên Bác');
+      expect(
+        LevelProgressData.resolveAcademicTitle(vi, 8),
+        'Học Sĩ Tinh Thông',
+      );
+      expect(
+        LevelProgressData.resolveAcademicTitle(vi, 9),
+        'Đại Học Sĩ ForteX',
+      );
+      // Locale en phải dịch, không còn tiếng Việt cứng
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(LevelProgressData.resolveAcademicTitle(en, 1), 'Novice Scholar');
+      expect(LevelProgressData.resolveShortTitle(en, 9), 'Scholar');
     });
 
     testWidgets(

@@ -5,6 +5,7 @@ import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/lesson/lesson_state.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail/widgets/lesson_content_section.dart';
+import 'package:study/features/student/presentation/learning/lesson_detail/widgets/lesson_article_view.dart';
 
 import '../support/student_it_harness.dart';
 import 't4_fixture.dart';
@@ -74,7 +75,13 @@ void main() {
       expect(backend.callsTo('GET', '$_lessonPath/quizzes'), hasLength(1));
       expect((bloc.state as LessonSuccess).lesson.contents!.single.title, '');
       expect(find.text('Tiến độ bài học: 40%'), findsOneWidget);
-      expect(find.text('Xin chào 🧮\nHàm số'), findsOneWidget);
+      // Parser HTML tách mỗi <p> thành một khối rich text
+      Finder inArticle(String text) => find.descendant(
+        of: find.byType(LessonArticleView),
+        matching: find.textContaining(text, findRichText: true),
+      );
+      expect(inArticle('Xin chào 🧮'), findsOneWidget);
+      expect(inArticle('Hàm số'), findsOneWidget);
       expectNoRenderErrors(tester);
     });
 
