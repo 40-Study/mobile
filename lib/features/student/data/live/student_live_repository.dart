@@ -37,7 +37,7 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
       if (session == null) return Result.failure(_invalidResponse());
       return Result.success(session);
     } catch (e) {
-      return Result.failure(_liveFailure(e));
+      return Result.failure(liveFailureOf(e));
     }
   }
 
@@ -56,7 +56,7 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
       if (info == null) return Result.failure(_invalidResponse());
       return Result.success(info);
     } catch (e) {
-      return Result.failure(_liveFailure(e));
+      return Result.failure(liveFailureOf(e));
     }
   }
 
@@ -68,7 +68,7 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
       );
       return const Result.success(null);
     } catch (e) {
-      return Result.failure(_liveFailure(e));
+      return Result.failure(liveFailureOf(e));
     }
   }
 
@@ -103,7 +103,7 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
         ),
       );
     } catch (e) {
-      return Result.failure(_liveFailure(e));
+      return Result.failure(liveFailureOf(e));
     }
   }
 
@@ -130,7 +130,7 @@ class StudentLiveRepositoryImpl implements StudentLiveRepository {
       const ServerFailure(code: StudentLiveErrorCodes.invalidResponse);
 
   // Map lỗi join/get sang mã ổn định: 403 mang mã ở `message`, 500 "session is not live"...
-  static Failure _liveFailure(Object e) {
+  static Failure liveFailureOf(Object e) {
     if (e is! DioException) return UnknownFailure(e.toString());
     final response = e.response;
     final status = response?.statusCode;

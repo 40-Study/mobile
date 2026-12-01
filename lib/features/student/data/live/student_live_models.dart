@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 
 /// Buổi học trực tiếp (LivestreamResponseDTO của backend `/api/livestream`).
@@ -10,6 +12,8 @@ class StudentLiveSession extends Equatable {
     this.scheduledAt,
     this.scheduledEndAt,
     this.startedAt,
+    this.hostId,
+    this.whiteboardLocked = false,
   });
 
   final String id;
@@ -21,6 +25,12 @@ class StudentLiveSession extends Equatable {
   final DateTime? scheduledAt;
   final DateTime? scheduledEndAt;
   final DateTime? startedAt;
+
+  /// user id của giáo viên chủ buổi (= LiveKit identity)
+  final String? hostId;
+
+  /// `settings.whiteboard_locked` lúc tải buổi
+  final bool whiteboardLocked;
 
   bool get isLive => status == 'live';
 
@@ -35,6 +45,7 @@ class StudentLiveSession extends Equatable {
     if (id is! String || id.isEmpty || status is! String) return null;
     final title = raw['title'];
     final classId = raw['class_id'];
+    final hostId = raw['host_id'];
     return StudentLiveSession(
       id: id,
       title: title is String ? title : '',
@@ -43,7 +54,24 @@ class StudentLiveSession extends Equatable {
       scheduledAt: _date(raw['scheduled_at']),
       scheduledEndAt: _date(raw['scheduled_end_at']),
       startedAt: _date(raw['started_at']),
+      hostId: hostId is String && hostId.isNotEmpty ? hostId : null,
+      whiteboardLocked: whiteboardLockedOf(raw['settings']),
     );
+  }
+
+  /// Backend trả `settings` dạng chuỗi JSON (hoặc map). Thiếu/hỏng format
+  /// → coi như khoá (fail closed, khớp `session-settings.ts` của web).
+  static bool whiteboardLockedOf(Object? settings) {
+    var value = settings;
+    if (value is String) {
+      try {
+        value = jsonDecode(value);
+      } on FormatException {
+        return true;
+      }
+    }
+    if (value is! Map) return true;
+    return value['whiteboard_locked'] == true;
   }
 
   static DateTime? _date(Object? value) =>
@@ -58,6 +86,8 @@ class StudentLiveSession extends Equatable {
     scheduledAt,
     scheduledEndAt,
     startedAt,
+    hostId,
+    whiteboardLocked,
   ];
 }
 

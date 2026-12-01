@@ -5,6 +5,7 @@ import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/live/student_live_room_state.dart';
 import 'package:study/features/student/data/live/student_live_connector.dart';
 import 'package:study/features/student/data/live/student_live_errors.dart';
+import 'package:study/features/student/data/live/student_live_models.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
 
 /// Vòng đời phòng live: check buổi → lấy token → kết nối LiveKit → rời.
@@ -46,6 +47,12 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
         videos: const [],
         remoteCount: 0,
         hasRemoteAudio: false,
+        canPublishMicrophone: false,
+        canPublishCamera: false,
+        microphoneOn: false,
+        cameraOn: false,
+        clearLocalVideo: true,
+        publishBusy: false,
       ),
     );
     // Dọn kết nối cũ trước khi lấy token mới
@@ -62,7 +69,13 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
     if (session.isFinished) {
       return _fail(const ServerFailure(code: StudentLiveErrorCodes.ended));
     }
-    emit(state.copyWith(title: session.title.isEmpty ? null : session.title));
+    emit(
+      state.copyWith(
+        title: session.title.isEmpty ? null : session.title,
+        hostId: session.hostId,
+        whiteboardLocked: session.whiteboardLocked,
+      ),
+    );
 
     final joinResult = await _repository.join(sessionId);
     if (_isStale(attempt)) {
@@ -91,9 +104,19 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
       );
     }
     if (_isStale(attempt)) return;
+    // Kết nối mới: áp lại trạng thái loa người dùng đã chọn
+    if (state.speakerMuted) await _connector.setSpeakerMuted(true);
+    if (_isStale(attempt)) return;
     if (state.status == StudentLiveRoomStatus.connecting) {
       emit(state.copyWith(status: StudentLiveRoomStatus.connected));
     }
+  }
+
+  /// Tắt/bật loa cục bộ; giữ khi kết nối lại.
+  Future<void> toggleSpeaker() async {
+    final muted = !state.speakerMuted;
+    emit(state.copyWith(speakerMuted: muted));
+    await _connector.setSpeakerMuted(muted);
   }
 
   void _onSnapshot(StudentLiveRoomSnapshot snapshot) {
@@ -109,6 +132,8 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
         return;
       case StudentLiveLinkState.connected:
       case StudentLiveLinkState.reconnecting:
+        // Chỉ xét cấp/thu quyền khi còn trong phòng (kick đã có thông báo riêng)
+        _notePublishGrant(snapshot);
         emit(
           state.copyWith(
             status: snapshot.linkState == StudentLiveLinkState.connected
@@ -117,10 +142,101 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
             videos: snapshot.videos,
             remoteCount: snapshot.remoteCount,
             hasRemoteAudio: snapshot.hasRemoteAudio,
+            canPublishMicrophone: snapshot.canPublishMicrophone,
+            canPublishCamera: snapshot.canPublishCamera,
+            microphoneOn: snapshot.microphoneOn,
+            cameraOn: snapshot.cameraOn,
+            localVideo: snapshot.localVideo,
+            clearLocalVideo: snapshot.localVideo == null,
+            // Metadata phòng = settings mới nhất khi GV khoá/mở bảng
+            whiteboardLocked: (snapshot.metadata ?? '').isEmpty
+                ? null
+                : StudentLiveSession.whiteboardLockedOf(snapshot.metadata),
           ),
         );
       case StudentLiveLinkState.disconnected:
         _onDisconnected(snapshot.cause ?? StudentLiveDisconnectCause.network);
+    }
+  }
+
+  // Thu quyền theo từng nguồn → tắt đúng track đó; toast theo quyền gộp
+  void _notePublishGrant(StudentLiveRoomSnapshot snapshot) {
+    if (snapshot.microphoneOn && !snapshot.canPublishMicrophone) {
+      unawaited(_connector.setMicrophoneEnabled(false).catchError((_) {}));
+    }
+    if (snapshot.cameraOn && !snapshot.canPublishCamera) {
+      unawaited(_connector.setCameraEnabled(false).catchError((_) {}));
+    }
+    final before = state.canPublishMicrophone || state.canPublishCamera;
+    final after = snapshot.canPublishMicrophone || snapshot.canPublishCamera;
+    if (before == after) return;
+    _notice(
+      after
+          ? StudentLivePublishNotice.granted
+          : StudentLivePublishNotice.revoked,
+    );
+  }
+
+  void _notice(StudentLivePublishNotice notice) {
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        publishNotice: notice,
+        publishNoticeId: state.publishNoticeId + 1,
+      ),
+    );
+  }
+
+  /// Bật/tắt mic khi được cấp quyền (không tự bật khi vừa được cấp).
+  Future<void> toggleMicrophone() => _toggle(microphone: true);
+
+  Future<void> toggleCamera() => _toggle(microphone: false);
+
+  Future<void> _toggle({required bool microphone}) async {
+    if (!state.inRoom || state.publishBusy) return;
+    final allowed = microphone
+        ? state.canPublishMicrophone
+        : state.canPublishCamera;
+    final on = microphone ? state.microphoneOn : state.cameraOn;
+    if (!allowed && !on) return;
+    final attempt = _attempt;
+    emit(state.copyWith(publishBusy: true));
+    StudentLivePublishNotice? notice;
+    try {
+      microphone
+          ? await _connector.setMicrophoneEnabled(!on)
+          : await _connector.setCameraEnabled(!on);
+    } on StudentLivePublishException catch (e) {
+      notice = switch (e.error) {
+        StudentLivePublishError.permissionDenied =>
+          StudentLivePublishNotice.osDenied,
+        StudentLivePublishError.notAllowed => StudentLivePublishNotice.revoked,
+        StudentLivePublishError.failed => StudentLivePublishNotice.failed,
+      };
+    } finally {
+      // Chỉ cập nhật khi vẫn ở cùng lần vào phòng
+      if (!_isStale(attempt) && state.inRoom) {
+        final stillAllowed = microphone
+            ? state.canPublishMicrophone
+            : state.canPublishCamera;
+        // Bị thu quyền trong lúc chờ → không báo đang bật, tắt lại track
+        final nowOn = notice == null ? !on && stillAllowed : on;
+        if (notice == null && !on && !stillAllowed) {
+          unawaited(
+            (microphone
+                    ? _connector.setMicrophoneEnabled(false)
+                    : _connector.setCameraEnabled(false))
+                .catchError((_) {}),
+          );
+        }
+        emit(
+          microphone
+              ? state.copyWith(publishBusy: false, microphoneOn: nowOn)
+              : state.copyWith(publishBusy: false, cameraOn: nowOn),
+        );
+        if (notice != null) _notice(notice);
+      }
+      // Ngược lại _enter/_fail/mất mạng đã reset publishBusy
     }
   }
 
@@ -141,6 +257,12 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
           videos: const [],
           remoteCount: 0,
           hasRemoteAudio: false,
+          canPublishMicrophone: false,
+          canPublishCamera: false,
+          microphoneOn: false,
+          cameraOn: false,
+          clearLocalVideo: true,
+          publishBusy: false,
         ),
       );
       return;
@@ -149,6 +271,8 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
   }
 
   void _fail(Failure failure) {
+    // Kết thúc / bị kick → không còn phát gì lên phòng
+    unawaited(_connector.stopLocalTracks());
     emit(
       state.copyWith(
         status: StudentLiveRoomStatus.failure,
@@ -156,6 +280,12 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
         videos: const [],
         remoteCount: 0,
         hasRemoteAudio: false,
+        canPublishMicrophone: false,
+        canPublishCamera: false,
+        microphoneOn: false,
+        cameraOn: false,
+        clearLocalVideo: true,
+        publishBusy: false,
       ),
     );
   }
@@ -165,6 +295,7 @@ class StudentLiveRoomCubit extends Cubit<StudentLiveRoomState> {
   @override
   Future<void> close() async {
     _attempt++;
+    await _connector.stopLocalTracks();
     await _subscription?.cancel();
     _subscription = null;
     await _connector.dispose();

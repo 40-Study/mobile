@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/widgets/whiteboard/whiteboard_element.dart';
+import 'package:study/widgets/whiteboard/whiteboard_painter.dart';
 
 class TeacherLiveChat extends StatefulWidget {
   const TeacherLiveChat({
@@ -181,6 +183,8 @@ class TeacherLiveWhiteboard extends StatefulWidget {
 
 class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
   List<Map<String, dynamic>> elements = [];
+  // Cache bản parse để không parse lại mỗi lần vẽ nét
+  List<WhiteboardElement> scene = const [];
   Map<String, dynamic> appState = {};
   List<Offset>? stroke;
   int version = 0;
@@ -208,6 +212,7 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
       if (mounted) {
         setState(() {
           elements = teacherList(snapshot, keys: const ['elements']);
+          scene = WhiteboardParser.parseElements(elements);
           appState = teacherMap(snapshot['app_state']);
           version = (snapshot['version'] as num?)?.toInt() ?? 0;
           dirty = false;
@@ -245,12 +250,18 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
       );
       version++;
       dirty = false;
+      // Cùng format web (`whiteboard_event`/`update`); kèm version để bên nhận
+      // phát hiện lỡ cập nhật và tải lại snapshot
       await widget.api.post(
         '/whiteboard/${widget.sessionId}/event',
         data: {
-          'type': 'whiteboard',
-          'action': 'sync',
-          'payload': jsonEncode({'elements': elements, 'appState': appState}),
+          'type': 'whiteboard_event',
+          'action': 'update',
+          'payload': jsonEncode({
+            'elements': elements,
+            'appState': appState,
+            'version': version,
+          }),
         },
       );
       if (mounted) setState(() => error = null);
@@ -383,14 +394,17 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
                                   'simulatePressure': true,
                                   'lastCommittedPoint': null,
                                 });
+                                scene = WhiteboardParser.parseElements(
+                                  elements,
+                                );
                                 dirty = true;
                               }
                               stroke = null;
                             }),
                       child: CustomPaint(
-                        painter: _WhiteboardPainter(
-                          elements: elements,
-                          stroke: stroke,
+                        painter: WhiteboardPainter(
+                          elements: scene,
+                          pendingStroke: stroke,
                           scale: scale,
                         ),
                         size: Size.infinite,
@@ -412,58 +426,4 @@ class _TeacherLiveWhiteboardState extends State<TeacherLiveWhiteboard> {
       ),
     ],
   );
-}
-
-class _WhiteboardPainter extends CustomPainter {
-  _WhiteboardPainter({
-    required this.elements,
-    required this.stroke,
-    required this.scale,
-  });
-  final List<Map<String, dynamic>> elements;
-  final List<Offset>? stroke;
-  final double scale;
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(scale);
-    void draw(List<Offset> points, Color color, double width) {
-      if (points.length < 2) return;
-      final path = Path()..moveTo(points.first.dx, points.first.dy);
-      for (final p in points.skip(1)) {
-        path.lineTo(p.dx, p.dy);
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..strokeWidth = width
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    for (final e in elements) {
-      if (e['type'] != 'freedraw' || e['isDeleted'] == true) continue;
-      final points = (e['points'] as List? ?? [])
-          .whereType<List<dynamic>>()
-          .where((p) => p.length >= 2 && p[0] is num && p[1] is num)
-          .map(
-            (p) => Offset(
-              (p[0] as num).toDouble() + (e['x'] as num? ?? 0),
-              (p[1] as num).toDouble() + (e['y'] as num? ?? 0),
-            ),
-          )
-          .toList();
-      final hex = '${e['strokeColor'] ?? ''}'.replaceFirst('#', '');
-      draw(
-        points,
-        Color(int.tryParse('ff$hex', radix: 16) ?? 0xff202124),
-        (e['strokeWidth'] as num?)?.toDouble() ?? 2,
-      );
-    }
-    if (stroke != null) draw(stroke!, const Color(0xff202124), 2);
-  }
-
-  @override
-  bool shouldRepaint(covariant _WhiteboardPainter old) => true;
 }
