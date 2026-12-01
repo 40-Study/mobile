@@ -473,7 +473,11 @@ String conversationPreview(
   final content = last.content?.trim() ?? '';
   final text = content.isNotEmpty
       ? content
-      : last.attachmentCount > 0 || last.type != 'TEXT'
+      : last.isImageOnly
+      ? l10n.studentMsgPreviewImage
+      : last.attachmentCount > 0 || last.type == 'FILE'
+      ? l10n.studentMsgPreviewFile
+      : last.type != 'TEXT'
       ? l10n.studentMsgAttachment
       : l10n.studentMsgPreviewFallback;
   return last.senderId == viewerId ? l10n.studentMsgYou(text) : text;

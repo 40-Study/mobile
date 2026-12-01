@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/student/bloc/messages/conversation_chat_state.dart';
 import 'package:study/features/student/data/messages/message_models.dart';
 import 'package:study/features/student/data/messages/messages_realtime.dart';
 import 'package:study/features/student/data/messages/messages_repository.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 export 'package:study/features/student/bloc/messages/conversation_chat_state.dart';
 
@@ -22,7 +24,12 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
     this.typingIdle = const Duration(seconds: 4),
     this.typingThrottle = const Duration(seconds: 3),
     this.readDebounce = const Duration(milliseconds: 800),
-  }) : super(const ConversationChatState());
+    Future<bool> Function(Uri)? openUrl,
+  }) : _openUrl = openUrl ?? _launch,
+       super(const ConversationChatState());
+
+  static Future<bool> _launch(Uri uri) =>
+      launchUrl(uri, mode: LaunchMode.externalApplication);
 
   final MessagesRepository _repository;
   final MessagesRealtime _realtime;
@@ -33,6 +40,15 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
   final Duration typingIdle;
   final Duration typingThrottle;
   final Duration readDebounce;
+  final Future<bool> Function(Uri) _openUrl;
+
+  // Tệp đang tải lên theo khoá pending → huỷ được
+  final _uploads = <String, CancelToken>{};
+  int _attachmentSeq = 0;
+  Future<void>? _linkRefresh;
+  final _linkIds = <String>{};
+  // messageId → số lần tự làm mới link do thumbnail lỗi
+  final _linkTried = <String, int>{};
 
   final _subs = <StreamSubscription<Object?>>[];
   final _typingTimers = <String, Timer>{};
@@ -123,25 +139,245 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
     );
   }
 
+  /// Gửi [raw] kèm các tệp đã tải xong; chỉ có tệp thì [raw] được rỗng.
   Future<void> send(String raw) async {
     final text = raw.trim();
-    if (text.isEmpty || text.length > messageMaxLength) return;
+    final files = state.pendingAttachments;
+    if (text.length > messageMaxLength) return;
+    if (text.isEmpty && files.isEmpty) return;
+    // Còn tệp đang tải → chờ (nút gửi đã khoá)
+    if (state.uploadingAttachments) return;
     if (state.status != ConversationChatStatus.success || state.isBlocked) {
       return;
     }
     _stopTyping();
+    final attachments = [
+      for (final f in files)
+        MessageAttachment(
+          id: f.uploadId!,
+          fileName: f.fileName,
+          fileSize: f.fileSize,
+        ),
+    ];
     final local = ConversationMessage(
       id: 'local-${++_localSeq}',
       localId: 'local-$_localSeq',
       conversationId: conversationId,
       senderId: viewerId,
       senderName: viewerName,
+      type: attachments.isEmpty
+          ? 'TEXT'
+          : attachments.every((a) => a.isImage)
+          ? 'IMAGE'
+          : 'FILE',
       content: text,
+      attachments: attachments,
       createdAt: DateTime.now(),
       sendState: MessageSendState.sending,
     );
-    emit(state.copyWith(messages: [...state.messages, local]));
+    emit(
+      state.copyWith(
+        messages: [...state.messages, local],
+        pendingAttachments: const [],
+      ),
+    );
     await _deliver(local);
+  }
+
+  /// Thêm tệp vừa chọn: kiểm tra loại/kích thước phía client rồi tải lên ngay.
+  Future<void> addAttachment({
+    required String path,
+    required String fileName,
+    required int fileSize,
+  }) async {
+    if (state.status != ConversationChatStatus.success || state.isBlocked) {
+      return;
+    }
+    final rejected = validateAttachment(fileName, fileSize);
+    if (rejected != null) {
+      _reportFailure(ServerFailure(code: rejected));
+      return;
+    }
+    if (state.pendingAttachments.length >= messageMaxAttachments) {
+      _reportFailure(const ServerFailure(code: AttachmentErrorCodes.tooMany));
+      return;
+    }
+    final key = 'att-${++_attachmentSeq}';
+    final token = CancelToken();
+    _uploads[key] = token;
+    emit(
+      state.copyWith(
+        pendingAttachments: [
+          ...state.pendingAttachments,
+          PendingAttachment(key: key, fileName: fileName, fileSize: fileSize),
+        ],
+      ),
+    );
+    final result = await _repository.uploadAttachment(
+      path,
+      fileName,
+      cancelToken: token,
+    );
+    _uploads.remove(key);
+    if (isClosed || token.isCancelled) return;
+    if (!state.pendingAttachments.any((a) => a.key == key)) return;
+    result.when(
+      success: (upload) => emit(
+        state.copyWith(
+          pendingAttachments: [
+            for (final a in state.pendingAttachments)
+              a.key == key
+                  ? PendingAttachment(
+                      key: key,
+                      fileName: a.fileName,
+                      fileSize: upload.fileSize > 0
+                          ? upload.fileSize
+                          : a.fileSize,
+                      uploadId: upload.uploadId,
+                    )
+                  : a,
+          ],
+        ),
+      ),
+      failure: (f) {
+        _dropPending(key);
+        _reportFailure(f);
+      },
+    );
+  }
+
+  /// Bỏ tệp chờ gửi; đang tải thì cancel (server tự dọn sau 24 giờ).
+  void removeAttachment(String key) {
+    _uploads.remove(key)?.cancel();
+    _dropPending(key);
+  }
+
+  void _dropPending(String key) {
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        pendingAttachments: state.pendingAttachments
+            .where((a) => a.key != key)
+            .toList(),
+      ),
+    );
+  }
+
+  /// Tệp có link còn hạn (hết hạn → đọc lại tin); null = không lấy được.
+  Future<MessageAttachment?> freshAttachment(
+    String messageId,
+    String attachmentId,
+  ) async {
+    var att = _attachment(messageId, attachmentId);
+    if (att == null) return null;
+    if (att.isExpired()) {
+      await _refreshLinks(messageId);
+      att = _attachment(messageId, attachmentId);
+    }
+    if (att == null || att.safeUri == null || att.isExpired()) {
+      _reportFailure(
+        const ServerFailure(code: AttachmentErrorCodes.openFailed),
+      );
+      return null;
+    }
+    return att;
+  }
+
+  /// Mở tệp bằng app ngoài (https); lỗi thì lấy link mới và thử lại 1 lần.
+  Future<void> openAttachment(String messageId, String attachmentId) async {
+    if (state.openingAttachmentId != null) return;
+    if (_attachment(messageId, attachmentId) == null) return;
+    emit(state.copyWith(openingAttachmentId: () => attachmentId));
+    try {
+      var att = _attachment(messageId, attachmentId);
+      if (att != null && att.isExpired()) {
+        await _refreshLinks(messageId);
+        att = _attachment(messageId, attachmentId);
+      }
+      for (var attempt = 0; attempt < 2; attempt++) {
+        if (isClosed) return;
+        final uri = att?.safeUri;
+        if (uri == null) break;
+        try {
+          if (await _openUrl(uri)) return;
+        } catch (_) {
+          // Lỗi nền tảng: không đưa URL ký vào state/log
+        }
+        if (attempt == 0) {
+          await _refreshLinks(messageId);
+          att = _attachment(messageId, attachmentId);
+        }
+      }
+      _reportFailure(
+        const ServerFailure(code: AttachmentErrorCodes.openFailed),
+      );
+    } finally {
+      if (!isClosed) emit(state.copyWith(openingAttachmentId: () => null));
+    }
+  }
+
+  MessageAttachment? _attachment(String messageId, String attachmentId) {
+    final msg = _find(messageId);
+    if (msg == null || msg.isLocal) return null;
+    for (final a in msg.attachments) {
+      if (a.id == attachmentId) return a;
+    }
+    return null;
+  }
+
+  /// Thumbnail lỗi (thường do link hết hạn) → lấy link mới, có chặn lặp.
+  Future<void> refreshExpiredLinks(String messageId) async {
+    final msg = _find(messageId);
+    if (msg == null || msg.isLocal || msg.attachments.isEmpty) return;
+    // Tối đa 2 lần/tin: link mới vẫn lỗi (vd storage lỗi) thì dừng, không lặp
+    final tried = _linkTried[messageId] ?? 0;
+    if (tried >= 2) return;
+    _linkTried[messageId] = tried + 1;
+    await _refreshLinks(messageId);
+  }
+
+  // Link presigned 15 phút: đọc lại các trang đã tải tới khi gặp đủ tin cần;
+  // gom id của mọi lời gọi đồng thời vào 1 vòng fetch.
+  Future<void> _refreshLinks(String messageId) {
+    _linkIds.add(messageId);
+    return _linkRefresh ??= _fetchLinks().whenComplete(
+      () => _linkRefresh = null,
+    );
+  }
+
+  Future<void> _fetchLinks() async {
+    while (_linkIds.isNotEmpty && !isClosed) {
+      final wanted = Set.of(_linkIds);
+      _linkIds.removeAll(wanted);
+      // +1: tin mới tới làm tin cũ trôi sang trang sau
+      final pages = (state.page < 1 ? 1 : state.page) + 1;
+      for (var page = 1; page <= pages && wanted.isNotEmpty; page++) {
+        final result = await _repository.listMessages(
+          conversationId,
+          page: page,
+        );
+        if (isClosed) return;
+        final items = result.valueOrNull?.items;
+        if (items == null || items.isEmpty) break;
+        final fresh = {
+          for (final m in items)
+            if (m.attachments.isNotEmpty) m.id: m.attachments,
+        };
+        if (fresh.isNotEmpty) {
+          emit(
+            state.copyWith(
+              messages: [
+                for (final m in state.messages)
+                  !m.isLocal && fresh[m.id] != null
+                      ? m.copyWith(attachments: fresh[m.id])
+                      : m,
+              ],
+            ),
+          );
+        }
+        wanted.removeAll(items.map((m) => m.id));
+      }
+    }
   }
 
   /// Gửi lại tin lỗi.
@@ -156,7 +392,11 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
   /// Bỏ tin lỗi khỏi danh sách.
   void discardFailed(String localId) {
     final local = _findLocal(localId);
-    if (local == null || local.sendState != MessageSendState.failed) return;
+    if (local == null ||
+        (local.sendState != MessageSendState.failed &&
+            local.sendState != MessageSendState.rejected)) {
+      return;
+    }
     emit(
       state.copyWith(
         messages: state.messages.where((m) => m.localId != localId).toList(),
@@ -169,6 +409,7 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
     final result = await _repository.sendMessage(
       conversationId,
       local.content ?? '',
+      attachmentIds: [for (final a in local.attachments) a.id],
     );
     if (isClosed) return;
     result.when(
@@ -177,11 +418,29 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
         emit(state.copyWith(messages: mergeMessages(rest, [server])));
       },
       failure: (f) {
+        final code = f is ServerFailure ? f.code : null;
+        // Tệp đã gắn vào tin (vd timeout nhưng server đã tạo) → tin đã gửi
+        if (code == AttachmentErrorCodes.alreadyUsed) {
+          emit(
+            state.copyWith(
+              messages: state.messages
+                  .where((m) => m.localId != localId)
+                  .toList(),
+            ),
+          );
+          unawaited(_resync());
+          return;
+        }
         final current = _findLocal(localId);
         if (current != null) {
           _replaceLocal(
             localId,
-            current.copyWith(sendState: MessageSendState.failed),
+            current.copyWith(
+              // Upload hết hạn/không còn → gửi lại vô ích
+              sendState: code == AttachmentErrorCodes.notFound
+                  ? MessageSendState.rejected
+                  : MessageSendState.failed,
+            ),
           );
         }
         _reportFailure(f);
@@ -315,6 +574,8 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
   // Bị gỡ khỏi hội thoại → client đã bỏ kênh, báo không còn truy cập
   void _onDenied(String id) {
     if (isClosed || id != conversationId) return;
+    // unwatch để isOpen() hết true (client đã bỏ kênh → no-op phía socket)
+    if (_watching) _realtime.unwatch(conversationId);
     _watching = false;
     _stopTyping();
     emit(
@@ -363,6 +624,9 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
             typingNames: isBlocked ? const {} : null,
           ),
         );
+      // Kênh cá nhân: màn chat đã có gói đầy đủ ở kênh hội thoại
+      case ChatConversationActivity() || ChatConversationCreated():
+        return;
     }
   }
 
@@ -532,6 +796,10 @@ class ConversationChatCubit extends Cubit<ConversationChatState> {
 
   @override
   Future<void> close() async {
+    for (final t in _uploads.values) {
+      t.cancel();
+    }
+    _uploads.clear();
     _stopTyping();
     _readTimer?.cancel();
     for (final t in _typingTimers.values) {

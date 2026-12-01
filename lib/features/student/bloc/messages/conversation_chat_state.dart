@@ -5,6 +5,32 @@ import 'package:study/features/student/data/messages/message_models.dart';
 
 enum ConversationChatStatus { initial, loading, success, failure }
 
+/// Tệp đã chọn ở ô nhập, chờ gửi kèm tin.
+@immutable
+class PendingAttachment extends Equatable {
+  const PendingAttachment({
+    required this.key,
+    required this.fileName,
+    required this.fileSize,
+    this.uploadId,
+  });
+
+  /// Khoá phía client (ổn định khi đang tải).
+  final String key;
+  final String fileName;
+  final int fileSize;
+
+  /// Có khi đã tải lên xong; null = đang tải.
+  final String? uploadId;
+
+  bool get isUploading => uploadId == null;
+
+  bool get isImage => MessageAttachment(id: key, fileName: fileName).isImage;
+
+  @override
+  List<Object?> get props => [key, fileName, fileSize, uploadId];
+}
+
 @immutable
 class ConversationChatState extends Equatable {
   const ConversationChatState({
@@ -20,6 +46,8 @@ class ConversationChatState extends Equatable {
     this.busyIds = const {},
     this.actionFailure,
     this.actionSerial = 0,
+    this.pendingAttachments = const [],
+    this.openingAttachmentId,
   });
 
   final ConversationChatStatus status;
@@ -43,6 +71,14 @@ class ConversationChatState extends Equatable {
   final Failure? actionFailure;
   final int actionSerial;
 
+  /// Tệp chờ gửi (đang tải hoặc đã tải xong).
+  final List<PendingAttachment> pendingAttachments;
+
+  /// Tệp đang lấy link/mở → chặn bấm lặp.
+  final String? openingAttachmentId;
+
+  bool get uploadingAttachments => pendingAttachments.any((a) => a.isUploading);
+
   /// Tin ghim mới nhất trong phần đã tải.
   ConversationMessage? get pinnedMessage {
     for (final m in messages.reversed) {
@@ -64,6 +100,8 @@ class ConversationChatState extends Equatable {
     Set<String>? busyIds,
     Failure? Function()? actionFailure,
     int? actionSerial,
+    List<PendingAttachment>? pendingAttachments,
+    String? Function()? openingAttachmentId,
   }) => ConversationChatState(
     status: status ?? this.status,
     conversation: conversation != null ? conversation() : this.conversation,
@@ -79,6 +117,12 @@ class ConversationChatState extends Equatable {
     busyIds: busyIds != null ? Set.unmodifiable(busyIds) : this.busyIds,
     actionFailure: actionFailure != null ? actionFailure() : this.actionFailure,
     actionSerial: actionSerial ?? this.actionSerial,
+    pendingAttachments: pendingAttachments != null
+        ? List.unmodifiable(pendingAttachments)
+        : this.pendingAttachments,
+    openingAttachmentId: openingAttachmentId != null
+        ? openingAttachmentId()
+        : this.openingAttachmentId,
   );
 
   @override
@@ -95,6 +139,8 @@ class ConversationChatState extends Equatable {
     Set.of(busyIds),
     actionFailure,
     actionSerial,
+    List.of(pendingAttachments),
+    openingAttachmentId,
   ];
 }
 

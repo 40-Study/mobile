@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_radius.dart';
 import 'package:study/widgets/cached_avatar.dart';
+import 'package:study/widgets/chat/chat_attachments.dart';
 
 /// Trạng thái gửi hiển thị dưới bong bóng.
 enum ChatBubbleStatus { sent, sending, failed }
@@ -38,6 +39,11 @@ class ChatBubble extends StatelessWidget {
     this.onLongPress,
     this.onRetry,
     this.onReactionTap,
+    this.attachments = const [],
+    this.onAttachmentTap,
+    this.openingAttachmentId,
+    this.failedText,
+    this.onImageError,
   });
 
   final String text;
@@ -60,6 +66,15 @@ class ChatBubble extends StatelessWidget {
   /// Chạm tin lỗi để gửi lại.
   final VoidCallback? onRetry;
   final ValueChanged<String>? onReactionTap;
+
+  /// Ảnh/tệp đính kèm; [text] rỗng thì chỉ hiện tệp.
+  final List<ChatAttachmentView> attachments;
+  final ValueChanged<String>? onAttachmentTap;
+  final String? openingAttachmentId;
+
+  /// Thay câu "chạm để gửi lại" khi lỗi không gửi lại được.
+  final String? failedText;
+  final ValueChanged<String>? onImageError;
 
   @override
   Widget build(BuildContext context) {
@@ -103,12 +118,24 @@ class ChatBubble extends StatelessWidget {
                 style: tt.bodySmall?.copyWith(color: fg.withValues(alpha: 0.8)),
               ),
             ),
-          Text(
-            text,
-            style: tt.bodyMedium?.copyWith(
-              color: failed ? cs.onErrorContainer : fg,
+          if (attachments.isNotEmpty)
+            ChatBubbleAttachments(
+              attachments: attachments,
+              foreground: failed ? cs.onErrorContainer : fg,
+              onTap: onAttachmentTap,
+              openingId: openingAttachmentId,
+              onImageError: onImageError,
             ),
-          ),
+          if (text.isNotEmpty || attachments.isEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: attachments.isEmpty ? 0 : 4),
+              child: Text(
+                text,
+                style: tt.bodyMedium?.copyWith(
+                  color: failed ? cs.onErrorContainer : fg,
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -161,7 +188,7 @@ class ChatBubble extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              l10n.studentMsgSendFailed,
+              failedText ?? l10n.studentMsgSendFailed,
               style: tt.labelSmall?.copyWith(color: cs.error),
             ),
           )

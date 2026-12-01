@@ -46,7 +46,17 @@ abstract class MessagesApiClient {
     @Query('limit') int? limit,
   });
 
-  /// Body `{content, type}`; 403 ERR_CONVERSATION_BLOCKED khi DM bị chặn
+  /// multipart `file` (≤ 4 MB) → 201 `{upload_id, file_name, mime_type, ...}`;
+  /// 400 ATTACHMENT_FILE_REQUIRED/ATTACHMENT_TYPE_NOT_ALLOWED, 413 ATTACHMENT_TOO_LARGE
+  @POST('/api/attachments/upload')
+  @MultiPart()
+  Future<HttpResponse<dynamic>> uploadAttachment(
+    @Part(name: 'file') MultipartFile file, {
+    @CancelRequest() CancelToken? cancelToken,
+  });
+
+  /// Body `{content, type}` hoặc `{content?, attachments: [upload_id]}`;
+  /// 403 ERR_CONVERSATION_BLOCKED khi DM bị chặn
   @POST('/api/conversations/{id}/messages')
   Future<HttpResponse<dynamic>> sendMessage(
     @Path('id') String id,
@@ -86,6 +96,7 @@ abstract class MessagesApiClient {
     @Body() Map<String, dynamic> body,
   );
 
+  /// [emoji] đã `Uri.encodeComponent`: Retrofit chèn thô vào path
   @DELETE('/api/conversations/{id}/messages/{messageId}/reactions/{emoji}')
   Future<HttpResponse<dynamic>> removeReaction(
     @Path('id') String id,

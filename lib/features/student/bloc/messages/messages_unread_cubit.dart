@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:study/features/student/data/messages/message_models.dart';
 import 'package:study/features/student/data/messages/messages_realtime.dart';
 import 'package:study/features/student/data/messages/messages_repository.dart';
 
@@ -19,7 +18,8 @@ class MessagesUnreadState extends Equatable {
 }
 
 /// Badge tin chưa đọc (M4): `/messages/unread` + realtime.
-/// Theo dõi kênh các hội thoại gần đây để biết tin mới ngay cả khi không mở màn tin nhắn.
+/// Tin mới / hội thoại mới tới qua kênh cá nhân `user:<id>` (server tự đăng ký)
+/// nên không cần đăng ký từng `conversation:<id>`.
 class MessagesUnreadCubit extends Cubit<MessagesUnreadState> {
   MessagesUnreadCubit(
     this._repository,
@@ -33,7 +33,6 @@ class MessagesUnreadCubit extends Cubit<MessagesUnreadState> {
   final Duration debounce;
   final Duration pollInterval;
 
-  final _watched = <String>{};
   final _subs = <StreamSubscription<Object?>>[];
   Timer? _debounceTimer;
   Timer? _pollTimer;
@@ -48,23 +47,24 @@ class MessagesUnreadCubit extends Cubit<MessagesUnreadState> {
     _subs
       ..add(
         _realtime.events.listen((e) {
-          if (e is ChatMessageCreated || e is ChatMessageDeleted) {
-            _scheduleRefresh();
+          switch (e) {
+            // Số chưa đọc do server đếm → chỉ cần làm mới (có debounce)
+            case ChatConversationActivity() ||
+                ChatConversationCreated() ||
+                ChatMessageCreated() ||
+                ChatMessageDeleted():
+              _scheduleRefresh();
+            default:
+              break;
           }
         }),
       )
-      // Nối (lại)/mở app lại → bắt kịp hội thoại mới + số chưa đọc
-      ..add(
-        _realtime.connected.listen((_) {
-          _scheduleRefresh();
-          unawaited(_watchRecent());
-        }),
-      )
-      ..add(_repository.readMarks.listen((_) => _scheduleRefresh()))
-      ..add(_realtime.deniedConversations.listen(_watched.remove));
-    // Poll định kỳ kể cả khi WS đang nối: hội thoại mới chưa watch không có sự kiện
+      // Nối (lại)/mở app lại → bắt kịp số chưa đọc
+      ..add(_realtime.connected.listen((_) => _scheduleRefresh()))
+      ..add(_repository.readMarks.listen((_) => _scheduleRefresh()));
+    // Poll dự phòng: xoá tin không có event ở kênh cá nhân
     _pollTimer = Timer.periodic(pollInterval, (_) => unawaited(refresh()));
-    await Future.wait([refresh(), _watchRecent()]);
+    await refresh();
   }
 
   Future<void> refresh() async {
@@ -73,24 +73,12 @@ class MessagesUnreadCubit extends Cubit<MessagesUnreadState> {
     if (isClosed || request != _request) return;
     final summary = result.valueOrNull;
     if (summary == null) return;
-    // Có hội thoại chưa đọc mà chưa watch (mới tạo / ngoài trang 1) → watch luôn
-    for (final id in summary.byConversation.keys) {
-      if (_watched.add(id)) _realtime.watch(id);
-    }
     emit(
       MessagesUnreadState(
         total: summary.total,
         byConversation: Map.unmodifiable(summary.byConversation),
       ),
     );
-  }
-
-  Future<void> _watchRecent() async {
-    final result = await _repository.listConversations();
-    if (isClosed) return;
-    for (final c in result.valueOrNull?.items ?? const <Conversation>[]) {
-      if (_watched.add(c.id)) _realtime.watch(c.id);
-    }
   }
 
   void _scheduleRefresh() {
@@ -105,10 +93,6 @@ class MessagesUnreadCubit extends Cubit<MessagesUnreadState> {
     for (final s in _subs) {
       await s.cancel();
     }
-    for (final id in _watched) {
-      _realtime.unwatch(id);
-    }
-    _watched.clear();
     return super.close();
   }
 }

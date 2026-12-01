@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:study/features/student/bloc/messages/conversation_chat_cubit.dart';
 import 'package:study/features/student/data/messages/message_models.dart';
 import 'package:study/features/student/data/messages/messages_realtime.dart';
@@ -96,6 +101,7 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
     if (_editingId == null) _drafts.write(_conversationId, _composer.text);
     _lifecycle.dispose();
     _composer.dispose();
+    _clearPickerCache();
     super.dispose();
   }
 
@@ -124,6 +130,113 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
     }
     _drafts.write(_conversationId, '');
     cubit.send(text);
+  }
+
+  Future<void> _pickAttachments() async {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<ConversationChatCubit>();
+    final source = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.image_outlined),
+              title: Text(l10n.studentMsgAttachImage),
+              onTap: () => Navigator.pop(ctx, 'image'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.insert_drive_file_outlined),
+              title: Text(l10n.studentMsgAttachFile),
+              onTap: () => Navigator.pop(ctx, 'file'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || source == null) return;
+    final picked = <({String path, String name, int size})>[];
+    try {
+      if (source == 'image') {
+        // Nén về JPEG ≤ 2048px để vừa giới hạn 4 MB (HEIC → JPEG)
+        final images = await ImagePicker().pickMultiImage(
+          maxWidth: 2048,
+          maxHeight: 2048,
+          imageQuality: 85,
+        );
+        for (final x in images) {
+          picked.add((path: x.path, name: x.name, size: await x.length()));
+        }
+      } else {
+        final result = await FilePicker.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: attachmentAllowedExtensions.toList(),
+          allowMultiple: true,
+        );
+        for (final f in result?.files ?? const <PlatformFile>[]) {
+          final path = f.path;
+          if (path != null) {
+            picked.add((path: path, name: f.name, size: f.size));
+          }
+        }
+      }
+    } catch (_) {
+      if (mounted) _snack(l10n.studentMsgAttachUnreadable);
+      return;
+    }
+    if (!mounted) return;
+    for (final f in picked) {
+      // Upload song song; xong/huỷ thì xoá bản tạm picker tạo ra
+      unawaited(
+        cubit
+            .addAttachment(path: f.path, fileName: f.name, fileSize: f.size)
+            .whenComplete(() => _deleteTemp(f.path)),
+      );
+    }
+  }
+
+  // Dọn cache file_picker khi rời màn chat (best effort, không tạo Timer)
+  static void _clearPickerCache() {
+    try {
+      unawaited(
+        FilePicker.clearTemporaryFiles().then<void>(
+          (_) {},
+          onError: (Object _) {},
+        ),
+      );
+    } catch (_) {}
+  }
+
+  // Chỉ xoá file trong thư mục tạm của app (không đụng file gốc của user)
+  static Future<void> _deleteTemp(String path) async {
+    try {
+      if (!path.startsWith(Directory.systemTemp.path)) return;
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } catch (_) {
+      // Best effort
+    }
+  }
+
+  Future<void> _onAttachmentTap(
+    ConversationMessage m,
+    MessageAttachment a,
+  ) async {
+    final cubit = context.read<ConversationChatCubit>();
+    if (!a.isImage) {
+      await cubit.openAttachment(m.id, a.id);
+      return;
+    }
+    final fresh = await cubit.freshAttachment(m.id, a.id);
+    final uri = fresh?.safeUri;
+    if (!mounted || uri == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChatImageViewerPage(url: uri, title: fresh!.fileName),
+      ),
+    );
   }
 
   void _startEdit(ConversationMessage m) {
@@ -234,11 +347,13 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Icon(Icons.refresh),
-              title: Text(l10n.studentMsgRetry),
-              onTap: () => Navigator.pop(ctx, 'retry'),
-            ),
+            // Tệp không còn → gửi lại vô ích, chỉ cho bỏ
+            if (m.sendState == MessageSendState.failed)
+              ListTile(
+                leading: const Icon(Icons.refresh),
+                title: Text(l10n.studentMsgRetry),
+                onTap: () => Navigator.pop(ctx, 'retry'),
+              ),
             ListTile(
               leading: const Icon(Icons.delete_outline),
               title: Text(l10n.studentMsgDiscard),
@@ -348,6 +463,18 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
           maxLength: messageMaxLength,
           editing: _editingId != null,
           onCancelEdit: _cancelEdit,
+          onAttach: _pickAttachments,
+          onRemoveAttachment: cubit.removeAttachment,
+          attachments: [
+            for (final a in state.pendingAttachments)
+              ChatComposerAttachment(
+                id: a.key,
+                name: a.fileName,
+                sizeBytes: a.fileSize,
+                isImage: a.isImage,
+                uploading: a.isUploading,
+              ),
+          ],
         ),
       ],
     );
@@ -388,6 +515,7 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
               item,
               showSender: isGroup && firstOfGroup,
               blocked: state.isBlocked,
+              openingAttachmentId: state.openingAttachmentId,
             ),
           };
         },
@@ -399,15 +527,37 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
     ConversationMessage m, {
     required bool showSender,
     required bool blocked,
+    String? openingAttachmentId,
   }) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<ConversationChatCubit>();
     final mine = m.senderId == widget.viewerId;
     final content = (m.content ?? '').trim();
-    final failed = m.sendState == MessageSendState.failed;
+    final rejected = m.sendState == MessageSendState.rejected;
+    final failed = m.sendState == MessageSendState.failed || rejected;
     return ChatBubble(
       key: Key('message-${m.localId ?? m.id}'),
-      text: content.isNotEmpty ? content : l10n.studentMsgAttachment,
+      text: content.isNotEmpty || m.attachments.isNotEmpty
+          ? content
+          : l10n.studentMsgAttachment,
+      attachments: [
+        for (final a in m.attachments)
+          ChatAttachmentView(
+            id: a.id,
+            name: a.fileName,
+            sizeBytes: a.fileSize,
+            isImage: a.isImage,
+            imageUrl: a.safeUri,
+          ),
+      ],
+      openingAttachmentId: openingAttachmentId,
+      onAttachmentTap: m.isLocal
+          ? null
+          : (id) {
+              for (final a in m.attachments) {
+                if (a.id == id) _onAttachmentTap(m, a);
+              }
+            },
       isMine: mine,
       senderName: m.senderDisplayName,
       avatarUrl: m.senderAvatar,
@@ -415,7 +565,8 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
       time: m.createdAt,
       status: switch (m.sendState) {
         MessageSendState.sending => ChatBubbleStatus.sending,
-        MessageSendState.failed => ChatBubbleStatus.failed,
+        MessageSendState.failed ||
+        MessageSendState.rejected => ChatBubbleStatus.failed,
         MessageSendState.sent => ChatBubbleStatus.sent,
       },
       edited: m.isEdited,
@@ -432,6 +583,8 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
       onReactionTap: m.isLocal || blocked
           ? null
           : (e) => cubit.toggleReaction(m.id, e),
+      failedText: rejected ? l10n.studentMsgAttachGone : null,
+      onImageError: m.isLocal ? null : (_) => cubit.refreshExpiredLinks(m.id),
       onRetry: failed ? () => _showFailedActions(m) : null,
       onLongPress: m.isLocal
           ? (failed ? () => _showFailedActions(m) : null)

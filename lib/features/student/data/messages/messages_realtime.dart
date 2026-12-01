@@ -83,6 +83,65 @@ final class ChatBlockedChanged extends ChatRealtimeEvent {
   List<Object?> get props => [conversationId, isBlocked];
 }
 
+/// Gói nhẹ `conversation_new_message` ở kênh cá nhân: có tin mới
+/// (kể cả hội thoại chưa mở). Không bao giờ là tin của chính mình.
+final class ChatConversationActivity extends ChatRealtimeEvent {
+  const ChatConversationActivity(
+    super.conversationId, {
+    required this.messageId,
+    this.senderId,
+    this.senderName = '',
+    this.type = 'TEXT',
+    this.preview = '',
+    this.isMuted = false,
+    this.createdAt,
+    this.attachmentCount = 0,
+  });
+
+  final String messageId;
+  final String? senderId;
+  final String senderName;
+  final String type;
+
+  /// Nội dung đã cắt (≤ 100 ký tự + `…`); rỗng với tin chỉ có tệp.
+  final String preview;
+
+  /// Người nhận (mình) đã tắt tiếng hội thoại.
+  final bool isMuted;
+  final DateTime? createdAt;
+  final int attachmentCount;
+
+  /// Bản tin rút gọn để làm `last_message` của danh sách.
+  ConversationMessage toPreviewMessage() => ConversationMessage(
+    id: messageId,
+    conversationId: conversationId,
+    senderId: senderId,
+    senderName: senderName,
+    type: type,
+    content: preview,
+    attachmentCount: attachmentCount,
+    createdAt: createdAt,
+  );
+
+  @override
+  List<Object?> get props => [
+    conversationId,
+    messageId,
+    senderId,
+    senderName,
+    type,
+    preview,
+    isMuted,
+    createdAt,
+    attachmentCount,
+  ];
+}
+
+/// `conversation_created` ở kênh cá nhân: người khác vừa mở DM mới với mình.
+final class ChatConversationCreated extends ChatRealtimeEvent {
+  const ChatConversationCreated(super.conversationId);
+}
+
 String? _id(Object? raw) =>
     raw is String && raw.trim().isNotEmpty ? raw.trim() : null;
 
@@ -131,16 +190,47 @@ ChatRealtimeEvent? parseChatRealtimeEvent(RealtimeEvent event) {
       final conv = _id(p['conversation_id']);
       if (conv == null) return null;
       return ChatBlockedChanged(conv, isBlocked: p['is_blocked'] == true);
+    case RealtimeEvents.conversationNewMessage:
+      final conv = _id(p['conversation_id']);
+      final msg = _id(p['message_id']);
+      if (conv == null || msg == null) return null;
+      final count = p['attachment_count'];
+      final created = p['created_at'];
+      return ChatConversationActivity(
+        conv,
+        messageId: msg,
+        senderId: _id(p['sender_id']),
+        senderName: _id(p['sender_name']) ?? '',
+        type: _id(p['type']) ?? 'TEXT',
+        preview: p['preview'] is String ? p['preview'] as String : '',
+        isMuted: p['is_muted'] == true,
+        createdAt: created is String
+            ? DateTime.tryParse(created)?.toLocal()
+            : null,
+        attachmentCount: count is num ? count.toInt() : 0,
+      );
+    case RealtimeEvents.conversationCreated:
+      final conv = _id(p['conversation_id']);
+      return conv == null ? null : ChatConversationCreated(conv);
     default:
       return null;
   }
 }
 
-/// Lớp mỏng trên [RealtimeClient] cho tin nhắn: kênh `conversation:<id>`.
+/// Lớp mỏng trên [RealtimeClient] cho tin nhắn.
+/// - Kênh cá nhân `user:<id>` (server tự đăng ký): [ChatConversationActivity],
+///   [ChatConversationCreated] → danh sách + badge.
+/// - `conversation:<id>`: chỉ màn chat đang mở gọi [watch] (tin đầy đủ).
 class MessagesRealtime {
   MessagesRealtime(this._client);
 
   final RealtimeClient _client;
+
+  // Số màn chat đang mở theo hội thoại (watch/unwatch)
+  final _open = <String, int>{};
+
+  /// Hội thoại đang mở ở màn chat (không tăng chưa đọc khi có tin mới).
+  bool isOpen(String conversationId) => (_open[conversationId] ?? 0) > 0;
 
   static String channelOf(String conversationId) =>
       'conversation:$conversationId';
@@ -161,12 +251,20 @@ class MessagesRealtime {
   bool get isConnected => _client.status == RealtimeStatus.connected;
 
   void watch(String conversationId) {
+    _open[conversationId] = (_open[conversationId] ?? 0) + 1;
     _client.connect();
     _client.subscribe(channelOf(conversationId));
   }
 
-  void unwatch(String conversationId) =>
-      _client.unsubscribe(channelOf(conversationId));
+  void unwatch(String conversationId) {
+    final n = (_open[conversationId] ?? 0) - 1;
+    if (n <= 0) {
+      _open.remove(conversationId);
+    } else {
+      _open[conversationId] = n;
+    }
+    _client.unsubscribe(channelOf(conversationId));
+  }
 
   /// Server tự gắn user_id/user_name; chỉ gửi khi đã subscribe kênh.
   bool sendTyping(String conversationId, {required bool isTyping}) =>

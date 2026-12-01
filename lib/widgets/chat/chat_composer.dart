@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_radius.dart';
+import 'package:study/widgets/chat/chat_attachments.dart';
 
 /// Ô nhập chat dùng chung: giữ nháp qua [initialText]/[onChanged],
 /// chế độ sửa tin ([editing]), khoá khi [enabled] = false.
@@ -16,6 +17,9 @@ class ChatComposer extends StatefulWidget {
     this.editing = false,
     this.onCancelEdit,
     this.controller,
+    this.onAttach,
+    this.attachments = const [],
+    this.onRemoveAttachment,
   });
 
   /// Nhận text đã trim; composer tự xoá ô sau khi gọi.
@@ -32,6 +36,13 @@ class ChatComposer extends StatefulWidget {
 
   /// Truyền vào khi màn cần đặt text (vd bắt đầu sửa tin).
   final TextEditingController? controller;
+
+  /// Null → ẩn nút đính kèm.
+  final VoidCallback? onAttach;
+
+  /// Tệp chờ gửi; có tệp đã tải xong thì gửi được khi ô chữ trống.
+  final List<ChatComposerAttachment> attachments;
+  final ValueChanged<String>? onRemoveAttachment;
 
   @override
   State<ChatComposer> createState() => _ChatComposerState();
@@ -59,11 +70,17 @@ class _ChatComposerState extends State<ChatComposer> {
     super.dispose();
   }
 
+  bool get _uploading => widget.attachments.any((a) => a.uploading);
+
+  bool _canSend(String text) =>
+      widget.enabled &&
+      text.length <= widget.maxLength &&
+      !_uploading &&
+      (text.isNotEmpty || (!widget.editing && widget.attachments.isNotEmpty));
+
   void _submit() {
     final text = _controller.text.trim();
-    if (text.isEmpty || text.length > widget.maxLength || !widget.enabled) {
-      return;
-    }
+    if (!_canSend(text)) return;
     // Clear trước để onSend có thể đặt lại text (vd khôi phục nháp sau khi sửa)
     _controller.clear();
     widget.onChanged?.call('');
@@ -99,7 +116,8 @@ class _ChatComposerState extends State<ChatComposer> {
     }
     final text = _controller.text.trim();
     final tooLong = text.length > widget.maxLength;
-    final canSend = widget.enabled && text.isNotEmpty && !tooLong;
+    final canSend = _canSend(text);
+    final showAttach = widget.onAttach != null && !widget.editing;
     return SafeArea(
       top: false,
       child: Container(
@@ -129,9 +147,21 @@ class _ChatComposerState extends State<ChatComposer> {
                   ),
                 ],
               ),
+            if (widget.attachments.isNotEmpty && !widget.editing)
+              ChatPendingAttachments(
+                attachments: widget.attachments,
+                onRemove: widget.onRemoveAttachment,
+              ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                if (showAttach)
+                  IconButton(
+                    key: const Key('chat-attach'),
+                    tooltip: l10n.studentMsgAttach,
+                    onPressed: widget.enabled ? widget.onAttach : null,
+                    icon: Icon(Icons.attach_file, color: cs.onSurfaceVariant),
+                  ),
                 Expanded(
                   child: TextField(
                     controller: _controller,
