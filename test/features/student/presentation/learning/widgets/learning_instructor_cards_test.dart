@@ -8,14 +8,14 @@ import 'package:study/features/student/presentation/learning/widgets/learning_ca
 import 'package:study/features/student/presentation/learning/widgets/recent_learning_item.dart';
 
 void main() {
-  final sampleEnrollment = EnrollmentModel(
+  final sampleEnrollment = const EnrollmentModel(
     id: 'enroll-1',
     courseId: 'course-1',
     userId: 'user-1',
     progressPercentage: 50.0,
     completedLessons: 2,
     totalLessons: 6,
-    course: const CourseModel(
+    course: CourseModel(
       id: 'course-1',
       title: 'Khóa học Flutter nâng cao',
       categoryName: 'Mobile',
@@ -24,14 +24,14 @@ void main() {
     ),
   );
 
-  final sampleEnrollmentNoInstructor = EnrollmentModel(
+  final sampleEnrollmentNoInstructor = const EnrollmentModel(
     id: 'enroll-2',
     courseId: 'course-2',
     userId: 'user-1',
     progressPercentage: 20.0,
     completedLessons: 1,
     totalLessons: 5,
-    course: const CourseModel(
+    course: CourseModel(
       id: 'course-2',
       title: 'Khóa học Python căn bản',
       categoryName: 'Data',
@@ -46,6 +46,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: SizedBox(
               height: 240,
@@ -78,6 +81,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: SizedBox(
               height: 240,
@@ -153,6 +159,9 @@ void main() {
     testWidgets('hiển thị avatar và tên giảng viên đầy đủ', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: CourseCard(enrollment: sampleEnrollment, onTap: () {}),
           ),
@@ -168,6 +177,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: CourseCard(
               enrollment: sampleEnrollmentNoInstructor,
@@ -186,6 +198,9 @@ void main() {
     testWidgets('hiển thị tên giảng viên trong dòng thông tin', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: RecentLearningItem(
               enrollment: sampleEnrollment,
@@ -203,6 +218,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           home: Scaffold(
             body: RecentLearningItem(
               enrollment: sampleEnrollmentNoInstructor,

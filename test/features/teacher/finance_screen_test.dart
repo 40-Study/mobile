@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
 
@@ -31,7 +32,14 @@ void main() {
     tester,
   ) async {
     final api = _WalletApi();
-    await tester.pumpWidget(MaterialApp(home: TeacherEarningsScreen(api: api)));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: TeacherEarningsScreen(api: api),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Rút tiền'), 300);
     await tester.tap(find.text('Rút tiền'));

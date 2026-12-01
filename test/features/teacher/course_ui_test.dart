@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
 import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
@@ -33,6 +34,10 @@ void main() {
     final pending = Completer<String>(), input = TextEditingController();
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) {
@@ -73,7 +78,12 @@ void main() {
     (tester) async {
       final api = _Api();
       await tester.pumpWidget(
-        MaterialApp(home: TeacherCoursesScreen(api: api)),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherCoursesScreen(api: api),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Khóa học đầu tiên của bạn'), findsOneWidget);
@@ -91,7 +101,12 @@ void main() {
     (tester) async {
       final api = _Api();
       await tester.pumpWidget(
-        MaterialApp(home: TeacherCoursesScreen(api: api)),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherCoursesScreen(api: api),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thu nhập cá nhân'));
@@ -110,6 +125,10 @@ void main() {
       final pending = Completer<String>();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) {

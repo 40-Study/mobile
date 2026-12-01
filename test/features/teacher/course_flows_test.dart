@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
@@ -117,7 +118,14 @@ void main() {
     tester,
   ) async {
     final api = _Api();
-    await tester.pumpWidget(MaterialApp(home: TeacherCoursesScreen(api: api)));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: TeacherCoursesScreen(api: api),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Khóa riêng'), findsOneWidget);
     expect(api.calls.first.path, '/courses/mine');
@@ -135,6 +143,10 @@ void main() {
     final api = _Api()..emptyLesson = true;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
       ),
     );
@@ -153,6 +165,10 @@ void main() {
       final api = _Api()..status = 'pending_review';
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
         ),
       );
@@ -187,6 +203,10 @@ void main() {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: CourseMetadataEditor(
             api: api,
             course: {
@@ -223,6 +243,10 @@ void main() {
     final api = _Api();
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherCourseOutlineScreen(
           api: api,
           courseId: 'course',
@@ -246,6 +270,10 @@ void main() {
         ..failWrites = true;
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: TeacherLessonContentsScreen(
             api: api,
             courseId: 'course',
@@ -283,6 +311,10 @@ void main() {
     final api = _Api();
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

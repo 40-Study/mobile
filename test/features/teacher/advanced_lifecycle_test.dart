@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_discussions_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
 
@@ -27,6 +28,10 @@ void main() {
     final api = _PendingMessageApi();
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherConversationScreen(
           api: api,
           conversationId: 'conversation',
@@ -40,7 +45,12 @@ void main() {
     await tester.pump();
     expect(api.sent, 1);
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: Text('Đã rời'))),
+      const MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: Scaffold(body: Text('Đã rời')),
+      ),
     );
     api.send.complete({
       'data': {'id': 'message', 'content': 'Bài tập tuần này'},
@@ -54,7 +64,12 @@ void main() {
     'closing discussion composer preserves route lifecycle during animation',
     (tester) async {
       await tester.pumpWidget(
-        MaterialApp(home: TeacherDiscussionsScreen(api: TeacherFixtureApi())),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherDiscussionsScreen(api: TeacherFixtureApi()),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byType(FloatingActionButton));

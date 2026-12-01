@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
@@ -58,6 +59,10 @@ void main() {
     });
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherSessionScreen(
           api: api,
           classId: 'class',
@@ -268,6 +273,10 @@ void main() {
       });
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: TeacherAttendanceScreen(
             api: api,
             classId: 'class',
@@ -317,6 +326,10 @@ void main() {
     });
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
             context,

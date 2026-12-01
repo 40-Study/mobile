@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/features/auth/bloc/account/account_cubit.dart';
 import 'package:study/features/auth/bloc/account/account_state.dart';
+import 'package:study/features/auth/bloc/auth_error_reason.dart';
 import 'package:study/features/auth/bloc/security/security_cubit.dart';
 import 'package:study/features/auth/bloc/security/security_state.dart';
 import 'package:study/features/auth/data/models/models.dart';
@@ -126,8 +127,8 @@ void main() {
       );
       expect((cubit.state as SecurityFailure).devices, [device]);
       expect(
-        (cubit.state as SecurityFailure).message,
-        isNot(contains('Old-QA-123')),
+        (cubit.state as SecurityFailure).reason,
+        AuthErrorReason.wrongOldPassword,
       );
       verify(
         () => auth.changePassword(

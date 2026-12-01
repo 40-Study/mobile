@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/auth/data/auth_interceptor.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/session_expired_notifier.dart';
@@ -123,7 +124,12 @@ void main() {
     (tester) async {
       final api = _ContactsApi();
       await tester.pumpWidget(
-        MaterialApp(home: TeacherContactPickerScreen(api: api)),
+        MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: TeacherContactPickerScreen(api: api),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byType(DropdownButtonFormField<String>));
@@ -180,6 +186,10 @@ void main() {
       late StateSetter update;
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) {

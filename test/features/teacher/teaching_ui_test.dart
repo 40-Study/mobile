@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_grade_columns_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart';
@@ -70,6 +71,10 @@ void main() {
   testWidgets('class has direct assignment and grade tabs', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherClassScreen(
           api: _Api(),
           classId: 'teacher-class',
@@ -91,6 +96,10 @@ void main() {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: TeacherGradebookScreen(
             api: api,
             classId: 'teacher-class',
@@ -136,6 +145,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
         home: TeacherAttendanceScreen(
           api: _Api(),
           classId: 'teacher-class',
@@ -158,6 +171,10 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+
           home: Scaffold(
             body: TeacherScheduleScreen(
               api: _Api(),
