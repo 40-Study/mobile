@@ -1,9 +1,15 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
+import 'package:study/features/parent/bloc/schedule/parent_timetable_cubit.dart';
+import 'package:study/features/parent/bloc/schedule/parent_timetable_state.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
@@ -11,7 +17,10 @@ import 'package:study/features/parent/presentation/home/widgets/parent_no_child_
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/date_group_header.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/parent_expandable_calendar.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekly_timetable_section.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
+import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
+import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/theme/theme.dart';
 
@@ -51,12 +60,53 @@ class _ParentScheduleScreenState extends State<ParentScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return _ScheduleView(
+    final view = _ScheduleView(
       onNavigateToProfile: widget.onNavigateToProfile,
       hasUnreadNotifications: widget.hasUnreadNotifications,
       onNotificationTap: widget.onNotificationTap,
     );
+    // Chưa đăng ký DI (test cũ) => bỏ khối thời khoá biểu
+    if (!diContainer.isRegistered<ParentScheduleTimetableRepository>()) {
+      return view;
+    }
+    return BlocProvider(
+      create: (_) => ParentTimetableCubit(
+        diContainer<ParentScheduleTimetableRepository>(),
+      ),
+      child: BlocListener<ParentScheduleBloc, ParentScheduleState>(
+        // Chỉ tải khi danh sách con cần xem đổi; kéo làm mới gọi retry riêng
+        listenWhen: (prev, curr) => !curr.isLoading,
+        listener: (context, state) {
+          final cubit = context.read<ParentTimetableCubit>();
+          final ids = timetableChildIds(state);
+          if (cubit.state.status == ParentTimetableStatus.initial ||
+              !listEquals(ids, cubit.state.childIds)) {
+            cubit.load(ids);
+          }
+        },
+        child: view,
+      ),
+    );
   }
+}
+
+/// Con cần tải thời khoá biểu; bỏ con mẫu (dev) vì không có API thật.
+@visibleForTesting
+List<String> timetableChildIds(ParentScheduleState state) {
+  const sampleIds = {
+    ParentScheduleRepositoryImpl.studentMinhId,
+    ParentScheduleRepositoryImpl.studentLanId,
+  };
+  // List mẫu (dev) có cả Tùng => loại luôn, chỉ dùng TKB của con thật
+  final isSampleList = state.children.any((c) => sampleIds.contains(c.id));
+  final excluded = {
+    ...sampleIds,
+    if (isSampleList) ParentScheduleRepositoryImpl.studentTungId,
+  };
+  final ids = state.selectedChildId != null
+      ? [state.selectedChildId!]
+      : state.children.map((c) => c.id).toList();
+  return ids.where((id) => !excluded.contains(id)).toList();
 }
 
 class _ScheduleView extends StatelessWidget {
@@ -93,8 +143,8 @@ class _ScheduleView extends StatelessWidget {
               return _ScheduleError(
                 message: state.errorMessage ?? 'Không thể tải lịch học',
                 onRetry: () => context.read<ParentScheduleBloc>().add(
-                      const ParentScheduleRefreshed(),
-                    ),
+                  const ParentScheduleRefreshed(),
+                ),
               );
             }
 
@@ -124,17 +174,14 @@ class _ScheduleContent extends StatelessWidget {
   final bool hasUnreadNotifications;
   final VoidCallback? onNotificationTap;
 
-  void _openManageChildren(BuildContext context) =>
-      openManageChildren(context);
+  void _openManageChildren(BuildContext context) => openManageChildren(context);
 
   void _openNotifications(BuildContext context) {
     final onTap = onNotificationTap;
     if (onTap != null) return onTap();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const NotificationScreen(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
   }
 
   void _showSessionDetails(
@@ -142,11 +189,7 @@ class _ScheduleContent extends StatelessWidget {
     ParentScheduleSession session, {
     FamilyScopeChild? child,
   }) {
-    ParentSessionDetailScreen.open(
-      context,
-      session: session,
-      child: child,
-    );
+    ParentSessionDetailScreen.open(context, session: session, child: child);
   }
 
   @override
@@ -162,9 +205,7 @@ class _ScheduleContent extends StatelessWidget {
             onRefresh: () async {
               final bloc = context.read<ParentScheduleBloc>()
                 ..add(const ParentScheduleRefreshed());
-              await bloc.stream.firstWhere(
-                (s) => s.isSuccess || s.isFailure,
-              );
+              await bloc.stream.firstWhere((s) => s.isSuccess || s.isFailure);
             },
             child: ListView(
               padding: EdgeInsets.zero,
@@ -193,11 +234,12 @@ class _ScheduleContent extends StatelessWidget {
 
         return RefreshIndicator(
           onRefresh: () async {
+            if (_hasTimetable(context)) {
+              unawaited(context.read<ParentTimetableCubit>().retry());
+            }
             final bloc = context.read<ParentScheduleBloc>()
               ..add(const ParentScheduleRefreshed());
-            await bloc.stream.firstWhere(
-              (s) => s.isSuccess || s.isFailure,
-            );
+            await bloc.stream.firstWhere((s) => s.isSuccess || s.isFailure);
           },
           child: CustomScrollView(
             slivers: [
@@ -236,10 +278,7 @@ class _ScheduleContent extends StatelessWidget {
               // 3. Khối Lịch & Ca học
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                    top: 10,
-                    bottom: 100,
-                  ),
+                  padding: const EdgeInsets.only(top: 10, bottom: 100),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -264,15 +303,19 @@ class _ScheduleContent extends StatelessWidget {
                               .add(ParentScheduleMonthChanged(month)),
                           onToggleExpand: () => context
                               .read<ParentScheduleBloc>()
-                              .add(
-                                const ParentScheduleCalendarModeToggled(),
-                              ),
+                              .add(const ParentScheduleCalendarModeToggled()),
                         ),
                       ),
                       const SizedBox(height: 16),
 
                       // 3.2. Danh sách các ca học của ngày được chọn
                       _buildSelectedDateSessions(context, state, cs),
+
+                      // 3.3. Thời khoá biểu lặp tuần (web tab "Lịch học")
+                      if (_hasTimetable(context)) ...[
+                        const SizedBox(height: 20),
+                        ParentWeeklyTimetableSection(children: state.children),
+                      ],
                     ],
                   ),
                 ),
@@ -284,6 +327,14 @@ class _ScheduleContent extends StatelessWidget {
     );
   }
 
+  bool _hasTimetable(BuildContext context) {
+    try {
+      context.read<ParentTimetableCubit>();
+      return true;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
 
   Widget _buildSelectedDateSessions(
     BuildContext context,
@@ -293,9 +344,7 @@ class _ScheduleContent extends StatelessWidget {
     if (state.isLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 32),
-        child: Center(
-          child: CircularProgressIndicator(strokeWidth: 2.5),
-        ),
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
       );
     }
 
@@ -329,11 +378,8 @@ class _ScheduleContent extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: ParentScheduleCard(
                 session: session,
-                onTap: () => _showSessionDetails(
-                  context,
-                  session,
-                  child: child,
-                ),
+                onTap: () =>
+                    _showSessionDetails(context, session, child: child),
               ),
             );
           }),
@@ -385,11 +431,8 @@ class _ScheduleContent extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ParentScheduleCard(
                         session: session,
-                        onTap: () => _showSessionDetails(
-                          context,
-                          session,
-                          child: child,
-                        ),
+                        onTap: () =>
+                            _showSessionDetails(context, session, child: child),
                       ),
                     );
                   }),
@@ -418,7 +461,6 @@ class _ScheduleContent extends StatelessWidget {
     );
   }
 
-
   Widget _buildEmptySessionsCard(
     BuildContext context,
     DateTime date,
@@ -437,11 +479,9 @@ class _ScheduleContent extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cs.surfaceContainerLowest,
           borderRadius: AppRadius.borderLg,
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
           boxShadow: [
             BoxShadow(
               color: cs.shadow.withValues(alpha: 0.05),
@@ -477,10 +517,7 @@ class _ScheduleContent extends StatelessWidget {
             Text(
               'Con không có lịch học nào vào ngày ${date.day}/${date.month}. '
               'Thời gian dành cho nghỉ ngơi hoặc tự ôn tập.',
-              style: tt.bodySmall?.copyWith(
-                color: cs.slate500,
-                height: 1.5,
-              ),
+              style: tt.bodySmall?.copyWith(color: cs.slate500, height: 1.5),
               textAlign: TextAlign.center,
             ),
           ],
@@ -495,17 +532,12 @@ class _ScheduleLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(strokeWidth: 2.5),
-    );
+    return const Center(child: CircularProgressIndicator(strokeWidth: 2.5));
   }
 }
 
 class _ScheduleError extends StatelessWidget {
-  const _ScheduleError({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ScheduleError({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

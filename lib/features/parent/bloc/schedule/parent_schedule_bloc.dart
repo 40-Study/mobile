@@ -113,6 +113,8 @@ class ParentScheduleBloc
     bool resolveChild = true,
   }) async {
     final seq = ++_loadSeq;
+    // Mỗi lần tải lấy data mới, các call trong lần tải dùng chung response
+    _repository.invalidateCache();
     _childrenStale |= children;
     _dayStale |= day;
     _monthStale |= month;

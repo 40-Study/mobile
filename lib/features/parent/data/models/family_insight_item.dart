@@ -13,7 +13,12 @@ enum FamilyInsightCategory {
 }
 
 /// Loại chỉ số từ API insight; UI map sang nhãn l10n
-enum InsightMetricKind { averageScore, attendanceRate }
+enum InsightMetricKind {
+  averageScore,
+  attendanceRate,
+  submittedCount,
+  overdueCount,
+}
 
 /// Kỳ thống kê của insight thật (`period`)
 enum FamilyInsightPeriod { week, month }
@@ -26,6 +31,7 @@ class InsightMetric extends Equatable {
     this.delta,
     this.isPositive = true,
     this.kind,
+    this.denied = false,
   });
 
   // Text sẵn chỉ cho preview; item API dùng [kind]
@@ -35,8 +41,11 @@ class InsightMetric extends Equatable {
   final bool isPositive;
   final InsightMetricKind? kind;
 
+  // Phụ huynh bị tắt quyền xem chỉ số này
+  final bool denied;
+
   @override
-  List<Object?> get props => [label, value, delta, isPositive, kind];
+  List<Object?> get props => [label, value, delta, isPositive, kind, denied];
 }
 
 /// Dữ liệu chuỗi ngày học tập chuyên cần (Streak)
@@ -69,10 +78,8 @@ class FamilyInsightItem extends Equatable {
     this.metrics = const [],
     this.teacherQuote,
     this.streakInfo,
-    this.hasEncouraged = false,
     this.actionLabel,
     this.actionRoute,
-    this.isRead = false,
     this.isPreview = false,
     this.period,
     this.rangeFrom,
@@ -94,12 +101,10 @@ class FamilyInsightItem extends Equatable {
   final List<InsightMetric> metrics;
   final String? teacherQuote;
   final InsightStreakInfo? streakInfo;
-  final bool hasEncouraged;
 
   // Điều hướng:
   final String? actionLabel;
   final String? actionRoute;
-  final bool isRead;
 
   // Dữ liệu demo, UI phải gắn nhãn
   final bool isPreview;
@@ -108,32 +113,6 @@ class FamilyInsightItem extends Equatable {
   final FamilyInsightPeriod? period;
   final DateTime? rangeFrom;
   final DateTime? rangeTo;
-
-  FamilyInsightItem copyWith({bool? hasEncouraged, bool? isRead}) {
-    return FamilyInsightItem(
-      id: id,
-      childId: childId,
-      childName: childName,
-      className: className,
-      subjectOrSkill: subjectOrSkill,
-      category: category,
-      timeAgoText: timeAgoText,
-      title: title,
-      description: description,
-      highlightText: highlightText,
-      metrics: metrics,
-      teacherQuote: teacherQuote,
-      streakInfo: streakInfo,
-      hasEncouraged: hasEncouraged ?? this.hasEncouraged,
-      actionLabel: actionLabel,
-      actionRoute: actionRoute,
-      isRead: isRead ?? this.isRead,
-      isPreview: isPreview,
-      period: period,
-      rangeFrom: rangeFrom,
-      rangeTo: rangeTo,
-    );
-  }
 
   @override
   List<Object?> get props => [
@@ -150,10 +129,8 @@ class FamilyInsightItem extends Equatable {
     metrics,
     teacherQuote,
     streakInfo,
-    hasEncouraged,
     actionLabel,
     actionRoute,
-    isRead,
     isPreview,
     period,
     rangeFrom,

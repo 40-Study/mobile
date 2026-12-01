@@ -354,15 +354,20 @@ class _FeatureHighlightsSection extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Divider(color: cs.slate200, height: 1)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: Text(
-                'SAU KHI LIÊN KẾT BẠN SẼ THEO DÕI ĐƯỢC',
-                style: tt.labelSmall?.copyWith(
-                  color: cs.slate400,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  fontSize: 11,
+            // Flexible để không tràn ở màn hẹp / chữ to
+            Flexible(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Text(
+                  'SAU KHI LIÊN KẾT BẠN SẼ THEO DÕI ĐƯỢC',
+                  textAlign: TextAlign.center,
+                  style: tt.labelSmall?.copyWith(
+                    color: cs.slate400,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    fontSize: 11,
+                  ),
                 ),
               ),
             ),
