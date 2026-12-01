@@ -5,12 +5,19 @@
 
 **Mức ưu tiên:** 🔴 Cao (sai dữ liệu / riêng tư) · 🟠 Trung bình (sai contract, mobile phải đoán) · 🟢 Thấp (thiếu dữ liệu / đề xuất)
 
-| # | Mức | Tiêu đề | Khu vực |
-|---|---|---|---|
-| 1 | 🔴 | `GET /invitations/pending` trả nguyên model, lộ `token_hash` và `invitee_email` | Liên kết gia đình / Bảo mật |
-| 2 | 🟠 | `GET /invitations/pending` không preload `student` nên không biết con nào mời | Liên kết gia đình |
-| 3 | 🟠 | Lời mời đã quá `expires_at` vẫn nằm trong danh sách pending | Liên kết gia đình |
-| 4 | 🟠 | `/invitations/*` lỗi trả `err.Error()` thô, respond luôn 400 không có `code` | Liên kết gia đình |
+| # | Mức | Tiêu đề | Khu vực | Trạng thái (backend `main` @ `e54682f`) |
+|---|---|---|---|---|
+| 1 | 🔴 | `GET /invitations/pending` trả nguyên model, lộ `token_hash` và `invitee_email` | Liên kết gia đình / Bảo mật | ⏳ Còn mở |
+| 2 | 🟠 | `GET /invitations/pending` không preload `student` nên không biết con nào mời | Liên kết gia đình | ⏳ Còn mở |
+| 3 | 🟠 | Lời mời đã quá `expires_at` vẫn nằm trong danh sách pending | Liên kết gia đình | ⏳ Còn mở |
+| 4 | 🟠 | `/invitations/*` lỗi trả `err.Error()` thô, respond luôn 400 không có `code` | Liên kết gia đình | ⏳ Còn mở |
+
+> **Kiểm tra lại 01/12/2026 (backend `main` @ `e54682f`, sau PR #174–#179):** cả 4 mục vẫn còn, đã đối chiếu code:
+> - #1: `GetPendingInvitations` vẫn trả `[]model.ParentInvitation` (`parent_invitation_service.go:422`); model vẫn có `json:"token_hash"` (`model/parent_invitation.go:47`) và `json:"invitee_email"` (`:31`).
+> - #2: `FindPendingByInviteeUserID` (`parent_invitation_repository.go:77-81`) vẫn không `Preload("Student")`.
+> - #3: Query vẫn chỉ lọc `status IN (invited, pending)`; `ExpireOldInvitations` có trong repository nhưng không nơi nào gọi.
+> - #4: `RespondToInvitation` lỗi vẫn trả 400 + `"error": err.Error()`, không `code`; `GetPendingInvitations` lỗi vẫn 500 + `err.Error()` (`parent_invitation_handler.go`).
+> - Các PR #174–#179 không đổi router/handler/service của phụ huynh (`parent_*`, `family`, `absence_request`).
 
 ---
 
