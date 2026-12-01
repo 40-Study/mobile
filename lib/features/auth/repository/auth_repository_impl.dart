@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/logger/app_logger.dart';
+import 'package:study/core/realtime/realtime_session_cleanup.dart';
 import 'package:study/data/bookmark_storage.dart';
 import 'package:study/data/daily_goals_storage.dart';
 import 'package:study/data/last_accessed_course_storage.dart';
@@ -48,6 +49,8 @@ class AuthRepositoryImpl implements AuthRepository {
       'quizResults': _quizResultStorage.clear,
       'searchHistory': SearchHistoryStorage.clearAll,
       'contestDrafts': ContestDraftStorage.clearAll,
+      // Ngắt WS + nháp chat để không lọt sang tài khoản sau
+      'realtime': clearRealtimeSession,
     };
     for (final step in steps.entries) {
       try {
@@ -679,6 +682,8 @@ class AuthRepositoryImpl implements AuthRepository {
       // Lịch sử tìm kiếm không được sót sang tài khoản sau
       'searchHistory': SearchHistoryStorage.clearAll,
       'contestDrafts': ContestDraftStorage.clearAll,
+      // Ngắt WS + nháp chat để không lọt sang tài khoản sau
+      'realtime': clearRealtimeSession,
     };
     for (final step in steps.entries) {
       try {
