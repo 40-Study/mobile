@@ -105,19 +105,19 @@ void main() {
       expect(find.text('Đã trả năm nay'), findsOneWidget);
       expect(find.text('Đơn chờ'), findsOneWidget);
       expect(find.text('Toán 6'), findsOneWidget);
-      expect(find.text('1.400.000 đ · Con đặt · 30/11'), findsOneWidget);
+      // Dòng đơn chờ: số tiền đậm + "Thanh toán hộ" ngay trên dòng
+      expect(find.text('Con đặt · 30/11 · Giữ chỗ hôm nay'), findsOneWidget);
+      expect(find.text('1.400.000 đ'), findsOneWidget);
       expect(find.textContaining('An tạo'), findsNothing);
-      expect(find.text('Giữ chỗ hôm nay ›'), findsOneWidget);
       expect(find.text('Tổng quan học phí'), findsNothing);
       expect(find.text('Thanh toán trên web'), findsNothing);
 
-      // Chạm dòng → chi tiết đơn → "Thanh toán hộ" mở VietQR
-      await tester.tap(find.byKey(const Key('parent_order_row_o1')));
-      await tester.pumpAndSettle();
-      expect(find.byType(ParentOrderDetailScreen), findsOneWidget);
-      await tester.tap(find.byKey(const Key('parent_order_pay_button')));
+      final pay = find.byKey(const Key('parent_order_pay_o1'));
+      expect(tester.getSize(pay).height, greaterThanOrEqualTo(44));
+      await tester.tap(pay);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(ParentOrderDetailScreen), findsNothing);
       expect(find.byType(ParentPaymentQrScreen), findsOneWidget);
       verify(
         () => repo.createPaymentIntent(
@@ -126,6 +126,36 @@ void main() {
           idempotencyKey: any(named: 'idempotencyKey'),
         ),
       ).called(1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('should open detail from row then pay from detail', (
+      tester,
+    ) async {
+      stubOrders(Result.success(ParentOrderPage(orders: [_pending()])));
+      when(
+        () => repo.createPaymentIntent(
+          'c1',
+          'o1',
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).thenAnswer((_) => Completer<ApiResult<ParentPaymentIntent>>().future);
+      when(
+        () =>
+            repo.getChildOrder('c1', 'o1', childName: any(named: 'childName')),
+      ).thenAnswer((_) async => Result.success(_pending()));
+      when(
+        () => repo.getPaymentStatus('c1', 'o1'),
+      ).thenAnswer((_) async => const Result.failure(ServerFailure()));
+
+      await pump(tester);
+      await tester.tap(find.text('Toán 6'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ParentOrderDetailScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('parent_order_pay_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(ParentPaymentQrScreen), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 

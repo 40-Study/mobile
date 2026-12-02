@@ -91,5 +91,31 @@ void main() {
       await tester.tap(find.byKey(const Key('row_overdue')));
       expect(taps, 1);
     });
+
+    testWidgets('should draw custom trailing instead of label and chevron', (
+      tester,
+    ) async {
+      var pays = 0;
+      await pumpParentWidget(
+        tester,
+        Scaffold(
+          body: ParentStatusRow(
+            title: 'Toán 6',
+            trailingLabel: 'Chờ trả',
+            onTap: () {},
+            trailing: TextButton(
+              key: const Key('custom_trailing'),
+              onPressed: () => pays++,
+              child: const Text('Thanh toán hộ'),
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('custom_trailing')), findsOneWidget);
+      expect(find.text('Chờ trả ›'), findsNothing);
+      expect(find.text('›'), findsNothing);
+      await tester.tap(find.byKey(const Key('custom_trailing')));
+      expect(pays, 1);
+    });
   });
 }

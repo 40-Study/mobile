@@ -15,6 +15,7 @@ import 'package:study/ui/components/components.dart';
 
 import 'history/payment_history_screen.dart';
 import 'order_detail/parent_order_detail_screen.dart';
+import 'qr/parent_payment_qr_screen.dart';
 import 'widgets/parent_order_row.dart';
 import 'widgets/payment_formatters.dart';
 import 'widgets/receipt_button.dart';
@@ -79,6 +80,18 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
       _pushThenRefresh(
         context,
         (_) => ParentOrderDetailScreen(
+          order: order,
+          repository: _repository,
+          clock: widget.clock,
+          receiptSaver: widget.receiptSaver,
+        ),
+      );
+
+  // "Thanh toán hộ" trên dòng mở thẳng màn QR
+  Future<void> _openPay(BuildContext context, ParentChildOrder order) =>
+      _pushThenRefresh(
+        context,
+        (_) => ParentPaymentQrScreen(
           order: order,
           repository: _repository,
           clock: widget.clock,
@@ -275,6 +288,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
                   order: o,
                   now: now,
                   onTap: () => _openOrder(context, o),
+                  onPay: o.isPayable(now) ? () => _openPay(context, o) : null,
                 ),
             ],
           ),

@@ -22,6 +22,7 @@ class ParentStatusRow extends StatelessWidget {
     this.tone = ParentTone.neutral,
     this.trailingLabel,
     this.leading,
+    this.trailing,
     this.onTap,
   });
 
@@ -34,12 +35,17 @@ class ParentStatusRow extends StatelessWidget {
 
   /// Cột trước chữ (vd [ParentTimeCell]).
   final Widget? leading;
+
+  /// Đuôi tuỳ biến (vd số tiền + nút "Thanh toán hộ"); có thì vẽ thay
+  /// [trailingLabel] và "›".
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final custom = this.trailing;
     final trailing = trailingLabel == null
         ? (onTap != null ? '›' : null)
         : (onTap != null ? '$trailingLabel ›' : trailingLabel);
@@ -94,7 +100,10 @@ class ParentStatusRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[
+            if (custom != null) ...[
+              const SizedBox(width: 12),
+              Center(child: custom),
+            ] else if (trailing != null) ...[
               const SizedBox(width: 12),
               Center(
                 child: ConstrainedBox(

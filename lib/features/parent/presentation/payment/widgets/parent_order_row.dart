@@ -15,6 +15,7 @@ class ParentOrderRow extends StatelessWidget {
     required this.order,
     required this.now,
     required this.onTap,
+    this.onPay,
     this.leading,
     this.subtitle,
   });
@@ -22,6 +23,9 @@ class ParentOrderRow extends StatelessWidget {
   final ParentChildOrder order;
   final DateTime now;
   final VoidCallback onTap;
+
+  /// Có → đuôi là số tiền đậm + "Thanh toán hộ" (mở thẳng QR).
+  final VoidCallback? onPay;
   final Widget? leading;
 
   /// null → "Con đặt · dd/MM"
@@ -36,6 +40,54 @@ class ParentOrderRow extends StatelessWidget {
     // Phụ huynh chỉ trả hộ đơn con đặt => không lặp tên con
     final sub = subtitle ?? l10n.parentPayOrderedByChild(date);
     final status = orderDisplayStatus(l10n, order, now, compact: true);
+    final onPay = this.onPay;
+    if (onPay != null) {
+      final cs = Theme.of(context).colorScheme;
+      final tt = Theme.of(context).textTheme;
+      return ParentStatusRow(
+        key: Key('parent_order_row_${order.id}'),
+        title: title,
+        subtitle: '$sub · ${status.label}',
+        tone: orderParentTone(status.tone),
+        leading: leading,
+        onTap: onTap,
+        trailing: ConstrainedBox(
+          // Chữ to: đuôi không lấn hết chỗ tiêu đề
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                formatVnd(order.totalAmount),
+                textAlign: TextAlign.right,
+                style: tt.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: cs.onSurface,
+                ),
+              ),
+              TextButton(
+                key: Key('parent_order_pay_${order.id}'),
+                onPressed: onPay,
+                style: TextButton.styleFrom(
+                  foregroundColor: cs.primary,
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                ),
+                child: Text(
+                  l10n.parentPayOnBehalf,
+                  textAlign: TextAlign.right,
+                  style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ParentStatusRow(
       key: Key('parent_order_row_${order.id}'),
       title: title,
@@ -48,7 +100,6 @@ class ParentOrderRow extends StatelessWidget {
   }
 }
 
-/// Tiêu đề mục 17 (theo [ParentSectionHeader])
 class PaymentSectionHeader extends StatelessWidget {
   const PaymentSectionHeader({
     super.key,
