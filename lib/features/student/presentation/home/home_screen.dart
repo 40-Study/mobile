@@ -21,6 +21,7 @@ import 'package:study/features/student/presentation/learning/course_detail/cours
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -55,6 +56,16 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     context.read<HomeBloc>().add(const HomeStarted());
     context.read<AchievementBloc>().add(const AchievementStarted());
+  }
+
+  // Mở màn mục tiêu hôm nay, quay về thì vẽ lại dòng mục tiêu
+  Future<void> _openDailyGoals(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DailyGoalsScreen(date: DateTime.now()),
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   @override
@@ -245,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
         l10n.studentGoalsTodayTitle,
         HomeGoalRows(onTap: () => widget.onNavigateToTab?.call(2)),
         actionLabel: l10n.viewAll,
-        onAction: () => widget.onNavigateToTab?.call(2),
+        onAction: () => _openDailyGoals(context),
       ),
       section(
         l10n.studentHomeWeeklyAchievementsTitle,
