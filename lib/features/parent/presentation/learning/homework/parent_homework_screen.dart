@@ -9,6 +9,10 @@ import 'package:study/features/parent/presentation/learning/homework/homework_l1
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -217,6 +221,7 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
         children: [
+          _summary(l10n),
           LearningFilterChips<ParentHomeworkFilter>(
             values: ParentHomeworkFilter.values,
             selected: _filter,
@@ -241,12 +246,57 @@ class _ParentHomeworkScreenState extends State<ParentHomeworkScreen> {
           if (items.isEmpty)
             _emptyFilter(l10n)
           else
-            for (final (i, item) in items.indexed) ...[
-              if (i > 0) const LearningRowDivider(),
-              ParentHomeworkRow(item: item, onTap: () => _openDetail(item)),
-            ],
+            ParentStatusRows(
+              children: [
+                for (final item in items)
+                  ParentHomeworkRow(item: item, onTap: () => _openDetail(item)),
+              ],
+            ),
         ],
       ),
+    );
+  }
+
+  /// Khối tóm tắt: cần nộp · quá hạn · đã nộp (trên phần đã tải); chạm số
+  /// → lọc theo nhóm đó.
+  Widget _summary(AppLocalizations l10n) {
+    int count(ParentHomeworkFilter f) =>
+        _items.where((i) => _matches(f, i)).length;
+    final overdue = count(ParentHomeworkFilter.overdue);
+    final toSubmit = count(ParentHomeworkFilter.toSubmit);
+    ParentSummaryStat stat(
+      ParentHomeworkFilter f,
+      int value,
+      String label, [
+      ParentTone tone = ParentTone.neutral,
+    ]) => ParentSummaryStat(
+      key: Key('parent_homework_summary_${f.name}'),
+      value: '$value',
+      label: label,
+      tone: tone,
+      onTap: () => setState(() => _filter = f),
+    );
+    return ParentSummaryBlock(
+      title: _childName,
+      stats: [
+        stat(
+          ParentHomeworkFilter.toSubmit,
+          toSubmit,
+          l10n.parentLearnFilterToSubmit,
+          toSubmit > 0 ? ParentTone.warning : ParentTone.neutral,
+        ),
+        stat(
+          ParentHomeworkFilter.overdue,
+          overdue,
+          l10n.parentHomeworkFilterOverdue,
+          overdue > 0 ? ParentTone.danger : ParentTone.neutral,
+        ),
+        stat(
+          ParentHomeworkFilter.submitted,
+          count(ParentHomeworkFilter.submitted),
+          l10n.parentHomeworkFilterSubmitted,
+        ),
+      ],
     );
   }
 
@@ -288,33 +338,28 @@ class ParentHomeworkRow extends StatelessWidget {
       if (status != null && status.isNotEmpty) status,
     ].join(' · ');
     final (label, tone) = _trail(l10n);
-    return AppListRow(
+    return ParentStatusRow(
       title: l10n.parentHomeworkTitleOf(item.title),
-      subtitle: subtitle,
-      trailing: label.isEmpty
-          ? null
-          : ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 140),
-              child: LearningStatusText(label: label, tone: tone),
-            ),
-      showChevron: false,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      tone: tone,
+      trailingLabel: label.isEmpty ? null : label,
       onTap: onTap,
     );
   }
 
   // Quá hạn đỏ, sắp hạn cam, xong xanh (kèm điểm nếu có), còn lại mờ
-  (String, LearningTone) _trail(AppLocalizations l10n) {
+  (String, ParentTone) _trail(AppLocalizations l10n) {
     final time = l10n.parentHomeworkItemTime(item);
     return switch (item.status) {
-      ParentHomeworkStatus.overdue => (time, LearningTone.error),
+      ParentHomeworkStatus.overdue => (time, ParentTone.danger),
       ParentHomeworkStatus.completed || ParentHomeworkStatus.graded => (
         item.scoreText ?? l10n.parentHomeworkStatusCompleted,
-        LearningTone.success,
+        ParentTone.success,
       ),
       ParentHomeworkStatus.inProgress ||
-      ParentHomeworkStatus.submitted => (time, LearningTone.info),
-      _ when item.isUrgent => (time, LearningTone.warning),
-      _ => (time, LearningTone.neutral),
+      ParentHomeworkStatus.submitted => (time, ParentTone.info),
+      _ when item.isUrgent => (time, ParentTone.warning),
+      _ => (time, ParentTone.neutral),
     };
   }
 }

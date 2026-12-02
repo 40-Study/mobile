@@ -124,10 +124,10 @@ void main() {
       await tester.pumpWidget(_app(ParentHomeworkScreen(repository: repo)));
       await tester.pumpAndSettle();
 
-      // Hạn theo due_date thật, bài không hạn ghi rõ
-      expect(find.text('Còn 5 giờ'), findsWidgets);
-      expect(find.text('Chưa có hạn nộp'), findsWidgets);
-      expect(find.text('Còn 4 ngày'), findsWidgets);
+      // Hạn theo due_date thật, bài không hạn ghi rõ (nhãn đuôi kèm "›")
+      expect(find.textContaining('Còn 5 giờ'), findsWidgets);
+      expect(find.textContaining('Chưa có hạn nộp'), findsWidgets);
+      expect(find.textContaining('Còn 4 ngày'), findsWidgets);
 
       // "Cần nộp" = chưa nộp và chưa quá hạn (gồm bài sắp hạn)
       await _openTab(tester, 'Cần nộp');
@@ -145,7 +145,7 @@ void main() {
       // Tab quá hạn hiện số ngày quá hạn thật
       await _openOverdueTab(tester);
       expect(find.text('Bài trễ'), findsOneWidget);
-      expect(find.text('Quá hạn 2 ngày'), findsOneWidget);
+      expect(find.textContaining('Quá hạn 2 ngày'), findsOneWidget);
       expect(find.text('Bài tập Python 1'), findsNothing);
       expect(find.text('Đồ án cuối kỳ'), findsNothing);
     });
