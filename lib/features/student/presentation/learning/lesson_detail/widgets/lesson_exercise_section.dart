@@ -384,10 +384,11 @@ class LessonExerciseSection extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Bottom Row: Specs Pills & Action CTA
-            Row(
+            // Pills dùng Wrap, CTA tách dòng riêng để không overflow màn hẹp
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
               children: [
-                // Specs Pills
                 _buildSpecPill(
                   Icons.timer_outlined,
                   l10n.studentExerciseTimeLimitShort(
@@ -395,22 +396,22 @@ class LessonExerciseSection extends StatelessWidget {
                   ),
                   tt,
                 ),
-                const SizedBox(width: 6),
                 _buildSpecPill(
                   Icons.quiz_outlined,
                   l10n.studentQuizQuestionCount(quiz.questionCount),
                   tt,
                 ),
-                const SizedBox(width: 6),
                 _buildSpecPill(
                   Icons.stars_outlined,
                   l10n.studentExercisePointsShort(10),
                   tt,
                 ),
-
-                const Spacer(),
-
-                // Action CTA
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
                 if (isDone) ...[
                   OutlinedButton(
                     onPressed: () async {

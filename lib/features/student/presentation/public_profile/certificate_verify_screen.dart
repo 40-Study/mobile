@@ -34,7 +34,11 @@ class _CertificateVerifyScreenState extends State<CertificateVerifyScreen> {
     super.dispose();
   }
 
-  void _verify() => context.read<CertificateVerifyCubit>().verify(_number.text);
+  void _verify() {
+    // Ẩn keyboard để thấy kết quả ngay sau 1 lần bấm
+    FocusScope.of(context).unfocus();
+    context.read<CertificateVerifyCubit>().verify(_number.text);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,18 +96,23 @@ class _CertificateVerifyScreenState extends State<CertificateVerifyScreen> {
               },
             ],
           ),
-          // Nút Xác thực ở foot
-          bottomNavigationBar: CommunityFootBar(
-            children: [
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+          // Nút Xác thực ở foot, đẩy lên trên keyboard để bấm được ngay
+          bottomNavigationBar: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: CommunityFootBar(
+              children: [
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: loading ? null : _verify,
+                  icon: const Icon(Icons.verified_outlined),
+                  label: Text(l10n.studentCertVerifySubmit),
                 ),
-                onPressed: loading ? null : _verify,
-                icon: const Icon(Icons.verified_outlined),
-                label: Text(l10n.studentCertVerifySubmit),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

@@ -251,7 +251,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   void _onScheduleItemTap(BuildContext context, ScheduleItemModel item) {
-    if (item.lessonId != null) {
+    if (item.lessonId != null && item.courseId != null) {
+      // Đi qua course detail để bài học có index/total/next đúng
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider(
+            create: (_) =>
+                diContainer<CourseDetailBloc>()
+                  ..add(CourseDetailStarted(item.courseId!)),
+            child: CourseDetailScreen(initialLessonId: item.lessonId),
+          ),
+        ),
+      );
+    } else if (item.lessonId != null) {
       Navigator.push(
         context,
         MaterialPageRoute<void>(

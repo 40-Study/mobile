@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/features/student/presentation/achievement/widgets/certificate_date.dart';
 import 'package:study/theme/theme.dart';
 
 class CourseInformation extends StatelessWidget {
@@ -11,6 +12,8 @@ class CourseInformation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final name = certificate.instructorName?.trim();
+    final instructor = name == null || name.isEmpty ? null : name;
 
     // Mục phẳng: cặp nhãn–giá trị kẻ mảnh
     return Padding(
@@ -35,51 +38,25 @@ class CourseInformation extends StatelessWidget {
               _InfoRow(
                 icon: Icons.calendar_today_rounded,
                 label: l10n.completionDate,
-                value: _formatDate(certificate.issueDate),
+                value: formatCertificateDate(
+                  certificate.issueDate,
+                  l10n.localeName,
+                ),
               ),
-              const _InfoDivider(),
-              _InfoRow(
-                icon: Icons.access_time_rounded,
-                label: l10n.duration,
-                value: '42h 30m',
-              ),
-              const _InfoDivider(),
-              _InfoRow(
-                icon: Icons.person_rounded,
-                label: l10n.instructor,
-                value: certificate.instructorName ?? '',
-              ),
-              const _InfoDivider(),
-              _InfoRow(
-                icon: Icons.bar_chart_rounded,
-                label: l10n.level,
-                value: l10n.basic,
-                isHighlighted: true,
-              ),
+              // Chỉ hiện instructor khi API có trả; thời lượng/cấp độ API chưa có nên bỏ
+              if (instructor != null) ...[
+                const _InfoDivider(),
+                _InfoRow(
+                  icon: Icons.person_rounded,
+                  label: l10n.instructor,
+                  value: instructor,
+                ),
+              ],
             ],
           );
         },
       ),
     );
-  }
-
-  String _formatDate(DateTime? d) {
-    if (d == null) return '';
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 }
 
@@ -88,13 +65,11 @@ class _InfoRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
-    this.isHighlighted = false,
   });
 
   final IconData icon;
   final String label;
   final String value;
-  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -114,38 +89,14 @@ class _InfoRow extends StatelessWidget {
             ),
           ),
           AppSpacing.hGap12,
-          if (isHighlighted)
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: cs.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Text(
-                    value,
-                    style: tt.labelMedium?.copyWith(
-                      color: cs.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          else
-            Expanded(
-              child: Text(
-                value,
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                textAlign: TextAlign.end,
-                overflow: TextOverflow.ellipsis,
-              ),
+          Expanded(
+            child: Text(
+              value,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
             ),
+          ),
         ],
       ),
     );

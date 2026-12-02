@@ -241,7 +241,7 @@ List<_Entry> _agenda(
 String _dayLabel(AppLocalizations l10n, DateTime day, DateTime today) {
   final locale = l10n.localeName;
   final label = day == today
-      ? l10n.studentContestAgendaToday(DateFormat('dd/MM', locale).format(day))
+      ? l10n.studentContestAgendaToday(DateFormat.MMMd(locale).format(day))
       : DateFormat.MMMEd(locale).format(day);
   return label.toUpperCase();
 }
@@ -343,7 +343,7 @@ class _AgendaRow extends StatelessWidget {
     final locale = l10n.localeName;
     final time = live
         ? l10n.studentContestUntil(
-            DateFormat('dd/MM', locale).format(contest.endTime.toLocal()),
+            DateFormat.MMMd(locale).format(contest.endTime.toLocal()),
           )
         : DateFormat.Hm(locale).format(contest.startTime.toLocal());
     final statusColor = switch (contest.phase) {

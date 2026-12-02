@@ -1697,7 +1697,7 @@
   "studentCourseHeroCompleted": "Hoàn thành",
   "studentCourseHeroInProgress": "Đang học",
   "studentCourseHeroNotStarted": "Chưa bắt đầu",
-  "studentCourseHeroStudents": "{count} học viên",
+  "studentCourseHeroStudents": "{label} học viên",
   "drawerCloseMenu": "Đóng menu",
   "studentAchievementBadgesLoadFailed": "Không tải được huy hiệu. Vui lòng thử lại.",
   "authChangePasswordRevokeOthers": "Đăng xuất khỏi các thiết bị khác",

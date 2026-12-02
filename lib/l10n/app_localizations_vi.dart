@@ -5202,8 +5202,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCourseHeroNotStarted => 'Chưa bắt đầu';
 
   @override
-  String studentCourseHeroStudents(String count) {
-    return '$count học viên';
+  String studentCourseHeroStudents(int count, String label) {
+    return '$label học viên';
   }
 
   @override

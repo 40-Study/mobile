@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
+import 'package:study/features/student/presentation/achievement/widgets/certificate_date.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -28,7 +29,8 @@ class CertificatePreview extends StatelessWidget {
       recipient: certificate.userName ?? 'Student',
       statement: 'has successfully completed the course',
       title: certificate.courseTitle ?? '',
-      leftValue: _formatDate(certificate.issueDate),
+      // Giấy chứng nhận in tiếng Anh nên giữ format 'en'
+      leftValue: formatCertificateDate(certificate.issueDate, 'en'),
       leftLabel: 'Completed on',
       rightValue: instructor?.trim().isNotEmpty == true ? instructor : null,
       rightLabel: 'Course Instructor',
@@ -43,25 +45,6 @@ class CertificatePreview extends StatelessWidget {
         child: paper,
       ),
     );
-  }
-
-  String _formatDate(DateTime? d) {
-    if (d == null) return '';
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
   void _showFullScreen(BuildContext context) {

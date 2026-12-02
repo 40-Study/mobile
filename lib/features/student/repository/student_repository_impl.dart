@@ -17,6 +17,7 @@ import 'package:study/features/student/data/models/quiz_progress.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/data/student_api_client.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/repository/timetable_occurrence.dart';
 
 class StudentRepositoryImpl implements StudentRepository {
   StudentRepositoryImpl({
@@ -105,10 +106,9 @@ class StudentRepositoryImpl implements StudentRepository {
       final response = await _studentApi.getMyTimetable();
       final entries = _extractList(response.data['data']?['entries']);
 
-      // Filter by day_of_week (0=Sunday, 1=Monday matching DateTime.weekday where 1=Monday, 7=Sunday)
-      final targetDayOfWeek = date.weekday == 7 ? 0 : date.weekday;
+      // Lọc theo day_of_week + khoảng hiệu lực + status
       final filtered = entries.where(
-        (e) => e['day_of_week'] == targetDayOfWeek,
+        (e) => e is Map && timetableEntryOccursOn(e, date),
       );
 
       // Transform to ScheduleItemModel format
@@ -125,7 +125,9 @@ class StudentRepositoryImpl implements StudentRepository {
           classId: e['class_id'] as String?,
           courseId: e['course_id'] as String?,
           lessonId: e['lesson_id'] as String?,
-          instructorName: e['instructor_name'] as String?,
+          // Backend gửi teacher_name (TimetableEntryDTO)
+          instructorName:
+              e['teacher_name'] as String? ?? e['instructor_name'] as String?,
           startTime: DateTime(
             date.year,
             date.month,
@@ -157,9 +159,6 @@ class StudentRepositoryImpl implements StudentRepository {
       final response = await _studentApi.getMyTimetable();
       final entries = _extractList(response.data['data']?['entries']);
 
-      // Get all day_of_week values from timetable
-      final daysOfWeek = entries.map((e) => e['day_of_week'] as int).toSet();
-
       // Generate all dates in month that match those days
       final dates = <DateTime>{};
       final firstDay = DateTime(month.year, month.month, 1);
@@ -170,8 +169,8 @@ class StudentRepositoryImpl implements StudentRepository {
         !d.isAfter(lastDay);
         d = d.add(const Duration(days: 1))
       ) {
-        final dow = d.weekday == 7 ? 0 : d.weekday;
-        if (daysOfWeek.contains(dow)) {
+        // Chỉ đánh dấu ngày thật sự có buổi học
+        if (entries.any((e) => e is Map && timetableEntryOccursOn(e, d))) {
           dates.add(DateTime(d.year, d.month, d.day));
         }
       }

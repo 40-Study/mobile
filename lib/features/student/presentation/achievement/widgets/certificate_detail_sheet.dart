@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/student/presentation/achievement/widgets/certificate_date.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -15,7 +16,8 @@ class CertificateDetailSheet extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final instructor = certificate.instructorName;
+    final name = certificate.instructorName?.trim();
+    final instructor = name == null || name.isEmpty ? null : name;
     final issueDate = certificate.issueDate;
 
     return Padding(
@@ -91,7 +93,7 @@ class CertificateDetailSheet extends StatelessWidget {
           if (issueDate != null)
             _DetailRow(
               label: l10n.completionDate,
-              value: '${issueDate.day}/${issueDate.month}/${issueDate.year}',
+              value: formatCertificateDate(issueDate, l10n.localeName),
             ),
           AppSpacing.vGap24,
           SizedBox(

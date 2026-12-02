@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/features/student/presentation/achievement/all_certificates_screen.dart';
 import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
+import 'package:study/features/student/presentation/achievement/widgets/certificate_date.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -183,7 +184,9 @@ class CertificateCard extends StatelessWidget {
                   children: [
                     Text('Completed on',
                         style: tt.labelSmall?.copyWith(color: cs.outline)),
-                    Text(_formatDate(certificate.issueDate),
+                    Text(
+                        formatCertificateDate(certificate.issueDate,
+                            AppLocalizations.of(context)!.localeName),
                         style:
                             tt.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
                   ],
@@ -200,12 +203,4 @@ class CertificateCard extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime? d) {
-    if (d == null) return '';
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
-  }
 }

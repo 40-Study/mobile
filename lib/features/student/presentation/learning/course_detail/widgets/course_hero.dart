@@ -274,7 +274,10 @@ class CourseMetaLine extends StatelessWidget {
           style: style,
         ),
         Text(
-          l10n.studentCourseHeroStudents(_formatCount(c?.totalStudents ?? 0)),
+          l10n.studentCourseHeroStudents(
+            c?.totalStudents ?? 0,
+            _formatCount(c?.totalStudents ?? 0),
+          ),
           style: style,
         ),
       ],

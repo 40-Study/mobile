@@ -318,7 +318,20 @@ class _HomeScreenState extends State<HomeScreen> {
     BuildContext context,
     ScheduleItemModel item,
   ) async {
-    if (item.lessonId != null) {
+    if (item.lessonId != null && item.courseId != null) {
+      // Đi qua course detail để bài học có index/total/next đúng
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider(
+            create: (_) =>
+                diContainer<CourseDetailBloc>()
+                  ..add(CourseDetailStarted(item.courseId!)),
+            child: CourseDetailScreen(initialLessonId: item.lessonId),
+          ),
+        ),
+      );
+    } else if (item.lessonId != null) {
       await Navigator.push(
         context,
         MaterialPageRoute<void>(

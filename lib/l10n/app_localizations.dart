@@ -5706,7 +5706,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentClassSessionCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} sessions'**
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
   String parentClassSessionCount(int count);
 
   /// No description provided for @parentClassNoSessions.
@@ -5880,7 +5880,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentCourseStudents.
   ///
   /// In en, this message translates to:
-  /// **'{count} students'**
+  /// **'{count, plural, =1{1 student} other{{count} students}}'**
   String parentCourseStudents(int count);
 
   /// No description provided for @parentCourseObjectives.
@@ -8376,7 +8376,7 @@ abstract class AppLocalizations {
   /// studentContestParticipants
   ///
   /// In en, this message translates to:
-  /// **'{count} participants'**
+  /// **'{count, plural, =1{1 participant} other{{count} participants}}'**
   String studentContestParticipants(int count);
 
   /// studentContestParticipantsMax
@@ -9249,11 +9249,11 @@ abstract class AppLocalizations {
   /// **'Not started'**
   String get studentCourseHeroNotStarted;
 
-  /// studentCourseHeroStudents
+  /// studentCourseHeroStudents; label là count đã rút gọn (1.2k)
   ///
   /// In en, this message translates to:
-  /// **'{count} students'**
-  String studentCourseHeroStudents(String count);
+  /// **'{count, plural, =1{1 student} other{{label} students}}'**
+  String studentCourseHeroStudents(int count, String label);
 
   /// Tooltip nút đóng drawer
   ///
@@ -12642,7 +12642,7 @@ abstract class AppLocalizations {
   /// Session count
   ///
   /// In en, this message translates to:
-  /// **'{count} sessions'**
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
   String parentP1UpcomingSessionCount(int count);
 
   /// Upcoming load failed
@@ -13212,7 +13212,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} sessions today
   ///
   /// In en, this message translates to:
-  /// **'{count} sessions today'**
+  /// **'{count, plural, =1{1 session today} other{{count} sessions today}}'**
   String studentHomeTodaySessions(int count);
 
   /// Student UI: {count} tasks to do
@@ -13530,7 +13530,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} activities
   ///
   /// In en, this message translates to:
-  /// **'{count} activities'**
+  /// **'{count, plural, =1{1 activity} other{{count} activities}}'**
   String studentScheduleActivityCount(int count);
 
   /// Student UI: Monday
@@ -17894,7 +17894,7 @@ abstract class AppLocalizations {
   /// Number of sessions
   ///
   /// In en, this message translates to:
-  /// **'{count} sessions'**
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
   String parentScheduleSessionCount(int count);
 
   /// Empty day title
@@ -18624,7 +18624,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} lessons
   ///
   /// In en, this message translates to:
-  /// **'{count} lessons'**
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
   String studentLessonCount(int count);
 
   /// Student UI: Try another keyword or remove some of the current filters.
@@ -18648,7 +18648,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} lessons
   ///
   /// In en, this message translates to:
-  /// **'{count} lessons'**
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
   String studentLessonCountShort(int count);
 
   /// teacherSessionCancelTitle
@@ -20028,7 +20028,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} sub-lessons
   ///
   /// In en, this message translates to:
-  /// **'{count} sub-lessons'**
+  /// **'{count, plural, =1{1 sub-lesson} other{{count} sub-lessons}}'**
   String studentLessonSubContents(int count);
 
   /// Student UI: {count} min

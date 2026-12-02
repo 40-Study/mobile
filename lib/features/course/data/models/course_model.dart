@@ -35,11 +35,12 @@ abstract class CourseModel with _$CourseModel {
     @JsonKey(name: 'average_rating')
     @Default(0)
     double averageRating,
-    @JsonKey(name: 'total_ratings') @Default(0) int totalRatings,
+    // Backend gửi total_reviews (courseDTO.go)
+    @JsonKey(name: 'total_reviews') @Default(0) int totalRatings,
     @JsonKey(name: 'total_students') @Default(0) int totalStudents,
     @JsonKey(name: 'total_lessons') @Default(0) int totalLessons,
     @JsonKey(name: 'total_sections') @Default(0) int totalSections,
-    @JsonKey(name: 'total_duration_mins') @Default(0) int totalDurationMins,
+    @JsonKey(name: 'total_duration_minutes') @Default(0) int totalDurationMins,
     List<String>? requirements,
     List<String>? objectives,
     @JsonKey(name: 'target_audience') List<String>? targetAudience,

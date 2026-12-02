@@ -3168,7 +3168,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String parentClassSessionCount(int count) {
-    return '$count sessions';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3267,7 +3273,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String parentCourseStudents(int count) {
-    return '$count students';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4880,7 +4892,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String studentContestParticipants(int count) {
-    return '$count participants';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5406,8 +5424,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get studentCourseHeroNotStarted => 'Not started';
 
   @override
-  String studentCourseHeroStudents(String count) {
-    return '$count students';
+  String studentCourseHeroStudents(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$label students',
+      one: '1 student',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7395,7 +7419,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String parentP1UpcomingSessionCount(int count) {
-    return '$count sessions';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7731,7 +7761,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String studentHomeTodaySessions(int count) {
-    return '$count sessions today';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions today',
+      one: '1 session today',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7916,7 +7952,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String studentScheduleActivityCount(int count) {
-    return '$count activities';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10427,7 +10469,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String parentScheduleSessionCount(int count) {
-    return '$count sessions';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10866,7 +10914,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String studentLessonCount(int count) {
-    return '$count lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10881,7 +10935,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String studentLessonCountShort(int count) {
-    return '$count lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11687,7 +11747,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String studentLessonSubContents(int count) {
-    return '$count sub-lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sub-lessons',
+      one: '1 sub-lesson',
+    );
+    return '$_temp0';
   }
 
   @override

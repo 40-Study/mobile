@@ -40,9 +40,16 @@ MaterialPageRoute<void> courseDetailRoute(
 );
 
 class CourseDetailScreen extends StatefulWidget {
-  const CourseDetailScreen({super.key, this.openCertificate = false});
+  const CourseDetailScreen({
+    super.key,
+    this.openCertificate = false,
+    this.initialLessonId,
+  });
 
   final bool openCertificate;
+
+  // Mở thẳng bài này sau khi load xong để có index/total/navigation đúng
+  final String? initialLessonId;
 
   @override
   State<CourseDetailScreen> createState() => _CourseDetailScreenState();
@@ -52,6 +59,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     with SingleTickerProviderStateMixin {
   TabController? _tabController;
   bool _certificateRequested = false;
+  bool _initialLessonOpened = false;
   bool _loginPending = false;
 
   @override
@@ -141,6 +149,28 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     }
   }
 
+  void _openInitialLesson(
+    BuildContext context,
+    CourseDetailSuccess state,
+    String lessonId,
+  ) {
+    final allLessons = state.sections
+        .expand((s) => s.lessons ?? <LessonModel>[])
+        .toList();
+    final lesson = allLessons.where((l) => l.id == lessonId).firstOrNull;
+    // Bài không còn trong khóa thì ở lại trang khóa học
+    if (lesson == null) return;
+    // Caller (search/home/schedule) đã check quyền mở nên bỏ lock check
+    _navigateToLesson(
+      context,
+      lesson,
+      allLessons,
+      state.sections,
+      courseId: _courseIdOf(state),
+      previousCompleted: true,
+    );
+  }
+
   // Luôn đi qua bloc để chờ server xác nhận đúng chứng chỉ của khóa
   void _onViewCertificate(BuildContext context, CourseDetailSuccess state) {
     context.read<CourseDetailBloc>().add(
@@ -215,6 +245,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
         listenWhen: (prev, curr) {
           if (curr is! CourseDetailSuccess) return false;
           if (widget.openCertificate && !_certificateRequested) return true;
+          if (widget.initialLessonId != null && !_initialLessonOpened) {
+            return true;
+          }
           if (prev is! CourseDetailSuccess) return false;
           // Chỉ react khi request certificate vừa kết thúc hoặc có enrollError mới
           final certificateSettled =
@@ -229,6 +262,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
           if (widget.openCertificate && !_certificateRequested) {
             _certificateRequested = true;
             _onViewCertificate(context, state);
+            return;
+          }
+          if (widget.initialLessonId != null && !_initialLessonOpened) {
+            _initialLessonOpened = true;
+            _openInitialLesson(context, state, widget.initialLessonId!);
             return;
           }
           final error = state.enrollError ?? state.bookmarkError;

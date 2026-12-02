@@ -133,7 +133,7 @@ class _CoinsScreenState extends State<CoinsScreen> {
                     title: tx.description?.isNotEmpty == true
                         ? tx.description!
                         : l10n.studentCoinsTransaction,
-                    date: DateFormat.yMd(
+                    date: DateFormat.yMMMd(
                       l10n.localeName,
                     ).add_Hm().format(tx.date.toLocal()),
                     amount:

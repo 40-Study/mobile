@@ -127,7 +127,7 @@ class _MyVouchersScreenState extends State<MyVouchersScreen> {
                   expiry: voucher.end == null
                       ? l10n.studentVoucherNoExpiry
                       : l10n.studentVoucherExpiry(
-                          DateFormat.yMd(
+                          DateFormat.yMMMd(
                             l10n.localeName,
                           ).format(voucher.end!.toLocal()),
                         ),

@@ -29,6 +29,20 @@ class SearchResultItem extends StatelessWidget {
     if (result.type != SearchFilter.course &&
         result.canOpenLesson &&
         lessonId != null) {
+      final lessonCourseId = result.courseId;
+      // Đi qua course detail để bài học có index/total/next đúng
+      if (lessonCourseId != null && lessonCourseId.isNotEmpty) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => BlocProvider(
+              create: (_) => diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(lessonCourseId, isEnrollment: false)),
+              child: CourseDetailScreen(initialLessonId: lessonId),
+            ),
+          ),
+        );
+        return;
+      }
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
