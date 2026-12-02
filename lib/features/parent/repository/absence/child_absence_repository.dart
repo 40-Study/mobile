@@ -24,4 +24,10 @@ abstract class ChildAbsenceRepository {
   Future<ApiResult<List<AbsenceSessionOption>>> getSessionOptions(
     String childId,
   );
+
+  /// Buổi của một lớp (kể cả đã qua/đã huỷ) từ chi tiết lớp.
+  Future<ApiResult<List<AbsenceSessionOption>>> getClassSessions(
+    String childId,
+    String classId,
+  );
 }

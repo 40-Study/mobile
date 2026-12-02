@@ -125,6 +125,12 @@ class _FixtureAbsenceRepository implements ChildAbsenceRepository {
       topic: 'Hàm số',
     ),
   ]);
+
+  @override
+  Future<ApiResult<List<AbsenceSessionOption>>> getClassSessions(
+    String childId,
+    String classId,
+  ) async => const Result.success([]);
 }
 
 class _FixtureAttendanceRepository implements ChildAttendanceRepository {

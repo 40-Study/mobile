@@ -11,6 +11,8 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
     this._repository, {
     required this.childId,
     this.initialSessionId,
+    this.initialClassId,
+    this.initialDate,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now,
        super(const ChildAbsenceFormState());
@@ -18,8 +20,12 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
   final ChildAbsenceRepository _repository;
   final String childId;
 
-  /// Buổi chọn sẵn (mở từ chi tiết buổi học); bỏ qua nếu đã qua/đã có đơn.
+  /// Buổi chọn sẵn (mở từ chi tiết buổi học); bỏ qua nếu đã huỷ/đã có đơn.
   final String? initialSessionId;
+
+  /// Gợi ý từ ô vắng ở Chuyên cần: lớp + ngày (điểm danh không có session_id).
+  final String? initialClassId;
+  final DateTime? initialDate;
   final DateTime Function() _clock;
   int _request = 0;
   bool _initialApplied = false;
@@ -40,42 +46,84 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
     if (isClosed || request != _request) return;
     final sessionsResult = results[0] as ApiResult<List<AbsenceSessionOption>>;
     final requested = results[1] as Set<String>;
-    sessionsResult.when(
-      success: (all) {
-        final now = _clock();
-        final sessions = [
-          for (final s in all) s.copyWith(isPast: s.hasStarted(now)),
-        ];
-        var selected = state.selectedSessionId;
-        // Chọn sẵn 1 lần ở lần load đầu, chỉ buổi chưa diễn ra
-        if (selected == null && !_initialApplied) {
-          final initial = initialSessionId;
-          if (sessions.any((s) => s.id == initial && !s.isPast)) {
-            selected = initial;
-          }
-        }
-        _initialApplied = true;
-        emit(
-          state.copyWith(
-            status: ChildAbsenceFormStatus.ready,
-            sessions: sessions,
-            requestedSessionIds: requested,
-            // Bỏ chọn nếu buổi đã chọn không còn hợp lệ
-            selectedSessionId: () =>
-                sessions.any((s) => s.id == selected) &&
-                    !requested.contains(selected)
-                ? selected
-                : null,
-          ),
-        );
-      },
-      failure: (failure) => emit(
+    final all = sessionsResult.valueOrNull;
+    if (all == null) {
+      emit(
         state.copyWith(
           status: ChildAbsenceFormStatus.failure,
-          loadFailure: () => failure,
+          loadFailure: () => sessionsResult.errorOrNull,
         ),
+      );
+      return;
+    }
+    var options = all;
+    var selected = state.selectedSessionId;
+    // Chọn sẵn 1 lần ở lần load đầu
+    if (selected == null && !_initialApplied) {
+      var initial = initialSessionId;
+      if (initial == null && initialClassId != null && initialDate != null) {
+        final hinted = await _hintedSession(all);
+        if (isClosed || request != _request) return;
+        if (hinted != null) {
+          initial = hinted.id;
+          if (!all.any((s) => s.id == hinted.id)) {
+            options = [...all, hinted]..sort(_byStart);
+          }
+        }
+      }
+      if (options.any(
+        (s) => s.id == initial && !s.isCancelled && !requested.contains(s.id),
+      )) {
+        selected = initial;
+      }
+    }
+    _initialApplied = true;
+    final now = _clock();
+    final sessions = [
+      for (final s in options) s.copyWith(isPast: s.hasStarted(now)),
+    ];
+    emit(
+      state.copyWith(
+        status: ChildAbsenceFormStatus.ready,
+        sessions: sessions,
+        requestedSessionIds: requested,
+        // Bỏ chọn nếu buổi đã chọn không còn hợp lệ
+        selectedSessionId: () =>
+            sessions.any((s) => s.id == selected && !s.isCancelled) &&
+                !requested.contains(selected)
+            ? selected
+            : null,
       ),
     );
+  }
+
+  static int _byStart(AbsenceSessionOption a, AbsenceSessionOption b) =>
+      '${a.date.toIso8601String()} ${a.startTime}'.compareTo(
+        '${b.date.toIso8601String()} ${b.startTime}',
+      );
+
+  /// Buổi khớp lớp + ngày: tìm trong danh sách, không có thì đọc chi tiết lớp.
+  Future<AbsenceSessionOption?> _hintedSession(
+    List<AbsenceSessionOption> options,
+  ) async {
+    final day = initialDate!;
+    AbsenceSessionOption? match(Iterable<AbsenceSessionOption> list) {
+      final sameDay = list.where(
+        (s) =>
+            s.classId == initialClassId &&
+            s.date.year == day.year &&
+            s.date.month == day.month &&
+            s.date.day == day.day,
+      );
+      // Ưu tiên buổi chưa huỷ
+      return sameDay.where((s) => !s.isCancelled).firstOrNull ??
+          sameDay.firstOrNull;
+    }
+
+    final local = match(options);
+    if (local != null) return local;
+    final remote = await _repository.getClassSessions(childId, initialClassId!);
+    return match(remote.valueOrNull ?? const []);
   }
 
   /// Buổi đã có đơn pending/approved; lỗi thì bỏ qua (backend vẫn chặn 409).
@@ -96,7 +144,8 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
   void selectSession(String? sessionId) {
     if (isClosed ||
         state.isSubmitting ||
-        state.requestedSessionIds.contains(sessionId)) {
+        state.requestedSessionIds.contains(sessionId) ||
+        state.sessions.any((s) => s.id == sessionId && s.isCancelled)) {
       return;
     }
     emit(

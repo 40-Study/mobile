@@ -21,6 +21,8 @@ Future<AbsenceRequest?> openChildAbsenceForm(
   String? childId,
   ChildAbsenceRepository? repository,
   String? initialSessionId,
+  String? initialClassId,
+  DateTime? initialDate,
 }) async {
   final created = await Navigator.of(context).push<AbsenceRequest>(
     parentScopedRoute<AbsenceRequest>(
@@ -29,6 +31,8 @@ Future<AbsenceRequest?> openChildAbsenceForm(
         childId: childId,
         repository: repository,
         initialSessionId: initialSessionId,
+        initialClassId: initialClassId,
+        initialDate: initialDate,
       ),
     ),
   );
@@ -55,6 +59,8 @@ class ChildAbsenceFormScreen extends StatelessWidget {
     this.childId,
     this.repository,
     this.initialSessionId,
+    this.initialClassId,
+    this.initialDate,
     this.clock,
   });
 
@@ -66,7 +72,13 @@ class ChildAbsenceFormScreen extends StatelessWidget {
 
   /// Buổi chọn sẵn khi mở từ chi tiết buổi học.
   final String? initialSessionId;
+
+  /// Mở từ ô vắng ở Chuyên cần: khớp buổi theo lớp + ngày.
+  final String? initialClassId;
+  final DateTime? initialDate;
   final DateTime Function()? clock;
+
+  bool _sameChild(String id) => childId == null || childId == id;
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +98,9 @@ class ChildAbsenceFormScreen extends StatelessWidget {
             repo,
             childId: id,
             // Buổi chọn sẵn chỉ thuộc con ban đầu
-            initialSessionId: childId == null || childId == id
-                ? initialSessionId
-                : null,
+            initialSessionId: _sameChild(id) ? initialSessionId : null,
+            initialClassId: _sameChild(id) ? initialClassId : null,
+            initialDate: _sameChild(id) ? initialDate : null,
             clock: clock,
           )..loadSessions(),
           child: const _FormView(),
@@ -325,7 +337,7 @@ class _Label extends StatelessWidget {
   }
 }
 
-/// Sheet chọn buổi: dòng phẳng; buổi đã qua/đã có đơn bị khoá.
+/// Sheet chọn buổi: dòng phẳng; buổi đã huỷ/đã có đơn bị khoá (theo backend).
 class _SessionSheet extends StatelessWidget {
   const _SessionSheet({required this.cubit});
 
@@ -411,8 +423,11 @@ class _SessionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final canSelect = !requested && !option.isPast;
-    final note = requested
+    // Backend chỉ chặn buổi huỷ + đơn trùng; buổi đã qua vẫn xin phép được
+    final canSelect = !requested && !option.isCancelled;
+    final note = option.isCancelled
+        ? l10n.parentSessionStatusCancelled
+        : requested
         ? l10n.parentP2FormSessionRequested
         : option.isPast
         ? l10n.parentP2SessionPast

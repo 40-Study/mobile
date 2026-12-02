@@ -2222,7 +2222,7 @@
   "parentP2FormReasonTooLong": "Lý do tối đa {max} ký tự.",
   "parentP2FormSessionRequired": "Vui lòng chọn buổi học.",
   "parentP2FormSubmit": "Gửi đơn",
-  "parentP2FormHelper": "Chỉ chọn được buổi chưa bắt đầu. Giáo viên của lớp sẽ duyệt đơn.",
+  "parentP2FormHelper": "Buổi đã huỷ hoặc đã có đơn thì không chọn được. Giáo viên của lớp sẽ duyệt đơn.",
   "parentP5MessageTeacher": "Nhắn giáo viên",
   "parentP5TeacherContactsTitle": "Giáo viên của con",
   "parentP5TeacherContactsHint": "Chọn giáo viên để bắt đầu trò chuyện.",

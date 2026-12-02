@@ -7319,7 +7319,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentP2FormHelper =>
-      'Only sessions that haven\'t started can be chosen. The class teacher will review it.';
+      'Cancelled sessions and sessions with a request can\'t be chosen. The class teacher will review it.';
 
   @override
   String get parentP5MessageTeacher => 'Message a teacher';

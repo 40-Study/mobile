@@ -134,7 +134,9 @@ class AbsenceSessionOption extends Equatable {
     this.className,
     this.sessionNumber = 0,
     this.topic,
+    this.classId,
     this.isPast = false,
+    this.isCancelled = false,
   });
 
   final String id;
@@ -145,8 +147,14 @@ class AbsenceSessionOption extends Equatable {
   final int sessionNumber;
   final String? topic;
 
+  /// Khớp bản ghi điểm danh (class_id + ngày) → buổi.
+  final String? classId;
+
   /// Buổi đã bắt đầu (vẫn cho chọn, gắn nhãn "đã diễn ra" như web).
   final bool isPast;
+
+  /// Buổi bị huỷ: backend trả ERR_SESSION_CANCELLED → khoá chọn.
+  final bool isCancelled;
 
   AbsenceSessionOption copyWith({bool? isPast}) => AbsenceSessionOption(
     id: id,
@@ -156,7 +164,9 @@ class AbsenceSessionOption extends Equatable {
     className: className,
     sessionNumber: sessionNumber,
     topic: topic,
+    classId: classId,
     isPast: isPast ?? this.isPast,
+    isCancelled: isCancelled,
   );
 
   /// Thời điểm bắt đầu (giờ VN, UTC+7) quy về UTC.
@@ -181,9 +191,9 @@ class AbsenceSessionOption extends Equatable {
     return start != null && !start.isAfter(now.toUtc());
   }
 
-  /// Mục `entries[]` của /timetable; bỏ mục không có buổi cụ thể hoặc đã huỷ.
+  /// Mục `entries[]` của /timetable; bỏ mục không có buổi cụ thể, giữ buổi huỷ để khoá.
   static AbsenceSessionOption? tryParseTimetable(Object? raw) {
-    if (raw is! Map || raw['status'] == 'cancelled') return null;
+    if (raw is! Map) return null;
     final id = _text(raw['session_id']);
     final date = parseDayOnly(raw['date']);
     if (id == null || date == null) return null;
@@ -194,6 +204,35 @@ class AbsenceSessionOption extends Equatable {
       endTime: _hhmm(raw['end_time']),
       className: _text(raw['class_name']),
       topic: _text(raw['topic']),
+      classId: _text(raw['class_id']),
+      isCancelled: raw['status'] == 'cancelled',
+    );
+  }
+
+  /// Mục `sessions[]` của /classes/:classId (start_time RFC3339) → giờ VN.
+  static AbsenceSessionOption? tryParseClassSession(
+    Object? raw, {
+    required String classId,
+    String? className,
+  }) {
+    if (raw is! Map) return null;
+    final id = _text(raw['id']);
+    final start = DateTime.tryParse(_text(raw['start_time']) ?? '');
+    if (id == null || start == null) return null;
+    final end = DateTime.tryParse(_text(raw['end_time']) ?? '');
+    DateTime vn(DateTime t) => t.toUtc().add(const Duration(hours: 7));
+    String two(int v) => v.toString().padLeft(2, '0');
+    String hhmm(DateTime t) => '${two(t.hour)}:${two(t.minute)}';
+    final s = vn(start);
+    return AbsenceSessionOption(
+      id: id,
+      date: DateTime(s.year, s.month, s.day),
+      startTime: hhmm(s),
+      endTime: end == null ? '' : hhmm(vn(end)),
+      className: className,
+      topic: _text(raw['title']),
+      classId: classId,
+      isCancelled: raw['status'] == 'cancelled',
     );
   }
 
@@ -211,6 +250,7 @@ class AbsenceSessionOption extends Equatable {
       className: _text(raw['class_name']),
       sessionNumber: number is num ? number.toInt() : 0,
       topic: _text(raw['topic']),
+      classId: _text(raw['class_id']),
     );
   }
 
@@ -223,6 +263,8 @@ class AbsenceSessionOption extends Equatable {
     className,
     sessionNumber,
     topic,
+    classId,
     isPast,
+    isCancelled,
   ];
 }

@@ -6988,7 +6988,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentP2FormHelper =>
-      'Chỉ chọn được buổi chưa bắt đầu. Giáo viên của lớp sẽ duyệt đơn.';
+      'Buổi đã huỷ hoặc đã có đơn thì không chọn được. Giáo viên của lớp sẽ duyệt đơn.';
 
   @override
   String get parentP5MessageTeacher => 'Nhắn giáo viên';

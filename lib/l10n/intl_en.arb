@@ -3734,7 +3734,7 @@
   "@parentP2FormSessionRequired": {"description": "parentP2FormSessionRequired"},
   "parentP2FormSubmit": "Send request",
   "@parentP2FormSubmit": {"description": "parentP2FormSubmit"},
-  "parentP2FormHelper": "Only sessions that haven't started can be chosen. The class teacher will review it.",
+  "parentP2FormHelper": "Cancelled sessions and sessions with a request can't be chosen. The class teacher will review it.",
   "@parentP2FormHelper": {"description": "parentP2FormHelper"},
   "parentP5MessageTeacher": "Message a teacher",
   "@parentP5MessageTeacher": {"description": "parentP5MessageTeacher"},

@@ -107,6 +107,17 @@ class _AttendanceViewState extends State<_AttendanceView> {
     ),
   );
 
+  // Xin phép bổ sung: điền sẵn buổi theo lớp + ngày của ô vắng
+  Future<void> _openFormFor(ChildAttendanceRecord record) => _guard(
+    () => openChildAbsenceForm(
+      context,
+      childId: widget.childId,
+      repository: widget.absenceRepository,
+      initialClassId: record.classId,
+      initialDate: record.date,
+    ),
+  );
+
   Future<void> _openRequests() => _guard(
     () => Navigator.of(context).push<void>(
       parentScopedRoute<void>(
@@ -193,7 +204,9 @@ class _AttendanceViewState extends State<_AttendanceView> {
             selectedId: _selectedId,
             onSelect: (id) =>
                 setState(() => _selectedId = _selectedId == id ? null : id),
-            onRequestLate: widget.absenceRepository == null ? null : _openForm,
+            onRequestLate: widget.absenceRepository == null
+                ? null
+                : _openFormFor,
           ),
       ],
       if (failure != null && state.failedOnLoadMore)
@@ -383,7 +396,7 @@ class _ClassStrip extends StatelessWidget {
   final List<ChildAttendanceRecord> records;
   final String? selectedId;
   final ValueChanged<String> onSelect;
-  final VoidCallback? onRequestLate;
+  final ValueChanged<ChildAttendanceRecord>? onRequestLate;
 
   static const double _cell = 22;
 
@@ -435,8 +448,10 @@ class _ClassStrip extends StatelessWidget {
           if (selected != null)
             _CellDetail(
               record: selected,
-              onRequestLate: selected.status == ChildAttendanceStatus.absent
-                  ? onRequestLate
+              onRequestLate:
+                  selected.status == ChildAttendanceStatus.absent &&
+                      onRequestLate != null
+                  ? () => onRequestLate!(selected)
                   : null,
               l10n: l10n,
             ),

@@ -36,4 +36,11 @@ abstract class ParentAbsenceApiClient {
   /// Tuần hiện tại: thêm buổi vừa diễn ra trong tuần (giống web).
   @GET('/api/parent/children/{childId}/timetable')
   Future<HttpResponse<dynamic>> getTimetable(@Path('childId') String childId);
+
+  /// Mọi buổi của lớp (kể cả đã qua) để khớp bản ghi điểm danh cũ.
+  @GET('/api/parent/children/{childId}/classes/{classId}')
+  Future<HttpResponse<dynamic>> getClassDetail(
+    @Path('childId') String childId,
+    @Path('classId') String classId,
+  );
 }
