@@ -36,7 +36,7 @@ class EditProfileTextField extends StatelessWidget {
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: cs.primary),
+        prefixIcon: Icon(icon, color: cs.onSurfaceVariant),
         suffixIcon: suffixIcon != null
             ? Icon(suffixIcon, color: cs.onSurfaceVariant)
             : null,
@@ -48,9 +48,7 @@ class EditProfileTextField extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.borderMd,
-          borderSide: BorderSide(
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
+          borderSide: BorderSide(color: cs.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.borderMd,
