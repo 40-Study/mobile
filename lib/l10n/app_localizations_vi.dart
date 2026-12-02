@@ -12656,4 +12656,229 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentPublicProfileDailyActivity => 'Hoạt động theo ngày';
+
+  @override
+  String get parentNavAccount => 'Tài khoản';
+
+  @override
+  String get parentChildBarHint => 'Đổi con đang xem';
+
+  @override
+  String get parentChildPickerTitle => 'Đang xem';
+
+  @override
+  String parentChildAll(int count) {
+    return 'Cả $count con';
+  }
+
+  @override
+  String get parentChildAllHomeOnly => 'Chỉ ở Trang chủ';
+
+  @override
+  String get parentDrawerGroupTrack => 'Theo dõi con';
+
+  @override
+  String get parentDrawerGroupContact => 'Liên lạc';
+
+  @override
+  String get parentDrawerGroupTuition => 'Học phí';
+
+  @override
+  String get parentDrawerAttendance => 'Chuyên cần';
+
+  @override
+  String get parentDrawerAbsence => 'Xin phép nghỉ';
+
+  @override
+  String get parentDrawerInsights => 'Phân tích & nhận xét';
+
+  @override
+  String get parentDrawerTeachers => 'Giáo viên của con';
+
+  @override
+  String get parentDrawerOrders => 'Đơn & học phí';
+
+  @override
+  String get parentDrawerPaymentHistory => 'Lịch sử giao dịch';
+
+  @override
+  String get settingsLinkChildren => 'Liên kết con';
+
+  @override
+  String get parentPaySectionPending => 'Chờ thanh toán';
+
+  @override
+  String get parentPaySectionRecent => 'Đơn gần đây';
+
+  @override
+  String get parentPayHistory => 'Lịch sử';
+
+  @override
+  String get parentPayFilterPending => 'Chờ';
+
+  @override
+  String parentPayCreatedBy(String name, String date) {
+    return '$name tạo · $date';
+  }
+
+  @override
+  String get parentPayOnBehalf => 'Thanh toán hộ';
+
+  @override
+  String get parentPayHoldToday => 'Giữ chỗ hôm nay';
+
+  @override
+  String parentPayHoldUntil(String time) {
+    return 'Giữ chỗ đến $time';
+  }
+
+  @override
+  String get parentPayReconciling => 'Đang đối soát';
+
+  @override
+  String get parentPayEmptyTitle => 'Chưa có đơn';
+
+  @override
+  String get parentPayEmptyText => 'Đơn con tạo sẽ hiện ở đây.';
+
+  @override
+  String get parentPayDeniedTitle => 'Chưa có quyền xem';
+
+  @override
+  String get parentPayDeniedText => 'Nhờ con bật quyền Học phí.';
+
+  @override
+  String parentPayDeniedChild(String name) {
+    return '$name chưa bật quyền Học phí.';
+  }
+
+  @override
+  String get parentPayDemoLabel => 'Dữ liệu mẫu';
+
+  @override
+  String get parentPayCourses => 'Khoá học';
+
+  @override
+  String get parentPayTransferNote => 'Đã chuyển thì đừng chuyển lại.';
+
+  @override
+  String get parentPayLateNote => 'Đã nhận tiền sau hạn, sẽ hoàn lại.';
+
+  @override
+  String parentPayAmountButton(String amount) {
+    return 'Thanh toán hộ $amount';
+  }
+
+  @override
+  String get parentPayReopenQr => 'Mở lại mã QR';
+
+  @override
+  String get parentPayDownloadReceipt => 'Tải biên lai';
+
+  @override
+  String get parentPayReceiptFailed => 'Không tải được biên lai.';
+
+  @override
+  String get parentPayQrTitle => 'Thanh toán';
+
+  @override
+  String parentPayQrExpiresIn(String time) {
+    return 'Hết hạn sau $time';
+  }
+
+  @override
+  String get parentPayQrScanHint => 'Quét bằng app ngân hàng';
+
+  @override
+  String get parentPayQrNoQr => 'Chuyển khoản theo thông tin bên dưới.';
+
+  @override
+  String get parentPayQrSemantics => 'Mã VietQR';
+
+  @override
+  String get parentPayQrWaiting => 'Chuyển xong thì bấm nút bên dưới.';
+
+  @override
+  String get parentPayQrChecking => 'Đang kiểm tra…';
+
+  @override
+  String parentPayQrNotFound(int seconds) {
+    return 'Chưa thấy giao dịch. App sẽ kiểm tra lại sau $seconds giây.';
+  }
+
+  @override
+  String get parentPayQrExhausted =>
+      'Chưa thấy giao dịch. Hệ thống vẫn tiếp tục đối soát.';
+
+  @override
+  String get parentPayQrAccount => 'Số TK';
+
+  @override
+  String get parentPayQrAmount => 'Số tiền';
+
+  @override
+  String get parentPayQrContent => 'Nội dung';
+
+  @override
+  String parentPayQrCopy(String label) {
+    return 'Sao chép $label';
+  }
+
+  @override
+  String parentPayQrCopied(String label) {
+    return 'Đã sao chép $label';
+  }
+
+  @override
+  String get parentPayQrConfirm => 'Tôi đã chuyển khoản';
+
+  @override
+  String get parentPayQrRecheck => 'Kiểm tra lại';
+
+  @override
+  String get parentPayQrCreateFailed => 'Không tạo được mã thanh toán';
+
+  @override
+  String get parentPayQrNotPayable => 'Đơn không còn thanh toán được.';
+
+  @override
+  String get parentPayResultSuccessText => 'Khoá học đã vào tài khoản của con.';
+
+  @override
+  String get parentPayResultOrderCode => 'Mã đơn';
+
+  @override
+  String get parentPayBackToTuition => 'Về Học phí';
+
+  @override
+  String get parentPayResultExpiredTitle => 'Mã QR đã hết hạn';
+
+  @override
+  String get parentPayViewOrder => 'Xem đơn';
+
+  @override
+  String get parentPayResultErrorTitle => 'Chưa kiểm tra được';
+
+  @override
+  String get parentPayResultErrorText =>
+      'Tiền đã chuyển không mất. Thử lại sau ít phút.';
+
+  @override
+  String get parentPayHistoryTitle => 'Lịch sử giao dịch';
+
+  @override
+  String get parentPayHistoryEmpty => 'Chưa có giao dịch';
+
+  @override
+  String parentPayMonth(int month) {
+    return 'Tháng $month';
+  }
+
+  @override
+  String parentPayMonthShort(int month) {
+    return 'Th$month';
+  }
+
+  @override
+  String get parentPayRefundedSuffix => 'đã hoàn tiền';
 }

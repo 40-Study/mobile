@@ -22202,6 +22202,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily activity'**
   String get studentPublicProfileDailyActivity;
+
+  /// Parent bottom nav tab: account
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get parentNavAccount;
+
+  /// Semantics hint of the parent child picker row
+  ///
+  /// In en, this message translates to:
+  /// **'Change child'**
+  String get parentChildBarHint;
+
+  /// Title of the parent child picker sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing'**
+  String get parentChildPickerTitle;
+
+  /// Child picker option to view every linked child (home only)
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} children'**
+  String parentChildAll(int count);
+
+  /// Subtitle of the all-children option
+  ///
+  /// In en, this message translates to:
+  /// **'Home only'**
+  String get parentChildAllHomeOnly;
+
+  /// Parent drawer group: child tracking
+  ///
+  /// In en, this message translates to:
+  /// **'Your child'**
+  String get parentDrawerGroupTrack;
+
+  /// Parent drawer group: messaging
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get parentDrawerGroupContact;
+
+  /// Parent drawer group: tuition
+  ///
+  /// In en, this message translates to:
+  /// **'Tuition'**
+  String get parentDrawerGroupTuition;
+
+  /// Parent drawer item: attendance
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get parentDrawerAttendance;
+
+  /// Parent drawer item: absence requests
+  ///
+  /// In en, this message translates to:
+  /// **'Request absence'**
+  String get parentDrawerAbsence;
+
+  /// Parent drawer item: insights
+  ///
+  /// In en, this message translates to:
+  /// **'Insights & feedback'**
+  String get parentDrawerInsights;
+
+  /// Parent drawer item: teacher contacts
+  ///
+  /// In en, this message translates to:
+  /// **'Your child\'s teachers'**
+  String get parentDrawerTeachers;
+
+  /// Parent drawer item: tuition tab
+  ///
+  /// In en, this message translates to:
+  /// **'Orders & tuition'**
+  String get parentDrawerOrders;
+
+  /// Parent drawer item: payment history
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction history'**
+  String get parentDrawerPaymentHistory;
+
+  /// Settings row for parents to manage linked children
+  ///
+  /// In en, this message translates to:
+  /// **'Link children'**
+  String get settingsLinkChildren;
+
+  /// parentPaySectionPending
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get parentPaySectionPending;
+
+  /// parentPaySectionRecent
+  ///
+  /// In en, this message translates to:
+  /// **'Recent orders'**
+  String get parentPaySectionRecent;
+
+  /// parentPayHistory
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get parentPayHistory;
+
+  /// parentPayFilterPending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get parentPayFilterPending;
+
+  /// parentPayCreatedBy
+  ///
+  /// In en, this message translates to:
+  /// **'Created by {name} · {date}'**
+  String parentPayCreatedBy(String name, String date);
+
+  /// parentPayOnBehalf
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for child'**
+  String get parentPayOnBehalf;
+
+  /// parentPayHoldToday
+  ///
+  /// In en, this message translates to:
+  /// **'Held until today'**
+  String get parentPayHoldToday;
+
+  /// parentPayHoldUntil
+  ///
+  /// In en, this message translates to:
+  /// **'Held until {time}'**
+  String parentPayHoldUntil(String time);
+
+  /// parentPayReconciling
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciling'**
+  String get parentPayReconciling;
+
+  /// parentPayEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No orders yet'**
+  String get parentPayEmptyTitle;
+
+  /// parentPayEmptyText
+  ///
+  /// In en, this message translates to:
+  /// **'Orders your child creates will appear here.'**
+  String get parentPayEmptyText;
+
+  /// parentPayDeniedTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No permission yet'**
+  String get parentPayDeniedTitle;
+
+  /// parentPayDeniedText
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your child to turn on Tuition access.'**
+  String get parentPayDeniedText;
+
+  /// parentPayDeniedChild
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not turned on Tuition access.'**
+  String parentPayDeniedChild(String name);
+
+  /// parentPayDemoLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data'**
+  String get parentPayDemoLabel;
+
+  /// parentPayCourses
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get parentPayCourses;
+
+  /// parentPayTransferNote
+  ///
+  /// In en, this message translates to:
+  /// **'Already transferred? Don\'t transfer again.'**
+  String get parentPayTransferNote;
+
+  /// parentPayLateNote
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received after the deadline, it will be refunded.'**
+  String get parentPayLateNote;
+
+  /// parentPayAmountButton
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String parentPayAmountButton(String amount);
+
+  /// parentPayReopenQr
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen QR code'**
+  String get parentPayReopenQr;
+
+  /// parentPayDownloadReceipt
+  ///
+  /// In en, this message translates to:
+  /// **'Download receipt'**
+  String get parentPayDownloadReceipt;
+
+  /// parentPayReceiptFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the receipt.'**
+  String get parentPayReceiptFailed;
+
+  /// parentPayQrTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get parentPayQrTitle;
+
+  /// parentPayQrExpiresIn
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {time}'**
+  String parentPayQrExpiresIn(String time);
+
+  /// parentPayQrScanHint
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your banking app'**
+  String get parentPayQrScanHint;
+
+  /// parentPayQrNoQr
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer using the details below.'**
+  String get parentPayQrNoQr;
+
+  /// parentPayQrSemantics
+  ///
+  /// In en, this message translates to:
+  /// **'VietQR code'**
+  String get parentPayQrSemantics;
+
+  /// parentPayQrWaiting
+  ///
+  /// In en, this message translates to:
+  /// **'When done, tap the button below.'**
+  String get parentPayQrWaiting;
+
+  /// parentPayQrChecking
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get parentPayQrChecking;
+
+  /// parentPayQrNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'No transfer yet. The app will check again in {seconds} s.'**
+  String parentPayQrNotFound(int seconds);
+
+  /// parentPayQrExhausted
+  ///
+  /// In en, this message translates to:
+  /// **'No transfer yet. We keep reconciling in the background.'**
+  String get parentPayQrExhausted;
+
+  /// parentPayQrAccount
+  ///
+  /// In en, this message translates to:
+  /// **'Account no.'**
+  String get parentPayQrAccount;
+
+  /// parentPayQrAmount
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get parentPayQrAmount;
+
+  /// parentPayQrContent
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get parentPayQrContent;
+
+  /// parentPayQrCopy
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {label}'**
+  String parentPayQrCopy(String label);
+
+  /// parentPayQrCopied
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied'**
+  String parentPayQrCopied(String label);
+
+  /// parentPayQrConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve transferred'**
+  String get parentPayQrConfirm;
+
+  /// parentPayQrRecheck
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get parentPayQrRecheck;
+
+  /// parentPayQrCreateFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the payment code'**
+  String get parentPayQrCreateFailed;
+
+  /// parentPayQrNotPayable
+  ///
+  /// In en, this message translates to:
+  /// **'This order can no longer be paid.'**
+  String get parentPayQrNotPayable;
+
+  /// parentPayResultSuccessText
+  ///
+  /// In en, this message translates to:
+  /// **'The course is now in your child\'s account.'**
+  String get parentPayResultSuccessText;
+
+  /// parentPayResultOrderCode
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get parentPayResultOrderCode;
+
+  /// parentPayBackToTuition
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Tuition'**
+  String get parentPayBackToTuition;
+
+  /// parentPayResultExpiredTitle
+  ///
+  /// In en, this message translates to:
+  /// **'QR code expired'**
+  String get parentPayResultExpiredTitle;
+
+  /// parentPayViewOrder
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get parentPayViewOrder;
+
+  /// parentPayResultErrorTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check yet'**
+  String get parentPayResultErrorTitle;
+
+  /// parentPayResultErrorText
+  ///
+  /// In en, this message translates to:
+  /// **'Money you sent is safe. Try again in a few minutes.'**
+  String get parentPayResultErrorText;
+
+  /// parentPayHistoryTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction history'**
+  String get parentPayHistoryTitle;
+
+  /// parentPayHistoryEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions'**
+  String get parentPayHistoryEmpty;
+
+  /// parentPayMonth
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month}'**
+  String parentPayMonth(int month);
+
+  /// parentPayMonthShort
+  ///
+  /// In en, this message translates to:
+  /// **'M{month}'**
+  String parentPayMonthShort(int month);
+
+  /// parentPayRefundedSuffix
+  ///
+  /// In en, this message translates to:
+  /// **'refunded'**
+  String get parentPayRefundedSuffix;
 }
 
 class _AppLocalizationsDelegate

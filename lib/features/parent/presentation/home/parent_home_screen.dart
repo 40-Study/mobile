@@ -8,8 +8,6 @@ import 'package:study/features/parent/presentation/children/open_manage_children
 import 'package:study/features/parent/presentation/home/widgets/widgets.dart';
 import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
-import 'package:study/features/parent/presentation/widgets/widgets.dart';
-import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -183,17 +181,6 @@ class _HomeSuccess extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            Container(
-              color: Colors.white,
-              child: ParentHomeHeader(
-                titleOverride: AppLocalizations.of(
-                  context,
-                )!.parentHomeTitleNoChild,
-                hasUnreadNotifications: hasUnreadNotifications,
-                onNotificationTap: () => _openNotifications(context),
-                onAvatarTap: onNavigateToProfile,
-              ),
-            ),
             if (childrenSyncError != null)
               Container(
                 color: surfaceBg,
@@ -229,37 +216,7 @@ class _HomeSuccess extends StatelessWidget {
       onRefresh: onRefresh,
       child: CustomScrollView(
         slivers: [
-          // 1. Header trên nền trắng tinh khiết (cuộn trôi theo trang)
-          SliverToBoxAdapter(
-            child: Container(
-              color: Colors.white,
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: ParentHomeHeader(
-                hasUnreadNotifications: hasUnreadNotifications,
-                onNotificationTap: () => _openNotifications(context),
-                onAvatarTap: onNavigateToProfile,
-              ),
-            ),
-          ),
-
-          // 2. GHIM THANH CHỌN CON (Sticky Header đồng bộ)
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: PinnedFamilyScopeHeaderDelegate(
-              backgroundColor: surfaceBg,
-              height: 64,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: FamilyScopeSelector(
-                  children: state.children,
-                  selectedChildId: state.selectedChildId,
-                  onSelected: onChildSelected,
-                  onLinkChild: () => _openManageChildren(context),
-                ),
-              ),
-            ),
-          ),
-
+          // Header + chọn con nằm ở ParentTopBar của shell
           if (childrenSyncError != null)
             SliverToBoxAdapter(
               child: Container(
@@ -329,15 +286,6 @@ class _HomeSuccess extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  void _openNotifications(BuildContext context) {
-    final onTap = onNotificationTap;
-    if (onTap != null) return onTap();
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const NotificationScreen()),
     );
   }
 

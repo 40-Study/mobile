@@ -13239,4 +13239,233 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studentPublicProfileDailyActivity => 'Daily activity';
+
+  @override
+  String get parentNavAccount => 'Account';
+
+  @override
+  String get parentChildBarHint => 'Change child';
+
+  @override
+  String get parentChildPickerTitle => 'Viewing';
+
+  @override
+  String parentChildAll(int count) {
+    return 'All $count children';
+  }
+
+  @override
+  String get parentChildAllHomeOnly => 'Home only';
+
+  @override
+  String get parentDrawerGroupTrack => 'Your child';
+
+  @override
+  String get parentDrawerGroupContact => 'Contact';
+
+  @override
+  String get parentDrawerGroupTuition => 'Tuition';
+
+  @override
+  String get parentDrawerAttendance => 'Attendance';
+
+  @override
+  String get parentDrawerAbsence => 'Request absence';
+
+  @override
+  String get parentDrawerInsights => 'Insights & feedback';
+
+  @override
+  String get parentDrawerTeachers => 'Your child\'s teachers';
+
+  @override
+  String get parentDrawerOrders => 'Orders & tuition';
+
+  @override
+  String get parentDrawerPaymentHistory => 'Transaction history';
+
+  @override
+  String get settingsLinkChildren => 'Link children';
+
+  @override
+  String get parentPaySectionPending => 'Awaiting payment';
+
+  @override
+  String get parentPaySectionRecent => 'Recent orders';
+
+  @override
+  String get parentPayHistory => 'History';
+
+  @override
+  String get parentPayFilterPending => 'Pending';
+
+  @override
+  String parentPayCreatedBy(String name, String date) {
+    return 'Created by $name · $date';
+  }
+
+  @override
+  String get parentPayOnBehalf => 'Pay for child';
+
+  @override
+  String get parentPayHoldToday => 'Held until today';
+
+  @override
+  String parentPayHoldUntil(String time) {
+    return 'Held until $time';
+  }
+
+  @override
+  String get parentPayReconciling => 'Reconciling';
+
+  @override
+  String get parentPayEmptyTitle => 'No orders yet';
+
+  @override
+  String get parentPayEmptyText =>
+      'Orders your child creates will appear here.';
+
+  @override
+  String get parentPayDeniedTitle => 'No permission yet';
+
+  @override
+  String get parentPayDeniedText => 'Ask your child to turn on Tuition access.';
+
+  @override
+  String parentPayDeniedChild(String name) {
+    return '$name has not turned on Tuition access.';
+  }
+
+  @override
+  String get parentPayDemoLabel => 'Sample data';
+
+  @override
+  String get parentPayCourses => 'Courses';
+
+  @override
+  String get parentPayTransferNote =>
+      'Already transferred? Don\'t transfer again.';
+
+  @override
+  String get parentPayLateNote =>
+      'Payment received after the deadline, it will be refunded.';
+
+  @override
+  String parentPayAmountButton(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get parentPayReopenQr => 'Reopen QR code';
+
+  @override
+  String get parentPayDownloadReceipt => 'Download receipt';
+
+  @override
+  String get parentPayReceiptFailed => 'Couldn\'t download the receipt.';
+
+  @override
+  String get parentPayQrTitle => 'Payment';
+
+  @override
+  String parentPayQrExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String get parentPayQrScanHint => 'Scan with your banking app';
+
+  @override
+  String get parentPayQrNoQr => 'Transfer using the details below.';
+
+  @override
+  String get parentPayQrSemantics => 'VietQR code';
+
+  @override
+  String get parentPayQrWaiting => 'When done, tap the button below.';
+
+  @override
+  String get parentPayQrChecking => 'Checking…';
+
+  @override
+  String parentPayQrNotFound(int seconds) {
+    return 'No transfer yet. The app will check again in $seconds s.';
+  }
+
+  @override
+  String get parentPayQrExhausted =>
+      'No transfer yet. We keep reconciling in the background.';
+
+  @override
+  String get parentPayQrAccount => 'Account no.';
+
+  @override
+  String get parentPayQrAmount => 'Amount';
+
+  @override
+  String get parentPayQrContent => 'Description';
+
+  @override
+  String parentPayQrCopy(String label) {
+    return 'Copy $label';
+  }
+
+  @override
+  String parentPayQrCopied(String label) {
+    return '$label copied';
+  }
+
+  @override
+  String get parentPayQrConfirm => 'I\'ve transferred';
+
+  @override
+  String get parentPayQrRecheck => 'Check again';
+
+  @override
+  String get parentPayQrCreateFailed => 'Couldn\'t create the payment code';
+
+  @override
+  String get parentPayQrNotPayable => 'This order can no longer be paid.';
+
+  @override
+  String get parentPayResultSuccessText =>
+      'The course is now in your child\'s account.';
+
+  @override
+  String get parentPayResultOrderCode => 'Order';
+
+  @override
+  String get parentPayBackToTuition => 'Back to Tuition';
+
+  @override
+  String get parentPayResultExpiredTitle => 'QR code expired';
+
+  @override
+  String get parentPayViewOrder => 'View order';
+
+  @override
+  String get parentPayResultErrorTitle => 'Couldn\'t check yet';
+
+  @override
+  String get parentPayResultErrorText =>
+      'Money you sent is safe. Try again in a few minutes.';
+
+  @override
+  String get parentPayHistoryTitle => 'Transaction history';
+
+  @override
+  String get parentPayHistoryEmpty => 'No transactions';
+
+  @override
+  String parentPayMonth(int month) {
+    return 'Month $month';
+  }
+
+  @override
+  String parentPayMonthShort(int month) {
+    return 'M$month';
+  }
+
+  @override
+  String get parentPayRefundedSuffix => 'refunded';
 }

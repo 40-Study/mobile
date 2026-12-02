@@ -22,20 +22,18 @@ import 'package:study/features/parent/presentation/widgets/parent_api_error_mess
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
-import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Màn hình Tab Lịch học dành cho Phụ huynh.
 ///
 /// Các tính năng chính:
-/// - Header chuẩn đồng bộ với Trang chủ (ParentAppHeader)
-/// - Thanh chọn phạm vi con dùng chung (FamilyScopeSelector)
+/// - Header + chọn con: ParentTopBar của ParentShell
 /// - Quyển lịch thông minh (ParentExpandableCalendar) hỗ trợ thu gọn 1 tuần và
 ///   mở rộng full tháng, multi-color dots theo từng con
 /// - Body chỉ hiển thị các ca học của ngày được chọn trên lịch
 /// - Khi chọn "Tất cả con": Tự động phân chia thành các Section theo từng con
-/// - Xem chi tiết buổi học (ParentSessionDetailSheet) - chỉ xem, không vào học
+/// - Xem chi tiết buổi học (ParentSessionDetailScreen) - chỉ xem, không vào học
 class ParentScheduleScreen extends StatefulWidget {
   const ParentScheduleScreen({
     super.key,
@@ -185,14 +183,6 @@ class _ScheduleContent extends StatelessWidget {
 
   void _openManageChildren(BuildContext context) => openManageChildren(context);
 
-  void _openNotifications(BuildContext context) {
-    final onTap = onNotificationTap;
-    if (onTap != null) return onTap();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
-  }
-
   void _showSessionDetails(
     BuildContext context,
     ParentScheduleSession session, {
@@ -203,7 +193,6 @@ class _ScheduleContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
 
     return BlocBuilder<ParentScheduleBloc, ParentScheduleState>(
@@ -220,14 +209,6 @@ class _ScheduleContent extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                ParentAppHeader(
-                  icon: Icons.calendar_month_rounded,
-                  categoryLabel: l10n.parentScheduleTimetableCategory,
-                  title: l10n.parentScheduleTitle,
-                  hasUnreadNotifications: hasUnreadNotifications,
-                  onNotificationTap: () => _openNotifications(context),
-                  onAvatarTap: onNavigateToProfile,
-                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
@@ -253,38 +234,7 @@ class _ScheduleContent extends StatelessWidget {
           },
           child: CustomScrollView(
             slivers: [
-              // 1. Header chuẩn đồng bộ với Trang chủ (cuộn trôi theo trang)
-              SliverToBoxAdapter(
-                child: ParentAppHeader(
-                  icon: Icons.calendar_month_rounded,
-                  categoryLabel: l10n.parentScheduleTimetableCategory,
-                  title: l10n.parentScheduleTitle,
-                  hasUnreadNotifications: hasUnreadNotifications,
-                  onNotificationTap: () => _openNotifications(context),
-                  onAvatarTap: onNavigateToProfile,
-                ),
-              ),
-
-              // 2. GHIM THANH CHỌN CON (Sticky Header đồng bộ)
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: PinnedFamilyScopeHeaderDelegate(
-                  backgroundColor: surfaceBg,
-                  height: 64,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: FamilyScopeSelector(
-                      children: state.children,
-                      selectedChildId: state.selectedChildId,
-                      onSelected: (id) => context
-                          .read<ParentScheduleBloc>()
-                          .add(ParentScheduleChildChanged(id)),
-                      onLinkChild: () => _openManageChildren(context),
-                    ),
-                  ),
-                ),
-              ),
-
+              // Header + chọn con nằm ở ParentTopBar của shell
               // 3. Khối Lịch & Ca học
               SliverToBoxAdapter(
                 child: Padding(

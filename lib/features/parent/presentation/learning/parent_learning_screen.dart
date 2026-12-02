@@ -12,8 +12,6 @@ import 'package:study/features/parent/presentation/learning/insights/parent_lear
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/learning/widgets/learning_hub_navigation_card.dart';
-import 'package:study/features/parent/presentation/widgets/widgets.dart';
-import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -72,17 +70,8 @@ class _LearningView extends StatelessWidget {
 
   void _openManageChildren(BuildContext context) => openManageChildren(context);
 
-  void _openNotifications(BuildContext context) {
-    final onTap = onNotificationTap;
-    if (onTap != null) return onTap();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final surfaceBg = Color.alphaBlend(
       cs.primary.withValues(
@@ -121,14 +110,6 @@ class _LearningView extends StatelessWidget {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    ParentAppHeader(
-                      icon: Icons.school_rounded,
-                      categoryLabel: l10n.parentLearningCategory,
-                      title: l10n.parentLearningTitle,
-                      hasUnreadNotifications: hasUnreadNotifications,
-                      onNotificationTap: () => _openNotifications(context),
-                      onAvatarTap: onNavigateToProfile,
-                    ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.lg,
@@ -152,44 +133,7 @@ class _LearningView extends StatelessWidget {
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  // 1. Header chuẩn đồng bộ với Trang chủ và Lịch
-                  SliverToBoxAdapter(
-                    child: ParentAppHeader(
-                      icon: Icons.school_rounded,
-                      categoryLabel: l10n.parentLearningCategory,
-                      title: l10n.parentLearningTitle,
-                      hasUnreadNotifications: hasUnreadNotifications,
-                      onNotificationTap: () => _openNotifications(context),
-                      onAvatarTap: onNavigateToProfile,
-                    ),
-                  ),
-
-                  // 2. GHIM THANH CHỌN CON (Sticky Pinned Header)
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: PinnedFamilyScopeHeaderDelegate(
-                      backgroundColor: surfaceBg,
-                      height: 64,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: FamilyScopeSelector(
-                          children: state.children,
-                          selectedChildId: state.selectedChildId,
-                          showAllOption: false,
-                          compactEmpty: true,
-                          onSelected: (childId) {
-                            if (childId != null) {
-                              context.read<ParentLearningBloc>().add(
-                                ParentLearningChildSelected(childId),
-                              );
-                            }
-                          },
-                          onLinkChild: () => _openManageChildren(context),
-                        ),
-                      ),
-                    ),
-                  ),
-
+                  // Header + chọn con nằm ở ParentTopBar của shell
                   // Refresh lỗi nhưng còn data cũ -> báo lỗi + retry
                   if (state.isFailure)
                     SliverToBoxAdapter(
