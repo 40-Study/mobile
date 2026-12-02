@@ -58,6 +58,8 @@ ParentScheduleItem _session(String id, DateTime start, {String? childId}) =>
       endAt: start.add(const Duration(minutes: 90)),
     );
 
+DateTime _maxTime(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+
 void main() {
   group('ParentHomeScreen', () {
     late _Repo repo;
@@ -121,7 +123,7 @@ void main() {
     }
 
     testWidgets(
-      'should show unrequested absence, pending order and week attendance',
+      'should show unrequested absence, pending order and attendance rate',
       (tester) async {
         when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
         final today = DateTime.now();
@@ -175,15 +177,12 @@ void main() {
         // Không có repo đơn xin phép → không nhắc vắng (tránh báo sai)
         expect(find.byKey(const Key('home_absence_a1')), findsNothing);
         expect(find.byKey(const Key('home_order_o1')), findsOneWidget);
-        expect(
-          find.textContaining('Chờ thanh toán', findRichText: true),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining('chuyên cần', findRichText: true),
-          findsOneWidget,
-        );
-        expect(find.textContaining('0%', findRichText: true), findsOneWidget);
+        expect(find.text('Học phí 100.000 đ'), findsOneWidget);
+        expect(find.text('Chờ thanh toán'), findsOneWidget);
+        // Thẻ tổng quan: chuyên cần tính từ record khi thiếu stats
+        expect(find.byKey(const Key('home_overview_card')), findsOneWidget);
+        expect(find.text('Chuyên cần'), findsOneWidget);
+        expect(find.text('0%'), findsOneWidget);
       },
     );
 
@@ -236,7 +235,7 @@ void main() {
     });
 
     testWidgets(
-      'should merge alerts of all children with names and hide week',
+      'should merge alerts of all children with names and hide overview',
       (tester) async {
         when(() => repo.getChildren()).thenAnswer((_) async => [_an, _binh]);
         when(
@@ -259,10 +258,13 @@ void main() {
         await pump(tester);
 
         expect(find.text('Cần xử lý'), findsOneWidget);
-        expect(find.text('An · Hình học tuần 12'), findsOneWidget);
-        expect(find.text('Bình · Từ vựng 5'), findsOneWidget);
+        expect(find.text('Hình học tuần 12'), findsOneWidget);
+        expect(find.text('Từ vựng 5'), findsOneWidget);
+        // "Cả nhà": tên con ở dòng phụ
+        expect(find.text('An · Hạn 30/11'), findsOneWidget);
+        expect(find.text('Bình · Hạn 30/11'), findsOneWidget);
         expect(find.textContaining('Quá hạn'), findsNWidgets(2));
-        expect(find.text('Tuần này'), findsNothing);
+        expect(find.byKey(const Key('home_overview_card')), findsNothing);
       },
     );
 
@@ -278,19 +280,21 @@ void main() {
       ).thenThrow(const NetworkFailure('offline'));
       await pump(tester);
 
-      expect(find.text('An · Hình học tuần 12'), findsOneWidget);
+      expect(find.text('Hình học tuần 12'), findsOneWidget);
       expect(find.text('Không thể tải danh sách cần xử lý'), findsNothing);
     });
 
-    testWidgets('should hide to-do section when nothing to handle', (
+    testWidgets('should hide to-do and next session when nothing to show', (
       tester,
     ) async {
       when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
       await pump(tester, selectChild: 'c1');
 
       expect(find.text('Cần xử lý'), findsNothing);
-      expect(find.text('Hôm nay'), findsOneWidget);
-      expect(find.text('Hôm nay không có buổi học'), findsOneWidget);
+      expect(find.byKey(const Key('home_next_session')), findsNothing);
+      // Thiếu nguồn số liệu → "—", không bịa số
+      expect(find.text('—'), findsNWidgets(2));
+      expect(find.text('0'), findsOneWidget);
     });
 
     testWidgets('should open homework detail when tapping overdue alert', (
@@ -302,8 +306,8 @@ void main() {
       ).thenAnswer((_) async => [_overdue('c1', 'Hình học tuần 12')]);
       await pump(tester, selectChild: 'c1');
 
-      // Một con: không lặp tên con trước dòng
-      expect(find.text('Hình học tuần 12'), findsOneWidget);
+      // Một con: không lặp tên con ở dòng phụ
+      expect(find.text('Hạn 30/11'), findsOneWidget);
       await tester.tap(find.text('Hình học tuần 12'));
       await tester.pumpAndSettle();
 
@@ -314,36 +318,112 @@ void main() {
       expect(detail.childId, 'c1');
     });
 
-    testWidgets('should show only today sessions and switch to schedule tab', (
+    testWidgets('should count overdue alerts in red on overview', (
       tester,
     ) async {
-      var openedSchedule = 0;
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      when(() => repo.getAlerts(childId: 'c1')).thenAnswer(
+        (_) async => [_overdue('c1', 'Bài 1'), _overdue('c1', 'Bài 2')],
+      );
+      await pump(tester, selectChild: 'c1');
+
+      final count = tester.widget<Text>(find.text('2'));
+      expect(
+        count.style?.color,
+        Theme.of(tester.element(find.text('2'))).colorScheme.error,
+      );
+    });
+
+    testWidgets('should show at most 3 to-dos and open full list sheet', (
+      tester,
+    ) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      when(() => repo.getAlerts(childId: 'c1')).thenAnswer(
+        (_) async => [
+          for (var i = 1; i <= 4; i++)
+            ParentAlertItem(
+              type: ParentAlertType.overdue,
+              childId: 'c1',
+              targetId: 'hw$i',
+              childName: '',
+              subjectName: 'Toán',
+              detail: '',
+              metaText: '',
+              tagLabel: '',
+              overdueNotice: (title: 'Bài $i', dueDate: '2026-11-30'),
+            ),
+        ],
+      );
+      await pump(tester, selectChild: 'c1');
+
+      expect(find.text('Bài 3'), findsOneWidget);
+      expect(find.text('Bài 4'), findsNothing);
+      await tester.tap(find.text('Xem tất cả (4)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cần xử lý (4)'), findsOneWidget);
+      expect(find.text('Bài 4'), findsOneWidget);
+    });
+
+    testWidgets('should show ongoing session today as next session', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      final midnight = DateTime(now.year, now.month, now.day);
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      when(() => repo.getSchedules(childId: 'c1')).thenAnswer(
+        (_) async => [
+          _session('b', DateTime(2099, 1, 5, 19)),
+          // Không lùi qua nửa đêm để buổi vẫn thuộc hôm nay
+          _session(
+            'a',
+            _maxTime(midnight, now.subtract(const Duration(minutes: 10))),
+          ),
+        ],
+      );
+      await pump(tester, selectChild: 'c1');
+
+      expect(find.byKey(const Key('home_next_session')), findsOneWidget);
+      expect(find.text('BUỔI TIẾP THEO'), findsOneWidget);
+      expect(find.text('Hôm nay'), findsOneWidget);
+      expect(find.text('Toán a'), findsOneWidget);
+      expect(find.textContaining('Phòng 203 · '), findsOneWidget);
+      expect(find.text('Toán b'), findsNothing);
+    });
+
+    testWidgets('should show next day session when today has none left', (
+      tester,
+    ) async {
       final now = DateTime.now();
       when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
       when(() => repo.getSchedules(childId: 'c1')).thenAnswer(
         (_) async => [
-          _session('a', now.subtract(const Duration(minutes: 10))),
+          // Buổi hôm nay đã xong → bỏ
+          _session('a', now.subtract(const Duration(hours: 3))),
           _session('b', DateTime(2099, 1, 5, 19)),
         ],
       );
-      await pump(
-        tester,
-        selectChild: 'c1',
-        onNavigateToSchedule: () => openedSchedule++,
-      );
+      await pump(tester, selectChild: 'c1');
 
-      expect(find.text('Toán a'), findsOneWidget);
-      expect(find.textContaining('Đang diễn ra'), findsOneWidget);
-      expect(find.text('Phòng học 203'), findsOneWidget);
-      expect(find.text('Toán b'), findsNothing);
-
-      await tester.tap(find.text('Xem lịch'));
-      expect(openedSchedule, 1);
+      expect(find.text('Toán b'), findsOneWidget);
+      expect(find.text('05/01'), findsOneWidget);
+      expect(find.text('Thứ Hai'), findsOneWidget);
+      expect(find.text('19:00–20:30 · Phòng 203'), findsOneWidget);
+      expect(find.text('Hôm nay'), findsNothing);
     });
 
-    testWidgets('should show real average and class grades this week', (
-      tester,
-    ) async {
+    testWidgets('should show inline retry when schedules fail', (tester) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      when(
+        () => repo.getSchedules(childId: 'c1'),
+      ).thenThrow(const NetworkFailure('offline'));
+      await pump(tester, selectChild: 'c1');
+
+      expect(find.byKey(const Key('home_next_session')), findsNothing);
+      expect(find.text('Thử lại'), findsOneWidget);
+    });
+
+    testWidgets('should show real average score on overview', (tester) async {
       when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
       when(() => repo.getAnalyticsList(childId: 'c1')).thenAnswer(
         (_) async => const [
@@ -352,25 +432,13 @@ void main() {
             childName: 'An',
             averageScore: 7.5,
             gradedClassCount: 2,
-            classGrades: [
-              ParentClassGrade(
-                className: 'Toán 6',
-                score: 8.5,
-                maxScore: 10,
-                gradeCount: 2,
-              ),
-            ],
           ),
         ],
       );
       await pump(tester, selectChild: 'c1');
 
-      expect(find.text('Tuần này'), findsOneWidget);
-      expect(find.text('Phân tích'), findsOneWidget);
-      expect(find.textContaining('7,5'), findsOneWidget);
-      expect(find.textContaining('điểm TB'), findsOneWidget);
-      expect(find.text('Toán 6'), findsOneWidget);
-      expect(find.text('8,5/10'), findsOneWidget);
+      expect(find.text('Điểm TB'), findsOneWidget);
+      expect(find.text('7,5'), findsOneWidget);
     });
 
     testWidgets('should render 0 average as a value', (tester) async {
@@ -382,19 +450,12 @@ void main() {
       );
       await pump(tester, selectChild: 'c1');
 
-      expect(find.text('Tuần này'), findsOneWidget);
-      expect(find.textContaining('điểm TB'), findsOneWidget);
+      // 0 điểm TB + 0 bài quá hạn; chỉ chuyên cần là "—"
+      expect(find.text('0'), findsNWidgets(2));
+      expect(find.text('—'), findsOneWidget);
     });
 
-    testWidgets('should hide week section without real data', (tester) async {
-      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
-      await pump(tester, selectChild: 'c1');
-
-      expect(find.text('Tuần này'), findsNothing);
-      expect(find.textContaining('Chưa'), findsNothing);
-    });
-
-    testWidgets('should show inline retry when week section fails', (
+    testWidgets('should show dash for score when analytics fails', (
       tester,
     ) async {
       when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
@@ -403,8 +464,8 @@ void main() {
       ).thenThrow(const NetworkFailure('offline'));
       await pump(tester, selectChild: 'c1');
 
-      expect(find.text('Tuần này'), findsOneWidget);
-      expect(find.text('Thử lại'), findsOneWidget);
+      expect(find.byKey(const Key('home_overview_card')), findsOneWidget);
+      expect(find.text('—'), findsNWidgets(2));
     });
 
     testWidgets('should label preview analytics as demo', (tester) async {
@@ -424,24 +485,50 @@ void main() {
       expect(find.text('Dữ liệu demo'), findsOneWidget);
     });
 
-    for (final width in [320.0, 1024.0]) {
+    for (final width in [320.0, 360.0, 390.0, 1024.0]) {
       for (final scale in [1.0, 2.0]) {
-        testWidgets('should not overflow at ${width.toInt()}px x$scale', (
-          tester,
-        ) async {
-          final now = DateTime.now();
-          when(() => repo.getChildren()).thenAnswer((_) async => [_an, _binh]);
-          when(() => repo.getAlerts(childId: any(named: 'childId'))).thenAnswer(
-            (_) async => [_overdue('c1', 'Bài tập hình học tuần 12 rất dài')],
-          );
-          when(
-            () => repo.getSchedules(childId: any(named: 'childId')),
-          ).thenAnswer(
-            (_) async => [_session('a', now.add(const Duration(minutes: 1)))],
-          );
-          await pump(tester, width: width, textScale: scale);
-          expect(tester.takeException(), isNull);
-        });
+        for (final all in [false, true]) {
+          testWidgets('should not overflow at ${width.toInt()}px x$scale'
+              '${all ? ' all children' : ''}', (tester) async {
+            final now = DateTime.now();
+            when(
+              () => repo.getChildren(),
+            ).thenAnswer((_) async => [_an, _binh]);
+            when(
+              () => repo.getAlerts(childId: any(named: 'childId')),
+            ).thenAnswer(
+              (_) async => [
+                _overdue('c1', 'Bài tập hình học tuần 12 rất dài'),
+                _overdue('c2', 'Từ vựng'),
+                _overdue('c1', 'Đại số'),
+                _overdue('c2', 'Ngữ pháp'),
+              ],
+            );
+            when(
+              () => repo.getAnalyticsList(childId: any(named: 'childId')),
+            ).thenAnswer(
+              (_) async => const [
+                ParentAnalyticsData(
+                  childId: 'c1',
+                  childName: 'An',
+                  averageScore: 8.1,
+                ),
+              ],
+            );
+            when(
+              () => repo.getSchedules(childId: any(named: 'childId')),
+            ).thenAnswer(
+              (_) async => [_session('a', now.add(const Duration(minutes: 1)))],
+            );
+            await pump(
+              tester,
+              width: width,
+              textScale: scale,
+              selectChild: all ? null : 'c1',
+            );
+            expect(tester.takeException(), isNull);
+          });
+        }
       }
     }
   });

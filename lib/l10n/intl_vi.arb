@@ -3419,6 +3419,9 @@
   "parentPayHistory": "Lịch sử",
   "parentPayFilterPending": "Chờ",
   "parentPayCreatedBy": "{name} tạo · {date}",
+  "parentPayOrderedByChild": "Con đặt · {date}",
+  "parentPaySegmentPending": "Chờ trả",
+  "parentPaySegmentDone": "Đã xong",
   "parentPayOnBehalf": "Thanh toán hộ",
   "parentPayHoldToday": "Giữ chỗ hôm nay",
   "parentPayHoldUntil": "Giữ chỗ đến {time}",
@@ -3505,7 +3508,10 @@
   "parentLearnTabScores": "Điểm số",
   "parentLearnTabTime": "Thời gian",
   "parentLearnHomeworkToSubmit": "{count} cần nộp",
-  "parentLearnHomeworkOverdue": "{count} bài quá hạn",
+  "parentLearnHomeworkOverdue": "{count} quá hạn",
+  "parentLearnHomeworkNotSubmitted": "{count} chưa nộp",
+  "parentLearnHomeworkAwaitingReview": "{count} chờ chấm",
+  "parentLearnHomeworkAwaitingReviewHint": "Đã nộp, chờ chấm hoặc chưa đạt",
   "parentLearnStatSessions": "buổi",
   "parentLearnSectionSessions": "Buổi học",
   "parentLearnFilterToSubmit": "Cần nộp",
@@ -3571,5 +3577,10 @@
   "parentSearchRetry": "Thử lại",
   "parentCourseChildLearning": "{name} đang học · {percent}%",
   "parentCoursePendingOrder": "{name} đã tạo đơn, chờ thanh toán.",
-  "parentCourseTrialLesson": "Học thử"
+  "parentCourseTrialLesson": "Học thử",
+  "parentHomeNextSession": "Buổi tiếp theo",
+  "parentHomeViewAllCount": "Xem tất cả ({count})",
+  "parentHomeTodoAllTitle": "Cần xử lý ({count})",
+  "parentHomeAbsentClass": "Vắng {className}",
+  "parentHomeTuitionAmount": "Học phí {amount}"
 }

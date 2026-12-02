@@ -71,6 +71,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           absenceTodos: const [],
           pendingOrders: const [],
           weekAttendance: () => null,
+          attendanceRate: () => null,
         ),
       );
       await _loadSectionsIndependently(emit, seq);
@@ -244,11 +245,15 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final todos = <ParentHomeAbsenceTodo>[];
     final orders = <ParentChildOrder>[];
     ParentWeekAttendance? week;
+    double? rate;
     for (var i = 0; i < ids.length; i++) {
       final absence = perChild[i][0] as _AbsenceLoad?;
       if (absence != null) {
         todos.addAll(absence.todos);
-        if (ids.length == 1) week = absence.week;
+        if (ids.length == 1) {
+          week = absence.week;
+          rate = absence.rate;
+        }
       }
       orders.addAll(perChild[i][1] as List<ParentChildOrder>? ?? const []);
     }
@@ -257,6 +262,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         absenceTodos: todos,
         pendingOrders: orders,
         weekAttendance: () => week,
+        attendanceRate: () => rate,
       ),
     );
   }
@@ -277,13 +283,14 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final page = (results[0]! as ApiResult<ChildAttendancePage>).valueOrNull;
     if (page == null) return null;
     final week = _weekAttendance(page.records, now);
+    final rate = _attendanceRate(page);
     // Không đọc được đơn → không nhắc, tránh báo sai
     final requestPages = [
       for (final r in results.skip(1))
         (r! as ApiResult<AbsenceRequestPage>).valueOrNull,
     ];
     if (absence == null || requestPages.any((p) => p == null)) {
-      return (todos: const <ParentHomeAbsenceTodo>[], week: week);
+      return (todos: const <ParentHomeAbsenceTodo>[], week: week, rate: rate);
     }
     final requested = {
       for (final p in requestPages)
@@ -304,11 +311,29 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
             ParentHomeAbsenceTodo(childId: childId, record: r),
       ],
       week: week,
+      rate: rate,
     );
   }
 
   static String _dayKey(String classId, DateTime d) =>
       '$classId|${d.year}-${d.month}-${d.day}';
+
+  // Ưu tiên stats server; thiếu stats → tính từ record đã tải
+  static double? _attendanceRate(ChildAttendancePage page) {
+    if (page.stats.totalSessions > 0) return page.stats.attendanceRate;
+    final known = page.records
+        .where((r) => r.status != ChildAttendanceStatus.unknown)
+        .toList();
+    if (known.isEmpty) return null;
+    final attended = known
+        .where(
+          (r) =>
+              r.status == ChildAttendanceStatus.present ||
+              r.status == ChildAttendanceStatus.late,
+        )
+        .length;
+    return attended * 100 / known.length;
+  }
 
   // Tuần bắt đầu thứ Hai (giờ máy)
   static ParentWeekAttendance? _weekAttendance(
@@ -501,4 +526,5 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
 typedef _AbsenceLoad = ({
   List<ParentHomeAbsenceTodo> todos,
   ParentWeekAttendance? week,
+  double? rate,
 });

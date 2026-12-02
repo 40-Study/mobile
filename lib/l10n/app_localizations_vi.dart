@@ -11320,6 +11320,17 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String parentPayOrderedByChild(String date) {
+    return 'Con đặt · $date';
+  }
+
+  @override
+  String get parentPaySegmentPending => 'Chờ trả';
+
+  @override
+  String get parentPaySegmentDone => 'Đã xong';
+
+  @override
   String get parentPayOnBehalf => 'Thanh toán hộ';
 
   @override
@@ -11601,8 +11612,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String parentLearnHomeworkOverdue(int count) {
-    return '$count bài quá hạn';
+    return '$count quá hạn';
   }
+
+  @override
+  String parentLearnHomeworkNotSubmitted(int count) {
+    return '$count chưa nộp';
+  }
+
+  @override
+  String parentLearnHomeworkAwaitingReview(int count) {
+    return '$count chờ chấm';
+  }
+
+  @override
+  String get parentLearnHomeworkAwaitingReviewHint =>
+      'Đã nộp, chờ chấm hoặc chưa đạt';
 
   @override
   String get parentLearnStatSessions => 'buổi';
@@ -11815,4 +11840,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentCourseTrialLesson => 'Học thử';
+
+  @override
+  String get parentHomeNextSession => 'Buổi tiếp theo';
+
+  @override
+  String parentHomeViewAllCount(String count) {
+    return 'Xem tất cả ($count)';
+  }
+
+  @override
+  String parentHomeTodoAllTitle(String count) {
+    return 'Cần xử lý ($count)';
+  }
+
+  @override
+  String parentHomeAbsentClass(String className) {
+    return 'Vắng $className';
+  }
+
+  @override
+  String parentHomeTuitionAmount(String amount) {
+    return 'Học phí $amount';
+  }
 }

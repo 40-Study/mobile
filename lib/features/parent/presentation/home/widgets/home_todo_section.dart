@@ -1,213 +1,224 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
-import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/home/widgets/home_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Việc bổ sung ngoài alert (buổi vắng chưa xin phép, đơn chờ trả).
-class HomeTodoExtra {
-  const HomeTodoExtra({
+/// Màu trạng thái việc cần xử lý: đỏ chỉ quá hạn, cam vắng chưa phép.
+enum HomeTodoTone { danger, warning, info, neutral }
+
+/// Một việc trong "Cần xử lý": tiêu đề đậm + dòng phụ (hạn/ngày).
+class HomeTodoItem {
+  const HomeTodoItem({
     required this.key,
     required this.title,
-    required this.status,
-    required this.tier,
-    this.childName,
+    required this.tone,
+    this.subtitle,
+    this.status,
     this.onTap,
   });
 
   final Key key;
   final String title;
-  final String status;
-  final ParentAlertTier tier;
-  final String? childName;
+  final String? subtitle;
+
+  /// null → dòng trung tính, chỉ có chevron (vd. học phí).
+  final String? status;
+  final HomeTodoTone tone;
   final VoidCallback? onTap;
 }
 
-/// Khối "Cần xử lý": dòng phẳng + chấm trạng thái; ẩn khi không có việc.
+/// Khối "Cần xử lý": tối đa [maxRows] dòng + "Xem tất cả (n)" mở sheet.
+/// Không có việc → ẩn hẳn khối.
 class HomeTodoSection extends StatelessWidget {
   const HomeTodoSection({
     super.key,
-    required this.alerts,
+    required this.items,
     required this.status,
-    required this.showChildName,
-    required this.childNameOf,
     required this.onRetry,
     this.errorMessage,
-    this.onAlertTap,
-    this.extras = const [],
   });
 
-  final List<ParentAlertItem> alerts;
-  final HomeSectionStatus status;
+  /// Đã sắp theo mức ưu tiên.
+  final List<HomeTodoItem> items;
 
-  /// "Cả nhà": thêm tên con trước mỗi dòng.
-  final bool showChildName;
-  final String Function(ParentAlertItem alert) childNameOf;
+  /// Trạng thái nguồn cảnh báo chính (bài quá hạn).
+  final HomeSectionStatus status;
   final VoidCallback onRetry;
   final String? errorMessage;
 
-  /// Trả null → dòng không bấm được (chưa có màn đích).
-  final VoidCallback? Function(ParentAlertItem alert)? onAlertTap;
-
-  /// Nạp riêng; hiện cả khi alert đang tải/lỗi.
-  final List<HomeTodoExtra> extras;
+  static const maxRows = 3;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final extraRows = [
-      for (final e in extras)
-        _TodoRowView(
-          key: e.key,
-          title: e.childName == null || e.childName!.isEmpty
-              ? e.title
-              : '${e.childName} · ${e.title}',
-          status: e.status,
-          tier: e.tier,
-          onTap: e.onTap,
-        ),
-    ];
-    final List<Widget> rows;
-    switch (status) {
-      case HomeSectionStatus.initial:
-      case HomeSectionStatus.loading:
-        rows = const [HomeSkeletonRow(), HomeSkeletonRow()];
-      case HomeSectionStatus.failure:
-        rows = [
+    final loading =
+        status == HomeSectionStatus.initial ||
+        status == HomeSectionStatus.loading;
+    final failed = status == HomeSectionStatus.failure;
+    if (!loading && !failed && items.isEmpty) return const SizedBox.shrink();
+
+    final more = items.length > maxRows;
+    return ParentSection(
+      title: l10n.parentHomeTodoTitle,
+      actionLabel: more ? l10n.parentHomeViewAllCount('${items.length}') : null,
+      onAction: more ? () => showHomeTodoSheet(context, items) : null,
+      children: [
+        if (loading) ...const [HomeSkeletonRow(), HomeSkeletonRow()],
+        if (failed)
           HomeInlineError(
             message: errorMessage ?? l10n.parentHomeActionLoadFailed,
             onRetry: onRetry,
           ),
-        ];
-      case HomeSectionStatus.success:
-        // Không việc gì → ẩn hẳn khối
-        if (alerts.isEmpty && extras.isEmpty) return const SizedBox.shrink();
-        final sorted = List<ParentAlertItem>.of(alerts)
-          ..sort((a, b) => a.tier.index.compareTo(b.tier.index));
-        rows = [
-          for (final alert in sorted)
-            _TodoRow(
-              alert: alert,
-              childName: showChildName ? childNameOf(alert) : null,
-              onTap: onAlertTap?.call(alert),
+        for (final item in items.take(maxRows)) HomeTodoRow(item: item),
+      ],
+    );
+  }
+}
+
+/// Sheet đủ danh sách việc cần xử lý.
+Future<void> showHomeTodoSheet(BuildContext context, List<HomeTodoItem> items) {
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      final tt = Theme.of(sheetContext).textTheme;
+      return SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      AppLocalizations.of(
+                        sheetContext,
+                      )!.parentHomeTodoAllTitle('${items.length}'),
+                      style: tt.titleLarge?.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: ListView(
+                    key: const Key('home_todo_sheet'),
+                    shrinkWrap: true,
+                    children: [
+                      for (final item in items)
+                        HomeTodoRow(
+                          item: item,
+                          // Đóng sheet rồi mới mở màn đích
+                          onTap: item.onTap == null
+                              ? null
+                              : () {
+                                  Navigator.pop(sheetContext);
+                                  item.onTap!();
+                                },
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-        ];
-    }
-    return HomeSection(
-      title: l10n.parentHomeTodoTitle,
-      children: [...rows, ...extraRows],
-    );
-  }
+          ),
+        ),
+      );
+    },
+  );
 }
 
-class _TodoRow extends StatelessWidget {
-  const _TodoRow({required this.alert, this.childName, this.onTap});
+/// Dòng phẳng: padding 10/0, min 52, viền dưới 1dp; tiêu đề 13/700,
+/// dòng phụ 11.5 onSurfaceVariant, trạng thái chấm + chữ bên phải.
+class HomeTodoRow extends StatelessWidget {
+  HomeTodoRow({required this.item, VoidCallback? onTap})
+    : _onTap = onTap ?? item.onTap,
+      super(key: item.key);
 
-  final ParentAlertItem alert;
-  final String? childName;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = _alertTexts(AppLocalizations.of(context)!, alert);
-    return _TodoRowView(
-      title: childName == null || childName!.isEmpty
-          ? texts.title
-          : '$childName · ${texts.title}',
-      status: texts.status,
-      tier: alert.tier,
-      onTap: onTap,
-    );
-  }
-}
-
-class _TodoRowView extends StatelessWidget {
-  const _TodoRowView({
-    super.key,
-    required this.title,
-    required this.status,
-    required this.tier,
-    this.onTap,
-  });
-
-  final String title;
-  final String status;
-  final ParentAlertTier tier;
-  final VoidCallback? onTap;
+  final HomeTodoItem item;
+  final VoidCallback? _onTap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final color = switch (tier) {
-      ParentAlertTier.emergency => cs.error,
-      ParentAlertTier.dueToday => context.tokens.streak,
-      ParentAlertTier.nextEvent => cs.primary,
-      ParentAlertTier.generalInfo => cs.onSurfaceVariant,
+    final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final (text, dot) = switch (item.tone) {
+      HomeTodoTone.danger => (cs.error, cs.error),
+      HomeTodoTone.warning => (tokens.warningText, tokens.warning),
+      HomeTodoTone.info => (cs.primary, cs.primary),
+      HomeTodoTone.neutral => (cs.onSurfaceVariant, cs.onSurfaceVariant),
     };
+    final subtitle = item.subtitle;
+    final status = item.status;
 
-    final row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(title, style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: AppSpacing.xs),
-                  HomeStatusLabel(label: status, color: color),
-                ],
+    final row = DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item.title,
+                      style: tt.bodyMedium?.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    if (subtitle != null && subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        style: tt.bodySmall?.copyWith(
+                          fontSize: 11.5,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (onTap != null)
-              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-          ],
+              const SizedBox(width: 11),
+              if (status != null && status.isNotEmpty)
+                Flexible(
+                  child: HomeStatusLabel(
+                    label: status,
+                    color: text,
+                    dotColor: dot,
+                  ),
+                )
+              else if (_onTap != null)
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: cs.onSurfaceVariant,
+                ),
+            ],
+          ),
         ),
       ),
     );
-    if (onTap == null) return row;
-    return InkWell(onTap: onTap, child: row);
+    if (_onTap == null) return row;
+    return InkWell(onTap: _onTap, child: row);
   }
-}
-
-// Alert quá hạn / chưa tải đủ dựng text theo locale; alert khác giữ text sẵn
-({String title, String status}) _alertTexts(
-  AppLocalizations l10n,
-  ParentAlertItem alert,
-) {
-  final overdue = alert.overdueNotice;
-  if (overdue != null) {
-    final name = overdue.title?.trim();
-    return (
-      title: name == null || name.isEmpty
-          ? (alert.subjectName.isEmpty
-                ? l10n.parentAlertHomework
-                : alert.subjectName)
-          : name,
-      status: l10n.parentHomeworkFilterOverdue,
-    );
-  }
-  final partial = alert.partialNotice;
-  if (partial != null) {
-    final total = partial.total;
-    final scope = total != null && total > partial.loaded
-        ? '${partial.loaded}/$total'
-        : l10n.parentAlertPartialFirst(partial.loaded);
-    return (
-      title: l10n.parentAlertPartialDetail(scope),
-      status: l10n.parentAlertPartialTag,
-    );
-  }
-  final detail = alert.detail.isEmpty ? alert.subjectName : alert.detail;
-  return (
-    title: detail,
-    status: alert.tagLabel.isEmpty ? alert.metaText : alert.tagLabel,
-  );
 }

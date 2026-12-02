@@ -19985,6 +19985,24 @@ abstract class AppLocalizations {
   /// **'Created by {name} · {date}'**
   String parentPayCreatedBy(String name, String date);
 
+  /// Parent tuition: order subtitle, child placed the order
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered by child · {date}'**
+  String parentPayOrderedByChild(String date);
+
+  /// Parent tuition: segmented filter, orders awaiting payment
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get parentPaySegmentPending;
+
+  /// Parent tuition: segmented filter, paid or closed orders
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get parentPaySegmentDone;
+
   /// parentPayOnBehalf
   ///
   /// In en, this message translates to:
@@ -20507,6 +20525,24 @@ abstract class AppLocalizations {
   /// **'{count} overdue'**
   String parentLearnHomeworkOverdue(int count);
 
+  /// Learning tab: homework not yet submitted (incl. overdue)
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not submitted'**
+  String parentLearnHomeworkNotSubmitted(int count);
+
+  /// Learning tab: submitted homework awaiting grade or not passed
+  ///
+  /// In en, this message translates to:
+  /// **'{count} awaiting review'**
+  String parentLearnHomeworkAwaitingReview(int count);
+
+  /// Learning tab: subtitle of awaiting review homework row
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted, awaiting grade or not passed'**
+  String get parentLearnHomeworkAwaitingReviewHint;
+
   /// Class detail: sessions stat label
   ///
   /// In en, this message translates to:
@@ -20902,6 +20938,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trial'**
   String get parentCourseTrialLesson;
+
+  /// Parent home: label of the next class session block
+  ///
+  /// In en, this message translates to:
+  /// **'Next session'**
+  String get parentHomeNextSession;
+
+  /// Parent home: link opening the full to-do sheet
+  ///
+  /// In en, this message translates to:
+  /// **'See all ({count})'**
+  String parentHomeViewAllCount(String count);
+
+  /// Parent home: title of the full to-do sheet
+  ///
+  /// In en, this message translates to:
+  /// **'To do ({count})'**
+  String parentHomeTodoAllTitle(String count);
+
+  /// Parent home: to-do row for an unexcused absence
+  ///
+  /// In en, this message translates to:
+  /// **'Absent: {className}'**
+  String parentHomeAbsentClass(String className);
+
+  /// Parent home: to-do row for an order awaiting payment
+  ///
+  /// In en, this message translates to:
+  /// **'Tuition {amount}'**
+  String parentHomeTuitionAmount(String amount);
 }
 
 class _AppLocalizationsDelegate

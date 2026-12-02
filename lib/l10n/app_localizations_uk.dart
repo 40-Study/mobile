@@ -11821,6 +11821,17 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String parentPayOrderedByChild(String date) {
+    return 'Ordered by child · $date';
+  }
+
+  @override
+  String get parentPaySegmentPending => 'To pay';
+
+  @override
+  String get parentPaySegmentDone => 'Done';
+
+  @override
   String get parentPayOnBehalf => 'Pay for child';
 
   @override
@@ -12111,6 +12122,20 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String parentLearnHomeworkNotSubmitted(int count) {
+    return '$count not submitted';
+  }
+
+  @override
+  String parentLearnHomeworkAwaitingReview(int count) {
+    return '$count awaiting review';
+  }
+
+  @override
+  String get parentLearnHomeworkAwaitingReviewHint =>
+      'Submitted, awaiting grade or not passed';
+
+  @override
   String get parentLearnStatSessions => 'sessions';
 
   @override
@@ -12321,4 +12346,27 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentCourseTrialLesson => 'Trial';
+
+  @override
+  String get parentHomeNextSession => 'Next session';
+
+  @override
+  String parentHomeViewAllCount(String count) {
+    return 'See all ($count)';
+  }
+
+  @override
+  String parentHomeTodoAllTitle(String count) {
+    return 'To do ($count)';
+  }
+
+  @override
+  String parentHomeAbsentClass(String className) {
+    return 'Absent: $className';
+  }
+
+  @override
+  String parentHomeTuitionAmount(String amount) {
+    return 'Tuition $amount';
+  }
 }

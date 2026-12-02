@@ -14,14 +14,17 @@ import 'package:study/features/parent/presentation/insights/open_parent_insights
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
 import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
+import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
+import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Trang chủ phụ huynh: Cần xử lý · Hôm nay · Tuần này.
+/// Trang chủ phụ huynh (v6): thẻ tổng quan · Buổi tiếp theo · Cần xử lý.
 ///
 /// Header (lời chào + chọn con) do ParentTopBar của shell vẽ.
 class ParentHomeScreen extends StatefulWidget {
@@ -88,6 +91,12 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
         ? null
         : HomeInlineError(
             message: l10n.parentHomeChildrenSyncFailed,
+            padding: const EdgeInsets.fromLTRB(
+              kParentSectionHPadding,
+              AppSpacing.xs,
+              AppSpacing.sm,
+              0,
+            ),
             onRetry: () =>
                 context.read<ParentHomeBloc>().add(const ParentHomeRefreshed()),
           );
@@ -99,64 +108,139 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
       ];
     }
 
-    final allChildren = s.selectedChildId == null;
+    final allChildren = s.selectedChildId == null && s.children.length > 1;
+    final now = DateTime.now();
+    final next = s.schedulesStatus == HomeSectionStatus.success
+        ? HomeNextSession.pick(s.schedules, now)
+        : null;
+    final analytics = s.analytics;
     return [
       ?syncError,
-      HomeTodoSection(
-        alerts: s.alerts,
-        status: s.alertsStatus,
-        errorMessage: _sectionErrorText(context, s.alertsErrorMessage),
-        showChildName: allChildren,
-        childNameOf: (a) => _childName(l10n, s, a),
-        onRetry: () => _retry(ParentHomeSection.alerts),
-        onAlertTap: (a) => _alertAction(context, s, a),
-        extras: _extras(context, s, allChildren),
-      ),
-      HomeTodaySection(
-        schedules: s.schedules,
-        children: s.children,
-        status: s.schedulesStatus,
-        errorMessage: _sectionErrorText(context, s.schedulesErrorMessage),
-        showChildName: allChildren,
-        onRetry: () => _retry(ParentHomeSection.schedules),
-        onViewSchedule: widget.onNavigateToSchedule,
-      ),
-      // "Cả nhà" không có Tuần này
-      if (!allChildren)
-        HomeWeekSection(
-          analytics: s.analytics,
-          status: s.analyticsStatus,
-          errorMessage: _sectionErrorText(context, s.analyticsErrorMessage),
-          attendance: s.weekAttendance,
-          onRetry: () => _retry(ParentHomeSection.analytics),
-          onViewInsights: () =>
+      // "Cả nhà" không có thẻ tổng quan
+      if (!allChildren) ...[
+        HomeOverviewCard(
+          attendanceRate: s.attendanceRate,
+          averageScore: s.analyticsStatus == HomeSectionStatus.success
+              ? analytics?.averageScore
+              : null,
+          overdueCount: s.alertsStatus == HomeSectionStatus.success
+              ? s.alerts.where(_isOverdue).length
+              : null,
+          overduePartial: s.alerts.any((a) => a.partialNotice != null),
+          onTap: () =>
               openParentInsights(context, initialTab: ParentInsightsTab.scores),
         ),
+        // Dữ liệu demo phải gắn nhãn
+        if (analytics != null && analytics.isPreview)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              kParentSectionHPadding,
+              AppSpacing.xs,
+              kParentSectionHPadding,
+              0,
+            ),
+            child: Text(
+              l10n.parentDemoDataBadge,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: Theme.of(context).colorScheme.tertiary,
+              ),
+            ),
+          ),
+      ],
+      if (s.schedulesStatus == HomeSectionStatus.failure)
+        HomeInlineError(
+          message:
+              _sectionErrorText(context, s.schedulesErrorMessage) ??
+              l10n.parentP1UpcomingLoadFailed,
+          padding: const EdgeInsets.fromLTRB(
+            kParentSectionHPadding,
+            AppSpacing.sm,
+            AppSpacing.sm,
+            0,
+          ),
+          onRetry: () => _retry(ParentHomeSection.schedules),
+        )
+      else if (next != null)
+        HomeNextSession(
+          item: next,
+          now: now,
+          childName: allChildren ? _scheduleChildName(s, next) : null,
+          onTap: () => _openSession(context, s, next),
+        ),
+      HomeTodoSection(
+        items: _todoItems(context, s, allChildren),
+        status: s.alertsStatus,
+        errorMessage: _sectionErrorText(context, s.alertsErrorMessage),
+        onRetry: () => _retry(ParentHomeSection.alerts),
+      ),
+      const SizedBox(height: AppSpacing.lg),
     ];
   }
 
-  // Buổi vắng chưa xin phép → form điền sẵn; đơn chờ trả → chi tiết đơn
-  List<HomeTodoExtra> _extras(
+  static bool _isOverdue(ParentAlertItem a) =>
+      a.partialNotice == null &&
+      (a.overdueNotice != null || a.type == ParentAlertType.overdue);
+
+  String? _scheduleChildName(ParentHomeSuccess s, ParentScheduleItem item) {
+    if (item.childName.isNotEmpty) return item.childName;
+    return s.children.where((c) => c.id == item.childId).firstOrNull?.name;
+  }
+
+  void _openSession(
+    BuildContext context,
+    ParentHomeSuccess s,
+    ParentScheduleItem item,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final child = s.children.where((c) => c.id == item.childId).firstOrNull;
+    final session = item.toSession(
+      fallbackChildName: child?.name,
+      fallbackBadgeColor: child?.badgeColor,
+      locationLabel: item.startAt == null
+          ? null
+          : HomeNextSession.placeLabel(l10n, item),
+      lessonTopicFallback: l10n.parentScheduleTopicFallback(item.subjectName),
+    );
+    ParentSessionDetailScreen.open(context, session: session, child: child);
+  }
+
+  // Gộp cảnh báo + vắng chưa xin phép + đơn chờ trả, sắp theo mức ưu tiên
+  List<HomeTodoItem> _todoItems(
     BuildContext context,
     ParentHomeSuccess s,
     bool allChildren,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    String? nameOf(String childId) => allChildren
-        ? s.children.where((c) => c.id == childId).firstOrNull?.name
-        : null;
-    return [
+    final now = DateTime.now();
+    String? nameOf(String? childId) => !allChildren || childId == null
+        ? null
+        : s.children.where((c) => c.id == childId).firstOrNull?.name;
+    // "Cả nhà": tên con đứng đầu dòng phụ
+    String sub(String? childId, String text) =>
+        [?nameOf(childId), if (text.isNotEmpty) text].join(' · ');
+
+    final items = <HomeTodoItem>[
+      if (s.alertsStatus == HomeSectionStatus.success)
+        for (final (i, a) in s.alerts.indexed)
+          _alertItem(
+            l10n,
+            a,
+            i,
+            sub(a.childId, _alertSubtitle(l10n, a)),
+            _alertAction(context, s, a),
+          ),
       for (final a in s.absenceTodos)
-        HomeTodoExtra(
+        HomeTodoItem(
           key: Key('home_absence_${a.record.id}'),
-          title: [
-            l10n.parentP2AttendanceAbsent,
+          title: l10n.parentHomeAbsentClass(
             a.record.className ?? l10n.parentP2UnknownClass,
-            if (a.record.date != null) formatChildShortDay(a.record.date!),
-          ].join(' · '),
+          ),
+          subtitle: sub(
+            a.childId,
+            a.record.date == null ? '' : formatChildShortDay(a.record.date!),
+          ),
           status: l10n.parentAttendanceNotExcused,
-          tier: ParentAlertTier.emergency,
-          childName: nameOf(a.childId),
+          tone: HomeTodoTone.warning,
           onTap: () => openChildAbsenceForm(
             context,
             childId: a.childId,
@@ -165,12 +249,16 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
           ),
         ),
       for (final o in s.pendingOrders)
-        HomeTodoExtra(
+        HomeTodoItem(
           key: Key('home_order_${o.id}'),
-          title: o.courseTitle ?? o.orderNumber,
-          status: l10n.parentPaySectionPending,
-          tier: ParentAlertTier.dueToday,
-          childName: nameOf(o.childId),
+          title: l10n.parentHomeTuitionAmount(formatVnd(o.totalAmount)),
+          subtitle: sub(
+            o.childId,
+            o.expiresAt == null
+                ? l10n.parentPaySectionPending
+                : holdLabel(l10n, o.expiresAt!.toLocal(), now, compact: true),
+          ),
+          tone: HomeTodoTone.neutral,
           onTap: () => Navigator.of(context).push<void>(
             parentScopedRoute(
               context,
@@ -182,20 +270,84 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
           ),
         ),
     ];
+    // Sort ổn định: đỏ → cam → teal → trung tính
+    final indexed = items.indexed.toList()
+      ..sort((a, b) {
+        final byTone = _toneRank(a.$2.tone).compareTo(_toneRank(b.$2.tone));
+        return byTone != 0 ? byTone : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, item) in indexed) item];
   }
 
-  String _childName(
+  static int _toneRank(HomeTodoTone tone) => switch (tone) {
+    HomeTodoTone.danger => 0,
+    HomeTodoTone.warning => 1,
+    HomeTodoTone.info => 2,
+    HomeTodoTone.neutral => 3,
+  };
+
+  HomeTodoItem _alertItem(
     AppLocalizations l10n,
-    ParentHomeSuccess s,
     ParentAlertItem alert,
+    int index,
+    String subtitle,
+    VoidCallback? onTap,
   ) {
-    final id = alert.childId;
-    final byId = id == null
-        ? null
-        : s.children.where((c) => c.id == id).firstOrNull?.name;
-    if (byId != null && byId.isNotEmpty) return byId;
-    if (alert.childName.isNotEmpty) return alert.childName;
-    return l10n.parentChildDefaultName;
+    final key = Key('home_alert_${index}_${alert.targetId}');
+    final overdue = alert.overdueNotice;
+    if (overdue != null) {
+      final name = overdue.title?.trim();
+      return HomeTodoItem(
+        key: key,
+        title: name == null || name.isEmpty
+            ? (alert.subjectName.isEmpty
+                  ? l10n.parentAlertHomework
+                  : alert.subjectName)
+            : name,
+        subtitle: subtitle,
+        status: l10n.parentHomeworkFilterOverdue,
+        tone: HomeTodoTone.danger,
+        onTap: onTap,
+      );
+    }
+    final partial = alert.partialNotice;
+    if (partial != null) {
+      final total = partial.total;
+      final scope = total != null && total > partial.loaded
+          ? '${partial.loaded}/$total'
+          : l10n.parentAlertPartialFirst(partial.loaded);
+      return HomeTodoItem(
+        key: key,
+        title: l10n.parentAlertPartialDetail(scope),
+        subtitle: subtitle,
+        status: l10n.parentAlertPartialTag,
+        tone: HomeTodoTone.neutral,
+        onTap: onTap,
+      );
+    }
+    return HomeTodoItem(
+      key: key,
+      title: alert.detail.isEmpty ? alert.subjectName : alert.detail,
+      subtitle: subtitle,
+      status: alert.tagLabel,
+      tone: alert.type == ParentAlertType.overdue
+          ? HomeTodoTone.danger
+          : HomeTodoTone.info,
+      onTap: onTap,
+    );
+  }
+
+  // Dòng phụ: "Hạn 30/11" cho bài quá hạn; alert khác giữ metaText sẵn
+  String _alertSubtitle(AppLocalizations l10n, ParentAlertItem alert) {
+    final overdue = alert.overdueNotice;
+    if (overdue != null) {
+      final due = DateTime.tryParse(overdue.dueDate)?.toLocal();
+      return due == null
+          ? ''
+          : l10n.parentHomeworkDueAt(formatChildShortDay(due));
+    }
+    if (alert.partialNotice != null) return '';
+    return alert.metaText;
   }
 
   /// Màn đích theo loại việc; null = chưa có màn phù hợp.
@@ -251,13 +403,9 @@ class _HomeLoading extends StatelessWidget {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: AppSpacing.md),
-      children: const [
-        HomeSkeletonRow(),
-        HomeSkeletonRow(),
-        HomeSkeletonRow(),
-        HomeSkeletonRow(),
-        HomeSkeletonRow(),
-        HomeSkeletonRow(),
+      children: [
+        for (var i = 0; i < 6; i++)
+          const HomeSkeletonRow(horizontalPadding: kParentSectionHPadding),
       ],
     );
   }

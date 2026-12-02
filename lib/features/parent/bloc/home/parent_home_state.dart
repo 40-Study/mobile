@@ -58,6 +58,7 @@ class ParentHomeSuccess extends ParentHomeState {
     this.absenceTodos = const [],
     this.pendingOrders = const [],
     this.weekAttendance,
+    this.attendanceRate,
   });
 
   final List<FamilyScopeChild> children;
@@ -89,6 +90,9 @@ class ParentHomeSuccess extends ParentHomeState {
   // Tuần này (một con); null = chưa có buổi điểm danh trong tuần
   final ParentWeekAttendance? weekAttendance;
 
+  // Tỉ lệ chuyên cần 0–100 (một con); null = chưa có buổi điểm danh
+  final double? attendanceRate;
+
   ParentHomeData get toLegacyData => ParentHomeData(
     children: children,
     selectedChildId: selectedChildId,
@@ -116,6 +120,7 @@ class ParentHomeSuccess extends ParentHomeState {
     List<ParentHomeAbsenceTodo>? absenceTodos,
     List<ParentChildOrder>? pendingOrders,
     ParentWeekAttendance? Function()? weekAttendance,
+    double? Function()? attendanceRate,
   }) {
     return ParentHomeSuccess(
       children: children ?? this.children,
@@ -146,6 +151,9 @@ class ParentHomeSuccess extends ParentHomeState {
       weekAttendance: weekAttendance == null
           ? this.weekAttendance
           : weekAttendance(),
+      attendanceRate: attendanceRate == null
+          ? this.attendanceRate
+          : attendanceRate(),
     );
   }
 
@@ -167,6 +175,7 @@ class ParentHomeSuccess extends ParentHomeState {
     absenceTodos,
     pendingOrders,
     weekAttendance,
+    attendanceRate,
   ];
 }
 

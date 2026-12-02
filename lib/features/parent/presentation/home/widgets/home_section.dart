@@ -3,51 +3,20 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Khối Trang chủ: tiêu đề + link phụ, các dòng phẳng nằm trên nền màn.
-class HomeSection extends StatelessWidget {
-  const HomeSection({
-    super.key,
-    required this.title,
-    required this.children,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final String title;
-  final List<Widget> children;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.lg,
-            right: AppSpacing.sm,
-            top: AppSpacing.md,
-          ),
-          child: AppSectionTitle(
-            title,
-            actionLabel: actionLabel,
-            onAction: onAction,
-          ),
-        ),
-        AppRowGroup(surface: false, children: children),
-      ],
-    );
-  }
-}
-
-/// Chấm màu + chữ trạng thái (Quá hạn, Đang diễn ra…).
+/// Chấm màu + chữ trạng thái (Quá hạn, Chưa xin phép…): 11/800, chấm 8.
 class HomeStatusLabel extends StatelessWidget {
-  const HomeStatusLabel({super.key, required this.label, required this.color});
+  const HomeStatusLabel({
+    super.key,
+    required this.label,
+    required this.color,
+    this.dotColor,
+  });
 
   final String label;
   final Color color;
+
+  /// Cam: chấm dùng tokens.warning, chữ dùng tokens.warningText.
+  final Color? dotColor;
 
   @override
   Widget build(BuildContext context) {
@@ -60,14 +29,21 @@ class HomeStatusLabel extends StatelessWidget {
             child: Container(
               width: 8,
               height: 8,
-              margin: const EdgeInsets.only(right: AppSpacing.sm),
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              margin: const EdgeInsetsDirectional.only(end: 5),
+              decoration: BoxDecoration(
+                color: dotColor ?? color,
+                shape: BoxShape.circle,
+              ),
             ),
           ),
           TextSpan(text: label),
         ],
       ),
-      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color),
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: color,
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+      ),
     );
   }
 }
@@ -78,21 +54,18 @@ class HomeInlineError extends StatelessWidget {
     super.key,
     required this.message,
     required this.onRetry,
+    this.padding = EdgeInsets.zero,
   });
 
   final String message;
   final VoidCallback onRetry;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.sm,
-        top: AppSpacing.xs,
-        bottom: AppSpacing.xs,
-      ),
+      padding: padding,
       child: Row(
         children: [
           Icon(Icons.error_outline_rounded, size: 18, color: cs.error),
@@ -117,16 +90,18 @@ class HomeInlineError extends StatelessWidget {
 
 /// Dòng skeleton khi khối đang tải.
 class HomeSkeletonRow extends StatelessWidget {
-  const HomeSkeletonRow({super.key});
+  const HomeSkeletonRow({super.key, this.horizontalPadding = 0});
+
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: horizontalPadding,
         vertical: AppSpacing.md,
       ),
-      child: Column(
+      child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppSkeleton(width: 200),
