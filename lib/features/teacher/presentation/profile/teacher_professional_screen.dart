@@ -2,7 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 Future<Map<String, dynamic>> teacherLoadApplication(TeacherApi api) async {
   try {
@@ -17,10 +20,12 @@ class TeacherProfessionalScreen extends StatefulWidget {
   const TeacherProfessionalScreen({
     super.key,
     required this.api,
-    this.application = const {},
+    this.application,
   });
   final TeacherApi api;
-  final Map<String, dynamic> application;
+
+  /// null → tự tải `/teacher-profiles/me` (mở từ Tài khoản).
+  final Map<String, dynamic>? application;
   @override
   State<TeacherProfessionalScreen> createState() =>
       _TeacherProfessionalScreenState();
@@ -32,6 +37,8 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   bool _dirty = false;
   bool _saving = false;
   Object? _error;
+  Map<String, dynamic>? _application;
+  Map<String, dynamic> get _app => _application ?? const {};
   static const _fields = [
     'specialization',
     'education',
@@ -50,9 +57,22 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   void initState() {
     super.initState();
     for (final key in _fields) {
-      _controllers[key] = TextEditingController(
-        text: '${widget.application[key] ?? ''}',
-      );
+      _controllers[key] = TextEditingController();
+    }
+    if (widget.application != null) _fill(widget.application!);
+  }
+
+  // Tải hồ sơ rồi đổ vào form; retry gọi lại hàm này
+  Future<Map<String, dynamic>> _load() async {
+    final app = await teacherLoadApplication(widget.api);
+    if (mounted) setState(() => _fill(app));
+    return app;
+  }
+
+  void _fill(Map<String, dynamic> app) {
+    _application = app;
+    for (final key in _fields) {
+      _controllers[key]!.text = '${app[key] ?? ''}';
     }
   }
 
@@ -79,7 +99,7 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
                 ? int.parse(entry.value.text.trim())
                 : entry.value.text.trim(),
       };
-      final id = widget.application['id'];
+      final id = _app['id'];
       if (id == null) {
         await widget.api.post('/teacher-profiles', data: data);
       } else {
@@ -137,82 +157,136 @@ class _TeacherProfessionalScreenState extends State<TeacherProfessionalScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final ready = _application != null;
+    final rejected = _app['approval_status'] == 'rejected';
     return PopScope(
       canPop: !_dirty && !_saving,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _leave();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.teacherProfessionalTitle)),
-        body: Form(
-          key: _form,
-          onChanged: () => setState(() => _dirty = true),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (widget.application.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child: Text(l10n.teacherProfessionalIntro),
-                ),
-              for (final entry in _labels(l10n).entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: TextFormField(
-                    controller: _controllers[entry.key],
-                    enabled: !_saving,
-                    decoration: InputDecoration(labelText: entry.value),
-                    maxLines: entry.key == 'certificate_info' ? 4 : 1,
-                    maxLength:
-                        entry.key == 'experience_years' ||
-                            entry.key == 'certificate_info'
-                        ? null
-                        : 255,
-                    keyboardType: entry.key == 'experience_years'
-                        ? TextInputType.number
-                        : null,
-                    validator: (value) {
-                      if (entry.key == 'experience_years' &&
-                          value != null &&
-                          value.isNotEmpty &&
-                          (int.tryParse(value) == null ||
-                              int.parse(value) < 0)) {
-                        return l10n.teacherProfessionalExperienceInvalid;
-                      }
-                      if ((entry.key == 'specialization' ||
-                              entry.key == 'education') &&
-                          (value?.trim().isEmpty ?? true)) {
-                        return l10n.teacherProfessionalFieldRequired;
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-              if (_error != null)
-                Text(
-                  l10n.teacherSaveFailed(
-                    teacherErrorMessage(
-                      _error!,
-                      l10n: AppLocalizations.of(context),
+        appBar: AppBar(title: Text(l10n.teacherAccountProfessional)),
+        body: !ready
+            ? TeacherAsyncView<Map<String, dynamic>>(
+                load: _load,
+                builder: (_, _) => const SizedBox.shrink(),
+              )
+            : Form(
+                key: _form,
+                onChanged: () => setState(() => _dirty = true),
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                  children: [
+                    // Bị yêu cầu bổ sung: 1 hộp ghi chú đỏ trên cùng
+                    if (rejected)
+                      TeacherNote(
+                        tone: TeacherTone.danger,
+                        title: l10n.teacherProfessionalNeedsInfo,
+                        text: '${_app['rejection_reason'] ?? ''}'.trim().isEmpty
+                            ? l10n.teacherProfessionalRejectedNote
+                            : '${_app['rejection_reason']}',
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        0,
+                      ),
+                      child: Column(
+                        children: [
+                          for (final entry in _labels(l10n).entries)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.md,
+                              ),
+                              child: TextFormField(
+                                controller: _controllers[entry.key],
+                                enabled: !_saving,
+                                decoration: InputDecoration(
+                                  labelText: entry.value,
+                                ),
+                                minLines: entry.key == 'certificate_info'
+                                    ? 3
+                                    : 1,
+                                maxLines: entry.key == 'certificate_info'
+                                    ? 6
+                                    : 1,
+                                maxLength:
+                                    entry.key == 'experience_years' ||
+                                        entry.key == 'certificate_info'
+                                    ? null
+                                    : 255,
+                                keyboardType: entry.key == 'experience_years'
+                                    ? TextInputType.number
+                                    : null,
+                                validator: (value) {
+                                  if (entry.key == 'experience_years' &&
+                                      value != null &&
+                                      value.isNotEmpty &&
+                                      (int.tryParse(value) == null ||
+                                          int.parse(value) < 0)) {
+                                    return l10n
+                                        .teacherProfessionalExperienceInvalid;
+                                  }
+                                  if ((entry.key == 'specialization' ||
+                                          entry.key == 'education') &&
+                                      (value?.trim().isEmpty ?? true)) {
+                                    return l10n
+                                        .teacherProfessionalFieldRequired;
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ),
+                          if (rejected)
+                            Text(
+                              l10n.teacherProfessionalRejectedNote,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          if (_error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.sm,
+                              ),
+                              child: Text(
+                                l10n.teacherSaveFailed(
+                                  teacherErrorMessage(_error!, l10n: l10n),
+                                ),
+                                style: tt.bodySmall?.copyWith(color: cs.error),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(
-                  _saving
-                      ? l10n.teacherSaving
-                      : widget.application.isEmpty
-                      ? l10n.teacherProfessionalSubmit
-                      : l10n.teacherProfessionalSave,
+                  ],
                 ),
               ),
-              if (widget.application['approval_status'] == 'rejected')
-                Text(l10n.teacherProfessionalRejectedNote),
-            ],
-          ),
-        ),
+        bottomNavigationBar: !ready
+            ? null
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                  child: FilledButton(
+                    key: const Key('teacher_professional_save'),
+                    onPressed: _saving ? null : _save,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    child: Text(
+                      _saving
+                          ? l10n.teacherSaving
+                          : _app.isEmpty
+                          ? l10n.teacherProfessionalSubmit
+                          : l10n.teacherProfessionalSave,
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }
