@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/grade_rules.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart'
+    show teacherGradeTypeLabel;
+import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/classes/tools/widgets/final_grades.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
-import 'package:study/theme/app_spacing.dart';
-import '../../../data/teacher_api.dart';
-import '../../../data/grade_rules.dart';
-import '../../widgets/teacher_widgets.dart';
-import 'tool_form.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 Future<bool> teacherGradeColumnForm(
   BuildContext context,
@@ -119,11 +125,16 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
       return;
     }
     if (action == 'delete' &&
-        !await teacherToolConfirm(
+        !await teacherConfirmSheet(
           context,
-          l10n.teacherGradeColumnDeleteConfirm('${column['name']}'),
-        ))
+          title: l10n.teacherGradeColumnDelete,
+          message: l10n.teacherGradeColumnDeleteConfirm('${column['name']}'),
+          confirmLabel: l10n.confirm,
+          cancelLabel: l10n.cancel,
+          danger: true,
+        )) {
       return;
+    }
     if (!mounted) return;
     setState(() => busy = true);
     try {
@@ -161,90 +172,112 @@ class _TeacherGradeColumnsScreenState extends State<TeacherGradeColumnsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.teacherGradeColumnsTitle),
-        actions: [
-          if (widget.canWrite)
-            IconButton(
-              tooltip: l10n.teacherGradeColumnAdd,
-              onPressed: busy ? null : edit,
-              icon: const Icon(Icons.add),
-            ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.teacherGradeColumnsTitle)),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.screenPadding),
-            child: Text(l10n.teacherGradeColumnsIntro),
-          ),
           if (busy) const LinearProgressIndicator(),
           Expanded(
             child: TeacherAsyncView<List<Map<String, dynamic>>>(
               key: ValueKey(revision),
               load: () async => teacherList(await widget.api.get(path)),
-              builder: (context, columns) => columns.isEmpty
-                  ? Center(child: Text(l10n.teacherGradeColumnsEmpty))
-                  : ListView.separated(
-                      itemCount: columns.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) {
-                        final column = columns[index];
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.screenPadding,
-                            vertical: AppSpacing.sm,
+              builder: (context, columns) => ListView(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                children: [
+                  TeacherSection(
+                    children: [
+                      if (columns.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
                           ),
-                          title: Text('${column['name']}'),
-                          subtitle: Text(
-                            l10n.teacherGradeColumnSubtitle(
-                              '${column['max_score']}',
-                              '${column['weight']}',
-                            ),
+                          child: Text(l10n.teacherGradeColumnsEmpty),
+                        ),
+                      for (var index = 0; index < columns.length; index++)
+                        _row(context, columns, index),
+                      if (widget.canWrite)
+                        TeacherAddRow(
+                          label: l10n.teacherGradeAddColumn,
+                          onTap: busy ? null : edit,
+                        ),
+                    ],
+                  ),
+                  TeacherSection(
+                    title: l10n.teacherGradeSummary,
+                    children: [
+                      AppListRow(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        title: l10n.teacherGradeFinalRow,
+                        subtitle: l10n.teacherGradeFinalRowSub,
+                        showChevron: true,
+                        onTap: () => teacherPush<void>(
+                          context,
+                          TeacherFinalGrades(
+                            api: widget.api,
+                            classId: widget.classId,
+                            canWrite: widget.canWrite,
                           ),
-                          trailing: widget.canWrite
-                              ? PopupMenuButton<String>(
-                                  tooltip: l10n.teacherGradeColumnActions(
-                                    '${column['name']}',
-                                  ),
-                                  enabled: !busy,
-                                  onSelected: (action) =>
-                                      change(action, index, columns),
-                                  itemBuilder: (_) => [
-                                    PopupMenuItem(
-                                      value: 'edit',
-                                      child: Text(l10n.teacherGradeColumnEdit),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'up',
-                                      enabled: index > 0,
-                                      child: Text(
-                                        l10n.teacherGradeColumnMoveUp,
-                                      ),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'down',
-                                      enabled: index < columns.length - 1,
-                                      child: Text(
-                                        l10n.teacherGradeColumnMoveDown,
-                                      ),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'delete',
-                                      child: Text(
-                                        l10n.teacherGradeColumnDelete,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : null,
-                        );
-                      },
-                    ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  // Chạm dòng = sửa; ⋯ = đổi thứ tự / xoá
+  Widget _row(
+    BuildContext context,
+    List<Map<String, dynamic>> columns,
+    int index,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final column = columns[index];
+    return AppListRow(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      title: '${column['name']}',
+      subtitle: [
+        l10n.teacherGradeColumnSub(
+          teacherGradeTypeLabel(l10n, column['grade_type']),
+          '${column['weight']}',
+        ),
+        '/${column['max_score']}',
+      ].join(' · '),
+      onTap: widget.canWrite && !busy ? () => edit(column) : null,
+      trailing: widget.canWrite
+          ? PopupMenuButton<String>(
+              tooltip: l10n.teacherGradeColumnActions('${column['name']}'),
+              enabled: !busy,
+              icon: const Icon(Icons.more_horiz_rounded),
+              onSelected: (action) => change(action, index, columns),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Text(l10n.teacherGradeColumnEdit),
+                ),
+                PopupMenuItem(
+                  value: 'up',
+                  enabled: index > 0,
+                  child: Text(l10n.teacherGradeColumnMoveUp),
+                ),
+                PopupMenuItem(
+                  value: 'down',
+                  enabled: index < columns.length - 1,
+                  child: Text(l10n.teacherGradeColumnMoveDown),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(l10n.teacherGradeColumnDelete),
+                ),
+              ],
+            )
+          : null,
     );
   }
 }
