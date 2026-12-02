@@ -405,7 +405,21 @@ void main() {
 
       await _openSessions(tester);
       // Buổi đã bắt đầu / buổi trong tuần hiện nhãn "Đã diễn ra"; buổi huỷ bị khoá
-      expect(find.text('Văn 6A · Buổi 1'), findsOneWidget);
+      // v6: tiêu đề = lớp, số buổi ở dòng phụ
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('absence_session_s-started')),
+          matching: find.text('Văn 6A'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('absence_session_s-started')),
+          matching: find.textContaining('Buổi 1'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Anh 6A'), findsOneWidget);
       expect(find.textContaining('Đã diễn ra'), findsNWidgets(2));
       expect(find.text('Sử 6A'), findsOneWidget);
@@ -415,11 +429,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Sử 6A'), findsOneWidget);
       // Buổi đã diễn ra vẫn chọn được (backend cho xin phép bổ sung)
-      await tester.tap(find.text('Văn 6A · Buổi 1'));
+      await tester.tap(find.byKey(const Key('absence_session_s-started')));
       await tester.pumpAndSettle();
       expect(find.text('Sử 6A'), findsNothing);
       await _openSessions(tester);
-      await tester.tap(find.text('Toán 6A · Buổi 4'));
+      await tester.tap(find.byKey(const Key('absence_session_s2')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '  Con bị sốt  ');
       await _tapVisible(tester, find.text('Gửi đơn'));
@@ -460,7 +474,7 @@ void main() {
       expect(find.byKey(const Key('absence_submit')), findsOneWidget);
       await _openSessions(tester);
       expect(find.textContaining('Đã có đơn cho buổi này'), findsOneWidget);
-      await tester.tap(find.text('Toán 6A · Buổi 4'));
+      await tester.tap(find.byKey(const Key('absence_session_s2')));
       await tester.pumpAndSettle();
       // Buổi bị khoá → sheet không đóng; đóng tay
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -495,7 +509,7 @@ void main() {
       await tester.tap(find.byKey(const Key('absence_create')));
       await tester.pumpAndSettle();
       await _openSessions(tester);
-      await tester.tap(find.text('Toán 6A · Session 4'));
+      await tester.tap(find.byKey(const Key('absence_session_s2')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Sick');
       await _tapVisible(tester, find.text('Send request'));

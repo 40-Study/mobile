@@ -432,11 +432,16 @@ class _SessionRow extends StatelessWidget {
         : option.isPast
         ? l10n.parentP2SessionPast
         : null;
+    // Mỗi ý một dòng phụ thay vì nối "·"
     final sub = [
-      absenceSessionTimeText(option.date, option.startTime, option.endTime),
+      [
+        if (option.sessionNumber > 0)
+          l10n.parentP2SessionNumber(option.sessionNumber),
+        absenceSessionTimeText(option.date, option.startTime, option.endTime),
+      ].where((s) => s.isNotEmpty).join(', '),
       ?option.topic,
       ?note,
-    ].where((s) => s.isNotEmpty).join(' · ');
+    ].where((s) => s.isNotEmpty).join('\n');
     return Semantics(
       selected: selected,
       enabled: canSelect,
@@ -444,11 +449,7 @@ class _SessionRow extends StatelessWidget {
         opacity: canSelect ? 1 : 0.55,
         child: AppListRow(
           key: Key('absence_session_${option.id}'),
-          title: [
-            option.className ?? l10n.parentP2UnknownClass,
-            if (option.sessionNumber > 0)
-              l10n.parentP2SessionNumber(option.sessionNumber),
-          ].join(' · '),
+          title: option.className ?? l10n.parentP2UnknownClass,
           subtitle: sub,
           onTap: canSelect ? onTap : null,
           trailing: selected

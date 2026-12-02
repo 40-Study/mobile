@@ -351,11 +351,8 @@ class _RequestRow extends StatelessWidget {
     final date = request.sessionDate;
     return AppListRow(
       leading: _DateBox(date: date),
-      title: [
-        request.className ?? l10n.parentP2UnknownClass,
-        if (request.sessionNumber > 0)
-          l10n.parentP2SessionNumber(request.sessionNumber),
-      ].join(' · '),
+      // Tiêu đề = lớp; lý do ở dòng phụ (số buổi xem ở chi tiết đơn)
+      title: request.className ?? l10n.parentP2UnknownClass,
       subtitle: request.reason,
       trailing: ChildRecordsStatus(
         label: request.status.label(l10n),
@@ -431,13 +428,14 @@ class _RequestDetailSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              [
-                request.className ?? l10n.parentP2UnknownClass,
-                if (request.sessionNumber > 0)
-                  l10n.parentP2SessionNumber(request.sessionNumber),
-              ].join(' · '),
+              request.className ?? l10n.parentP2UnknownClass,
               style: tt.titleMedium,
             ),
+            if (request.sessionNumber > 0)
+              Text(
+                l10n.parentP2SessionNumber(request.sessionNumber),
+                style: muted,
+              ),
             AppSpacing.vGap4,
             ChildRecordsStatus(
               label: request.status.label(l10n),
