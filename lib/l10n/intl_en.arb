@@ -6952,5 +6952,9 @@
   "studentAttendanceRecent": "Recent sessions",
   "studentAttendanceClassCount": "{count, plural, =1{1 session} other{{count} sessions}}",
   "@studentAttendanceClassCount": {"placeholders": {"count": {"type": "int"}}},
-  "studentGradesLatest": "Latest"
+  "studentGradesLatest": "Latest",
+  "studentViewPublicProfile": "View public profile",
+  "@studentViewPublicProfile": {"description": "Account row opening own public profile"},
+  "studentViewPublicProfileHint": "See what others see",
+  "@studentViewPublicProfileHint": {"description": "Account row subtitle for own public profile"}
 }

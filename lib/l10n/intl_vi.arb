@@ -3843,5 +3843,7 @@
   "studentAttendanceByClass": "Theo lớp",
   "studentAttendanceRecent": "Các buổi gần đây",
   "studentAttendanceClassCount": "{count} buổi",
-  "studentGradesLatest": "Mới nhất"
+  "studentGradesLatest": "Mới nhất",
+  "studentViewPublicProfile": "Xem hồ sơ công khai",
+  "studentViewPublicProfileHint": "Xem người khác thấy gì về bạn"
 }

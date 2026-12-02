@@ -12624,4 +12624,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentGradesLatest => 'Mới nhất';
+
+  @override
+  String get studentViewPublicProfile => 'Xem hồ sơ công khai';
+
+  @override
+  String get studentViewPublicProfileHint => 'Xem người khác thấy gì về bạn';
 }

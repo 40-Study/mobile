@@ -12944,4 +12944,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get studentGradesLatest => 'Latest';
+
+  @override
+  String get studentViewPublicProfile => 'View public profile';
+
+  @override
+  String get studentViewPublicProfileHint => 'See what others see';
 }

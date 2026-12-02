@@ -22166,6 +22166,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Latest'**
   String get studentGradesLatest;
+
+  /// Account row opening own public profile
+  ///
+  /// In en, this message translates to:
+  /// **'View public profile'**
+  String get studentViewPublicProfile;
+
+  /// Account row subtitle for own public profile
+  ///
+  /// In en, this message translates to:
+  /// **'See what others see'**
+  String get studentViewPublicProfileHint;
 }
 
 class _AppLocalizationsDelegate

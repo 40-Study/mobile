@@ -10,6 +10,7 @@ import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/features/student/presentation/portfolio/portfolio_screen.dart';
 import 'package:study/features/student/presentation/profile/widgets/widgets.dart';
 import 'package:study/features/student/presentation/public_profile/open_certificate_verify.dart';
+import 'package:study/features/student/presentation/public_profile/open_public_profile.dart';
 import 'package:study/features/student/presentation/widgets/student_tab_header.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -25,6 +26,15 @@ class ProfileScreen extends StatelessWidget {
       bottom: _AccountIdentity(user: user, activeProfile: activeProfile),
     ),
     roleSettings: (context) => [
+      if (_currentUserId(context) case final userId?)
+        SettingItem(
+          key: const Key('profile_view_public'),
+          icon: Icons.public_rounded,
+          iconColor: Theme.of(context).colorScheme.primary,
+          title: AppLocalizations.of(context)!.studentViewPublicProfile,
+          subtitle: AppLocalizations.of(context)!.studentViewPublicProfileHint,
+          onTap: () => openPublicProfile(context, userId),
+        ),
       if (kPreviewDataEnabled)
         SettingItem(
           icon: Icons.web_rounded,
@@ -38,6 +48,14 @@ class ProfileScreen extends StatelessWidget {
     ],
     roleSections: (context) => [_communitySection(context)],
   );
+
+  // User id từ AuthBloc; null nếu chưa login
+  String? _currentUserId(BuildContext context) {
+    final auth = context.read<AuthBloc>().state;
+    return auth is AuthAuthenticated && auth.user.id.isNotEmpty
+        ? auth.user.id
+        : null;
+  }
 
   // Lối vào Cộng đồng: mở đúng các màn như drawer của shell
   Widget _communitySection(BuildContext context) {

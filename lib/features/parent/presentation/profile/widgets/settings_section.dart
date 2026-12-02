@@ -10,6 +10,7 @@ class SettingItem {
     required this.subtitle,
     required this.onTap,
     this.showDivider = true,
+    this.key,
   });
 
   final IconData icon;
@@ -18,6 +19,9 @@ class SettingItem {
   final String subtitle;
   final VoidCallback onTap;
   final bool showDivider;
+
+  /// Key gắn vào [SettingsTile] để test tìm dòng.
+  final Key? key;
 }
 
 /// Tiêu đề nhóm dòng (Tài khoản, Cộng đồng, Chung…), có thể kèm action phải.
@@ -112,6 +116,7 @@ class SettingsSection extends StatelessWidget {
         children: [
           for (final item in items)
             SettingsTile(
+              key: item.key,
               icon: item.icon,
               iconColor: item.iconColor,
               title: item.title,
