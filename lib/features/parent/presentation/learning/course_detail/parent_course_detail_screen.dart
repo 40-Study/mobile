@@ -11,6 +11,7 @@ import 'package:study/features/parent/bloc/course_detail/parent_course_detail_cu
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/presentation/payment/qr/parent_payment_qr_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
@@ -250,9 +251,10 @@ class _CourseHeader extends StatelessWidget {
                 childName,
                 '${(progress * 100).round()}',
               ),
+              // Đang học = thông tin → teal; xanh lá chỉ cho "xong"
               style: tt.labelLarge?.copyWith(
-                color: context.tokens.success,
-                fontWeight: FontWeight.w700,
+                color: cs.primary,
+                fontWeight: FontWeight.w800,
               ),
             ),
             AppSpacing.vGap4,
@@ -318,18 +320,26 @@ class _LessonsTab extends StatelessWidget {
       children: [
         for (final s in sections) ...[
           Padding(
+            // Tiêu đề mục v7: Nunito 900 17, padding 14/18/6
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.xs,
+              kParentSectionHPadding,
+              14,
+              kParentSectionHPadding,
+              6,
             ),
             child: Semantics(
               header: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s.title, style: tt.titleMedium),
+                  Text(
+                    s.title,
+                    style: tt.titleMedium?.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: cs.onSurface,
+                    ),
+                  ),
                   Text(
                     [
                       l10n.studentLessonCount(
