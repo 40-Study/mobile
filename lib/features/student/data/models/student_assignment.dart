@@ -53,6 +53,8 @@ class StudentAssignment extends Equatable {
     this.classId,
     this.dueDate,
     this.allowLateSubmission = false,
+    this.gracePeriod = Duration.zero,
+    this.maxLateDays = 0,
     this.submission,
     this.courseName,
     this.enrollmentId,
@@ -67,6 +69,12 @@ class StudentAssignment extends Equatable {
   final String? classId;
   final DateTime? dueDate;
   final bool allowLateSubmission;
+
+  /// Nộp trong `grace_period_minutes` sau hạn vẫn tính đúng hạn.
+  final Duration gracePeriod;
+
+  /// Số ngày được nộp muộn tính từ hạn gốc; 0 = không giới hạn.
+  final int maxLateDays;
   final StudentAssignmentSubmission? submission;
 
   /// Chỉ có khi bài nằm trong `pending_assignments` của ghi danh.
@@ -95,11 +103,16 @@ class StudentAssignment extends Equatable {
       classId: raw['class_id']?.toString(),
       dueDate: DateTime.tryParse(raw['end_time']?.toString() ?? ''),
       allowLateSubmission: raw['allow_late_submission'] == true,
+      gracePeriod: Duration(minutes: _nonNegative(raw['grace_period_minutes'])),
+      maxLateDays: _nonNegative(raw['max_late_days']),
       submission: StudentAssignmentSubmission.tryParse(raw['my_submission']),
       className: _nonEmpty(raw['class_name']),
       courseId: _nonEmpty(raw['course_id']),
     );
   }
+
+  static int _nonNegative(Object? value) =>
+      value is num && value > 0 ? value.toInt() : 0;
 
   static String? _nonEmpty(Object? value) {
     final text = value is String ? value.trim() : null;
@@ -114,9 +127,17 @@ class StudentAssignment extends Equatable {
           : StudentAssignmentStatus.submitted;
     }
     final due = dueDate;
-    return due != null && due.isBefore(now)
+    return due != null && now.isAfter(due.add(gracePeriod))
         ? StudentAssignmentStatus.overdue
         : StudentAssignmentStatus.todo;
+  }
+
+  /// Khớp backend `assignmentLateness`: quá cửa sổ muộn thì server từ chối nộp.
+  bool acceptsLateAt(DateTime now) {
+    if (!allowLateSubmission) return false;
+    final due = dueDate;
+    if (due == null || maxLateDays == 0) return true;
+    return !now.isAfter(due.add(Duration(days: maxLateDays)));
   }
 
   StudentAssignment withCourse({String? courseName, String? enrollmentId}) =>
@@ -128,6 +149,8 @@ class StudentAssignment extends Equatable {
         classId: classId,
         dueDate: dueDate,
         allowLateSubmission: allowLateSubmission,
+        gracePeriod: gracePeriod,
+        maxLateDays: maxLateDays,
         submission: submission,
         courseName: courseName ?? this.courseName,
         enrollmentId: enrollmentId ?? this.enrollmentId,
@@ -144,6 +167,8 @@ class StudentAssignment extends Equatable {
     classId,
     dueDate,
     allowLateSubmission,
+    gracePeriod,
+    maxLateDays,
     submission,
     courseName,
     enrollmentId,

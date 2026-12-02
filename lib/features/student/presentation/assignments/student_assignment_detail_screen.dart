@@ -76,7 +76,12 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
               text: assignment.className!,
             ),
           AppSpacing.vGap16,
-          _StatusCard(assignment: assignment, status: status, color: color),
+          _StatusCard(
+            assignment: assignment,
+            status: status,
+            color: color,
+            now: current,
+          ),
           AppSpacing.vGap24,
           Text(
             l10n.studentAssignmentDescription,
@@ -111,11 +116,13 @@ class _StatusCard extends StatelessWidget {
     required this.assignment,
     required this.status,
     required this.color,
+    required this.now,
   });
 
   final StudentAssignment assignment;
   final StudentAssignmentStatus status;
   final Color color;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +152,7 @@ class _StatusCard extends StatelessWidget {
               )
             : l10n.studentAssignmentGradedMessage,
       if (status == StudentAssignmentStatus.overdue)
-        assignment.allowLateSubmission
+        assignment.acceptsLateAt(now)
             ? l10n.studentAssignmentLateAllowed
             : l10n.studentAssignmentLateClosed,
     ];
