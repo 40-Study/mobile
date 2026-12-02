@@ -31,194 +31,143 @@ class RecommendedCourseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final course = item.course;
     final hasImage =
         course.thumbnailUrl != null && course.thumbnailUrl!.trim().isNotEmpty;
-
-    final (reasonIcon, reasonColor) = _resolveReasonStyle(item.matchType, cs);
+    final (reasonIcon, reasonColor) = _resolveReasonStyle(
+      item.matchType,
+      cs,
+      context.tokens,
+    );
+    final meta = [
+      if (course.instructorName?.isNotEmpty ?? false) course.instructorName!,
+      if (course.totalLessons > 0)
+        l10n.studentSearchLessons(course.totalLessons),
+    ].join(' · ');
 
     return RepaintBoundary(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.35),
-            width: 0.8,
+      child: InkWell(
+        onTap: () => _onTap(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: cs.shadow.withValues(alpha: 0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: InkWell(
-            onTap: () => _onTap(context),
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Reason Pill Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: hasImage
+                      ? CachedNetworkImage(
+                          imageUrl: course.thumbnailUrl!,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => _buildFallbackThumbnail(cs),
+                          errorWidget: (_, _, _) => _buildFallbackThumbnail(cs),
+                        )
+                      : _buildFallbackThumbnail(cs),
+                ),
+              ),
+              AppSpacing.hGap12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      course.title,
+                      style: tt.titleSmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    decoration: BoxDecoration(
-                      color: reasonColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                      border: Border.all(
-                        color: reasonColor.withValues(alpha: 0.25),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    AppSpacing.vGap4,
+                    Row(
                       children: [
-                        Icon(reasonIcon, size: 12, color: reasonColor),
-                        const SizedBox(width: 4),
-                        Text(
-                          switch (item.matchType) {
-                            RecommendationMatchType.searchHistory =>
-                              AppLocalizations.of(
-                                context,
-                              )!.studentSearchHistoryReason,
-                            RecommendationMatchType.learningTrack =>
-                              AppLocalizations.of(
-                                context,
-                              )!.studentSearchLearningReason,
-                            RecommendationMatchType.topRated =>
-                              AppLocalizations.of(
-                                context,
-                              )!.studentSearchRatingReason(
-                                course.averageRating.toStringAsFixed(1),
+                        if (course.averageRating > 0) ...[
+                          Icon(
+                            Icons.star_rounded,
+                            size: AppIconSize.xs,
+                            color: context.tokens.streak,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            course.averageRating.toStringAsFixed(1),
+                            style: tt.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (meta.isNotEmpty)
+                            Text(
+                              ' · ',
+                              style: tt.labelSmall?.copyWith(
+                                color: cs.onSurfaceVariant,
                               ),
-                            RecommendationMatchType.trending =>
-                              AppLocalizations.of(
-                                context,
-                              )!.studentSearchDiscoverReason,
-                          },
-                          style: tt.labelSmall?.copyWith(
-                            color: reasonColor,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.1,
+                            ),
+                        ],
+                        Expanded(
+                          child: Text(
+                            meta,
+                            style: tt.labelSmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // 2. Main Course Info Row
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Thumbnail
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child: SizedBox(
-                          width: 52,
-                          height: 52,
-                          child: hasImage
-                              ? CachedNetworkImage(
-                                  imageUrl: course.thumbnailUrl!,
-                                  fit: BoxFit.cover,
-                                  placeholder: (_, _) =>
-                                      _buildFallbackThumbnail(cs),
-                                  errorWidget: (_, _, _) =>
-                                      _buildFallbackThumbnail(cs),
-                                )
-                              : _buildFallbackThumbnail(cs),
-                        ),
+                    AppSpacing.vGap4,
+                    // Nhãn lý do gợi ý
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: reasonColor.withValues(alpha: 0.12),
+                        borderRadius: AppRadius.borderFull,
                       ),
-                      const SizedBox(width: 12),
-
-                      // Content Column
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              course.title,
-                              style: tt.titleSmall?.copyWith(
-                                color: cs.slate900,
-                                fontWeight: FontWeight.w700,
-                                height: 1.3,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 5),
-                            Row(
-                              children: [
-                                if (course.averageRating > 0) ...[
-                                  const Icon(
-                                    Icons.star_rounded,
-                                    size: 14,
-                                    color: Color(0xFFF59E0B),
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    course.averageRating.toStringAsFixed(1),
-                                    style: tt.labelSmall?.copyWith(
-                                      color: cs.slate800,
-                                      fontWeight: FontWeight.w700,
+                            Icon(reasonIcon, size: 12, color: reasonColor),
+                            AppSpacing.hGap4,
+                            Flexible(
+                              child: Text(
+                                switch (item.matchType) {
+                                  RecommendationMatchType.searchHistory =>
+                                    l10n.studentSearchHistoryReason,
+                                  RecommendationMatchType.learningTrack =>
+                                    l10n.studentSearchLearningReason,
+                                  RecommendationMatchType.topRated =>
+                                    l10n.studentSearchRatingReason(
+                                      course.averageRating.toStringAsFixed(1),
                                     ),
-                                  ),
-                                  Text(
-                                    ' • ',
-                                    style: TextStyle(color: cs.slate400),
-                                  ),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    course.instructorName ?? '',
-                                    style: tt.labelSmall?.copyWith(
-                                      color: cs.slate500,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                                  RecommendationMatchType.trending =>
+                                    l10n.studentSearchDiscoverReason,
+                                },
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tt.labelSmall?.copyWith(
+                                  color: reasonColor,
+                                  fontWeight: FontWeight.w700,
                                 ),
-                                if (course.totalLessons > 0) ...[
-                                  Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.studentSearchLessons(
-                                      course.totalLessons,
-                                    ),
-                                    style: tt.labelSmall?.copyWith(
-                                      color: cs.slate400,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                              ),
                             ),
                           ],
                         ),
                       ),
-
-                      const SizedBox(width: 6),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: cs.slate400,
-                        size: 20,
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-            ),
+              AppSpacing.hGap8,
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
           ),
         ),
       ),
@@ -227,11 +176,11 @@ class RecommendedCourseTile extends StatelessWidget {
 
   Widget _buildFallbackThumbnail(ColorScheme cs) {
     return Container(
-      width: 52,
-      height: 52,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
         color: cs.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Icon(Icons.school_rounded, color: cs.primary, size: 24),
     );
@@ -240,6 +189,7 @@ class RecommendedCourseTile extends StatelessWidget {
   (IconData, Color) _resolveReasonStyle(
     RecommendationMatchType type,
     ColorScheme cs,
+    AppTokens tokens,
   ) {
     return switch (type) {
       RecommendationMatchType.learningTrack => (
@@ -248,15 +198,15 @@ class RecommendedCourseTile extends StatelessWidget {
       ),
       RecommendationMatchType.searchHistory => (
         Icons.manage_search_rounded,
-        const Color(0xFF6366F1),
+        cs.tertiary,
       ),
       RecommendationMatchType.topRated => (
         Icons.workspace_premium_rounded,
-        const Color(0xFFD97706),
+        tokens.medalGoldDeep,
       ),
       RecommendationMatchType.trending => (
         Icons.local_fire_department_rounded,
-        const Color(0xFFEA580C),
+        tokens.streak,
       ),
     };
   }
