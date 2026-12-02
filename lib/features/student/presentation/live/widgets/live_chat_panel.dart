@@ -7,6 +7,7 @@ import 'package:study/features/student/bloc/live/student_live_chat_state.dart';
 import 'package:study/features/student/data/live/student_live_collab_models.dart';
 import 'package:study/features/student/presentation/live/student_live_failure_text.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Panel chat trong phòng live. [controller] do màn giữ để không mất nháp khi xoay.
 class StudentLiveChatPanel extends StatefulWidget {
@@ -241,7 +242,13 @@ class _Bubble extends StatelessWidget {
             color: mine
                 ? scheme.primaryContainer
                 : scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(14),
+            // Góc phía người gửi vuông hơn, kiểu bong bóng chat
+            borderRadius: BorderRadiusDirectional.only(
+              topStart: const Radius.circular(AppRadius.lg),
+              topEnd: const Radius.circular(AppRadius.lg),
+              bottomStart: Radius.circular(mine ? AppRadius.lg : AppRadius.xs),
+              bottomEnd: Radius.circular(mine ? AppRadius.xs : AppRadius.lg),
+            ),
           ),
           child: Column(
             crossAxisAlignment: mine
@@ -293,7 +300,12 @@ class _Composer extends StatelessWidget {
         return SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.sm,
+              AppSpacing.sm,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -318,13 +330,22 @@ class _Composer extends StatelessWidget {
                     decoration: InputDecoration(
                       hintText: l10n.studentLiveChatHint,
                       isDense: true,
+                      filled: true,
+                      fillColor: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHigh,
+                      border: OutlineInputBorder(
+                        borderRadius: AppRadius.borderXl,
+                        borderSide: BorderSide.none,
+                      ),
                     ),
                   ),
                 ),
-                IconButton(
+                AppSpacing.hGap4,
+                IconButton.filled(
                   tooltip: l10n.studentLiveChatSend,
                   onPressed: disabled ? null : submit,
-                  icon: const Icon(Icons.send),
+                  icon: const Icon(Icons.send_rounded),
                 ),
               ],
             ),

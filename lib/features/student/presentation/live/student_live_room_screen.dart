@@ -15,6 +15,8 @@ import 'package:study/features/student/presentation/live/widgets/live_participan
 import 'package:study/features/student/presentation/live/widgets/live_recordings_section.dart';
 import 'package:study/features/student/presentation/live/widgets/live_whiteboard_panel.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 /// Phòng học trực tiếp của học sinh: xem/nghe + chat, bảng trắng, người tham gia.
 /// Cần các cubit của `StudentLiveRoomScope` phía trên (`openStudentLiveRoom`).
@@ -57,6 +59,10 @@ class _StudentLiveRoomScreenState extends State<StudentLiveRoomScreen> {
       context: context,
       barrierDismissible: false,
       builder: (dialog) => AlertDialog(
+        icon: Icon(
+          Icons.block_rounded,
+          color: Theme.of(dialog).colorScheme.error,
+        ),
         title: Text(l10n.studentLiveKickedTitle),
         content: Text(l10n.studentLiveErrorKicked),
         actions: [
@@ -147,8 +153,10 @@ class _StudentLiveRoomScreenState extends State<StudentLiveRoomScreen> {
             child: room,
           );
         }
+        // Màn tập trung: ✕ thay ←
         return Scaffold(
           appBar: AppBar(
+            leading: const CloseButton(),
             title: Text(
               state.title ?? l10n.studentLiveRoomTitle,
               maxLines: 1,
@@ -171,94 +179,117 @@ class _StatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final tokens = context.tokens;
     final cubit = context.read<StudentLiveRoomCubit>();
     final failure = state.failure;
+    void back() => Navigator.of(context).maybePop();
     final List<Widget> children;
     switch (state.status) {
       case StudentLiveRoomStatus.failure
           when failure != null &&
               studentLiveErrorKindOf(failure) == StudentLiveErrorKind.ended:
         children = [
-          Icon(
-            Icons.event_available,
-            size: 56,
-            color: theme.colorScheme.primary,
+          AppIconBadge(
+            Icons.event_available_rounded,
+            size: 72,
+            color: tokens.onSuccessContainer,
+            background: tokens.successContainer,
           ),
-          const SizedBox(height: 16),
+          AppSpacing.vGap16,
           Text(
             l10n.studentLiveEndedTitle,
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge,
           ),
-          const SizedBox(height: 8),
+          AppSpacing.vGap8,
           Text(
             l10n.studentLiveEndedBody,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
           ),
-          const SizedBox(height: 24),
+          AppSpacing.vGap24,
+          AppButton(label: l10n.studentLiveBackButton, onPressed: back),
+          AppSpacing.vGap24,
           const LiveRecordingsSection(),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: Text(l10n.studentLiveBackButton),
-          ),
         ];
       case StudentLiveRoomStatus.failure when failure != null:
         children = [
-          Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
-          const SizedBox(height: 16),
+          AppIconBadge(
+            Icons.error_outline_rounded,
+            size: 72,
+            color: cs.onErrorContainer,
+            background: cs.errorContainer,
+          ),
+          AppSpacing.vGap16,
           Text(
             studentLiveFailureText(l10n, failure),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge,
           ),
-          const SizedBox(height: 24),
-          if (studentLiveFailureRetryable(failure))
-            FilledButton(
-              onPressed: cubit.retry,
-              child: Text(l10n.tryAgainButton),
-            ),
-          TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: Text(l10n.studentLiveBackButton),
+          AppSpacing.vGap24,
+          if (studentLiveFailureRetryable(failure)) ...[
+            AppButton(label: l10n.tryAgainButton, onPressed: cubit.retry),
+            AppSpacing.vGap8,
+          ],
+          AppButton(
+            label: l10n.studentLiveBackButton,
+            variant: AppButtonVariant.secondary,
+            onPressed: back,
           ),
         ];
       case StudentLiveRoomStatus.disconnected:
         children = [
-          Icon(Icons.wifi_off, size: 48, color: theme.colorScheme.error),
-          const SizedBox(height: 16),
+          AppIconBadge(
+            Icons.wifi_off_rounded,
+            size: 72,
+            color: cs.onErrorContainer,
+            background: cs.errorContainer,
+          ),
+          AppSpacing.vGap16,
           Text(
             l10n.studentLiveDisconnected,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyLarge,
           ),
-          const SizedBox(height: 24),
-          FilledButton(
+          AppSpacing.vGap24,
+          AppButton(
+            label: l10n.studentLiveReconnectButton,
+            icon: Icons.refresh_rounded,
             onPressed: cubit.retry,
-            child: Text(l10n.studentLiveReconnectButton),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: Text(l10n.studentLiveLeaveButton),
+          AppSpacing.vGap8,
+          AppButton(
+            label: l10n.studentLiveLeaveButton,
+            variant: AppButtonVariant.secondary,
+            onPressed: back,
           ),
         ];
       default:
         children = [
           const CircularProgressIndicator(),
-          const SizedBox(height: 16),
+          AppSpacing.vGap16,
           Text(
             state.status == StudentLiveRoomStatus.connecting
                 ? l10n.studentLiveConnecting
                 : l10n.studentLiveLoading,
             textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
           ),
         ];
     }
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        padding: AppSpacing.paddingXl,
+        child: ConstrainedBox(
+          // Nút không kéo quá rộng trên tablet
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
       ),
     );
   }
@@ -266,55 +297,96 @@ class _StatusView extends StatelessWidget {
 
 /// Nút tắt/bật loa cục bộ.
 class _SpeakerButton extends StatelessWidget {
-  const _SpeakerButton({required this.muted, this.color});
+  const _SpeakerButton({required this.muted, this.color, this.tonal = false});
 
   final bool muted;
   final Color? color;
 
+  /// Nền nhạt cho hàng điều khiển dưới video
+  final bool tonal;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final onPressed = context.read<StudentLiveRoomCubit>().toggleSpeaker;
+    final icon = Icon(
+      muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+    );
+    final tooltip = muted
+        ? l10n.studentLiveSpeakerOn
+        : l10n.studentLiveSpeakerOff;
+    if (tonal) {
+      return IconButton.filledTonal(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: icon,
+      );
+    }
     return IconButton(
-      tooltip: muted ? l10n.studentLiveSpeakerOn : l10n.studentLiveSpeakerOff,
+      tooltip: tooltip,
       color: color,
-      onPressed: context.read<StudentLiveRoomCubit>().toggleSpeaker,
-      icon: Icon(muted ? Icons.volume_off : Icons.volume_up),
+      onPressed: onPressed,
+      icon: icon,
     );
   }
 }
 
 /// Nút mic/camera: chỉ hiện khi giáo viên cấp đúng nguồn (hoặc track còn bật).
 class _PublishButtons extends StatelessWidget {
-  const _PublishButtons({required this.state, this.color});
+  const _PublishButtons({required this.state, this.color, this.tonal = false});
 
   final StudentLiveRoomState state;
   final Color? color;
+
+  /// Nền nhạt cho hàng điều khiển dưới video
+  final bool tonal;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<StudentLiveRoomCubit>();
     final busy = state.publishBusy;
+    Widget button({
+      required String tooltip,
+      required VoidCallback? onPressed,
+      required IconData icon,
+    }) => tonal
+        ? Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+            child: IconButton.filledTonal(
+              tooltip: tooltip,
+              onPressed: onPressed,
+              icon: Icon(icon),
+            ),
+          )
+        : IconButton(
+            tooltip: tooltip,
+            color: color,
+            onPressed: onPressed,
+            icon: Icon(icon),
+          );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (state.canPublishMicrophone || state.microphoneOn)
-          IconButton(
+          button(
             tooltip: state.microphoneOn
                 ? l10n.studentLiveMicTurnOff
                 : l10n.studentLiveMicTurnOn,
-            color: color,
             onPressed: busy ? null : cubit.toggleMicrophone,
-            icon: Icon(state.microphoneOn ? Icons.mic : Icons.mic_off),
+            icon: state.microphoneOn
+                ? Icons.mic_rounded
+                : Icons.mic_off_rounded,
           ),
         if (state.canPublishCamera || state.cameraOn)
-          IconButton(
+          button(
             tooltip: state.cameraOn
                 ? l10n.studentLiveCameraTurnOff
                 : l10n.studentLiveCameraTurnOn,
-            color: color,
             onPressed: busy ? null : cubit.toggleCamera,
-            icon: Icon(state.cameraOn ? Icons.videocam : Icons.videocam_off),
+            icon: state.cameraOn
+                ? Icons.videocam_rounded
+                : Icons.videocam_off_rounded,
           ),
       ],
     );
@@ -322,21 +394,112 @@ class _PublishButtons extends StatelessWidget {
 }
 
 class _LeaveButton extends StatelessWidget {
-  const _LeaveButton();
+  const _LeaveButton({this.labeled = false});
+
+  /// true → nút đỏ có chữ "Rời lớp" (hàng điều khiển dọc);
+  /// false → nút tròn chỉ icon (thanh nổi khi xem ngang).
+  final bool labeled;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
+    // pop (không maybePop): rời phòng kể cả khi đang toàn màn hình
+    void leave() => Navigator.of(context).pop();
+    if (labeled) {
+      return Tooltip(
+        message: l10n.studentLiveLeaveButton,
+        excludeFromSemantics: true,
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: scheme.error,
+            foregroundColor: scheme.onError,
+            minimumSize: const Size(48, 48),
+            padding: AppSpacing.paddingHorizontalLg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.button),
+            ),
+          ),
+          onPressed: leave,
+          icon: const Icon(Icons.call_end_rounded),
+          label: Text(
+            l10n.studentLiveLeaveButton,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+    }
     return IconButton.filled(
       tooltip: l10n.studentLiveLeaveButton,
       style: IconButton.styleFrom(
         backgroundColor: scheme.error,
         foregroundColor: scheme.onError,
       ),
-      // pop (không maybePop): rời phòng kể cả khi đang toàn màn hình
-      onPressed: () => Navigator.of(context).pop(),
-      icon: const Icon(Icons.call_end),
+      onPressed: leave,
+      icon: const Icon(Icons.call_end_rounded),
+    );
+  }
+}
+
+/// Hàng điều khiển dưới video (dọc): mic/camera khi được cấp, loa, Rời lớp.
+class _ControlBar extends StatelessWidget {
+  const _ControlBar({required this.state});
+
+  final StudentLiveRoomState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            _PublishButtons(state: state, tonal: true),
+            _SpeakerButton(muted: state.speakerMuted, tonal: true),
+            const Spacer(),
+            const Flexible(flex: 4, child: _LeaveButton(labeled: true)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Chấm đỏ "đang trực tiếp" trên thanh trên.
+class _LiveDot extends StatelessWidget {
+  const _LiveDot();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      label: AppLocalizations.of(context)!.studentLiveNowTitle,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Container(
+          width: AppSpacing.md,
+          height: AppSpacing.md,
+          decoration: BoxDecoration(
+            color: cs.error,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: cs.error.withValues(alpha: 0.35),
+                spreadRadius: AppSpacing.xs,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -347,22 +510,30 @@ class _ReconnectingBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.tokens;
     return Material(
-      color: theme.colorScheme.tertiaryContainer,
+      color: tokens.streakContainer,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
         child: Row(
           children: [
-            const SizedBox.square(
-              dimension: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
+            SizedBox.square(
+              dimension: AppIconSize.sm,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: tokens.streak,
+              ),
             ),
-            const SizedBox(width: 12),
+            AppSpacing.hGap12,
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.studentLiveReconnecting,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onTertiaryContainer,
+                  color: tokens.streak,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -392,61 +563,72 @@ class _PortraitRoom extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        // Màn tập trung: ✕ · tên buổi · chấm LIVE; điều khiển nằm dưới video
         appBar: AppBar(
+          leading: const CloseButton(),
           title: Text(
             state.title ?? l10n.studentLiveRoomTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          actions: [
-            _PublishButtons(state: state),
-            _SpeakerButton(muted: state.speakerMuted),
-            const _LeaveButton(),
-            const SizedBox(width: 8),
-          ],
+          actions: const [_LiveDot()],
         ),
         body: SafeArea(
           top: false,
-          child: Column(
-            children: [
-              if (state.status == StudentLiveRoomStatus.reconnecting)
-                const _ReconnectingBanner(),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  // 16:9 nhưng không chiếm quá 40% chiều cao (màn thấp)
-                  final height = math.min(
-                    constraints.maxWidth * 9 / 16,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // 16:9, không quá 40% chiều cao; màn thấp/chữ lớn thì thu video
+              // để vẫn chừa chỗ cho hàng điều khiển, tab và khung trò chuyện
+              final textScale = MediaQuery.textScalerOf(context).scale(1);
+              final reserved =
+                  (AppButton.height + AppSpacing.sm) * 2 +
+                  AppSpacing.hero * (1.75 + textScale);
+              final height = math.max(
+                AppSpacing.hero * 1.25,
+                math.min(
+                  math.min(
+                    box.maxWidth * 9 / 16,
                     MediaQuery.sizeOf(context).height * 0.4,
-                  );
-                  return SizedBox(
+                  ),
+                  box.maxHeight - reserved,
+                ),
+              );
+              return Column(
+                children: [
+                  if (state.status == StudentLiveRoomStatus.reconnecting)
+                    const _ReconnectingBanner(),
+                  SizedBox(
                     height: height,
                     width: double.infinity,
                     child: _VideoStage(
                       state: state,
                       onFullscreen: onFullscreen,
                     ),
-                  );
-                },
-              ),
-              TabBar(
-                tabs: [
-                  Tab(text: l10n.studentLiveTabChat),
-                  Tab(text: l10n.studentLiveTabWhiteboard),
-                  Tab(text: l10n.studentLiveTabParticipants),
+                  ),
+                  _ControlBar(state: state),
+                  TabBar(
+                    tabs: [
+                      Tab(text: l10n.studentLiveTabChat),
+                      Tab(text: l10n.studentLiveTabWhiteboard),
+                      Tab(text: l10n.studentLiveTabParticipants),
+                    ],
+                  ),
+                  Expanded(
+                    child: TabBarView(
+                      // Tắt vuốt để không giành cử chỉ kéo/phóng của bảng trắng
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: [
+                        StudentLiveChatPanel(controller: draft),
+                        StudentLiveWhiteboardPanel(
+                          onFullscreen: onBoardFullscreen,
+                        ),
+                        const StudentLiveParticipantsPanel(),
+                      ],
+                    ),
+                  ),
                 ],
-              ),
-              Expanded(
-                child: TabBarView(
-                  // Tắt vuốt để không giành cử chỉ kéo/phóng của bảng trắng
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    StudentLiveChatPanel(controller: draft),
-                    StudentLiveWhiteboardPanel(onFullscreen: onBoardFullscreen),
-                    const StudentLiveParticipantsPanel(),
-                  ],
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

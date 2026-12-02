@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/live/student_live_participants_cubit.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Danh sách người trong phòng: chỉ tên + vai trò, không lộ id/giờ vào.
 class StudentLiveParticipantsPanel extends StatelessWidget {
@@ -23,13 +24,20 @@ class StudentLiveParticipantsPanel extends StatelessWidget {
           itemBuilder: (context, index) {
             if (index == 0) {
               return Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.studentLiveParticipantsTitle(state.count),
-                      style: theme.textTheme.titleSmall,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     if (state.rosterFailure != null)
                       Text(
@@ -59,6 +67,9 @@ class StudentLiveParticipantsPanel extends StatelessWidget {
                 foregroundColor: theme.colorScheme.onSecondaryContainer,
                 child: Text(name.characters.first.toUpperCase()),
               ),
+              tileColor: person.isMe
+                  ? theme.colorScheme.primaryContainer.withValues(alpha: 0.4)
+                  : null,
               title: Text(
                 person.isMe ? l10n.studentLiveParticipantYou(name) : name,
                 maxLines: 1,
@@ -66,9 +77,30 @@ class StudentLiveParticipantsPanel extends StatelessWidget {
               ),
               trailing: role == null
                   ? null
-                  : Chip(
-                      label: Text(role),
-                      visualDensity: VisualDensity.compact,
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: person.role == StudentLiveParticipantRole.teacher
+                            ? theme.colorScheme.primaryContainer
+                            : theme.colorScheme.surfaceContainerHigh,
+                        borderRadius: AppRadius.borderFull,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm + 2,
+                          vertical: AppSpacing.xs,
+                        ),
+                        child: Text(
+                          role,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color:
+                                person.role ==
+                                    StudentLiveParticipantRole.teacher
+                                ? theme.colorScheme.onPrimaryContainer
+                                : theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     ),
             );
           },
