@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/ui/components/app_list_row.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -66,6 +69,7 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
   }
 
   Future<void> _mutate(Future<dynamic> Function() mutation) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -116,20 +120,39 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                 final quiz = teacherMap(raw);
                 final questions = teacherList(quiz['questions']);
                 return ListView(
-                  padding: const EdgeInsets.all(20),
+                  padding: AppSpacing.paddingScreenAll,
                   children: [
                     Text(
                       '${quiz['title']}',
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
-                    Text(
-                      l10n.teacherQuizSummary(
-                        '${quiz['pass_percentage']}',
+                    for (final setting in <(String, String)>[
+                      (
+                        l10n.teacherCourseQuizTime,
+                        quiz['time_limit_minutes'] == null
+                            ? l10n.teacherQuizUnlimited
+                            : l10n.teacherLessonMinutes(
+                                '${quiz['time_limit_minutes']}',
+                              ),
+                      ),
+                      (
+                        l10n.teacherCourseQuizPass,
+                        '${quiz['pass_percentage'] ?? 0}%',
+                      ),
+                      (
+                        l10n.teacherCourseQuizAttempts,
                         '${quiz['max_attempts'] ?? l10n.teacherQuizUnlimited}',
                       ),
-                    ),
+                    ])
+                      InkWell(
+                        onTap: _busy ? null : () => _configure(quiz),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          child: TeacherKeyValue(setting.$1, setting.$2),
+                        ),
+                      ),
                     TextButton(
-                      onPressed: () => _configure(quiz),
+                      onPressed: _busy ? null : () => _configure(quiz),
                       child: Text(l10n.teacherQuizEditSettings),
                     ),
                     if (_busy) const LinearProgressIndicator(),
@@ -148,92 +171,92 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                         builder: (context) {
                           final question = questions[index];
                           final type = question['question_type'];
-                          return ExpansionTile(
-                            tilePadding: EdgeInsets.zero,
-                            title: Text(
-                              '${index + 1}. ${question['question_text']}',
-                            ),
-                            subtitle: Text(
-                              l10n.teacherQuizQuestionMeta(
-                                '${question['points']}',
-                                '${teacherQuestionTypeName(l10n, type?.toString()) ?? type}',
-                              ),
-                            ),
-                            trailing: PopupMenuButton<String>(
-                              enabled: !_busy,
-                              tooltip: l10n.teacherQuizQuestionActions,
-                              itemBuilder: (_) => [
-                                PopupMenuItem(
-                                  value: 'edit',
-                                  child: Text(l10n.teacherQuizEditQuestion),
-                                ),
-                                PopupMenuItem(
-                                  value: 'up',
-                                  enabled: index > 0,
-                                  child: Text(l10n.teacherMoveUp),
-                                ),
-                                PopupMenuItem(
-                                  value: 'down',
-                                  enabled: index + 1 < questions.length,
-                                  child: Text(l10n.teacherMoveDown),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text(l10n.teacherQuizDeleteQuestion),
-                                ),
-                              ],
-                              onSelected: (v) async {
-                                if (v == 'edit') {
-                                  await _question(initial: question);
-                                }
-                                if (v == 'delete' &&
-                                    await courseConfirm(
-                                      context,
-                                      l10n.teacherQuizDeleteQuestionTitle,
-                                      l10n.teacherQuizDeleteQuestionBody,
-                                      confirm: l10n.teacherDelete,
-                                    )) {
-                                  await _mutate(
-                                    () => widget.api.delete(
-                                      '/quizzes/$_id/questions/${question['id']}',
-                                    ),
-                                  );
-                                }
-                                if (v == 'up' || v == 'down') {
-                                  final ids = questions
-                                      .map((q) => '${q['id']}')
-                                      .toList();
-                                  ids.insert(
-                                    index + (v == 'up' ? -1 : 1),
-                                    ids.removeAt(index),
-                                  );
-                                  await _mutate(
-                                    () => widget.api.put(
-                                      '/quizzes/$_id/questions/reorder',
-                                      data: {'question_ids': ids},
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
+                          final correct = teacherList(question['answers'])
+                              .where((answer) => answer['is_correct'] == true)
+                              .map((answer) => '${answer['answer_text']}')
+                              .join(' · ');
+                          return Column(
                             children: [
-                              for (final answer in teacherList(
-                                question['answers'],
-                              ))
-                                ListTile(
-                                  title: Text('${answer['answer_text']}'),
-                                  leading: Icon(
-                                    answer['is_correct'] == true
-                                        ? Icons.check_circle
-                                        : Icons.circle_outlined,
-                                  ),
+                              const Divider(height: 1),
+                              AppListRow(
+                                title:
+                                    '${index + 1}. ${question['question_text']}',
+                                subtitle: l10n.teacherQuizQuestionMeta(
+                                  '${question['points']}',
+                                  '${teacherQuestionTypeName(l10n, type?.toString()) ?? type}',
+                                ),
+                                onTap: _busy
+                                    ? null
+                                    : () => _question(initial: question),
+                                trailing: PopupMenuButton<String>(
+                                  enabled: !_busy,
+                                  tooltip: l10n.teacherQuizQuestionActions,
+                                  itemBuilder: (_) => [
+                                    PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text(l10n.teacherQuizEditQuestion),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'up',
+                                      enabled: index > 0,
+                                      child: Text(l10n.teacherMoveUp),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'down',
+                                      enabled: index + 1 < questions.length,
+                                      child: Text(l10n.teacherMoveDown),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'delete',
+                                      child: Text(
+                                        l10n.teacherQuizDeleteQuestion,
+                                      ),
+                                    ),
+                                  ],
+                                  onSelected: (v) async {
+                                    if (v == 'edit') {
+                                      await _question(initial: question);
+                                    }
+                                    if (v == 'delete' &&
+                                        await courseConfirm(
+                                          context,
+                                          l10n.teacherQuizDeleteQuestionTitle,
+                                          l10n.teacherQuizDeleteQuestionBody,
+                                          confirm: l10n.teacherDelete,
+                                        )) {
+                                      await _mutate(
+                                        () => widget.api.delete(
+                                          '/quizzes/$_id/questions/${question['id']}',
+                                        ),
+                                      );
+                                    }
+                                    if (v == 'up' || v == 'down') {
+                                      final ids = questions
+                                          .map((q) => '${q['id']}')
+                                          .toList();
+                                      ids.insert(
+                                        index + (v == 'up' ? -1 : 1),
+                                        ids.removeAt(index),
+                                      );
+                                      await _mutate(
+                                        () => widget.api.put(
+                                          '/quizzes/$_id/questions/reorder',
+                                          data: {'question_ids': ids},
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                              if (correct.isNotEmpty)
+                                AppListRow(
+                                  leading: const Icon(Icons.check, size: 18),
+                                  title: correct,
                                 ),
                               if (question['explanation'] != null)
-                                ListTile(
-                                  title: Text(
-                                    l10n.teacherQuizExplanation(
-                                      '${question['explanation']}',
-                                    ),
+                                AppListRow(
+                                  title: l10n.teacherQuizExplanation(
+                                    '${question['explanation']}',
                                   ),
                                 ),
                             ],
@@ -241,12 +264,12 @@ class _TeacherQuizEditorScreenState extends State<TeacherQuizEditorScreen> {
                         },
                       ),
                     const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _busy
+                    AppListRow(
+                      onTap: _busy
                           ? null
                           : () => _question(order: questions.length),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.teacherQuizAddQuestion),
+                      leading: const Icon(Icons.add),
+                      title: l10n.teacherQuizAddQuestion,
                     ),
                   ],
                 );
