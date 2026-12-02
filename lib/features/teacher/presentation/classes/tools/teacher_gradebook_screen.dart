@@ -1,18 +1,41 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-
-import '../../../data/grade_rules.dart';
-import '../../../data/teacher_api.dart';
-import '../../widgets/teacher_widgets.dart';
-import 'tool_form.dart';
-import 'teacher_grade_columns_screen.dart';
-import 'widgets/grade_column_selector.dart';
-import 'widgets/grade_student_row.dart';
-import 'widgets/grade_save_bar.dart';
-import 'widgets/final_grades.dart';
+import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/class_api.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_requests_api.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_grade_columns_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_grade_entry_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/classes/tools/widgets/final_grades.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
-import 'package:study/theme/app_spacing.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
+class _Book {
+  _Book(this.columns, this.students, this.finalizedAt);
+  final List<Map<String, dynamic>> columns;
+  final List<Map<String, dynamic>> students;
+  final DateTime? finalizedAt;
+}
+
+/// Nhãn loại cột theo grade_type của BE.
+String teacherGradeTypeLabel(AppLocalizations l10n, dynamic type) =>
+    switch (type) {
+      'assignment' => l10n.teacherGradeTypeAssignment,
+      'quiz' => l10n.teacherGradeTypeQuiz,
+      'midterm' => l10n.teacherGradeTypeMidterm,
+      'final' => l10n.teacherGradeTypeFinal,
+      'attendance' => l10n.teacherGradeTypeAttendance,
+      'participation' => l10n.teacherGradeTypeParticipation,
+      'project' => l10n.teacherGradeTypeProject,
+      _ => l10n.teacherGradeTypeOther,
+    };
+
+/// Sổ điểm: điện thoại = tab Theo cột / Theo học sinh; màn rộng = bảng.
 class TeacherGradebookScreen extends StatefulWidget {
   const TeacherGradebookScreen({
     super.key,
@@ -20,30 +43,45 @@ class TeacherGradebookScreen extends StatefulWidget {
     required this.classId,
     required this.canWrite,
     this.embedded = false,
+    this.className = '',
   });
   final TeacherApi api;
   final String classId;
   final bool canWrite;
   final bool embedded;
+  final String className;
   @override
   State<TeacherGradebookScreen> createState() => _TeacherGradebookScreenState();
 }
 
-class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
+class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
   int revision = 0;
-  final drafts = <String, String>{};
-  String? columnId, error;
-  bool busy = false, uncertain = false;
-  Map<String, dynamic>? selectedColumn;
+  bool busy = false;
+  _Book? _book;
   String get path => '/classes/${widget.classId}';
-  Future<Map<String, dynamic>> load() async {
+
+  Future<_Book> load() async {
     final book = toolPayload(await widget.api.get('$path/grades'));
-    // The backend returns students without grades too; do not create phantom zeros.
-    return book;
+    // Final grades chỉ để hiện "Đã chốt"; lỗi thì bỏ qua
+    DateTime? finalized;
+    try {
+      for (final r in await toolPages(widget.api, '$path/final-grades')) {
+        final at = DateTime.tryParse('${r['finalized_at']}');
+        if (at != null && (finalized == null || at.isAfter(finalized))) {
+          finalized = at;
+        }
+      }
+    } catch (_) {}
+    final result = _Book(
+      teacherList(book['columns']),
+      teacherList(book['students']),
+      finalized?.toLocal(),
+    );
+    if (mounted) setState(() => _book = result);
+    return result;
   }
+
+  void _reload() => setState(() => revision++);
 
   Future<void> columnForm([Map<String, dynamic>? column]) async {
     if (await teacherGradeColumnForm(
@@ -52,264 +90,487 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen>
           widget.classId,
           column,
         ) &&
-        mounted)
-      setState(() => revision++);
-  }
-
-  Future<void> manageColumns() async {
-    await teacherPush<void>(
-      context,
-      TeacherGradeColumnsScreen(
-        api: widget.api,
-        classId: widget.classId,
-        canWrite: widget.canWrite,
-      ),
-    );
-    if (mounted)
-      setState(() {
-        selectedColumn = null;
-        columnId = null;
-        revision++;
-      });
-  }
-
-  Future<void> saveDrafts() async {
-    if (busy || uncertain || selectedColumn == null) return;
-    final col = selectedColumn!;
-    final l10n = AppLocalizations.of(context)!;
-    for (final entry in drafts.entries) {
-      if (entry.value.isNotEmpty &&
-          teacherScoreError(
-                entry.value,
-                col['max_score'],
-                l10n: AppLocalizations.of(context),
-              ) !=
-              null) {
-        setState(
-          () => error = l10n.teacherGradeStudentError(
-            entry.key,
-            '${teacherScoreError(entry.value, col['max_score'], l10n: AppLocalizations.of(context))}',
-          ),
-        );
-        return;
-      }
+        mounted) {
+      _reload();
     }
-    final values = teacherDraftGrades(drafts, col);
-    if (values.isEmpty) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
+  }
+
+  Future<void> _push(Widget screen) async {
+    await teacherPush<void>(context, screen);
+    if (mounted) _reload();
+  }
+
+  // Chốt = calculate rồi finalize; BE không khoá sửa sau khi chốt
+  Future<void> _finalize() async {
+    final l10n = AppLocalizations.of(context)!;
+    final book = _book;
+    final incomplete = book == null
+        ? 0
+        : teacherIncompleteColumns(book.students, book.columns);
+    final ok = await teacherConfirmSheet(
+      context,
+      title: l10n.teacherGradeFinalizeTitle,
+      message: l10n.teacherGradeFinalizeMessage,
+      confirmLabel: l10n.teacherGradeFinalizeConfirm,
+      cancelLabel: l10n.cancel,
+      extra: incomplete > 0
+          ? TeacherNote(
+              text: l10n.teacherGradeFinalizeIncomplete(incomplete),
+              tone: TeacherTone.warning,
+              icon: Icons.warning_amber_rounded,
+            )
+          : null,
+    );
+    if (!ok || !mounted || busy) return;
+    setState(() => busy = true);
     try {
-      await widget.api.post('$path/grades/bulk', data: {'grades': values});
+      await widget.api.post('$path/final-grades/calculate');
+      await widget.api.post('$path/final-grades/finalize');
       if (mounted) {
-        setState(() {
-          drafts.clear();
-          revision++;
-        });
-      }
-    } on DioException catch (e) {
-      if (mounted) {
-        setState(() {
-          uncertain =
-              e.response == null || (e.response?.statusCode ?? 0) >= 500;
-          error = uncertain
-              ? l10n.teacherGradeUncertainSave
-              : teacherErrorMessage(e, l10n: AppLocalizations.of(context));
-        });
+        teacherClassSnack(context, l10n.teacherGradeFinalizedDone);
+        _reload();
       }
     } catch (e) {
       if (mounted)
-        setState(
-          () => error = teacherErrorMessage(
-            e,
-            l10n: AppLocalizations.of(context),
-          ),
-        );
+        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
-  Future<void> editGrade(Map<String, dynamic> grade) async {
-    final l10n = AppLocalizations.of(context)!;
-    final scoreLabel = l10n.teacherGradeFieldScore;
-    final feedbackLabel = l10n.teacherGradeFieldFeedback;
-    final saved = await teacherToolForm(
-      context,
-      title: '${grade['title']}',
-      fields: {
-        scoreLabel: '${grade['score']}',
-        feedbackLabel: '${grade['feedback'] ?? ''}',
-      },
-      validate: (v) => teacherScoreError(
-        v[scoreLabel]!,
-        grade['max_score'],
-        l10n: AppLocalizations.of(context),
+  void _menu(String action) => switch (action) {
+    'columns' => _push(
+      TeacherGradeColumnsScreen(
+        api: widget.api,
+        classId: widget.classId,
+        canWrite: widget.canWrite,
       ),
-      save: (v) async {
-        await widget.api.put(
-          '/grades/${grade['id']}',
-          data: {
-            'score': num.parse(v[scoreLabel]!),
-            'feedback': v[feedbackLabel],
+    ),
+    'add' => columnForm(),
+    'final' => _push(
+      TeacherFinalGrades(
+        api: widget.api,
+        classId: widget.classId,
+        canWrite: widget.canWrite,
+      ),
+    ),
+    _ => _finalize(),
+  };
+
+  void _openColumn(Map<String, dynamic> column) => _push(
+    TeacherGradeEntryScreen(
+      api: widget.api,
+      classId: widget.classId,
+      column: column,
+      canWrite: widget.canWrite,
+    ),
+  );
+
+  void _openStudent(Map<String, dynamic> s) => teacherPush<void>(
+    context,
+    TeacherStudentDetailScreen(
+      api: widget.api,
+      student: TeacherStudent([
+        {
+          'id': s['student_id'],
+          'name': s['student_name'],
+          'class_name': widget.className,
+        },
+      ]),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final body = TeacherAsyncView<_Book>(
+      refreshToken: revision,
+      load: load,
+      builder: (context, book) {
+        if (book.columns.isEmpty) {
+          return AppStateView(
+            icon: Icons.view_column_outlined,
+            title: l10n.teacherGradeNoColumns,
+            actionLabel: widget.canWrite ? l10n.teacherGradeAddColumn : null,
+            onAction: widget.canWrite ? columnForm : null,
+          );
+        }
+        final avg = teacherClassAverage(book.students, book.columns);
+        final incomplete = teacherIncompleteColumns(
+          book.students,
+          book.columns,
+        );
+        final header = Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.className.isNotEmpty)
+                Text(
+                  widget.className,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              TeacherInlineStats(
+                items: [
+                  (
+                    avg == null ? '–' : teacherScore(avg),
+                    l10n.teacherGradeClassAvg,
+                  ),
+                  if (book.finalizedAt != null)
+                    (
+                      l10n.teacherGradeFinalized,
+                      DateFormat('dd/MM').format(book.finalizedAt!),
+                    )
+                  else
+                    ('$incomplete', l10n.teacherGradeIncomplete),
+                ],
+              ),
+            ],
+          ),
+        );
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth >= 720) {
+              return ListView(
+                children: [
+                  header,
+                  _GradeTable(book: book, onColumn: _openColumn),
+                ],
+              );
+            }
+            return DefaultTabController(
+              length: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  TabBar(
+                    dividerColor: Theme.of(context).colorScheme.outlineVariant,
+                    tabs: [
+                      Tab(text: l10n.teacherGradeByColumn),
+                      Tab(text: l10n.teacherGradeByStudent),
+                    ],
+                  ),
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        _byColumn(context, book),
+                        _byStudent(context, book),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
           },
         );
       },
     );
-    if (saved && mounted) setState(() => revision++);
+    if (widget.embedded) return body;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.teacherGradebookShort),
+        actions: [
+          PopupMenuButton<String>(
+            key: const Key('teacher_gradebook_more'),
+            tooltip: l10n.teacherGradeMore,
+            enabled: !busy,
+            icon: const Icon(Icons.more_horiz_rounded),
+            onSelected: _menu,
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'columns',
+                child: Text(l10n.teacherGradeManageColumns),
+              ),
+              if (widget.canWrite)
+                PopupMenuItem(
+                  value: 'add',
+                  child: Text(l10n.teacherGradeColumnAdd),
+                ),
+              PopupMenuItem(
+                value: 'final',
+                child: Text(l10n.teacherFinalTitle),
+              ),
+              if (widget.canWrite)
+                PopupMenuItem(
+                  value: 'finalize',
+                  child: Text(l10n.teacherGradeFinalizeAction),
+                ),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (busy) const LinearProgressIndicator(),
+          Expanded(child: body),
+        ],
+      ),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
+  Widget _byColumn(BuildContext context, _Book book) {
     final l10n = AppLocalizations.of(context)!;
-    return PopScope(
-      canPop: drafts.values.every((v) => v.isEmpty) && !busy,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop || busy) return;
-        if (await teacherToolConfirm(context, l10n.teacherGradeDiscardDrafts)) {
-          if (mounted) {
-            setState(drafts.clear);
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (context.mounted) Navigator.pop(context);
-            });
-          }
-        }
-      },
-      child: Scaffold(
-        appBar: widget.embedded
-            ? null
-            : AppBar(
-                title: Text(l10n.teacherGradebookTitle),
-                actions: [
-                  if (widget.canWrite)
-                    IconButton(
-                      tooltip: l10n.teacherGradeManageColumns,
-                      onPressed: busy || drafts.values.any((v) => v.isNotEmpty)
-                          ? null
-                          : manageColumns,
-                      icon: const Icon(Icons.view_column_outlined),
-                    ),
-                  IconButton(
-                    tooltip: l10n.teacherGradeFinal,
-                    icon: const Icon(Icons.fact_check_outlined),
-                    onPressed: drafts.values.any((v) => v.isNotEmpty) || busy
-                        ? null
-                        : () => teacherPush<void>(
-                            context,
-                            TeacherFinalGrades(
-                              api: widget.api,
-                              classId: widget.classId,
-                              canWrite: widget.canWrite,
-                            ),
-                          ),
-                  ),
-                  if (widget.canWrite)
-                    IconButton(
-                      tooltip: l10n.teacherGradeColumnAdd,
-                      icon: const Icon(Icons.add),
-                      onPressed: busy ? null : columnForm,
-                    ),
-                ],
-              ),
-        body: TeacherAsyncView<Map<String, dynamic>>(
-          key: ValueKey(revision),
-          load: load,
-          builder: (context, book) {
-            final columns = teacherList(book['columns']);
-            final students = teacherList(book['students']);
-            return Column(
-              children: [
-                if (widget.embedded)
-                  Padding(
+    final total = book.students.length;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      children: [
+        TeacherSection(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          children: [
+            for (final c in book.columns)
+              Builder(
+                builder: (context) {
+                  final filled = teacherColumnFilled(book.students, c);
+                  return AppListRow(
+                    key: Key('teacher_grade_column_${c['id']}'),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPadding,
+                      vertical: AppSpacing.md,
+                    ),
+                    title: '${c['name']}',
+                    subtitle: l10n.teacherGradeColumnSub(
+                      teacherGradeTypeLabel(l10n, c['grade_type']),
+                      '${c['weight']}',
+                    ),
+                    trailing: filled == 0 && total > 0
+                        ? TeacherStatus(
+                            l10n.teacherGradeNotEntered,
+                            tone: TeacherTone.warning,
+                          )
+                        : Text(
+                            '$filled/$total',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                    showChevron: true,
+                    onTap: () => _openColumn(c),
+                  );
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _byStudent(BuildContext context, _Book book) {
+    final l10n = AppLocalizations.of(context)!;
+    if (book.students.isEmpty) {
+      return AppStateView(
+        icon: Icons.people_outline,
+        title: l10n.teacherGradebookEmpty,
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      children: [
+        TeacherSection(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          children: [
+            for (final s in book.students)
+              Builder(
+                builder: (context) {
+                  final avg = teacherStudentAverage(s, book.columns);
+                  final name = '${s['student_name'] ?? ''}';
+                  return AppListRow(
+                    padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.sm,
                     ),
-                    child: Wrap(
-                      spacing: AppSpacing.sm,
-                      children: [
-                        TextButton.icon(
-                          onPressed:
-                              busy || drafts.values.any((v) => v.isNotEmpty)
-                              ? null
-                              : () => teacherPush<void>(
-                                  context,
-                                  TeacherFinalGrades(
-                                    api: widget.api,
-                                    classId: widget.classId,
-                                    canWrite: widget.canWrite,
-                                  ),
-                                ),
-                          icon: const Icon(Icons.fact_check_outlined),
-                          label: Text(l10n.teacherGradeFinal),
-                        ),
-                        if (widget.canWrite)
-                          TextButton.icon(
-                            onPressed:
-                                busy || drafts.values.any((v) => v.isNotEmpty)
-                                ? null
-                                : manageColumns,
-                            icon: const Icon(Icons.view_column_outlined),
-                            label: Text(l10n.teacherGradeManageColumns),
-                          ),
-                      ],
+                    leading: TeacherClassAvatar(name),
+                    title: name,
+                    subtitle: [
+                      for (final c in book.columns)
+                        _cell(teacherGradeFor(s, c)),
+                    ].join(' · '),
+                    trailing: TeacherToneText(
+                      avg == null ? '–' : teacherScore(avg),
+                      tone: teacherScoreTone(avg),
                     ),
-                  ),
-                if (widget.canWrite)
-                  TeacherGradeColumnSelector(
-                    columns: columns,
-                    columnId: columnId,
-                    selectedColumn: selectedColumn,
-                    busy: busy,
-                    uncertain: uncertain,
-                    hasDrafts: drafts.values.any((v) => v.isNotEmpty),
-                    hasDraftEntries: drafts.isNotEmpty,
-                    error: error,
-                    onChanged: (id) => setState(() {
-                      columnId = id;
-                      selectedColumn = columns.firstWhere((c) => c['id'] == id);
-                    }),
-                    onEdit: () => columnForm(selectedColumn),
-                  ),
-                Expanded(
-                  child: students.isEmpty
-                      ? Center(child: Text(l10n.teacherGradebookEmpty))
-                      : ListView.builder(
-                          itemCount: students.length,
-                          itemBuilder: (context, index) {
-                            final student = students[index];
-                            final id = '${student['student_id']}';
-                            return TeacherGradeStudentRow(
-                              student: student,
-                              columnId: columnId,
-                              selectedColumn: selectedColumn,
-                              canWrite: widget.canWrite,
-                              busy: busy,
-                              uncertain: uncertain,
-                              draft: drafts[id] ?? '',
-                              onDraftChanged: (value) =>
-                                  setState(() => drafts[id] = value),
-                              onEditGrade: editGrade,
-                            );
-                          },
-                        ),
-                ),
-                if (widget.canWrite)
-                  TeacherGradeSaveBar(
-                    busy: busy,
-                    uncertain: uncertain,
-                    hasDrafts: drafts.values.any((v) => v.isNotEmpty),
-                    changedCount: drafts.values
-                        .where((v) => v.isNotEmpty)
-                        .length,
-                    onSave: saveDrafts,
-                  ),
-              ],
-            );
-          },
+                    onTap: () => _openStudent(s),
+                  );
+                },
+              ),
+          ],
         ),
+      ],
+    );
+  }
+}
+
+String _cell(Map<String, dynamic>? grade) {
+  final v = num.tryParse('${grade?['score']}');
+  return v == null ? '–' : teacherScore(v);
+}
+
+/// Bảng học sinh × cột cho màn rộng; cột tên cố định, cuộn ngang phần điểm.
+class _GradeTable extends StatelessWidget {
+  const _GradeTable({required this.book, required this.onColumn});
+  final _Book book;
+  final ValueChanged<Map<String, dynamic>> onColumn;
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    const rowH = 48.0, headH = 56.0;
+    Widget cell(String text, {bool bold = false, double width = 96}) =>
+        SizedBox(
+          width: width,
+          height: rowH,
+          child: Center(
+            child: Text(
+              text,
+              style: tt.bodyMedium?.copyWith(
+                fontWeight: bold ? FontWeight.w900 : null,
+              ),
+            ),
+          ),
+        );
+    final divider = Divider(height: 1, color: cs.outlineVariant);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.teacherGradeTableHint,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 200,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: headH,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          l10n.teacherGradeStudentCol,
+                          style: tt.labelLarge,
+                        ),
+                      ),
+                    ),
+                    for (final s in book.students) ...[
+                      divider,
+                      SizedBox(
+                        height: rowH,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            '${s['student_name'] ?? ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.titleSmall,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          for (final c in book.columns)
+                            InkWell(
+                              onTap: () => onColumn(c),
+                              child: SizedBox(
+                                width: 96,
+                                height: headH,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      '${c['name']}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: tt.labelLarge,
+                                    ),
+                                    Text(
+                                      l10n.teacherGradeWeightShort(
+                                        '${c['weight']}',
+                                      ),
+                                      style: tt.labelSmall?.copyWith(
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          SizedBox(
+                            width: 72,
+                            height: headH,
+                            child: Center(
+                              child: Text(
+                                l10n.teacherGradeAvg,
+                                style: tt.labelLarge,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      for (final s in book.students) ...[
+                        SizedBox(
+                          width: book.columns.length * 96 + 72,
+                          child: divider,
+                        ),
+                        Row(
+                          children: [
+                            for (final c in book.columns)
+                              cell(_cell(teacherGradeFor(s, c))),
+                            cell(
+                              () {
+                                final avg = teacherStudentAverage(
+                                  s,
+                                  book.columns,
+                                );
+                                return avg == null ? '–' : teacherScore(avg);
+                              }(),
+                              bold: true,
+                              width: 72,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

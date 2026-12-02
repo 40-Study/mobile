@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
-import '../tool_form.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
+/// Điểm tổng kết: tính lại / chốt qua sheet; BE vẫn cho sửa sau khi chốt.
 class TeacherFinalGrades extends StatefulWidget {
   const TeacherFinalGrades({
+    super.key,
     required this.api,
     required this.classId,
     required this.canWrite,
@@ -22,32 +29,45 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
   bool busy = false;
   Future<void> action(String action) async {
     final l10n = AppLocalizations.of(context)!;
-    if (!await teacherToolConfirm(
+    final ok = await teacherConfirmSheet(
       context,
-      action == 'calculate'
+      title: action == 'calculate'
+          ? l10n.teacherFinalCalculate
+          : l10n.teacherFinalFinalize,
+      message: action == 'calculate'
           ? l10n.teacherFinalRecalculateConfirm
-          : l10n.teacherFinalFinalizeConfirm,
-    )) {
-      return;
-    }
-    if (!mounted || busy) return;
+          : l10n.teacherGradeFinalizeMessage,
+      confirmLabel: l10n.confirm,
+      cancelLabel: l10n.cancel,
+    );
+    if (!ok || !mounted || busy) return;
     setState(() => busy = true);
     try {
       await widget.api.post('/classes/${widget.classId}/final-grades/$action');
       if (mounted) setState(() => revision++);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              teacherErrorMessage(e, l10n: AppLocalizations.of(context)),
-            ),
-          ),
-        );
+        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
       }
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Future<void> _note(Map<String, dynamic> r) async {
+    final l10n = AppLocalizations.of(context)!;
+    final saved = await teacherToolForm(
+      context,
+      title: l10n.teacherFinalNoteTitle,
+      fields: {l10n.teacherGradeFieldFeedback: '${r['notes'] ?? ''}'},
+      save: (v) async {
+        await widget.api.put(
+          '/classes/${widget.classId}/final-grades/${r['id']}',
+          data: {'notes': v[l10n.teacherGradeFieldFeedback]},
+        );
+      },
+    );
+    if (saved && mounted) setState(() => revision++);
   }
 
   @override
@@ -59,78 +79,101 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
         key: ValueKey(revision),
         load: () =>
             toolPages(widget.api, '/classes/${widget.classId}/final-grades'),
-        builder: (context, rows) => Column(
-          children: [
-            if (widget.canWrite)
+        builder: (context, rows) {
+          final finalized = rows
+              .map((r) => DateTime.tryParse('${r['finalized_at']}'))
+              .nonNulls
+              .fold<DateTime?>(
+                null,
+                (a, b) => a == null || b.isAfter(a) ? b : a,
+              );
+          return ListView(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+            children: [
+              if (busy) const LinearProgressIndicator(),
               Padding(
-                padding: const EdgeInsets.all(16),
-                child: Wrap(
-                  spacing: 12,
-                  children: [
-                    OutlinedButton(
-                      onPressed: busy ? null : () => action('calculate'),
-                      child: Text(l10n.teacherFinalCalculate),
-                    ),
-                    FilledButton(
-                      onPressed: busy || rows.isEmpty
-                          ? null
-                          : () => action('finalize'),
-                      child: Text(l10n.teacherFinalFinalize),
-                    ),
-                  ],
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: TeacherStatus(
+                  finalized == null
+                      ? l10n.teacherFinalNotFinalized
+                      : l10n.teacherFinalFinalizedAt(
+                          DateFormat('dd/MM/yyyy').format(finalized.toLocal()),
+                        ),
+                  tone: finalized == null
+                      ? TeacherTone.neutral
+                      : TeacherTone.success,
                 ),
               ),
-            Expanded(
-              child: rows.isEmpty
-                  ? Center(child: Text(l10n.teacherFinalEmpty))
-                  : ListView.separated(
-                      itemCount: rows.length,
-                      separatorBuilder: (_, _) => const Divider(),
-                      itemBuilder: (context, i) {
-                        final r = rows[i];
-                        return ListTile(
-                          title: Text(
-                            '${r['student_name']} · ${r['weighted_average']}',
-                          ),
-                          subtitle: Text(
-                            '${r['letter_grade'] ?? '—'} · ${r['status']} · ${l10n.teacherFinalRank('${r['rank'] ?? '—'}')}\n${r['notes'] ?? ''}\n${r['finalized_at'] == null ? l10n.teacherFinalNotFinalized : l10n.teacherFinalFinalizedAt('${r['finalized_at']}')}',
-                          ),
-                          isThreeLine: true,
-                          trailing: widget.canWrite && !busy
-                              ? IconButton(
-                                  tooltip: l10n.teacherFinalEditNote,
-                                  icon: const Icon(Icons.edit_outlined),
-                                  onPressed: () async {
-                                    final saved = await teacherToolForm(
-                                      context,
-                                      title: l10n.teacherFinalNoteTitle,
-                                      fields: {
-                                        l10n.teacherGradeFieldFeedback:
-                                            '${r['notes'] ?? ''}',
-                                      },
-                                      save: (v) async {
-                                        await widget.api.put(
-                                          '/classes/${widget.classId}/final-grades/${r['id']}',
-                                          data: {
-                                            'notes':
-                                                v[l10n
-                                                    .teacherGradeFieldFeedback],
-                                          },
-                                        );
-                                      },
-                                    );
-                                    if (saved && mounted) {
-                                      setState(() => revision++);
-                                    }
-                                  },
-                                )
-                              : null,
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
+              if (widget.canWrite)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      OutlinedButton(
+                        onPressed: busy ? null : () => action('calculate'),
+                        child: Text(l10n.teacherFinalCalculate),
+                      ),
+                      OutlinedButton(
+                        onPressed: busy || rows.isEmpty
+                            ? null
+                            : () => action('finalize'),
+                        child: Text(l10n.teacherFinalFinalize),
+                      ),
+                    ],
+                  ),
+                ),
+              if (rows.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Text(l10n.teacherFinalEmpty),
+                )
+              else
+                TeacherSection(
+                  children: [
+                    for (final r in rows)
+                      Builder(
+                        builder: (context) {
+                          final avg = num.tryParse('${r['weighted_average']}');
+                          final notes = '${r['notes'] ?? ''}'.trim();
+                          return AppListRow(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.sm,
+                            ),
+                            title: '${r['student_name'] ?? ''}',
+                            subtitle: [
+                              if (r['letter_grade'] != null)
+                                '${r['letter_grade']}',
+                              if (r['rank'] != null)
+                                l10n.teacherFinalRank('${r['rank']}'),
+                              if (notes.isNotEmpty) notes,
+                            ].join(' · '),
+                            trailing: TeacherToneText(
+                              avg == null ? '–' : teacherScore(avg),
+                              tone: teacherScoreTone(avg),
+                            ),
+                            onTap: widget.canWrite && !busy
+                                ? () => _note(r)
+                                : null,
+                          );
+                        },
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }
