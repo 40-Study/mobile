@@ -11,6 +11,7 @@ import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
 import 'package:study/features/parent/presentation/payment/qr/parent_payment_qr_screen.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
@@ -88,17 +89,33 @@ void main() {
         ),
       ).thenAnswer((_) => created.future);
 
+      when(
+        () =>
+            repo.getChildOrder('c1', 'o1', childName: any(named: 'childName')),
+      ).thenAnswer((_) async => Result.success(_pending()));
+      when(
+        () => repo.getPaymentStatus('c1', 'o1'),
+      ).thenAnswer((_) async => const Result.failure(ServerFailure()));
+
       await pump(tester);
 
-      expect(find.text('Chờ thanh toán'), findsOneWidget);
+      // Vùng đầu 3 số: chờ trả rút gọn, đã trả năm nay, số đơn chờ
+      expect(find.byKey(const Key('parent_tab_hero')), findsOneWidget);
+      expect(find.text('1,4tr'), findsOneWidget);
+      expect(find.text('Đã trả năm nay'), findsOneWidget);
+      expect(find.text('Đơn chờ'), findsOneWidget);
       expect(find.text('Toán 6'), findsOneWidget);
-      expect(find.text('Con đặt · 30/11'), findsOneWidget);
-      expect(find.text('An tạo · 30/11'), findsNothing);
-      expect(find.text('Giữ chỗ hôm nay'), findsOneWidget);
+      expect(find.text('1.400.000 đ · Con đặt · 30/11'), findsOneWidget);
+      expect(find.textContaining('An tạo'), findsNothing);
+      expect(find.text('Giữ chỗ hôm nay ›'), findsOneWidget);
       expect(find.text('Tổng quan học phí'), findsNothing);
       expect(find.text('Thanh toán trên web'), findsNothing);
 
-      await tester.tap(find.byKey(const Key('parent_order_pay_o1')));
+      // Chạm dòng → chi tiết đơn → "Thanh toán hộ" mở VietQR
+      await tester.tap(find.byKey(const Key('parent_order_row_o1')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ParentOrderDetailScreen), findsOneWidget);
+      await tester.tap(find.byKey(const Key('parent_order_pay_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(ParentPaymentQrScreen), findsOneWidget);
@@ -152,7 +169,7 @@ void main() {
       expect(find.text('Văn 6'), findsOneWidget);
       expect(find.text('Anh 6'), findsNothing);
 
-      await tester.tap(find.text('Chờ trả'));
+      await tester.tap(find.byKey(const Key('parent_payment_filter_pending')));
       await tester.pumpAndSettle();
       expect(find.text('Văn 6'), findsNothing);
       expect(find.text('Anh 6'), findsNothing);
@@ -161,6 +178,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Văn 6'), findsOneWidget);
       expect(find.text('Anh 6'), findsOneWidget);
+    });
+
+    testWidgets('should filter pending when tapping hero pending amount', (
+      tester,
+    ) async {
+      final done = ParentChildOrder(
+        id: 'o2',
+        orderNumber: 'ORD-2',
+        childId: 'c1',
+        status: ParentOrderStatus.completed,
+        paymentState: ParentPaymentState.success,
+        items: const [
+          ParentOrderItem(id: 'i2', courseName: 'Văn 6', finalPrice: 900000),
+        ],
+        totalAmount: 900000,
+        createdAt: DateTime(2026, 11, 2),
+        paidAt: DateTime(2026, 11, 2),
+      );
+      stubOrders(Result.success(ParentOrderPage(orders: [_pending(), done])));
+
+      await pump(tester);
+      // Đã trả năm nay = 900k, số đơn chờ = 1
+      expect(find.text('900k'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('Văn 6'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('parent_payment_hero_pending')));
+      await tester.pumpAndSettle();
+      expect(find.text('Toán 6'), findsOneWidget);
+      expect(find.text('Văn 6'), findsNothing);
+    });
+
+    testWidgets('should show dashes in hero when load fails', (tester) async {
+      stubOrders(const Result.failure(ServerFailure(statusCode: 500)));
+      await pump(tester);
+      expect(find.text('—'), findsNWidgets(3));
     });
 
     testWidgets('should follow child selected in shared scope', (tester) async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -17,6 +18,21 @@ String formatVnd(num amount) {
     buffer.write(s[i]);
   }
   return '${isNegative ? '-' : ''}${buffer.toString()} đ';
+}
+
+/// Số tiền rút gọn cho vùng đầu: "850k", "1,2tr", "2 tỷ" (vi) / "1.2M" (en).
+String formatVndShort(BuildContext context, num amount) {
+  final l10n = AppLocalizations.of(context)!;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final abs = amount.abs();
+  final sign = amount < 0 ? '-' : '';
+  String fmt(num v) => NumberFormat('#,##0.#', locale).format(v);
+  if (abs >= 1e9) return '$sign${l10n.parentPayAmountBillions(fmt(abs / 1e9))}';
+  if (abs >= 1e6) return '$sign${l10n.parentPayAmountMillions(fmt(abs / 1e6))}';
+  if (abs >= 1e3) {
+    return '$sign${l10n.parentPayAmountThousands(fmt((abs / 1e3).round()))}';
+  }
+  return '$sign${fmt(abs.round())}';
 }
 
 // Tháng ngắn: vi giữ "Th11" (MMM vi ra "Tháng 11", quá dài), còn lại MMM
@@ -65,6 +81,15 @@ Color orderToneColor(BuildContext context, OrderTone tone) {
     OrderTone.error => cs.error,
   };
 }
+
+/// Mức màu dòng v7 theo tone đơn
+ParentTone orderParentTone(OrderTone tone) => switch (tone) {
+  OrderTone.success => ParentTone.success,
+  OrderTone.warning => ParentTone.warning,
+  OrderTone.info => ParentTone.info,
+  OrderTone.neutral => ParentTone.neutral,
+  OrderTone.error => ParentTone.danger,
+};
 
 /// "Giữ chỗ hôm nay" / "Giữ chỗ đến 23:59" / "Giữ chỗ đến 05/12 23:59"
 String holdLabel(

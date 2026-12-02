@@ -245,11 +245,12 @@ void main() {
         find.text('Trần Thị Bình chưa bật quyền Học phí.'),
         findsOneWidget,
       );
-      expect(find.text('Chờ thanh toán'), findsOneWidget);
+      // v7: vùng đầu 3 số thay mục "Chờ thanh toán"
+      expect(find.text('Đơn chờ'), findsOneWidget);
       expect(find.text('Thanh toán trên web'), findsNothing);
 
       await tapInList(tester, 'Vật lý 10');
-      expect(find.text('Đơn ORD-d1'), findsOneWidget);
+      expect(find.text('ORD-d1'), findsOneWidget);
       expect(find.text('Tải biên lai'), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();

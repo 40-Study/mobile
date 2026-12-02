@@ -20285,6 +20285,36 @@ abstract class AppLocalizations {
   /// **'refunded'**
   String get parentPayRefundedSuffix;
 
+  /// Parent tuition hero: amount paid this calendar year
+  ///
+  /// In en, this message translates to:
+  /// **'Paid this year'**
+  String get parentPayHeroPaidYear;
+
+  /// Parent tuition hero: number of orders waiting for payment
+  ///
+  /// In en, this message translates to:
+  /// **'Pending orders'**
+  String get parentPayHeroPendingCount;
+
+  /// Short money amount in thousands
+  ///
+  /// In en, this message translates to:
+  /// **'{value}k'**
+  String parentPayAmountThousands(String value);
+
+  /// Short money amount in millions
+  ///
+  /// In en, this message translates to:
+  /// **'{value}M'**
+  String parentPayAmountMillions(String value);
+
+  /// Short money amount in billions
+  ///
+  /// In en, this message translates to:
+  /// **'{value}B'**
+  String parentPayAmountBillions(String value);
+
   /// Parent home: section of items needing action
   ///
   /// In en, this message translates to:
@@ -20416,6 +20446,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your children'**
   String get parentAccountChildrenTitle;
+
+  /// Parent account hero: number of linked children
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No linked children} =1{1 linked child} other{{count} linked children}}'**
+  String parentAccountLinkedChildren(int count);
+
+  /// Parent home: section with the latest feedback
+  ///
+  /// In en, this message translates to:
+  /// **'New feedback'**
+  String get parentHomeLatestComment;
 
   /// Parent account: link to manage children
   ///
@@ -20602,6 +20644,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'enrolled courses'**
   String get parentLearnStatEnrolled;
+
+  /// Learning tab hero: count of homework not submitted yet
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get parentLearnHeroNotSubmitted;
 
   /// Progress: homeroom note section
   ///
@@ -20968,6 +21016,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tuition {amount}'**
   String parentHomeTuitionAmount(String amount);
+
+  /// Parent schedule hero stat: number of sessions this week
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions this week'**
+  String get parentScheduleStatWeekSessions;
+
+  /// Parent schedule/attendance stat: absences without approved leave
+  ///
+  /// In en, this message translates to:
+  /// **'Unexcused absences'**
+  String get parentScheduleStatUnexcused;
+
+  /// Parent attendance summary stat: total sessions
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get parentAttendanceStatSessions;
+
+  /// Parent attendance summary subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{attended}/{total} sessions attended'**
+  String parentAttendanceSummarySub(int attended, int total);
+
+  /// Session detail key-value label: class
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get parentSessionKvClass;
 }
 
 class _AppLocalizationsDelegate

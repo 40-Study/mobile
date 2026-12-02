@@ -11492,6 +11492,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentPayRefundedSuffix => 'đã hoàn tiền';
 
   @override
+  String get parentPayHeroPaidYear => 'Đã trả năm nay';
+
+  @override
+  String get parentPayHeroPendingCount => 'Đơn chờ';
+
+  @override
+  String parentPayAmountThousands(String value) {
+    return '${value}k';
+  }
+
+  @override
+  String parentPayAmountMillions(String value) {
+    return '${value}tr';
+  }
+
+  @override
+  String parentPayAmountBillions(String value) {
+    return '$value tỷ';
+  }
+
+  @override
   String get parentHomeTodoTitle => 'Cần xử lý';
 
   @override
@@ -11556,6 +11577,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentAccountChildrenTitle => 'Con của bạn';
+
+  @override
+  String parentAccountLinkedChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count con đã liên kết',
+      zero: 'Chưa liên kết con',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get parentHomeLatestComment => 'Nhận xét mới';
 
   @override
   String get parentAccountManage => 'Quản lý';
@@ -11658,6 +11693,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentLearnStatEnrolled => 'khoá đã ghi danh';
+
+  @override
+  String get parentLearnHeroNotSubmitted => 'Bài chưa nộp';
 
   @override
   String get parentLearnHomeroomNote => 'Chủ nhiệm nhận xét';
@@ -11863,4 +11901,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String parentHomeTuitionAmount(String amount) {
     return 'Học phí $amount';
   }
+
+  @override
+  String get parentScheduleStatWeekSessions => 'Buổi tuần này';
+
+  @override
+  String get parentScheduleStatUnexcused => 'Vắng chưa phép';
+
+  @override
+  String get parentAttendanceStatSessions => 'Số buổi';
+
+  @override
+  String parentAttendanceSummarySub(int attended, int total) {
+    return '$attended/$total buổi có mặt';
+  }
+
+  @override
+  String get parentSessionKvClass => 'Lớp';
 }

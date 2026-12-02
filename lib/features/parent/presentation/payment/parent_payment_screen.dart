@@ -15,13 +15,14 @@ import 'package:study/ui/components/components.dart';
 
 import 'history/payment_history_screen.dart';
 import 'order_detail/parent_order_detail_screen.dart';
-import 'qr/parent_payment_qr_screen.dart';
 import 'widgets/parent_order_row.dart';
+import 'widgets/payment_formatters.dart';
 import 'widgets/receipt_button.dart';
 
 /// Tab Học phí phụ huynh: đơn con tạo, trả hộ bằng VietQR trong app.
 ///
-/// Thanh trên + chọn con do `ParentShell` vẽ; màn này theo con đang xem
+/// v7: vùng đầu teal 3 số + tấm trắng (segmented + dòng vạch màu).
+/// Thanh trên + chọn con do `ParentShell` cấp; màn này theo con đang xem
 /// của [ParentChildScopeCubit] (không có scope → tất cả con).
 class ParentPaymentScreen extends StatefulWidget {
   const ParentPaymentScreen({
@@ -85,18 +86,6 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
         ),
       );
 
-  // "Thanh toán hộ" mở thẳng màn QR
-  Future<void> _openPay(BuildContext context, ParentChildOrder order) =>
-      _pushThenRefresh(
-        context,
-        (_) => ParentPaymentQrScreen(
-          order: order,
-          repository: _repository,
-          clock: widget.clock,
-          receiptSaver: widget.receiptSaver,
-        ),
-      );
-
   Future<void> _pushThenRefresh(
     BuildContext context,
     WidgetBuilder builder,
@@ -132,8 +121,11 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
       value: _cubit,
       child: BlocBuilder<ParentTuitionCubit, ParentTuitionState>(
         builder: (context, state) => Scaffold(
-          // Thanh trên do shell vẽ nên không chừa inset trên
-          body: SafeArea(top: false, child: _body(context, state)),
+          body: ParentTabScaffold(
+            hero: _hero(context, state),
+            onRefresh: _cubit.refreshed,
+            sheetChildren: _sheet(context, state),
+          ),
         ),
       ),
     );
@@ -148,49 +140,65 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     );
   }
 
-  Widget _body(BuildContext context, ParentTuitionState state) {
+  // Mọi con trong phạm vi đều chặn quyền Học phí
+  bool _allDenied(ParentTuitionState state) {
+    final scopeCount = state.selectedChildId == null
+        ? state.children.length
+        : 1;
+    return state.deniedChildIds.length >= scopeCount;
+  }
+
+  /// 3 số: Chờ trả (rút gọn) · Đã trả năm nay · Số đơn chờ.
+  /// Chạm số chờ → lọc "Chờ trả". Chưa có dữ liệu → "—".
+  Widget _hero(BuildContext context, ParentTuitionState state) {
+    final l10n = AppLocalizations.of(context)!;
+    final ready =
+        state.status == ParentTuitionStatus.success &&
+        state.children.isNotEmpty &&
+        !_allDenied(state);
+    final summary = state.summary;
+    final year = widget.clock().year;
+    // Đã trả trong năm dương lịch hiện tại, bỏ đơn đã hoàn tiền
+    final paidYear = state.orders
+        .where(
+          (o) =>
+              o.isPaid &&
+              o.status != ParentOrderStatus.refunded &&
+              (o.paidAt ?? o.createdAt).year == year,
+        )
+        .fold<double>(0, (sum, o) => sum + o.totalAmount);
+    final hasPending = summary.pendingCount > 0;
+    void showPending() => setState(() => _recentFilter = _RecentFilter.pending);
+    return ParentTabHero(
+      stats: [
+        ParentHeroStat(
+          key: const Key('parent_payment_hero_pending'),
+          value: ready ? formatVndShort(context, summary.pendingAmount) : null,
+          label: l10n.parentPaySegmentPending,
+          tone: ready && hasPending ? ParentTone.warning : ParentTone.neutral,
+          onTap: ready ? showPending : null,
+        ),
+        ParentHeroStat(
+          value: ready ? formatVndShort(context, paidYear) : null,
+          label: l10n.parentPayHeroPaidYear,
+        ),
+        ParentHeroStat(
+          key: const Key('parent_payment_hero_pending_count'),
+          value: ready ? '${summary.pendingCount}' : null,
+          label: l10n.parentPayHeroPendingCount,
+          tone: ready && hasPending ? ParentTone.warning : ParentTone.neutral,
+          onTap: ready ? showPending : null,
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _sheet(BuildContext context, ParentTuitionState state) {
     final l10n = AppLocalizations.of(context)!;
     final loading =
         state.status == ParentTuitionStatus.initial ||
         state.status == ParentTuitionStatus.loading;
 
-    // Lần đầu chưa có con → spinner toàn màn
-    if (loading && state.children.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (state.status == ParentTuitionStatus.failure && state.children.isEmpty) {
-      return _errorContent(context);
-    }
-    if (state.children.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: _cubit.refreshed,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.xl,
-          ),
-          children: [
-            ParentNoChildView(onLinkChild: () => _openManageChildren(context)),
-          ],
-        ),
-      );
-    }
-    return RefreshIndicator(
-      onRefresh: _cubit.refreshed,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-        children: _content(context, state, l10n, loading),
-      ),
-    );
-  }
-
-  List<Widget> _content(
-    BuildContext context,
-    ParentTuitionState state,
-    AppLocalizations l10n,
-    bool loading,
-  ) {
     if (loading) {
       return const [
         Padding(
@@ -207,19 +215,20 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
         ),
       ];
     }
-
-    final now = widget.clock();
-    final payable = state.orders.where((o) => o.isPayable(now)).toList();
-    final others = state.orders.where((o) => !o.isPayable(now)).toList();
-    final deniedNames = state.children
-        .where((c) => state.deniedChildIds.contains(c.id))
-        .map((c) => c.name)
-        .toList();
-    final scopeCount = state.selectedChildId == null
-        ? state.children.length
-        : 1;
-    // Mọi con trong phạm vi đều chặn quyền
-    if (deniedNames.length >= scopeCount) {
+    if (state.children.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xl,
+          ),
+          child: ParentNoChildView(
+            onLinkChild: () => _openManageChildren(context),
+          ),
+        ),
+      ];
+    }
+    if (_allDenied(state)) {
       return [
         AppStateView(
           icon: Icons.lock_outline_rounded,
@@ -229,10 +238,16 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
       ];
     }
 
-    final recent = others
-        .where((o) => _recentFilter.matches(o))
-        .take(_recentLimit)
+    final now = widget.clock();
+    final deniedNames = state.children
+        .where((c) => state.deniedChildIds.contains(c.id))
+        .map((c) => c.name)
         .toList();
+    // Đơn chờ trả lên đầu, đơn khác tối đa [_recentLimit]
+    final filtered = state.orders.where(_recentFilter.matches);
+    final payable = filtered.where((o) => o.isPayable(now));
+    final others = filtered.where((o) => !o.isPayable(now)).take(_recentLimit);
+    final rows = [...payable, ...others];
     return [
       if (state.isDemo) _mutedLine(context, l10n.parentPayDemoLabel),
       for (final name in deniedNames)
@@ -244,46 +259,36 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
           message: l10n.parentPayEmptyText,
         )
       else ...[
-        if (payable.isNotEmpty) ...[
-          PaymentSectionHeader(title: l10n.parentPaySectionPending),
-          for (final (i, o) in payable.indexed) ...[
-            if (i > 0) const PaymentRowDivider(),
-            ParentOrderRow(
-              order: o,
-              now: now,
-              onTap: () => _openOrder(context, o),
-              onPay: () => _openPay(context, o),
-            ),
-          ],
-        ],
+        _recentSegmented(l10n),
         PaymentSectionHeader(
           title: l10n.parentPaySectionRecent,
           actionLabel: l10n.parentPayHistory,
           onAction: () => _openHistory(context, state),
         ),
-        _recentSegmented(l10n),
-        if (recent.isEmpty)
+        if (rows.isEmpty)
           _mutedLine(context, l10n.parentP4EmptyFiltered)
         else
-          for (final (i, o) in recent.indexed) ...[
-            if (i > 0) const PaymentRowDivider(),
-            ParentOrderRow(
-              order: o,
-              now: now,
-              onTap: () => _openOrder(context, o),
-            ),
-          ],
+          ParentStatusRows(
+            children: [
+              for (final o in rows)
+                ParentOrderRow(
+                  order: o,
+                  now: now,
+                  onTap: () => _openOrder(context, o),
+                ),
+            ],
+          ),
       ],
     ];
   }
 
-  // Segmented 3 lựa chọn thay chip lọc (chip tràn mép ở màn hẹp)
+  // Segmented 3 lựa chọn đầu tấm
   Widget _recentSegmented(AppLocalizations l10n) => Padding(
     padding: const EdgeInsets.fromLTRB(
       kParentSectionHPadding,
-      6,
+      10,
       kParentSectionHPadding,
-      6,
+      0,
     ),
     child: _RecentSegmented(
       selected: _recentFilter,
@@ -294,7 +299,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
 
   Widget _mutedLine(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.lg,
+      horizontal: kParentSectionHPadding,
       vertical: AppSpacing.sm,
     ),
     child: Text(

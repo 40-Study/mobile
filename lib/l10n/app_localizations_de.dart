@@ -11995,6 +11995,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentPayRefundedSuffix => 'refunded';
 
   @override
+  String get parentPayHeroPaidYear => 'Paid this year';
+
+  @override
+  String get parentPayHeroPendingCount => 'Pending orders';
+
+  @override
+  String parentPayAmountThousands(String value) {
+    return '${value}k';
+  }
+
+  @override
+  String parentPayAmountMillions(String value) {
+    return '${value}M';
+  }
+
+  @override
+  String parentPayAmountBillions(String value) {
+    return '${value}B';
+  }
+
+  @override
   String get parentHomeTodoTitle => 'To do';
 
   @override
@@ -12060,6 +12081,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentAccountChildrenTitle => 'Your children';
+
+  @override
+  String parentAccountLinkedChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linked children',
+      one: '1 linked child',
+      zero: 'No linked children',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get parentHomeLatestComment => 'New feedback';
 
   @override
   String get parentAccountManage => 'Manage';
@@ -12162,6 +12198,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentLearnStatEnrolled => 'enrolled courses';
+
+  @override
+  String get parentLearnHeroNotSubmitted => 'Not submitted';
 
   @override
   String get parentLearnHomeroomNote => 'Homeroom teacher note';
@@ -12367,4 +12406,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String parentHomeTuitionAmount(String amount) {
     return 'Tuition $amount';
   }
+
+  @override
+  String get parentScheduleStatWeekSessions => 'Sessions this week';
+
+  @override
+  String get parentScheduleStatUnexcused => 'Unexcused absences';
+
+  @override
+  String get parentAttendanceStatSessions => 'Sessions';
+
+  @override
+  String parentAttendanceSummarySub(int attended, int total) {
+    return '$attended/$total sessions attended';
+  }
+
+  @override
+  String get parentSessionKvClass => 'Class';
 }
