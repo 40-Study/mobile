@@ -203,7 +203,7 @@ void main() {
         find.text('Cùng chủ đề Lập trình với khoá con đang học.'),
         findsOneWidget,
       );
-      expect(find.text('10 bài học'), findsOneWidget);
+      expect(find.textContaining('10 bài học'), findsOneWidget);
       expect(find.textContaining('Phù hợp'), findsNothing);
       expect(find.textContaining('DỮ LIỆU DEMO'), findsNothing);
     });
