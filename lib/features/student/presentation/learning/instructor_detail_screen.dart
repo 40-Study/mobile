@@ -12,6 +12,7 @@ import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 import 'instructor_courses_screen.dart';
+import 'instructor_reviews_screen.dart';
 import 'widgets/instructor_avatar_placeholder.dart';
 import 'widgets/instructor_course_list_tile.dart';
 import 'widgets/instructor_course_navigation.dart';
@@ -186,7 +187,17 @@ class _InstructorDetailViewState extends State<_InstructorDetailView> {
                         if (visible && profile.hasIntro)
                           _About(key: _aboutKey, profile: profile),
                         _Courses(key: _coursesKey, profile: profile),
-                        _Reviews(key: _reviewsKey),
+                        InstructorReviewsSection(
+                          key: _reviewsKey,
+                          onSeeAll: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => InstructorReviewsScreen(
+                                instructorId: profile.id,
+                                instructorName: name,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -605,8 +616,17 @@ class _Courses extends StatelessWidget {
 }
 
 /// Đánh giá gộp mọi khoá của giảng viên (`/teachers/:id/reviews`), phân trang.
-class _Reviews extends StatelessWidget {
-  const _Reviews({super.key});
+/// Dùng chung cho hồ sơ giảng viên và [InstructorReviewsScreen].
+class InstructorReviewsSection extends StatelessWidget {
+  const InstructorReviewsSection({
+    super.key,
+    this.onSeeAll,
+    this.showHeader = true,
+  });
+
+  /// Lối vào màn tất cả đánh giá; null thì ẩn nút
+  final VoidCallback? onSeeAll;
+  final bool showHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -616,8 +636,22 @@ class _Reviews extends StatelessWidget {
     return BlocBuilder<InstructorReviewsCubit, InstructorReviewsState>(
       builder: (context, state) {
         final cubit = context.read<InstructorReviewsCubit>();
+        final canSeeAll =
+            onSeeAll != null &&
+            state.status == InstructorReviewsStatus.success &&
+            state.reviews.isNotEmpty;
         final children = <Widget>[
-          _SectionHeader(title: l10n.studentInstructorReviewsTitle),
+          if (showHeader)
+            _SectionHeader(
+              title: l10n.studentInstructorReviewsTitle,
+              action: canSeeAll
+                  ? TextButton(
+                      key: const Key('instructor_reviews_see_all'),
+                      onPressed: onSeeAll,
+                      child: Text(l10n.viewAll),
+                    )
+                  : null,
+            ),
         ];
         switch (state.status) {
           case InstructorReviewsStatus.initial ||
