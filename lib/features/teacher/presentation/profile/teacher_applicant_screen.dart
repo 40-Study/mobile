@@ -6,8 +6,10 @@ import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_professional_screen.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_role_switcher.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 class TeacherApplicantScreen extends StatefulWidget {
   const TeacherApplicantScreen({super.key, this.api});
@@ -69,130 +71,243 @@ class _TeacherApplicantScreenState extends State<TeacherApplicantScreen> {
     }
   }
 
+  // Vai trò khác: link chữ mở sheet đổi vai trò
+  void _otherRoles() => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              AppLocalizations.of(context)!.teacherApplicantOtherRoles,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            const TeacherRoleSwitcher(),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _editProfile(Map<String, dynamic> application) async {
+    await teacherPush<Object?>(
+      context,
+      TeacherProfessionalScreen(api: _api, application: application),
+    );
+    if (mounted) _reload();
+  }
+
+  Widget _footer(Map<String, dynamic> application) {
+    final l10n = AppLocalizations.of(context)!;
+    final status = application['approval_status'];
+    final canResubmit =
+        status == 'rejected' && application['can_resubmit'] == true;
+    const size = Size.fromHeight(48);
+    final Widget child;
+    if (application.isEmpty) {
+      child = FilledButton(
+        key: const Key('teacher_applicant_complete'),
+        style: FilledButton.styleFrom(minimumSize: size),
+        onPressed: _saving ? null : () => _editProfile(application),
+        child: Text(l10n.teacherApplicantCompleteProfile),
+      );
+    } else if (canResubmit) {
+      // Giữ 2 bước như BE: lưu hồ sơ (PUT) rồi nộp lại (POST resubmit)
+      child = Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              key: const Key('teacher_applicant_edit'),
+              style: OutlinedButton.styleFrom(minimumSize: size),
+              onPressed: _saving ? null : () => _editProfile(application),
+              child: Text(l10n.teacherApplicantEditProfile),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton(
+              key: const Key('teacher_applicant_resubmit'),
+              style: FilledButton.styleFrom(minimumSize: size),
+              onPressed: _saving ? null : _resubmit,
+              child: Text(
+                _saving
+                    ? l10n.teacherApplicantSending
+                    : l10n.teacherApplicantResubmit,
+              ),
+            ),
+          ),
+        ],
+      );
+    } else if (status == 'approved') {
+      child = FilledButton(
+        key: const Key('teacher_applicant_start'),
+        style: FilledButton.styleFrom(minimumSize: size),
+        onPressed: _saving ? null : _activate,
+        child: Text(
+          _saving
+              ? l10n.teacherApplicantUpdating
+              : l10n.teacherApplicantStartTeaching,
+        ),
+      );
+    } else {
+      child = OutlinedButton(
+        key: const Key('teacher_applicant_check'),
+        style: OutlinedButton.styleFrom(minimumSize: size),
+        onPressed: _saving ? null : _reload,
+        child: Text(l10n.teacherApplicantCheckUpdates),
+      );
+    }
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.teacherApplicantTitle),
-        actions: [
-          IconButton(
-            onPressed: _saving ? null : _reload,
-            tooltip: l10n.teacherApplicantCheckUpdates,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.teacherApplicantTitle)),
       body: TeacherAsyncView<Map<String, dynamic>>(
         key: ValueKey(_revision),
         load: () => teacherLoadApplication(_api),
         builder: (context, application) {
           final status = application['approval_status'];
-          return ListView(
-            padding: const EdgeInsets.all(24),
+          final (label, tone) = switch (status) {
+            'approved' => (
+              teacherStatus(status, l10n: l10n),
+              TeacherTone.success,
+            ),
+            'rejected' => (
+              teacherStatus(status, l10n: l10n),
+              TeacherTone.danger,
+            ),
+            'pending' => (
+              teacherStatus(status, l10n: l10n),
+              TeacherTone.warning,
+            ),
+            _ => (l10n.teacherApplicantStatusNotSent, TeacherTone.neutral),
+          };
+          final reason = '${application['rejection_reason'] ?? ''}'.trim();
+          final years = int.tryParse('${application['experience_years']}');
+          return Column(
             children: [
-              const Icon(Icons.school_outlined, size: 48),
-              const SizedBox(height: 24),
-              Text(
-                application.isEmpty
-                    ? l10n.teacherApplicantCompleteTitle
-                    : teacherStatus(status, l10n: AppLocalizations.of(context)),
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 16),
-              Text(switch (status) {
-                'pending' => l10n.teacherApplicantPendingMessage,
-                'rejected' =>
-                  application['can_resubmit'] == true
-                      ? l10n.teacherApplicantRejectedCanResubmit
-                      : l10n.teacherApplicantRejectedNoResubmit,
-                'approved' => l10n.teacherApplicantApprovedMessage,
-                _ => l10n.teacherApplicantDefaultMessage,
-              }),
-              if (application['rejection_reason'] != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: Text(
-                    l10n.teacherApplicantRejectionReason(
-                      '${application['rejection_reason']}',
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.sm,
+                        AppSpacing.lg,
+                        0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TeacherStatus(label, tone: tone),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(switch (status) {
+                            'pending' => l10n.teacherApplicantPendingMessage,
+                            'rejected' =>
+                              application['can_resubmit'] == true
+                                  ? l10n.teacherApplicantRejectedCanResubmit
+                                  : l10n.teacherApplicantRejectedNoResubmit,
+                            'approved' => l10n.teacherApplicantApprovedMessage,
+                            _ => l10n.teacherApplicantDefaultMessage,
+                          }, style: tt.bodyMedium),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-              if (application['resubmission_count'] != null)
-                Text(
-                  l10n.teacherApplicantResubmissionCount(
-                    '${application['resubmission_count']}',
-                    '${application['max_resubmissions']}',
-                  ),
-                ),
-              if (application['specialization'] != null)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.teacherFieldSpecialization),
-                  subtitle: Text('${application['specialization']}'),
-                ),
-              if (application['education'] != null)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.education),
-                  subtitle: Text('${application['education']}'),
-                ),
-              if (application['certificate_info'] != null)
-                Text(
-                  l10n.teacherApplicantCertificate(
-                    '${application['certificate_info']}',
-                  ),
-                ),
-              const SizedBox(height: 24),
-              if (application.isEmpty ||
-                  (status == 'rejected' && application['can_resubmit'] == true))
-                FilledButton(
-                  onPressed: _saving
-                      ? null
-                      : () async {
-                          await teacherPush<Object?>(
-                            context,
-                            TeacherProfessionalScreen(
-                              api: _api,
-                              application: application,
+                    if (status == 'rejected' && reason.isNotEmpty)
+                      TeacherNote(
+                        tone: TeacherTone.danger,
+                        title: l10n.teacherApplicantReasonTitle,
+                        text: [
+                          reason,
+                          if (application['resubmission_count'] != null)
+                            l10n.teacherApplicantResubmissionCount(
+                              '${application['resubmission_count']}',
+                              '${application['max_resubmissions']}',
                             ),
-                          );
-                          if (mounted) _reload();
-                        },
-                  child: Text(
-                    application.isEmpty
-                        ? l10n.teacherApplicantCompleteProfile
-                        : l10n.teacherApplicantEditProfile,
-                  ),
+                        ].join(' · '),
+                      ),
+                    if (application.isNotEmpty)
+                      TeacherSection(
+                        children: [
+                          if (application['specialization'] != null)
+                            TeacherKeyValue(
+                              l10n.teacherFieldSpecialization,
+                              '${application['specialization']}',
+                            ),
+                          if (application['education'] != null)
+                            TeacherKeyValue(
+                              l10n.education,
+                              '${application['education']}',
+                            ),
+                          if (years != null)
+                            TeacherKeyValue(
+                              l10n.teacherFieldExperienceYears,
+                              l10n.teacherApplicantYears(years),
+                            ),
+                          if (application['certificate_info'] != null)
+                            TeacherKeyValue(
+                              l10n.teacherApplicantCertificateLabel,
+                              '${application['certificate_info']}',
+                            ),
+                        ],
+                      ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.md,
+                          AppSpacing.lg,
+                          0,
+                        ),
+                        child: Text(
+                          teacherErrorMessage(_error!, l10n: l10n),
+                          style: tt.bodySmall?.copyWith(color: cs.error),
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.sm,
+                        AppSpacing.md,
+                        AppSpacing.sm,
+                        0,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          key: const Key('teacher_applicant_other_roles'),
+                          onPressed: _otherRoles,
+                          child: Text(l10n.teacherApplicantOtherRoles),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              if (status == 'rejected' && application['can_resubmit'] == true)
-                OutlinedButton(
-                  onPressed: _saving ? null : _resubmit,
-                  child: Text(
-                    _saving
-                        ? l10n.teacherApplicantSending
-                        : l10n.teacherApplicantResubmit,
-                  ),
-                ),
-              if (status == 'approved')
-                FilledButton(
-                  onPressed: _saving ? null : _activate,
-                  child: Text(
-                    _saving
-                        ? l10n.teacherApplicantUpdating
-                        : l10n.teacherApplicantStartTeaching,
-                  ),
-                ),
-              if (_error != null)
-                Text(
-                  teacherErrorMessage(
-                    _error!,
-                    l10n: AppLocalizations.of(context),
-                  ),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              TeacherSectionTitle(title: l10n.teacherApplicantOtherRoles),
-              const TeacherRoleSwitcher(),
+              ),
+              _footer(application),
             ],
           );
         },
