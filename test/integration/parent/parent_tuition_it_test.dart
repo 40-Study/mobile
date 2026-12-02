@@ -15,6 +15,11 @@ class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 const _orders = '/api/parent/children/:id/orders';
 final _now = DateTime(2026, 12, 1, 9);
 
+// List dọc đang hiện (màn có thêm hàng chip cuộn ngang)
+final _vertical = find.byWidgetPredicate(
+  (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+);
+
 Map<String, Object?> _order(
   String id,
   String course, {
@@ -150,6 +155,39 @@ void main() {
           'reconciling': true,
           'payment_state': 'pending',
         }),
+      )
+      ..on('POST', '$_orders/:orderId/payment-intent', (r) {
+        // Thiếu Idempotency-Key thì backend chặn như route thật
+        if ((r.headers['Idempotency-Key'] as String?)?.isEmpty ?? true) {
+          return (400, err('ERR_IDEMPOTENCY_KEY_REQUIRED'));
+        }
+        return (
+          200,
+          ok({
+            'order_id': 'p1',
+            'payment_code': 'PAY261201090000abcd1234',
+            'amount': '1400000',
+            'currency': 'VND',
+            'expired_at': '2026-12-02T09:00:00Z',
+            'bank_transfer_info': {
+              'bank_name': 'MB Bank',
+              'account_number': '0801234567890',
+              'account_name': 'CTCP GIAO DUC 40STUDY',
+              'content': '40STUDY PAY261201090000abcd1234',
+            },
+          }),
+        );
+      })
+      ..reply(
+        'POST',
+        '$_orders/:orderId/check-payment',
+        200,
+        ok({
+          'order_id': 'p1',
+          'status': 'processing',
+          'amount': '1400000',
+          'payment_state': 'pending',
+        }),
       );
     auth = _AuthBloc();
     whenListen(
@@ -162,7 +200,6 @@ void main() {
   Widget app({
     Locale locale = const Locale('vi'),
     ThemeMode mode = ThemeMode.light,
-    List<Uri>? opened,
   }) {
     final dio = fakeDio(backend);
     return BlocProvider<AuthBloc>.value(
@@ -174,12 +211,7 @@ void main() {
             dio: dio,
             enablePreviewFallback: false,
           ),
-          webBaseUrl: 'https://web.test',
           clock: () => _now,
-          launcher: (uri) async {
-            opened?.add(uri);
-            return true;
-          },
         ),
         locale: locale,
         themeMode: mode,
@@ -191,7 +223,7 @@ void main() {
   Future<void> tapInList(WidgetTester tester, String text) async {
     await tester.dragUntilVisible(
       find.text(text),
-      find.byType(CustomScrollView),
+      _vertical.first,
       const Offset(0, -200),
     );
     await tester.ensureVisible(find.text(text));
@@ -201,66 +233,80 @@ void main() {
   }
 
   group('ParentPaymentScreen IT', () {
-    testWidgets('should load real orders, open detail and never pay', (
+    testWidgets('should load real orders and pay in app with VietQR', (
       tester,
     ) async {
       setViewport(tester, const Size(390, 844));
-      final opened = <Uri>[];
-      await tester.pumpWidget(app(opened: opened));
+      await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
       // Tất cả con: kid-2 chặn quyền, kid-1 có đơn thật
       expect(
-        find.textContaining('Trần Thị Bình chưa bật quyền'),
+        find.text('Trần Thị Bình chưa bật quyền Học phí.'),
         findsOneWidget,
       );
-      expect(find.text('Tổng quan học phí'), findsOneWidget);
-      expect(find.text('ĐƠN CHỜ THANH TOÁN'), findsOneWidget);
+      expect(find.text('Chờ thanh toán'), findsOneWidget);
+      expect(find.text('Thanh toán trên web'), findsNothing);
 
       await tapInList(tester, 'Vật lý 10');
       expect(find.text('Đơn ORD-d1'), findsOneWidget);
-      expect(find.text('Tải biên lai trên web'), findsOneWidget);
-      expect(find.text('Thanh toán trên web'), findsNothing);
-      await tester.tap(find.text('Tải biên lai trên web'));
-      await tester.pumpAndSettle();
-      expect(opened.last.path, '/parent/children/kid-1');
+      expect(find.text('Tải biên lai'), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();
 
       await tapInList(tester, 'Toán nâng cao lớp 10 — luyện đề thi học kỳ');
-      expect(find.textContaining('đang đối chiếu với ngân hàng'), findsWidgets);
-      expect(find.text('Hạn giữ chỗ'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Thanh toán trên web'), 200);
-      await tester.tap(find.text('Thanh toán trên web'));
+      expect(find.text('Đã chuyển thì đừng chuyển lại.'), findsOneWidget);
+      await tester.tap(find.text('Mở lại mã QR'));
       await tester.pumpAndSettle();
-      expect(opened.last.queryParameters['tab'], 'tuition');
 
-      // Mobile chỉ xem: không bao giờ gọi API tạo thanh toán
-      expect(backend.requests.where((r) => r.method != 'GET'), isEmpty);
+      final intent = backend.callsTo(
+        'POST',
+        '$_orders/:orderId/payment-intent',
+      );
+      expect(intent, hasLength(1));
+      expect(intent.single.headers['Idempotency-Key'], isNotEmpty);
+      expect(intent.single.data, {'payment_method': 'bank_transfer'});
+      expect(find.byKey(const Key('parent_payment_qr_image')), findsOneWidget);
+      expect(find.text('40STUDY PAY261201090000abcd1234'), findsOneWidget);
+
+      await tester.tap(find.text('Tôi đã chuyển khoản'));
+      await tester.pumpAndSettle();
       expect(
-        backend.requests.where(
-          (r) =>
-              r.uri.path.contains('payment-intent') ||
-              r.uri.path.contains('check-payment'),
-        ),
-        isEmpty,
+        backend.callsTo('POST', '$_orders/:orderId/check-payment'),
+        hasLength(1),
+      );
+      expect(find.textContaining('Chưa thấy giao dịch'), findsOneWidget);
+      // Không poll: chưa tới 15s thì không gọi payment-status thêm
+      final statusCalls = backend
+          .callsTo('GET', '$_orders/:orderId/payment-status')
+          .length;
+      await tester.pump(const Duration(seconds: 10));
+      expect(
+        backend.callsTo('GET', '$_orders/:orderId/payment-status'),
+        hasLength(statusCalls),
       );
       expectNoRenderErrors(tester);
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('should page all orders beyond first page', (tester) async {
       setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      // Đơn vượt trang đầu → tổng quan báo chỉ tính đơn gần nhất
-      expect(find.textContaining('Chỉ tính các đơn gần nhất'), findsOneWidget);
-
-      await tapInList(tester, 'Tất cả đơn');
+      await tapInList(tester, 'Lịch sử');
       expect(find.text('Hoá học 9'), findsNothing);
-      await tester.scrollUntilVisible(find.text('Xem thêm'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Xem thêm'),
+        200,
+        scrollable: _vertical,
+      );
       await tester.tap(find.text('Xem thêm'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Hoá học 9'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Hoá học 9'),
+        200,
+        scrollable: _vertical,
+      );
       expect(find.text('Hoá học 9'), findsOneWidget);
       final pages = backend
           .callsTo('GET', _orders)

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/bloc/payment/parent_tuition_cubit.dart';
 import 'package:study/features/parent/bloc/payment/parent_tuition_state.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
@@ -8,40 +9,31 @@ import 'package:study/features/parent/presentation/children/open_manage_children
 import 'package:study/features/parent/presentation/home/widgets/parent_no_child_view.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
-import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 import 'history/payment_history_screen.dart';
 import 'order_detail/parent_order_detail_screen.dart';
-import 'widgets/parent_order_card.dart';
-import 'widgets/payment_formatters.dart';
-import 'widgets/tuition_summary_card.dart';
-import 'widgets/tuition_web_link.dart';
+import 'qr/parent_payment_qr_screen.dart';
+import 'widgets/parent_order_row.dart';
+import 'widgets/receipt_button.dart';
 
-/// Tab Học phí phụ huynh — CHỈ XEM đơn của con, thanh toán làm trên web.
+/// Tab Học phí phụ huynh: đơn con tạo, trả hộ bằng VietQR trong app.
+///
+/// Thanh trên + chọn con do `ParentShell` vẽ; màn này theo con đang xem
+/// của [ParentChildScopeCubit] (không có scope → tất cả con).
 class ParentPaymentScreen extends StatefulWidget {
   const ParentPaymentScreen({
     super.key,
     this.repository,
-    this.onNavigateToProfile,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-    this.webBaseUrl,
-    this.launcher = launchTuitionUrl,
     this.clock = DateTime.now,
+    this.receiptSaver = shareReceiptPdf,
   });
 
   final ParentPaymentRepository? repository;
-  final VoidCallback? onNavigateToProfile;
-  // Shell truyền unread từ server + handler để refresh badge khi quay lại
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
-
-  /// null → đọc `WEB_URL` từ .env
-  final String? webBaseUrl;
-  final TuitionUrlLauncher launcher;
   final DateTime Function() clock;
+  final ReceiptSaver receiptSaver;
 
   @override
   State<ParentPaymentScreen> createState() => _ParentPaymentScreenState();
@@ -50,7 +42,8 @@ class ParentPaymentScreen extends StatefulWidget {
 class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
   late final ParentPaymentRepository _repository;
   late final ParentTuitionCubit _cubit;
-  late final String? _webBaseUrl;
+  ParentChildScopeCubit? _scope;
+  _RecentFilter _recentFilter = _RecentFilter.all;
 
   static const int _recentLimit = 5;
 
@@ -58,8 +51,15 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? diContainer<ParentPaymentRepository>();
-    _webBaseUrl = widget.webBaseUrl ?? TuitionWebLink.envWebBaseUrl();
-    _cubit = ParentTuitionCubit(_repository, clock: widget.clock)..started();
+    _cubit = ParentTuitionCubit(_repository, clock: widget.clock);
+    _scope = context.read<ParentChildScopeCubit?>();
+    final childId = _scope?.state.singleChildId;
+    // Có con đang xem thì tải đúng con đó, không thì tất cả
+    if (childId != null) {
+      _cubit.childSelected(childId);
+    } else {
+      _cubit.started();
+    }
   }
 
   @override
@@ -74,26 +74,36 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     if (changed && mounted) await _cubit.refreshed();
   }
 
-  void _openNotifications(BuildContext context) {
-    final onTap = widget.onNotificationTap;
-    if (onTap != null) return onTap();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
-  }
-
-  void _openOrder(BuildContext context, ParentChildOrder order) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ParentOrderDetailScreen(
+  Future<void> _openOrder(BuildContext context, ParentChildOrder order) =>
+      _pushThenRefresh(
+        context,
+        (_) => ParentOrderDetailScreen(
           order: order,
           repository: _repository,
-          webBaseUrl: _webBaseUrl,
-          launcher: widget.launcher,
           clock: widget.clock,
+          receiptSaver: widget.receiptSaver,
         ),
-      ),
-    );
+      );
+
+  // "Thanh toán hộ" mở thẳng màn QR
+  Future<void> _openPay(BuildContext context, ParentChildOrder order) =>
+      _pushThenRefresh(
+        context,
+        (_) => ParentPaymentQrScreen(
+          order: order,
+          repository: _repository,
+          clock: widget.clock,
+          receiptSaver: widget.receiptSaver,
+        ),
+      );
+
+  Future<void> _pushThenRefresh(
+    BuildContext context,
+    WidgetBuilder builder,
+  ) async {
+    await Navigator.of(context).push(parentScopedRoute<void>(context, builder));
+    // Trạng thái đơn có thể đã đổi sau khi trả hộ
+    if (mounted) await _cubit.refreshed();
   }
 
   void _openHistory(BuildContext context, ParentTuitionState state) {
@@ -102,8 +112,9 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
         ? state.children
         : state.children.where((c) => c.id == selected).toList();
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (ctx) => PaymentHistoryScreen(
+      parentScopedRoute<void>(
+        context,
+        (ctx) => PaymentHistoryScreen(
           repository: _repository,
           children: scope
               .where((c) => !state.deniedChildIds.contains(c.id))
@@ -115,39 +126,29 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     );
   }
 
-  Widget _header(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return ParentAppHeader(
-      icon: Icons.account_balance_wallet_rounded,
-      categoryLabel: l10n.parentP4HeaderCategory,
-      title: l10n.parentP4HeaderTitle,
-      hasUnreadNotifications: widget.hasUnreadNotifications,
-      onNotificationTap: () => _openNotifications(context),
-      onAvatarTap: widget.onNavigateToProfile,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(
-        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
-      ),
-      cs.surfaceContainer,
-    );
-    return BlocProvider.value(
+    final content = BlocProvider.value(
       value: _cubit,
       child: BlocBuilder<ParentTuitionCubit, ParentTuitionState>(
         builder: (context, state) => Scaffold(
-          backgroundColor: surfaceBg,
-          body: SafeArea(child: _body(context, state, surfaceBg)),
+          // Thanh trên do shell vẽ nên không chừa inset trên
+          body: SafeArea(top: false, child: _body(context, state)),
         ),
       ),
     );
+    final scope = _scope;
+    if (scope == null) return content;
+    // Đổi con ở thanh trên → tải lại học phí của con đó
+    return BlocListener<ParentChildScopeCubit, ParentChildScopeState>(
+      bloc: scope,
+      listenWhen: (a, b) => a.singleChildId != b.singleChildId,
+      listener: (_, s) => _cubit.childSelected(s.singleChildId),
+      child: content,
+    );
   }
 
-  Widget _body(BuildContext context, ParentTuitionState state, Color bg) {
+  Widget _body(BuildContext context, ParentTuitionState state) {
     final l10n = AppLocalizations.of(context)!;
     final loading =
         state.status == ParentTuitionStatus.initial ||
@@ -155,76 +156,31 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
 
     // Lần đầu chưa có con → spinner toàn màn
     if (loading && state.children.isEmpty) {
-      return Column(
-        children: [
-          _header(context),
-          const Expanded(child: Center(child: CircularProgressIndicator())),
-        ],
-      );
+      return const Center(child: CircularProgressIndicator());
     }
-
     if (state.status == ParentTuitionStatus.failure && state.children.isEmpty) {
-      return Column(
-        children: [
-          _header(context),
-          Expanded(child: _errorContent(context)),
-        ],
-      );
+      return _errorContent(context);
     }
-
     if (state.children.isEmpty) {
       return RefreshIndicator(
         onRefresh: _cubit.refreshed,
         child: ListView(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xl,
+          ),
           children: [
-            _header(context),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: 24,
-              ),
-              child: ParentNoChildView(
-                onLinkChild: () => _openManageChildren(context),
-              ),
-            ),
+            ParentNoChildView(onLinkChild: () => _openManageChildren(context)),
           ],
         ),
       );
     }
-
     return RefreshIndicator(
       onRefresh: _cubit.refreshed,
-      child: CustomScrollView(
+      child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(child: _header(context)),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: PinnedFamilyScopeHeaderDelegate(
-              backgroundColor: bg,
-              height: 64,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: FamilyScopeSelector(
-                  children: state.children,
-                  selectedChildId: state.selectedChildId,
-                  showAllOption: true,
-                  onSelected: _cubit.childSelected,
-                  onLinkChild: () => _openManageChildren(context),
-                ),
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate(
-                _content(context, state, l10n, loading),
-              ),
-            ),
-          ),
-        ],
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        children: _content(context, state, l10n, loading),
       ),
     );
   }
@@ -235,7 +191,6 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     AppLocalizations l10n,
     bool loading,
   ) {
-    final cs = Theme.of(context).colorScheme;
     if (loading) {
       return const [
         Padding(
@@ -247,7 +202,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     if (state.status == ParentTuitionStatus.failure) {
       return [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
           child: _errorContent(context),
         ),
       ];
@@ -260,155 +215,138 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
         .where((c) => state.deniedChildIds.contains(c.id))
         .map((c) => c.name)
         .toList();
-    // Mọi con trong phạm vi đều chặn quyền → không hiện tổng quan 0đ
     final scopeCount = state.selectedChildId == null
         ? state.children.length
         : 1;
-    final allDenied = deniedNames.length >= scopeCount;
+    // Mọi con trong phạm vi đều chặn quyền
+    if (deniedNames.length >= scopeCount) {
+      return [
+        AppStateView(
+          icon: Icons.lock_outline_rounded,
+          title: l10n.parentPayDeniedTitle,
+          message: l10n.parentPayDeniedText,
+        ),
+      ];
+    }
 
+    final recent = others
+        .where((o) => _recentFilter.matches(o))
+        .take(_recentLimit)
+        .toList();
     return [
-      if (state.isDemo) ...[_demoBanner(context), const SizedBox(height: 10)],
-      for (final name in deniedNames) ...[
-        _infoCard(context, l10n.parentP4PermissionDenied(name)),
-        const SizedBox(height: 10),
-      ],
-      if (!allDenied) ...[
-        TuitionSummaryCard(summary: state.summary, partial: state.hasMore),
-        const SizedBox(height: 20),
-        if (state.orders.isEmpty)
-          _infoCard(
-            context,
-            l10n.parentP4Empty,
-            icon: Icons.receipt_long_rounded,
-          )
-        else ...[
-          if (payable.isNotEmpty) ...[
-            _sectionTitle(context, l10n.parentP4SectionPending),
-            const SizedBox(height: 10),
-            for (final o in payable)
-              ParentOrderCard(
-                order: o,
-                onTap: () => _openOrder(context, o),
-                footer: TuitionWebAction(
-                  uri: TuitionWebLink.childTuitionUri(_webBaseUrl, o.childId),
-                  label: l10n.parentP4PayOnWeb,
-                  hint: l10n.parentP4PayOnWebHint,
-                  launcher: widget.launcher,
-                ),
-              ),
-            const SizedBox(height: 12),
-          ],
-          if (others.isNotEmpty) ...[
-            _sectionTitle(context, l10n.parentP4SectionRecent),
-            const SizedBox(height: 10),
-            for (final o in others.take(_recentLimit))
-              ParentOrderCard(
-                order: o,
-                highlightOverdue: o.isOverdue(now),
-                onTap: () => _openOrder(context, o),
-              ),
-          ],
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => _openHistory(context, state),
-              icon: Icon(Icons.receipt_long_rounded, color: cs.primary),
-              label: Text(l10n.parentP4AllOrders),
+      if (state.isDemo) _mutedLine(context, l10n.parentPayDemoLabel),
+      for (final name in deniedNames)
+        _mutedLine(context, l10n.parentPayDeniedChild(name)),
+      if (state.orders.isEmpty)
+        AppStateView(
+          icon: Icons.receipt_long_rounded,
+          title: l10n.parentPayEmptyTitle,
+          message: l10n.parentPayEmptyText,
+        )
+      else ...[
+        if (payable.isNotEmpty) ...[
+          PaymentSectionHeader(title: l10n.parentPaySectionPending),
+          for (final (i, o) in payable.indexed) ...[
+            if (i > 0) const PaymentRowDivider(),
+            ParentOrderRow(
+              order: o,
+              now: now,
+              onTap: () => _openOrder(context, o),
+              onPay: () => _openPay(context, o),
             ),
-          ),
+          ],
         ],
+        PaymentSectionHeader(
+          title: l10n.parentPaySectionRecent,
+          actionLabel: l10n.parentPayHistory,
+          onAction: () => _openHistory(context, state),
+        ),
+        _recentChips(l10n),
+        if (recent.isEmpty)
+          _mutedLine(context, l10n.parentP4EmptyFiltered)
+        else
+          for (final (i, o) in recent.indexed) ...[
+            if (i > 0) const PaymentRowDivider(),
+            ParentOrderRow(
+              order: o,
+              now: now,
+              onTap: () => _openOrder(context, o),
+            ),
+          ],
       ],
     ];
   }
 
-  Widget _sectionTitle(BuildContext context, String text) => Text(
-    text,
-    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-      letterSpacing: 0.5,
+  Widget _recentChips(AppLocalizations l10n) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.lg,
+      0,
+      AppSpacing.lg,
+      AppSpacing.xs,
+    ),
+    child: Row(
+      children: [
+        for (final f in _RecentFilter.values) ...[
+          ChoiceChip(
+            label: Text(f.label(l10n)),
+            selected: _recentFilter == f,
+            onSelected: (_) => setState(() => _recentFilter = f),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
+      ],
+    ),
+  );
+
+  Widget _mutedLine(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.lg,
+      vertical: AppSpacing.sm,
+    ),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     ),
   );
 
   Widget _errorContent(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.parentPaymentLoadFailed, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _cubit.refreshed,
-              child: Text(l10n.tryAgainButton),
-            ),
-          ],
-        ),
-      ),
+    return AppStateView(
+      icon: Icons.cloud_off_rounded,
+      isError: true,
+      title: l10n.parentPaymentLoadFailed,
+      actionLabel: l10n.tryAgainButton,
+      onAction: _cubit.refreshed,
     );
   }
+}
 
-  Widget _infoCard(
-    BuildContext context,
-    String text, {
-    IconData icon = Icons.lock_outline_rounded,
-  }) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: cs.onSurfaceVariant),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: tt.bodyMedium?.copyWith(
-                color: cs.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+/// Chip lọc "Đơn gần đây" (lọc tại chỗ trên đơn đã tải)
+enum _RecentFilter {
+  all,
+  pending,
+  completed,
+  cancelled;
 
-  // Nhãn demo để không nhầm dữ liệu mẫu với học phí thật
-  Widget _demoBanner(BuildContext context) {
-    final tone = tuitionTone(context, TuitionTone.warning);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: tone.background,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: tone.border),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.science_outlined, size: 16, color: tone.foreground),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context)!.parentPaymentDemoBanner,
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: tone.foreground),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  String label(AppLocalizations l10n) => switch (this) {
+    _RecentFilter.all => l10n.parentP4FilterAll,
+    _RecentFilter.pending => l10n.parentPayFilterPending,
+    _RecentFilter.completed => l10n.parentP4StatusCompleted,
+    _RecentFilter.cancelled => l10n.parentP4StatusCancelled,
+  };
+
+  bool matches(ParentChildOrder o) => switch (this) {
+    _RecentFilter.all => true,
+    _RecentFilter.pending =>
+      o.paymentState == ParentPaymentState.pending ||
+          o.paymentState == ParentPaymentState.unknown,
+    _RecentFilter.completed => o.isPaid,
+    _RecentFilter.cancelled =>
+      !o.isPaid &&
+          (o.status == ParentOrderStatus.cancelled ||
+              o.status == ParentOrderStatus.expired),
+  };
 }
