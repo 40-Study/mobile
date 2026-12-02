@@ -3,167 +3,44 @@ import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-import 'certificate_header.dart';
+import 'certificate_paper.dart';
 
 class CertificatePreview extends StatelessWidget {
-  const CertificatePreview({super.key, required this.certificate});
+  const CertificatePreview({
+    super.key,
+    required this.certificate,
+    this.interactive = true,
+  });
 
   final CertificateModel certificate;
 
+  /// false ở màn toàn màn hình (tránh mở chồng route).
+  final bool interactive;
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return GestureDetector(
-      onTap: () => _showFullScreen(context),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(
-            color: cs.primary.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: cs.primary.withValues(alpha: 0.1),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            // Pattern
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _CertificatePatternPainter(color: cs.primary),
-              ),
-            ),
-            // Content
-            Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(width: 48),
-                    Flexible(
-                      child: Column(
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'C E R T I F I C A T E',
-                              style: tt.titleMedium?.copyWith(
-                                color: cs.primary,
-                                letterSpacing: 4,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          AppSpacing.vGap4,
-                          Text(
-                            'OF COMPLETION',
-                            style: tt.labelSmall?.copyWith(
-                              color: cs.primary.withValues(alpha: 0.7),
-                              letterSpacing: 2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(
-                      width: 48,
-                      height: 56,
-                      child: CustomPaint(
-                        painter: HexagonBadgePainter(color: cs.primary),
-                        child: const Center(
-                          child: Icon(
-                            Icons.star_rounded,
-                            size: 20,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                AppSpacing.vGap24,
-                Text(
-                  'This is to certify that',
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-                AppSpacing.vGap8,
-                Text(
-                  certificate.userName ?? 'Student',
-                  style: tt.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                AppSpacing.vGap8,
-                Text(
-                  'has successfully completed the course',
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-                AppSpacing.vGap12,
-                Text(
-                  certificate.courseTitle ?? '',
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                  textAlign: TextAlign.center,
-                ),
-                AppSpacing.vGap24,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Completed on',
-                            style: tt.labelSmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                          Text(
-                            _formatDate(certificate.issueDate),
-                            style: tt.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            certificate.instructorName ?? '',
-                            style: tt.titleSmall?.copyWith(
-                              fontStyle: FontStyle.italic,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            'Course Instructor',
-                            style: tt.labelSmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
+    final l10n = AppLocalizations.of(context)!;
+    final instructor = certificate.instructorName;
+    final paper = CertificatePaper(
+      brand: l10n.appTitle,
+      subtitle: 'OF COMPLETION',
+      preamble: 'This is to certify that',
+      recipient: certificate.userName ?? 'Student',
+      statement: 'has successfully completed the course',
+      title: certificate.courseTitle ?? '',
+      leftValue: _formatDate(certificate.issueDate),
+      leftLabel: 'Completed on',
+      rightValue: instructor?.trim().isNotEmpty == true ? instructor : null,
+      rightLabel: 'Course Instructor',
+      serial: certificate.certificateNumber,
+    );
+    if (!interactive) return paper;
+    return Semantics(
+      button: true,
+      hint: l10n.certificate,
+      child: GestureDetector(
+        onTap: () => _showFullScreen(context),
+        child: paper,
       ),
     );
   }
@@ -197,29 +74,7 @@ class CertificatePreview extends StatelessWidget {
   }
 }
 
-class _CertificatePatternPainter extends CustomPainter {
-  _CertificatePatternPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color.withValues(alpha: 0.03)
-      ..strokeWidth = 0.5
-      ..style = PaintingStyle.stroke;
-
-    final rect = Rect.fromLTWH(8, 8, size.width - 16, size.height - 16);
-    canvas.drawRect(rect, paint);
-
-    final innerRect = Rect.fromLTWH(16, 16, size.width - 32, size.height - 32);
-    canvas.drawRect(innerRect, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
+/// Xem chứng chỉ toàn màn: nền tối, ✕ + tiêu đề, chụm để phóng to.
 class FullScreenCertificate extends StatelessWidget {
   const FullScreenCertificate({super.key, required this.certificate});
 
@@ -227,20 +82,29 @@ class FullScreenCertificate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: cs.inverseSurface,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        backgroundColor: cs.inverseSurface,
+        foregroundColor: cs.onInverseSurface,
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => Navigator.maybePop(context),
+        ),
         title: Text(AppLocalizations.of(context)!.certificate),
       ),
       body: InteractiveViewer(
         minScale: 0.5,
-        maxScale: 3.0,
+        maxScale: 4.0,
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            child: CertificatePreview(certificate: certificate),
+            child: CertificatePreview(
+              certificate: certificate,
+              interactive: false,
+            ),
           ),
         ),
       ),
