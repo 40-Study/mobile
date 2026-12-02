@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/ui/components/app_list_row.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -96,9 +99,13 @@ class _TeacherLessonContentsScreenState
         final items = teacherList(raw, keys: const ['contents']);
         final l10n = AppLocalizations.of(context)!;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: AppSpacing.paddingScreenAll,
           children: [
-            if (!widget.writable) Text(l10n.teacherLessonContentsReadOnly),
+            if (!widget.writable)
+              TeacherNote(
+                text: l10n.teacherLessonContentsReadOnly,
+                icon: Icons.lock_outline,
+              ),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null)
               TeacherErrorView(
@@ -118,12 +125,17 @@ class _TeacherLessonContentsScreenState
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          '${item['title'] ?? teacherContentName(l10n, type)}',
-                        ),
-                        subtitle: Text(teacherContentName(l10n, type) ?? type),
+                      AppListRow(
+                        leading: Icon(switch (type) {
+                          'video' => Icons.play_circle_outline,
+                          'article' => Icons.article_outlined,
+                          'quiz' => Icons.fact_check_outlined,
+                          'exercise' => Icons.code,
+                          _ => Icons.attach_file,
+                        }, size: 20),
+                        title:
+                            '${item['title'] ?? teacherContentName(l10n, type)}',
+                        subtitle: teacherContentName(l10n, type) ?? type,
                         onTap: widget.writable
                             ? () => _edit(type, initial: item)
                             : type == 'article'
@@ -197,22 +209,31 @@ class _TeacherLessonContentsScreenState
                 },
               ),
             if (widget.writable)
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final type in teacherContentTypes)
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () => _edit(type, order: items.length),
-                        icon: const Icon(Icons.add),
-                        label: Text(teacherContentName(l10n, type)!),
-                      ),
-                  ],
-                ),
+              AppListRow(
+                leading: const Icon(Icons.add),
+                title: l10n.teacherLessonAddContent,
+                onTap: _busy
+                    ? null
+                    : () async {
+                        final type = await showModalBottomSheet<String>(
+                          context: context,
+                          showDragHandle: true,
+                          builder: (context) => SafeArea(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final type in teacherContentTypes)
+                                  AppListRow(
+                                    title: teacherContentName(l10n, type)!,
+                                    onTap: () => Navigator.pop(context, type),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (type != null && mounted)
+                          await _edit(type, order: items.length);
+                      },
               ),
           ],
         );

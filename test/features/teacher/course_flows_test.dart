@@ -285,7 +285,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Bài đọc'));
+      await tester.tap(find.text('Thêm nội dung'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppListRow, 'Bài đọc'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Tiêu đề nội dung'),
