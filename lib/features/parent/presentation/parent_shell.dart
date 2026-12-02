@@ -22,6 +22,7 @@ import 'package:study/features/parent/presentation/messages/open_parent_messages
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
+import 'package:study/features/parent/presentation/search/parent_search_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_drawer.dart';
 import 'package:study/features/parent/presentation/widgets/parent_top_bar.dart';
@@ -207,25 +208,30 @@ class _TabTopBar extends StatelessWidget {
             title: getDynamicGreeting(l10n, user?.fullName ?? user?.username),
             eyebrow: DateFormat('EEEE, d/M', locale).format(DateTime.now()),
             allowAllChildren: true,
+            onSearchTap: () => openParentSearch(context),
             onNotificationTap: onNotificationTap,
           );
         },
       ),
       ParentTab.schedule => ParentTopBar(
         title: l10n.parentScheduleTitle,
+        onSearchTap: () => openParentSearch(context),
         onNotificationTap: onNotificationTap,
       ),
       ParentTab.learning => ParentTopBar(
         title: l10n.parentLearningTitle,
+        onSearchTap: () => openParentSearch(context),
         onNotificationTap: onNotificationTap,
       ),
       ParentTab.payment => ParentTopBar(
         title: l10n.parentP4HeaderTitle,
+        onSearchTap: () => openParentSearch(context),
         onNotificationTap: onNotificationTap,
       ),
       ParentTab.profile => ParentTopBar(
         title: l10n.parentNavAccount,
         showChildBar: false,
+        onSearchTap: () => openParentSearch(context),
         onNotificationTap: onNotificationTap,
       ),
     };

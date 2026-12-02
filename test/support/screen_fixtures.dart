@@ -60,6 +60,7 @@ import 'package:study/features/parent/repository/parent_payment_repository_impl.
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
+import 'package:study/features/parent/presentation/search/parent_search_screen.dart';
 import 'package:study/features/parent/repository/family_insights_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
@@ -529,6 +530,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ParentCourseDetailScreen(courseId: 'course', childName: 'Minh'),
   const ParentLearningInsightsScreen(childId: 'child', childName: 'Minh'),
   const ParentRecommendedCoursesScreen(childId: 'child', childName: 'Minh'),
+  const ParentSearchScreen(),
   ParentSessionDetailScreen(session: _parentSession),
   const FamilyInsightsInboxScreen(),
   const ManageChildrenScreen(),
