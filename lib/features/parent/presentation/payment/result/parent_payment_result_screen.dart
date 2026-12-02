@@ -171,7 +171,7 @@ class ParentPaymentResultScreen extends StatelessWidget {
                   key: Key('parent_payment_result_${outcome.name}'),
                   textAlign: TextAlign.center,
                   style: tt.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),

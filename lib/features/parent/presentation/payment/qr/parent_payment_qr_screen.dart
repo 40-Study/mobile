@@ -205,7 +205,10 @@ class _QrContent extends StatelessWidget {
           formatVnd(intent.amount),
           key: const Key('parent_payment_qr_amount'),
           textAlign: TextAlign.center,
-          style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+          style: tt.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w900,
+            color: cs.onSurface,
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         if (payload != null)
@@ -334,12 +337,17 @@ class _CountdownState extends State<_Countdown> {
     var left = widget.expiresAt.difference(widget.clock());
     if (left.isNegative) left = Duration.zero;
     final late = left <= const Duration(minutes: 1);
+    // Sắp hết hạn → cam; đã hết → đỏ (đỏ chỉ cho quá hạn)
+    final lateColor = left == Duration.zero
+        ? cs.error
+        : context.tokens.warningText;
     return Text(
       AppLocalizations.of(context)!.parentPayQrExpiresIn(_format(left)),
       key: const Key('parent_payment_qr_countdown'),
       textAlign: TextAlign.center,
       style: tt.titleSmall?.copyWith(
-        color: late ? cs.error : cs.onSurface,
+        color: late ? lateColor : cs.onSurface,
+        fontWeight: FontWeight.w800,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
