@@ -845,6 +845,9 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     ..registerSingleton<ParentHomeRepository>(parentHome)
     ..registerSingleton<ParentScheduleRepository>(parentSchedule);
   registerParentRecordsCubits(di);
+  when(
+    () => student.getCourseById(any()),
+  ).thenAnswer((_) async => const Result.success(_course));
   final wishlist = _FakeWishlistRepository();
   di
     ..registerSingleton<WishlistRepository>(wishlist)

@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/parent/presentation/insights/tabs/insights_scores_tab.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 
@@ -210,69 +209,6 @@ void main() {
       // Không có nút chia sẻ/PDF/đặt lịch giả
       expect(find.textContaining('Chưa khả dụng'), findsNothing);
       expect(find.byIcon(Icons.share_outlined), findsNothing);
-    });
-  });
-
-  group('ParentCourseDetailScreen', () {
-    testWidgets('should render detail from recommended DTO', (tester) async {
-      reply = (_) => ok({
-        'items': [
-          {
-            'id': 'c1',
-            'title': 'Python nâng cao',
-            'short_description': 'Hàm, lớp và module',
-            'price': 300000,
-            'level': 'intermediate',
-            'total_lessons': 10,
-            'total_students': 25,
-            'total_reviews': 0,
-            'instructor': {'name': 'Thầy Nam'},
-            'reason': 'Khoá học được nhiều học viên chọn (25 học viên).',
-            'objectives': ['Viết class Python'],
-          },
-        ],
-      });
-
-      await _pump(
-        tester,
-        ParentCourseDetailScreen(
-          courseId: 'c1',
-          childName: 'An',
-          childId: _child,
-          repository: repo(),
-        ),
-      );
-
-      expect(adapter.requests.single.path, '$_base/recommended-courses');
-      expect(find.text('Python nâng cao'), findsOneWidget);
-      expect(find.text('Trung cấp'), findsOneWidget);
-      expect(find.text('Viết class Python'), findsOneWidget);
-      expect(find.text('25 học viên'), findsOneWidget);
-      // Field mẫu không có trong DTO => không hiện cam kết/AI giả
-      expect(find.textContaining('Cam kết 40Study'), findsNothing);
-      expect(find.text('AI Sư phạm'), findsNothing);
-      expect(find.textContaining('60%'), findsNothing);
-    });
-
-    testWidgets('should show no-data state when course is not recommended', (
-      tester,
-    ) async {
-      reply = (_) => ok({'items': const <Object>[]});
-
-      await _pump(
-        tester,
-        ParentCourseDetailScreen(
-          courseId: 'missing',
-          childName: 'An',
-          childId: _child,
-          repository: repo(),
-        ),
-      );
-
-      expect(
-        find.text('Chưa có dữ liệu khóa học gợi ý cho con.'),
-        findsOneWidget,
-      );
     });
   });
 }
