@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/discussions/discussion_list_cubit.dart';
 import 'package:study/features/student/data/discussions/discussion_models.dart';
 import 'package:study/features/student/presentation/discussions/discussion_widgets.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// List bài dùng chung cho diễn đàn và tab hỏi đáp (cần [DiscussionListCubit]).
 class DiscussionPostList extends StatelessWidget {
@@ -40,18 +42,9 @@ class DiscussionPostList extends StatelessWidget {
             onRetry: cubit.load,
           );
         } else if (state.posts.isEmpty) {
-          body = ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(24),
-            children: [
-              Icon(
-                Icons.forum_outlined,
-                size: 40,
-                color: Theme.of(context).colorScheme.outline,
-              ),
-              const SizedBox(height: 12),
-              Text(emptyText, textAlign: TextAlign.center),
-            ],
+          body = CommunityEmptyView(
+            icon: Icons.forum_outlined,
+            message: emptyText,
           );
         } else {
           body = _buildList(context, state);
@@ -75,27 +68,40 @@ class DiscussionPostList extends StatelessWidget {
     final loadMoreFailure = state.loadMoreFailure;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      // Chừa chỗ cho FAB "Tạo bài viết"
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: 88),
       children: [
         // Làm mới lỗi nhưng còn data cũ
         if (failure != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              '${l10n.studentDiscussionRefreshFailed} '
-              '${discussionFailureText(l10n, failure, lesson: lesson)}',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.xs,
+            ),
+            child: CommunityNoteLine(
+              icon: Icons.error_outline_rounded,
+              color: Theme.of(context).colorScheme.error,
+              text:
+                  '${l10n.studentDiscussionRefreshFailed} '
+                  '${discussionFailureText(l10n, failure, lesson: lesson)}',
             ),
           ),
-        for (final post in state.posts)
+        for (final (i, post) in state.posts.indexed) ...[
+          if (i > 0) const CommunityRowDivider(),
           DiscussionPostCard(
             key: ValueKey('discussion-${post.id}'),
             post: post,
             showCategory: !lesson,
             onTap: () => onOpen(post),
           ),
+        ],
         if (state.isLoadingMore)
-          const Center(child: CircularProgressIndicator(strokeWidth: 2))
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          )
         else if (loadMoreFailure != null) ...[
           Text(
             '${l10n.studentDiscussionLoadMoreFailed} '

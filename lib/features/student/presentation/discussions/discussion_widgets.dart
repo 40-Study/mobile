@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/data/discussions/discussion_models.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/features/student/presentation/public_profile/open_public_profile.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/utils/network_failure_text.dart';
+import 'package:study/widgets/cached_avatar.dart';
 
 final _blockTags = RegExp(
   r'<(script|style)[^>]*>[\s\S]*?</\1\s*>',
@@ -87,25 +90,11 @@ class DiscussionFailureView extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(24),
-      children: [
-        Icon(Icons.error_outline_rounded, size: 40, color: cs.error),
-        const SizedBox(height: 12),
-        Text(message, textAlign: TextAlign.center),
-        const SizedBox(height: 12),
-        Center(
-          child: OutlinedButton(
-            onPressed: onRetry,
-            child: Text(AppLocalizations.of(context)!.tryAgainButton),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => CommunityErrorView(
+    message: message,
+    retryLabel: AppLocalizations.of(context)!.tryAgainButton,
+    onRetry: onRetry,
+  );
 }
 
 /// Tên tác giả; bấm → hồ sơ công khai.
@@ -136,21 +125,20 @@ class DiscussionAuthorLink extends StatelessWidget {
                 ? null
                 : () => openPublicProfile(context, authorId),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               child: Text(
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tt.labelLarge?.copyWith(
-                  color: cs.primary,
-                  fontWeight: FontWeight.w600,
+                  color: authorId.isEmpty ? cs.onSurface : cs.primary,
                 ),
               ),
             ),
           ),
         ),
         if (dateText != null) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           // Màn hẹp/chữ lớn: ngày co lại thay vì tràn
           Flexible(
             child: Text(
@@ -185,91 +173,100 @@ class DiscussionPostCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final content = discussionPlainText(post.content);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (showCategory)
-                Text(
-                  discussionCategoryLabel(l10n, post.category),
-                  style: tt.labelSmall?.copyWith(color: cs.primary),
+    // Khối phẳng, list tự kẻ gạch giữa các bài
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CachedAvatar(
+                  url: post.avatarUrl,
+                  name: post.authorName ?? l10n.studentDiscussionAuthorUnknown,
+                  radius: 14,
                 ),
-              if (post.title.isNotEmpty)
-                Text(
-                  post.title,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              if (content.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  content,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: DiscussionAuthorLink(
+                    authorId: post.authorId,
+                    authorName: post.authorName,
+                    date: post.createdAt,
+                  ),
                 ),
               ],
-              const SizedBox(height: 8),
-              DiscussionAuthorLink(
-                authorId: post.authorId,
-                authorName: post.authorName,
-                date: post.createdAt,
+            ),
+            const SizedBox(height: AppSpacing.xs + 2),
+            if (showCategory)
+              Text(
+                discussionCategoryLabel(l10n, post.category).toUpperCase(),
+                style: tt.labelSmall?.copyWith(color: cs.primary),
               ),
-              Row(
-                children: [
-                  // `user_vote` từ token: hiện đúng trạng thái đã vote
-                  Icon(
-                    post.hasUpvoted
-                        ? Icons.thumb_up_alt
-                        : Icons.thumb_up_alt_outlined,
-                    key: ValueKey('discussion-card-upvote-${post.id}'),
-                    size: 16,
-                    color: post.hasUpvoted ? cs.primary : cs.onSurfaceVariant,
-                    semanticLabel: post.hasUpvoted
-                        ? l10n.studentDiscussionYouUpvoted
-                        : null,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${post.upvoteCount}',
-                    style: tt.bodySmall?.copyWith(
-                      color: post.hasUpvoted ? cs.primary : null,
-                    ),
-                  ),
-                  if (post.hasDownvoted) ...[
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.thumb_down_alt,
-                      key: ValueKey('discussion-card-downvote-${post.id}'),
-                      size: 16,
-                      color: cs.onSurfaceVariant,
-                      semanticLabel: l10n.studentDiscussionYouDownvoted,
-                    ),
-                  ],
-                  const SizedBox(width: 16),
-                  Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    size: 16,
-                    color: cs.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      l10n.studentDiscussionReplyCount(post.replyCount),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tt.bodySmall,
-                    ),
-                  ),
-                ],
+            if (post.title.isNotEmpty) Text(post.title, style: tt.titleMedium),
+            if (content.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                content,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
             ],
-          ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                // `user_vote` từ token: hiện đúng trạng thái đã vote
+                Icon(
+                  post.hasUpvoted
+                      ? Icons.thumb_up_alt
+                      : Icons.thumb_up_alt_outlined,
+                  key: ValueKey('discussion-card-upvote-${post.id}'),
+                  size: AppIconSize.sm,
+                  color: post.hasUpvoted ? cs.primary : cs.onSurfaceVariant,
+                  semanticLabel: post.hasUpvoted
+                      ? l10n.studentDiscussionYouUpvoted
+                      : null,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  '${post.upvoteCount}',
+                  style: tt.bodySmall?.copyWith(
+                    color: post.hasUpvoted ? cs.primary : cs.onSurfaceVariant,
+                  ),
+                ),
+                if (post.hasDownvoted) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(
+                    Icons.thumb_down_alt,
+                    key: ValueKey('discussion-card-downvote-${post.id}'),
+                    size: AppIconSize.sm,
+                    color: cs.onSurfaceVariant,
+                    semanticLabel: l10n.studentDiscussionYouDownvoted,
+                  ),
+                ],
+                const SizedBox(width: AppSpacing.lg),
+                Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  size: AppIconSize.sm,
+                  color: cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Flexible(
+                  child: Text(
+                    l10n.studentDiscussionReplyCount(post.replyCount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

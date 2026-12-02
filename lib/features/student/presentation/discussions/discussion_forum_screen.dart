@@ -7,6 +7,7 @@ import 'package:study/features/student/presentation/discussions/discussion_post_
 import 'package:study/features/student/presentation/discussions/discussion_widgets.dart';
 import 'package:study/features/student/presentation/discussions/open_discussions.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Diễn đàn `/discussions`: lọc category, phân trang, đăng bài.
 /// Cần [DiscussionListCubit] (lessonId null) ở trên cây.
@@ -28,25 +29,38 @@ class DiscussionForumScreen extends StatelessWidget {
         emptyText: l10n.studentDiscussionForumEmpty,
         header: BlocSelector<DiscussionListCubit, DiscussionListState, String?>(
           selector: (s) => s.category,
-          builder: (context, selected) => SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(
-              children: [
-                for (final c in <String?>[null, ...discussionCategories])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        c == null
-                            ? l10n.studentDiscussionCategoryAll
-                            : discussionCategoryLabel(l10n, c),
+          // Chip chủ đề tách khỏi list nên luôn dính trên
+          builder: (context, selected) => DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  for (final c in <String?>[null, ...discussionCategories])
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: ChoiceChip(
+                        label: Text(
+                          c == null
+                              ? l10n.studentDiscussionCategoryAll
+                              : discussionCategoryLabel(l10n, c),
+                        ),
+                        selected: selected == c,
+                        onSelected: (_) => cubit.selectCategory(c),
                       ),
-                      selected: selected == c,
-                      onSelected: (_) => cubit.selectCategory(c),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
