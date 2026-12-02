@@ -6,6 +6,8 @@ import 'package:study/bloc/theme/app_theme.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/profile/widgets/settings_section.dart';
 import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart';
 import 'package:study/features/student/data/notification_settings/notification_settings_models.dart';
@@ -53,20 +55,28 @@ class SettingsScreen extends StatelessWidget {
               child: const _NotificationSection(),
             ),
 
-          // Family Link section
+          // Gia đình: học sinh liên kết phụ huynh, phụ huynh quản lý con
           _SectionTitle(title: l10n.settingsFamily),
           _SettingsCard(
             children: [
-              _SettingsTile(
-                icon: Icons.family_restroom_rounded,
-                title: l10n.settingsFamilyLink,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const FamilyLinkScreen(),
+              if (_isParent(context))
+                _SettingsTile(
+                  key: const Key('settings_link_children'),
+                  icon: Icons.family_restroom_rounded,
+                  title: l10n.settingsLinkChildren,
+                  onTap: () => openManageChildren(context),
+                )
+              else
+                _SettingsTile(
+                  icon: Icons.family_restroom_rounded,
+                  title: l10n.settingsFamilyLink,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FamilyLinkScreen(),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
 
@@ -77,6 +87,12 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// FamilyLinkScreen là màn của học sinh; phụ huynh dùng Quản lý con
+bool _isParent(BuildContext context) {
+  final state = context.read<AuthBloc?>()?.state;
+  return state is AuthAuthenticated && state.isParent;
 }
 
 class _SectionTitle extends StatelessWidget {
