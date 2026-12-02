@@ -85,33 +85,37 @@ class _UploadApi extends TeacherApi {
 class _ContactsApi extends TeacherApi {
   _ContactsApi() : super(dio: Dio());
   final paths = <String>[];
+  final queries = <Map<String, dynamic>?>[];
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     paths.add(path);
-    if (path == '/classes/me')
+    queries.add(query);
+    if (path == '/teachers/me/contacts') {
+      final inClass = query?['class_id'] == 'org-class';
       return {
         'data': {
-          'classes': [
-            {
-              'id': 'org-class',
-              'name': 'Lớp tổ chức',
-              'organization_id': 'org',
-            },
+          'contacts': [
+            if (inClass)
+              {
+                'user_id': 'org-student',
+                'kind': 'student',
+                'name': 'Học viên trong tổ chức',
+                'contexts': [
+                  {'class_id': 'org-class', 'class_name': 'Lớp tổ chức'},
+                ],
+                'children': <dynamic>[],
+              },
           ],
+          'total': inClass ? 1 : 0,
+          'filters': {
+            'courses': <dynamic>[],
+            'classes': [
+              {'id': 'org-class', 'name': 'Lớp tổ chức'},
+            ],
+          },
         },
       };
-    if (path == '/classes/org-class/students')
-      return {
-        'data': {
-          'students': [
-            {
-              'student_id': 'org-student',
-              'full_name': 'Học viên trong tổ chức',
-            },
-          ],
-          'total': 1,
-        },
-      };
+    }
     return {
       'data': {'students': <dynamic>[], 'total': 0},
     };
@@ -132,12 +136,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(DropdownButtonFormField<String?>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lớp tổ chức').last);
       await tester.pumpAndSettle();
       expect(find.text('Học viên trong tổ chức'), findsOneWidget);
-      expect(api.paths, contains('/classes/org-class/students'));
+      // Danh bạ GV (cùng luật guard tạo DM) lọc theo lớp tổ chức
+      expect(api.paths, contains('/teachers/me/contacts'));
+      expect(api.queries.last?['class_id'], 'org-class');
       expect(api.paths, isNot(contains('/teachers/me/students')));
       expect(tester.takeException(), isNull);
     },
