@@ -7,9 +7,9 @@ import 'package:study/features/auth/presentation/utils/role_utils.dart';
 import 'package:study/features/auth/presentation/utils/validators.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
 import 'package:study/features/auth/presentation/widgets/auth_button.dart';
+import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
 import 'package:study/features/auth/presentation/widgets/auth_text_field.dart';
-import 'package:study/features/auth/presentation/widgets/login_bear.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/routes/router.dart';
@@ -33,7 +33,6 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
   final _confirmFocus = FocusNode();
   late final RegisterBloc _registerBloc;
   final _animCubit = AuthAnimationCubit();
-  final _bearKey = GlobalKey<AuthBearState>();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
 
@@ -125,8 +124,8 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
         BlocProvider.value(value: _animCubit),
       ],
       child: Scaffold(
-        backgroundColor: cs.surface,
-        appBar: AppBar(
+        backgroundColor: authBackdropColors(context).bg,
+        appBar: AuthAppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.of(context).pop(),
@@ -157,156 +156,119 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                 break;
             }
           },
-          child: SafeArea(
-            top: false,
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          child: AuthBody(
+            safeTop: false,
+            header: AuthHeroTitle(
+              title: l10n.registerTitle,
+              subtitle: l10n.registerSubtitle,
+            ),
+            sheet: AuthFormCard(
+              child: Form(
+                key: _formKey,
+                child: StaggeredColumn(
+                  animate: _animCubit.state.shouldAnimate,
+                  spacing: 16,
+                  onComplete: _animCubit.entranceComplete,
                   children: [
-                    Transform.translate(
-                      offset: const Offset(0, 40),
-                      child: AuthBear(
-                        key: _bearKey,
-                        passwordFocusNodes: [_passwordFocus, _confirmFocus],
-                        emailController: _emailCtrl,
-                      ),
-                    ),
-                    AuthFormCard(
-                      child: Form(
-                        key: _formKey,
-                        child: StaggeredColumn(
-                          animate: _animCubit.state.shouldAnimate,
-                          spacing: 16,
-                          onComplete: _animCubit.entranceComplete,
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  l10n.registerTitle,
-                                  style: tt.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.onSurface,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: AppSpacing.xs + 2),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.md,
-                                    vertical: AppSpacing.xs + 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: cs.primaryContainer,
-                                    borderRadius: AppRadius.borderXl,
-                                  ),
-                                  child: Text(
-                                    RoleUtils.labelOf(
-                                      context,
-                                      _selectedRole!.name,
-                                    ),
-                                    style: TextStyle(
-                                      color: cs.onPrimaryContainer,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            AuthTextField(
-                              key: const Key('register_email'),
-                              controller: _emailCtrl,
-                              label: l10n.emailLabel,
-                              hint: l10n.emailHint,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              validator: (v) => AuthValidators.email(l10n, v),
-                            ),
-                            AuthTextField(
-                              key: const Key('register_username'),
-                              controller: _userNameCtrl,
-                              label: l10n.usernameLabel,
-                              textInputAction: TextInputAction.next,
-                              validator: (v) =>
-                                  AuthValidators.username(l10n, v),
-                            ),
-                            AuthTextField(
-                              key: const Key('register_full_name'),
-                              controller: _fullNameCtrl,
-                              label: l10n.fullNameLabel,
-                              textInputAction: TextInputAction.next,
-                            ),
-                            AuthTextField(
-                              key: const Key('register_password'),
-                              controller: _passwordCtrl,
-                              focusNode: _passwordFocus,
-                              label: l10n.passwordLabel,
-                              hint: l10n.passwordHint,
-                              textInputAction: TextInputAction.next,
-                              isObscured: _obscurePassword,
-                              onToggleObscure: () {
-                                setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                );
-                              },
-                              validator: (v) =>
-                                  AuthValidators.password(l10n, v),
-                            ),
-                            AuthTextField(
-                              key: const Key('register_confirm'),
-                              controller: _confirmCtrl,
-                              focusNode: _confirmFocus,
-                              label: l10n.confirmPasswordLabel,
-                              textInputAction: TextInputAction.done,
-                              isObscured: _obscureConfirm,
-                              onToggleObscure: () {
-                                setState(
-                                  () => _obscureConfirm = !_obscureConfirm,
-                                );
-                              },
-                              validator: AuthValidators.confirmPassword(
-                                l10n,
-                                _passwordCtrl.text,
-                              ),
-                            ),
-                            AppSpacing.vGap4,
-                            BlocBuilder<RegisterBloc, RegisterState>(
-                              builder: (context, state) {
-                                return AuthButton(
-                                  key: const Key('register_submit'),
-                                  label: l10n.registerButton,
-                                  isLoading: state is RegisterInProgress,
-                                  onPressed: _onSubmit,
-                                );
-                              },
-                            ),
-                            AppSpacing.vGap4,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  '${l10n.alreadyHaveAccount} ',
-                                  style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                GestureDetector(
-                                  key: const Key('register_login'),
-                                  onTap: () =>
-                                      navigator.pushAndRemoveAll(Routes.login),
-                                  child: Text(
-                                    l10n.login,
-                                    style: tt.labelLarge?.copyWith(
-                                      color: cs.primary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs + 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
+                        child: Text(
+                          RoleUtils.labelOf(context, _selectedRole!.name),
+                          style: tt.labelLarge?.copyWith(
+                            color: cs.onPrimaryContainer,
+                          ),
                         ),
                       ),
+                    ),
+                    AuthTextField(
+                      key: const Key('register_email'),
+                      controller: _emailCtrl,
+                      label: l10n.emailLabel,
+                      hint: l10n.emailHint,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      validator: (v) => AuthValidators.email(l10n, v),
+                    ),
+                    AuthTextField(
+                      key: const Key('register_username'),
+                      controller: _userNameCtrl,
+                      label: l10n.usernameLabel,
+                      textInputAction: TextInputAction.next,
+                      validator: (v) => AuthValidators.username(l10n, v),
+                    ),
+                    AuthTextField(
+                      key: const Key('register_full_name'),
+                      controller: _fullNameCtrl,
+                      label: l10n.fullNameLabel,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    AuthTextField(
+                      key: const Key('register_password'),
+                      controller: _passwordCtrl,
+                      focusNode: _passwordFocus,
+                      label: l10n.passwordLabel,
+                      hint: l10n.passwordHint,
+                      textInputAction: TextInputAction.next,
+                      isObscured: _obscurePassword,
+                      onToggleObscure: () {
+                        setState(() => _obscurePassword = !_obscurePassword);
+                      },
+                      validator: (v) => AuthValidators.password(l10n, v),
+                    ),
+                    AuthTextField(
+                      key: const Key('register_confirm'),
+                      controller: _confirmCtrl,
+                      focusNode: _confirmFocus,
+                      label: l10n.confirmPasswordLabel,
+                      textInputAction: TextInputAction.done,
+                      isObscured: _obscureConfirm,
+                      onToggleObscure: () {
+                        setState(() => _obscureConfirm = !_obscureConfirm);
+                      },
+                      validator: AuthValidators.confirmPassword(
+                        l10n,
+                        _passwordCtrl.text,
+                      ),
+                    ),
+                    AppSpacing.vGap4,
+                    BlocBuilder<RegisterBloc, RegisterState>(
+                      builder: (context, state) {
+                        return AuthButton(
+                          key: const Key('register_submit'),
+                          label: l10n.registerButton,
+                          isLoading: state is RegisterInProgress,
+                          onPressed: _onSubmit,
+                        );
+                      },
+                    ),
+                    AppSpacing.vGap4,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '${l10n.alreadyHaveAccount} ',
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                        GestureDetector(
+                          key: const Key('register_login'),
+                          onTap: () => navigator.pushAndRemoveAll(Routes.login),
+                          child: Text(
+                            l10n.login,
+                            style: tt.labelLarge?.copyWith(color: cs.primary),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
