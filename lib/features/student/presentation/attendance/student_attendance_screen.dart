@@ -268,7 +268,8 @@ class _AttendanceTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final start = item.sessionStartTime?.toUtc().add(const Duration(hours: 7));
+    // Backend trả kèm offset; hiển thị theo giờ máy
+    final start = item.sessionStartTime?.toLocal();
     final (label, tone) = _statusLabel(context, item.status);
     final sub = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
     final meta = [

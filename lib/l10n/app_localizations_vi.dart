@@ -10862,24 +10862,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String parentCertificateBody(String name) {
-    return 'Chứng nhận học sinh $name đã hoàn thành xuất sắc toàn bộ 12/12 buổi học với điểm đánh giá tổng kết 9.2/10.';
+    return 'Chứng nhận học sinh $name đã hoàn thành khóa học.';
   }
-
-  @override
-  String get parentCertificateRank => 'XẾP LOẠI';
-
-  @override
-  String get parentCertificateExcellent => 'Xuất sắc';
-
-  @override
-  String get parentCertificateIssueDate => 'NGÀY CẤP';
-
-  @override
-  String get parentCertificateDownloading =>
-      'Đang tải bản chứng nhận điện tử (PDF)...';
-
-  @override
-  String get parentCertificateDownload => 'Tải chứng nhận PDF';
 
   @override
   String get parentProgressTitle => 'Tiến độ học tập';

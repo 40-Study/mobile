@@ -11377,24 +11377,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String parentCertificateBody(String name) {
-    return 'Certifies that $name has excellently completed all 12/12 sessions with a final score of 9.2/10.';
+    return 'Certifies that $name has completed this course.';
   }
-
-  @override
-  String get parentCertificateRank => 'RANK';
-
-  @override
-  String get parentCertificateExcellent => 'Excellent';
-
-  @override
-  String get parentCertificateIssueDate => 'ISSUE DATE';
-
-  @override
-  String get parentCertificateDownloading =>
-      'Downloading e-certificate (PDF)...';
-
-  @override
-  String get parentCertificateDownload => 'Download PDF certificate';
 
   @override
   String get parentProgressTitle => 'Learning progress';

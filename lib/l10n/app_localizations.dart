@@ -19140,38 +19140,8 @@ abstract class AppLocalizations {
   /// Certificate body
   ///
   /// In en, this message translates to:
-  /// **'Certifies that {name} has excellently completed all 12/12 sessions with a final score of 9.2/10.'**
+  /// **'Certifies that {name} has completed this course.'**
   String parentCertificateBody(String name);
-
-  /// Certificate rank label
-  ///
-  /// In en, this message translates to:
-  /// **'RANK'**
-  String get parentCertificateRank;
-
-  /// Certificate rank value
-  ///
-  /// In en, this message translates to:
-  /// **'Excellent'**
-  String get parentCertificateExcellent;
-
-  /// Certificate issue date label
-  ///
-  /// In en, this message translates to:
-  /// **'ISSUE DATE'**
-  String get parentCertificateIssueDate;
-
-  /// Certificate download snackbar
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading e-certificate (PDF)...'**
-  String get parentCertificateDownloading;
-
-  /// Certificate download button
-  ///
-  /// In en, this message translates to:
-  /// **'Download PDF certificate'**
-  String get parentCertificateDownload;
 
   /// Progress screen title
   ///

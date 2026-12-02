@@ -177,14 +177,8 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
 
   void _showCertificateBottomSheet(ParentCourseProgressItem course) {
     final textTheme = Theme.of(context).textTheme;
-    final currentChild = _children.firstWhere(
-      (c) => c.id == _selectedChildId,
-      orElse: () => FamilyScopeChild.sample(
-        id: 'sample',
-        name: 'Minh',
-        className: '10A1',
-      ),
-    );
+    // Tên con đang chọn, không fallback tên mẫu
+    final childName = _selectedChildName;
 
     showModalBottomSheet<void>(
       context: context,
@@ -243,109 +237,15 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                AppLocalizations.of(
-                  context,
-                )!.parentCertificateBody(currentChild.name),
+                AppLocalizations.of(context)!.parentCertificateBody(childName),
                 style: textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF475569),
                   height: 1.45,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Column(
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.parentCertificateRank,
-                          style: textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.parentCertificateExcellent,
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF16A34A),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      width: 1,
-                      height: 24,
-                      color: const Color(0xFFE2E8F0),
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.parentCertificateIssueDate,
-                          style: textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '28/09/2024',
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1E293B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.parentCertificateDownloading,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.download_rounded, size: 18),
-                  label: Text(
-                    AppLocalizations.of(context)!.parentCertificateDownload,
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    textStyle: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    backgroundColor: const Color(0xFF2563EB),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
+              // API chưa có hạng/ngày cấp/file nên không hiện số liệu giả
+              const SizedBox(height: 8),
             ],
           ),
         );

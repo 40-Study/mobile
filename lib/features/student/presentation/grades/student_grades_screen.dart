@@ -164,9 +164,7 @@ class _GradeTile extends StatelessWidget {
       if (teacher != null && teacher.isNotEmpty) teacher,
       if (showClass) grade.className ?? l10n.studentGradesNoData,
       if (grade.gradedAt != null)
-        DateFormat.yMd(
-          l10n.localeName,
-        ).format(grade.gradedAt!.toUtc().add(const Duration(hours: 7))),
+        DateFormat.yMd(l10n.localeName).format(grade.gradedAt!.toLocal()),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(
