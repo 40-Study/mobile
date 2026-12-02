@@ -20,6 +20,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.parentContainer,
     required this.teacher,
     required this.teacherContainer,
+    required this.medalGold,
+    required this.medalGoldDeep,
+    required this.medalSilver,
+    required this.medalSilverDeep,
+    required this.medalBronze,
+    required this.medalBronzeDeep,
+    required this.onMedal,
+    required this.certPaper,
+    required this.certInk,
+    required this.certGold,
+    required this.certGoldLight,
+    required this.certMuted,
   });
 
   /// Cạnh dưới nút primary, tạo độ dày kiểu "pressable".
@@ -39,6 +51,24 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final Color teacher;
   final Color teacherContainer;
 
+  /// Huy chương top 1-2-3 (bảng xếp hạng); bản Deep cho bóng/lip.
+  final Color medalGold;
+  final Color medalGoldDeep;
+  final Color medalSilver;
+  final Color medalSilverDeep;
+  final Color medalBronze;
+  final Color medalBronzeDeep;
+
+  /// Chữ/số trên nền huy chương.
+  final Color onMedal;
+
+  /// Giấy chứng chỉ: luôn sáng ở cả 2 theme.
+  final Color certPaper;
+  final Color certInk;
+  final Color certGold;
+  final Color certGoldLight;
+  final Color certMuted;
+
   static const light = AppTokens(
     primaryLip: Color(0xFF2B469C),
     success: Color(0xFF12803F),
@@ -53,6 +83,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
     parentContainer: Color(0xFFDFF4F0),
     teacher: Color(0xFF9A5A06),
     teacherContainer: Color(0xFFFFF0D9),
+    medalGold: Color(0xFFF2B630),
+    medalGoldDeep: Color(0xFFB9831A),
+    medalSilver: Color(0xFFB9C2D3),
+    medalSilverDeep: Color(0xFF7D879B),
+    medalBronze: Color(0xFFD98B52),
+    medalBronzeDeep: Color(0xFF9A5A2C),
+    onMedal: Color(0xFF2B1D00),
+    certPaper: Color(0xFFFFFDF6),
+    certInk: Color(0xFF18223D),
+    certGold: Color(0xFFA8823A),
+    certGoldLight: Color(0xFFD8BC74),
+    certMuted: Color(0xFF5F6474),
   );
 
   static const dark = AppTokens(
@@ -69,6 +111,19 @@ class AppTokens extends ThemeExtension<AppTokens> {
     parentContainer: Color(0xFF123430),
     teacher: Color(0xFFF3C17E),
     teacherContainer: Color(0xFF3A2C14),
+    // Huy chương, giấy chứng chỉ giữ nguyên ở dark
+    medalGold: Color(0xFFF2B630),
+    medalGoldDeep: Color(0xFFB9831A),
+    medalSilver: Color(0xFFB9C2D3),
+    medalSilverDeep: Color(0xFF7D879B),
+    medalBronze: Color(0xFFD98B52),
+    medalBronzeDeep: Color(0xFF9A5A2C),
+    onMedal: Color(0xFF2B1D00),
+    certPaper: Color(0xFFFFFDF6),
+    certInk: Color(0xFF18223D),
+    certGold: Color(0xFFA8823A),
+    certGoldLight: Color(0xFFD8BC74),
+    certMuted: Color(0xFF5F6474),
   );
 
   /// Màu nhấn theo vai trò; học sinh dùng primary của ColorScheme.
@@ -82,6 +137,47 @@ class AppTokens extends ThemeExtension<AppTokens> {
     AppRole.student => scheme.primaryContainer,
     AppRole.parent => parentContainer,
     AppRole.teacher => teacherContainer,
+  };
+
+  /// Nền dải màu đầu tab: light = màu đậm, dark = container.
+  Color roleBand(AppRole role, ColorScheme scheme) =>
+      scheme.brightness == Brightness.dark
+      ? roleContainer(role, scheme)
+      : roleColor(role, scheme);
+
+  /// Chữ/icon trên [roleBand].
+  Color onRoleBand(AppRole role, ColorScheme scheme) => switch (role) {
+    AppRole.student =>
+      scheme.brightness == Brightness.dark
+          ? scheme.onPrimaryContainer
+          : scheme.onPrimary,
+    _ =>
+      scheme.brightness == Brightness.dark
+          ? roleColor(role, scheme)
+          : scheme.surface,
+  };
+
+  /// Chuyển sắc chéo của dải: sáng hơn ở góc trên trái, tối hơn góc dưới.
+  LinearGradient roleBandGradient(AppRole role, ColorScheme scheme) {
+    final base = roleBand(role, scheme);
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color.lerp(base, const Color(0xFFFFFFFF), 0.12)!,
+        base,
+        Color.lerp(base, const Color(0xFF000000), 0.14)!,
+      ],
+      stops: const [0, 0.55, 1],
+    );
+  }
+
+  /// Màu huy chương theo hạng 1-3 (null nếu ngoài top 3).
+  ({Color fill, Color deep})? medalFor(int rank) => switch (rank) {
+    1 => (fill: medalGold, deep: medalGoldDeep),
+    2 => (fill: medalSilver, deep: medalSilverDeep),
+    3 => (fill: medalBronze, deep: medalBronzeDeep),
+    _ => null,
   };
 
   @override
@@ -99,6 +195,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
     Color? parentContainer,
     Color? teacher,
     Color? teacherContainer,
+    Color? medalGold,
+    Color? medalGoldDeep,
+    Color? medalSilver,
+    Color? medalSilverDeep,
+    Color? medalBronze,
+    Color? medalBronzeDeep,
+    Color? onMedal,
+    Color? certPaper,
+    Color? certInk,
+    Color? certGold,
+    Color? certGoldLight,
+    Color? certMuted,
   }) {
     return AppTokens(
       primaryLip: primaryLip ?? this.primaryLip,
@@ -114,6 +222,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
       parentContainer: parentContainer ?? this.parentContainer,
       teacher: teacher ?? this.teacher,
       teacherContainer: teacherContainer ?? this.teacherContainer,
+      medalGold: medalGold ?? this.medalGold,
+      medalGoldDeep: medalGoldDeep ?? this.medalGoldDeep,
+      medalSilver: medalSilver ?? this.medalSilver,
+      medalSilverDeep: medalSilverDeep ?? this.medalSilverDeep,
+      medalBronze: medalBronze ?? this.medalBronze,
+      medalBronzeDeep: medalBronzeDeep ?? this.medalBronzeDeep,
+      onMedal: onMedal ?? this.onMedal,
+      certPaper: certPaper ?? this.certPaper,
+      certInk: certInk ?? this.certInk,
+      certGold: certGold ?? this.certGold,
+      certGoldLight: certGoldLight ?? this.certGoldLight,
+      certMuted: certMuted ?? this.certMuted,
     );
   }
 
@@ -135,6 +255,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
       parentContainer: l(parentContainer, other.parentContainer),
       teacher: l(teacher, other.teacher),
       teacherContainer: l(teacherContainer, other.teacherContainer),
+      medalGold: l(medalGold, other.medalGold),
+      medalGoldDeep: l(medalGoldDeep, other.medalGoldDeep),
+      medalSilver: l(medalSilver, other.medalSilver),
+      medalSilverDeep: l(medalSilverDeep, other.medalSilverDeep),
+      medalBronze: l(medalBronze, other.medalBronze),
+      medalBronzeDeep: l(medalBronzeDeep, other.medalBronzeDeep),
+      onMedal: l(onMedal, other.onMedal),
+      certPaper: l(certPaper, other.certPaper),
+      certInk: l(certInk, other.certInk),
+      certGold: l(certGold, other.certGold),
+      certGoldLight: l(certGoldLight, other.certGoldLight),
+      certMuted: l(certMuted, other.certMuted),
     );
   }
 }
@@ -174,4 +306,18 @@ abstract final class AppMotion {
 abstract final class AppFonts {
   static const display = 'Nunito';
   static const body = 'BeVietnamPro';
+
+  /// Serif cho giấy chứng chỉ (variable font, trục wght 400-900).
+  static const serif = 'PlayfairDisplay';
+
+  /// Style serif; đặt cả fontVariations để variable font đổi đậm nhạt.
+  static TextStyle serifStyle({
+    FontWeight weight = FontWeight.w400,
+    bool italic = false,
+  }) => TextStyle(
+    fontFamily: serif,
+    fontWeight: weight,
+    fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+    fontVariations: [FontVariation.weight(weight.value.toDouble())],
+  );
 }
