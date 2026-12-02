@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/l10n/app_localizations.dart';
-import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_list_row.dart';
 
 class CourseLessonRow extends StatelessWidget {
   const CourseLessonRow({
@@ -16,50 +17,23 @@ class CourseLessonRow extends StatelessWidget {
   final Widget? controls;
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme, tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    return ListTile(
-      contentPadding: AppSpacing.paddingLg,
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerLow,
-          borderRadius: AppRadius.borderMd,
-        ),
-        child: Icon(Icons.play_lesson_outlined, color: cs.primary, size: 22),
-      ),
-      title: Text(
-        '${index + 1}. ${lesson['title']}',
-        style: tt.titleSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: cs.onSurface,
-        ),
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.xs),
-        child: Text(
-          [
-            if (lesson['duration_minutes'] != null)
-              l10n.teacherLessonMinutes('${lesson['duration_minutes']}'),
-            if (lesson['is_preview'] == true) l10n.teacherLessonPreview,
-            if (lesson['duration_minutes'] == null &&
-                lesson['is_preview'] != true)
-              l10n.teacherLessonOpenContent,
-          ].join(' · '),
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-      ),
+    final contents = teacherList(lesson['contents']);
+    final type = contents.isEmpty ? null : contents.first['type'];
+    return AppListRow(
+      leading: Icon(switch (type) {
+        'video' => Icons.play_circle_outline,
+        'article' => Icons.article_outlined,
+        'quiz' => Icons.fact_check_outlined,
+        'exercise' => Icons.code,
+        _ => Icons.play_lesson_outlined,
+      }, size: 20),
+      title: '${index + 1}. ${lesson['title']}',
+      subtitle: lesson['duration_minutes'] != null
+          ? l10n.teacherLessonMinutes('${lesson['duration_minutes']}')
+          : l10n.teacherLessonOpenContent,
+      trailing: controls,
       onTap: onOpen,
-      trailing: controls == null
-          ? Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-                controls!,
-              ],
-            ),
     );
   }
 }

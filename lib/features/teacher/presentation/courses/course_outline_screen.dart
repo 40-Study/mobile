@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:study/ui/components/app_list_row.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -126,6 +127,7 @@ class _TeacherCourseOutlineScreenState
   Widget _controls({
     required VoidCallback edit,
     required VoidCallback remove,
+    VoidCallback? add,
     VoidCallback? up,
     VoidCallback? down,
   }) {
@@ -135,6 +137,8 @@ class _TeacherCourseOutlineScreenState
       enabled: !_busy,
       onSelected: (v) {
         switch (v) {
+          case 'add':
+            add?.call();
           case 'edit':
             edit();
           case 'delete':
@@ -146,6 +150,11 @@ class _TeacherCourseOutlineScreenState
         }
       },
       itemBuilder: (_) => [
+        if (add != null)
+          PopupMenuItem(
+            value: 'add',
+            child: Text(l10n.teacherOutlineAddLessonToSection),
+          ),
         PopupMenuItem(value: 'edit', child: Text(l10n.teacherOutlineEditInfo)),
         PopupMenuItem(
           value: 'up',
@@ -187,35 +196,9 @@ class _TeacherCourseOutlineScreenState
           padding: AppSpacing.paddingScreenAll,
           children: [
             if (!widget.writable) ...[
-              TeacherSurface(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.lock_outline, color: cs.primary),
-                    AppSpacing.hGap12,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.teacherOutlineReadOnlyTitle,
-                            style: tt.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: cs.onSurface,
-                            ),
-                          ),
-                          AppSpacing.vGap4,
-                          Text(
-                            l10n.teacherOutlineReadOnlyBody,
-                            style: tt.bodyMedium?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              TeacherNote(
+                text: l10n.teacherOutlineReadOnlyBody,
+                icon: Icons.lock_outline,
               ),
               AppSpacing.vGap24,
             ],
@@ -254,99 +237,113 @@ class _TeacherCourseOutlineScreenState
                 padding: const EdgeInsets.all(24),
                 child: Text(l10n.teacherOutlineEmpty),
               ),
-            for (var index = 0; index < sections.length; index++)
-              Builder(
-                builder: (context) {
-                  final section = sections[index];
-                  final lessons = teacherList(section['lessons']);
-                  return CourseSectionCard(
-                    section: section,
-                    index: index,
-                    lessonCount: lessons.length,
-                    writable: widget.writable,
-                    busy: _busy,
-                    onAddLesson: () => _edit(
-                      sectionId: '${section['id']}',
-                      count: lessons.length,
-                    ),
-                    controls: widget.writable
-                        ? _controls(
-                            edit: () => _edit(section: section),
-                            remove: () => _delete(
-                              '$_path${section['id']}',
-                              '${section['title']}',
-                              true,
-                            ),
-                            up: index > 0
-                                ? () => _move(
-                                    sections,
-                                    index,
-                                    index - 1,
-                                    '${_path}reorder',
-                                  )
-                                : null,
-                            down: index + 1 < sections.length
-                                ? () => _move(
-                                    sections,
-                                    index,
-                                    index + 1,
-                                    '${_path}reorder',
-                                  )
-                                : null,
-                          )
-                        : null,
-                    lessonRows: [
-                      for (
-                        var lessonIndex = 0;
-                        lessonIndex < lessons.length;
-                        lessonIndex++
-                      )
-                        CourseLessonRow(
-                          lesson: lessons[lessonIndex],
-                          index: lessonIndex,
-                          onOpen: () => _openLesson(lessons[lessonIndex]),
-                          controls: widget.writable
-                              ? _controls(
-                                  edit: () => _edit(
-                                    lesson: lessons[lessonIndex],
-                                    sectionId: '${section['id']}',
-                                  ),
-                                  remove: () => _delete(
-                                    '/lessons/${lessons[lessonIndex]['id']}',
-                                    '${lessons[lessonIndex]['title']}',
-                                    false,
-                                  ),
-                                  up: lessonIndex > 0
-                                      ? () => _move(
-                                          lessons,
-                                          lessonIndex,
-                                          lessonIndex - 1,
-                                          '/sections/${section['id']}/lessons/reorder',
-                                        )
-                                      : null,
-                                  down: lessonIndex + 1 < lessons.length
-                                      ? () => _move(
-                                          lessons,
-                                          lessonIndex,
-                                          lessonIndex + 1,
-                                          '/sections/${section['id']}/lessons/reorder',
-                                        )
-                                      : null,
-                                )
-                              : null,
+            ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              onReorder: (from, to) {
+                if (!widget.writable || _busy) return;
+                if (to > from) to--;
+                if (from != to) _move(sections, from, to, '${_path}reorder');
+              },
+              children: [
+                for (var index = 0; index < sections.length; index++)
+                  Builder(
+                    key: ValueKey(sections[index]['id']),
+                    builder: (context) {
+                      final section = sections[index];
+                      final lessons = teacherList(section['lessons']);
+                      return CourseSectionCard(
+                        section: section,
+                        index: index,
+                        lessonCount: lessons.length,
+                        writable: widget.writable,
+                        busy: _busy,
+                        onAddLesson: () => _edit(
+                          sectionId: '${section['id']}',
+                          count: lessons.length,
                         ),
-                    ],
-                  );
-                },
-              ),
+                        controls: widget.writable
+                            ? _controls(
+                                add: () => _edit(
+                                  sectionId: '${section['id']}',
+                                  count: lessons.length,
+                                ),
+                                edit: () => _edit(section: section),
+                                remove: () => _delete(
+                                  '$_path${section['id']}',
+                                  '${section['title']}',
+                                  true,
+                                ),
+                                up: index > 0
+                                    ? () => _move(
+                                        sections,
+                                        index,
+                                        index - 1,
+                                        '${_path}reorder',
+                                      )
+                                    : null,
+                                down: index + 1 < sections.length
+                                    ? () => _move(
+                                        sections,
+                                        index,
+                                        index + 1,
+                                        '${_path}reorder',
+                                      )
+                                    : null,
+                              )
+                            : null,
+                        lessonRows: [
+                          for (
+                            var lessonIndex = 0;
+                            lessonIndex < lessons.length;
+                            lessonIndex++
+                          )
+                            CourseLessonRow(
+                              lesson: lessons[lessonIndex],
+                              index: lessonIndex,
+                              onOpen: () => _openLesson(lessons[lessonIndex]),
+                              controls: widget.writable
+                                  ? _controls(
+                                      edit: () => _edit(
+                                        lesson: lessons[lessonIndex],
+                                        sectionId: '${section['id']}',
+                                      ),
+                                      remove: () => _delete(
+                                        '/lessons/${lessons[lessonIndex]['id']}',
+                                        '${lessons[lessonIndex]['title']}',
+                                        false,
+                                      ),
+                                      up: lessonIndex > 0
+                                          ? () => _move(
+                                              lessons,
+                                              lessonIndex,
+                                              lessonIndex - 1,
+                                              '/sections/${section['id']}/lessons/reorder',
+                                            )
+                                          : null,
+                                      down: lessonIndex + 1 < lessons.length
+                                          ? () => _move(
+                                              lessons,
+                                              lessonIndex,
+                                              lessonIndex + 1,
+                                              '/sections/${section['id']}/lessons/reorder',
+                                            )
+                                          : null,
+                                    )
+                                  : null,
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+              ],
+            ),
             if (widget.writable)
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _edit(count: sections.length),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.teacherOutlineAddSection),
-                ),
+              AppListRow(
+                onTap: _busy ? null : () => _edit(count: sections.length),
+                leading: const Icon(Icons.add),
+                title: l10n.teacherOutlineAddSection,
               ),
           ],
         );

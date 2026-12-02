@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import '../widgets/teacher_ui.dart';
 
 /// A saved mutation closes the editor; a failed mutation keeps all entered data.
 class CourseFormPage extends StatefulWidget {
@@ -187,24 +188,16 @@ Future<bool> courseConfirm(
   String? confirm,
 }) async {
   final l10n = AppLocalizations.of(context)!;
-  return await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(body),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(confirm ?? l10n.confirm),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  return teacherConfirmSheet(
+    context,
+    title: title,
+    message: body,
+    confirmLabel: confirm ?? l10n.confirm,
+    cancelLabel: l10n.cancel,
+    danger:
+        confirm == l10n.teacherDelete ||
+        confirm == l10n.teacherFormDiscardConfirm,
+  );
 }
 
 // Builder để validator lấy được l10n từ context
