@@ -13490,4 +13490,485 @@ class AppLocalizationsUk extends AppLocalizations {
   String teacherClassMonthShort(String month) {
     return 'M$month';
   }
+
+  @override
+  String get teacherLessonAddContent => 'Add content';
+
+  @override
+  String get teacherCourseUnanswered => 'Unanswered';
+
+  @override
+  String get teacherCourseReviews => 'Reviews';
+
+  @override
+  String get teacherCourseReviewCount => 'Reviews';
+
+  @override
+  String get teacherCourseReviewEmpty => 'No reviews yet';
+
+  @override
+  String get teacherCourseMembersSearch => 'Find learner';
+
+  @override
+  String get teacherCourseLearning => 'Learning';
+
+  @override
+  String get teacherCourseCompleted => 'Completed';
+
+  @override
+  String get teacherCourseResults => 'Results & ranking';
+
+  @override
+  String get teacherCourseResultsEmpty => 'No submissions yet';
+
+  @override
+  String get teacherCourseResultsHint =>
+      'Ranking updates as submissions arrive, including during the contest.';
+
+  @override
+  String get teacherCourseAverage => 'Average';
+
+  @override
+  String get teacherCourseHighest => 'Highest';
+
+  @override
+  String get teacherCourseParticipants => 'Participants';
+
+  @override
+  String get teacherContestPhaseUpcoming => 'Upcoming';
+
+  @override
+  String get teacherContestPhaseActive => 'In progress';
+
+  @override
+  String get teacherContestPhaseEnded => 'Ended';
+
+  @override
+  String get teacherContestPhaseFinalized => 'Finalized';
+
+  @override
+  String get teacherCourseRatingFilter => 'Rating';
+
+  @override
+  String get teacherAccountTeaching => 'Teaching';
+
+  @override
+  String get teacherAccountProfessional => 'Teaching profile';
+
+  @override
+  String get teacherAccountPublicProfile => 'Public profile';
+
+  @override
+  String get teacherAccountPublicProfileSub => 'What students see';
+
+  @override
+  String get teacherAccountEarnings => 'Earnings';
+
+  @override
+  String get teacherProfessionalNeedsInfo => 'Needs more information';
+
+  @override
+  String get teacherApplicantStatusNotSent => 'Not submitted';
+
+  @override
+  String get teacherApplicantCertificateLabel => 'Certificates';
+
+  @override
+  String teacherApplicantYears(int n) {
+    return '$n years';
+  }
+
+  @override
+  String get teacherApplicantReasonTitle => 'Reason';
+
+  @override
+  String teacherEarningsMinShort(String amount) {
+    return 'Minimum withdrawal $amount';
+  }
+
+  @override
+  String get teacherEarningsTotalIn => 'total earned';
+
+  @override
+  String get teacherEarningsPaidOut => 'paid out';
+
+  @override
+  String teacherEarningsWithdrawRow(String amount) {
+    return 'Withdraw $amount';
+  }
+
+  @override
+  String teacherEarningsSentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String get teacherEarningsRecent => 'Recent transactions';
+
+  @override
+  String get teacherEarningsAll => 'All';
+
+  @override
+  String get teacherEarningsOpenRequest => 'Request in progress';
+
+  @override
+  String teacherWalletWithdrawTo(String bank) {
+    return 'Withdraw to $bank';
+  }
+
+  @override
+  String teacherWalletOrderOn(String order, String date) {
+    return 'Order $order · $date';
+  }
+
+  @override
+  String get teacherWalletHistoryTitle => 'History';
+
+  @override
+  String get teacherWalletTabTransactions => 'Transactions';
+
+  @override
+  String get teacherWalletTabWithdrawals => 'Withdrawals';
+
+  @override
+  String get teacherWalletIncomeKind => 'Course income';
+
+  @override
+  String get teacherWalletWithdrawalKind => 'Withdrawal';
+
+  @override
+  String get teacherWalletTransferIdLabel => 'Transfer ID';
+
+  @override
+  String get teacherWalletSentAt => 'Sent at';
+
+  @override
+  String get teacherWalletProcessedAt => 'Processed at';
+
+  @override
+  String get teacherWalletCourseLabel => 'Course';
+
+  @override
+  String get teacherWalletOrderLabel => 'Order';
+
+  @override
+  String get teacherWalletBuyerLabel => 'Buyer';
+
+  @override
+  String get teacherWalletReasonLabel => 'Rejection reason';
+
+  @override
+  String get teacherWalletTimeLabel => 'Time';
+
+  @override
+  String get teacherWalletCancelRequest => 'Cancel request';
+
+  @override
+  String get teacherWalletCancelled => 'Request cancelled';
+
+  @override
+  String get teacherWalletKeep => 'Keep';
+
+  @override
+  String teacherPublicYears(int n) {
+    return '$n years of experience';
+  }
+
+  @override
+  String get teacherPublicStudents => 'students';
+
+  @override
+  String get teacherPublicCourses => 'courses';
+
+  @override
+  String get teacherPublicReviews => 'reviews';
+
+  @override
+  String get teacherPublicAbout => 'About';
+
+  @override
+  String get teacherPublicCoursesTitle => 'Courses';
+
+  @override
+  String get teacherPublicReviewsTitle => 'Reviews';
+
+  @override
+  String get teacherPublicHidden =>
+      'Your profile is hidden: students only see your name and published courses.';
+
+  @override
+  String get teacherPublicEdit => 'Edit teaching profile';
+
+  @override
+  String teacherPublicCourseSub(String rating, int count) {
+    return '$rating ★ · $count students';
+  }
+
+  @override
+  String get teacherPublicFree => 'Free';
+
+  @override
+  String get teacherPublicNoCourses => 'No published courses yet';
+
+  @override
+  String get teacherPublicNoReviews => 'No reviews yet';
+
+  @override
+  String get teacherStatsTitle => 'Statistics';
+
+  @override
+  String get teacherStatsTabLive => 'Live sessions';
+
+  @override
+  String get teacherStatsTabQuiz => 'Quizzes';
+
+  @override
+  String get teacherStatsTabVideo => 'Video';
+
+  @override
+  String get teacherStatsPick => 'Choose';
+
+  @override
+  String get teacherStatsPickCourse => 'Choose a course';
+
+  @override
+  String get teacherStatsPickLesson => 'Choose a lesson';
+
+  @override
+  String get teacherStatsEmpty => 'No statistics yet';
+
+  @override
+  String get teacherStatsNoLive => 'No live sessions yet';
+
+  @override
+  String get teacherStatsNoQuiz => 'No quizzes yet';
+
+  @override
+  String get teacherStatsNoCourse => 'No courses yet';
+
+  @override
+  String get teacherStatsNoLesson => 'This course has no lessons';
+
+  @override
+  String get teacherStatsJoined => 'joined';
+
+  @override
+  String get teacherStatsPeak => 'at peak';
+
+  @override
+  String get teacherStatsAvgMinutes => 'min avg';
+
+  @override
+  String get teacherStatsMessages => 'messages';
+
+  @override
+  String get teacherStatsAttempts => 'attempts';
+
+  @override
+  String get teacherStatsAvgScore => 'avg score';
+
+  @override
+  String get teacherStatsPassed => 'passed';
+
+  @override
+  String get teacherStatsMostWrong => 'Most missed';
+
+  @override
+  String get teacherStatsAllQuestions => 'All questions';
+
+  @override
+  String teacherStatsQuestionN(int n) {
+    return 'Question $n';
+  }
+
+  @override
+  String teacherStatsWrongPct(String pct) {
+    return '$pct% wrong';
+  }
+
+  @override
+  String teacherStatsFirstTry(String pct) {
+    return '$pct% right first try';
+  }
+
+  @override
+  String get teacherStatsNoMistakes => 'No frequently missed questions';
+
+  @override
+  String get teacherStatsQuizTitle => 'Question statistics';
+
+  @override
+  String teacherStatsQuestionAttempts(int n) {
+    return '$n answers';
+  }
+
+  @override
+  String get teacherStatsRewindTitle => 'Most rewound';
+
+  @override
+  String get teacherStatsRewinds => 'rewinds';
+
+  @override
+  String get teacherStatsRewindTop => 'Rewound the most';
+
+  @override
+  String get teacherStatsRewindHint => 'Explain more';
+
+  @override
+  String get teacherLiveCameraOffNote => 'Camera is off';
+
+  @override
+  String get teacherLiveEmptyShort => 'No live sessions yet';
+
+  @override
+  String get teacherLiveEndShort => 'End';
+
+  @override
+  String get teacherLiveInRoom => 'in the room';
+
+  @override
+  String teacherLiveListTitle(String name) {
+    return 'Live · $name';
+  }
+
+  @override
+  String get teacherLiveMore => 'More actions';
+
+  @override
+  String get teacherLiveOnAir => 'On air';
+
+  @override
+  String teacherLiveRecActive(String time) {
+    return 'Recording · $time';
+  }
+
+  @override
+  String get teacherLiveRecActiveNoTime => 'Recording';
+
+  @override
+  String get teacherLiveRecAlreadyOn =>
+      'This session is already being recorded.';
+
+  @override
+  String get teacherLiveRecDate => 'Date';
+
+  @override
+  String get teacherLiveRecDuration => 'Duration';
+
+  @override
+  String get teacherLiveRecExternal => 'External link';
+
+  @override
+  String get teacherLiveRecFailed => 'Failed';
+
+  @override
+  String get teacherLiveRecJoined => 'Attended';
+
+  @override
+  String get teacherLiveRecNone => 'No recording for this session';
+
+  @override
+  String get teacherLiveRecOn => 'REC';
+
+  @override
+  String get teacherLiveRecOpenFailed => 'Couldn\'t open the recording link.';
+
+  @override
+  String teacherLiveRecPart(int n) {
+    return 'Part $n';
+  }
+
+  @override
+  String get teacherLiveRecProcessing => 'Processing';
+
+  @override
+  String get teacherLiveRecShort => 'Rec';
+
+  @override
+  String get teacherLiveRecStart => 'Start recording';
+
+  @override
+  String get teacherLiveRecStarted => 'Recording started';
+
+  @override
+  String get teacherLiveRecStop => 'Stop recording';
+
+  @override
+  String get teacherLiveRecStopped => 'Recording stopped';
+
+  @override
+  String get teacherLiveRecUnavailable =>
+      'Recording isn\'t available on this server yet.';
+
+  @override
+  String get teacherLiveReconnectingShort => 'Reconnecting';
+
+  @override
+  String get teacherLiveRecordingLink => 'Recording';
+
+  @override
+  String get teacherLiveSearchHint => 'Search';
+
+  @override
+  String get teacherLiveStartMessage =>
+      'Students in the class can join right away.';
+
+  @override
+  String get teacherLiveStartShort => 'Start';
+
+  @override
+  String get teacherLiveStartTitle => 'Start this live session?';
+
+  @override
+  String get teacherLiveStatsAvg => 'avg. watch';
+
+  @override
+  String get teacherLiveStatsMessages => 'messages';
+
+  @override
+  String get teacherLiveStatsPeak => 'peak viewers';
+
+  @override
+  String get teacherLiveStatsTitle => 'This session\'s stats';
+
+  @override
+  String get teacherLiveWatching => 'watching';
+
+  @override
+  String get teacherLiveYourCamera => 'Your camera';
+
+  @override
+  String get teacherMessagesSearch => 'Search conversations';
+
+  @override
+  String get teacherContactSearch => 'Student or parent name';
+
+  @override
+  String teacherContactParentOf(String name) {
+    return 'Parent · $name';
+  }
+
+  @override
+  String get teacherContactAllClasses => 'All classes';
+
+  @override
+  String get teacherContactBlocked => 'Blocked';
+
+  @override
+  String get teacherSettingsCourseReview => 'Course review results';
+
+  @override
+  String get teacherCourseQuizTime => 'Time';
+
+  @override
+  String get teacherCourseQuizPass => 'Passing score';
+
+  @override
+  String get teacherCourseQuizAttempts => 'Attempts';
+
+  @override
+  String get teacherCourseExerciseStatement => 'Statement';
+
+  @override
+  String get teacherCourseSettings => 'Settings';
 }

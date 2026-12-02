@@ -12979,4 +12979,482 @@ class AppLocalizationsVi extends AppLocalizations {
   String teacherClassMonthShort(String month) {
     return 'Th$month';
   }
+
+  @override
+  String get teacherLessonAddContent => 'Thêm nội dung';
+
+  @override
+  String get teacherCourseUnanswered => 'Chưa trả lời';
+
+  @override
+  String get teacherCourseReviews => 'Đánh giá';
+
+  @override
+  String get teacherCourseReviewCount => 'đánh giá';
+
+  @override
+  String get teacherCourseReviewEmpty => 'Chưa có đánh giá';
+
+  @override
+  String get teacherCourseMembersSearch => 'Tìm học viên';
+
+  @override
+  String get teacherCourseLearning => 'Đang học';
+
+  @override
+  String get teacherCourseCompleted => 'Hoàn thành';
+
+  @override
+  String get teacherCourseResults => 'Kết quả & xếp hạng';
+
+  @override
+  String get teacherCourseResultsEmpty => 'Chưa có ai nộp bài';
+
+  @override
+  String get teacherCourseResultsHint =>
+      'Xếp hạng cập nhật khi có bài nộp, kể cả lúc đang thi.';
+
+  @override
+  String get teacherCourseAverage => 'Điểm TB';
+
+  @override
+  String get teacherCourseHighest => 'Cao nhất';
+
+  @override
+  String get teacherCourseParticipants => 'Tham gia';
+
+  @override
+  String get teacherContestPhaseUpcoming => 'Sắp diễn ra';
+
+  @override
+  String get teacherContestPhaseActive => 'Đang diễn ra';
+
+  @override
+  String get teacherContestPhaseEnded => 'Đã kết thúc';
+
+  @override
+  String get teacherContestPhaseFinalized => 'Đã chốt';
+
+  @override
+  String get teacherCourseRatingFilter => 'Số sao';
+
+  @override
+  String get teacherAccountTeaching => 'Giảng dạy';
+
+  @override
+  String get teacherAccountProfessional => 'Hồ sơ giảng dạy';
+
+  @override
+  String get teacherAccountPublicProfile => 'Hồ sơ công khai';
+
+  @override
+  String get teacherAccountPublicProfileSub => 'Học viên thấy gì';
+
+  @override
+  String get teacherAccountEarnings => 'Thu nhập';
+
+  @override
+  String get teacherProfessionalNeedsInfo => 'Cần bổ sung';
+
+  @override
+  String get teacherApplicantStatusNotSent => 'Chưa gửi';
+
+  @override
+  String get teacherApplicantCertificateLabel => 'Chứng chỉ';
+
+  @override
+  String teacherApplicantYears(int n) {
+    return '$n năm';
+  }
+
+  @override
+  String get teacherApplicantReasonTitle => 'Lý do';
+
+  @override
+  String teacherEarningsMinShort(String amount) {
+    return 'Tối thiểu rút $amount';
+  }
+
+  @override
+  String get teacherEarningsTotalIn => 'tổng thu';
+
+  @override
+  String get teacherEarningsPaidOut => 'đã chi trả';
+
+  @override
+  String teacherEarningsWithdrawRow(String amount) {
+    return 'Rút $amount';
+  }
+
+  @override
+  String teacherEarningsSentOn(String date) {
+    return 'Gửi $date';
+  }
+
+  @override
+  String get teacherEarningsRecent => 'Giao dịch gần đây';
+
+  @override
+  String get teacherEarningsAll => 'Tất cả';
+
+  @override
+  String get teacherEarningsOpenRequest => 'Có yêu cầu đang xử lý';
+
+  @override
+  String teacherWalletWithdrawTo(String bank) {
+    return 'Rút về $bank';
+  }
+
+  @override
+  String teacherWalletOrderOn(String order, String date) {
+    return 'Đơn $order · $date';
+  }
+
+  @override
+  String get teacherWalletHistoryTitle => 'Lịch sử';
+
+  @override
+  String get teacherWalletTabTransactions => 'Giao dịch';
+
+  @override
+  String get teacherWalletTabWithdrawals => 'Rút tiền';
+
+  @override
+  String get teacherWalletIncomeKind => 'Thu nhập khoá học';
+
+  @override
+  String get teacherWalletWithdrawalKind => 'Rút tiền';
+
+  @override
+  String get teacherWalletTransferIdLabel => 'Mã chuyển khoản';
+
+  @override
+  String get teacherWalletSentAt => 'Gửi lúc';
+
+  @override
+  String get teacherWalletProcessedAt => 'Xử lý lúc';
+
+  @override
+  String get teacherWalletCourseLabel => 'Khoá học';
+
+  @override
+  String get teacherWalletOrderLabel => 'Đơn hàng';
+
+  @override
+  String get teacherWalletBuyerLabel => 'Người mua';
+
+  @override
+  String get teacherWalletReasonLabel => 'Lý do từ chối';
+
+  @override
+  String get teacherWalletTimeLabel => 'Thời gian';
+
+  @override
+  String get teacherWalletCancelRequest => 'Huỷ yêu cầu';
+
+  @override
+  String get teacherWalletCancelled => 'Đã huỷ yêu cầu';
+
+  @override
+  String get teacherWalletKeep => 'Giữ lại';
+
+  @override
+  String teacherPublicYears(int n) {
+    return '$n năm kinh nghiệm';
+  }
+
+  @override
+  String get teacherPublicStudents => 'học viên';
+
+  @override
+  String get teacherPublicCourses => 'khoá';
+
+  @override
+  String get teacherPublicReviews => 'đánh giá';
+
+  @override
+  String get teacherPublicAbout => 'Giới thiệu';
+
+  @override
+  String get teacherPublicCoursesTitle => 'Khoá học';
+
+  @override
+  String get teacherPublicReviewsTitle => 'Đánh giá';
+
+  @override
+  String get teacherPublicHidden =>
+      'Hồ sơ đang ẩn: học viên chỉ thấy tên và khoá đã xuất bản.';
+
+  @override
+  String get teacherPublicEdit => 'Sửa hồ sơ giảng dạy';
+
+  @override
+  String teacherPublicCourseSub(String rating, int count) {
+    return '$rating ★ · $count học viên';
+  }
+
+  @override
+  String get teacherPublicFree => 'Miễn phí';
+
+  @override
+  String get teacherPublicNoCourses => 'Chưa có khoá đã xuất bản';
+
+  @override
+  String get teacherPublicNoReviews => 'Chưa có đánh giá';
+
+  @override
+  String get teacherStatsTitle => 'Thống kê';
+
+  @override
+  String get teacherStatsTabLive => 'Buổi live';
+
+  @override
+  String get teacherStatsTabQuiz => 'Bài kiểm tra';
+
+  @override
+  String get teacherStatsTabVideo => 'Video';
+
+  @override
+  String get teacherStatsPick => 'Chọn';
+
+  @override
+  String get teacherStatsPickCourse => 'Chọn khoá học';
+
+  @override
+  String get teacherStatsPickLesson => 'Chọn bài học';
+
+  @override
+  String get teacherStatsEmpty => 'Chưa có dữ liệu thống kê';
+
+  @override
+  String get teacherStatsNoLive => 'Chưa có buổi live';
+
+  @override
+  String get teacherStatsNoQuiz => 'Chưa có bài kiểm tra';
+
+  @override
+  String get teacherStatsNoCourse => 'Chưa có khoá học';
+
+  @override
+  String get teacherStatsNoLesson => 'Khoá chưa có bài học';
+
+  @override
+  String get teacherStatsJoined => 'đã vào';
+
+  @override
+  String get teacherStatsPeak => 'cao nhất';
+
+  @override
+  String get teacherStatsAvgMinutes => 'phút TB';
+
+  @override
+  String get teacherStatsMessages => 'tin nhắn';
+
+  @override
+  String get teacherStatsAttempts => 'lượt làm';
+
+  @override
+  String get teacherStatsAvgScore => 'điểm TB';
+
+  @override
+  String get teacherStatsPassed => 'đạt';
+
+  @override
+  String get teacherStatsMostWrong => 'Câu sai nhiều';
+
+  @override
+  String get teacherStatsAllQuestions => 'Tất cả câu';
+
+  @override
+  String teacherStatsQuestionN(int n) {
+    return 'Câu $n';
+  }
+
+  @override
+  String teacherStatsWrongPct(String pct) {
+    return '$pct% sai';
+  }
+
+  @override
+  String teacherStatsFirstTry(String pct) {
+    return '$pct% đúng lần đầu';
+  }
+
+  @override
+  String get teacherStatsNoMistakes => 'Chưa có câu sai nhiều';
+
+  @override
+  String get teacherStatsQuizTitle => 'Thống kê câu hỏi';
+
+  @override
+  String teacherStatsQuestionAttempts(int n) {
+    return '$n lượt trả lời';
+  }
+
+  @override
+  String get teacherStatsRewindTitle => 'Đoạn hay tua lại';
+
+  @override
+  String get teacherStatsRewinds => 'lượt tua lại';
+
+  @override
+  String get teacherStatsRewindTop => 'Tua lại nhiều nhất';
+
+  @override
+  String get teacherStatsRewindHint => 'Nên giải thích thêm';
+
+  @override
+  String get teacherLiveCameraOffNote => 'Camera đang tắt';
+
+  @override
+  String get teacherLiveEmptyShort => 'Chưa có buổi live';
+
+  @override
+  String get teacherLiveEndShort => 'Kết thúc';
+
+  @override
+  String get teacherLiveInRoom => 'đang trong phòng';
+
+  @override
+  String teacherLiveListTitle(String name) {
+    return 'Live · $name';
+  }
+
+  @override
+  String get teacherLiveMore => 'Thao tác khác';
+
+  @override
+  String get teacherLiveOnAir => 'Đang phát';
+
+  @override
+  String teacherLiveRecActive(String time) {
+    return 'Đang ghi hình · $time';
+  }
+
+  @override
+  String get teacherLiveRecActiveNoTime => 'Đang ghi hình';
+
+  @override
+  String get teacherLiveRecAlreadyOn => 'Buổi này đang được ghi hình.';
+
+  @override
+  String get teacherLiveRecDate => 'Ngày';
+
+  @override
+  String get teacherLiveRecDuration => 'Thời lượng';
+
+  @override
+  String get teacherLiveRecExternal => 'Liên kết ngoài';
+
+  @override
+  String get teacherLiveRecFailed => 'Ghi lỗi';
+
+  @override
+  String get teacherLiveRecJoined => 'Tham gia';
+
+  @override
+  String get teacherLiveRecNone => 'Buổi này chưa có bản ghi';
+
+  @override
+  String get teacherLiveRecOn => 'REC';
+
+  @override
+  String get teacherLiveRecOpenFailed => 'Không mở được liên kết bản ghi.';
+
+  @override
+  String teacherLiveRecPart(int n) {
+    return 'Phần $n';
+  }
+
+  @override
+  String get teacherLiveRecProcessing => 'Đang xử lý';
+
+  @override
+  String get teacherLiveRecShort => 'Ghi';
+
+  @override
+  String get teacherLiveRecStart => 'Bắt đầu ghi hình';
+
+  @override
+  String get teacherLiveRecStarted => 'Đã bắt đầu ghi hình';
+
+  @override
+  String get teacherLiveRecStop => 'Dừng ghi hình';
+
+  @override
+  String get teacherLiveRecStopped => 'Đã dừng ghi hình';
+
+  @override
+  String get teacherLiveRecUnavailable => 'Máy chủ chưa hỗ trợ ghi hình.';
+
+  @override
+  String get teacherLiveReconnectingShort => 'Đang kết nối lại';
+
+  @override
+  String get teacherLiveRecordingLink => 'Bản ghi';
+
+  @override
+  String get teacherLiveSearchHint => 'Tìm';
+
+  @override
+  String get teacherLiveStartMessage => 'Học sinh trong lớp có thể vào ngay.';
+
+  @override
+  String get teacherLiveStartShort => 'Bắt đầu';
+
+  @override
+  String get teacherLiveStartTitle => 'Bắt đầu buổi live?';
+
+  @override
+  String get teacherLiveStatsAvg => 'xem trung bình';
+
+  @override
+  String get teacherLiveStatsMessages => 'tin nhắn';
+
+  @override
+  String get teacherLiveStatsPeak => 'xem cùng lúc';
+
+  @override
+  String get teacherLiveStatsTitle => 'Thống kê buổi này';
+
+  @override
+  String get teacherLiveWatching => 'đang xem';
+
+  @override
+  String get teacherLiveYourCamera => 'Camera của bạn';
+
+  @override
+  String get teacherMessagesSearch => 'Tìm cuộc trò chuyện';
+
+  @override
+  String get teacherContactSearch => 'Tên học sinh, phụ huynh';
+
+  @override
+  String teacherContactParentOf(String name) {
+    return 'Phụ huynh · $name';
+  }
+
+  @override
+  String get teacherContactAllClasses => 'Tất cả lớp';
+
+  @override
+  String get teacherContactBlocked => 'Đã chặn';
+
+  @override
+  String get teacherSettingsCourseReview => 'Kết quả duyệt khoá học';
+
+  @override
+  String get teacherCourseQuizTime => 'Thời gian';
+
+  @override
+  String get teacherCourseQuizPass => 'Điểm đạt';
+
+  @override
+  String get teacherCourseQuizAttempts => 'Số lần làm';
+
+  @override
+  String get teacherCourseExerciseStatement => 'Đề bài';
+
+  @override
+  String get teacherCourseSettings => 'Cài đặt';
 }

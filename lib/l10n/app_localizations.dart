@@ -22930,6 +22930,894 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'M{month}'**
   String teacherClassMonthShort(String month);
+
+  /// No description provided for @teacherLessonAddContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add content'**
+  String get teacherLessonAddContent;
+
+  /// No description provided for @teacherCourseUnanswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Unanswered'**
+  String get teacherCourseUnanswered;
+
+  /// No description provided for @teacherCourseReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get teacherCourseReviews;
+
+  /// No description provided for @teacherCourseReviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get teacherCourseReviewCount;
+
+  /// No description provided for @teacherCourseReviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get teacherCourseReviewEmpty;
+
+  /// No description provided for @teacherCourseMembersSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find learner'**
+  String get teacherCourseMembersSearch;
+
+  /// No description provided for @teacherCourseLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get teacherCourseLearning;
+
+  /// No description provided for @teacherCourseCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get teacherCourseCompleted;
+
+  /// No description provided for @teacherCourseResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results & ranking'**
+  String get teacherCourseResults;
+
+  /// No description provided for @teacherCourseResultsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No submissions yet'**
+  String get teacherCourseResultsEmpty;
+
+  /// No description provided for @teacherCourseResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking updates as submissions arrive, including during the contest.'**
+  String get teacherCourseResultsHint;
+
+  /// No description provided for @teacherCourseAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get teacherCourseAverage;
+
+  /// No description provided for @teacherCourseHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get teacherCourseHighest;
+
+  /// No description provided for @teacherCourseParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'Participants'**
+  String get teacherCourseParticipants;
+
+  /// No description provided for @teacherContestPhaseUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get teacherContestPhaseUpcoming;
+
+  /// No description provided for @teacherContestPhaseActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get teacherContestPhaseActive;
+
+  /// No description provided for @teacherContestPhaseEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get teacherContestPhaseEnded;
+
+  /// No description provided for @teacherContestPhaseFinalized.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalized'**
+  String get teacherContestPhaseFinalized;
+
+  /// No description provided for @teacherCourseRatingFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get teacherCourseRatingFilter;
+
+  /// No description provided for @teacherAccountTeaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching'**
+  String get teacherAccountTeaching;
+
+  /// No description provided for @teacherAccountProfessional.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching profile'**
+  String get teacherAccountProfessional;
+
+  /// No description provided for @teacherAccountPublicProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Public profile'**
+  String get teacherAccountPublicProfile;
+
+  /// No description provided for @teacherAccountPublicProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What students see'**
+  String get teacherAccountPublicProfileSub;
+
+  /// No description provided for @teacherAccountEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get teacherAccountEarnings;
+
+  /// No description provided for @teacherProfessionalNeedsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs more information'**
+  String get teacherProfessionalNeedsInfo;
+
+  /// No description provided for @teacherApplicantStatusNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get teacherApplicantStatusNotSent;
+
+  /// No description provided for @teacherApplicantCertificateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get teacherApplicantCertificateLabel;
+
+  /// No description provided for @teacherApplicantYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} years'**
+  String teacherApplicantYears(int n);
+
+  /// No description provided for @teacherApplicantReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get teacherApplicantReasonTitle;
+
+  /// No description provided for @teacherEarningsMinShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum withdrawal {amount}'**
+  String teacherEarningsMinShort(String amount);
+
+  /// No description provided for @teacherEarningsTotalIn.
+  ///
+  /// In en, this message translates to:
+  /// **'total earned'**
+  String get teacherEarningsTotalIn;
+
+  /// No description provided for @teacherEarningsPaidOut.
+  ///
+  /// In en, this message translates to:
+  /// **'paid out'**
+  String get teacherEarningsPaidOut;
+
+  /// No description provided for @teacherEarningsWithdrawRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw {amount}'**
+  String teacherEarningsWithdrawRow(String amount);
+
+  /// No description provided for @teacherEarningsSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String teacherEarningsSentOn(String date);
+
+  /// No description provided for @teacherEarningsRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent transactions'**
+  String get teacherEarningsRecent;
+
+  /// No description provided for @teacherEarningsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get teacherEarningsAll;
+
+  /// No description provided for @teacherEarningsOpenRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request in progress'**
+  String get teacherEarningsOpenRequest;
+
+  /// No description provided for @teacherWalletWithdrawTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw to {bank}'**
+  String teacherWalletWithdrawTo(String bank);
+
+  /// No description provided for @teacherWalletOrderOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {order} · {date}'**
+  String teacherWalletOrderOn(String order, String date);
+
+  /// No description provided for @teacherWalletHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get teacherWalletHistoryTitle;
+
+  /// No description provided for @teacherWalletTabTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get teacherWalletTabTransactions;
+
+  /// No description provided for @teacherWalletTabWithdrawals.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawals'**
+  String get teacherWalletTabWithdrawals;
+
+  /// No description provided for @teacherWalletIncomeKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Course income'**
+  String get teacherWalletIncomeKind;
+
+  /// No description provided for @teacherWalletWithdrawalKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get teacherWalletWithdrawalKind;
+
+  /// No description provided for @teacherWalletTransferIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer ID'**
+  String get teacherWalletTransferIdLabel;
+
+  /// No description provided for @teacherWalletSentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent at'**
+  String get teacherWalletSentAt;
+
+  /// No description provided for @teacherWalletProcessedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed at'**
+  String get teacherWalletProcessedAt;
+
+  /// No description provided for @teacherWalletCourseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get teacherWalletCourseLabel;
+
+  /// No description provided for @teacherWalletOrderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get teacherWalletOrderLabel;
+
+  /// No description provided for @teacherWalletBuyerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get teacherWalletBuyerLabel;
+
+  /// No description provided for @teacherWalletReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection reason'**
+  String get teacherWalletReasonLabel;
+
+  /// No description provided for @teacherWalletTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get teacherWalletTimeLabel;
+
+  /// No description provided for @teacherWalletCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get teacherWalletCancelRequest;
+
+  /// No description provided for @teacherWalletCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get teacherWalletCancelled;
+
+  /// No description provided for @teacherWalletKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get teacherWalletKeep;
+
+  /// No description provided for @teacherPublicYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} years of experience'**
+  String teacherPublicYears(int n);
+
+  /// No description provided for @teacherPublicStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'students'**
+  String get teacherPublicStudents;
+
+  /// No description provided for @teacherPublicCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'courses'**
+  String get teacherPublicCourses;
+
+  /// No description provided for @teacherPublicReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'reviews'**
+  String get teacherPublicReviews;
+
+  /// No description provided for @teacherPublicAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get teacherPublicAbout;
+
+  /// No description provided for @teacherPublicCoursesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get teacherPublicCoursesTitle;
+
+  /// No description provided for @teacherPublicReviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get teacherPublicReviewsTitle;
+
+  /// No description provided for @teacherPublicHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is hidden: students only see your name and published courses.'**
+  String get teacherPublicHidden;
+
+  /// No description provided for @teacherPublicEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit teaching profile'**
+  String get teacherPublicEdit;
+
+  /// No description provided for @teacherPublicCourseSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} ★ · {count} students'**
+  String teacherPublicCourseSub(String rating, int count);
+
+  /// No description provided for @teacherPublicFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get teacherPublicFree;
+
+  /// No description provided for @teacherPublicNoCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No published courses yet'**
+  String get teacherPublicNoCourses;
+
+  /// No description provided for @teacherPublicNoReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get teacherPublicNoReviews;
+
+  /// No description provided for @teacherStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get teacherStatsTitle;
+
+  /// No description provided for @teacherStatsTabLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live sessions'**
+  String get teacherStatsTabLive;
+
+  /// No description provided for @teacherStatsTabQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes'**
+  String get teacherStatsTabQuiz;
+
+  /// No description provided for @teacherStatsTabVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get teacherStatsTabVideo;
+
+  /// No description provided for @teacherStatsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get teacherStatsPick;
+
+  /// No description provided for @teacherStatsPickCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a course'**
+  String get teacherStatsPickCourse;
+
+  /// No description provided for @teacherStatsPickLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a lesson'**
+  String get teacherStatsPickLesson;
+
+  /// No description provided for @teacherStatsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No statistics yet'**
+  String get teacherStatsEmpty;
+
+  /// No description provided for @teacherStatsNoLive.
+  ///
+  /// In en, this message translates to:
+  /// **'No live sessions yet'**
+  String get teacherStatsNoLive;
+
+  /// No description provided for @teacherStatsNoQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'No quizzes yet'**
+  String get teacherStatsNoQuiz;
+
+  /// No description provided for @teacherStatsNoCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet'**
+  String get teacherStatsNoCourse;
+
+  /// No description provided for @teacherStatsNoLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'This course has no lessons'**
+  String get teacherStatsNoLesson;
+
+  /// No description provided for @teacherStatsJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'joined'**
+  String get teacherStatsJoined;
+
+  /// No description provided for @teacherStatsPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'at peak'**
+  String get teacherStatsPeak;
+
+  /// No description provided for @teacherStatsAvgMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min avg'**
+  String get teacherStatsAvgMinutes;
+
+  /// No description provided for @teacherStatsMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get teacherStatsMessages;
+
+  /// No description provided for @teacherStatsAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'attempts'**
+  String get teacherStatsAttempts;
+
+  /// No description provided for @teacherStatsAvgScore.
+  ///
+  /// In en, this message translates to:
+  /// **'avg score'**
+  String get teacherStatsAvgScore;
+
+  /// No description provided for @teacherStatsPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'passed'**
+  String get teacherStatsPassed;
+
+  /// No description provided for @teacherStatsMostWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Most missed'**
+  String get teacherStatsMostWrong;
+
+  /// No description provided for @teacherStatsAllQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'All questions'**
+  String get teacherStatsAllQuestions;
+
+  /// No description provided for @teacherStatsQuestionN.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n}'**
+  String teacherStatsQuestionN(int n);
+
+  /// No description provided for @teacherStatsWrongPct.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% wrong'**
+  String teacherStatsWrongPct(String pct);
+
+  /// No description provided for @teacherStatsFirstTry.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% right first try'**
+  String teacherStatsFirstTry(String pct);
+
+  /// No description provided for @teacherStatsNoMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No frequently missed questions'**
+  String get teacherStatsNoMistakes;
+
+  /// No description provided for @teacherStatsQuizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Question statistics'**
+  String get teacherStatsQuizTitle;
+
+  /// No description provided for @teacherStatsQuestionAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} answers'**
+  String teacherStatsQuestionAttempts(int n);
+
+  /// No description provided for @teacherStatsRewindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Most rewound'**
+  String get teacherStatsRewindTitle;
+
+  /// No description provided for @teacherStatsRewinds.
+  ///
+  /// In en, this message translates to:
+  /// **'rewinds'**
+  String get teacherStatsRewinds;
+
+  /// No description provided for @teacherStatsRewindTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewound the most'**
+  String get teacherStatsRewindTop;
+
+  /// No description provided for @teacherStatsRewindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain more'**
+  String get teacherStatsRewindHint;
+
+  /// No description provided for @teacherLiveCameraOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera is off'**
+  String get teacherLiveCameraOffNote;
+
+  /// No description provided for @teacherLiveEmptyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No live sessions yet'**
+  String get teacherLiveEmptyShort;
+
+  /// No description provided for @teacherLiveEndShort.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get teacherLiveEndShort;
+
+  /// No description provided for @teacherLiveInRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'in the room'**
+  String get teacherLiveInRoom;
+
+  /// No description provided for @teacherLiveListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live · {name}'**
+  String teacherLiveListTitle(String name);
+
+  /// No description provided for @teacherLiveMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get teacherLiveMore;
+
+  /// No description provided for @teacherLiveOnAir.
+  ///
+  /// In en, this message translates to:
+  /// **'On air'**
+  String get teacherLiveOnAir;
+
+  /// No description provided for @teacherLiveRecActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording · {time}'**
+  String teacherLiveRecActive(String time);
+
+  /// No description provided for @teacherLiveRecActiveNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get teacherLiveRecActiveNoTime;
+
+  /// No description provided for @teacherLiveRecAlreadyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'This session is already being recorded.'**
+  String get teacherLiveRecAlreadyOn;
+
+  /// No description provided for @teacherLiveRecDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get teacherLiveRecDate;
+
+  /// No description provided for @teacherLiveRecDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get teacherLiveRecDuration;
+
+  /// No description provided for @teacherLiveRecExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'External link'**
+  String get teacherLiveRecExternal;
+
+  /// No description provided for @teacherLiveRecFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get teacherLiveRecFailed;
+
+  /// No description provided for @teacherLiveRecJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Attended'**
+  String get teacherLiveRecJoined;
+
+  /// No description provided for @teacherLiveRecNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No recording for this session'**
+  String get teacherLiveRecNone;
+
+  /// No description provided for @teacherLiveRecOn.
+  ///
+  /// In en, this message translates to:
+  /// **'REC'**
+  String get teacherLiveRecOn;
+
+  /// No description provided for @teacherLiveRecOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the recording link.'**
+  String get teacherLiveRecOpenFailed;
+
+  /// No description provided for @teacherLiveRecPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {n}'**
+  String teacherLiveRecPart(int n);
+
+  /// No description provided for @teacherLiveRecProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get teacherLiveRecProcessing;
+
+  /// No description provided for @teacherLiveRecShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Rec'**
+  String get teacherLiveRecShort;
+
+  /// No description provided for @teacherLiveRecStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get teacherLiveRecStart;
+
+  /// No description provided for @teacherLiveRecStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording started'**
+  String get teacherLiveRecStarted;
+
+  /// No description provided for @teacherLiveRecStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get teacherLiveRecStop;
+
+  /// No description provided for @teacherLiveRecStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped'**
+  String get teacherLiveRecStopped;
+
+  /// No description provided for @teacherLiveRecUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording isn\'t available on this server yet.'**
+  String get teacherLiveRecUnavailable;
+
+  /// No description provided for @teacherLiveReconnectingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get teacherLiveReconnectingShort;
+
+  /// No description provided for @teacherLiveRecordingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get teacherLiveRecordingLink;
+
+  /// No description provided for @teacherLiveSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get teacherLiveSearchHint;
+
+  /// No description provided for @teacherLiveStartMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Students in the class can join right away.'**
+  String get teacherLiveStartMessage;
+
+  /// No description provided for @teacherLiveStartShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get teacherLiveStartShort;
+
+  /// No description provided for @teacherLiveStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this live session?'**
+  String get teacherLiveStartTitle;
+
+  /// No description provided for @teacherLiveStatsAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'avg. watch'**
+  String get teacherLiveStatsAvg;
+
+  /// No description provided for @teacherLiveStatsMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get teacherLiveStatsMessages;
+
+  /// No description provided for @teacherLiveStatsPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'peak viewers'**
+  String get teacherLiveStatsPeak;
+
+  /// No description provided for @teacherLiveStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This session\'s stats'**
+  String get teacherLiveStatsTitle;
+
+  /// No description provided for @teacherLiveWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'watching'**
+  String get teacherLiveWatching;
+
+  /// No description provided for @teacherLiveYourCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera'**
+  String get teacherLiveYourCamera;
+
+  /// No description provided for @teacherMessagesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search conversations'**
+  String get teacherMessagesSearch;
+
+  /// No description provided for @teacherContactSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Student or parent name'**
+  String get teacherContactSearch;
+
+  /// No description provided for @teacherContactParentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent · {name}'**
+  String teacherContactParentOf(String name);
+
+  /// No description provided for @teacherContactAllClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get teacherContactAllClasses;
+
+  /// No description provided for @teacherContactBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get teacherContactBlocked;
+
+  /// No description provided for @teacherSettingsCourseReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Course review results'**
+  String get teacherSettingsCourseReview;
+
+  /// No description provided for @teacherCourseQuizTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get teacherCourseQuizTime;
+
+  /// No description provided for @teacherCourseQuizPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Passing score'**
+  String get teacherCourseQuizPass;
+
+  /// No description provided for @teacherCourseQuizAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get teacherCourseQuizAttempts;
+
+  /// No description provided for @teacherCourseExerciseStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get teacherCourseExerciseStatement;
+
+  /// No description provided for @teacherCourseSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get teacherCourseSettings;
 }
 
 class _AppLocalizationsDelegate
