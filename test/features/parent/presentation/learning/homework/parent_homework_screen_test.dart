@@ -8,8 +8,6 @@ import 'package:study/features/parent/data/models/parent_homework_mapper.dart';
 import 'package:study/features/parent/data/models/parent_homework_model.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
-import 'package:study/features/parent/presentation/learning/homework/widgets/homework_empty_all_clear_card.dart';
-import 'package:study/features/parent/presentation/learning/homework/widgets/homework_filter_bar.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 
 class _Repo extends Mock implements ParentLearningRepository {}
@@ -26,20 +24,13 @@ Widget _app(Widget child, {Locale locale = const Locale('vi')}) => MaterialApp(
 ParentHomeworkListData _complete(List<ParentHomeworkItem> items) =>
     ParentHomeworkListData(items: items, totalCount: items.length);
 
-// Tab nằm trong filter bar cuộn ngang, có thể ngoài màn hình
-Future<void> _openOverdueTab(WidgetTester tester) async {
-  final tab = find.text('Quá hạn (0)');
-  await tester.scrollUntilVisible(
-    tab,
-    100,
-    scrollable: find.descendant(
-      of: find.byType(HomeworkFilterBar),
-      matching: find.byType(Scrollable),
-    ),
-  );
-  await tester.tap(tab);
+Future<void> _openTab(WidgetTester tester, String label) async {
+  await tester.tap(find.widgetWithText(ChoiceChip, label));
   await tester.pumpAndSettle();
 }
+
+Future<void> _openOverdueTab(WidgetTester tester) =>
+    _openTab(tester, 'Quá hạn');
 
 void main() {
   final now = DateTime.now();
@@ -105,7 +96,7 @@ void main() {
   });
 
   group('ParentHomeworkScreen', () {
-    testWidgets('should show real due labels and filter urgent items', (
+    testWidgets('should show real due labels and filter items to submit', (
       tester,
     ) async {
       final urgent = ParentHomeworkMapper.fromAssignmentJson({
@@ -138,27 +129,21 @@ void main() {
       expect(find.text('Chưa có hạn nộp'), findsWidgets);
       expect(find.text('Còn 4 ngày'), findsWidgets);
 
-      // Chỉ bài còn ≤ 24h và chưa nộp mới là "Cần nộp gấp"
-      final urgentTab = find.text('Cần nộp gấp (1)');
-      await tester.scrollUntilVisible(
-        urgentTab,
-        100,
-        scrollable: find.descendant(
-          of: find.byType(HomeworkFilterBar),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      await tester.tap(urgentTab);
-      await tester.pumpAndSettle();
+      // "Cần nộp" = chưa nộp và chưa quá hạn (gồm bài sắp hạn)
+      await _openTab(tester, 'Cần nộp');
 
-      expect(find.text('Bài gấp'), findsWidgets);
-      expect(find.text('Bài tập Python 1'), findsNothing);
+      expect(find.text('Bài gấp'), findsOneWidget);
+      expect(find.text('Bài tập Python 1'), findsOneWidget);
       expect(find.text('Bài trễ'), findsNothing);
       expect(find.text('Đồ án cuối kỳ'), findsNothing);
 
+      // "Đã nộp" = có bài nộp
+      await _openTab(tester, 'Đã nộp');
+      expect(find.text('Đồ án cuối kỳ'), findsOneWidget);
+      expect(find.text('Bài gấp'), findsNothing);
+
       // Tab quá hạn hiện số ngày quá hạn thật
-      await tester.tap(find.text('Quá hạn (1)'));
-      await tester.pumpAndSettle();
+      await _openOverdueTab(tester);
       expect(find.text('Bài trễ'), findsOneWidget);
       expect(find.text('Quá hạn 2 ngày'), findsOneWidget);
       expect(find.text('Bài tập Python 1'), findsNothing);
@@ -190,9 +175,12 @@ void main() {
       // Đề + GV chỉ có ở route detail, không có trong list
       expect(find.text('Viết ứng dụng ghi chú'), findsOneWidget);
       expect(find.textContaining('Cô Hoa'), findsOneWidget);
-      // Không còn CTA giả ở detail
-      expect(find.text('Nhắn giáo viên'), findsNothing);
-      expect(find.text('Nhắc con nộp'), findsNothing);
+      // Đáy: nhắc con (sao chép lời nhắn thật) + nhắn giáo viên (danh bạ GV)
+      expect(find.byKey(const Key('parent_homework_remind')), findsOneWidget);
+      expect(
+        find.byKey(const Key('parent_homework_message_teacher')),
+        findsOneWidget,
+      );
       // Detail gọi route /assignments/:id, không tìm lại trong list
       verify(
         () => repo.getHomeworkDetail('asg-2', childId: _childId),
@@ -260,8 +248,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Homework'), findsOneWidget);
-      expect(find.text('Not submitted'), findsWidgets);
-      expect(find.text('Submitted, not passed'), findsOneWidget);
+      // Trạng thái nộp nằm ở dòng phụ "lớp · trạng thái"
+      expect(find.text('Not submitted'), findsOneWidget);
+      expect(
+        find.text('Lớp Lập trình · Submitted, not passed'),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('Showing 2/10001 assignments.'),
         findsOneWidget,
@@ -273,7 +265,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Assignment details'), findsOneWidget);
-      expect(find.text('Submitted, not passed'), findsWidgets);
+      expect(find.text('Submitted, not passed'), findsOneWidget);
       expect(find.text('Chi tiết bài tập'), findsNothing);
     });
 
@@ -314,7 +306,6 @@ void main() {
         await tester.pumpAndSettle();
         await _openOverdueTab(tester);
 
-        expect(find.byType(HomeworkEmptyAllClearCard), findsNothing);
         expect(find.text('Không có bài tập nào quá hạn'), findsNothing);
         expect(
           find.text('Chưa thấy bài quá hạn trong phần đã tải'),
@@ -338,7 +329,7 @@ void main() {
       await tester.pumpAndSettle();
       await _openOverdueTab(tester);
 
-      expect(find.byType(HomeworkEmptyAllClearCard), findsOneWidget);
+      expect(find.text('Không có bài tập nào quá hạn'), findsOneWidget);
       expect(
         find.text('Chưa thấy bài quá hạn trong phần đã tải'),
         findsNothing,
