@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_members.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
-import '../../../data/teacher_api.dart';
-import '../../widgets/teacher_widgets.dart';
-import 'teacher_assignment_screen.dart';
-import 'teacher_gradebook_screen.dart';
-import 'tool_form.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
+/// Legacy: màn Công cụ lớp cũ, đã gộp vào TeacherClassScreen; giữ cho test quyền.
 class TeacherClassToolsScreen extends StatelessWidget {
   const TeacherClassToolsScreen({
     super.key,
@@ -102,8 +108,10 @@ class TeacherClassToolsScreen extends StatelessWidget {
   }
 }
 
+/// Danh sách thành viên lớp (học sinh / giáo viên), thêm qua sheet, xoá qua sheet xác nhận.
 class TeacherClassPeopleScreen extends StatefulWidget {
   const TeacherClassPeopleScreen({
+    super.key,
     required this.api,
     required this.classId,
     required this.teachers,
@@ -119,71 +127,18 @@ class TeacherClassPeopleScreen extends StatefulWidget {
 
 class _TeacherClassPeopleScreenState extends State<TeacherClassPeopleScreen> {
   int revision = 0;
-  bool busy = false;
   String get kind => widget.teachers ? 'teachers' : 'students';
+
   Future<void> add() async {
-    final l10n = AppLocalizations.of(context)!;
-    final roleLabel = l10n.teacherPeopleFieldRole;
-    final keywordLabel = l10n.teacherPeopleFieldKeyword;
-    final saved = await teacherToolForm(
-      context,
-      title: widget.teachers
-          ? l10n.teacherPeopleFindTeacher
-          : l10n.teacherPeopleFindStudent,
-      choices: {
-        roleLabel: {
-          'primary': l10n.teacherRolePrimary,
-          'assistant': l10n.teacherRoleAssistant,
-        },
-      },
-      fields: {keywordLabel: '', if (widget.teachers) roleLabel: 'assistant'},
-      validate: (v) => v[keywordLabel]!.isEmpty
-          ? l10n.teacherPeopleKeywordRequired
-          : widget.teachers && !['primary', 'assistant'].contains(v[roleLabel])
-          ? l10n.teacherPeopleRoleInvalid
-          : null,
-      save: (v) async {
-        final rows = await toolPages(
-          widget.api,
-          '/classes/${widget.classId}/${widget.teachers ? 'assignable-teachers' : 'enrollable-students'}',
-          keys: [kind],
-          query: {'keyword': v[keywordLabel]},
-        );
-        if (!mounted) return;
-        final selected = await showDialog<Map<String, dynamic>>(
-          context: context,
-          builder: (context) => SimpleDialog(
-            title: Text(l10n.teacherPeopleChoose),
-            children: rows.isEmpty
-                ? [
-                    Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(l10n.teacherPeopleNoMatch),
-                    ),
-                  ]
-                : rows
-                      .map(
-                        (r) => SimpleDialogOption(
-                          onPressed: () => Navigator.pop(context, r),
-                          child: Text(
-                            '${r['full_name'] ?? r['user_name'] ?? r['id']}',
-                          ),
-                        ),
-                      )
-                      .toList(),
-          ),
-        );
-        if (selected == null) throw StateError(l10n.teacherPeopleNotChosen);
-        await widget.api.post(
-          '/classes/${widget.classId}/$kind',
-          data: {
-            widget.teachers ? 'teacher_id' : 'student_id': selected['id'],
-            if (widget.teachers) 'role': v[roleLabel],
-          },
-        );
-      },
-    );
-    if (saved && mounted) setState(() => revision++);
+    if (await teacherAddMemberSheet(
+          context,
+          api: widget.api,
+          classId: widget.classId,
+          teachers: widget.teachers,
+        ) &&
+        mounted) {
+      setState(() => revision++);
+    }
   }
 
   @override
@@ -199,72 +154,73 @@ class _TeacherClassPeopleScreenState extends State<TeacherClassPeopleScreen> {
         actions: [
           if (widget.canWrite)
             IconButton(
-              onPressed: busy ? null : add,
+              onPressed: add,
               tooltip: l10n.teacherPeopleAddMember,
-              icon: const Icon(Icons.person_add),
+              icon: const Icon(Icons.person_add_alt_outlined),
             ),
         ],
       ),
       body: TeacherAsyncView<List<Map<String, dynamic>>>(
-        key: ValueKey(revision),
+        refreshToken: revision,
         load: () => toolPages(
           widget.api,
           '/classes/${widget.classId}/$kind',
           keys: [kind],
         ),
         builder: (context, rows) => rows.isEmpty
-            ? Center(child: Text(l10n.teacherPeopleEmpty))
-            : ListView.separated(
-                itemCount: rows.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, i) {
-                  final r = rows[i];
-                  final person = widget.teachers ? teacherMap(r['teacher']) : r;
-                  return ListTile(
-                    title: Text(
-                      '${person['full_name'] ?? person['user_name'] ?? l10n.teacherPeopleMemberFallback}',
-                    ),
-                    subtitle: Text('${r['role'] ?? r['status'] ?? ''}'),
-                    trailing: widget.canWrite
-                        ? IconButton(
-                            tooltip: l10n.teacherPeopleRemove,
-                            icon: const Icon(Icons.person_remove_outlined),
-                            onPressed: busy
-                                ? null
-                                : () async {
-                                    if (!await teacherToolConfirm(
-                                      context,
-                                      l10n.teacherPeopleRemoveConfirm,
-                                    )) {
-                                      return;
-                                    }
-                                    if (!mounted) return;
-                                    setState(() => busy = true);
-                                    try {
-                                      await widget.api.delete(
-                                        '/classes/${widget.classId}/$kind/${r[widget.teachers ? 'teacher_id' : 'student_id']}',
-                                      );
-                                      if (mounted) setState(() => revision++);
-                                    } catch (e) {
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              l10n.teacherDeleteFailed('$e'),
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                    } finally {
-                                      if (mounted) setState(() => busy = false);
-                                    }
-                                  },
-                          )
-                        : null,
-                  );
-                },
+            ? AppStateView(
+                icon: Icons.people_outline,
+                title: l10n.teacherPeopleEmpty,
+              )
+            : ListView(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                children: [
+                  TeacherSection(
+                    children: [
+                      for (final r in rows)
+                        Builder(
+                          builder: (context) {
+                            final person = widget.teachers
+                                ? teacherMap(r['teacher'])
+                                : r;
+                            final name =
+                                '${person['full_name'] ?? person['user_name'] ?? l10n.teacherPeopleMemberFallback}';
+                            return AppListRow(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.sm,
+                              ),
+                              leading: TeacherClassAvatar(name),
+                              title: name,
+                              subtitle: widget.teachers
+                                  ? (r['role'] == 'primary'
+                                        ? l10n.teacherRolePrimary
+                                        : l10n.teacherRoleAssistant)
+                                  : '${r['user_name'] ?? ''}',
+                              trailing: widget.canWrite
+                                  ? TeacherRowMore(
+                                      tooltip: l10n.teacherPeopleRemove,
+                                      onPressed: () async {
+                                        if (await teacherRemoveMember(
+                                              context,
+                                              api: widget.api,
+                                              classId: widget.classId,
+                                              teachers: widget.teachers,
+                                              memberId:
+                                                  '${r[widget.teachers ? 'teacher_id' : 'student_id']}',
+                                              name: name,
+                                            ) &&
+                                            mounted) {
+                                          setState(() => revision++);
+                                        }
+                                      },
+                                    )
+                                  : null,
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ],
               ),
       ),
     );
