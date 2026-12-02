@@ -8,6 +8,7 @@ import 'package:study/features/student/presentation/groups/group_form_screen.dar
 import 'package:study/features/student/presentation/groups/group_widgets.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// G1: Khám phá · Nhóm của tôi (đã tham gia / tôi tạo), giống web `/groups`.
 class GroupsScreen extends StatelessWidget {
@@ -56,6 +57,7 @@ class _GroupsScaffold extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.studentGroupsTitle),
         bottom: TabBar(
+          dividerColor: Theme.of(context).colorScheme.outlineVariant,
           tabs: [
             Tab(text: l10n.studentGroupTabDiscover),
             Tab(text: l10n.studentGroupTabMine),
@@ -132,7 +134,12 @@ class _DiscoverTabState extends State<_DiscoverTab>
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xs,
+            ),
             child: TextField(
               key: const ValueKey('group-search'),
               onChanged: cubit.keywordChanged,
@@ -140,7 +147,6 @@ class _DiscoverTabState extends State<_DiscoverTab>
               decoration: InputDecoration(
                 hintText: l10n.studentGroupSearchHint,
                 prefixIcon: const Icon(Icons.search_rounded),
-                isDense: true,
               ),
             ),
           ),
@@ -152,7 +158,10 @@ class _DiscoverTabState extends State<_DiscoverTab>
             selector: (s) => s.privacy,
             builder: (context, privacy) => SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xs,
+              ),
               child: Row(
                 children: [
                   for (final option in <GroupPrivacy?>[
@@ -161,7 +170,7 @@ class _DiscoverTabState extends State<_DiscoverTab>
                     GroupPrivacy.private,
                   ])
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
                       child: ChoiceChip(
                         key: ValueKey('group-filter-${option?.apiValue}'),
                         label: Text(
@@ -235,7 +244,12 @@ class _MineTabState extends State<_MineTab> with AutomaticKeepAliveClientMixin {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<MyGroupsKind>(

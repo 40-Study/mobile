@@ -4,7 +4,10 @@ import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/groups/group_paged_cubit.dart';
 import 'package:study/features/student/data/groups/group_errors.dart';
 import 'package:study/features/student/data/groups/group_models.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/utils/network_failure_text.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -92,7 +95,7 @@ String groupMemberCountText(AppLocalizations l10n, StudyGroup g) =>
     ? l10n.studentGroupMemberCountMax(g.memberCount, g.maxMembers)
     : l10n.studentGroupMemberCount(g.memberCount);
 
-/// Hộp xác nhận; [inputHint] khác null → kèm ô nhập tuỳ chọn.
+/// Sheet xác nhận; [inputHint] khác null → kèm ô nhập tuỳ chọn.
 /// Trả null khi huỷ, ngược lại là text đã nhập ('' nếu không có ô).
 Future<String?> confirmGroupAction(
   BuildContext context, {
@@ -102,28 +105,38 @@ Future<String?> confirmGroupAction(
   bool destructive = false,
   String? inputHint,
   int maxLength = groupJoinMessageMaxLength,
+  IconData? icon,
 }) {
-  return showDialog<String>(
+  return showModalBottomSheet<String>(
     context: context,
-    builder: (_) => _GroupConfirmDialog(
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (_) => _GroupConfirmSheet(
       title: title,
       message: message,
       confirmLabel: confirmLabel,
       destructive: destructive,
       inputHint: inputHint,
       maxLength: maxLength,
+      icon:
+          icon ??
+          (destructive
+              ? Icons.warning_amber_rounded
+              : Icons.help_outline_rounded),
     ),
   );
 }
 
-class _GroupConfirmDialog extends StatefulWidget {
-  const _GroupConfirmDialog({
+class _GroupConfirmSheet extends StatefulWidget {
+  const _GroupConfirmSheet({
     required this.title,
     required this.message,
     required this.confirmLabel,
     required this.destructive,
     required this.inputHint,
     required this.maxLength,
+    required this.icon,
   });
 
   final String title;
@@ -132,12 +145,13 @@ class _GroupConfirmDialog extends StatefulWidget {
   final bool destructive;
   final String? inputHint;
   final int maxLength;
+  final IconData icon;
 
   @override
-  State<_GroupConfirmDialog> createState() => _GroupConfirmDialogState();
+  State<_GroupConfirmSheet> createState() => _GroupConfirmSheetState();
 }
 
-class _GroupConfirmDialogState extends State<_GroupConfirmDialog> {
+class _GroupConfirmSheetState extends State<_GroupConfirmSheet> {
   final _controller = TextEditingController();
 
   @override
@@ -150,84 +164,93 @@ class _GroupConfirmDialogState extends State<_GroupConfirmDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    return AlertDialog(
-      title: Text(widget.title),
-      scrollable: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.message.isNotEmpty) Text(widget.message),
-          if (widget.inputHint != null) ...[
-            const SizedBox(height: 12),
-            TextField(
-              key: const ValueKey('group-confirm-input'),
-              controller: _controller,
-              maxLength: widget.maxLength,
-              minLines: 2,
-              maxLines: 4,
-              decoration: InputDecoration(hintText: widget.inputHint),
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          0,
+          AppSpacing.xl,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: AppIconBadge(
+                widget.icon,
+                size: 56,
+                color: widget.destructive ? cs.onErrorContainer : null,
+                background: widget.destructive ? cs.errorContainer : null,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              widget.title,
+              style: tt.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            if (widget.message.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                widget.message,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            if (widget.inputHint != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              TextField(
+                key: const ValueKey('group-confirm-input'),
+                controller: _controller,
+                maxLength: widget.maxLength,
+                minLines: 2,
+                maxLines: 4,
+                decoration: InputDecoration(hintText: widget.inputHint),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(
+              key: const ValueKey('group-confirm-ok'),
+              style: communityConfirmStyle(
+                context,
+                destructive: widget.destructive,
+              ),
+              onPressed: () =>
+                  Navigator.of(context).pop(_controller.text.trim()),
+              child: Text(widget.confirmLabel),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              child: Text(l10n.cancel),
             ),
           ],
-        ],
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          key: const ValueKey('group-confirm-ok'),
-          style: widget.destructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: cs.error,
-                  foregroundColor: cs.onError,
-                )
-              : null,
-          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(widget.confirmLabel),
-        ),
-      ],
     );
   }
 }
 
-/// Nhãn nhỏ (quyền riêng tư / vai).
+/// Nhãn nhỏ (quyền riêng tư / vai / trạng thái).
 class GroupChip extends StatelessWidget {
-  const GroupChip({super.key, required this.label, this.icon});
+  const GroupChip({
+    super.key,
+    required this.label,
+    this.icon,
+    this.tone = CommunityChipTone.neutral,
+  });
 
   final String label;
   final IconData? icon;
+  final CommunityChipTone tone;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: cs.secondaryContainer,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: cs.onSecondaryContainer),
-            const SizedBox(width: 4),
-          ],
-          Flexible(
-            child: Text(
-              label,
-              style: tt.labelSmall?.copyWith(color: cs.onSecondaryContainer),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      CommunityChip(label: label, icon: icon, tone: tone);
 }
 
 /// Một dòng nhóm trong danh sách.
@@ -246,12 +269,15 @@ class GroupTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CachedAvatar(url: group.avatarUrl, name: group.name, radius: 24),
-            const SizedBox(width: 12),
+            CachedAvatar(url: group.avatarUrl, name: group.name, radius: 22),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,10 +297,10 @@ class GroupTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.xs + 2),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: AppSpacing.xs + 2,
+                    runSpacing: AppSpacing.xs,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       GroupChip(
@@ -282,11 +308,15 @@ class GroupTile extends StatelessWidget {
                         label: groupPrivacyLabel(l10n, group.privacy),
                       ),
                       if (role != null)
-                        GroupChip(label: groupRoleLabel(l10n, role))
+                        GroupChip(
+                          label: groupRoleLabel(l10n, role),
+                          tone: CommunityChipTone.primary,
+                        )
                       else if (group.hasPendingRequest)
                         GroupChip(
                           icon: Icons.schedule_rounded,
                           label: l10n.studentGroupRequested,
+                          tone: CommunityChipTone.warning,
                         ),
                       Text(
                         groupMemberCountText(l10n, group),
@@ -320,22 +350,10 @@ class GroupFailureView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(24),
-      children: [
-        Icon(Icons.error_outline_rounded, size: 40, color: cs.error),
-        const SizedBox(height: 12),
-        Text(groupFailureText(l10n, failure), textAlign: TextAlign.center),
-        const SizedBox(height: 12),
-        Center(
-          child: OutlinedButton(
-            onPressed: onRetry,
-            child: Text(l10n.tryAgainButton),
-          ),
-        ),
-      ],
+    return CommunityErrorView(
+      message: groupFailureText(l10n, failure),
+      retryLabel: l10n.tryAgainButton,
+      onRetry: onRetry,
     );
   }
 }
@@ -356,27 +374,12 @@ class GroupMessageView extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(24),
-      children: [
-        Icon(icon, size: 40, color: cs.outline),
-        const SizedBox(height: 12),
-        Text(message, textAlign: TextAlign.center),
-        if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: 12),
-          Center(
-            child: FilledButton.tonal(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => CommunityEmptyView(
+    icon: icon,
+    message: message,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
 }
 
 /// Load lần đầu khi list được build.
@@ -427,15 +430,7 @@ class GroupPagedList<T> extends StatelessWidget {
         if (state.items.isEmpty &&
             (state.status == GroupPagedStatus.loading ||
                 state.status == GroupPagedStatus.initial)) {
-          body = ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
-              Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-              ),
-            ],
-          );
+          body = const CommunitySkeletonList();
         } else if (state.items.isEmpty && failure != null) {
           body = GroupFailureView(failure: failure, onRetry: cubit.load);
         } else if (state.items.isEmpty) {
@@ -445,32 +440,41 @@ class GroupPagedList<T> extends StatelessWidget {
           body = ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             // Chừa chỗ cho FAB "Tạo nhóm"
-            padding: const EdgeInsets.fromLTRB(0, 8, 0, 88),
+            padding: const EdgeInsets.fromLTRB(0, AppSpacing.sm, 0, 88),
             children: [
               // Làm mới lỗi nhưng còn data cũ
               if (failure != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    '${l10n.studentGroupRefreshFailed} '
-                    '${groupFailureText(l10n, failure)}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                  ),
+                  child: CommunityNoteLine(
+                    icon: Icons.error_outline_rounded,
+                    color: Theme.of(context).colorScheme.error,
+                    text:
+                        '${l10n.studentGroupRefreshFailed} '
+                        '${groupFailureText(l10n, failure)}',
                   ),
                 ),
-              for (final item in state.items)
+              for (final (i, item) in state.items.indexed) ...[
+                if (i > 0) const CommunityRowDivider(indent: 72),
                 itemBuilder(context, item, state.isBusy(cubit.idOf(item))),
+              ],
               if (state.isLoadingMore)
                 const Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(AppSpacing.lg),
                   child: Center(
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                 )
               else if (loadMoreFailure != null) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
                   child: Text(
                     '${l10n.studentGroupLoadMoreFailed} '
                     '${groupFailureText(l10n, loadMoreFailure)}',
