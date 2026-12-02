@@ -20,6 +20,7 @@ import 'teacher_phase_c_fixtures.dart';
 import 'teacher_phase_class_fixtures.dart';
 import 'teacher_phase_d_fixtures.dart';
 import 'teacher_phase_sched_fixtures.dart';
+import 'teacher_phase_live_fixtures.dart';
 
 class _Storage extends Mock implements AuthStorage {}
 
@@ -286,6 +287,7 @@ List<Widget> createTeacherScreenFixtures() {
     ...createTeacherPhaseDFixtures(api),
     ...createTeacherPhaseClassFixtures(api),
     ...createTeacherPhaseSchedFixtures(api),
+    ...createTeacherPhaseLiveFixtures(api),
     TeacherAdvancedScreen(api: api),
     TeacherVideoUploadScreen(api: api, courseId: 'course'),
     TeacherMessagesScreen(api: api),
