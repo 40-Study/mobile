@@ -3,6 +3,7 @@ import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/assignments/assignment_text.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 /// Chi tiết bài tập lớp. Học sinh nộp bài trên web nên màn này chỉ hiển thị
 /// trạng thái nộp/chấm từ server, không có nút nộp.
@@ -33,13 +34,20 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
     final due = assignment.dueDate;
 
     return Scaffold(
+      backgroundColor: context.surfaceBg,
       appBar: AppBar(title: Text(l10n.studentAssignmentDetailTitle)),
       body: ListView(
-        padding: AppSpacing.paddingScreenAll,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
         children: [
+          // Đầu màn: tên bài + chip trạng thái/loại
           Text(
             assignment.title,
-            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900),
           ),
           AppSpacing.vGap8,
           Wrap(
@@ -57,7 +65,8 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          AppSpacing.vGap16,
+          AppSpacing.vGap12,
+          // Hạn nộp · khoá · lớp thành dòng phẳng kẻ mảnh
           _InfoRow(
             icon: Icons.event_outlined,
             text: due == null
@@ -83,30 +92,52 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
             now: current,
           ),
           AppSpacing.vGap24,
-          Text(
-            l10n.studentAssignmentDescription,
-            style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.studentAssignmentDescription,
+              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
           ),
           AppSpacing.vGap8,
           SelectableText(
             assignment.description ?? l10n.studentAssignmentNoDescription,
             style: tt.bodyMedium?.copyWith(
+              height: 1.55,
               color: assignment.description == null
                   ? cs.onSurfaceVariant
                   : null,
             ),
           ),
-          if (onOpenCourse != null) ...[
-            AppSpacing.vGap24,
-            OutlinedButton.icon(
-              key: const Key('assignment_detail_open_course'),
-              onPressed: onOpenCourse,
-              icon: const Icon(Icons.open_in_new_rounded),
-              label: Text(l10n.studentAssignmentOpenCourse),
-            ),
-          ],
         ],
       ),
+      // "Mở khoá học" dính đáy
+      bottomNavigationBar: onOpenCourse == null
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: cs.surface,
+                border: Border(top: BorderSide(color: cs.outlineVariant)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                  ),
+                  child: AppButton(
+                    key: const Key('assignment_detail_open_course'),
+                    label: l10n.studentAssignmentOpenCourse,
+                    onPressed: onOpenCourse,
+                    icon: Icons.open_in_new_rounded,
+                    variant: AppButtonVariant.secondary,
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -159,11 +190,11 @@ class _StatusCard extends StatelessWidget {
 
     return Container(
       key: const Key('assignment_detail_status_card'),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppSpacing.paddingMd,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        borderRadius: AppRadius.borderLg,
+        border: BorderDirectional(start: BorderSide(color: color, width: 3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,12 +211,16 @@ class _StatusCard extends StatelessWidget {
               children: [
                 for (final (i, line) in lines.indexed)
                   Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 4),
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.xs),
                     child: Text(
                       line,
                       style: i == 0
-                          ? tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)
-                          : tt.bodyMedium,
+                          ? tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700)
+                          : tt.bodyMedium?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
                     ),
                   ),
               ],
@@ -206,16 +241,19 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: AppRadius.borderFull,
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: color,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -231,16 +269,27 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: cs.onSurfaceVariant),
-          AppSpacing.hGap8,
-          Expanded(
-            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: cs.onSurfaceVariant),
+              AppSpacing.hGap12,
+              Expanded(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
