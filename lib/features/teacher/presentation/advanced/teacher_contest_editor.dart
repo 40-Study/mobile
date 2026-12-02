@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/features/teacher/presentation/courses/quiz_editor_screen.dart';
+import 'package:study/ui/components/app_list_row.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -46,39 +49,50 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
     super.dispose();
   }
 
-  Future<void> pick(bool beginning) async {
+  Future<void> pick(bool beginning, {required bool dateOnly}) async {
     final current = beginning ? start : end;
-    final date = await showDatePicker(
-      context: context,
-      initialDate: current,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(current),
-    );
-    if (time != null && mounted) {
-      setState(() {
-        final v = DateTime(
+    DateTime? value;
+    if (dateOnly) {
+      final date = await showDatePicker(
+        context: context,
+        initialDate: current,
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2100),
+      );
+      if (date != null)
+        value = DateTime(
           date.year,
           date.month,
           date.day,
+          current.hour,
+          current.minute,
+        );
+    } else {
+      final time = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.fromDateTime(current),
+      );
+      if (time != null)
+        value = DateTime(
+          current.year,
+          current.month,
+          current.day,
           time.hour,
           time.minute,
         );
+    }
+    if (value != null && mounted)
+      setState(() {
         if (beginning) {
-          start = v;
+          start = value!;
         } else {
-          end = v;
+          end = value!;
         }
       });
-    }
   }
 
   Future<void> save() async {
-    if (!form.currentState!.validate()) return;
+    if (saving || !form.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context)!;
     if (quiz == null ||
         !end.isAfter(start) ||
@@ -141,10 +155,21 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
               : l10n.teacherContestEditTitle,
         ),
       ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: AppSpacing.paddingScreenAll,
+          child: FilledButton(
+            onPressed: saving ? null : save,
+            child: Text(
+              saving ? l10n.teacherSaving : l10n.teacherContestSaveDraft,
+            ),
+          ),
+        ),
+      ),
       body: Form(
         key: form,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: AppSpacing.paddingScreenAll,
           children: [
             TextFormField(
               controller: title,
@@ -195,20 +220,58 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
                 );
               },
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.teacherScheduleStart),
-              subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(start)),
-              trailing: const Icon(Icons.calendar_month),
-              onTap: saving ? null : () => pick(true),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.teacherScheduleEnd),
-              subtitle: Text(DateFormat('dd/MM/yyyy HH:mm').format(end)),
-              trailing: const Icon(Icons.calendar_month),
-              onTap: saving ? null : () => pick(false),
-            ),
+            if (quiz != null)
+              AppListRow(
+                title: l10n.teacherQuizEditorTitle,
+                onTap: saving
+                    ? null
+                    : () => teacherPush<dynamic>(
+                        context,
+                        TeacherQuizEditorScreen(
+                          api: api,
+                          courseId: '${widget.initial?['course_id'] ?? ''}',
+                          lessonId: '',
+                          quizId: quiz,
+                        ),
+                      ),
+              ),
+            for (final beginning in [true, false]) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.lg),
+                child: Text(
+                  beginning
+                      ? l10n.teacherScheduleStart
+                      : l10n.teacherScheduleEnd,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppListRow(
+                      title: l10n.teacherSchedDate,
+                      subtitle: DateFormat(
+                        'dd/MM/yyyy',
+                      ).format(beginning ? start : end),
+                      onTap: saving
+                          ? null
+                          : () => pick(beginning, dateOnly: true),
+                    ),
+                  ),
+                  Expanded(
+                    child: AppListRow(
+                      title: l10n.teacherSchedStartTime,
+                      subtitle: DateFormat(
+                        'HH:mm',
+                      ).format(beginning ? start : end),
+                      onTap: saving
+                          ? null
+                          : () => pick(beginning, dateOnly: false),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             TextFormField(
               controller: duration,
               keyboardType: TextInputType.number,
@@ -249,12 +312,6 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
-            FilledButton(
-              onPressed: saving ? null : save,
-              child: Text(
-                saving ? l10n.teacherSaving : l10n.teacherContestSaveDraft,
-              ),
-            ),
           ],
         ),
       ),
