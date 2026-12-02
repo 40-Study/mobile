@@ -2,22 +2,28 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
-import 'package:study/features/parent/presentation/home/widgets/family_scope_selector.dart';
-import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
-import 'package:study/features/parent/presentation/learning/progress/widgets/course_progress_card.dart';
-import 'package:study/features/parent/presentation/learning/progress/widgets/progress_kpi_header.dart';
-import 'package:study/features/parent/presentation/learning/progress/widgets/teacher_homeroom_note_card.dart';
-import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
+import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
+import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
+import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Màn hình Tiến độ học tập của con dành cho phụ huynh
+enum _CourseFilter { all, studying, completed }
+
+/// Tiến độ khoá học của con đang chọn: 1 dải số liệu, mỗi khoá 1 khối phẳng.
+///
+/// Con lấy từ [ParentChildScopeCubit] (đổi con → tải lại); không có cubit
+/// thì dùng [initialChildId] hoặc con đầu tiên.
 class ParentProgressScreen extends StatefulWidget {
   const ParentProgressScreen({super.key, this.initialChildId, this.repository});
 
@@ -30,14 +36,16 @@ class ParentProgressScreen extends StatefulWidget {
 
 class _ParentProgressScreenState extends State<ParentProgressScreen> {
   late final ParentLearningRepository _repo;
+  ParentChildScopeCubit? _scope;
 
   bool _isLoading = true;
   List<FamilyScopeChild> _children = [];
-  String? _selectedChildId;
-  ParentProgressScreenData? _progressData;
+  String? _childId;
+  ParentProgressScreenData? _data;
   // Lỗi API tách riêng, không hiển thị như tổng quan rỗng
   String? _errorMessage;
-  int _loadSession = 0;
+  int _session = 0;
+  _CourseFilter _filter = _CourseFilter.all;
 
   @override
   void initState() {
@@ -51,457 +59,351 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
                     ? diContainer<ParentHomeApiClient>()
                     : null,
               ));
-    _selectedChildId = widget.initialChildId;
-    _loadInitialData();
-  }
-
-  Future<void> _loadInitialData() async {
-    final session = ++_loadSession;
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-    try {
-      final children = await _repo.getChildren();
-      if (!_isCurrent(session)) return;
-
-      // Hiện selector ngay để có thể đổi con khi tiến độ còn đang tải
-      setState(() {
-        _children = children;
-        if (_selectedChildId == null && children.isNotEmpty) {
-          _selectedChildId = children.first.id;
-        }
-      });
-
-      await _fetchProgressData(session: session);
-    } catch (e) {
-      if (_isCurrent(session)) setState(() => _errorMessage = _formatError(e));
-    } finally {
-      if (_isCurrent(session)) {
-        setState(() => _isLoading = false);
-      }
-    }
+    _scope = context.read<ParentChildScopeCubit?>();
+    _childId = _scope?.state.singleChildId ?? widget.initialChildId;
+    _load();
   }
 
   // Chỉ phiên tải mới nhất được ghi state, chống response cũ khi đổi con
-  bool _isCurrent(int session) => mounted && session == _loadSession;
+  bool _isCurrent(int session) => mounted && session == _session;
 
-  Future<void> _refreshProgress() => _fetchProgressData();
+  bool get _hasChild =>
+      _childId != null && _childId!.isNotEmpty ||
+      (_scope?.state.hasChildren ?? _children.isNotEmpty);
 
-  Future<void> _fetchProgressData({int? session}) async {
-    final current = session ?? ++_loadSession;
-    final childId = _selectedChildId;
-    // Chưa liên kết con => không gọi API với id rỗng
-    if (childId == null || childId.isEmpty) {
-      if (_isCurrent(current)) setState(() => _progressData = null);
-      return;
-    }
+  Future<void> _load() async {
+    final session = ++_session;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+      // Xoá data con cũ để không hiện dưới tên con mới
+      _data = null;
+    });
     try {
+      if (_scope == null && _childId == null) {
+        _children = await _repo.getChildren();
+        if (!_isCurrent(session)) return;
+        _childId = _children.firstOrNull?.id;
+      }
+      final childId = _childId;
+      // Chưa liên kết con => không gọi API với id rỗng
+      if (childId == null || childId.isEmpty) {
+        setState(() => _isLoading = false);
+        return;
+      }
       final data = await _repo.getProgressOverview(childId);
-      if (!_isCurrent(current)) return;
+      if (!_isCurrent(session)) return;
       setState(() {
-        _progressData = data;
-        _errorMessage = null;
+        _data = data;
+        _isLoading = false;
       });
     } catch (e) {
-      if (!_isCurrent(current)) return;
+      if (!_isCurrent(session)) return;
       setState(() {
-        _progressData = null;
         _errorMessage = _formatError(e);
+        _isLoading = false;
       });
     }
+  }
+
+  void _onScopeChanged(ParentChildScopeState scope) {
+    final id = scope.singleChildId;
+    if (id == null || id == _childId) return;
+    _childId = id;
+    _load();
   }
 
   String _formatError(Object error) {
     final l10n = AppLocalizations.of(context)!;
-    if (error is TimeoutException) {
-      return l10n.parentProgressTimeout;
-    }
+    if (error is TimeoutException) return l10n.parentProgressTimeout;
     if (error is DioException) {
       final code = error.response?.statusCode;
-      if (code == 403) {
-        return l10n.parentProgressForbidden;
-      }
+      if (code == 403) return l10n.parentProgressForbidden;
       if (code == 404) return l10n.parentProgressChildNotFound;
     }
     return l10n.parentProgressLoadFailed;
   }
 
-  String get _selectedChildName {
+  String get _childName {
+    final scoped = _scope?.state.childById(_childId)?.name;
+    if (scoped != null) return scoped;
     for (final c in _children) {
-      if (c.id == _selectedChildId) return c.name;
+      if (c.id == _childId) return c.name;
     }
     return AppLocalizations.of(context)!.parentChildDefaultName;
   }
 
-  void _onChildChanged(String? childId) {
-    if (childId == null || childId == _selectedChildId) return;
-    final session = ++_loadSession;
-    setState(() {
-      _selectedChildId = childId;
-      _isLoading = true;
-      // Xóa data con cũ để không hiện dưới tên con mới
-      _progressData = null;
-      _errorMessage = null;
-    });
-    _fetchProgressData(session: session).whenComplete(() {
-      if (_isCurrent(session)) {
-        setState(() => _isLoading = false);
-      }
-    });
-  }
-
-  void _navigateToClassDetail(String classId) {
+  void _openCourse(ParentCourseProgressItem course) {
     Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => ParentClassDetailScreen(
-          classId: classId,
-          childId: _selectedChildId,
-          childName: _selectedChildName,
+      parentScopedRoute<void>(
+        context,
+        (_) => ParentCourseDetailScreen(
+          courseId: course.courseId,
+          childId: _childId,
+          childName: _childName,
         ),
       ),
     );
   }
 
-  void _navigateToHomeworkScreen() {
+  void _openRecommended() {
+    final childId = _childId;
+    if (childId == null) return;
     Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => ParentHomeworkScreen(
-          initialChildId: _selectedChildId,
-          initialFilterKey: 'all',
-          repository: _repo,
+      parentScopedRoute<void>(
+        context,
+        (_) => ParentRecommendedCoursesScreen(
+          childId: childId,
+          childName: _childName,
         ),
       ),
-    );
-  }
-
-  void _showCertificateBottomSheet(ParentCourseProgressItem course) {
-    final textTheme = Theme.of(context).textTheme;
-    // Tên con đang chọn, không fallback tên mẫu
-    final childName = _selectedChildName;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 48,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: 64,
-                height: 64,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFEF3C7),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.military_tech_rounded,
-                  color: Color(0xFFD97706),
-                  size: 40,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                AppLocalizations.of(context)!.parentCertificateTitle,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFFB45309),
-                  letterSpacing: 0.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                course.courseName.isEmpty
-                    ? AppLocalizations.of(context)!.parentCourseDefaultName
-                    : course.courseName,
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF1E293B),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context)!.parentCertificateBody(childName),
-                style: textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF475569),
-                  height: 1.45,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              // API chưa có hạng/ngày cấp/file nên không hiện số liệu giả
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(
-        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
-      ),
-      cs.surfaceContainer,
-    );
-
-    return Scaffold(
-      backgroundColor: surfaceBg,
+    final scaffold = Scaffold(
       appBar: AppBar(
-        title: Text(
-          l10n.parentProgressTitle,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF1E293B),
-          ),
-        ),
-        backgroundColor: surfaceBg,
-        elevation: 0,
-        centerTitle: false,
-        iconTheme: const IconThemeData(color: Color(0xFF1E293B)),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: Container(
-            color: surfaceBg,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: FamilyScopeSelector(
-              children: _children,
-              selectedChildId: _selectedChildId,
-              onSelected: _onChildChanged,
-              showAllOption: false,
-              compactEmpty: true,
-            ),
-          ),
-        ),
+        title: Text(l10n.parentProgressTitle),
+        bottom: _scope == null ? null : const ParentChildBar(),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
-              onRefresh: _children.isEmpty
-                  ? _loadInitialData
-                  : _refreshProgress,
-              child: ListView(
-                padding: const EdgeInsets.only(top: 8, bottom: 32),
-                children: [
-                  if (_errorMessage != null)
-                    _ProgressMessageView(
-                      icon: Icons.error_outline_rounded,
-                      iconColor: const Color(0xFFDC2626),
-                      title: AppLocalizations.of(
-                        context,
-                      )!.parentProgressLoadFailedTitle,
-                      message: _errorMessage!,
-                      onRetry: _children.isEmpty
-                          ? _loadInitialData
-                          : _refreshProgress,
-                    )
-                  else if (_children.isEmpty)
-                    _ProgressMessageView(
-                      icon: Icons.family_restroom_rounded,
-                      title: AppLocalizations.of(
-                        context,
-                      )!.parentProgressNoChildTitle,
-                      message: AppLocalizations.of(
-                        context,
-                      )!.parentProgressNoChildMessage,
-                    )
-                  else if (_progressData == null)
-                    _ProgressMessageView(
-                      icon: Icons.insights_outlined,
-                      title: AppLocalizations.of(context)!.parentProgressNoData,
-                      message: AppLocalizations.of(
-                        context,
-                      )!.parentProgressNoDataMessage,
-                    ),
-                  if (_errorMessage == null && _progressData != null) ...[
-                    if (_progressData!.isPreview)
-                      const ParentPreviewDataBanner(
-                        margin: EdgeInsets.fromLTRB(16, 4, 16, 4),
-                      ),
-                    // Khối 2 KPI Cards
-                    ProgressKpiHeader(overview: _progressData!.overview),
-                    const SizedBox(height: 12),
+      body: _buildBody(context, l10n),
+    );
+    final scope = _scope;
+    if (scope == null) return scaffold;
+    return BlocListener<ParentChildScopeCubit, ParentChildScopeState>(
+      bloc: scope,
+      listenWhen: (a, b) => a.singleChildId != b.singleChildId,
+      listener: (_, s) => _onScopeChanged(s),
+      child: scaffold,
+    );
+  }
 
-                    // Tiêu đề danh sách khóa học
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
-                      child: Text(
-                        l10n.parentProgressTrackedCourses,
-                        style: textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF64748B),
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-
-                    // Danh sách các thẻ tiến độ khóa học
-                    if (_progressData!.courses.isEmpty)
-                      Container(
-                        margin: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        padding: const EdgeInsets.all(28),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Column(
-                          children: [
-                            Container(
-                              width: 56,
-                              height: 56,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFF1F5F9),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.menu_book_outlined,
-                                size: 28,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.parentProgressNoCourses,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF1E293B),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              l10n.parentProgressNoCoursesBody(
-                                _selectedChildName,
-                              ),
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: const Color(0xFF64748B),
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      ..._progressData!.courses.map((course) {
-                        return CourseProgressCard(
-                          item: course,
-                          // Chưa có API chi tiết lớp cho khóa thật
-                          onTapCard: _progressData!.isPreview
-                              ? () => _navigateToClassDetail(course.courseId)
-                              : null,
-                          onTapWarningAction: _navigateToHomeworkScreen,
-                          onTapViewCertificate: () =>
-                              _showCertificateBottomSheet(course),
-                        );
-                      }),
-                    const SizedBox(height: 12),
-
-                    // Báo rõ khi danh sách bị cắt so với total
-                    if ((_progressData!.totalCourseCount ?? 0) >
-                        _progressData!.courses.length)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.parentProgressShowingCourses(
-                            _progressData!.courses.length,
-                            _progressData!.totalCourseCount ?? 0,
-                          ),
-                          style: textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                      ),
-
-                    // Khối ghi chú từ giáo viên chủ nhiệm nếu có
-                    if (_progressData!.homeroomNote != null)
-                      TeacherHomeroomNoteCard(
-                        note: _progressData!.homeroomNote!,
-                      ),
-                  ],
-                ],
+  Widget _buildBody(BuildContext context, AppLocalizations l10n) {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
+    if (_errorMessage case final message?) {
+      return AppStateView(
+        icon: Icons.cloud_off_rounded,
+        isError: true,
+        title: l10n.parentProgressLoadFailedTitle,
+        message: message,
+        actionLabel: l10n.tryAgainButton,
+        onAction: _load,
+      );
+    }
+    if (!_hasChild) {
+      return AppStateView(
+        icon: Icons.family_restroom_rounded,
+        title: l10n.parentProgressNoChildTitle,
+        message: l10n.parentProgressNoChildMessage,
+      );
+    }
+    final data = _data;
+    if (data == null) {
+      return AppStateView(
+        icon: Icons.insights_outlined,
+        title: l10n.parentProgressNoData,
+        message: l10n.parentProgressNoDataMessage,
+      );
+    }
+    final courses = data.courses.where((c) {
+      return switch (_filter) {
+        _CourseFilter.all => true,
+        _CourseFilter.studying => !c.isCompleted,
+        _CourseFilter.completed => c.isCompleted,
+      };
+    }).toList();
+    final total = data.totalCourseCount ?? 0;
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        children: [
+          if (data.isPreview) LearningMutedLine(l10n.parentPreviewDataDefault),
+          _Overview(overview: data.overview),
+          if (data.courses.isEmpty)
+            AppStateView(
+              icon: Icons.menu_book_outlined,
+              title: l10n.parentProgressNoCourses,
+              message: l10n.parentProgressNoCoursesBody(_childName),
+              actionLabel: data.isPreview
+                  ? null
+                  : l10n.parentLearnViewSuggested,
+              onAction: data.isPreview ? null : _openRecommended,
+            )
+          else ...[
+            LearningFilterChips<_CourseFilter>(
+              values: _CourseFilter.values,
+              selected: _filter,
+              labelOf: (f) => switch (f) {
+                _CourseFilter.all => l10n.parentHomeworkFilterAll,
+                _CourseFilter.studying => l10n.parentCourseStudying,
+                _CourseFilter.completed => l10n.parentHomeworkStatusCompleted,
+              },
+              onSelected: (f) => setState(() => _filter = f),
+            ),
+            if (courses.isEmpty)
+              LearningMutedLine(l10n.parentHomeworkEmptyFilterMessage)
+            else
+              for (final (i, course) in courses.indexed) ...[
+                if (i > 0) const LearningRowDivider(),
+                _CourseBlock(
+                  course: course,
+                  // Course id preview là id mẫu → không mở chi tiết
+                  onTap: data.isPreview ? null : () => _openCourse(course),
+                ),
+              ],
+            // Báo rõ khi danh sách bị cắt so với total
+            if (total > data.courses.length)
+              LearningMutedLine(
+                l10n.parentProgressShowingCourses(data.courses.length, total),
+              ),
+          ],
+          if (data.homeroomNote case final note?) ...[
+            LearningSectionHeader(title: l10n.parentLearnHomeroomNote),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text(
+                note.content,
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
+          ],
+        ],
+      ),
     );
   }
 }
 
-class _ProgressMessageView extends StatelessWidget {
-  const _ProgressMessageView({
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.iconColor = const Color(0xFF64748B),
-    this.onRetry,
-  });
+/// 1 dải số liệu: tiến độ TB · số khoá ghi danh, kèm dòng đang học/hoàn thành.
+class _Overview extends StatelessWidget {
+  const _Overview({required this.overview});
 
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String message;
-  final VoidCallback? onRetry;
+  final ParentProgressOverviewModel overview;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final average = overview.averageProgressPercent;
+    // Bộ đếm chỉ trên phần đã tải => ghi rõ phạm vi
+    final scope = overview.isPartial
+        ? l10n.parentProgressLoadedScope(
+            overview.loadedCourseCount ?? 0,
+            overview.activeCourseCount,
+          )
+        : '';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        0,
+      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 48, color: iconColor),
-          const SizedBox(height: 12),
+          AppStatStrip(
+            stats: [
+              // null = chưa có khoá để tính; 0% vẫn là số thật
+              AppStat(
+                value: average == null ? '—' : '${(average * 100).round()}%',
+                label: l10n.parentLearnStatAverage,
+              ),
+              AppStat(
+                value: '${overview.activeCourseCount}',
+                label: l10n.parentLearnStatEnrolled,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            title,
-            textAlign: TextAlign.center,
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E293B),
+            scope +
+                l10n.parentProgressStudyingCompleted(
+                  overview.studyingCourseCount,
+                  overview.completedCourseCount,
+                ),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: const Color(0xFF64748B),
-            ),
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: onRetry,
-              child: Text(AppLocalizations.of(context)!.tryAgainButton),
-            ),
-          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Khối phẳng 1 khoá: tên + giảng viên, thanh tiến độ, ghi chú/cảnh báo.
+class _CourseBlock extends StatelessWidget {
+  const _CourseBlock({required this.course, this.onTap});
+
+  final ParentCourseProgressItem course;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final done = course.completedSessions;
+    final total = course.totalSessions;
+    final meta = [
+      if (course.teacherName.isNotEmpty) course.teacherName,
+      if (done != null && total != null && total > 0)
+        '$done/$total ${l10n.parentLearnStatSessions}',
+      ?course.remainingSessionsText,
+    ].join(' · ');
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    course.courseName.isEmpty
+                        ? l10n.parentCourseDefaultName
+                        : course.courseName,
+                    style: tt.titleSmall,
+                  ),
+                ),
+                if (onTap != null)
+                  Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+              ],
+            ),
+            if (meta.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                meta,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            LearningProgressLine(value: course.progressPercent),
+            if (course.progressNote case final note?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                note,
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ],
+            if (course.warningNote case final warning?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              LearningStatusText(label: warning, tone: LearningTone.warning),
+            ],
+            if (course.certificateText case final cert?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              LearningStatusText(label: cert, tone: LearningTone.success),
+            ],
+          ],
+        ),
       ),
     );
   }
