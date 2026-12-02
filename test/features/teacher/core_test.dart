@@ -2,10 +2,29 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
+
+class _MemoryDraftStore extends TeacherAttendanceDraftStore {
+  final rows = <String, Map<String, TeacherAttendanceEntry>>{};
+  @override
+  Future<Map<String, TeacherAttendanceEntry>?> read(String sessionId) async =>
+      rows[sessionId];
+  @override
+  Future<bool> write(
+    String sessionId,
+    Map<String, TeacherAttendanceEntry> draft,
+  ) async {
+    rows[sessionId] = Map.of(draft);
+    return true;
+  }
+
+  @override
+  Future<void> clear(String sessionId) async => rows.remove(sessionId);
+}
 
 TeacherApi apiWith(Future<dynamic> Function(RequestOptions) respond) {
   final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
@@ -240,9 +259,10 @@ void main() {
   );
 
   testWidgets(
-    'attendance leaves unmarked students untouched and saves real draft',
+    'attendance only creates records for newly marked students and saves real draft',
     (tester) async {
       final writes = <Map<String, dynamic>>[];
+      final puts = <String>[];
       var saved = false;
       final api = apiWith((request) async {
         if (request.path == '/api/classes/class')
@@ -259,17 +279,21 @@ void main() {
               'total': 2,
             },
           };
-        if (request.method == 'POST') {
+        if (request.path.endsWith('/attendances/bulk')) {
           writes.add(Map<String, dynamic>.from(request.data as Map));
           saved = true;
+          return {'data': true};
         }
-        return {
-          'data': saved
-              ? [
-                  {'student_id': 'one', 'status': 'present', 'note': ''},
-                ]
-              : <Map<String, dynamic>>[],
-        };
+        if (request.method == 'PUT') puts.add(request.path);
+        if (request.path.endsWith('/attendances'))
+          return {
+            'data': [
+              {'id': 'att-two', 'student_id': 'two', 'status': 'present'},
+              if (saved)
+                {'id': 'att-one', 'student_id': 'one', 'status': 'present'},
+            ],
+          };
+        return {'data': <Map<String, dynamic>>[]};
       });
       await tester.pumpWidget(
         MaterialApp(
@@ -286,15 +310,25 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Chưa điểm danh'), findsNWidgets(2));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Có mặt').first);
-      await tester.pump();
+      expect(find.text('Chưa điểm'), findsOneWidget);
+      // Save stays locked while a student is unmarked
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('attendance_save')))
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byKey(const Key('attendance_row_one')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('attendance_one_present')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu điểm danh'));
       await tester.pumpAndSettle();
       expect(writes.single['attendances'], [
         {'student_id': 'one', 'status': 'present', 'note': ''},
       ]);
-      expect(find.text('Chưa điểm danh'), findsOneWidget);
+      expect(puts, isEmpty);
+      expect(find.text('Chưa điểm'), findsNothing);
       expect(find.text('Đã lưu điểm danh.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -303,6 +337,7 @@ void main() {
   testWidgets('failed attendance write retains selection at large text size', (
     tester,
   ) async {
+    final store = _MemoryDraftStore();
     tester.view.physicalSize = const Size(720, 1600);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetPhysicalSize);
@@ -341,21 +376,27 @@ void main() {
           classId: 'class',
           sessionId: 'session',
           title: 'Lớp học tên dài',
+          draftStore: store,
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Vắng'));
-    await tester.pump();
+    await tester.tap(find.byKey(const Key('attendance_row_one')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('attendance_one_absent')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu điểm danh'));
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Vắng'))
-          .selected,
-      true,
+      find.descendant(
+        of: find.byKey(const Key('attendance_row_one')),
+        matching: find.text('Vắng'),
+      ),
+      findsOneWidget,
     );
-    expect(find.textContaining('Chưa xác nhận lưu được'), findsOneWidget);
+    // Mất mạng: giữ nháp trên máy thay vì báo lỗi rồi bỏ
+    expect(store.rows['session']?['one']?.status, 'absent');
+    expect(find.textContaining('Đã lưu tạm trên máy'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
