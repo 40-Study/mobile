@@ -238,8 +238,11 @@ void main() {
       await _settle(tester);
 
       expect(find.text('Cô Nguyễn Thị Hà'), findsOneWidget);
+      // v7: các lớp/con gộp vào dòng phụ của ParentStatusRow
       expect(
-        find.text('Toán nâng cao lớp 6 cho học sinh giỏi (con: Trần Bình)'),
+        find.textContaining(
+          'Toán nâng cao lớp 6 cho học sinh giỏi (con: Trần Bình)',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Cô Nguyễn Thị Hà'));

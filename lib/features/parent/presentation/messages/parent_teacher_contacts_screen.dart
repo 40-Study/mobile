@@ -5,10 +5,9 @@ import 'package:study/features/parent/bloc/teacher_contacts/parent_teacher_conta
 import 'package:study/features/parent/data/models/parent_teacher_contact.dart';
 import 'package:study/features/parent/presentation/children/widgets/parent_flat_section.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
-import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/ui/components/components.dart';
 import 'package:study/widgets/empty_state.dart';
 
 /// Danh bạ giáo viên của con; chọn 1 người → mở chat 1-1.
@@ -70,10 +69,9 @@ class ParentTeacherContactsScreen extends StatelessWidget {
           ParentTeacherContactsStatus.success => RefreshIndicator(
             onRefresh: cubit.load,
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
               children: [
-                AppRowGroup(
-                  surface: false,
+                ParentStatusRows(
                   children: [
                     for (final c in contacts)
                       _ContactRow(contact: c, onTap: () => onContactTap(c)),
@@ -88,7 +86,7 @@ class ParentTeacherContactsScreen extends StatelessWidget {
   }
 }
 
-/// Dòng giáo viên phẳng: avatar, tên, môn/con ở dòng phụ, "Nhắn".
+/// Dòng giáo viên v7: vạch teal, avatar, tên, môn/con ở dòng phụ, "Nhắn ›".
 class _ContactRow extends StatelessWidget {
   const _ContactRow({required this.contact, required this.onTap});
 
@@ -98,56 +96,23 @@ class _ContactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final name = contact.name.isEmpty
         ? l10n.parentP5TeacherFallbackName
         : contact.name;
-    final tt = Theme.of(context).textTheme;
-    return InkWell(
-      key: Key('parent_teacher_contact_${contact.id}'),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            children: [
-              ParentRowAvatar(name: name),
-              AppSpacing.hGap12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(name, style: tt.titleSmall),
-                    for (final ctx in contact.contexts)
-                      Text(
-                        l10n.parentP5TeacherContext(
-                          ctx.courseName,
-                          ctx.childName,
-                        ),
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              AppSpacing.hGap8,
-              Semantics(
-                button: true,
-                label: l10n.parentP5MessageTeacher,
-                excludeSemantics: true,
-                child: Text(
-                  l10n.parentTeacherMessageShort,
-                  style: tt.labelLarge?.copyWith(color: cs.primary),
-                ),
-              ),
-            ],
-          ),
-        ),
+    final contexts = [
+      for (final ctx in contact.contexts)
+        l10n.parentP5TeacherContext(ctx.courseName, ctx.childName),
+    ];
+    return Semantics(
+      hint: l10n.parentP5MessageTeacher,
+      child: ParentStatusRow(
+        key: Key('parent_teacher_contact_${contact.id}'),
+        leading: ParentRowAvatar(name: name),
+        title: name,
+        subtitle: contexts.isEmpty ? null : contexts.join('\n'),
+        tone: ParentTone.info,
+        trailingLabel: l10n.parentTeacherMessageShort,
+        onTap: onTap,
       ),
     );
   }
