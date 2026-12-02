@@ -13,6 +13,11 @@ import 'package:study/features/parent/presentation/messages/open_parent_messages
 import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
@@ -158,18 +163,19 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
             LearningMutedLine(l10n.parentPreviewDataDefault),
           _header(detail),
           _TeacherRow(detail: detail),
-          LearningSectionHeader(
-            title: l10n.parentLearnSectionSessions,
+          ParentSectionHeader(
+            l10n.parentLearnSectionSessions,
             actionLabel: l10n.parentClassMetricAttendance,
             onAction: () => _openAttendance(context, detail),
           ),
           if (detail.lessons.isEmpty)
             LearningMutedLine(l10n.parentClassNoSessions)
           else
-            for (final (i, lesson) in detail.lessons.indexed) ...[
-              if (i > 0) const LearningRowDivider(),
-              _LessonRow(item: lesson),
-            ],
+            ParentStatusRows(
+              children: [
+                for (final lesson in detail.lessons) _LessonRow(item: lesson),
+              ],
+            ),
         ],
       ),
     );
@@ -223,7 +229,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
   }
 }
 
-/// Tên lớp to + lịch + 1 dải số liệu (buổi · chuyên cần · điểm TB).
+/// Khối tóm tắt (tên lớp + buổi · chuyên cần · điểm TB) + lịch cố định.
 class _Header extends StatelessWidget {
   const _Header({required this.detail, this.entries = const []});
 
@@ -244,50 +250,49 @@ class _Header extends StatelessWidget {
         : detail.semester;
     final average = detail.averageGrade;
     final attendance = detail.attendanceRatePercent;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            detail.className.isEmpty
-                ? l10n.parentClassDefaultName
-                : detail.className,
-            style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          if (schedule.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
+    final semester = detail.semester.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ParentSummaryBlock(
+          title: detail.className.isEmpty
+              ? l10n.parentClassDefaultName
+              : detail.className,
+          // Lịch đã hiện riêng bên dưới → dòng phụ chỉ là học kỳ
+          subtitle: semester.isNotEmpty && semester != schedule
+              ? semester
+              : null,
+          stats: [
+            ParentSummaryStat(
+              value: '${detail.completedSessions}/${detail.totalSessions}',
+              label: l10n.parentLearnStatSessions,
+            ),
+            ParentSummaryStat(
+              value: attendance == null ? null : '$attendance%',
+              label: l10n.parentClassMetricAttendance,
+            ),
+            // Chưa có điểm => '—', không hiện 0.0 như điểm thật
+            ParentSummaryStat(
+              value: average == null ? null : _formatScore(average),
+              label: l10n.parentInsightsAverageScore,
+              tone: average == null ? ParentTone.neutral : _scoreTone(average),
+            ),
+          ],
+        ),
+        if (schedule.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              kParentSectionHPadding,
+              0,
+              kParentSectionHPadding,
+              AppSpacing.sm,
+            ),
+            child: Text(
               schedule,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          AppStatStrip(
-            stats: [
-              AppStat(
-                value: '${detail.completedSessions}/${detail.totalSessions}',
-                label: l10n.parentLearnStatSessions,
-              ),
-              AppStat(
-                value: attendance == null ? '—' : '$attendance%',
-                label: l10n.parentClassMetricAttendance,
-              ),
-              // Chưa có điểm => '—', không hiện 0.0 như điểm thật
-              AppStat(
-                value: average == null ? '—' : _formatScore(average),
-                label: l10n.parentInsightsAverageScore,
-                color: average == null ? null : _scoreColor(context, average),
-              ),
-            ],
           ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -319,14 +324,11 @@ class _Header extends StatelessWidget {
   static String _formatScore(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 
-  static Color _scoreColor(BuildContext context, double v) => learningToneColor(
-    context,
-    v >= 8
-        ? LearningTone.success
-        : v >= 5
-        ? LearningTone.warning
-        : LearningTone.error,
-  );
+  static ParentTone _scoreTone(double v) => v >= 8
+      ? ParentTone.success
+      : v >= 5
+      ? ParentTone.warning
+      : ParentTone.danger;
 }
 
 /// Giáo viên là 1 dòng có nút "Nhắn tin".
@@ -396,33 +398,34 @@ class _LessonRow extends StatelessWidget {
       if (item.hasVideoRecording) l10n.parentClassHasRecording,
       if (item.noteText != null) item.noteText!,
     ];
-    return AppListRow(
+    return ParentStatusRow(
       title: item.title,
-      subtitle: parts.join(' · '),
-      trailing: LearningStatusText(label: label, tone: tone),
+      subtitle: parts.isEmpty ? null : parts.join(' · '),
+      tone: tone,
+      trailingLabel: label,
     );
   }
 
   // Ưu tiên điểm danh của con; chưa điểm danh → trạng thái buổi
-  (String, LearningTone) _status(AppLocalizations l10n) {
+  (String, ParentTone) _status(AppLocalizations l10n) {
     if (item.attendance case final a?) {
       return switch (a) {
         ClassAttendanceStatus.present => (
           l10n.parentClassAttendancePresent,
-          LearningTone.success,
+          ParentTone.success,
         ),
         // Vắng/muộn cam; đỏ chỉ cho quá hạn/lỗi
         ClassAttendanceStatus.absent => (
           l10n.parentClassAttendanceAbsent,
-          LearningTone.warning,
+          ParentTone.warning,
         ),
         ClassAttendanceStatus.late => (
           l10n.parentClassAttendanceLate,
-          LearningTone.warning,
+          ParentTone.warning,
         ),
         ClassAttendanceStatus.excused => (
           l10n.parentClassAttendanceExcused,
-          LearningTone.info,
+          ParentTone.info,
         ),
       };
     }
@@ -430,23 +433,23 @@ class _LessonRow extends StatelessWidget {
     return switch (item.status) {
       ClassLessonStatus.completedToday => (
         label ?? l10n.parentClassSessionToday,
-        LearningTone.info,
+        ParentTone.info,
       ),
       ClassLessonStatus.completed => (
         label ?? l10n.parentClassSessionCompleted,
-        LearningTone.neutral,
+        ParentTone.neutral,
       ),
       ClassLessonStatus.upcoming => (
         label ?? l10n.parentClassSessionUpcoming,
-        LearningTone.neutral,
+        ParentTone.neutral,
       ),
       ClassLessonStatus.inProgress => (
         label ?? l10n.parentClassSessionInProgress,
-        LearningTone.info,
+        ParentTone.info,
       ),
       ClassLessonStatus.cancelled => (
         label ?? l10n.parentClassSessionCancelled,
-        LearningTone.neutral,
+        ParentTone.neutral,
       ),
     };
   }
