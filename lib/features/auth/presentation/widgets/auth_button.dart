@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Primary button with press scale, loading crossfade, and success checkmark.
-/// Press scale + loading/success transitions are always active (interactive).
+/// Primary button có lip: lún khi bấm, loading spinner, success checkmark.
 class AuthButton extends StatefulWidget {
   const AuthButton({
     super.key,
@@ -18,13 +18,15 @@ class AuthButton extends StatefulWidget {
   final bool isLoading;
   final bool isSuccess;
 
+  static const double lip = 4;
+
   @override
   State<AuthButton> createState() => _AuthButtonState();
 }
 
 class _AuthButtonState extends State<AuthButton>
     with SingleTickerProviderStateMixin {
-  double _scale = 1.0;
+  bool _down = false;
   AnimationController? _successController;
   Animation<double>? _checkProgress;
 
@@ -56,90 +58,120 @@ class _AuthButtonState extends State<AuthButton>
     super.dispose();
   }
 
-  void _onTapDown(TapDownDetails _) {
-    setState(() => _scale = AuthAnimConst.pressScale);
-  }
+  bool get _tappable =>
+      widget.onPressed != null && !widget.isLoading && !widget.isSuccess;
 
-  void _onTapUp(TapUpDetails _) {
-    setState(() => _scale = 1.0);
-  }
-
-  void _onTapCancel() {
-    setState(() => _scale = 1.0);
+  void _setDown(bool v) {
+    if (_down != v && mounted) setState(() => _down = v);
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-
-    final bgColor = widget.isSuccess ? cs.tertiary : cs.primary;
-    final fgColor = widget.isSuccess ? cs.onTertiary : cs.onPrimary;
+    final tokens = context.tokens;
+    final disabled = widget.onPressed == null && !widget.isLoading;
+    final bgColor = widget.isSuccess
+        ? tokens.success
+        : disabled
+        ? cs.surfaceContainerHighest
+        : cs.primary;
+    final fgColor = widget.isSuccess
+        ? tokens.onSuccess
+        : disabled
+        ? cs.onSurfaceVariant
+        : cs.onPrimary;
+    final lipColor = widget.isSuccess ? tokens.successLip : tokens.primaryLip;
+    // Lip chỉ hiện khi bấm được hoặc đang success
+    final hasLip = !disabled;
+    final pressed = _down && _tappable;
+    final radius = BorderRadius.circular(AppRadius.button);
 
     return RepaintBoundary(
-      child: GestureDetector(
-        onTapDown: _onTapDown,
-        onTapUp: _onTapUp,
-        onTapCancel: _onTapCancel,
-        child: AnimatedScale(
-          scale: _scale,
-          duration: AuthAnimConst.interactiveDuration,
-          curve: Curves.easeOut,
-          child: SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: AnimatedContainer(
-              duration: AuthAnimConst.successDuration,
-              curve: Curves.easeOut,
-              decoration: BoxDecoration(
-                color: widget.onPressed == null && !widget.isLoading
-                    ? bgColor.withValues(alpha: 0.6)
-                    : bgColor,
-                borderRadius: AppRadius.borderMd,
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: AppRadius.borderMd,
-                  onTap: widget.isLoading || widget.isSuccess
-                      ? null
-                      : widget.onPressed,
-                  child: Center(
-                    child: AnimatedSwitcher(
-                      duration: AuthAnimConst.focusDuration,
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      child: widget.isSuccess
-                          ? AnimatedBuilder(
-                              key: const ValueKey('success'),
-                              animation: _checkProgress!,
-                              builder: (context, _) {
-                                return CustomPaint(
-                                  size: const Size(24, 24),
-                                  painter: _CheckPainter(
-                                    progress: _checkProgress!.value,
-                                    color: fgColor,
-                                  ),
-                                );
-                              },
-                            )
-                          : widget.isLoading
-                          ? SizedBox(
-                              key: const ValueKey('loading'),
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: fgColor,
-                              ),
-                            )
-                          : Text(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: AuthButton.lip),
+        child: SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: AnimatedContainer(
+            duration: AppMotion.of(context, AuthAnimConst.interactiveDuration),
+            curve: Curves.easeOut,
+            transform: Matrix4.translationValues(
+              0,
+              pressed ? AuthButton.lip : 0,
+              0,
+            ),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: radius,
+              boxShadow: hasLip && !pressed
+                  ? [
+                      BoxShadow(
+                        color: lipColor,
+                        offset: const Offset(0, AuthButton.lip),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: radius,
+                splashFactory: NoSplash.splashFactory,
+                highlightColor: Colors.transparent,
+                onTapDown: (_) => _setDown(true),
+                onTapUp: (_) => _setDown(false),
+                onTapCancel: () => _setDown(false),
+                onTap: widget.isLoading || widget.isSuccess
+                    ? null
+                    : widget.onPressed == null
+                    ? null
+                    : () {
+                        HapticFeedback.lightImpact();
+                        widget.onPressed!();
+                      },
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: AuthAnimConst.focusDuration,
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: widget.isSuccess
+                        ? AnimatedBuilder(
+                            key: const ValueKey('success'),
+                            animation: _checkProgress!,
+                            builder: (context, _) {
+                              return CustomPaint(
+                                size: const Size(24, 24),
+                                painter: _CheckPainter(
+                                  progress: _checkProgress!.value,
+                                  color: fgColor,
+                                ),
+                              );
+                            },
+                          )
+                        : widget.isLoading
+                        ? SizedBox(
+                            key: const ValueKey('loading'),
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: fgColor,
+                            ),
+                          )
+                        : Padding(
+                            key: ValueKey(widget.label),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: Text(
                               widget.label,
-                              key: ValueKey(widget.label),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: Theme.of(
                                 context,
                               ).textTheme.titleMedium?.copyWith(color: fgColor),
                             ),
-                    ),
+                          ),
                   ),
                 ),
               ),
