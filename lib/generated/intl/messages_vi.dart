@@ -4459,6 +4459,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "studentContestYou": MessageLookupByLibrary.simpleMessage("Bạn"),
     "studentContestsTitle": MessageLookupByLibrary.simpleMessage("Cuộc thi"),
+    "studentCourseBuyOnWeb": MessageLookupByLibrary.simpleMessage(
+      "Mua trên web",
+    ),
     "studentCourseCategoryInstructor": m248,
     "studentCourseCertificateDesc": MessageLookupByLibrary.simpleMessage(
       "Bạn đã hoàn thành trọn vẹn toàn bộ bài học và đủ điều kiện nhận chứng chỉ tốt nghiệp.",

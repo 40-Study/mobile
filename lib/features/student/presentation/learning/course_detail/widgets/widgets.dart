@@ -5,5 +5,4 @@ export 'course_hero.dart';
 export 'course_instructor_tab.dart';
 export 'course_intake_toggle.dart';
 export 'course_overview_tab.dart';
-export 'course_progress_card.dart';
 export 'course_reviews_tab.dart';

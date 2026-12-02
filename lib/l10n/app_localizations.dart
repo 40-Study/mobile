@@ -22112,6 +22112,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check a certificate number'**
   String get accountCommunityCertHint;
+
+  /// No description provided for @studentCourseBuyOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy on the web'**
+  String get studentCourseBuyOnWeb;
 }
 
 class _AppLocalizationsDelegate

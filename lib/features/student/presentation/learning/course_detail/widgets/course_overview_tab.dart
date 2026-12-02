@@ -4,6 +4,7 @@ import 'package:study/features/student/bloc/course_detail/course_detail_state.da
 import 'package:study/features/student/presentation/learning/widgets/course_detail/course_detail_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class CourseOverviewTab extends StatelessWidget {
   const CourseOverviewTab({
@@ -11,11 +12,15 @@ class CourseOverviewTab extends StatelessWidget {
     required this.state,
     required this.onViewAllContent,
     required this.onLessonTap,
+    this.showStats = true,
   });
 
   final CourseDetailSuccess state;
   final VoidCallback onViewAllContent;
   final void Function(LessonModel lesson) onLessonTap;
+
+  /// Ẩn dải số liệu khi đầu màn đã hiện (chưa đăng ký)
+  final bool showStats;
 
   @override
   Widget build(BuildContext context) {
@@ -23,14 +28,21 @@ class CourseOverviewTab extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final course = state.course;
     final l10n = AppLocalizations.of(context)!;
+    final allLessons = state.sections
+        .expand((s) => s.lessons ?? <LessonModel>[])
+        .toList();
+    final preview = allLessons.take(5).toList();
+    final titleStyle = tt.titleMedium?.copyWith(fontWeight: FontWeight.w800);
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xxl,
+      ),
       children: [
-        Text(
-          l10n.studentCourseIntroTitle,
-          style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        ),
+        Text(l10n.studentCourseIntroTitle, style: titleStyle),
         AppSpacing.vGap8,
         Text(
           course?.description ??
@@ -41,119 +53,76 @@ class CourseOverviewTab extends StatelessWidget {
             height: 1.5,
           ),
         ),
-        AppSpacing.vGap24,
-
-        // Stats row
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              StatCard(
-                icon: Icons.play_circle_outline,
-                value: '${course?.totalLessons ?? 0}',
-                label: l10n.studentCourseStatLessons,
-              ),
-              AppSpacing.hGap8,
-              StatCard(
-                icon: Icons.access_time_rounded,
-                value: _formatDuration(course?.totalDurationMins ?? 0),
-                label: l10n.duration,
-              ),
-              AppSpacing.hGap8,
-              StatCard(
-                icon: Icons.signal_cellular_alt_rounded,
-                value: course?.level ?? l10n.basic,
-                label: l10n.studentCourseStatLevel,
-              ),
-              AppSpacing.hGap8,
-              StatCard(
-                icon: Icons.workspace_premium_outlined,
-                value: l10n.studentCourseStatCertificateYes,
-                label: l10n.certificate,
-              ),
-            ],
-          ),
-        ),
-        AppSpacing.vGap24,
-
-        // Objectives
+        if (showStats) ...[AppSpacing.vGap24, CourseStatStrip(course: course)],
         if (course?.objectives != null && course!.objectives!.isNotEmpty) ...[
-          Text(
-            l10n.studentCourseObjectivesTitle,
-            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          AppSpacing.vGap12,
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: course.objectives!
-                .map((obj) => ObjectiveItem(text: obj))
-                .toList(),
-          ),
           AppSpacing.vGap24,
+          Text(l10n.studentCourseObjectivesTitle, style: titleStyle),
+          AppSpacing.vGap4,
+          for (final obj in course.objectives!) ObjectiveItem(text: obj),
         ],
-
-        // Course content preview
+        AppSpacing.vGap24,
         Row(
           children: [
             Expanded(
-              child: Text(
-                l10n.studentCourseContentTitle,
-                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
+              child: Text(l10n.studentCourseContentTitle, style: titleStyle),
             ),
-            TextButton(
-              onPressed: onViewAllContent,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.viewAll,
-                    style: tt.labelMedium?.copyWith(color: cs.primary),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: cs.primary,
-                  ),
-                ],
-              ),
-            ),
+            TextButton(onPressed: onViewAllContent, child: Text(l10n.viewAll)),
           ],
         ),
         Text(
           l10n.studentLessonCount(course?.totalLessons ?? 0),
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
-        AppSpacing.vGap12,
-
-        // Preview lessons
-        ...() {
-          final allLessons = state.sections
-              .expand((s) => s.lessons ?? <LessonModel>[])
-              .toList();
-          return allLessons.take(5).toList().asMap().entries.map((entry) {
-            final index = entry.key;
-            final lesson = entry.value;
-            final isLocked =
+        AppSpacing.vGap8,
+        for (var index = 0; index < preview.length; index++)
+          LessonPreviewItem(
+            key: Key('lesson_preview_${preview[index].id}'),
+            index: index,
+            lesson: preview[index],
+            isFirst: index == 0,
+            isLast: index == preview.length - 1,
+            isLocked:
                 index > 0 &&
-                allLessons[index - 1].progress?.status != 'completed';
-            return LessonPreviewItem(
-              key: Key('lesson_preview_${lesson.id}'),
-              index: index,
-              lesson: lesson,
-              isLocked: isLocked,
-              onTap: () => onLessonTap(lesson),
-            );
-          });
-        }(),
+                allLessons[index - 1].progress?.status != 'completed',
+            onTap: () => onLessonTap(preview[index]),
+          ),
+      ],
+    );
+  }
+}
 
-        AppSpacing.vGap32,
+/// Dải 4 số liệu khoá học: bài học, thời lượng, cấp độ, chứng chỉ.
+class CourseStatStrip extends StatelessWidget {
+  const CourseStatStrip({super.key, required this.course});
+
+  final CourseModel? course;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AppStatStrip(
+      stats: [
+        AppStat(
+          value: '${course?.totalLessons ?? 0}',
+          label: l10n.studentCourseStatLessons,
+        ),
+        AppStat(
+          value: _formatDuration(course?.totalDurationMins ?? 0),
+          label: l10n.duration,
+        ),
+        AppStat(
+          value: course?.level ?? l10n.basic,
+          label: l10n.studentCourseStatLevel,
+        ),
+        AppStat(
+          value: l10n.studentCourseStatCertificateYes,
+          label: l10n.certificate,
+        ),
       ],
     );
   }
 
-  String _formatDuration(int mins) {
+  static String _formatDuration(int mins) {
     if (mins >= 60) {
       final h = mins ~/ 60;
       final m = mins % 60;

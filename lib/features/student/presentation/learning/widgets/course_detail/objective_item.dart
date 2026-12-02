@@ -1,30 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:study/theme/theme.dart';
 
+/// Dòng phẳng "Bạn sẽ học được" có dấu check.
 class ObjectiveItem extends StatelessWidget {
   const ObjectiveItem({super.key, required this.text});
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
 
-    return SizedBox(
-      width: (MediaQuery.of(context).size.width - AppSpacing.screenPadding * 2 - 8) / 2,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.check_circle_rounded, color: cs.primary, size: 18),
-          AppSpacing.hGap8,
-          Expanded(
-            child: Text(
-              text,
-              style: tt.bodySmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: tokens.successContainer,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(
+              Icons.check_rounded,
+              size: 16,
+              color: tokens.onSuccessContainer,
             ),
           ),
+          AppSpacing.hGap12,
+          Expanded(child: Text(text, style: tt.bodyMedium)),
         ],
       ),
     );

@@ -4642,6 +4642,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "studentContestYou": MessageLookupByLibrary.simpleMessage("You"),
     "studentContestsTitle": MessageLookupByLibrary.simpleMessage("Contests"),
+    "studentCourseBuyOnWeb": MessageLookupByLibrary.simpleMessage(
+      "Buy on the web",
+    ),
     "studentCourseCategoryInstructor": m248,
     "studentCourseCertificateDesc": MessageLookupByLibrary.simpleMessage(
       "You\'ve completed every lesson and are eligible for the completion certificate.",

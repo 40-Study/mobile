@@ -22,6 +22,7 @@ import 'package:study/features/student/presentation/learning/widgets/learning_fa
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/routes/router.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 import 'widgets/widgets.dart';
 
@@ -49,19 +50,13 @@ class CourseDetailScreen extends StatefulWidget {
 
 class _CourseDetailScreenState extends State<CourseDetailScreen>
     with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+  TabController? _tabController;
   bool _certificateRequested = false;
   bool _loginPending = false;
 
   @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 4, vsync: this);
-  }
-
-  @override
   void dispose() {
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
@@ -280,9 +275,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
         },
         builder: (context, state) {
           return switch (state) {
-            CourseDetailInitial() || CourseDetailInProgress() => const Center(
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            ),
+            CourseDetailInitial() ||
+            CourseDetailInProgress() => _buildLoading(context),
             CourseDetailFailure(:final failure) => _buildError(
               context,
               learningFailureMessage(context, failure),
@@ -294,48 +288,93 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     );
   }
 
+  Widget _buildLoading(BuildContext context) {
+    return const SafeArea(
+      child: SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppSkeleton(width: 40, height: 40),
+            AppSpacing.vGap16,
+            AppSkeleton(height: 180, radius: AppRadius.lg),
+            AppSpacing.vGap16,
+            AppSkeleton(width: 220, height: 22),
+            AppSpacing.vGap8,
+            AppSkeleton(width: 160),
+            AppSpacing.vGap24,
+            AppSkeleton(height: 48),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildError(BuildContext context, String message) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
     return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: AppSpacing.paddingScreenAll,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: cs.errorContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.error_outline, color: cs.onErrorContainer),
-              ),
-              AppSpacing.vGap16,
-              Text(
-                AppLocalizations.of(context)!.courseLoadError,
-                style: tt.titleMedium,
-              ),
-              AppSpacing.vGap4,
-              Text(
-                message,
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                textAlign: TextAlign.center,
-              ),
-              AppSpacing.vGap16,
-              FilledButton.icon(
-                onPressed: () => context.read<CourseDetailBloc>().add(
-                  const CourseDetailRefreshed(),
-                ),
-                icon: const Icon(Icons.refresh),
-                label: Text(AppLocalizations.of(context)!.tryAgainButton),
-              ),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
           ),
-        ),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: cs.errorContainer,
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
+                      ),
+                      child: Icon(
+                        Icons.cloud_off_rounded,
+                        size: 36,
+                        color: cs.onErrorContainer,
+                      ),
+                    ),
+                    AppSpacing.vGap16,
+                    Text(
+                      AppLocalizations.of(context)!.courseLoadError,
+                      style: tt.titleLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                    AppSpacing.vGap8,
+                    Text(
+                      message,
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    AppSpacing.vGap24,
+                    FilledButton.icon(
+                      onPressed: () => context.read<CourseDetailBloc>().add(
+                        const CourseDetailRefreshed(),
+                      ),
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(AppLocalizations.of(context)!.tryAgainButton),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -365,13 +404,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     };
   }
 
-  /// Thẻ giá + nút "Nhận thông báo khai giảng" cho khoá cohort (học sinh đã login).
-  Widget _buildAccessCard(
+  /// Bọc cubit "Nhận thông báo khai giảng" (khoá cohort, học sinh đã login).
+  /// Header lẫn nút chính đáy đều cần trạng thái lớp mở nên bọc cả màn.
+  Widget _withIntake(
     BuildContext context,
-    CourseDetailSuccess state, {
-    required VoidCallback onContinue,
-    required VoidCallback? onEnroll,
-  }) {
+    CourseDetailSuccess state,
+    Widget Function(BuildContext context, _IntakeView intake) builder,
+  ) {
     final access = state.accessStatus;
     final course = state.course;
     final auth = context.watch<AuthBloc?>()?.state;
@@ -389,21 +428,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             access == CourseAccessStatus.paid ||
             access == CourseAccessStatus.noOpenClass);
 
-    CourseProgressCard card({
-      bool noOpenClass = false,
-      bool enrollPending = false,
-      Widget? toggle,
-    }) => CourseProgressCard(
-      state: state,
-      onContinue: onContinue,
-      onViewCertificate: () => _onViewCertificate(context, state),
-      onEnroll: onEnroll,
-      noOpenClass: noOpenClass,
-      enrollPending: enrollPending,
-      intakeToggle: toggle,
-    );
-
-    if (!canSubscribe) return card();
+    if (!canSubscribe) {
+      return builder(context, (
+        noOpenClass: false,
+        enrollPending: false,
+        toggle: null,
+      ));
+    }
     final knownNoOpenClass = access == CourseAccessStatus.noOpenClass;
     return BlocProvider<CourseIntakeCubit>(
       // Recreate khi enroll vừa báo COURSE_NO_OPEN_CLASS để bỏ check open-classes
@@ -432,7 +463,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
         builder: (context, intake) {
           final cubit = context.read<CourseIntakeCubit>();
           // Chỉ ẩn ghi danh khi đã biết chắc chưa mở lớp; lỗi → giữ nút
-          return card(
+          return builder(context, (
             noOpenClass: intake.noOpenClass,
             enrollPending: intake.isResolving,
             toggle: intake.isVisible
@@ -444,10 +475,103 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                     onRetry: () => cubit.load(knownNoOpenClass: true),
                   )
                 : null,
-          );
+          ));
         },
       ),
     );
+  }
+
+  bool _isClosed(CourseDetailSuccess state, _IntakeView intake) {
+    final access = state.accessStatus;
+    return access == CourseAccessStatus.noOpenClass ||
+        (intake.noOpenClass &&
+            (access == CourseAccessStatus.free ||
+                access == CourseAccessStatus.paid));
+  }
+
+  /// Nút chính ở đáy theo trạng thái khoá; null → không có hành động.
+  Widget? _primaryAction(
+    BuildContext context,
+    CourseDetailSuccess state,
+    _IntakeView intake, {
+    required VoidCallback onContinue,
+    required VoidCallback? onEnroll,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final access = state.accessStatus;
+    final cs = Theme.of(context).colorScheme;
+
+    if (access == CourseAccessStatus.enrolled) {
+      if (state.enrollment.progressPercentage >= 100) {
+        return FilledButton.icon(
+          key: const Key('course_view_certificate_button'),
+          onPressed:
+              state.certificateStatus == CourseCertificateStatus.inProgress
+              ? null
+              : () => _onViewCertificate(context, state),
+          icon: const Icon(Icons.workspace_premium_rounded),
+          label: Text(
+            l10n.viewCertificateButton,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          style: courseCtaStyle(context),
+        );
+      }
+      return FilledButton.icon(
+        onPressed: onContinue,
+        icon: const Icon(Icons.play_arrow_rounded),
+        label: Text(
+          l10n.continueLearning,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        style: courseCtaStyle(context),
+      );
+    }
+
+    // Chỉ khóa free có CTA ghi danh; paid chưa có order/payment trên app
+    if (access == CourseAccessStatus.free &&
+        onEnroll != null &&
+        !_isClosed(state, intake)) {
+      final busy = state.isEnrolling || intake.enrollPending;
+      return FilledButton(
+        key: const Key('course_enroll_button'),
+        onPressed: busy ? null : onEnroll,
+        style: courseCtaStyle(context),
+        child: busy
+            ? SizedBox.square(
+                dimension: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: cs.onSurfaceVariant,
+                ),
+              )
+            : Text(
+                l10n.enrollNow,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+      );
+    }
+
+    if (access == CourseAccessStatus.paid && !_isClosed(state, intake)) {
+      return FilledButton.icon(
+        onPressed: () => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.studentCoursePaidSubtitle)),
+          ),
+        icon: const Icon(Icons.open_in_new_rounded),
+        label: Text(
+          l10n.studentCourseBuyOnWeb,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        style: courseCtaStyle(context, secondary: true),
+      );
+    }
+    return null;
   }
 
   String _courseIdOf(CourseDetailSuccess state) =>
@@ -471,6 +595,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
 
   Widget _buildContent(BuildContext context, CourseDetailSuccess state) {
     final cs = Theme.of(context).colorScheme;
+    final enrolled = state.accessStatus == CourseAccessStatus.enrolled;
+    // Tab mặc định theo trạng thái đăng ký lần tải đầu: đã học → Bài học
+    final tabController = _tabController ??= TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: enrolled ? 1 : 0,
+    );
 
     final allLessons = state.sections
         .expand((s) => s.lessons ?? <LessonModel>[])
@@ -484,104 +615,115 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
         ? () => _toggleBookmark(context)
         : null;
 
-    return Column(
-      children: [
-        SafeArea(
-          bottom: false,
-          child: CourseDetailHeader(
+    void onContinue() {
+      if (nextLesson != null) {
+        _navigateToLesson(
+          context,
+          nextLesson,
+          allLessons,
+          state.sections,
+          courseId: _courseIdOf(state),
+        );
+      }
+    }
+
+    void openLesson(LessonModel lesson) => _navigateToLesson(
+      context,
+      lesson,
+      allLessons,
+      state.sections,
+      courseId: _courseIdOf(state),
+    );
+
+    return _withIntake(
+      context,
+      state,
+      (context, intake) => Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: CourseDetailHeader(
+              isBookmarked: state.isBookmarked,
+              onBack: () => Navigator.of(context).pop(),
+              onBookmark: toggle,
+              isBookmarkKnown: state.isBookmarkKnown,
+              // Chưa có web URL/share API → báo rõ thay vì nút im lặng
+              onShare: () => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(
+                        context,
+                      )!.studentCourseShareUnavailable,
+                    ),
+                  ),
+                ),
+            ),
+          ),
+          if (state.bookmarkLookupFailure case final failure?)
+            TextButton.icon(
+              onPressed: () => context.read<CourseDetailBloc>().add(
+                const CourseDetailRefreshed(),
+              ),
+              icon: const Icon(Icons.refresh),
+              label: Text(
+                '${learningFailureMessage(context, failure)} · ${AppLocalizations.of(context)!.tryAgainButton}',
+              ),
+            ),
+          Expanded(
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(
+                  child: enrolled
+                      ? CourseCompactHeader(state: state)
+                      : CourseHero(
+                          state: state,
+                          closed: _isClosed(state, intake),
+                          intakeToggle: intake.toggle,
+                        ),
+                ),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: CourseDetailTabBarDelegate(
+                    tabController: tabController,
+                    cs: cs,
+                  ),
+                ),
+              ],
+              body: TabBarView(
+                controller: tabController,
+                children: [
+                  CourseOverviewTab(
+                    state: state,
+                    showStats: enrolled,
+                    onViewAllContent: () => tabController.animateTo(1),
+                    onLessonTap: openLesson,
+                  ),
+                  CourseContentTab(state: state, onLessonTap: openLesson),
+                  CourseInstructorTab(state: state),
+                  _buildReviewsTab(context, state),
+                ],
+              ),
+            ),
+          ),
+          CourseEnrollmentBar(
             isBookmarked: state.isBookmarked,
-            onBack: () => Navigator.of(context).pop(),
+            isBookmarkUpdating: state.isBookmarkUpdating,
             onBookmark: toggle,
             isBookmarkKnown: state.isBookmarkKnown,
-            // Chưa có web URL/share API → báo rõ thay vì nút im lặng
-            onShare: () => ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(
-                    AppLocalizations.of(context)!.studentCourseShareUnavailable,
-                  ),
-                ),
-              ),
-          ),
-        ),
-        if (state.bookmarkLookupFailure case final failure?)
-          TextButton.icon(
-            onPressed: () => context.read<CourseDetailBloc>().add(
-              const CourseDetailRefreshed(),
-            ),
-            icon: const Icon(Icons.refresh),
-            label: Text(
-              '${learningFailureMessage(context, failure)} · ${AppLocalizations.of(context)!.tryAgainButton}',
+            action: _primaryAction(
+              context,
+              state,
+              intake,
+              onContinue: onContinue,
+              onEnroll: allowEnroll ? () => _enroll(context, state) : null,
             ),
           ),
-        Expanded(
-          child: NestedScrollView(
-            headerSliverBuilder: (context, innerBoxIsScrolled) => [
-              SliverToBoxAdapter(child: CourseHero(state: state)),
-              SliverToBoxAdapter(
-                child: _buildAccessCard(
-                  context,
-                  state,
-                  onContinue: () {
-                    if (nextLesson != null) {
-                      _navigateToLesson(
-                        context,
-                        nextLesson,
-                        allLessons,
-                        state.sections,
-                        courseId: _courseIdOf(state),
-                      );
-                    }
-                  },
-                  onEnroll: allowEnroll ? () => _enroll(context, state) : null,
-                ),
-              ),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: CourseDetailTabBarDelegate(
-                  tabController: _tabController,
-                  cs: cs,
-                ),
-              ),
-            ],
-            body: TabBarView(
-              controller: _tabController,
-              children: [
-                CourseOverviewTab(
-                  state: state,
-                  onViewAllContent: () => _tabController.animateTo(1),
-                  onLessonTap: (lesson) => _navigateToLesson(
-                    context,
-                    lesson,
-                    allLessons,
-                    state.sections,
-                    courseId: _courseIdOf(state),
-                  ),
-                ),
-                CourseContentTab(
-                  state: state,
-                  onLessonTap: (lesson) => _navigateToLesson(
-                    context,
-                    lesson,
-                    allLessons,
-                    state.sections,
-                    courseId: _courseIdOf(state),
-                  ),
-                ),
-                CourseInstructorTab(state: state),
-                _buildReviewsTab(context, state),
-              ],
-            ),
-          ),
-        ),
-        CourseEnrollmentBar(
-          isBookmarked: state.isBookmarked,
-          isBookmarkUpdating: state.isBookmarkUpdating,
-          onBookmark: toggle,
-          isBookmarkKnown: state.isBookmarkKnown,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
+
+typedef _IntakeView = ({bool noOpenClass, bool enrollPending, Widget? toggle});

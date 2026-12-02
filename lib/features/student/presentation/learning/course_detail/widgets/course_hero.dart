@@ -6,10 +6,138 @@ import 'package:study/features/student/presentation/learning/widgets/course_deli
 import 'package:study/features/student/presentation/learning/widgets/thumbnail_placeholder.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/widgets/cached_avatar.dart';
+import 'package:study/ui/components/components.dart';
 
+import 'course_overview_tab.dart';
+
+/// Đầu màn khi CHƯA đăng ký: ảnh bìa lớn, chip giá/trạng thái, tên,
+/// GV · ★ · học viên, dải 4 số liệu, ghi chú quyền truy cập + công tắc khai giảng.
 class CourseHero extends StatelessWidget {
-  const CourseHero({super.key, required this.state});
+  const CourseHero({
+    super.key,
+    required this.state,
+    this.closed = false,
+    this.intakeToggle,
+  });
+
+  final CourseDetailSuccess state;
+
+  /// Khoá cohort chưa có lớp còn chỗ
+  final bool closed;
+  final Widget? intakeToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context)!;
+    final course = state.course;
+    final access = state.accessStatus;
+    final note =
+        (closed ? l10n.courseNoOpenClassSubtitle : null) ??
+        courseAccessSubtitle(access, l10n);
+    final isFree = access == CourseAccessStatus.free;
+    final toggle = intakeToggle;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: LayoutBuilder(
+              builder: (context, c) => SizedBox(
+                // Ảnh bìa 16:9, chặn cao để nội dung chính không bị đẩy xuống
+                height: (c.maxWidth * 9 / 16).clamp(120.0, 180.0),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _CourseThumb(url: course?.thumbnailUrl, cacheWidth: 720),
+                    Center(
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: cs.surface.withValues(alpha: 0.9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          color: cs.primary,
+                          size: 28,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  _Chip(
+                    label: courseAccessHeadline(
+                      access,
+                      course?.price ?? 0,
+                      l10n,
+                    ),
+                    fill: isFree
+                        ? tokens.successContainer
+                        : access == CourseAccessStatus.paid
+                        ? cs.primaryContainer
+                        : cs.surfaceContainerHighest,
+                    ink: isFree
+                        ? tokens.onSuccessContainer
+                        : access == CourseAccessStatus.paid
+                        ? cs.onPrimaryContainer
+                        : cs.onSurfaceVariant,
+                  ),
+                  CourseDeliveryModeBadge(mode: course?.deliveryModeKind),
+                ],
+              ),
+              AppSpacing.vGap8,
+              Text(
+                course?.title ?? l10n.course,
+                style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              AppSpacing.vGap4,
+              CourseMetaLine(course: course),
+              if (note != null) ...[
+                AppSpacing.vGap12,
+                _AccessNote(text: note, warn: closed),
+              ],
+              if (toggle != null) ...[AppSpacing.vGap8, toggle],
+              AppSpacing.vGap16,
+              CourseStatStrip(course: course),
+            ],
+          ),
+        ),
+        AppSpacing.vGap12,
+      ],
+    );
+  }
+}
+
+/// Đầu màn gọn khi ĐÃ đăng ký: ảnh nhỏ + tên + meta + tiến độ.
+class CourseCompactHeader extends StatelessWidget {
+  const CourseCompactHeader({super.key, required this.state});
 
   final CourseDetailSuccess state;
 
@@ -17,218 +145,272 @@ class CourseHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context)!;
     final course = state.course;
     final enrollment = state.enrollment;
-    final isCompleted = enrollment.progressPercentage >= 100;
-    final isActive = enrollment.progressPercentage > 0;
+    final percent = enrollment.progressPercentage;
+    final isCompleted = percent >= 100;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
-        AppSpacing.sm,
-        AppSpacing.screenPadding,
         AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.md,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Thumbnail
-          Stack(
-            alignment: Alignment.center,
+          Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                child: SizedBox(
-                  width: 136,
-                  height: 104,
-                  child: course?.thumbnailUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: course!.thumbnailUrl!,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 300,
-                          memCacheHeight: 220,
-                          placeholder: (_, _) => ThumbnailPlaceholder(cs: cs),
-                          errorWidget: (_, _, _) =>
-                              ThumbnailPlaceholder(cs: cs),
-                        )
-                      : ThumbnailPlaceholder(cs: cs),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: SizedBox.square(
+                  dimension: 64,
+                  child: _CourseThumb(url: course?.thumbnailUrl),
                 ),
               ),
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+              AppSpacing.hGap12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      course?.title ?? l10n.course,
+                      style: tt.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w900,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 2),
+                    CourseMetaLine(course: course),
                   ],
-                ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: cs.primary,
-                  size: 26,
                 ),
               ),
             ],
           ),
-          AppSpacing.hGap16,
-
-          // Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Wrap để badge hình thức học xuống dòng khi hẹp
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isCompleted
-                            ? const Color(0xFFECFDF5)
-                            : isActive
-                            ? cs.primaryContainer
-                            : cs.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                      ),
-                      child: Text(
-                        isCompleted
-                            ? l10n.studentCourseHeroCompleted
-                            : isActive
-                            ? l10n.studentCourseHeroInProgress
-                            : l10n.studentCourseHeroNotStarted,
-                        style: tt.labelSmall?.copyWith(
-                          color: isCompleted
-                              ? const Color(0xFF059669)
-                              : isActive
-                              ? cs.primary
-                              : cs.slate500,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    CourseDeliveryModeBadge(mode: course?.deliveryModeKind),
-                  ],
-                ),
-                AppSpacing.vGap8,
-                Text(
-                  course?.title ?? l10n.course,
-                  style: tt.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: cs.slate900,
-                    height: 1.25,
+          AppSpacing.vGap12,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.lessonsCompleted(
+                    enrollment.completedLessons,
+                    enrollment.totalLessons,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelLarge,
                 ),
-                AppSpacing.vGap8,
-                Row(
-                  children: [
-                    CachedAvatar(
-                      url: course?.instructorAvatar,
-                      radius: 12,
-                      backgroundColor: cs.primaryContainer,
-                      name: course?.instructorName ?? 'T',
-                    ),
-                    AppSpacing.hGap8,
-                    Expanded(
-                      child: Text(
-                        course?.instructorName ?? l10n.instructor,
-                        style: tt.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: cs.slate600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+              ),
+              AppSpacing.hGap8,
+              Text(
+                '${percent.toStringAsFixed(0)}%',
+                style: tt.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: isCompleted ? tokens.success : cs.primary,
                 ),
-                AppSpacing.vGap8,
-                // Wrap để rating + số học viên xuống dòng khi màn hẹp/chữ lớn
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          color: Colors.amber,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text.rich(
-                            TextSpan(
-                              text:
-                                  course?.averageRating.toStringAsFixed(1) ??
-                                  '0.0',
-                              style: tt.labelMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text:
-                                      ' (${_formatCount(course?.totalRatings ?? 0)})',
-                                  style: tt.bodySmall?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.people_outline,
-                          size: 14,
-                          color: cs.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            l10n.studentCourseHeroStudents(
-                              _formatCount(course?.totalStudents ?? 0),
-                            ),
-                            style: tt.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          AppSpacing.vGap8,
+          AppProgressBar(
+            value: percent / 100,
+            height: 8,
+            color: isCompleted ? tokens.success : cs.primary,
+            semanticLabel: l10n.progress,
           ),
         ],
       ),
     );
   }
+}
 
-  String _formatCount(int count) {
+/// "GV · ★ 4.8 (12) · 86 học viên", tự xuống dòng khi hẹp.
+class CourseMetaLine extends StatelessWidget {
+  const CourseMetaLine({super.key, required this.course});
+
+  final CourseModel? course;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final style = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final c = course;
+
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          c?.instructorName ?? l10n.instructor,
+          style: style?.copyWith(fontWeight: FontWeight.w700),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        // Text.rich để ★ + điểm tự xuống dòng khi chữ rất lớn
+        Text.rich(
+          TextSpan(
+            children: [
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Icon(
+                  Icons.star_rounded,
+                  size: 14,
+                  color: context.tokens.medalGold,
+                ),
+              ),
+              TextSpan(
+                text:
+                    ' ${c?.averageRating.toStringAsFixed(1) ?? '0.0'} '
+                    '(${_formatCount(c?.totalRatings ?? 0)})',
+              ),
+            ],
+          ),
+          style: style,
+        ),
+        Text(
+          l10n.studentCourseHeroStudents(_formatCount(c?.totalStudents ?? 0)),
+          style: style,
+        ),
+      ],
+    );
+  }
+
+  static String _formatCount(int count) {
     if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}k';
     return count.toString();
+  }
+}
+
+/// Nhãn chip theo quyền truy cập server trả.
+String courseAccessHeadline(
+  CourseAccessStatus access,
+  double price,
+  AppLocalizations l10n,
+) {
+  return switch (access) {
+    CourseAccessStatus.free => l10n.freeCourse,
+    CourseAccessStatus.paid => formatCoursePrice(price),
+    CourseAccessStatus.notForSale => l10n.studentCourseNotForSaleHeadline,
+    CourseAccessStatus.unavailable => l10n.studentCourseUnavailableHeadline,
+    CourseAccessStatus.notEligible => l10n.studentCourseNotEligibleHeadline,
+    CourseAccessStatus.noOpenClass => l10n.courseNoOpenClassHeadline,
+    CourseAccessStatus.enrolled => '',
+  };
+}
+
+String? courseAccessSubtitle(CourseAccessStatus access, AppLocalizations l10n) {
+  return switch (access) {
+    CourseAccessStatus.paid => l10n.studentCoursePaidSubtitle,
+    CourseAccessStatus.notForSale => l10n.studentCourseNotForSaleSubtitle,
+    CourseAccessStatus.unavailable => l10n.studentCourseUnavailableSubtitle,
+    CourseAccessStatus.notEligible => l10n.studentCourseNotEligibleSubtitle,
+    CourseAccessStatus.noOpenClass => l10n.courseNoOpenClassSubtitle,
+    CourseAccessStatus.free || CourseAccessStatus.enrolled => null,
+  };
+}
+
+// Format 1.000.000đ giống màn explore
+String formatCoursePrice(double price) {
+  final s = price.toInt().toString();
+  final buffer = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
+    buffer.write(s[i]);
+  }
+  buffer.write('đ');
+  return buffer.toString();
+}
+
+class _CourseThumb extends StatelessWidget {
+  const _CourseThumb({required this.url, this.cacheWidth = 200});
+
+  final String? url;
+  final int cacheWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final u = url;
+    if (u == null || u.isEmpty) return ThumbnailPlaceholder(cs: cs);
+    return CachedNetworkImage(
+      imageUrl: u,
+      fit: BoxFit.cover,
+      memCacheWidth: cacheWidth,
+      placeholder: (_, _) => ThumbnailPlaceholder(cs: cs),
+      errorWidget: (_, _, _) => ThumbnailPlaceholder(cs: cs),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.fill, required this.ink});
+
+  final String label;
+  final Color fill;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: ink,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _AccessNote extends StatelessWidget {
+  const _AccessNote({required this.text, this.warn = false});
+
+  final String text;
+  final bool warn;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final ink = warn ? tokens.streak : cs.primary;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: warn ? tokens.streakContainer : cs.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            warn ? Icons.event_busy_rounded : Icons.info_outline_rounded,
+            size: 20,
+            color: ink,
+          ),
+          AppSpacing.hGap8,
+          Expanded(
+            child: Text(
+              text,
+              key: const Key('course_access_subtitle'),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: warn ? cs.onSurface : cs.onPrimaryContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

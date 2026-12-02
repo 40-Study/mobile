@@ -6938,5 +6938,6 @@
   "accountCommunityForumHint": "Q&A and discussions",
   "@accountCommunityForumHint": {"description": "Account community row subtitle"},
   "accountCommunityCertHint": "Check a certificate number",
-  "@accountCommunityCertHint": {"description": "Account community row subtitle"}
+  "@accountCommunityCertHint": {"description": "Account community row subtitle"},
+  "studentCourseBuyOnWeb": "Buy on the web"
 }

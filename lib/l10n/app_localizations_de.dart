@@ -12903,4 +12903,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accountCommunityCertHint => 'Check a certificate number';
+
+  @override
+  String get studentCourseBuyOnWeb => 'Buy on the web';
 }

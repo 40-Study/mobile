@@ -35889,6 +35889,16 @@ class S {
       args: [],
     );
   }
+
+  /// `Buy on the web`
+  String get studentCourseBuyOnWeb {
+    return Intl.message(
+      'Buy on the web',
+      name: 'studentCourseBuyOnWeb',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

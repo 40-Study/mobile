@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:study/theme/theme.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
+/// Đáy cố định: nút tim (wishlist) + nút chính theo trạng thái khoá.
 class CourseEnrollmentBar extends StatelessWidget {
   const CourseEnrollmentBar({
     super.key,
@@ -9,6 +10,7 @@ class CourseEnrollmentBar extends StatelessWidget {
     this.isBookmarkKnown = true,
     this.isBookmarkUpdating = false,
     this.onBookmark,
+    this.action,
   });
 
   /// Cùng state với nút bookmark ở header (wishlist server)
@@ -17,87 +19,92 @@ class CourseEnrollmentBar extends StatelessWidget {
   final bool isBookmarkUpdating;
   final VoidCallback? onBookmark;
 
+  /// Nút chính (Học tiếp / Đăng ký / Mua trên web...); null → nút tài liệu bị khoá
+  final Widget? action;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
+        AppSpacing.lg,
         AppSpacing.md,
-        AppSpacing.screenPadding,
-        AppSpacing.md + MediaQuery.of(context).padding.bottom,
+        AppSpacing.lg,
+        AppSpacing.md + MediaQuery.paddingOf(context).bottom,
       ),
       decoration: BoxDecoration(
         color: cs.surface,
-        border: Border(
-          top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
       ),
       child: Row(
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: cs.outlineVariant.withValues(alpha: 0.6),
-                width: 0.8,
+          SizedBox.square(
+            dimension: 52,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.button),
+                border: Border.all(color: cs.outline, width: 2),
               ),
-            ),
-            child: IconButton(
-              key: const Key('course_enrollment_bar_wishlist'),
-              tooltip: !isBookmarkKnown
-                  ? null
-                  : isBookmarked
-                  ? AppLocalizations.of(context)!.studentCourseUnsaveTooltip
-                  : AppLocalizations.of(context)!.studentCourseSaveTooltip,
-              // Disable khi đang chờ server để chặn bấm lặp
-              onPressed: isBookmarkUpdating ? null : onBookmark,
-              icon: Icon(
-                !isBookmarkKnown
-                    ? Icons.help_outline
+              child: IconButton(
+                key: const Key('course_enrollment_bar_wishlist'),
+                tooltip: !isBookmarkKnown
+                    ? null
                     : isBookmarked
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_outline_rounded,
-                color: isBookmarked ? Colors.redAccent : cs.slate600,
+                    ? l10n.studentCourseUnsaveTooltip
+                    : l10n.studentCourseSaveTooltip,
+                // Disable khi đang chờ server để chặn bấm lặp
+                onPressed: isBookmarkUpdating ? null : onBookmark,
+                icon: Icon(
+                  !isBookmarkKnown
+                      ? Icons.help_outline
+                      : isBookmarked
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_outline_rounded,
+                  color: isBookmarked ? cs.error : cs.onSurfaceVariant,
+                ),
               ),
             ),
           ),
           AppSpacing.hGap12,
           Expanded(
-            // Disable vì backend chưa có API tài liệu khóa học
-            child: FilledButton.icon(
-              onPressed: null,
-              icon: const Icon(Icons.download_rounded, size: 20),
-              label: Text(
-                AppLocalizations.of(context)!.studentCourseMaterialsUnavailable,
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              style: FilledButton.styleFrom(
-                backgroundColor: cs.primary,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: cs.surfaceContainerHighest,
-                disabledForegroundColor: cs.slate500,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 14,
+            child:
+                action ??
+                // Disable vì backend chưa có API tài liệu khóa học
+                FilledButton.icon(
+                  onPressed: null,
+                  icon: const Icon(Icons.download_rounded, size: 20),
+                  label: Text(
+                    l10n.studentCourseMaterialsUnavailable,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  style: courseCtaStyle(context),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-              ),
-            ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Style nút chính cao 52 như AppButton nhưng giữ FilledButton (test đọc onPressed).
+ButtonStyle courseCtaStyle(BuildContext context, {bool secondary = false}) {
+  final cs = Theme.of(context).colorScheme;
+  final tt = Theme.of(context).textTheme;
+  return FilledButton.styleFrom(
+    minimumSize: const Size.fromHeight(52),
+    backgroundColor: secondary ? cs.surfaceContainerLowest : cs.primary,
+    foregroundColor: secondary ? cs.primary : cs.onPrimary,
+    disabledBackgroundColor: cs.surfaceContainerHighest,
+    disabledForegroundColor: cs.onSurfaceVariant,
+    elevation: 0,
+    side: secondary ? BorderSide(color: cs.outline, width: 2) : null,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    textStyle: tt.titleMedium,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.button),
+    ),
+  );
 }

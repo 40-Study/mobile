@@ -12591,4 +12591,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountCommunityCertHint => 'Kiểm tra mã chứng chỉ';
+
+  @override
+  String get studentCourseBuyOnWeb => 'Mua trên web';
 }
