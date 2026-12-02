@@ -1749,10 +1749,10 @@ class S {
     return Intl.message('Resend code', name: 'resendOtp', desc: '', args: []);
   }
 
-  /// `Resend in {seconds}s`
+  /// `Resend in {seconds}`
   String resendOtpIn(Object seconds) {
     return Intl.message(
-      'Resend in ${seconds}s',
+      'Resend in $seconds',
       name: 'resendOtpIn',
       desc: '',
       args: [seconds],
@@ -25311,16 +25311,6 @@ class S {
       'the information',
       name: 'authValidatorDefaultField',
       desc: 'Validator: default field name',
-      args: [],
-    );
-  }
-
-  /// `Selected`
-  String get authRoleCardSelected {
-    return Intl.message(
-      'Selected',
-      name: 'authRoleCardSelected',
-      desc: 'Role card selected badge',
       args: [],
     );
   }

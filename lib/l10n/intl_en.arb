@@ -462,7 +462,7 @@
     }
   },
   "resendOtp": "Resend code",
-  "resendOtpIn": "Resend in {seconds}s",
+  "resendOtpIn": "Resend in {seconds}",
   "@resendOtpIn": {
     "placeholders": {
       "seconds": {}
@@ -4852,8 +4852,6 @@
   "@authValidatorFieldRequired": {"description": "Validator: generic required field", "placeholders": {"field": {"type": "String"}}},
   "authValidatorDefaultField": "the information",
   "@authValidatorDefaultField": {"description": "Validator: default field name"},
-  "authRoleCardSelected": "Selected",
-  "@authRoleCardSelected": {"description": "Role card selected badge"},
   "authCapStudentAnywhere": "Learn anytime, anywhere",
   "@authCapStudentAnywhere": {"description": "Role capability"},
   "authCapStudentTests": "Do exercises and tests",

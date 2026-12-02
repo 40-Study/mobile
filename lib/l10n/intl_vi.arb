@@ -53,7 +53,7 @@
     }
   },
   "resendOtp": "Gửi lại mã",
-  "resendOtpIn": "Gửi lại sau {seconds}s",
+  "resendOtpIn": "Gửi lại sau {seconds}",
   "@resendOtpIn": {
     "placeholders": {
       "seconds": {}
@@ -2781,7 +2781,6 @@
   "authValidatorOtpLength": "Mã OTP phải có 6 chữ số",
   "authValidatorFieldRequired": "Vui lòng nhập {field}",
   "authValidatorDefaultField": "thông tin",
-  "authRoleCardSelected": "Đang chọn",
   "authCapStudentAnywhere": "Học tập mọi lúc mọi nơi",
   "authCapStudentTests": "Làm bài và kiểm tra",
   "authCapStudentProgress": "Theo dõi tiến độ cá nhân",

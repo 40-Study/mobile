@@ -395,7 +395,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m181(name) =>
       "Bạn sẽ không còn theo dõi lịch học, tiến độ và học phí của ${name}. Muốn liên kết lại cần gửi yêu cầu mới và con xác nhận.";
 
-  static String m182(seconds) => "Gửi lại sau ${seconds}s";
+  static String m182(seconds) => "Gửi lại sau ${seconds}";
 
   static String m184(title) => "Mở: ${title}";
 
@@ -1249,7 +1249,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "authRoleAdminDescription": MessageLookupByLibrary.simpleMessage(
       "Quản trị hệ thống",
     ),
-    "authRoleCardSelected": MessageLookupByLibrary.simpleMessage("Đang chọn"),
     "authRoleLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được danh sách vai trò",
     ),

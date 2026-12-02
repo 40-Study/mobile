@@ -1259,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @resendOtpIn.
   ///
   /// In en, this message translates to:
-  /// **'Resend in {seconds}s'**
+  /// **'Resend in {seconds}'**
   String resendOtpIn(Object seconds);
 
   /// No description provided for @verifyButton.
@@ -15772,12 +15772,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'the information'**
   String get authValidatorDefaultField;
-
-  /// Role card selected badge
-  ///
-  /// In en, this message translates to:
-  /// **'Selected'**
-  String get authRoleCardSelected;
 
   /// Role capability
   ///

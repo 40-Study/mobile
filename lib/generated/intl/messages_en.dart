@@ -419,7 +419,7 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m181(name) =>
       "You will no longer follow ${name}\'s schedule, progress and tuition. To link again you need to send a new request and your child must confirm.";
 
-  static String m182(seconds) => "Resend in ${seconds}s";
+  static String m182(seconds) => "Resend in ${seconds}";
 
   static String m183(count) => "${count} reuses";
 
@@ -1329,7 +1329,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "authRoleAdminDescription": MessageLookupByLibrary.simpleMessage(
       "System administration",
     ),
-    "authRoleCardSelected": MessageLookupByLibrary.simpleMessage("Selected"),
     "authRoleLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Couldn\'t load the list of roles",
     ),

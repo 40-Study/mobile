@@ -620,7 +620,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String resendOtpIn(Object seconds) {
-    return 'Resend in ${seconds}s';
+    return 'Resend in $seconds';
   }
 
   @override
@@ -9210,9 +9210,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get authValidatorDefaultField => 'the information';
-
-  @override
-  String get authRoleCardSelected => 'Selected';
 
   @override
   String get authCapStudentAnywhere => 'Learn anytime, anywhere';
