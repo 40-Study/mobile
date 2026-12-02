@@ -1,5 +1,5 @@
 # Integration test trên Android emulator. Chậm (~15 phút) nên không chặn PR:
-# chạy khi push main, hằng đêm và khi gọi tay (Actions > Integration > Run workflow).
+# chạy khi push main, hằng đêm, khi gọi tay, và trên PR sửa integration_test/ hoặc .github/ (Actions > Integration > Run workflow).
 # Test performance (*performance_test.dart) không chạy ở đây: watchPerformance cần VM Service,
 # chạy bằng `flutter drive --profile` trên máy thật mới có số đo đúng.
 name: Integration
@@ -10,13 +10,19 @@ on:
     paths-ignore:
       - '**/README.md'
       - 'docs/**'
+  # PR chỉ chạy khi sửa chính integration test hoặc cấu hình CI
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'integration_test/**'
+      - '.github/**'
   schedule:
     # 19:00 UTC = 02:00 giờ Việt Nam
     - cron: '0 19 * * *'
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
