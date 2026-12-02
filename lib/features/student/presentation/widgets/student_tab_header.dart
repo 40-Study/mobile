@@ -281,16 +281,20 @@ class _NotificationButton extends StatelessWidget {
 
   Widget _build(BuildContext context, int unread) {
     final l10n = AppLocalizations.of(context)!;
-    return IconButton(
-      onPressed: onPressed,
-      color: color,
-      tooltip: unread > 0
-          ? l10n.studentHeaderNotificationsUnread(unread)
-          : l10n.notifications,
-      icon: Badge(
+    // Badge bọc ngoài nút; số chưa đọc đọc qua Semantics value
+    return Semantics(
+      value: unread > 0 ? l10n.studentHeaderNotificationsUnread(unread) : null,
+      child: Badge(
+        // Chấm đỏ như header cũ; số chưa đọc nằm ở drawer
         isLabelVisible: unread > 0,
-        label: Text(unread > 99 ? '99+' : '$unread'),
-        child: const Icon(Icons.notifications_outlined),
+        smallSize: 8,
+        offset: const Offset(-10, 10),
+        child: IconButton(
+          onPressed: onPressed,
+          color: color,
+          tooltip: l10n.notifications,
+          icon: const Icon(Icons.notifications_outlined),
+        ),
       ),
     );
   }
