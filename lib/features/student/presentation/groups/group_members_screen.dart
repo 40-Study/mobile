@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/groups/group_list_cubits.dart';
 import 'package:study/features/student/bloc/groups/group_paged_cubit.dart';
 import 'package:study/features/student/data/groups/group_models.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/features/student/presentation/groups/group_widgets.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
 /// Được gỡ/cấm [target] không (web `canManageMember`): không với chính mình
@@ -119,11 +122,16 @@ class _MembersView extends StatelessWidget {
           ? () => deps.openProfile(context, member.userId)
           : null,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          manage || busy ? AppSpacing.xs : AppSpacing.lg,
+          AppSpacing.md,
+        ),
         child: Row(
           children: [
             CachedAvatar(url: member.avatarUrl, name: name, radius: 22),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,14 +149,21 @@ class _MembersView extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                  const SizedBox(height: 4),
-                  GroupChip(label: groupRoleLabel(l10n, member.role)),
+                  const SizedBox(height: AppSpacing.xs),
+                  GroupChip(
+                    label: groupRoleLabel(l10n, member.role),
+                    tone: switch (member.role) {
+                      GroupRole.owner => CommunityChipTone.warning,
+                      GroupRole.member => CommunityChipTone.neutral,
+                      _ => CommunityChipTone.primary,
+                    },
+                  ),
                 ],
               ),
             ),
             if (busy)
               const Padding(
-                padding: EdgeInsets.all(12),
+                padding: EdgeInsets.all(AppSpacing.md),
                 child: SizedBox.square(
                   dimension: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
@@ -176,7 +191,10 @@ class _MembersView extends StatelessWidget {
                   ),
                   PopupMenuItem(
                     value: _MemberAction.ban,
-                    child: Text(l10n.studentGroupBan),
+                    child: Text(
+                      l10n.studentGroupBan,
+                      style: TextStyle(color: cs.error),
+                    ),
                   ),
                 ],
               ),
@@ -196,18 +214,44 @@ class _MembersView extends StatelessWidget {
     final cubit = context.read<GroupMembersCubit>();
     if (action == _MemberAction.role) {
       final roles = assignableGroupRoles(group.myRole, member, deps.viewerId);
-      final role = await showDialog<GroupRole>(
+      // Sheet chọn vai; vai hiện tại không nằm trong danh sách
+      final role = await showModalBottomSheet<GroupRole>(
         context: context,
-        builder: (ctx) => SimpleDialog(
-          title: Text(l10n.studentGroupChangeRoleTitle),
-          children: [
-            for (final r in roles)
-              SimpleDialogOption(
-                key: ValueKey('member-role-${r.apiValue}'),
-                onPressed: () => Navigator.of(ctx).pop(r),
-                child: Text(groupRoleLabel(l10n, r)),
+        showDragHandle: true,
+        useSafeArea: true,
+        builder: (ctx) => SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  AppSpacing.sm,
+                ),
+                child: Text(
+                  l10n.studentGroupChangeRoleTitle,
+                  style: Theme.of(ctx).textTheme.titleLarge,
+                ),
               ),
-          ],
+              for (final (i, r) in roles.indexed) ...[
+                if (i > 0) const CommunityRowDivider(),
+                AppListRow(
+                  key: ValueKey('member-role-${r.apiValue}'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                    vertical: AppSpacing.md,
+                  ),
+                  title: groupRoleLabel(l10n, r),
+                  onTap: () => Navigator.of(ctx).pop(r),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.md),
+            ],
+          ),
         ),
       );
       if (role != null) await cubit.changeRole(member.userId, role);
