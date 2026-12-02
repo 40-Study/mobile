@@ -14,6 +14,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_live_sessio
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 
+import 'teacher_phase_a_fixtures.dart';
 import 'teacher_phase_b_fixtures.dart';
 import 'teacher_phase_c_fixtures.dart';
 import 'teacher_phase_d_fixtures.dart';
@@ -277,6 +278,7 @@ class TeacherFixtureApi extends TeacherApi {
 List<Widget> createTeacherScreenFixtures() {
   final api = TeacherFixtureApi();
   return [
+    ...createTeacherPhaseAFixtures(api),
     ...createTeacherPhaseBFixtures(api, TeacherFixtureWorkplace(api)),
     ...createTeacherPhaseCFixtures(api),
     ...createTeacherPhaseDFixtures(api),
