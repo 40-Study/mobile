@@ -806,9 +806,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get thisMonth => 'this month';
 
   @override
-  String get parentOverview => 'Parent Overview';
-
-  @override
   String get children => 'Children';
 
   @override
@@ -1719,28 +1716,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentManageChildren => 'Manage children';
 
   @override
-  String get parentPayment => 'Payment';
-
-  @override
   String get parentLearning => 'Learning';
 
   @override
   String get parentHome => 'Home';
-
-  @override
-  String get parentSchedule => 'Schedule';
-
-  @override
-  String get parentConfirmLink => 'Confirm link';
-
-  @override
-  String get parentEditInfo => 'Edit info';
-
-  @override
-  String get parentEditComingSoon => 'Edit info - Coming soon';
-
-  @override
-  String get parentContactSupport => 'Contact support';
 
   @override
   String get addButton => 'Add';
@@ -2248,10 +2227,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentLinkSendTitle => 'Send link request';
 
   @override
-  String get parentLinkFormDescription =>
-      'Enter your child\'s student account email. Your child needs to sign in and confirm before you can see their learning progress.';
-
-  @override
   String get parentLinkEmailLabel => 'Child\'s email';
 
   @override
@@ -2264,33 +2239,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentLinkMessageLabel => 'Message to your child (optional)';
 
   @override
-  String get parentLinkNoSentRequests =>
-      'You haven\'t sent any link requests yet.';
-
-  @override
-  String get parentLinkSentRequestsTitle => 'Sent requests';
-
-  @override
   String get parentLinkStatusPending => 'Waiting for your child to confirm';
-
-  @override
-  String get parentLinkStatusAccepted => 'Your child confirmed';
-
-  @override
-  String get parentLinkStatusRejected => 'Your child declined';
-
-  @override
-  String get parentLinkStatusCancelled => 'Cancelled';
-
-  @override
-  String parentLinkStatusWithDate(String status, String date) {
-    return '$status on $date';
-  }
-
-  @override
-  String parentLinkSentOn(String date) {
-    return 'sent $date';
-  }
 
   @override
   String get parentLinkCancelRequest => 'Cancel request';
@@ -2305,9 +2254,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentNo => 'No';
-
-  @override
-  String get parentChildFallbackName => 'your child';
 
   @override
   String get parentUnlinkChildTitle => 'Unlink from your child?';
@@ -2325,66 +2271,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Couldn\'t load learning data. Please try again.';
 
   @override
-  String parentLearningEnrolledCourses(int count) {
-    return '$count enrolled courses';
-  }
-
-  @override
-  String get parentLearningFollowEnrolled =>
-      'Follow the courses your child is enrolled in';
-
-  @override
-  String get parentLearningNoEnrolled => 'Not enrolled in any course yet';
-
-  @override
-  String parentLearningAverageProgress(int percent) {
-    return 'Average progress $percent% across courses';
-  }
-
-  @override
   String get parentHomeChildrenSyncFailed =>
       'The children list may not be up to date.';
-
-  @override
-  String get parentAnalyticsNoFinalScoreTitle => 'No final score data yet';
-
-  @override
-  String get parentAnalyticsNoFinalScoreMessage =>
-      'The average score will appear once teachers enter final scores for your child\'s class.';
-
-  @override
-  String get parentAnalyticsNoReportLabel => 'No report label yet';
-
-  @override
-  String parentAnalyticsNoAutoInsight(String name) {
-    return 'No automatic feedback for $name yet.';
-  }
 
   @override
   String get parentDemoDataBadge => 'Demo data';
 
   @override
-  String get parentAnalyticsFinalScore => 'Final score';
-
-  @override
-  String get parentNoData => 'No data yet';
-
-  @override
-  String get parentAnalyticsAverageScorePrefix => 'Avg: ';
-
-  @override
   String get parentPleaseTryAgain => 'Please try again.';
-
-  @override
-  String get parentInboxPraiseUnavailable =>
-      'Sending praise isn\'t available yet.';
-
-  @override
-  String get parentInboxPraiseSimulationFailed =>
-      'Couldn\'t simulate the praise.';
-
-  @override
-  String get parentInboxPraiseSimulated => 'Praise simulated';
 
   @override
   String get parentNetworkErrorRetry =>
@@ -2417,48 +2311,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentInsightReward => 'Reward';
 
   @override
-  String get parentInsightEncouragementSent => 'Encouragement sent';
-
-  @override
-  String get parentInsightSimulatingPraise => 'Simulating praise...';
-
-  @override
-  String parentInsightSendPraise(String name) {
-    return 'Send praise to $name';
-  }
-
-  @override
-  String parentInsightSimulatePraise(String name) {
-    return 'Simulate praise for $name';
-  }
-
-  @override
   String parentLabelUnavailable(String label) {
     return '$label (unavailable)';
   }
-
-  @override
-  String get parentUnavailable => 'Unavailable';
-
-  @override
-  String get parentClassNoData => 'No class data yet';
-
-  @override
-  String get parentClassShare => 'Share class';
-
-  @override
-  String get parentClassRules => 'Class rules';
-
-  @override
-  String get parentClassNoDetailTitle => 'No class details yet';
-
-  @override
-  String parentClassNoDetailMessage(String name) {
-    return 'The system doesn\'t provide $name\'s session schedule, attendance and class grades to parents yet.';
-  }
-
-  @override
-  String get parentClassViewLesson => 'View lesson';
 
   @override
   String get parentMessageTeacher => 'Message';
@@ -2468,50 +2323,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Couldn\'t load course information. Please try again.';
 
   @override
-  String get parentCourseShare => 'Share course';
-
-  @override
-  String get parentCourseSave => 'Save course';
-
-  @override
-  String get parentCourseNoRecommendation =>
-      'No recommended course data for your child yet.';
-
-  @override
-  String get parentCourseRegister => 'Register';
-
-  @override
-  String get parentCourseRefundGuarantee => 'Tuition refund guarantee';
-
-  @override
-  String get parentCourseConsultation => '1-on-1 consultation';
-
-  @override
-  String get parentReportShare => 'Share report';
-
-  @override
-  String get parentReportDownloadPdf => 'Download PDF report';
-
-  @override
-  String parentInsightsNoDataTitle(String name) {
-    return 'No analytics for $name yet';
-  }
-
-  @override
   String get parentInsightsNoDataMessage =>
       'The system doesn\'t provide weekly reports, trends and in-depth feedback to parents yet. See grades and course progress in the other sections.';
-
-  @override
-  String get parentInsightsRequestPractice => 'Request personalized practice';
-
-  @override
-  String get parentInsightsBookMeeting => 'Book a 15-minute meeting';
-
-  @override
-  String get parentInsightsMeetingSubtitle => 'Via Google Meet on the weekend';
-
-  @override
-  String get parentAdvancedFilter => 'Advanced filters';
 
   @override
   String parentRecommendedEmptyTitle(String name) {
@@ -2521,16 +2334,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get parentRecommendedEmptyMessage =>
       'The system has no per-child course recommendations yet.';
-
-  @override
-  String get parentRoadmapConsultShort => 'Roadmap consultation';
-
-  @override
-  String get parentRoadmapConsult =>
-      'Learning roadmap consultation for your child';
-
-  @override
-  String get parentCallHotline => 'Call hotline';
 
   @override
   String get parentHomeworkUntitled => 'Untitled assignment';
@@ -2647,43 +2450,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentHomeworkDetailNotFound => 'Assignment information not found';
 
   @override
-  String get parentHomeworkDemoBanner =>
-      'DEMO DATA – not your child\'s real assignment';
-
-  @override
-  String parentHomeworkDueDateLabel(String date) {
-    return 'Due: $date';
-  }
-
-  @override
   String get parentHomeworkGradedResult => 'GRADED RESULT';
-
-  @override
-  String get parentHomeworkTeacherFeedback => 'Teacher\'s feedback:';
-
-  @override
-  String get parentHomeworkRequirements => 'ASSIGNMENT REQUIREMENTS';
 
   @override
   String get parentHomeworkNoRequirements =>
       'No assignment description available for parents yet.';
-
-  @override
-  String get parentHomeworkTeacherAttachments =>
-      'Attachments from the teacher:';
-
-  @override
-  String get parentHomeworkChildSubmission => 'YOUR CHILD\'S SUBMISSION';
-
-  @override
-  String parentHomeworkClassLabel(String name) {
-    return 'Class: $name';
-  }
-
-  @override
-  String parentHomeworkTeacherShort(String name) {
-    return 'Teacher: $name';
-  }
 
   @override
   String parentHomeworkSubmissionCount(int count) {
@@ -2691,18 +2462,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentHomeworkSubmissionStatus => 'SUBMISSION STATUS';
-
-  @override
-  String parentHomeworkTeacherLabel(String name) {
-    return 'Teacher: $name';
-  }
-
-  @override
   String get parentHomeworkFilterAll => 'All';
-
-  @override
-  String get parentHomeworkFilterUrgent => 'Due soon';
 
   @override
   String get parentHomeworkFilterSubmitted => 'Submitted';
@@ -2763,9 +2523,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Please check your connection or parent viewing permission and try again.';
 
   @override
-  String get parentDetails => 'Details';
-
-  @override
   String get parentProgressTimeout => 'Connection timed out. Please try again.';
 
   @override
@@ -2808,9 +2565,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentProgressEnrolledCourses => 'ENROLLED COURSES';
-
-  @override
   String parentProgressStudyingCompleted(int studying, int completed) {
     return '$studying in progress · $completed completed';
   }
@@ -2819,124 +2573,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentCourseProgressLabel => 'Course progress';
 
   @override
-  String parentCourseSessions(int done, int total) {
-    return '$done/$total sessions';
-  }
-
-  @override
   String get parentPreviewDataDefault =>
       'DEMO DATA — figures are for preview only, not real learning results.';
 
   @override
-  String get parentPaymentSimulate => 'Simulate payment';
-
-  @override
-  String get parentPaymentCheckoutDemoBanner =>
-      'DEMO — payment is simulated only, no real transaction is created.';
-
-  @override
-  String get parentPaymentUnavailable => 'Online payment isn\'t available yet.';
-
-  @override
-  String get parentPaymentMethodsDemo => 'SIMULATED METHODS';
-
-  @override
-  String get parentPaymentMethods => 'PAYMENT METHODS';
-
-  @override
-  String get parentPaymentVietQrDemo => 'Simulated VietQR';
-
-  @override
-  String get parentPaymentHistoryDemoBanner =>
-      'DEMO DATA — transactions are for preview only, not real payments.';
-
-  @override
-  String parentPaymentHistoryEmptyForChild(String name, String year) {
-    return 'No transactions for $name in $year';
-  }
-
-  @override
-  String parentPaymentHistoryEmpty(String year) {
-    return 'No transactions in $year';
-  }
-
-  @override
-  String get parentPaymentReceiptPdf => 'PDF receipt';
-
-  @override
-  String parentPaymentInvoiceCodeCopied(String code) {
-    return 'Invoice code copied: $code';
-  }
-
-  @override
-  String get parentPaymentInvoiceCodeCopyFailed =>
-      'Couldn\'t copy the invoice code.';
-
-  @override
-  String get parentPaymentSupportTitle => 'Tuition & accounting support';
-
-  @override
-  String get parentPaymentSupportMessage =>
-      'Please contact the Finance & Accounting office via these channels:';
-
-  @override
-  String get parentPaymentAccountingHotline => 'Accounting hotline';
-
-  @override
-  String get parentPaymentAccountingHotlineHours =>
-      '1900 6868 (Press 2) — 08:00 - 18:00';
-
-  @override
-  String get parentPaymentModeOffline => 'Mode: Offline';
-
-  @override
-  String get parentPaymentModeOnline => 'Mode: Online';
-
-  @override
-  String get parentPaymentShareTuition => 'Share tuition information';
-
-  @override
-  String get parentPaymentInvoiceDemoBanner =>
-      'DEMO DATA — invoice is for preview only, not a real charge.';
-
-  @override
-  String get parentPaymentReceipt => 'Receipt';
-
-  @override
-  String get parentPaymentReceiptOfPayment => 'Payment receipt';
-
-  @override
-  String get parentPaymentViewDownload => 'View/Download';
-
-  @override
   String get parentPaymentLoadFailed => 'Couldn\'t load tuition data.';
-
-  @override
-  String get parentPaymentUnavailableMessage =>
-      'The app doesn\'t support looking up and paying tuition yet. Please contact the school for your child\'s tuition status.';
-
-  @override
-  String get parentPaymentPayUnavailable => 'Pay (unavailable)';
-
-  @override
-  String get parentPaymentDemoBanner =>
-      'DEMO DATA — invoices and transactions are for preview only, not real tuition.';
-
-  @override
-  String get parentPaymentViewEReceipt => 'View e-receipt (PDF)';
-
-  @override
-  String get parentPaymentResultDemoBanner =>
-      'DEMO RESULT — no real transaction, no money was recorded.';
-
-  @override
-  String get parentCopied => 'Copied.';
-
-  @override
-  String get parentCopyFailed => 'Couldn\'t copy.';
-
-  @override
-  String get parentPaymentVatInvoiceTaxCode => 'VAT invoice (Tax code)';
 
   @override
   String parentReminderMessage(String name, String homework) {
@@ -2950,15 +2591,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get parentReminderCopyFailed =>
       'Couldn\'t copy the message, please try again.';
-
-  @override
-  String get parentSendNotice => 'Send notice';
-
-  @override
-  String get parentChat => 'Chat';
-
-  @override
-  String get parentSendReview => 'Send review';
 
   @override
   String parentSessionShareSummary(
@@ -2989,65 +2621,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Couldn\'t copy the summary, please try again.';
 
   @override
-  String get parentAddToCalendar => 'Add to calendar';
-
-  @override
-  String get parentSyllabusDetails => 'Syllabus details';
-
-  @override
-  String get parentReportQuestion => 'Report a question';
-
-  @override
   String parentMaterialNoLink(String name) {
     return 'Material $name has no download link yet (unavailable).';
-  }
-
-  @override
-  String parentProgressAverageOf(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count courses',
-      one: '1 course',
-    );
-    return 'Average of $_temp0';
-  }
-
-  @override
-  String parentProgressAverageOfLoaded(int loaded, int total) {
-    return 'Average of $loaded/$total loaded courses';
   }
 
   @override
   String get parentCourseDefaultName => 'Course';
 
   @override
-  String get parentNoInstructor => 'No instructor yet';
-
-  @override
   String get parentCourseStudying => 'In progress';
-
-  @override
-  String parentAnalyticsFinalScoreClasses(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count classes',
-      one: '1 class',
-    );
-    return 'Final scores · $_temp0';
-  }
-
-  @override
-  String parentAnalyticsGradedClasses(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count classes',
-      one: '1 class',
-    );
-    return 'Graded scores · $_temp0';
-  }
 
   @override
   String get parentClassDefaultName => 'Class';
@@ -3064,10 +2646,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String parentAlertPartialDetail(String scope) {
     return 'Only $scope assignments could be checked; there may be overdue ones not shown';
   }
-
-  @override
-  String get parentAlertPartialMeta =>
-      'The assignment list isn\'t fully loaded';
 
   @override
   String get parentAlertPartialTag => 'Incomplete data';
@@ -3128,14 +2706,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentLearningFollowClasses =>
-      'Follow the classes your child is taking';
-
-  @override
   String get parentLearningNoClasses => 'No classes yet';
-
-  @override
-  String get parentLearningPickClass => 'Choose a class';
 
   @override
   String parentClassNoClassesMessage(String name) {
@@ -3153,41 +2724,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentClassNoTeacher => 'No teacher assigned yet';
 
   @override
-  String get parentClassTeaching => 'Teaching';
-
-  @override
-  String get parentClassScheduleLabel => 'Regular schedule';
-
-  @override
-  String get parentClassNoSchedule => 'No regular schedule';
-
-  @override
-  String get parentClassProgressTitle => 'PROGRESS & RESULTS';
-
-  @override
-  String parentClassMetricSessions(int percent) {
-    return 'Sessions ($percent% done)';
-  }
-
-  @override
   String get parentClassMetricAttendance => 'Attendance';
-
-  @override
-  String get parentClassMetricAverage => 'Average score';
-
-  @override
-  String get parentClassSessionsTitle => 'SESSIONS';
-
-  @override
-  String parentClassSessionCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sessions',
-      one: '1 session',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get parentClassNoSessions => 'This class has no sessions yet.';
@@ -3229,9 +2766,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentInsightsPeriodMonth => 'Last 4 weeks';
 
   @override
-  String get parentInsightsNoPeriod => 'No period data yet';
-
-  @override
   String get parentInsightsAverageScore => 'Average score';
 
   @override
@@ -3244,13 +2778,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentInsightsOverdue => 'Overdue';
 
   @override
-  String get parentInsightsNotesTitle => 'NOTES';
-
-  @override
   String get parentInsightsNoNotes => 'No warnings in this period.';
-
-  @override
-  String get parentInsightsSeriesTitle => 'OVER THE PERIOD';
 
   @override
   String parentInsightsSubmittedCount(int count) {
@@ -3283,63 +2811,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get parentRecommendedRuleSubtitle =>
       'Based on the courses your child is taking';
-
-  @override
-  String parentCourseReviews(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count reviews',
-      one: '1 review',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String parentCourseStudents(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count students',
-      one: '1 student',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get parentCourseObjectives => 'WHAT YOUR CHILD WILL LEARN';
-
-  @override
-  String get parentCourseSpecLevel => 'Level';
-
-  @override
-  String get parentCourseSpecLessons => 'Lessons';
-
-  @override
-  String get parentCourseSpecDuration => 'Duration';
-
-  @override
-  String parentCourseDurationMinutes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count minutes',
-      one: '1 minute',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get parentCourseLevelBeginner => 'Beginner';
-
-  @override
-  String get parentCourseLevelIntermediate => 'Intermediate';
-
-  @override
-  String get parentCourseLevelAdvanced => 'Advanced';
-
-  @override
-  String get parentCourseLevelAll => 'All levels';
 
   @override
   String get studentLessonPrevious => 'Previous';
@@ -5366,9 +4837,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get drawerLogout => 'Sign out';
 
   @override
-  String get drawerStudyCommunitySection => 'Study & community';
-
-  @override
   String get studentQuizSkip => 'Skip';
 
   @override
@@ -6771,12 +6239,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentP3AnalyticsTitle => 'Learning analytics';
-
-  @override
-  String get parentP3AnalyticsEntrySubtitle => 'Study time and focus by period';
-
-  @override
   String get parentP3StudyMinutesTitle => 'Study time (minutes)';
 
   @override
@@ -6825,20 +6287,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentP3StaleData => 'Couldn\'t refresh. Showing previous data.';
 
   @override
-  String get parentP3ByBucketTitle => 'BREAKDOWN';
-
-  @override
   String get parentP3NoScore => 'No score';
 
   @override
   String get parentP3PeriodLabel => 'Period';
-
-  @override
-  String get parentP3AiReportTitle => 'Progress report';
-
-  @override
-  String get parentP3AiReportEntrySubtitle =>
-      'Automatic notes on attendance, focus and progress';
 
   @override
   String get parentP3AiReportRefresh => 'Refresh';
@@ -6891,10 +6343,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentP1InsightsInboxSubtitle =>
-      'Weekly learning trends for each child';
-
-  @override
   String get parentP1TimetableTitle => 'Weekly timetable';
 
   @override
@@ -6926,58 +6374,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentP4HeaderCategory => 'ACADEMICS & FINANCE';
-
-  @override
   String get parentP4HeaderTitle => 'Tuition';
 
   @override
-  String get parentP4SummaryTitle => 'Tuition overview';
-
-  @override
-  String get parentP4SummaryPaid => 'Paid';
-
-  @override
-  String get parentP4SummaryPending => 'Awaiting payment';
-
-  @override
-  String get parentP4SummaryOverdue => 'Overdue';
-
-  @override
-  String get parentP4SummaryPartial =>
-      'Only recent orders are counted. See the full list on the web.';
-
-  @override
-  String get parentP4SectionPending => 'ORDERS AWAITING PAYMENT';
-
-  @override
-  String get parentP4SectionRecent => 'RECENT ORDERS';
-
-  @override
-  String get parentP4AllOrders => 'All orders';
-
-  @override
-  String get parentP4Empty => 'No course orders yet.';
-
-  @override
   String get parentP4EmptyFiltered => 'No orders with this status.';
-
-  @override
-  String get parentP4PayOnWeb => 'Pay on the web';
-
-  @override
-  String get parentP4PayOnWebHint =>
-      'The app only shows tuition. Please sign in to 40Study on the web to pay.';
-
-  @override
-  String get parentP4ReceiptOnWeb => 'Download receipt on the web';
-
-  @override
-  String get parentP4ReceiptHint =>
-      'The PDF receipt is available on the 40Study website, in your child\'s Tuition tab.';
-
-  @override
-  String get parentP4OpenWebFailed => 'Could not open the browser.';
 
   @override
   String get parentP4StatePending => 'Unpaid';
@@ -6990,22 +6390,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentP4StateUnknown => 'Reconciling';
-
-  @override
-  String get parentP4HintPending =>
-      'This order is awaiting payment. You can pay for your child on the web.';
-
-  @override
-  String get parentP4HintSuccess =>
-      'This order is paid and the course is in your child\'s account.';
-
-  @override
-  String get parentP4HintFailed =>
-      'This order was cancelled or expired. Your child needs to create a new order.';
-
-  @override
-  String get parentP4HintUnknown =>
-      'We are reconciling with the bank. If you already transferred, do not transfer again.';
 
   @override
   String get parentP4StatusPending => 'Pending';
@@ -7035,12 +6419,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentP4OrderDetail => 'Order details';
 
   @override
-  String get parentP4Detail => 'Details';
-
-  @override
-  String get parentP4Courses => 'COURSES';
-
-  @override
   String get parentP4Class => 'Class';
 
   @override
@@ -7054,17 +6432,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentP4PaidAt => 'Paid at';
-
-  @override
-  String get parentP4HoldUntil => 'Hold until';
-
-  @override
-  String get parentP4Reconciling =>
-      'Reconciling with the bank. If you already transferred, do not transfer again.';
-
-  @override
-  String get parentP4LatePayment =>
-      'Payment arrived after the deadline. Support will refund it; do not pay again.';
 
   @override
   String get parentP4BankUnavailable =>
@@ -7084,45 +6451,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String parentP4OrderNumber(String number) {
     return 'Order $number';
   }
-
-  @override
-  String parentP4CreatedAt(String time) {
-    return 'Created $time';
-  }
-
-  @override
-  String parentP4OrderCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count orders',
-      one: '1 order',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String parentP4PermissionDenied(String name) {
-    return '$name has not allowed parent payments yet, so tuition cannot be shown. Ask your child to enable \"Payments\" in the Family section of their account.';
-  }
-
-  @override
-  String get parentP2SectionTitle => 'Learning tracking';
-
-  @override
-  String get parentP2AttendanceEntrySubtitle => 'Sessions and attendance rate';
-
-  @override
-  String get parentP2AbsenceEntrySubtitle => 'Send and track absence requests';
-
-  @override
-  String get parentP2AttendanceTitle => 'Attendance';
-
-  @override
-  String get parentP2AttendanceRate => 'Attendance rate';
-
-  @override
-  String get parentP2AttendanceTotal => 'Total sessions';
 
   @override
   String get parentP2AttendancePresent => 'Present';
@@ -7162,11 +6490,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentP2LoadMore => 'Load more';
-
-  @override
-  String parentP2ShowingCount(int shown, int total) {
-    return 'Showing $shown of $total sessions';
-  }
 
   @override
   String get parentP2UnknownClass => 'Class';
@@ -7216,12 +6539,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get parentP2ErrorCancel =>
       'Couldn\'t cancel the request, please try again.';
-
-  @override
-  String get parentP2AbsenceTitle => 'Absence requests';
-
-  @override
-  String get parentP2AbsenceCreate => 'New request';
 
   @override
   String get parentP2AbsenceFilterAll => 'All';
@@ -7282,9 +6599,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentP2AbsenceCreatedNotice => 'Absence request sent.';
 
   @override
-  String get parentP2FormTitle => 'New absence request';
-
-  @override
   String get parentP2FormSessionLabel => 'Choose a session';
 
   @override
@@ -7324,10 +6638,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentP5TeacherContactsTitle => 'Your children\'s teachers';
-
-  @override
-  String get parentP5TeacherContactsHint =>
-      'Choose a teacher to start a conversation.';
 
   @override
   String get parentP5TeacherContactsNoCourses =>
@@ -7410,16 +6720,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentP1ScheduleOngoing => 'In progress';
 
   @override
-  String parentP1ScheduleStartsInMinutes(int count) {
-    return 'Starts in $count min';
-  }
-
-  @override
-  String parentP1ScheduleStartsInHours(int count) {
-    return 'Starts in $count h';
-  }
-
-  @override
   String get parentP5MsgNotAllowed =>
       'You can\'t message this teacher. Check that your child is still linked and that teacher contact is allowed for the link.';
 
@@ -7441,16 +6741,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentP2SessionPast => 'Already held';
 
   @override
-  String get parentP2MessageTeacherSubtitle =>
-      'Chat with your child\'s teachers';
-
-  @override
   String get parentP4LoadMore => 'Load more';
-
-  @override
-  String parentP4ReconcilingNote(int count) {
-    return '$count orders are being reconciled with the bank and are counted as awaiting payment.';
-  }
 
   @override
   String get parentP4Tax => 'Tax';
@@ -7475,32 +6766,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentP1ScheduleOnline => 'Online';
 
   @override
-  String get parentP1UpcomingTitle => 'TODAY / NEXT';
-
-  @override
-  String parentP1UpcomingSessionCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sessions',
-      one: '1 session',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get parentP1UpcomingLoadFailed =>
       'Couldn\'t load the schedule right now';
-
-  @override
-  String get parentP1UpcomingEmptyTitle => 'No upcoming sessions';
-
-  @override
-  String get parentP1UpcomingEmptyMessage =>
-      'New sessions from your child\'s classes will appear here.';
-
-  @override
-  String get parentP1UpcomingViewFull => 'View full schedule';
 
   @override
   String get parentP1TimetableLiveTitle => 'Upcoming online sessions';
@@ -7643,72 +6910,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentNavSchedule => 'Schedule';
 
   @override
-  String get parentHomeTitleNoChild => 'Parent Home';
-
-  @override
-  String get parentHomeChildrenFallback => 'your children';
-
-  @override
   String get parentHomeActionLoadFailed => 'Unable to load action items';
-
-  @override
-  String parentHomeActionChildCount(int count) {
-    return '$count to handle';
-  }
-
-  @override
-  String get parentHomeActionNoBacklog => '0 pending items';
-
-  @override
-  String parentHomeActionReminderCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count reminders',
-      one: '1 reminder',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get parentHomeActionTitle => 'ACTION REQUIRED';
-
-  @override
-  String get parentHomeActionEmptyTitle => 'Nothing to handle today';
-
-  @override
-  String parentHomeActionEmptyBody(String names) {
-    return 'No overdue homework or rescheduled sessions for $names';
-  }
-
-  @override
-  String get parentHomeActionAllStable => 'All good';
 
   @override
   String get parentHomeAnalyticsLoadFailed =>
       'Unable to load learning analytics';
-
-  @override
-  String get parentHomeAnalyticsTitle => 'LEARNING ANALYTICS';
-
-  @override
-  String get parentHomeAnalyticsNoReport => 'No report yet';
-
-  @override
-  String get parentHomeAnalyticsPastTranscripts =>
-      'View previous term transcripts';
-
-  @override
-  String parentHomeAnalyticsViewChild(String name) {
-    return 'View $name\'s analytics ->';
-  }
-
-  @override
-  String get parentHomeAnalyticsViewAll => 'All analytics >';
-
-  @override
-  String get parentHomeAnalyticsAllChildrenSummary =>
-      'Summary for all children';
 
   @override
   String parentHomeGreetingFamily(String greeting) {
@@ -7719,66 +6925,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String parentHomeGreetingName(String greeting, String name) {
     return '$greeting, $name!';
   }
-
-  @override
-  String get parentHomeHeaderBrand => '40STUDY PARENT';
-
-  @override
-  String get parentNoChildSupportTitle => 'Get help with the student code';
-
-  @override
-  String get parentNoChildSupportBody =>
-      'The Student Code is issued when the student enrolls in a course at a 40Study center. If you don\'t have a code or have lost it, please contact the Academic Office directly:';
-
-  @override
-  String get parentNoChildHotlineLabel => '40Study Academic Office hotline';
-
-  @override
-  String get parentNoChildHotlineValue => '1900 6868 (8:00 - 21:00 daily)';
-
-  @override
-  String get parentNoChildTitle => 'No linked child profile yet';
-
-  @override
-  String get parentNoChildDescription =>
-      'Link your child\'s account with the student code provided by the center to start tracking progress, schedule and results.';
-
-  @override
-  String get parentNoChildLinkNow => 'Link child profile now';
-
-  @override
-  String get parentNoChildNoCodeHelp =>
-      'No student code? Contact the Academic Office';
-
-  @override
-  String get parentNoChildFeaturesHeader => 'AFTER LINKING YOU CAN TRACK';
-
-  @override
-  String get parentNoChildFeatureScheduleTitle =>
-      'Real-time schedule & attendance';
-
-  @override
-  String get parentNoChildFeatureScheduleBody =>
-      'Get notified when your child enters class, of upcoming sessions, room or teacher changes.';
-
-  @override
-  String get parentNoChildFeatureHomeworkTitle =>
-      'Homework, deadlines & grading';
-
-  @override
-  String get parentNoChildFeatureHomeworkBody =>
-      'Know right away about new homework, assignments nearly overdue and scores after teachers grade them.';
-
-  @override
-  String get parentNoChildFeatureInsightsTitle =>
-      'Live Tracking & learning analytics reports';
-
-  @override
-  String get parentNoChildFeatureInsightsBody =>
-      'Follow your child working in real time and see weekly analysis of strengths and areas to improve.';
-
-  @override
-  String get parentSectionLoadFailedTitle => 'Unable to load this content';
 
   @override
   String get studentHomeScheduleTodayTitle => 'Today\'s schedule';
@@ -10600,301 +9746,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'No matching teaching sessions on this day.';
 
   @override
-  String get parentScheduleTimetableCategory => 'TIMETABLE';
-
-  @override
   String get parentScheduleTitle => 'Your child\'s schedule';
-
-  @override
-  String parentScheduleSessionCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sessions',
-      one: '1 session',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get parentScheduleEmptyDayTitle => 'No sessions on this day';
-
-  @override
-  String parentScheduleEmptyDayBody(int day, int month) {
-    return 'Your child has no sessions on $day/$month. Time to rest or self-study.';
-  }
-
-  @override
-  String parentSessionLessonTitle(String lesson, String child) {
-    return 'Lesson: $lesson · $child';
-  }
 
   @override
   String get parentSessionShareMenu => 'Share session';
 
   @override
-  String get parentSessionFeedbackMenu => 'Rate session';
-
-  @override
-  String get parentSessionResultsTab => 'Results & comments';
-
-  @override
-  String get parentSessionNotStartedTitle => 'Session hasn\'t started yet';
-
-  @override
-  String get parentSessionNotStartedBody =>
-      'In-class results and teacher comments will appear after the session ends.';
-
-  @override
-  String get parentScheduleToday => 'TODAY';
-
-  @override
-  String get parentScheduleTomorrow => 'TOMORROW';
-
-  @override
-  String parentScheduleDateGroupTitle(
-    String prefix,
-    int day,
-    int month,
-    int year,
-  ) {
-    return '• $prefix, $month/$day/$year';
-  }
-
-  @override
-  String parentCalendarWeekSameMonth(
-    int week,
-    int startDay,
-    int endDay,
-    int month,
-  ) {
-    return 'Week $week · $startDay - $endDay Month $month';
-  }
-
-  @override
-  String parentCalendarWeekCrossMonth(
-    int week,
-    int startDay,
-    int startMonth,
-    int endDay,
-    int endMonth,
-  ) {
-    return 'Week $week · $startDay/$startMonth - $endDay/$endMonth';
-  }
-
-  @override
-  String parentCalendarWeekSessions(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sessions',
-      one: '1 session',
-    );
-    return '• $_temp0 this week';
-  }
-
-  @override
-  String get parentCalendarExpand => 'Expand month view';
-
-  @override
-  String get parentCalendarCollapse => 'Collapse to week';
-
-  @override
-  String parentCalendarMonthTitle(int month, String year) {
-    return 'Month $month, $year';
-  }
-
-  @override
-  String get parentSessionRemindChild => 'Remind child to review';
-
-  @override
-  String get parentSessionAbsenceLate => 'Absent / Late';
-
-  @override
   String get parentSessionMessageTeacher => 'Message teacher';
-
-  @override
-  String get parentSessionPrepHeader => 'PREPARE BEFORE THE SESSION';
-
-  @override
-  String get parentSessionNoMaterials =>
-      'Attachments: No materials for this session yet.';
-
-  @override
-  String get parentSessionNoPrepTasks =>
-      'Preparation tasks: No specific requirements for this session.';
-
-  @override
-  String get parentSessionDownload => 'Download';
-
-  @override
-  String get parentSessionRecordingHeader => 'LECTURE REPLAY VIDEO';
-
-  @override
-  String get parentSessionRecordingFallbackTitle => 'Session recording';
-
-  @override
-  String get parentSessionRecordingQuality =>
-      '1080p video · Stored for 30 days in the profile';
-
-  @override
-  String get parentSessionNoRecording => 'No recording for this session yet.';
-
-  @override
-  String get parentSessionNoGuidance =>
-      'Support tips: No special notes from the teacher yet.';
-
-  @override
-  String get parentSessionGuidanceTitle => 'Tips for supporting your child';
-
-  @override
-  String get parentQuizSheetTitle => 'IN-CLASS QUIZ DETAILS';
-
-  @override
-  String parentQuizQuestionTitle(int number, String topic) {
-    return 'Question $number: $topic';
-  }
-
-  @override
-  String get parentReminderDefaultHomework => 'Post-session practice';
-
-  @override
-  String get parentReminderSheetTitle => 'REMIND CHILD TO REVIEW THE LESSON';
-
-  @override
-  String parentReminderSheetBody(String name) {
-    return 'Send a study reminder to $name so they finish homework on time.';
-  }
-
-  @override
-  String get parentReminderPushOption =>
-      'Send a notification to your child\'s device';
-
-  @override
-  String get parentReminderCopyOption => 'Copy message to send via Zalo / SMS';
-
-  @override
-  String parentReminderCopyPreview(String name, String homework) {
-    return 'Sample: \"$name, remember to finish $homework...\"';
-  }
-
-  @override
-  String get parentAbsenceSheetTitle => 'REQUEST ABSENCE / LATE ARRIVAL';
-
-  @override
-  String parentAbsenceSheetSubtitle(String name, String time) {
-    return 'Student: $name • Session: $time';
-  }
-
-  @override
-  String get parentAbsenceFullSession => 'Absent for whole session';
-
-  @override
-  String get parentAbsenceLateArrival => 'Report late arrival';
-
-  @override
-  String get parentAbsenceReasonHint =>
-      'Enter a reason for the teacher (sick, busy...)';
-
-  @override
-  String get parentTeacherChatSheetBody =>
-      'Send a direct message to the teacher in charge of the session.';
-
-  @override
-  String get parentFeedbackSheetTitle => 'RATE SESSION';
-
-  @override
-  String parentFeedbackSheetSubtitle(String subject, String teacher) {
-    return 'Subject: $subject • Teacher: $teacher';
-  }
-
-  @override
-  String get parentFeedbackHint => 'Enter parent feedback (optional)...';
-
-  @override
-  String parentSessionStudentCode(String code) {
-    return 'Student ID: $code';
-  }
 
   @override
   String get parentSessionStatusEnded => 'Ended';
 
   @override
   String get parentSessionStatusRescheduled => 'Rescheduled';
-
-  @override
-  String get parentSessionCancelledByCenter =>
-      'The session was cancelled as planned by the center.';
-
-  @override
-  String get parentSessionRescheduledFallback =>
-      'The session has been rescheduled.';
-
-  @override
-  String get parentSessionNoLessonContent => 'Lesson content not updated yet';
-
-  @override
-  String get parentSessionFormatLabel => 'Format';
-
-  @override
-  String get parentSessionOnlineMeet => 'Online (Google Meet)';
-
-  @override
-  String get parentSessionNoAttendanceInfo => 'No attendance info yet';
-
-  @override
-  String get parentQuizNeedsPractice => 'Needs more practice';
-
-  @override
-  String get parentQuizResultHeader => 'IN-CLASS EXERCISE RESULTS';
-
-  @override
-  String parentQuizCorrectRatio(int correct, int total) {
-    return '$correct / $total correct';
-  }
-
-  @override
-  String parentQuizTimeSpent(int spent, int limit) {
-    return 'Time spent: $spent min / $limit min';
-  }
-
-  @override
-  String parentQuizSummaryHint(int correct, int total) {
-    return '$correct/$total multiple-choice correct • Review common-denominator problems';
-  }
-
-  @override
-  String get parentQuizViewDetails => 'View your child\'s work in detail';
-
-  @override
-  String get parentTeacherCommentPending =>
-      'The teacher is finishing the session comments.';
-
-  @override
-  String get parentTeacherFeedbackHeader => 'TEACHER EVALUATION & COMMENTS';
-
-  @override
-  String parentAttendanceTag(String status) {
-    return 'Attendance: • $status';
-  }
-
-  @override
-  String get parentAttendanceOnTime => 'Present on time';
-
-  @override
-  String parentAttendedMinutes(int attended, int total) {
-    return 'Attended $attended/$total min';
-  }
-
-  @override
-  String get parentNextStepsHeader => 'NEXT STEPS FOR PARENT & CHILD';
-
-  @override
-  String get parentHomeworkLabel => 'Homework:';
-
-  @override
-  String get parentViewInsightsTrend =>
-      'View learning trend analysis (Insights) ->';
 
   @override
   String get teacherScheduleCheckRange => 'Check the end time and date range.';
@@ -11246,36 +10110,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get teacherAttendanceSave => 'Save attendance';
 
   @override
-  String get parentLearningCategory => 'ACADEMICS & PROGRESS';
-
-  @override
   String get parentLearningTitle => 'Your child\'s learning';
-
-  @override
-  String get parentLearningInsightsCardTitle => 'Insights / Analysis';
-
-  @override
-  String get parentLearningInsightsCardSubtitle =>
-      'Learning trends, skills & highlights';
-
-  @override
-  String get parentLearningInsightsCardEmpty =>
-      'No new comments or analysis this week';
 
   @override
   String parentLearningNewInsights(int count) {
     return '$count new comments this week';
-  }
-
-  @override
-  String parentLearningPendingHomework(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count assignments',
-      one: '1 assignment',
-    );
-    return '$_temp0 to submit on time';
   }
 
   @override
@@ -11290,101 +10129,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get parentLearningNoCourseProgress => 'No course progress yet';
 
   @override
-  String parentLearningSuggestionsFor(String name) {
-    return 'Suggestions for $name';
-  }
-
-  @override
-  String get parentLearningAiSuggested => 'AI suggested';
-
-  @override
   String get parentLearningNoSuggestedTopic => 'No new suggested topics';
 
   @override
-  String parentInsightsAppBarTitle(String name) {
-    return 'Insights / Analysis · $name';
-  }
-
-  @override
-  String get parentInsightsMessageHomeroom => 'Message homeroom teacher';
-
-  @override
-  String get parentInsightsViewImprovementPath => 'View improvement path →';
-
-  @override
-  String get parentInsightsSubjectTeacher => 'Subject teacher';
-
-  @override
-  String get parentInsightsDiscussTopic =>
-      'What would you like to discuss with the teacher?';
-
-  @override
-  String get parentInsightsEvidenceTitle => 'Quantitative evidence';
-
-  @override
-  String get parentInsightsCompetencyTracking => 'SKILL TRACKING';
-
-  @override
-  String get parentInsightsFocusOverTime => 'Focus level over time';
-
-  @override
-  String get parentInsightsNoteLabel => 'Note: ';
-
-  @override
-  String get parentInsightsKeyMetrics => 'KEY LEARNING METRICS';
-
-  @override
-  String get parentInsightsKpiAttendance => 'Class attendance';
-
-  @override
-  String get parentInsightsKpiCompletion => 'Homework completion';
-
-  @override
-  String get parentInsightsKpiOnTime => 'On time';
-
-  @override
-  String get parentInsightsKpiAverage => 'Average score';
-
-  @override
-  String get parentInsightsKpiVsTermStart => ' vs. start of term';
-
-  @override
-  String get parentInsightsFocusEngagement => 'In-class focus & engagement';
-
-  @override
-  String get parentInsightsPedagogyHeader => 'IN-DEPTH PEDAGOGICAL ANALYSIS';
-
-  @override
-  String get parentInsightsAreasToImprove => 'Areas to improve';
-
-  @override
-  String get parentInsightsStepObservation => '1. OBSERVATION';
-
-  @override
-  String get parentInsightsStepInterpretation => '2. INTERPRETATION';
-
-  @override
-  String get parentInsightsStepAction => '3. RECOMMENDED ACTION';
-
-  @override
-  String get parentInsightsStrengthHeader => 'OUTSTANDING APTITUDE';
-
-  @override
-  String get parentInsightsStrengthTitle => 'Key strengths';
-
-  @override
-  String get parentCertificateTitle => 'COURSE COMPLETION CERTIFICATE';
-
-  @override
-  String parentCertificateBody(String name) {
-    return 'Certifies that $name has completed this course.';
-  }
-
-  @override
   String get parentProgressTitle => 'Learning progress';
-
-  @override
-  String get parentProgressTrackedCourses => 'TRACKED COURSES';
 
   @override
   String get parentProgressNoCourses => 'No courses yet';
@@ -11395,82 +10143,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentProgressViewHomework => 'View homework';
-
-  @override
-  String get parentProgressAverage => 'AVERAGE PROGRESS';
-
-  @override
-  String parentRecommendedAppBarTitle(String name) {
-    return 'Course suggestions · $name';
-  }
-
-  @override
   String get parentRecommendedSkillSubtitle =>
       'Based on learning skill analysis';
-
-  @override
-  String parentRecommendedListHeader(String name, int count) {
-    return 'RECOMMENDED COURSES FOR $name ($count)';
-  }
-
-  @override
-  String get parentRecommendedFooter =>
-      '© 40Study Mobile · Active & Personalized Learning';
-
-  @override
-  String parentRecommendedOnTrack(String name) {
-    return '$name is keeping up very well right now!';
-  }
-
-  @override
-  String get parentRecommendedNoSupplementary =>
-      'No supplementary topics needed in this category.';
-
-  @override
-  String get parentAiAdvisorTitle => 'AI & TEACHER ADVISOR';
-
-  @override
-  String parentAiAdvisorBody(int count, String name) {
-    return 'The system analyzed $name\'s last $count tests and suggests an optimal learning path.';
-  }
-
-  @override
-  String parentConsultationTitle(String name) {
-    return 'Need guidance on $name\'s learning path?';
-  }
-
-  @override
-  String get parentConsultationBody =>
-      'Book a 1–1 session with an academic advisor to fit the school timetable.';
-
-  @override
-  String parentRecommendedFilterBestMatch(String name) {
-    return 'Best match for $name';
-  }
-
-  @override
-  String get parentRecommendedFilterMath => 'Math support';
-
-  @override
-  String get parentRecommendedFilterEnglish => 'English';
-
-  @override
-  String parentRecommendedMatch(String percent) {
-    return '$percent% Match';
-  }
-
-  @override
-  String get parentRecommendedTuitionLabel => 'Tuition: ';
-
-  @override
-  String get parentRecommendedViewAndEnroll => 'View details & Enroll';
-
-  @override
-  String get parentHomeworkLatestWeekResults => 'LATEST WEEK RESULTS';
-
-  @override
-  String get parentHomeworkViewAllArrow => 'View all >';
 
   @override
   String get parentHomeworkNoOverdue => 'No overdue homework';
@@ -11481,83 +10155,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentHomeworkViewAll => 'View all homework';
-
-  @override
-  String get parentHomeworkDemoData => 'DEMO DATA';
-
-  @override
-  String get parentCourseDetailTitle => 'Course details';
-
-  @override
-  String parentCourseSuggestedFor(String name) {
-    return 'Personal suggestion for $name';
-  }
-
-  @override
-  String parentCourseWhyRecommended(String name) {
-    return 'WHY RECOMMENDED FOR $name?';
-  }
-
-  @override
-  String get parentCourseAiPedagogy => 'AI Pedagogy';
-
-  @override
-  String get parentCourseTuitionPackage => 'FULL-TERM TUITION';
-
-  @override
-  String get parentCourseSpecAgeLevel => 'Age & Level';
-
-  @override
-  String get parentCourseSpecFixedSchedule => 'Fixed schedule';
-
-  @override
-  String get parentCourseSpecFormat => 'Learning format';
-
-  @override
-  String get parentCourseSpecMaterials => 'Materials & Support';
-
-  @override
-  String get parentCourseSpecInstructor => 'Instructor';
-
-  @override
-  String get parentCourseSpecsHeader => 'CLASS SPECIFICATIONS';
-
-  @override
-  String get parentCourseSyllabusHeader => 'CORE SYLLABUS';
-
-  @override
-  String parentCourseSyllabusCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count topics',
-      one: '1 topic',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get parentCourseGuaranteeLabel => '40Study commitment: ';
-
-  @override
-  String parentClassTitleFallback(String name) {
-    return 'Class · $name';
-  }
-
-  @override
-  String get parentClassViewHomework => 'View this class\'s homework';
-
-  @override
   String parentClassQuizScore(String score) {
     return 'Quiz score: $score';
   }
 
   @override
   String get parentClassHasRecording => 'Replay video available';
-
-  @override
-  String get parentClassFormatRoom => 'Format & Room';
 
   @override
   String get teacherContestStatusDraft => 'Draft';
@@ -12229,35 +10832,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsAllNotifications => 'All notifications';
-
-  @override
-  String parentInsightsChildWithClass(String name, String className) {
-    return '$name (Class $className)';
-  }
-
-  @override
-  String get parentInsightsCoachTipBody =>
-      'Praising specific effort instead of focusing only on scores helps your child gain confidence in essays and build lasting self-study habits.';
-
-  @override
-  String parentInsightsWeeklyReportDone(int week) {
-    return 'Week $week report complete';
-  }
-
-  @override
-  String parentInsightsWeeklyCounts(int attention, int positive) {
-    return '$attention topics need attention • $positive positive milestones';
-  }
-
-  @override
-  String get parentProfileManageChildrenSubtitle =>
-      'View and link child profiles';
-
-  @override
-  String get parentChildBasicInfo => 'Basic information';
-
-  @override
   String get parentChildNoName => 'No name yet';
 
   @override
@@ -12269,44 +10843,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get parentChildrenEmptyBody =>
       'Link a child profile to track learning progress';
-
-  @override
-  String get parentScopeNotLinked => 'No child account linked';
-
-  @override
-  String get parentScopeLinkAction => 'Link';
-
-  @override
-  String get parentScopeEmptyTitle => 'No child accounts linked yet';
-
-  @override
-  String get parentScopeEmptyBody =>
-      'No child accounts are linked to this phone number/email.';
-
-  @override
-  String get parentScopeLinkChildAccount => 'Link child account';
-
-  @override
-  String get parentScopeAllChildren => 'All children';
-
-  @override
-  String get parentScheduleCardLessonLabel => 'Lesson: ';
-
-  @override
-  String get parentScheduleCardViewDetail => 'View session details';
-
-  @override
-  String get parentSessionSheetTitle => 'SESSION DETAILS';
-
-  @override
-  String get parentSessionSheetLessonContent => 'LESSON CONTENT';
-
-  @override
-  String get parentSessionSheetFormatRoom => 'Format / Room';
-
-  @override
-  String get parentSessionSheetPrepNote =>
-      'Parents, please remind your child to prepare materials before class.';
 
   @override
   String get teacherDiscussionCreateTitle => 'Create discussion';
@@ -12715,31 +11251,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String parentAlertOverdueDetail(String title) {
-    return '1 assignment \"$title\" is past due';
-  }
-
-  @override
-  String parentAlertDueDate(String date) {
-    return 'Due: $date';
-  }
-
-  @override
-  String get parentAlertDuePassed => 'Deadline passed';
-
-  @override
   String parentScheduleTopicFallback(String subject) {
     return 'Topic: $subject';
   }
-
-  @override
-  String parentSessionClassLabel(String className) {
-    return 'Class $className';
-  }
-
-  @override
-  String get parentSessionAttendanceNotOpened =>
-      'Attendance not open yet\n(Opens 10 min before class)';
 
   @override
   String get teacherScheduleMonday => 'Monday';
