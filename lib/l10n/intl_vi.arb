@@ -4007,5 +4007,7 @@
   "teacherSubmissionRunning": "Đang chạy testcase",
   "teacherSubmissionNoTests": "Chưa có kết quả testcase.",
   "teacherSubmissionCompile": "Lỗi biên dịch",
-  "teacherSubmissionLateBy": "muộn"
+  "teacherSubmissionLateBy": "muộn",
+  "teacherLeaveMonthShort": "Th{month}",
+  "teacherClassMonthShort": "Th{month}"
 }

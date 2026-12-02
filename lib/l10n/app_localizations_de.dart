@@ -13478,4 +13478,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get teacherSubmissionLateBy => 'late';
+
+  @override
+  String teacherLeaveMonthShort(String month) {
+    return 'M$month';
+  }
+
+  @override
+  String teacherClassMonthShort(String month) {
+    return 'M$month';
+  }
 }

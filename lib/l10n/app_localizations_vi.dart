@@ -12969,4 +12969,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherSubmissionLateBy => 'muộn';
+
+  @override
+  String teacherLeaveMonthShort(String month) {
+    return 'Th$month';
+  }
+
+  @override
+  String teacherClassMonthShort(String month) {
+    return 'Th$month';
+  }
 }

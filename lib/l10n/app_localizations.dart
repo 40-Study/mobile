@@ -22918,6 +22918,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'late'**
   String get teacherSubmissionLateBy;
+
+  /// No description provided for @teacherLeaveMonthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'M{month}'**
+  String teacherLeaveMonthShort(String month);
+
+  /// No description provided for @teacherClassMonthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'M{month}'**
+  String teacherClassMonthShort(String month);
 }
 
 class _AppLocalizationsDelegate

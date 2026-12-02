@@ -14805,5 +14805,9 @@
   "teacherSubmissionRunning": "Running testcases",
   "teacherSubmissionNoTests": "No testcase results yet.",
   "teacherSubmissionCompile": "Compile error",
-  "teacherSubmissionLateBy": "late"
+  "teacherSubmissionLateBy": "late",
+  "teacherLeaveMonthShort": "M{month}",
+  "@teacherLeaveMonthShort": {"placeholders": {"month": {"type": "String"}}},
+  "teacherClassMonthShort": "M{month}",
+  "@teacherClassMonthShort": {"placeholders": {"month": {"type": "String"}}}
 }
