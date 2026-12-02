@@ -5,6 +5,8 @@ import 'package:study/features/student/bloc/live/student_live_recordings_cubit.d
 import 'package:study/features/student/data/live/student_live_models.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 /// Danh sách bản ghi ở màn "buổi học đã kết thúc"; bấm bản ghi xong để phát.
 class LiveRecordingsSection extends StatelessWidget {
@@ -47,10 +49,19 @@ class LiveRecordingsSection extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          // Dòng phẳng, kẻ mảnh giữa các bản ghi
           StudentLiveRecordingsStatus.success => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final r in state.recordings) _RecordingTile(recording: r),
+              for (var i = 0; i < state.recordings.length; i++) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: theme.colorScheme.outlineVariant,
+                  ),
+                _RecordingTile(recording: state.recordings[i]),
+              ],
             ],
           ),
         };
@@ -58,12 +69,17 @@ class LiveRecordingsSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.studentLiveRecordingsTitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.studentLiveRecordingsTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
-            const SizedBox(height: 8),
+            AppSpacing.vGap8,
             body,
           ],
         );
@@ -99,12 +115,16 @@ class _RecordingTile extends StatelessWidget {
       key: Key('live_recording_${recording.id}'),
       enabled: playable,
       contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        playable ? Icons.play_circle_outline : Icons.videocam_off_outlined,
-        color: playable ? cs.primary : cs.onSurfaceVariant,
+      leading: AppIconBadge(
+        playable ? Icons.play_arrow_rounded : Icons.videocam_off_outlined,
+        color: playable ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+        background: playable ? cs.primaryContainer : cs.surfaceContainerHigh,
       ),
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: playable
+          ? Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant)
+          : null,
       onTap: playable
           ? () {
               final cubit = context.read<StudentLiveRecordingsCubit>();
@@ -148,8 +168,12 @@ class LiveRecordingPlayerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // Màn tập trung: ✕, tên bản ghi, trình phát ở đầu màn
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        leading: const CloseButton(),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
       body: SafeArea(
         child:
             BlocSelector<
@@ -160,13 +184,10 @@ class LiveRecordingPlayerScreen extends StatelessWidget {
               selector: (state) => state.byId(recordingId)?.playbackUrl,
               builder: (context, url) {
                 if (url == null) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        l10n.studentLiveRecordingUnavailable,
-                        textAlign: TextAlign.center,
-                      ),
+                  return SingleChildScrollView(
+                    child: AppStateView(
+                      icon: Icons.videocam_off_outlined,
+                      title: l10n.studentLiveRecordingUnavailable,
                     ),
                   );
                 }
