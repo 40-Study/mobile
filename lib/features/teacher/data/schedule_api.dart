@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
@@ -274,15 +276,33 @@ class TeacherAttendanceDraftStore {
   // Keychain/plugin treo thì bỏ qua, không chặn màn điểm danh
   static const _timeout = Duration(seconds: 2);
 
-  String _key(String sessionId) => 'teacher_attendance_draft_v1_$sessionId';
+  // Gắn nháp theo user → máy dùng chung không thấy nháp người khác
+  Future<String> _owner() async {
+    try {
+      if (!diContainer.isRegistered<AuthStorage>()) return '';
+      final user = await diContainer<AuthStorage>().getUser().timeout(_timeout);
+      return user?.id ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  String _key(String owner, String sessionId) =>
+      'teacher_attendance_draft_v2_${owner}_$sessionId';
 
   Future<Map<String, TeacherAttendanceEntry>?> read(String sessionId) async {
     try {
-      final raw = await _secure.read(key: _key(sessionId)).timeout(_timeout);
+      final owner = await _owner();
+      if (owner.isEmpty) return null;
+      final raw = await _secure
+          .read(key: _key(owner, sessionId))
+          .timeout(_timeout);
       if (raw == null) return null;
       final json = jsonDecode(raw) as Map<String, dynamic>;
       final saved = DateTime.tryParse('${json['saved_at']}');
-      if (saved == null || DateTime.now().difference(saved) > maxAge) {
+      if (json['owner'] != owner ||
+          saved == null ||
+          DateTime.now().difference(saved) > maxAge) {
         await clear(sessionId);
         return null;
       }
@@ -303,10 +323,14 @@ class TeacherAttendanceDraftStore {
     Map<String, TeacherAttendanceEntry> rows,
   ) async {
     try {
+      // Không rõ user → không lưu nháp
+      final owner = await _owner();
+      if (owner.isEmpty) return false;
       await _secure
           .write(
-            key: _key(sessionId),
+            key: _key(owner, sessionId),
             value: jsonEncode({
+              'owner': owner,
               'saved_at': DateTime.now().toIso8601String(),
               'rows': {
                 for (final e in rows.entries)
@@ -323,7 +347,9 @@ class TeacherAttendanceDraftStore {
 
   Future<void> clear(String sessionId) async {
     try {
-      await _secure.delete(key: _key(sessionId)).timeout(_timeout);
+      final owner = await _owner();
+      if (owner.isEmpty) return;
+      await _secure.delete(key: _key(owner, sessionId)).timeout(_timeout);
     } catch (_) {}
   }
 }
