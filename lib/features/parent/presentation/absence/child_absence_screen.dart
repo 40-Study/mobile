@@ -6,8 +6,10 @@ import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_labels.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
-import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -221,8 +223,7 @@ class _ChildAbsenceViewState extends State<_ChildAbsenceView> {
           icon: Icons.event_busy_outlined,
         )
       else
-        AppRowGroup(
-          surface: false,
+        ParentStatusRows(
           children: [
             for (final item in state.items)
               _RequestRow(
@@ -338,7 +339,8 @@ class _FilterBar extends StatelessWidget {
   }
 }
 
-/// Dòng đơn: ô ngày, lớp + buổi, lý do, trạng thái chấm màu.
+/// Dòng đơn (v7): vạch màu theo trạng thái (chờ cam, duyệt xanh, từ chối
+/// đỏ, huỷ xám) · cột ngày dd/MM + thứ · lớp + lý do · nhãn trạng thái.
 class _RequestRow extends StatelessWidget {
   const _RequestRow({super.key, required this.request, required this.onTap});
 
@@ -349,50 +351,29 @@ class _RequestRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final date = request.sessionDate;
-    return AppListRow(
-      leading: _DateBox(date: date),
+    return ParentStatusRow(
+      leading: date == null
+          ? null
+          : ParentTimeCell(
+              start: formatChildShortDay(date),
+              end: parentWeekdayShort(l10n, date.weekday),
+            ),
       // Tiêu đề = lớp; lý do ở dòng phụ (số buổi xem ở chi tiết đơn)
       title: request.className ?? l10n.parentP2UnknownClass,
       subtitle: request.reason,
-      trailing: ChildRecordsStatus(
-        label: request.status.label(l10n),
-        tone: request.status.tone,
-        trailing: true,
-      ),
+      tone: _tone(request.status),
+      trailingLabel: request.status.label(l10n),
       onTap: onTap,
     );
   }
-}
 
-class _DateBox extends StatelessWidget {
-  const _DateBox({required this.date});
-
-  final DateTime? date;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final d = date;
-    return SizedBox(
-      width: 40,
-      child: d == null
-          ? Icon(Icons.event_busy_outlined, color: cs.onSurfaceVariant)
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  d.day.toString().padLeft(2, '0'),
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                Text(
-                  formatMonthShort(context, d),
-                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ],
-            ),
-    );
-  }
+  static ParentTone _tone(AbsenceRequestStatus status) => switch (status) {
+    AbsenceRequestStatus.pending => ParentTone.warning,
+    AbsenceRequestStatus.approved => ParentTone.success,
+    AbsenceRequestStatus.rejected => ParentTone.danger,
+    AbsenceRequestStatus.cancelled ||
+    AbsenceRequestStatus.unknown => ParentTone.neutral,
+  };
 }
 
 /// Chi tiết đơn; pop `true` khi chọn huỷ đơn.

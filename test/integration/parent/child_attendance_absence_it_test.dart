@@ -545,8 +545,9 @@ void main() {
         );
       await pump(tester);
       final row = find.byKey(const Key('absence_request_r1'));
+      // v7: nhãn đuôi dòng vạch màu kèm "›" (dòng chạm được)
       expect(
-        find.descendant(of: row, matching: find.text('Chờ duyệt')),
+        find.descendant(of: row, matching: find.text('Chờ duyệt ›')),
         findsOneWidget,
       );
       expect(
