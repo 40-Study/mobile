@@ -126,6 +126,54 @@ class MaterialTheme {
 
   ThemeData dark() => theme(darkScheme());
 
+  /// Vùng phụ huynh: một màu chính teal thay xanh dương; phần còn lại giữ
+  /// nguyên [base] (light/dark theo [ColorScheme.brightness]).
+  static ColorScheme parentScheme(ColorScheme base) =>
+      base.brightness == Brightness.dark
+      ? base.copyWith(
+          primary: const Color(0xFF7FD6C6),
+          onPrimary: const Color(0xFF003731),
+          primaryContainer: const Color(0xFF164B44),
+          onPrimaryContainer: const Color(0xFFCFF5EC),
+          inversePrimary: const Color(0xFF0F7A6E),
+          primaryFixed: const Color(0xFFCFF5EC),
+          onPrimaryFixed: const Color(0xFF08443D),
+          primaryFixedDim: const Color(0xFF7FD6C6),
+          onPrimaryFixedVariant: const Color(0xFF0F7A6E),
+        )
+      : base.copyWith(
+          primary: const Color(0xFF0F7A6E),
+          onPrimary: Colors.white,
+          primaryContainer: const Color(0xFFD5F1EB),
+          onPrimaryContainer: const Color(0xFF08443D),
+          inversePrimary: const Color(0xFF7FD6C6),
+          primaryFixed: const Color(0xFFD5F1EB),
+          onPrimaryFixed: const Color(0xFF08443D),
+          primaryFixedDim: const Color(0xFF7FD6C6),
+          onPrimaryFixedVariant: const Color(0xFF0F7A6E),
+        );
+
+  /// Theme phụ huynh dựng lại từ [base] (đủ component theme theo màu teal).
+  static ThemeData parentTheme(ThemeData base) {
+    final scheme = parentScheme(base.colorScheme);
+    final tokens =
+        base.extension<AppTokens>() ??
+        (scheme.brightness == Brightness.dark
+            ? AppTokens.dark
+            : AppTokens.light);
+    final themed = MaterialTheme(base.textTheme).theme(scheme);
+    return themed.copyWith(
+      extensions: [
+        ...base.extensions.values.where((e) => e is! AppTokens),
+        tokens.copyWith(
+          primaryLip: Color.lerp(scheme.primary, Colors.black, 0.25),
+          parent: scheme.primary,
+          parentContainer: scheme.primaryContainer,
+        ),
+      ],
+    );
+  }
+
   ThemeData theme(ColorScheme colors) {
     final resolvedTextTheme = textTheme.apply(
       bodyColor: colors.onSurface,

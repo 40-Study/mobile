@@ -15,6 +15,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.successLip,
     required this.streak,
     required this.streakContainer,
+    required this.warning,
+    required this.warningText,
     required this.errorLip,
     required this.parent,
     required this.parentContainer,
@@ -45,6 +47,11 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// Chuỗi ngày học, đi muộn.
   final Color streak;
   final Color streakContainer;
+
+  /// Cảnh báo nhẹ (vắng chưa xin phép, đi muộn): [warning] cho chấm/viền,
+  /// [warningText] cho chữ. Đỏ (error) dành cho quá hạn/lỗi.
+  final Color warning;
+  final Color warningText;
   final Color errorLip;
   final Color parent;
   final Color parentContainer;
@@ -78,6 +85,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
     successLip: Color(0xFF0D6A34),
     streak: Color(0xFFA35700),
     streakContainer: Color(0xFFFFF0DA),
+    warning: Color(0xFFD9822B),
+    warningText: Color(0xFFB86A12),
     errorLip: Color(0xFF9E1F24),
     parent: Color(0xFF08706A),
     parentContainer: Color(0xFFDFF4F0),
@@ -106,6 +115,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
     successLip: Color(0xFF22A85A),
     streak: Color(0xFFFFB547),
     streakContainer: Color(0xFF3A2A10),
+    warning: Color(0xFFF0A65A),
+    warningText: Color(0xFFF0A65A),
     errorLip: Color(0xFFC8585D),
     parent: Color(0xFF6FD6C8),
     parentContainer: Color(0xFF123430),
@@ -190,6 +201,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
     Color? successLip,
     Color? streak,
     Color? streakContainer,
+    Color? warning,
+    Color? warningText,
     Color? errorLip,
     Color? parent,
     Color? parentContainer,
@@ -217,6 +230,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
       successLip: successLip ?? this.successLip,
       streak: streak ?? this.streak,
       streakContainer: streakContainer ?? this.streakContainer,
+      warning: warning ?? this.warning,
+      warningText: warningText ?? this.warningText,
       errorLip: errorLip ?? this.errorLip,
       parent: parent ?? this.parent,
       parentContainer: parentContainer ?? this.parentContainer,
@@ -250,6 +265,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
       successLip: l(successLip, other.successLip),
       streak: l(streak, other.streak),
       streakContainer: l(streakContainer, other.streakContainer),
+      warning: l(warning, other.warning),
+      warningText: l(warningText, other.warningText),
       errorLip: l(errorLip, other.errorLip),
       parent: l(parent, other.parent),
       parentContainer: l(parentContainer, other.parentContainer),

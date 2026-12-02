@@ -59,20 +59,30 @@ String formatChildShortDay(DateTime date) => _shortDayFormat.format(date);
 String formatChildVnDateTime(DateTime instant) =>
     _dateTimeFormat.format(instant.toUtc().add(const Duration(hours: 7)));
 
-/// Tông màu trạng thái; chỉ tô chữ/chấm, không tô nền.
+/// Tông màu trạng thái phụ huynh; chỉ tô chữ/chấm, không tô nền.
+///
+/// danger (đỏ) CHỈ cho quá hạn/lỗi/bị từ chối; warning (cam) cho vắng chưa
+/// xin phép, đi muộn, chờ duyệt; info = primary (có phép, sắp học).
 enum ChildRecordsTone { success, warning, danger, info, neutral }
 
+/// Màu chữ theo [tone].
 Color childRecordsToneColor(BuildContext context, ChildRecordsTone tone) {
   final cs = Theme.of(context).colorScheme;
   final tokens = context.tokens;
   return switch (tone) {
     ChildRecordsTone.success => tokens.success,
-    ChildRecordsTone.warning => tokens.streak,
+    ChildRecordsTone.warning => tokens.warningText,
     ChildRecordsTone.danger => cs.error,
     ChildRecordsTone.info => cs.primary,
     ChildRecordsTone.neutral => cs.onSurfaceVariant,
   };
 }
+
+/// Màu chấm theo [tone]; cam chấm sáng hơn chữ.
+Color childRecordsToneDotColor(BuildContext context, ChildRecordsTone tone) =>
+    tone == ChildRecordsTone.warning
+    ? context.tokens.warning
+    : childRecordsToneColor(context, tone);
 
 /// Trạng thái dạng chấm màu + chữ cùng màu (thay chip nền màu).
 class ChildRecordsStatus extends StatelessWidget {
@@ -103,7 +113,7 @@ class ChildRecordsStatus extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ChildRecordsDot(color: color),
+        ChildRecordsDot(color: childRecordsToneDotColor(context, tone)),
         AppSpacing.hGap4,
         Flexible(
           child: Text(
