@@ -186,24 +186,27 @@ void main() {
     },
   );
 
-  for (final parent in [false, true]) {
-    testWidgets(
-      '${parent ? 'Parent' : 'Student'} preserves role-only account item',
-      (tester) async {
-        await pumpScreenFixture(
-          tester,
-          parent ? const ParentProfileScreen() : const ProfileScreen(),
-        );
-        expect(find.byType(SharedAccountContent), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.text(parent ? 'Quản lý con' : 'Portfolio'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text(parent ? 'Quản lý con' : 'Portfolio'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await disposeScreenFixture(tester);
-      },
+  testWidgets('Student preserves role-only account item', (tester) async {
+    await pumpScreenFixture(tester, const ProfileScreen());
+    expect(find.byType(SharedAccountContent), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Portfolio'),
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
-  }
+    expect(find.text('Portfolio'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await disposeScreenFixture(tester);
+  });
+
+  // Phụ huynh có tab Tài khoản riêng (đợt 2): vẫn có lối Quản lý con
+  testWidgets('Parent account keeps manage children entry', (tester) async {
+    await pumpScreenFixture(tester, const ParentProfileScreen());
+    expect(
+      find.byKey(const Key('parent_account_manage_children')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await disposeScreenFixture(tester);
+  });
 }

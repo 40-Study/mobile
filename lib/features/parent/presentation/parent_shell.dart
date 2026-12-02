@@ -142,7 +142,9 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
                   const ParentScheduleScreen(),
                   const ParentLearningScreen(),
                   const ParentPaymentScreen(),
-                  const ParentProfileScreen(),
+                  ParentProfileScreen(
+                    onOpenLearning: () => _onNavTap(ParentTab.learning.index),
+                  ),
                 ],
               ),
             ),
