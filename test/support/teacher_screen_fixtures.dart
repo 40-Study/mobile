@@ -15,6 +15,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_messages_sc
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 
 import 'teacher_phase_a_fixtures.dart';
+import 'teacher_phase_account_fixtures.dart';
 import 'teacher_phase_b_fixtures.dart';
 import 'teacher_phase_c_fixtures.dart';
 import 'teacher_phase_class_fixtures.dart';
@@ -265,6 +266,8 @@ class TeacherFixtureApi extends TeacherApi {
         'duration_minutes': 30,
         'question_count': 10,
       };
+    } else if (teacherAccountFixtureData(path) case final account?) {
+      data = account;
     } else {
       data = <dynamic>[];
     }
@@ -287,6 +290,7 @@ List<Widget> createTeacherScreenFixtures() {
     ...createTeacherPhaseDFixtures(api),
     ...createTeacherPhaseClassFixtures(api),
     ...createTeacherPhaseSchedFixtures(api),
+    ...createTeacherPhaseAccountFixtures(api),
     ...createTeacherPhaseLiveFixtures(api),
     TeacherAdvancedScreen(api: api),
     TeacherVideoUploadScreen(api: api, courseId: 'course'),
