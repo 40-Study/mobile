@@ -5,16 +5,15 @@ import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 import 'quiz_screen.dart';
-import 'widgets/quiz/academic_score_hero.dart';
-import 'widgets/quiz/frameless_metric_strip.dart';
-import 'widgets/quiz/milestone_unlock_strip.dart';
-import 'widgets/quiz/minimalist_review_filter_strip.dart';
+import 'widgets/quiz/minimalist_review_filter_strip.dart'
+    show QuizReviewFilterType;
 import 'widgets/quiz/question_review_card.dart';
 
-/// Màn hình Kết quả Bài kiểm tra - Bảng điểm Học thuật Liền mạch (Seamless Academic Transcript)
-/// Thay thế hoàn toàn Card Fatigue bằng Editorial Layout, đầy đủ thông tin, hiệu ứng kích hoạt hứng thú
+/// Màn kết quả quiz: quầng sáng xanh (đạt) / cam (chưa đạt), vòng điểm,
+/// vạch ngưỡng, dải số liệu, trạng thái bài tiếp, lọc Tất cả/Đúng/Sai.
 class QuizResultScreen extends StatefulWidget {
   const QuizResultScreen({
     super.key,
@@ -162,13 +161,34 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
     );
   }
 
+  static const double _passing = 70;
+
+  void _retake() {
+    if (widget.quizId != null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => QuizScreen(
+            quizId: widget.quizId!,
+            title: widget.title,
+            duration: widget.duration ?? 10,
+          ),
+        ),
+      );
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context)!;
     final percent = _score.round();
-    final passed = percent >= 70;
+    final passed = percent >= _passing;
     final wrong = _total - _correct;
+    final tone = passed ? tokens.success : tokens.streak;
 
     final hasContent =
         _hasReviewItems ||
@@ -178,347 +198,359 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Top Navigation Bar (Tối giản, trang nhã)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, size: 22),
-                    tooltip: AppLocalizations.of(context)!.close,
+      body: Stack(
+        children: [
+          // Quầng sáng theo kết quả
+          Positioned(
+            top: -120,
+            left: -80,
+            right: -80,
+            height: 380,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    colors: [
+                      tone.withValues(alpha: 0.22),
+                      tone.withValues(alpha: 0),
+                    ],
                   ),
-                  Expanded(
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildTopBar(context),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      AppSpacing.xl,
+                    ),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          AppLocalizations.of(context)!.studentQuizResultTitle,
-                          style: tt.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
-                            color: cs.slate500,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          widget.title,
-                          style: tt.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: cs.slate900,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => _shareTranscript(context),
-                    icon: const Icon(Icons.ios_share_rounded, size: 20),
-                    tooltip: AppLocalizations.of(
-                      context,
-                    )!.studentQuizResultShareTooltip,
-                    color: cs.slate600,
-                  ),
-                ],
-              ),
-            ),
-            Divider(
-              height: 1,
-              thickness: 0.8,
-              color: cs.slate200.withValues(alpha: 0.8),
-            ),
-
-            // Main Content: Seamless Academic Transcript
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenPadding,
-                  10,
-                  AppSpacing.screenPadding,
-                  30,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 1. Hero Score & Mastery Stamp (Animated Rolling Score + Glow)
-                    AcademicScoreHero(
-                      score: _score,
-                      correctCount: _correct,
-                      totalCount: _total,
-                      passingPercentage: 70.0,
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // 2. Frameless Metric Strip (4 chỉ số phẳng không hộp)
-                    FramelessMetricStrip(
-                      correctCount: _correct,
-                      totalCount: _total,
-                      timeSpentSeconds: widget.timeSpentSeconds,
-                      totalDurationMinutes: widget.duration ?? 10,
-                      xpReward: passed ? 50 : 20,
-                      streakDays: 5,
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // 3. Milestone Unlock Strip (Thông báo mở khóa học vụ)
-                    MilestoneUnlockStrip(
-                      isPassed: passed,
-                      remainingAttempts: 2,
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // 4. Detailed Question Analysis Section Header
-                    if (_total > 0) ...[
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.studentQuizResultAnalysisLabel,
-                          style: tt.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.0,
-                            color: cs.slate500,
+                        Center(
+                          child: ScoreRing(
+                            value: _score / 100,
+                            size: 150,
+                            color: tone,
+                            label: (t) => '${(t * 100).round()}%',
                           ),
                         ),
-                      ),
-
-                      // 5. Minimalist Segmented Tabs Filter
-                      MinimalistReviewFilterStrip(
-                        selectedFilter: _selectedFilter,
-                        totalCount: _total,
-                        correctCount: _correct,
-                        wrongCount: wrong,
-                        onFilterChanged: (newFilter) {
-                          setState(() => _selectedFilter = newFilter);
-                        },
-                      ),
-                    ],
-
-                    // 6. Question Review Items, Loading Skeleton, or Error
-                    if (hasContent) ...[
-                      if (_isLoadingReview)
-                        _buildSkeletonReviewItems(cs)
-                      else if (_reviewError != null)
-                        _buildReviewError(cs, tt)
-                      else if (_hasReviewItems) ...[
-                        if (_filteredReviewItems.isEmpty)
-                          _buildEmptyReviewState(cs, tt)
-                        else
-                          ..._filteredReviewItems.map((item) {
-                            return QuestionReviewCard(
-                              index: item.index,
-                              reviewItem: item,
-                            );
-                          }),
-                      ] else ...[
-                        if (_filteredQuestions.isEmpty)
-                          _buildEmptyReviewState(cs, tt)
-                        else
-                          ..._filteredQuestions.map((entry) {
-                            final questionIndex = entry.key + 1;
-                            final question = entry.value;
-                            // Truyền đủ tập đáp án cho câu nhiều lựa chọn
-                            return QuestionReviewCard(
-                              index: questionIndex,
-                              question: question,
-                              userAnswer: widget.userAnswers[entry.key],
-                            );
-                          }),
-                      ],
-                    ],
-                  ],
-                ),
-              ),
-            ),
-
-            // Bottom Balanced Action Dock
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              decoration: BoxDecoration(
-                color: cs.surface,
-                border: Border(
-                  top: BorderSide(
-                    color: cs.slate200.withValues(alpha: 0.8),
-                    width: 0.8,
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        if (widget.quizId != null) {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(
-                              builder: (_) => QuizScreen(
-                                quizId: widget.quizId!,
-                                title: widget.title,
-                                duration: widget.duration ?? 10,
-                              ),
+                        AppSpacing.vGap16,
+                        _buildVerdict(context, percent, passed, tone),
+                        AppSpacing.vGap16,
+                        _ThresholdBar(score: _score, passing: _passing),
+                        AppSpacing.vGap16,
+                        AppStatStrip(
+                          stats: [
+                            AppStat(
+                              value: _formatTime(widget.timeSpentSeconds),
+                              label: l10n.studentQuizMetricTime,
                             ),
-                          );
-                        } else {
-                          Navigator.of(context).pop();
-                        }
-                      },
-                      icon: const Icon(Icons.replay_rounded, size: 17),
-                      label: Text(
-                        AppLocalizations.of(context)!.studentQuizResultRetake,
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: cs.slate700,
-                        side: BorderSide(color: cs.slate300, width: 0.8),
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                            AppStat(
+                              value: _pace(l10n),
+                              label: l10n.studentQuizMetricSpeed,
+                            ),
+                            AppStat(
+                              value: '$_correct/$_total',
+                              label: l10n.studentQuizMetricAccuracy,
+                            ),
+                            AppStat(
+                              value: '+${passed ? 50 : 20}',
+                              label: l10n.studentQuizMetricReward,
+                              color: cs.primary,
+                            ),
+                          ],
                         ),
-                        textStyle: tt.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                        AppSpacing.vGap16,
+                        _NextLessonState(passed: passed),
+                        if (_total > 0) ...[
+                          AppSpacing.vGap16,
+                          _buildFilterTabs(context, wrong),
+                        ],
+                        if (hasContent) ...[
+                          if (_isLoadingReview)
+                            _buildSkeletonReviewItems()
+                          else if (_reviewError != null)
+                            _buildReviewError(cs, tt)
+                          else if (_hasReviewItems) ...[
+                            if (_filteredReviewItems.isEmpty)
+                              _buildEmptyReviewState(cs, tt)
+                            else
+                              ..._filteredReviewItems.map((item) {
+                                return QuestionReviewCard(
+                                  index: item.index,
+                                  reviewItem: item,
+                                );
+                              }),
+                          ] else ...[
+                            if (_filteredQuestions.isEmpty)
+                              _buildEmptyReviewState(cs, tt)
+                            else
+                              ..._filteredQuestions.map((entry) {
+                                // Truyền đủ tập đáp án cho câu nhiều lựa chọn
+                                return QuestionReviewCard(
+                                  index: entry.key + 1,
+                                  question: entry.value,
+                                  userAnswer: widget.userAnswers[entry.key],
+                                );
+                              }),
+                          ],
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      key: const Key('quiz_result_back_to_lesson'),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.arrow_back_rounded, size: 17),
-                      label: Text(
-                        AppLocalizations.of(
-                          context,
-                        )!.studentQuizResultBackToLesson,
-                      ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        elevation: 0,
-                        textStyle: tt.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                _buildFooter(context),
+              ],
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopBar(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      height: kToolbarHeight,
+      child: Row(
+        children: [
+          const SizedBox(width: AppSpacing.xs),
+          IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close_rounded),
+            tooltip: l10n.close,
+          ),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  l10n.studentQuizResultTitle,
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  widget.title,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () => _shareTranscript(context),
+            icon: const Icon(Icons.ios_share_rounded),
+            tooltip: l10n.studentQuizResultShareTooltip,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVerdict(
+    BuildContext context,
+    int percent,
+    bool passed,
+    Color tone,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context)!;
+    final (String title, String desc) = switch (percent) {
+      100 => (
+        l10n.studentQuizFeedbackPerfectTitle,
+        l10n.studentQuizFeedbackPerfectDesc,
+      ),
+      >= 90 => (
+        l10n.studentQuizFeedbackExcellentTitle,
+        l10n.studentQuizFeedbackExcellentDesc,
+      ),
+      >= 70 => (
+        l10n.studentQuizFeedbackPassedTitle,
+        l10n.studentQuizFeedbackPassedDesc,
+      ),
+      >= 50 => (
+        l10n.studentQuizFeedbackAlmostTitle,
+        l10n.studentQuizFeedbackAlmostDesc,
+      ),
+      _ => (
+        l10n.studentQuizFeedbackFailedTitle,
+        l10n.studentQuizFeedbackFailedDesc,
+      ),
+    };
+
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: passed ? tokens.successContainer : tokens.streakContainer,
+            borderRadius: BorderRadius.circular(AppRadius.full),
+          ),
+          child: Text(
+            passed
+                ? l10n.studentQuizStatusPassed
+                : l10n.studentQuizStatusFailed,
+            style: tt.labelLarge?.copyWith(
+              color: passed ? tokens.onSuccessContainer : tone,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        AppSpacing.vGap8,
+        Text(
+          title,
+          style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+          textAlign: TextAlign.center,
+        ),
+        AppSpacing.vGap4,
+        Text(
+          desc,
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterTabs(BuildContext context, int wrong) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Row(
+        children: [
+          _FilterTab(
+            label: l10n.studentQuizFilterTotal,
+            count: _total,
+            selected: _selectedFilter == QuizReviewFilterType.total,
+            color: cs.primary,
+            onTap: () =>
+                setState(() => _selectedFilter = QuizReviewFilterType.total),
+          ),
+          _FilterTab(
+            label: l10n.studentQuizFilterCorrect,
+            count: _correct,
+            selected: _selectedFilter == QuizReviewFilterType.correct,
+            color: context.tokens.success,
+            onTap: () =>
+                setState(() => _selectedFilter = QuizReviewFilterType.correct),
+          ),
+          _FilterTab(
+            label: l10n.studentQuizFilterWrong,
+            count: wrong,
+            selected: _selectedFilter == QuizReviewFilterType.wrong,
+            color: cs.error,
+            onTap: () =>
+                setState(() => _selectedFilter = QuizReviewFilterType.wrong),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFooter(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: l10n.studentQuizResultRetake,
+              icon: Icons.replay_rounded,
+              variant: AppButtonVariant.secondary,
+              onPressed: _retake,
+            ),
+          ),
+          AppSpacing.hGap12,
+          Expanded(
+            child: AppButton(
+              key: const Key('quiz_result_back_to_lesson'),
+              label: l10n.studentQuizResultBackToLesson,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatTime(int seconds) {
+    if (seconds <= 0) return '--:--';
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+  }
+
+  String _pace(AppLocalizations l10n) {
+    final seconds = widget.timeSpentSeconds;
+    if (seconds <= 0 || _total <= 0) return l10n.studentQuizPaceDefault;
+    return l10n.studentQuizPacePerQuestion((seconds / _total).round());
+  }
+
+  Widget _buildSkeletonReviewItems() {
+    return Column(
+      children: List.generate(
+        3,
+        (_) => const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppSkeleton(width: 80, height: 14),
+              AppSpacing.vGap8,
+              AppSkeleton(),
+              AppSpacing.vGap12,
+              AppSkeleton(height: 44, radius: AppRadius.md),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSkeletonReviewItems(ColorScheme cs) {
-    return Column(
-      children: List.generate(3, (index) {
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 18),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: cs.slate200.withValues(alpha: 0.6),
-                width: 0.8,
-              ),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: 32,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: cs.slate200.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                  Container(
-                    width: 60,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      color: cs.slate200.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                height: 15,
-                decoration: BoxDecoration(
-                  color: cs.slate200.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                width: 180,
-                height: 15,
-                decoration: BoxDecoration(
-                  color: cs.slate200.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              const SizedBox(height: 12),
-              ...List.generate(
-                3,
-                (_) => Container(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: cs.slate100,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }),
-    );
-  }
-
+  // Không in message kỹ thuật từ server, chỉ báo chung + thử lại
   Widget _buildReviewError(ColorScheme cs, TextTheme tt) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      margin: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        color: cs.error.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: cs.error.withValues(alpha: 0.2)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded, color: cs.error, size: 20),
-          const SizedBox(width: 10),
+          Icon(Icons.cloud_off_rounded, color: cs.error),
+          AppSpacing.hGap12,
           Expanded(
             child: Text(
-              _reviewError!,
-              style: tt.bodySmall?.copyWith(
-                color: cs.error,
-                fontWeight: FontWeight.w600,
-              ),
+              AppLocalizations.of(context)!.studentQuizResultReviewLoadFailed,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurface),
             ),
           ),
           TextButton(
@@ -531,40 +563,222 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
   }
 
   Widget _buildEmptyReviewState(ColorScheme cs, TextTheme tt) {
-    final String label;
-    final IconData icon;
+    final l10n = AppLocalizations.of(context)!;
+    final (String label, IconData icon) = switch (_selectedFilter) {
+      QuizReviewFilterType.correct => (
+        l10n.studentQuizResultEmptyCorrect,
+        Icons.cancel_outlined,
+      ),
+      QuizReviewFilterType.wrong => (
+        l10n.studentQuizResultEmptyWrong,
+        Icons.check_circle_outline_rounded,
+      ),
+      QuizReviewFilterType.total => (
+        l10n.studentQuizResultEmptyAll,
+        Icons.quiz_outlined,
+      ),
+    };
 
-    switch (_selectedFilter) {
-      case QuizReviewFilterType.correct:
-        label = AppLocalizations.of(context)!.studentQuizResultEmptyCorrect;
-        icon = Icons.cancel_outlined;
-        break;
-      case QuizReviewFilterType.wrong:
-        label = AppLocalizations.of(context)!.studentQuizResultEmptyWrong;
-        icon = Icons.check_circle_outline_rounded;
-        break;
-      case QuizReviewFilterType.total:
-        label = AppLocalizations.of(context)!.studentQuizResultEmptyAll;
-        icon = Icons.quiz_outlined;
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-      alignment: Alignment.center,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
       child: Column(
         children: [
-          Icon(icon, size: 36, color: cs.slate400),
-          const SizedBox(height: 10),
+          Icon(icon, size: 36, color: cs.onSurfaceVariant),
+          AppSpacing.vGap8,
           Text(
             label,
-            style: tt.bodyMedium?.copyWith(
-              color: cs.slate500,
-              fontWeight: FontWeight.w600,
-            ),
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Vạch ngưỡng đạt: thanh điểm + vạch mốc tại ngưỡng.
+class _ThresholdBar extends StatelessWidget {
+  const _ThresholdBar({required this.score, required this.passing});
+
+  final double score;
+  final double passing;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context)!;
+    final percent = score.clamp(0.0, 100.0);
+    final diff = percent - passing;
+    final above = diff >= 0;
+    final tone = above ? tokens.success : tokens.streak;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, c) => SizedBox(
+            height: 18,
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                AppProgressBar(value: percent / 100, color: tone, height: 10),
+                Positioned(
+                  left: (c.maxWidth * passing / 100) - 1.5,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 3,
+                    decoration: BoxDecoration(
+                      color: cs.onSurface,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        AppSpacing.vGap4,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: AppSpacing.sm,
+          children: [
+            Text(
+              l10n.studentQuizBenchmarkLabel(passing.round()),
+              style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            Text(
+              above
+                  ? l10n.studentQuizBenchmarkAbove(diff.round())
+                  : l10n.studentQuizBenchmarkBelow(diff.abs().round()),
+              style: tt.labelMedium?.copyWith(
+                color: tone,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Trạng thái bài tiếp: mở khoá (đạt) hoặc đang khoá (chưa đạt).
+class _NextLessonState extends StatelessWidget {
+  const _NextLessonState({required this.passed});
+
+  final bool passed;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: passed ? tokens.successContainer : tokens.streakContainer,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Icon(
+            passed ? Icons.lock_open_rounded : Icons.lock_rounded,
+            size: 20,
+            color: passed ? tokens.success : tokens.streak,
+          ),
+        ),
+        AppSpacing.hGap12,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                passed
+                    ? l10n.studentQuizNextUnlocked
+                    : l10n.studentQuizNextLocked,
+                style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(
+                passed
+                    ? l10n.studentQuizNextUnlockedDesc
+                    // Số lượt còn lại: giữ giá trị cũ (chưa có từ server)
+                    : l10n.studentQuizNextLockedDesc(2),
+                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FilterTab extends StatelessWidget {
+  const _FilterTab({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final ink = selected ? color : cs.onSurfaceVariant;
+    return Expanded(
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: selected ? color : Colors.transparent,
+                  width: 3,
+                ),
+              ),
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
+              children: [
+                Text(
+                  label,
+                  style: tt.labelLarge?.copyWith(
+                    color: ink,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '$count',
+                  style: tt.labelMedium?.copyWith(
+                    color: ink,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
