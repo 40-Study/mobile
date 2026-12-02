@@ -163,6 +163,7 @@ const _sameInBothLocales = <String>{
   'teacherContentLivestream',
   'teacherContentVideo',
   'teacherLiveTabVideo',
+  'teacherStatsTabVideo',
   'teacherSubmissionSummary',
   'teacherTestcaseFieldInput',
   'teacherTestcaseInputOutput',
