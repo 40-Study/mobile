@@ -12423,4 +12423,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parentSessionKvClass => 'Class';
+
+  @override
+  String get parentHomeShortcutAbsence => 'Leave';
+
+  @override
+  String get parentHomeShortcutHomework => 'Homework';
+
+  @override
+  String get parentHomeShortcutMessage => 'Message';
+
+  @override
+  String get parentHomeAllClear => 'All good, nothing to do';
+
+  @override
+  String get parentHomeThisWeek => 'This week';
+
+  @override
+  String parentHomeWeekSessions(int done, int total) {
+    return '$done/$total sessions';
+  }
+
+  @override
+  String get parentHomeWeekUpcoming => 'Upcoming';
+
+  @override
+  String get parentHomeWeekNoSession => 'No session';
 }

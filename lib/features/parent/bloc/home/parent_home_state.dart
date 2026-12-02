@@ -15,6 +15,22 @@ class ParentHomeAbsenceTodo extends Equatable {
   List<Object?> get props => [childId, record];
 }
 
+/// Lớp đang học của một con (mục "Lớp đang học" ở Trang chủ).
+class ParentHomeClass extends Equatable {
+  const ParentHomeClass({
+    required this.childId,
+    required this.childName,
+    required this.summary,
+  });
+
+  final String childId;
+  final String childName;
+  final ParentChildClassSummary summary;
+
+  @override
+  List<Object?> get props => [childId, childName, summary];
+}
+
 /// Chuyên cần tuần này: có mặt + trễ / số buổi đã điểm danh.
 typedef ParentWeekAttendance = ({int attended, int total});
 
@@ -59,6 +75,8 @@ class ParentHomeSuccess extends ParentHomeState {
     this.pendingOrders = const [],
     this.weekAttendance,
     this.attendanceRate,
+    this.weekRecords,
+    this.classes,
   });
 
   final List<FamilyScopeChild> children;
@@ -93,6 +111,12 @@ class ParentHomeSuccess extends ParentHomeState {
   // Tỉ lệ chuyên cần 0–100 (một con); null = chưa có buổi điểm danh
   final double? attendanceRate;
 
+  // Điểm danh từ thứ Hai tới hôm nay (một con); null = chưa tải được
+  final List<ChildAttendanceRecord>? weekRecords;
+
+  // Lớp đang học theo phạm vi con; null = chưa tải/lỗi → ẩn mục
+  final List<ParentHomeClass>? classes;
+
   ParentHomeData get toLegacyData => ParentHomeData(
     children: children,
     selectedChildId: selectedChildId,
@@ -121,6 +145,8 @@ class ParentHomeSuccess extends ParentHomeState {
     List<ParentChildOrder>? pendingOrders,
     ParentWeekAttendance? Function()? weekAttendance,
     double? Function()? attendanceRate,
+    List<ChildAttendanceRecord>? Function()? weekRecords,
+    List<ParentHomeClass>? Function()? classes,
   }) {
     return ParentHomeSuccess(
       children: children ?? this.children,
@@ -154,6 +180,8 @@ class ParentHomeSuccess extends ParentHomeState {
       attendanceRate: attendanceRate == null
           ? this.attendanceRate
           : attendanceRate(),
+      weekRecords: weekRecords == null ? this.weekRecords : weekRecords(),
+      classes: classes == null ? this.classes : classes(),
     );
   }
 
@@ -176,6 +204,8 @@ class ParentHomeSuccess extends ParentHomeState {
     pendingOrders,
     weekAttendance,
     attendanceRate,
+    weekRecords,
+    classes,
   ];
 }
 

@@ -12,6 +12,7 @@ import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
+import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 
 class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
@@ -20,10 +21,12 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     ChildAttendanceRepository? attendanceRepository,
     ChildAbsenceRepository? absenceRepository,
     ParentPaymentRepository? paymentRepository,
+    ParentLearningRepository? learningRepository,
     DateTime Function()? clock,
   }) : _attendance = attendanceRepository,
        _absence = absenceRepository,
        _payment = paymentRepository,
+       _learning = learningRepository,
        _clock = clock ?? DateTime.now,
        super(const ParentHomeInitial()) {
     on<ParentHomeStarted>(_onStarted);
@@ -37,6 +40,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
   final ChildAttendanceRepository? _attendance;
   final ChildAbsenceRepository? _absence;
   final ParentPaymentRepository? _payment;
+  final ParentLearningRepository? _learning;
   final DateTime Function() _clock;
 
   /// Chỉ nhắc buổi vắng gần đây, buổi cũ hơn xem ở Chuyên cần.
@@ -72,6 +76,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           pendingOrders: const [],
           weekAttendance: () => null,
           attendanceRate: () => null,
+          weekRecords: () => null,
+          classes: () => null,
         ),
       );
       await _loadSectionsIndependently(emit, seq);
@@ -218,7 +224,36 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
       _fetchSchedules(emit, seq),
       _fetchAnalytics(emit, seq),
       _fetchExtras(emit, seq),
+      _fetchClasses(emit, seq),
     ]);
+  }
+
+  // Lớp đang học từ hub Học tập; lỗi → ẩn mục, không chặn màn
+  Future<void> _fetchClasses(Emitter<ParentHomeState> emit, int seq) async {
+    final learning = _learning;
+    if (learning == null) return;
+    final ids = _scopeChildIds();
+    if (ids.isEmpty) return;
+    List<ParentHomeClass>? classes;
+    try {
+      final hubs = await learning.getAllLearningHubData();
+      classes = [
+        for (final id in ids)
+          if (hubs[id] case final hub?)
+            for (final c in hub.classes)
+              ParentHomeClass(
+                childId: id,
+                childName: hub.childName,
+                summary: c,
+              ),
+      ];
+    } catch (_) {
+      classes = null;
+    }
+    if (seq != _loadSeq) return;
+    final current = state;
+    if (current is! ParentHomeSuccess) return;
+    emit(current.copyWith(classes: () => classes));
   }
 
   List<String> _scopeChildIds() {
@@ -246,6 +281,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final orders = <ParentChildOrder>[];
     ParentWeekAttendance? week;
     double? rate;
+    List<ChildAttendanceRecord>? weekRecords;
     for (var i = 0; i < ids.length; i++) {
       final absence = perChild[i][0] as _AbsenceLoad?;
       if (absence != null) {
@@ -253,6 +289,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         if (ids.length == 1) {
           week = absence.week;
           rate = absence.rate;
+          weekRecords = absence.weekRecords;
         }
       }
       orders.addAll(perChild[i][1] as List<ParentChildOrder>? ?? const []);
@@ -263,6 +300,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         pendingOrders: orders,
         weekAttendance: () => week,
         attendanceRate: () => rate,
+        weekRecords: () => weekRecords,
       ),
     );
   }
@@ -282,7 +320,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     ]);
     final page = (results[0]! as ApiResult<ChildAttendancePage>).valueOrNull;
     if (page == null) return null;
-    final week = _weekAttendance(page.records, now);
+    final weekRecords = _weekRecords(page.records, now);
+    final week = _weekAttendance(weekRecords);
     final rate = _attendanceRate(page);
     // Không đọc được đơn → không nhắc, tránh báo sai
     final requestPages = [
@@ -290,7 +329,12 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         (r! as ApiResult<AbsenceRequestPage>).valueOrNull,
     ];
     if (absence == null || requestPages.any((p) => p == null)) {
-      return (todos: const <ParentHomeAbsenceTodo>[], week: week, rate: rate);
+      return (
+        todos: const <ParentHomeAbsenceTodo>[],
+        week: week,
+        rate: rate,
+        weekRecords: weekRecords,
+      );
     }
     final requested = {
       for (final p in requestPages)
@@ -312,6 +356,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
       ],
       week: week,
       rate: rate,
+      weekRecords: weekRecords,
     );
   }
 
@@ -335,20 +380,26 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     return attended * 100 / known.length;
   }
 
-  // Tuần bắt đầu thứ Hai (giờ máy)
-  static ParentWeekAttendance? _weekAttendance(
+  // Record đã điểm danh trong tuần (thứ Hai → hôm nay, giờ máy)
+  static List<ChildAttendanceRecord> _weekRecords(
     List<ChildAttendanceRecord> records,
     DateTime now,
   ) {
     final today = DateTime(now.year, now.month, now.day);
     final monday = today.subtract(Duration(days: today.weekday - 1));
-    final inWeek = records.where(
-      (r) =>
-          r.date != null &&
-          !r.date!.isBefore(monday) &&
-          !r.date!.isAfter(today) &&
-          r.status != ChildAttendanceStatus.unknown,
-    );
+    return [
+      for (final r in records)
+        if (r.date != null &&
+            !r.date!.isBefore(monday) &&
+            !r.date!.isAfter(today) &&
+            r.status != ChildAttendanceStatus.unknown)
+          r,
+    ];
+  }
+
+  static ParentWeekAttendance? _weekAttendance(
+    List<ChildAttendanceRecord> inWeek,
+  ) {
     final total = inWeek.length;
     if (total == 0) return null;
     final attended = inWeek
@@ -527,4 +578,5 @@ typedef _AbsenceLoad = ({
   List<ParentHomeAbsenceTodo> todos,
   ParentWeekAttendance? week,
   double? rate,
+  List<ChildAttendanceRecord> weekRecords,
 });

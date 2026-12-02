@@ -3595,5 +3595,13 @@
   "parentScheduleStatUnexcused": "Vắng chưa phép",
   "parentAttendanceStatSessions": "Số buổi",
   "parentAttendanceSummarySub": "{attended}/{total} buổi có mặt",
-  "parentSessionKvClass": "Lớp"
+  "parentSessionKvClass": "Lớp",
+  "parentHomeShortcutAbsence": "Xin phép",
+  "parentHomeShortcutHomework": "Bài tập",
+  "parentHomeShortcutMessage": "Nhắn GV",
+  "parentHomeAllClear": "Mọi thứ ổn, không có việc cần làm",
+  "parentHomeThisWeek": "Tuần này",
+  "parentHomeWeekSessions": "{done}/{total} buổi",
+  "parentHomeWeekUpcoming": "Sắp học",
+  "parentHomeWeekNoSession": "Không có buổi"
 }

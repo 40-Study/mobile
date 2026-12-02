@@ -21046,6 +21046,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Class'**
   String get parentSessionKvClass;
+
+  /// Parent home shortcut: open the leave request form
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get parentHomeShortcutAbsence;
+
+  /// Parent home shortcut: open the child's homework list
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get parentHomeShortcutHomework;
+
+  /// Parent home shortcut: open the child's teachers to message
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get parentHomeShortcutMessage;
+
+  /// Parent home: shown in the to-do section when there is nothing to handle
+  ///
+  /// In en, this message translates to:
+  /// **'All good, nothing to do'**
+  String get parentHomeAllClear;
+
+  /// Parent home: section title of the weekly attendance strip
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get parentHomeThisWeek;
+
+  /// Parent home: link with sessions held / total sessions this week
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} sessions'**
+  String parentHomeWeekSessions(int done, int total);
+
+  /// Parent home week strip: accessibility label of a day with an upcoming session
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get parentHomeWeekUpcoming;
+
+  /// Parent home week strip: accessibility label of a day without sessions
+  ///
+  /// In en, this message translates to:
+  /// **'No session'**
+  String get parentHomeWeekNoSession;
 }
 
 class _AppLocalizationsDelegate

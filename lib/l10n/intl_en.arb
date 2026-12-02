@@ -6653,5 +6653,21 @@
   "parentAttendanceSummarySub": "{attended}/{total} sessions attended",
   "@parentAttendanceSummarySub": {"description": "Parent attendance summary subtitle", "placeholders": {"attended": {"type": "int"}, "total": {"type": "int"}}},
   "parentSessionKvClass": "Class",
-  "@parentSessionKvClass": {"description": "Session detail key-value label: class"}
+  "@parentSessionKvClass": {"description": "Session detail key-value label: class"},
+  "parentHomeShortcutAbsence": "Leave",
+  "@parentHomeShortcutAbsence": {"description": "Parent home shortcut: open the leave request form"},
+  "parentHomeShortcutHomework": "Homework",
+  "@parentHomeShortcutHomework": {"description": "Parent home shortcut: open the child's homework list"},
+  "parentHomeShortcutMessage": "Message",
+  "@parentHomeShortcutMessage": {"description": "Parent home shortcut: open the child's teachers to message"},
+  "parentHomeAllClear": "All good, nothing to do",
+  "@parentHomeAllClear": {"description": "Parent home: shown in the to-do section when there is nothing to handle"},
+  "parentHomeThisWeek": "This week",
+  "@parentHomeThisWeek": {"description": "Parent home: section title of the weekly attendance strip"},
+  "parentHomeWeekSessions": "{done}/{total} sessions",
+  "@parentHomeWeekSessions": {"description": "Parent home: link with sessions held / total sessions this week", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "parentHomeWeekUpcoming": "Upcoming",
+  "@parentHomeWeekUpcoming": {"description": "Parent home week strip: accessibility label of a day with an upcoming session"},
+  "parentHomeWeekNoSession": "No session",
+  "@parentHomeWeekNoSession": {"description": "Parent home week strip: accessibility label of a day without sessions"}
 }

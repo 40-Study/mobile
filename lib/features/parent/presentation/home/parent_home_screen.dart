@@ -13,8 +13,10 @@ import 'package:study/features/parent/presentation/attendance/child_records_comm
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/widgets.dart';
 import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
+import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
+import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
 import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
@@ -31,14 +33,21 @@ import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 /// Trang chủ phụ huynh (v7): vùng đầu teal 3 số · tấm trắng (Buổi tiếp
-/// theo · Cần xử lý · Nhận xét mới).
+/// theo · Lối tắt · Cần xử lý · Nhận xét mới · Tuần này · Lớp đang học).
 ///
 /// Thanh trên (lời chào + chọn con) do hero vẽ từ cấu hình shell.
 class ParentHomeScreen extends StatefulWidget {
-  const ParentHomeScreen({super.key, this.onNavigateToSchedule});
+  const ParentHomeScreen({
+    super.key,
+    this.onNavigateToSchedule,
+    this.onNavigateToLearning,
+  });
 
   /// Chuyển sang tab Lịch học của shell.
   final VoidCallback? onNavigateToSchedule;
+
+  /// Chuyển sang tab Học tập của shell.
+  final VoidCallback? onNavigateToLearning;
 
   @override
   State<ParentHomeScreen> createState() => _ParentHomeScreenState();
@@ -183,6 +192,14 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
         : null;
     final analytics = s.analytics;
     final comment = allChildren ? null : analytics?.insightText?.trim();
+    // "Cả nhà" → null: màn con tự lấy con đang chọn từ scope cubit
+    final childId = allChildren
+        ? null
+        : s.selectedChildId ?? s.children.firstOrNull?.id;
+    void push(WidgetBuilder builder) =>
+        Navigator.of(context).push<void>(parentScopedRoute(context, builder));
+    final weekRecords = s.weekRecords;
+    final classes = s.classes;
     return [
       ?_syncError(context, s),
       // Dữ liệu demo phải gắn nhãn
@@ -221,6 +238,14 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
           childName: allChildren ? _scheduleChildName(s, next) : null,
           onTap: () => _openSession(context, s, next),
         ),
+      HomeShortcuts(
+        onAbsence: () => openChildAbsenceForm(context, childId: childId),
+        onAttendance: () =>
+            push((_) => ChildAttendanceScreen(childId: childId)),
+        onHomework: () =>
+            push((_) => ParentHomeworkScreen(initialChildId: childId)),
+        onMessage: () => openParentTeacherContacts(context),
+      ),
       HomeTodoSection(
         items: _todoItems(context, s, allChildren),
         status: s.alertsStatus,
@@ -246,6 +271,35 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
           onTap: () => openParentInsights(context),
         ),
       ],
+      // Tuần này: chỉ một con, cần điểm danh đã tải
+      if (!allChildren && weekRecords != null)
+        HomeWeekSection(
+          summary: HomeWeekSummary.from(
+            now: now,
+            records: weekRecords,
+            sessions: s.schedulesStatus == HomeSectionStatus.success
+                ? s.schedules
+                : const [],
+          ),
+          now: now,
+          onOpen: () => push((_) => ChildAttendanceScreen(childId: childId)),
+        ),
+      if (classes != null && classes.isNotEmpty)
+        HomeClassSection(
+          classes: classes,
+          analytics: s.analyticsStatus == HomeSectionStatus.success
+              ? s.analyticsList
+              : const [],
+          showChildName: allChildren,
+          onOpenLearning: widget.onNavigateToLearning,
+          onOpenClass: (c) => push(
+            (_) => ParentClassDetailScreen(
+              classId: c.summary.id,
+              childId: c.childId,
+              childName: c.childName,
+            ),
+          ),
+        ),
     ];
   }
 

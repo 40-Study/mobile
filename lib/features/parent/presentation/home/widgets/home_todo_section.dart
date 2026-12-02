@@ -32,7 +32,7 @@ class HomeTodoItem {
 }
 
 /// Khối "Cần xử lý": tối đa [maxRows] dòng + "Xem tất cả (n)" mở sheet.
-/// Không có việc → ẩn hẳn khối.
+/// Không có việc → dòng xanh "Mọi thứ ổn".
 class HomeTodoSection extends StatelessWidget {
   const HomeTodoSection({
     super.key,
@@ -59,7 +59,7 @@ class HomeTodoSection extends StatelessWidget {
         status == HomeSectionStatus.initial ||
         status == HomeSectionStatus.loading;
     final failed = status == HomeSectionStatus.failure;
-    if (!loading && !failed && items.isEmpty) return const SizedBox.shrink();
+    final allClear = !loading && !failed && items.isEmpty;
 
     final more = items.length > maxRows;
     return Column(
@@ -86,12 +86,49 @@ class HomeTodoSection extends StatelessWidget {
             ),
             onRetry: onRetry,
           ),
+        if (allClear) const _AllClearRow(),
         ParentStatusRows(
           children: [
             for (final item in items.take(maxRows)) HomeTodoRow(item: item),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Dòng "Mọi thứ ổn" (.okrow): nền successContainer radius 12.
+class _AllClearRow extends StatelessWidget {
+  const _AllClearRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      key: const Key('home_todo_all_clear'),
+      margin: const EdgeInsets.symmetric(horizontal: kParentSectionHPadding),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: tokens.successContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.check_rounded, size: 18, color: tokens.onSuccessContainer),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context)!.parentHomeAllClear,
+              style: tt.bodyMedium?.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: tokens.onSuccessContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

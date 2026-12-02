@@ -11918,4 +11918,30 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentSessionKvClass => 'Lớp';
+
+  @override
+  String get parentHomeShortcutAbsence => 'Xin phép';
+
+  @override
+  String get parentHomeShortcutHomework => 'Bài tập';
+
+  @override
+  String get parentHomeShortcutMessage => 'Nhắn GV';
+
+  @override
+  String get parentHomeAllClear => 'Mọi thứ ổn, không có việc cần làm';
+
+  @override
+  String get parentHomeThisWeek => 'Tuần này';
+
+  @override
+  String parentHomeWeekSessions(int done, int total) {
+    return '$done/$total buổi';
+  }
+
+  @override
+  String get parentHomeWeekUpcoming => 'Sắp học';
+
+  @override
+  String get parentHomeWeekNoSession => 'Không có buổi';
 }

@@ -17,6 +17,7 @@ import 'package:study/features/parent/presentation/learning/homework/parent_home
 import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
+import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 
 class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -26,6 +27,35 @@ class _Repo extends Mock implements ParentHomeRepository {}
 class _Attendance extends Mock implements ChildAttendanceRepository {}
 
 class _Payment extends Mock implements ParentPaymentRepository {}
+
+class _Learning extends Mock implements ParentLearningRepository {}
+
+ParentLearningHubData _hub(String childId, String name, int count) =>
+    ParentLearningHubData(
+      childId: childId,
+      childName: name,
+      classes: [
+        for (var i = 1; i <= count; i++)
+          ParentChildClassSummary(
+            id: 'k$i',
+            name: 'Lớp $i',
+            teacherName: 'Cô Hạnh',
+            scheduleSummary: 'T2, T4',
+          ),
+      ],
+    );
+
+ApiResult<ChildAttendancePage> _attendancePage(
+  List<ChildAttendanceRecord> records,
+) => Result.success(
+  ChildAttendancePage(
+    records: records,
+    stats: const ChildAttendanceStats(),
+    total: records.length,
+    page: 1,
+    pageSize: 20,
+  ),
+);
 
 final _an = FamilyScopeChild.sample(id: 'c1', name: 'An');
 final _binh = FamilyScopeChild.sample(id: 'c2', name: 'Bình');
@@ -87,6 +117,7 @@ void main() {
     Future<void> pump(
       WidgetTester tester, {
       VoidCallback? onNavigateToSchedule,
+      VoidCallback? onNavigateToLearning,
       String? selectChild,
       double width = 390,
       double textScale = 1,
@@ -112,7 +143,10 @@ void main() {
               ).copyWith(textScaler: TextScaler.linear(textScale)),
               child: child!,
             ),
-            home: ParentHomeScreen(onNavigateToSchedule: onNavigateToSchedule),
+            home: ParentHomeScreen(
+              onNavigateToSchedule: onNavigateToSchedule,
+              onNavigateToLearning: onNavigateToLearning,
+            ),
           ),
         ),
       );
@@ -182,7 +216,14 @@ void main() {
         expect(find.text('Chờ thanh toán'), findsOneWidget);
         // Thẻ tổng quan: chuyên cần tính từ record khi thiếu stats
         expect(find.byKey(const Key('home_overview_card')), findsOneWidget);
-        expect(find.text('Chuyên cần'), findsOneWidget);
+        // "Chuyên cần" còn ở lối tắt → tìm trong ô số
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('home_stat_attendance')),
+            matching: find.text('Chuyên cần'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('0%'), findsOneWidget);
       },
     );
@@ -285,14 +326,19 @@ void main() {
       expect(find.text('Không thể tải danh sách cần xử lý'), findsNothing);
     });
 
-    testWidgets('should hide to-do and next session when nothing to show', (
+    testWidgets('should show all-clear row when nothing to handle', (
       tester,
     ) async {
       when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
       await pump(tester, selectChild: 'c1');
 
-      expect(find.text('Cần xử lý'), findsNothing);
+      // v7 ít việc: giữ tiêu đề + dòng xanh "Mọi thứ ổn"
+      expect(find.text('Cần xử lý'), findsOneWidget);
+      expect(find.text('Mọi thứ ổn, không có việc cần làm'), findsOneWidget);
       expect(find.byKey(const Key('home_next_session')), findsNothing);
+      // Không có nguồn điểm danh/lớp → ẩn Tuần này + Lớp đang học
+      expect(find.byKey(const Key('home_week_section')), findsNothing);
+      expect(find.byKey(const Key('home_class_section')), findsNothing);
       // Thiếu nguồn số liệu → "—", không bịa số
       expect(find.text('—'), findsNWidgets(2));
       expect(find.text('0'), findsOneWidget);
@@ -486,6 +532,202 @@ void main() {
 
       expect(find.text('Dữ liệu demo'), findsOneWidget);
     });
+
+    testWidgets('should not show all-clear while alerts fail', (tester) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      when(
+        () => repo.getAlerts(childId: 'c1'),
+      ).thenThrow(const NetworkFailure('offline'));
+      await pump(tester, selectChild: 'c1');
+
+      expect(find.byKey(const Key('home_todo_all_clear')), findsNothing);
+      expect(find.text('Thử lại'), findsOneWidget);
+    });
+
+    testWidgets('should show 4 shortcuts before the to-do section', (
+      tester,
+    ) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an, _binh]);
+      await pump(tester);
+
+      // "Cả 2 con" vẫn giữ lối tắt
+      for (final key in [
+        'home_shortcut_absence',
+        'home_shortcut_attendance',
+        'home_shortcut_homework',
+        'home_shortcut_message',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget);
+      }
+      expect(find.text('Xin phép'), findsOneWidget);
+      expect(find.text('Nhắn GV'), findsOneWidget);
+      final shortcutsY = tester
+          .getTopLeft(find.byKey(const Key('home_shortcut_absence')))
+          .dy;
+      expect(
+        shortcutsY,
+        lessThan(tester.getTopLeft(find.text('Cần xử lý')).dy),
+      );
+    });
+
+    testWidgets('should show this week strip for one child', (tester) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final attendance = _Attendance();
+      when(() => attendance.getAttendance('c1')).thenAnswer(
+        (_) async => _attendancePage([
+          ChildAttendanceRecord(
+            id: 'a1',
+            status: ChildAttendanceStatus.present,
+            classId: 'k1',
+            date: today,
+          ),
+        ]),
+      );
+      await pump(
+        tester,
+        selectChild: 'c1',
+        build: () => ParentHomeBloc(repo, attendanceRepository: attendance),
+      );
+
+      expect(find.byKey(const Key('home_week_section')), findsOneWidget);
+      expect(find.text('Tuần này'), findsOneWidget);
+      expect(find.text('1/1 buổi'), findsOneWidget);
+      expect(find.text('T2'), findsOneWidget);
+      expect(find.text('CN'), findsOneWidget);
+    });
+
+    testWidgets('should hide this week strip in family scope', (tester) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an, _binh]);
+      final attendance = _Attendance();
+      when(
+        () => attendance.getAttendance(any()),
+      ).thenAnswer((_) async => _attendancePage(const []));
+      await pump(
+        tester,
+        build: () => ParentHomeBloc(repo, attendanceRepository: attendance),
+      );
+
+      expect(find.byKey(const Key('home_week_section')), findsNothing);
+    });
+
+    testWidgets('should list up to 4 classes with colored average', (
+      tester,
+    ) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      when(() => repo.getAnalyticsList(childId: 'c1')).thenAnswer(
+        (_) async => const [
+          ParentAnalyticsData(
+            childId: 'c1',
+            childName: 'An',
+            classGrades: [
+              ParentClassGrade(
+                className: 'Lớp 1',
+                score: 81,
+                maxScore: 100,
+                gradeCount: 3,
+              ),
+              ParentClassGrade(
+                className: 'Lớp 2',
+                score: 4,
+                maxScore: 10,
+                gradeCount: 1,
+              ),
+            ],
+          ),
+        ],
+      );
+      final learning = _Learning();
+      when(
+        learning.getAllLearningHubData,
+      ).thenAnswer((_) async => {'c1': _hub('c1', 'An', 5)});
+      var openedLearning = 0;
+      await pump(
+        tester,
+        selectChild: 'c1',
+        onNavigateToLearning: () => openedLearning++,
+        build: () => ParentHomeBloc(repo, learningRepository: learning),
+      );
+
+      expect(find.text('Lớp đang học'), findsOneWidget);
+      expect(find.text('Lớp 4'), findsOneWidget);
+      expect(find.text('Lớp 5'), findsNothing);
+      expect(find.text('Cô Hạnh · T2, T4'), findsNWidgets(4));
+      final ctx = tester.element(find.text('8,1'));
+      expect(
+        tester.widget<Text>(find.text('8,1')).style?.color,
+        ParentTone.success.textColor(ctx),
+      );
+      expect(
+        tester.widget<Text>(find.text('4')).style?.color,
+        ParentTone.danger.textColor(ctx),
+      );
+      await tester.ensureVisible(find.text('Học tập'));
+      await tester.tap(find.text('Học tập'));
+      expect(openedLearning, 1);
+    });
+
+    testWidgets('should hide classes when learning source fails', (
+      tester,
+    ) async {
+      when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+      final learning = _Learning();
+      when(
+        learning.getAllLearningHubData,
+      ).thenThrow(const NetworkFailure('offline'));
+      await pump(
+        tester,
+        selectChild: 'c1',
+        build: () => ParentHomeBloc(repo, learningRepository: learning),
+      );
+
+      expect(find.byKey(const Key('home_class_section')), findsNothing);
+      expect(find.byKey(const Key('home_todo_all_clear')), findsOneWidget);
+    });
+
+    for (final width in [360.0, 390.0]) {
+      testWidgets('should fit sparse home at ${width.toInt()}px x2', (
+        tester,
+      ) async {
+        final now = DateTime.now();
+        when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+        when(
+          () => repo.getSchedules(childId: any(named: 'childId')),
+        ).thenAnswer(
+          (_) async => [_session('a', now.add(const Duration(minutes: 1)))],
+        );
+        final attendance = _Attendance();
+        when(() => attendance.getAttendance('c1')).thenAnswer(
+          (_) async => _attendancePage([
+            ChildAttendanceRecord(
+              id: 'a1',
+              status: ChildAttendanceStatus.late,
+              classId: 'k1',
+              date: DateTime(now.year, now.month, now.day),
+            ),
+          ]),
+        );
+        final learning = _Learning();
+        when(
+          learning.getAllLearningHubData,
+        ).thenAnswer((_) async => {'c1': _hub('c1', 'An', 4)});
+        await pump(
+          tester,
+          width: width,
+          textScale: 2,
+          selectChild: 'c1',
+          build: () => ParentHomeBloc(
+            repo,
+            attendanceRepository: attendance,
+            learningRepository: learning,
+          ),
+        );
+        expect(find.byKey(const Key('home_week_section')), findsOneWidget);
+        expect(find.byKey(const Key('home_class_section')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     for (final width in [320.0, 360.0, 390.0, 1024.0]) {
       for (final scale in [1.0, 2.0]) {

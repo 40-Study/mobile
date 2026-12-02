@@ -567,6 +567,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.ParentTimetableApiClient>(),
       ),
     );
+    gh.factory<_i661.ParentHomeBloc>(
+      () => blocModule.parentHomeBloc(
+        gh<_i90.ParentHomeRepository>(),
+        gh<_i1020.ChildAttendanceRepository>(),
+        gh<_i623.ChildAbsenceRepository>(),
+        gh<_i481.ParentPaymentRepository>(),
+        gh<_i385.ParentLearningRepository>(),
+      ),
+    );
     gh.lazySingleton<_i450.FriendsRepository>(
       () =>
           friendsModule.provideFriendsRepository(gh<_i550.FriendsApiClient>()),
@@ -584,14 +593,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i830.BookmarkStorage>(),
         gh<_i340.LastAccessedCourseStorage>(),
         gh<_i673.QuizResultStorage>(),
-      ),
-    );
-    gh.factory<_i661.ParentHomeBloc>(
-      () => blocModule.parentHomeBloc(
-        gh<_i90.ParentHomeRepository>(),
-        gh<_i1020.ChildAttendanceRepository>(),
-        gh<_i623.ChildAbsenceRepository>(),
-        gh<_i481.ParentPaymentRepository>(),
       ),
     );
     gh.lazySingleton<_i962.StudentRepository>(

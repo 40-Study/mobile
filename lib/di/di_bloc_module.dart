@@ -34,11 +34,13 @@ abstract class BlocModule {
     ChildAttendanceRepository attendance,
     ChildAbsenceRepository absence,
     ParentPaymentRepository payment,
+    ParentLearningRepository learning,
   ) => ParentHomeBloc(
     repo,
     attendanceRepository: attendance,
     absenceRepository: absence,
     paymentRepository: payment,
+    learningRepository: learning,
   );
 
   @factoryMethod
