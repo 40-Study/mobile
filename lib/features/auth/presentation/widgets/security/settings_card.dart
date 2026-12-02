@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/theme/theme.dart';
 
+/// Nhóm dòng trên bề mặt chung, viền mảnh.
 class SettingsCard extends StatelessWidget {
   const SettingsCard({super.key, required this.children});
 
@@ -9,26 +10,33 @@ class SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(AppRadius.lg);
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: AppRadius.borderLg,
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: radius,
+        border: Border.all(color: cs.outlineVariant),
       ),
-      // Material trong suốt để ink splash của ListTile không bị nền che
+      // Material để ink splash của ListTile không bị nền che
       child: Material(
-        type: MaterialType.transparency,
-        borderRadius: AppRadius.borderLg,
+        color: cs.surfaceContainerLowest,
+        borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       ),
     );
   }
+}
+
+/// Kẻ mảnh giữa các dòng trong [SettingsCard], thụt theo icon.
+class SettingsDivider extends StatelessWidget {
+  const SettingsDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    indent: AppSpacing.lg + 40 + AppSpacing.lg,
+    color: Theme.of(context).colorScheme.outlineVariant,
+  );
 }

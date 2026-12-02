@@ -11,7 +11,7 @@ import 'package:study/features/auth/presentation/widgets/security/widgets.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/widgets/app_header_bar.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SecurityScreen extends StatefulWidget {
@@ -54,12 +54,13 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        backgroundColor: cs.surfaceContainerLowest,
-        appBar: AppHeaderBar(
-          title: l10n.passwordAndSecurity,
-          showBackButton: true,
-          showNotification: false,
-          backgroundColor: cs.surfaceContainerLowest,
+        backgroundColor: cs.surface,
+        appBar: AppBar(
+          title: Text(l10n.passwordAndSecurity),
+          centerTitle: false,
+          backgroundColor: cs.surface,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
         ),
         body: BlocConsumer<SecurityCubit, SecurityState>(
           listener: _handleStateChange,
@@ -68,11 +69,15 @@ class _SecurityScreenState extends State<SecurityScreen> {
             final linkedAccounts = _getLinkedAccounts(state);
 
             return ListView(
-              padding: AppSpacing.paddingLg,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.xxl,
+              ),
               children: [
                 // Login section
                 SectionHeader(title: l10n.loginSection),
-                AppSpacing.vGap12,
                 SettingsCard(
                   children: [
                     SettingsItem(
@@ -83,11 +88,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     ),
                   ],
                 ),
-                AppSpacing.vGap24,
 
                 // Linked accounts section
                 SectionHeader(title: l10n.linkedAccounts),
-                AppSpacing.vGap12,
                 LinkedAccountsList(
                   linkedAccounts: linkedAccounts,
                   isLoading: state is SecurityLoading,
@@ -97,37 +100,28 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   onUnlink: _showUnlinkDialog,
                   onLink: _linkAccount,
                 ),
-                AppSpacing.vGap24,
 
                 // Devices section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Flexible để header xuống dòng khi màn hẹp / text scale lớn
-                    Flexible(
-                      child: SectionHeader(title: l10n.whereYouLoggedIn),
-                    ),
-                    if (devices.length > 1)
-                      TextButton(
-                        onPressed: _showLogoutAllDialog,
-                        child: Text(
-                          l10n.logoutAll,
-                          style: TextStyle(color: cs.error),
-                        ),
-                      ),
-                  ],
+                SectionHeader(
+                  title: l10n.whereYouLoggedIn,
+                  trailing: devices.length > 1
+                      ? TextButton(
+                          onPressed: _showLogoutAllDialog,
+                          style: TextButton.styleFrom(
+                            foregroundColor: cs.error,
+                          ),
+                          child: Text(l10n.logoutAll),
+                        )
+                      : null,
                 ),
-                AppSpacing.vGap12,
                 DevicesList(
                   devices: devices,
                   isLoading: state is SecurityLoading,
                   onRefresh: () => _cubit.loadDevices(),
                 ),
-                AppSpacing.vGap24,
 
                 // Advanced section
                 SectionHeader(title: l10n.advanced),
-                AppSpacing.vGap12,
                 SettingsCard(
                   children: [
                     SettingsItem(
@@ -136,11 +130,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       subtitle: l10n.securityEmailsHint,
                       onTap: () {},
                     ),
-                    Divider(
-                      height: 1,
-                      indent: 56,
-                      color: cs.outlineVariant.withValues(alpha: 0.5),
-                    ),
+                    const SettingsDivider(),
                     SettingsItem(
                       icon: Icons.history,
                       title: l10n.activityHistory,
@@ -149,11 +139,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     ),
                   ],
                 ),
-                AppSpacing.vGap32,
+                AppSpacing.vGap24,
 
                 // Footer
                 _buildFooter(tt, cs, l10n),
-                AppSpacing.vGap32,
               ],
             );
           },
@@ -264,56 +253,101 @@ class _SecurityScreenState extends State<SecurityScreen> {
   }
 
   void _showLogoutAllDialog() {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.logoutAllDevicesTitle),
-        content: Text(l10n.logoutAllDevicesContent),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _cubit.logoutAllDevices();
-            },
-            style: FilledButton.styleFrom(backgroundColor: cs.error),
-            child: Text(l10n.logoutAll),
-          ),
-        ],
-      ),
+    _confirmSheet(
+      icon: Icons.logout_rounded,
+      title: l10n.logoutAllDevicesTitle,
+      message: l10n.logoutAllDevicesContent,
+      confirmLabel: l10n.logoutAll,
+      onConfirm: _cubit.logoutAllDevices,
     );
   }
 
   void _showUnlinkDialog(String provider) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final providerName = _getProviderName(provider);
+    _confirmSheet(
+      icon: Icons.link_off_rounded,
+      title: l10n.unlinkAccount(providerName),
+      message: l10n.unlinkAccountContent(providerName),
+      confirmLabel: l10n.logoutAll,
+      onConfirm: () => _cubit.unlinkAccount(provider),
+    );
+  }
 
-    showDialog<void>(
+  // Sheet xác nhận thao tác nguy hiểm (Huỷ · nút đỏ)
+  void _confirmSheet({
+    required IconData icon,
+    required String title,
+    required String message,
+    required String confirmLabel,
+    required VoidCallback onConfirm,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.unlinkAccount(providerName)),
-        content: Text(l10n.unlinkAccountContent(providerName)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            0,
+            AppSpacing.xl,
+            AppSpacing.lg,
           ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _cubit.unlinkAccount(provider);
-            },
-            style: FilledButton.styleFrom(backgroundColor: cs.error),
-            child: Text(l10n.logoutAll),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: AppIconBadge(
+                  icon,
+                  size: 56,
+                  color: cs.onErrorContainer,
+                  background: cs.errorContainer,
+                ),
+              ),
+              AppSpacing.vGap16,
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              AppSpacing.vGap8,
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              AppSpacing.vGap24,
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.cancel,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ),
+                  AppSpacing.hGap12,
+                  Expanded(
+                    child: AppButton(
+                      label: confirmLabel,
+                      variant: AppButtonVariant.danger,
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        onConfirm();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

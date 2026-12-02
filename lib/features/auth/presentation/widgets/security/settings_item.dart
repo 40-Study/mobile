@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class SettingsItem extends StatelessWidget {
   const SettingsItem({
@@ -22,26 +23,17 @@ class SettingsItem extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
+      minTileHeight: 56,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        vertical: AppSpacing.xs,
       ),
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: cs.primaryContainer,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, color: cs.primary, size: 20),
+      leading: AppIconBadge(
+        icon,
+        color: cs.onSurfaceVariant,
+        background: cs.surfaceContainerHighest,
       ),
-      title: Text(
-        title,
-        style: tt.bodyLarge?.copyWith(
-          fontWeight: FontWeight.w500,
-          color: cs.onSurface,
-        ),
-      ),
+      title: Text(title, style: tt.titleSmall),
       subtitle: Text(
         subtitle,
         style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),

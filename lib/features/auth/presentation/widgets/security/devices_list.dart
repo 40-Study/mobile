@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/presentation/widgets/security/device_item.dart';
+import 'package:study/features/auth/presentation/widgets/security/settings_card.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -21,71 +22,52 @@ class DevicesList extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
 
     if (isLoading) {
-      return Container(
-        padding: AppSpacing.paddingXxl,
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: AppRadius.borderLg,
-        ),
-        child: const Center(child: CircularProgressIndicator()),
+      return const SettingsCard(
+        children: [
+          Padding(
+            padding: AppSpacing.paddingXl,
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ],
       );
     }
 
     if (devices.isEmpty) {
-      return Container(
-        padding: AppSpacing.paddingXxl,
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: AppRadius.borderLg,
-        ),
-        child: Column(
-          children: [
-            Icon(Icons.devices, size: 48, color: cs.onSurfaceVariant),
-            AppSpacing.vGap16,
-            Text(
-              AppLocalizations.of(context)!.noDevices,
-              style: TextStyle(color: cs.onSurfaceVariant),
+      return SettingsCard(
+        children: [
+          Padding(
+            padding: AppSpacing.paddingXl,
+            child: Column(
+              children: [
+                Icon(Icons.devices, size: 40, color: cs.onSurfaceVariant),
+                AppSpacing.vGap12,
+                Text(
+                  AppLocalizations.of(context)!.noDevices,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                AppSpacing.vGap8,
+                TextButton.icon(
+                  onPressed: onRefresh,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(AppLocalizations.of(context)!.reload),
+                ),
+              ],
             ),
-            AppSpacing.vGap8,
-            TextButton.icon(
-              onPressed: onRefresh,
-              icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context)!.reload),
-            ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: AppRadius.borderLg,
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
+    return SettingsCard(
+      children: [
+        for (var i = 0; i < devices.length; i++) ...[
+          if (i > 0) const SettingsDivider(),
+          DeviceItem(device: devices[i]),
         ],
-      ),
-      child: Column(
-        children: devices.asMap().entries.map((entry) {
-          final index = entry.key;
-          final device = entry.value;
-          return Column(
-            children: [
-              DeviceItem(device: device),
-              if (index < devices.length - 1)
-                Divider(
-                  height: 1,
-                  indent: 72,
-                  color: cs.outlineVariant.withValues(alpha: 0.5),
-                ),
-            ],
-          );
-        }).toList(),
-      ),
+      ],
     );
   }
 }
