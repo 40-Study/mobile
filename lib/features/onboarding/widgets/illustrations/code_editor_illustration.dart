@@ -1,225 +1,235 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
-/// Page 2: Code Editor - "Learn by Doing"
-class CodeEditorIllustration extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:study/theme/theme.dart';
+
+import 'illustration_motion.dart';
+
+/// Trang 2: code editor, dòng code chạy ra như đang gõ, tia sét loé.
+class CodeEditorIllustration extends StatefulWidget {
   const CodeEditorIllustration({super.key, required this.isActive});
 
   final bool isActive;
 
   @override
+  State<CodeEditorIllustration> createState() => _CodeEditorIllustrationState();
+}
+
+class _CodeEditorIllustrationState extends State<CodeEditorIllustration>
+    with TickerProviderStateMixin, IllustrationMotion {
+  @override
+  Duration get introDuration => const Duration(milliseconds: 1300);
+
+  @override
+  bool get isActive => widget.isActive;
+
+  // Độ dài từng dòng code (tỉ lệ bề ngang)
+  static const _lines = [0.42, 0.86, 0.64, 0.74];
+
+  @override
+  void didUpdateWidget(CodeEditorIllustration old) {
+    super.didUpdateWidget(old);
+    syncActive(old.isActive);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final primaryBlue = colorScheme.primary;
+    final cs = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final ink = cs.onPrimary;
 
     return SizedBox(
-      width: 300,
+      width: 290,
       height: 260,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Background faded card
-          Positioned(
-            top: 0,
-            child: Container(
-              width: 220,
-              height: 160,
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    _WindowDot(color: Colors.grey[300]!),
-                    const SizedBox(width: 6),
-                    _WindowDot(color: Colors.grey[300]!),
-                    const SizedBox(width: 6),
-                    _WindowDot(color: Colors.grey[300]!),
-                  ],
+      child: AnimatedBuilder(
+        animation: intro,
+        builder: (context, _) {
+          final side = phase(0.2, 0.55);
+          final boltT = phase(0.85, 1.0);
+          // Loé: mờ đi rồi phóng to nhẹ
+          final bolt = 1 - math.sin(boltT * math.pi) * 0.6;
+          final boltScale = 1 + math.sin(boltT * math.pi) * 0.3;
+          return Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              const Positioned.fill(child: RadialDotsBackdrop(size: 290)),
+              Positioned(
+                left: 52,
+                top: 26,
+                child: Container(
+                  width: 180,
+                  height: 128,
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(AppRadius.xl - 4),
+                  ),
                 ),
               ),
-            ),
-          ),
-
-          // Terminal side card
-          Positioned(
-            left: 0,
-            top: 60,
-            child: Container(
-              width: 56,
-              height: 120,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.terminal, size: 20, color: primaryBlue),
-                  const SizedBox(height: 12),
-                  _ColoredLine(color: primaryBlue, width: 32),
-                  const SizedBox(height: 6),
-                  _ColoredLine(color: colorScheme.tertiary, width: 28),
-                  const SizedBox(height: 6),
-                  _ColoredLine(color: colorScheme.secondary, width: 24),
-                ],
-              ),
-            ),
-          ),
-
-          // Main code editor card
-          Positioned(
-            right: 0,
-            top: 40,
-            child: Container(
-              width: 220,
-              height: 180,
-              decoration: BoxDecoration(
-                color: primaryBlue,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: primaryBlue.withValues(alpha: 0.35),
-                    blurRadius: 28,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Window dots + lightning
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            _WindowDot(color: Colors.white.withValues(alpha: 0.5)),
-                            const SizedBox(width: 6),
-                            _WindowDot(color: Colors.white.withValues(alpha: 0.5)),
-                            const SizedBox(width: 6),
-                            _WindowDot(color: Colors.white.withValues(alpha: 0.5)),
-                          ],
-                        ),
-                        Icon(
-                          Icons.bolt,
-                          color: Colors.white.withValues(alpha: 0.9),
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Code lines
-                    const _CodeLine(width: 60, opacity: 0.6),
-                    const SizedBox(height: 8),
-                    const _CodeLine(width: 140, opacity: 0.4),
-                    const SizedBox(height: 8),
-                    const _CodeLine(width: 100, opacity: 0.4),
-                    const SizedBox(height: 8),
-                    const _CodeLine(width: 120, opacity: 0.4),
-                    const Spacer(),
-                    // Run button
-                    Container(
-                      width: double.infinity,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+              Positioned(
+                left: 80,
+                top: 58,
+                child: Container(
+                  width: 190,
+                  height: 146,
+                  padding: const EdgeInsets.all(AppSpacing.md + 2),
+                  decoration: BoxDecoration(
+                    color: cs.primary,
+                    borderRadius: BorderRadius.circular(AppRadius.xl - 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: tokens.primaryLip,
+                        offset: const Offset(0, 7),
                       ),
-                      child: Row(
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          const SizedBox(width: 12),
-                          Container(
-                            width: 48,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(3),
+                          for (var i = 0; i < 3; i++) ...[
+                            _Dot(color: ink.withValues(alpha: 0.7)),
+                            const SizedBox(width: 4),
+                          ],
+                          const Spacer(),
+                          Opacity(
+                            opacity: bolt,
+                            child: Transform.scale(
+                              scale: boltScale,
+                              child: Icon(Icons.bolt, color: ink, size: 18),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.xs),
+                      for (var i = 0; i < _lines.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: Row(
+                            children: [
+                              _Bar(
+                                width: 14,
+                                color: ink.withValues(alpha: 0.85),
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: FractionallySizedBox(
+                                    // Gõ lần lượt từng dòng
+                                    widthFactor:
+                                        _lines[i] *
+                                        phase(0.35 + i * 0.12, 0.55 + i * 0.12),
+                                    child: _Bar(
+                                      color: ink.withValues(alpha: 0.55),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const Spacer(),
+                      Container(
+                        height: 20,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                        ),
+                        alignment: Alignment.centerLeft,
+                        decoration: BoxDecoration(
+                          color: ink.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(AppRadius.sm - 1),
+                        ),
+                        child: _Bar(
+                          width: 64,
+                          color: ink.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ],
+              Positioned(
+                left: 20,
+                top: 92,
+                child: Opacity(
+                  opacity: side,
+                  child: Transform.translate(
+                    offset: Offset(-16 * (1 - side), 0),
+                    child: Transform.rotate(
+                      angle: -0.07,
+                      child: Container(
+                        width: 66,
+                        height: 100,
+                        padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(AppRadius.md + 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: cs.outlineVariant,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.terminal, size: 20, color: cs.primary),
+                            const SizedBox(height: AppSpacing.sm),
+                            _Bar(color: cs.primary),
+                            const SizedBox(height: 6),
+                            FractionallySizedBox(
+                              widthFactor: 0.8,
+                              child: _Bar(color: tokens.streak),
+                            ),
+                            const SizedBox(height: 6),
+                            FractionallySizedBox(
+                              widthFactor: 0.6,
+                              child: _Bar(color: tokens.success),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _WindowDot extends StatelessWidget {
-  const _WindowDot({required this.color});
+class _Dot extends StatelessWidget {
+  const _Dot({required this.color});
+
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: 6,
+    height: 6,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
 }
 
-class _ColoredLine extends StatelessWidget {
-  const _ColoredLine({required this.color, required this.width});
+class _Bar extends StatelessWidget {
+  const _Bar({required this.color, this.width});
+
   final Color color;
-  final double width;
+  final double? width;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: 6,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(3),
-      ),
-    );
-  }
-}
-
-class _CodeLine extends StatelessWidget {
-  const _CodeLine({required this.width, required this.opacity});
-  final double width;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 24,
-          height: 6,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          width: width,
-          height: 6,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: opacity),
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: width ?? double.infinity,
+    height: 5,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(5),
+    ),
+  );
 }
