@@ -4,8 +4,9 @@ import 'package:study/features/student/bloc/bookmark/bookmark_bloc.dart';
 import 'package:study/features/student/bloc/bookmark/bookmark_event.dart';
 import 'package:study/features/student/bloc/bookmark/bookmark_state.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
-import 'package:study/theme/theme.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_list_parts.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 import 'bookmark_empty_view.dart';
 import 'bookmark_error_view.dart';
@@ -16,13 +17,10 @@ class BookmarkView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     return Scaffold(
-      backgroundColor: cs.surface,
+      backgroundColor: context.surfaceBg,
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.studentBookmarkTitle),
-        centerTitle: false,
       ),
       body: BlocConsumer<BookmarkBloc, BookmarkState>(
         listenWhen: (prev, curr) =>
@@ -38,8 +36,11 @@ class BookmarkView extends StatelessWidget {
         },
         builder: (context, state) {
           return switch (state) {
-            BookmarkInitial() || BookmarkInProgress() => const Center(
-              child: CircularProgressIndicator(strokeWidth: 2.5),
+            BookmarkInitial() ||
+            BookmarkInProgress() => const SingleChildScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.only(top: AppSpacing.sm),
+              child: LearningRowsSkeleton(count: 6),
             ),
             BookmarkFailure(:final failure) => BookmarkErrorView(
               message: learningFailureMessage(context, failure),
@@ -61,23 +62,47 @@ class BookmarkView extends StatelessWidget {
                         ),
                       ],
                     )
-                  : ListView.builder(
+                  : ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screenPadding,
-                        AppSpacing.sm,
-                        AppSpacing.screenPadding,
-                        32,
+                      padding: const EdgeInsets.only(
+                        top: AppSpacing.xs,
+                        bottom: AppSpacing.xxl,
                       ),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: BookmarkItem(item: items[index]),
-                      ),
+                      // +1 cho dòng gợi ý vuốt cuối danh sách
+                      itemCount: items.length + 1,
+                      separatorBuilder: (_, index) => index < items.length - 1
+                          ? const LearningRowDivider(indent: 80)
+                          : const SizedBox.shrink(),
+                      itemBuilder: (context, index) => index < items.length
+                          ? BookmarkItem(item: items[index])
+                          : const _SwipeHint(),
                     ),
             ),
           };
         },
+      ),
+    );
+  }
+}
+
+class _SwipeHint extends StatelessWidget {
+  const _SwipeHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        0,
+      ),
+      child: Text(
+        AppLocalizations.of(context)!.studentBookmarkSwipeHint,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
