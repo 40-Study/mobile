@@ -9,6 +9,8 @@ import 'package:study/features/parent/presentation/learning/widgets/learning_row
 import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -201,17 +203,19 @@ class _ParentRecommendedCoursesScreenState
               },
               onSelected: (f) => setState(() => _filter = f),
             ),
-          for (final (i, course) in courses.indexed) ...[
-            if (i > 0) const LearningRowDivider(),
-            _CourseRow(course: course, onTap: () => _openCourse(course)),
-          ],
+          ParentStatusRows(
+            children: [
+              for (final course in courses)
+                _CourseRow(course: course, onTap: () => _openCourse(course)),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-/// Dòng khoá gợi ý: tên, số bài · giảng viên, lý do; giá bên phải.
+/// Dòng khoá gợi ý (vạch teal): tên, số bài · giảng viên, lý do; giá đuôi.
 class _CourseRow extends StatelessWidget {
   const _CourseRow({required this.course, required this.onTap});
 
@@ -221,8 +225,6 @@ class _CourseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final lessons = course.totalLessons;
     final meta = [
       if (lessons != null && lessons > 0)
@@ -232,51 +234,16 @@ class _CourseRow extends StatelessWidget {
     final price = course.isFree || course.tuitionFee <= 0
         ? l10n.parentRecommendedFree
         : formatVnd(course.tuitionFee);
-    return InkWell(
+    final subtitle = [
+      if (meta.isNotEmpty) meta,
+      if (course.reasonDescription.isNotEmpty) course.reasonDescription,
+    ].join('\n');
+    return ParentStatusRow(
+      title: course.title,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      tone: ParentTone.info,
+      trailingLabel: price,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(course.title, style: tt.titleSmall),
-                  if (meta.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      meta,
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ],
-                  if (course.reasonDescription.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      course.reasonDescription,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              price,
-              style: tt.titleSmall?.copyWith(
-                color: cs.primary,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
