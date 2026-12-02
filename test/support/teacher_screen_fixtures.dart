@@ -16,12 +16,13 @@ import 'package:study/features/teacher/presentation/advanced/teacher_video_uploa
 
 import 'teacher_phase_a_fixtures.dart';
 import 'teacher_phase_account_fixtures.dart';
+import 'teacher_phase_b2_fixtures.dart';
 import 'teacher_phase_b_fixtures.dart';
 import 'teacher_phase_c_fixtures.dart';
 import 'teacher_phase_class_fixtures.dart';
 import 'teacher_phase_d_fixtures.dart';
-import 'teacher_phase_sched_fixtures.dart';
 import 'teacher_phase_live_fixtures.dart';
+import 'teacher_phase_sched_fixtures.dart';
 
 class _Storage extends Mock implements AuthStorage {}
 
@@ -73,6 +74,8 @@ class TeacherFixtureApi extends TeacherApi {
   };
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
+    final courseData = teacherPhaseB2Data(path);
+    if (courseData != null) return {'data': courseData};
     dynamic data;
     if (path == '/classes/me' || path == '/classes') {
       data = {
@@ -285,13 +288,14 @@ List<Widget> createTeacherScreenFixtures() {
   final api = TeacherFixtureApi();
   return [
     ...createTeacherPhaseAFixtures(api),
+    ...createTeacherPhaseAccountFixtures(api),
+    ...createTeacherPhaseB2Fixtures(api),
     ...createTeacherPhaseBFixtures(api, TeacherFixtureWorkplace(api)),
     ...createTeacherPhaseCFixtures(api),
     ...createTeacherPhaseDFixtures(api),
+    ...createTeacherPhaseLiveFixtures(api),
     ...createTeacherPhaseClassFixtures(api),
     ...createTeacherPhaseSchedFixtures(api),
-    ...createTeacherPhaseAccountFixtures(api),
-    ...createTeacherPhaseLiveFixtures(api),
     TeacherAdvancedScreen(api: api),
     TeacherVideoUploadScreen(api: api, courseId: 'course'),
     TeacherMessagesScreen(api: api),
