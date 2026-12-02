@@ -25,6 +25,7 @@ import 'package:study/features/parent/presentation/schedule/parent_schedule_scre
 import 'package:study/features/parent/presentation/search/parent_search_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_drawer.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
 import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/presentation/widgets/parent_top_bar.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
@@ -35,6 +36,10 @@ import 'package:study/l10n/app_localizations.dart';
 enum ParentTab { home, schedule, learning, payment, profile }
 
 /// Shell phụ huynh: [ParentTopBar] chung + 5 tab vuốt ngang + menu ☰.
+///
+/// Mỗi tab được bọc [ParentTabHeroScope] (cấu hình thanh trên của tab). Tab
+/// dựng `ParentTabScaffold` (v7) → shell thôi vẽ thanh riêng cho tab đó,
+/// hero của tab vẽ thanh biến thể teal và tự lo status bar.
 ///
 /// Cấp [ParentChildScopeCubit] (con đang xem dùng chung) cho cả cây tab;
 /// màn push ra ngoài dùng `parentScopedRoute` để mang cubit theo.
@@ -51,6 +56,15 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   late final NotificationBadgeCubit _badgeCubit;
   late final ParentChildScopeCubit _scopeCubit;
   ParentTab _currentTab = ParentTab.home;
+  // Mở drawer từ hero trong tab (tab có Scaffold riêng không có drawer)
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  // Tab đã tự vẽ vùng đầu teal (ParentTabScaffold)
+  final Set<ParentTab> _heroTabs = {};
+  // Callback cố định mỗi tab để scope không báo lại mỗi build
+  late final Map<ParentTab, ValueChanged<bool>> _heroCallbacks = {
+    for (final tab in ParentTab.values)
+      tab: (attached) => _onHeroAttached(tab, attached),
+  };
 
   @override
   void initState() {
@@ -83,6 +97,12 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
       context,
     ).push(parentScopedRoute<void>(context, (_) => const NotificationScreen()));
     if (mounted) await _badgeCubit.refresh();
+  }
+
+  void _onHeroAttached(ParentTab tab, bool attached) {
+    if (!mounted) return;
+    final changed = attached ? _heroTabs.add(tab) : _heroTabs.remove(tab);
+    if (changed) setState(() {});
   }
 
   void _onPageChanged(int index) {
@@ -119,41 +139,63 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   Widget _buildScaffold(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
+      key: _scaffoldKey,
       drawer: ParentDrawer(
         onOpenTuition: () => _onNavTap(ParentTab.payment.index),
         onOpenNotifications: () => _openNotifications(context),
         onOpenLearning: () => _onNavTap(ParentTab.learning.index),
       ),
-      body: Column(
-        children: [
-          _TabTopBar(
-            tab: _currentTab,
+      body: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, auth) {
+          final user = auth is AuthAuthenticated ? auth.user : null;
+          ParentTopBar bar(ParentTab tab) => _tabTopBar(
+            context,
+            tab,
+            userName: user?.fullName ?? user?.username,
+            onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
             onNotificationTap: () => _openNotifications(context),
-          ),
-          Expanded(
-            // Top bar đã lo status bar → bỏ padding top cho SafeArea của tab
+          );
+          Widget page(ParentTab tab, Widget child) => ParentTabHeroScope(
+            topBar: bar(tab),
+            onHeroAttached: _heroCallbacks[tab]!,
+            // Thanh shell đã lo status bar; tab có hero tự lo
             child: MediaQuery.removePadding(
               context: context,
-              removeTop: true,
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                children: [
-                  ParentHomeScreen(
-                    onNavigateToSchedule: () =>
-                        _onNavTap(ParentTab.schedule.index),
-                  ),
-                  const ParentScheduleScreen(),
-                  const ParentLearningScreen(),
-                  const ParentPaymentScreen(),
-                  ParentProfileScreen(
-                    onOpenLearning: () => _onNavTap(ParentTab.learning.index),
-                  ),
-                ],
-              ),
+              removeTop: !_heroTabs.contains(tab),
+              child: child,
             ),
-          ),
-        ],
+          );
+          return Column(
+            children: [
+              if (!_heroTabs.contains(_currentTab)) bar(_currentTab),
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: _onPageChanged,
+                  children: [
+                    page(
+                      ParentTab.home,
+                      ParentHomeScreen(
+                        onNavigateToSchedule: () =>
+                            _onNavTap(ParentTab.schedule.index),
+                      ),
+                    ),
+                    page(ParentTab.schedule, const ParentScheduleScreen()),
+                    page(ParentTab.learning, const ParentLearningScreen()),
+                    page(ParentTab.payment, const ParentPaymentScreen()),
+                    page(
+                      ParentTab.profile,
+                      ParentProfileScreen(
+                        onOpenLearning: () =>
+                            _onNavTap(ParentTab.learning.index),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentTab.index,
@@ -195,53 +237,52 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   }
 }
 
-/// Tiêu đề + dòng chọn con theo tab đang mở.
-class _TabTopBar extends StatelessWidget {
-  const _TabTopBar({required this.tab, required this.onNotificationTap});
-
-  final ParentTab tab;
-  final VoidCallback onNotificationTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return switch (tab) {
-      ParentTab.home => BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, auth) {
-          final user = auth is AuthAuthenticated ? auth.user : null;
-          return ParentTopBar(
-            title: getDynamicGreeting(l10n, user?.fullName ?? user?.username),
-            eyebrow: DateFormat('EEEE, d/M', locale).format(DateTime.now()),
-            allowAllChildren: true,
-            onSearchTap: () => openParentSearch(context),
-            onNotificationTap: onNotificationTap,
-          );
-        },
-      ),
-      ParentTab.schedule => ParentTopBar(
-        title: l10n.parentScheduleTitle,
-        onSearchTap: () => openParentSearch(context),
-        onNotificationTap: onNotificationTap,
-      ),
-      ParentTab.learning => ParentTopBar(
-        title: l10n.parentLearningTitle,
-        onSearchTap: () => openParentSearch(context),
-        onNotificationTap: onNotificationTap,
-      ),
-      ParentTab.payment => ParentTopBar(
-        title: l10n.parentP4HeaderTitle,
-        onSearchTap: () => openParentSearch(context),
-        onNotificationTap: onNotificationTap,
-      ),
-      ParentTab.profile => ParentTopBar(
-        title: l10n.parentNavAccount,
-        showChildBar: false,
-        onSearchTap: () => openParentSearch(context),
-        onNotificationTap: onNotificationTap,
-      ),
-    };
-  }
+/// Cấu hình thanh trên (tiêu đề + chip con + tìm kiếm + chuông) theo tab.
+ParentTopBar _tabTopBar(
+  BuildContext context,
+  ParentTab tab, {
+  required String? userName,
+  required VoidCallback onMenuTap,
+  required VoidCallback onNotificationTap,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  void search() => openParentSearch(context);
+  return switch (tab) {
+    ParentTab.home => ParentTopBar(
+      title: getDynamicGreeting(l10n, userName),
+      eyebrow: DateFormat('EEEE, d/M', locale).format(DateTime.now()),
+      allowAllChildren: true,
+      onSearchTap: search,
+      onMenuTap: onMenuTap,
+      onNotificationTap: onNotificationTap,
+    ),
+    ParentTab.schedule => ParentTopBar(
+      title: l10n.parentScheduleTitle,
+      onSearchTap: search,
+      onMenuTap: onMenuTap,
+      onNotificationTap: onNotificationTap,
+    ),
+    ParentTab.learning => ParentTopBar(
+      title: l10n.parentLearningTitle,
+      onSearchTap: search,
+      onMenuTap: onMenuTap,
+      onNotificationTap: onNotificationTap,
+    ),
+    ParentTab.payment => ParentTopBar(
+      title: l10n.parentP4HeaderTitle,
+      onSearchTap: search,
+      onMenuTap: onMenuTap,
+      onNotificationTap: onNotificationTap,
+    ),
+    ParentTab.profile => ParentTopBar(
+      title: l10n.parentNavAccount,
+      showChildBar: false,
+      onSearchTap: search,
+      onMenuTap: onMenuTap,
+      onNotificationTap: onNotificationTap,
+    ),
+  };
 }
 
 /// Đồng bộ [ParentChildScopeCubit] với các bloc tab tự giữ selectedChildId.

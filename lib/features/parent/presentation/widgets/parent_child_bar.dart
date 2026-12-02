@@ -75,6 +75,7 @@ class ParentChildChip extends StatelessWidget {
     super.key,
     this.allowAllChildren = false,
     this.showLinkChild = false,
+    this.onHero = false,
   });
 
   /// Có "Cả N con" (chỉ Trang chủ).
@@ -82,6 +83,9 @@ class ParentChildChip extends StatelessWidget {
 
   /// Có "Liên kết thêm con" cuối sheet (tab chính).
   final bool showLinkChild;
+
+  /// Trên vùng đầu teal ([ParentHeroColors]): nền trắng 18%, chữ trắng.
+  final bool onHero;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +98,9 @@ class ParentChildChip extends StatelessWidget {
         final l10n = AppLocalizations.of(context)!;
         final cs = Theme.of(context).colorScheme;
         final tt = Theme.of(context).textTheme;
+        final hero = onHero ? ParentHeroColors.of(context) : null;
+        final fill = hero?.chipFill ?? cs.primaryContainer;
+        final ink = hero?.foreground ?? cs.onPrimaryContainer;
         final showAll = allowAllChildren && state.isAllChildren;
         final label = showAll
             ? l10n.parentChildAll(state.children.length)
@@ -102,7 +109,7 @@ class ParentChildChip extends StatelessWidget {
           button: true,
           hint: l10n.parentChildBarHint,
           child: Material(
-            color: cs.primaryContainer,
+            color: fill,
             shape: const StadiumBorder(),
             child: InkWell(
               key: const Key('parent_child_bar'),
@@ -123,7 +130,7 @@ class ParentChildChip extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tt.labelMedium?.copyWith(
-                          color: cs.onPrimaryContainer,
+                          color: ink,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -132,7 +139,7 @@ class ParentChildChip extends StatelessWidget {
                     Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: AppIconSize.sm,
-                      color: cs.onPrimaryContainer,
+                      color: ink,
                     ),
                   ],
                 ),

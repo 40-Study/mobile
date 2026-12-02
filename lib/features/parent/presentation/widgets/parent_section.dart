@@ -4,8 +4,8 @@ import 'package:study/theme/theme.dart';
 /// Khoảng cách ngang chuẩn của khối mục phụ huynh.
 const double kParentSectionHPadding = 18;
 
-/// Tiêu đề mục phụ huynh: Nunito 900 16 onSurface (không viết hoa), padding
-/// trên 14 dưới 4; link phải 13/700 màu primary.
+/// Tiêu đề mục phụ huynh (v7): Nunito 900 17 onSurface (không viết hoa),
+/// padding 14/18/6; link phải 12.5/700 màu primary.
 ///
 /// [padding] mặc định đã gồm lề ngang 18; đặt trong [ParentSection] thì
 /// lề ngang do khối lo.
@@ -19,7 +19,7 @@ class ParentSectionHeader extends StatelessWidget {
       kParentSectionHPadding,
       14,
       kParentSectionHPadding,
-      4,
+      6,
     ),
   });
 
@@ -46,7 +46,7 @@ class ParentSectionHeader extends StatelessWidget {
                 style: tt.titleMedium?.copyWith(
                   color: cs.onSurface,
                   fontWeight: FontWeight.w900,
-                  fontSize: 16,
+                  fontSize: 17,
                 ),
               ),
             ),
@@ -63,7 +63,7 @@ class ParentSectionHeader extends StatelessWidget {
                   ),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   textStyle: tt.labelLarge?.copyWith(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -114,7 +114,7 @@ class ParentSection extends StatelessWidget {
               title!,
               actionLabel: actionLabel,
               onAction: onAction,
-              padding: const EdgeInsets.only(top: 14, bottom: 4),
+              padding: const EdgeInsets.only(top: 14, bottom: 6),
             ),
           ...children,
         ],
