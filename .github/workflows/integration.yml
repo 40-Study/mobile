@@ -1,0 +1,79 @@
+# Integration test trên Android emulator. Chậm (~15 phút) nên không chặn PR:
+# chạy khi push main, hằng đêm và khi gọi tay (Actions > Integration > Run workflow).
+# Test performance (*performance_test.dart) không chạy ở đây: watchPerformance cần VM Service,
+# chạy bằng `flutter drive --profile` trên máy thật mới có số đo đúng.
+name: Integration
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**/README.md'
+      - 'docs/**'
+  schedule:
+    # 19:00 UTC = 02:00 giờ Việt Nam
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  android:
+    name: Android emulator (API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        api-level: [ 31 ]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: List integration tests
+        id: tests
+        run: |
+          files=$(find integration_test -name '*_test.dart' ! -name '*performance_test.dart' | sort | tr '\n' ' ')
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          if [ -z "$files" ]; then
+            echo "::warning::Không có integration test nào để chạy"
+          else
+            echo "Sẽ chạy: $files"
+          fi
+
+      - name: Flutter setup
+        if: steps.tests.outputs.files != ''
+        uses: ./.github/actions/flutter-setup
+
+      - name: Cache Gradle
+        if: steps.tests.outputs.files != ''
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: ${{ runner.os }}-gradle-
+
+      - name: Enable KVM
+        if: steps.tests.outputs.files != ''
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run integration tests on emulator
+        if: steps.tests.outputs.files != ''
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: google_apis
+          profile: Nexus 6
+          script: flutter test ${{ steps.tests.outputs.files }} --flavor dev

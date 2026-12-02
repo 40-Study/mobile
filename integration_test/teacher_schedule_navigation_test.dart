@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_screen.dart';
 
@@ -12,6 +13,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         home: TeacherScheduleScreen(
           api: TeacherPreviewApi(),
           organizationId: null,
@@ -32,7 +36,7 @@ void main() {
     expect(find.text('Không có buổi dạy trong tuần này.'), findsOneWidget);
     await tester.tap(find.text('Hôm nay').first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('3 buổi dạy'), findsOneWidget);
+    expect(find.textContaining('3 buổi · Hôm nay'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
