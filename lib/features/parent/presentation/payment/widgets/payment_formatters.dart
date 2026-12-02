@@ -132,7 +132,8 @@ String holdLabel(
   }
   if (order.isReconciling ||
       (order.status == ParentOrderStatus.processing && order.isPayable(now))) {
-    return (label: l10n.parentPayReconciling, tone: OrderTone.info);
+    // Warning: còn chờ xử lý, phân biệt rõ với xanh "Hoàn tất"
+    return (label: l10n.parentPayReconciling, tone: OrderTone.warning);
   }
   if (order.isPayable(now)) {
     final expiresAt = order.expiresAt;

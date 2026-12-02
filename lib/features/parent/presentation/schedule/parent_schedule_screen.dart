@@ -594,10 +594,41 @@ class _DayList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<ChildAttendanceCubit?>();
+    if (cubit == null) return _build(context, const []);
+    return BlocBuilder<ChildAttendanceCubit, ChildAttendanceState>(
+      bloc: cubit,
+      buildWhen: (a, b) => a.records != b.records,
+      builder: (context, s) => _build(context, s.records),
+    );
+  }
+
+  Widget _build(BuildContext context, List<ChildAttendanceRecord> records) {
     final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final from = DateTime(
+      state.selectedDate.year,
+      state.selectedDate.month,
+      state.selectedDate.day,
+    );
+    // upcoming_sessions chỉ có buổi tương lai → ngày đã qua lấy từ điểm danh
+    final past = <DateTime, List<ChildAttendanceRecord>>{};
+    for (final r in records) {
+      final d = r.date;
+      if (d == null) continue;
+      final key = DateTime(d.year, d.month, d.day);
+      if (key.isBefore(from) || !key.isBefore(today)) continue;
+      past.putIfAbsent(key, () => []).add(r);
+    }
     final sessions = [...state.weekSessions]
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
-    if (sessions.isEmpty) {
+    final byDay = <DateTime, List<ParentScheduleSession>>{};
+    for (final s in sessions) {
+      final t = s.startTime;
+      byDay.putIfAbsent(DateTime(t.year, t.month, t.day), () => []).add(s);
+    }
+    if (byDay.isEmpty && past.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: AppStateView(
@@ -607,30 +638,26 @@ class _DayList extends StatelessWidget {
         ),
       );
     }
-    final byDay = <DateTime, List<ParentScheduleSession>>{};
-    for (final s in sessions) {
-      final t = s.startTime;
-      byDay.putIfAbsent(DateTime(t.year, t.month, t.day), () => []).add(s);
-    }
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final days = {...past.keys, ...byDay.keys}.toList()..sort();
     // Xem tất cả con (không có scope) → ghi tên con ở dòng phụ
     final showChild = state.selectedChildId == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final e in byDay.entries) ...[
+        for (final day in days) ...[
           _DayHeader(
-            text: e.key == today
+            text: day == today
                 ? l10n.parentScheduleDayToday
                 : l10n.parentScheduleDayHeader(
-                    parentWeekdayName(l10n, e.key.weekday),
-                    formatChildShortDay(e.key),
+                    parentWeekdayName(l10n, day.weekday),
+                    formatChildShortDay(day),
                   ),
           ),
           ParentStatusRows(
             children: [
-              for (final s in e.value)
+              for (final r in past[day] ?? const <ChildAttendanceRecord>[])
+                _AttendanceRow(record: r),
+              for (final s in byDay[day] ?? const <ParentScheduleSession>[])
                 _SessionRow(
                   session: s,
                   showChild: showChild,
@@ -646,6 +673,52 @@ class _DayList extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Buổi đã qua (từ điểm danh): tên lớp, giờ vào, trạng thái có mặt/vắng.
+class _AttendanceRow extends StatelessWidget {
+  const _AttendanceRow({required this.record});
+
+  final ChildAttendanceRecord record;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final (label, tone) = switch (record.status) {
+      ChildAttendanceStatus.present => (
+        l10n.parentP2AttendancePresent,
+        ParentTone.success,
+      ),
+      ChildAttendanceStatus.late => (
+        record.lateMinutes > 0
+            ? l10n.parentP2AttendanceLateMinutes(record.lateMinutes)
+            : l10n.parentP2AttendanceLate,
+        ParentTone.warning,
+      ),
+      ChildAttendanceStatus.absent => (
+        l10n.parentP2AttendanceAbsent,
+        ParentTone.danger,
+      ),
+      ChildAttendanceStatus.excused => (
+        l10n.parentP2AttendanceExcused,
+        ParentTone.info,
+      ),
+      ChildAttendanceStatus.unknown => (
+        l10n.parentP2AttendanceUnknown,
+        ParentTone.neutral,
+      ),
+    };
+    final checkIn = record.checkInTime;
+    return ParentStatusRow(
+      key: Key('parent_attendance_${record.id}'),
+      title: record.className ?? l10n.parentP2AttendanceUnknown,
+      subtitle: checkIn == null || checkIn.isEmpty
+          ? null
+          : l10n.parentP2AttendanceCheckIn(checkIn),
+      tone: tone,
+      trailingLabel: label,
     );
   }
 }

@@ -256,8 +256,14 @@ ParentTopBar _tabTopBar(
   void search() => openParentSearch(context);
   return switch (tab) {
     ParentTab.home => ParentTopBar(
-      title: getDynamicGreeting(l10n, userName),
-      eyebrow: DateFormat('EEEE, d/M', locale).format(DateTime.now()),
+      // Tên dài bị cắt khi ghép lời chào → lời chào lên eyebrow, title chỉ tên
+      title: userName == null || userName.trim().isEmpty
+          ? getDynamicGreeting(l10n, userName)
+          : userName.trim(),
+      eyebrow: userName == null || userName.trim().isEmpty
+          ? DateFormat('EEEE, d/M', locale).format(DateTime.now())
+          : '${DateFormat('EEEE, d/M', locale).format(DateTime.now())} · '
+                '${parentTimeGreeting(l10n)}',
       allowAllChildren: true,
       onSearchTap: search,
       onMenuTap: onMenuTap,

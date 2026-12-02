@@ -55,7 +55,11 @@ class ParentInsightsScreen extends StatelessWidget {
     bool showChildBar,
   ) {
     const childBar = ParentChildBar();
+    // Scrollable: tab chia đều làm "Theo tuần" bị cắt chữ
     final tabBar = TabBar(
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 12),
       tabs: [
         Tab(text: l10n.parentInsightsTabReport),
         Tab(text: l10n.parentInsightsTabWeekly),
