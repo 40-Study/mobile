@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/groups/group_detail_cubit.dart';
 import 'package:study/features/student/data/groups/group_models.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/features/student/presentation/groups/group_banned_screen.dart';
 import 'package:study/features/student/presentation/groups/group_form_screen.dart';
 import 'package:study/features/student/presentation/groups/group_invite_screen.dart';
@@ -10,6 +11,8 @@ import 'package:study/features/student/presentation/groups/group_requests_screen
 import 'package:study/features/student/presentation/groups/group_widgets.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
 /// G2 + G3: chi tiết nhóm, tham gia / xin vào / rời, chat nhóm, thành viên.
@@ -73,9 +76,7 @@ class _GroupDetailView extends StatelessWidget {
           } else if (group == null && failure != null) {
             body = GroupFailureView(failure: failure, onRetry: cubit.load);
           } else if (group == null) {
-            body = const Center(
-              child: CircularProgressIndicator(strokeWidth: 2),
-            );
+            body = const _DetailSkeleton();
           } else {
             body = RefreshIndicator(
               onRefresh: cubit.load,
@@ -94,6 +95,9 @@ class _GroupDetailView extends StatelessWidget {
               ],
             ),
             body: body,
+            bottomNavigationBar: group == null
+                ? null
+                : _MembershipActions(deps: deps, state: state, group: group),
           );
         },
       ),
@@ -131,8 +135,11 @@ class _AdminMenu extends StatelessWidget {
     );
     if (step1 == null || !context.mounted) return;
     // Bước 2: gõ đúng tên nhóm
-    final ok = await showDialog<bool>(
+    final ok = await showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
       builder: (_) => _TypeNameDialog(name: group.name),
     );
     if (ok == true) await cubit.delete();
@@ -218,35 +225,51 @@ class _TypeNameDialogState extends State<_TypeNameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final matches = _controller.text.trim() == widget.name.trim();
-    return AlertDialog(
-      title: Text(l10n.studentGroupDeleteConfirmTitle),
-      scrollable: true,
-      content: TextField(
-        key: const ValueKey('group-delete-name'),
-        controller: _controller,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          labelText: l10n.studentGroupDeleteTypeName(widget.name),
-          errorMaxLines: 3,
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          0,
+          AppSpacing.xl,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.studentGroupDeleteConfirmTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            TextField(
+              key: const ValueKey('group-delete-name'),
+              controller: _controller,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l10n.studentGroupDeleteTypeName(widget.name),
+                errorMaxLines: 3,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(
+              key: const ValueKey('group-delete-ok'),
+              style: communityConfirmStyle(context, destructive: true),
+              onPressed: matches ? () => Navigator.of(context).pop(true) : null,
+              child: Text(l10n.studentGroupDelete),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              child: Text(l10n.cancel),
+            ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          key: const ValueKey('group-delete-ok'),
-          style: FilledButton.styleFrom(
-            backgroundColor: cs.error,
-            foregroundColor: cs.onError,
-          ),
-          onPressed: matches ? () => Navigator.of(context).pop(true) : null,
-          child: Text(l10n.studentGroupDelete),
-        ),
-      ],
     );
   }
 }
@@ -280,110 +303,187 @@ class _GroupDetailBody extends StatelessWidget {
     final failure = state.failure;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         if (failure != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              '${l10n.studentGroupRefreshFailed} '
-              '${groupFailureText(l10n, failure)}',
-              style: TextStyle(color: cs.error),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              0,
+            ),
+            child: CommunityNoteLine(
+              icon: Icons.error_outline_rounded,
+              color: cs.error,
+              text:
+                  '${l10n.studentGroupRefreshFailed} '
+                  '${groupFailureText(l10n, failure)}',
             ),
           ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CachedAvatar(url: group.avatarUrl, name: group.name, radius: 32),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(group.name, style: tt.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(
-                    groupMemberCountText(l10n, group),
-                    key: const ValueKey('group-member-count'),
-                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            0,
+          ),
+          child: Row(
+            children: [
+              CachedAvatar(url: group.avatarUrl, name: group.name, radius: 32),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(group.name, style: tt.titleLarge),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      groupMemberCountText(l10n, group),
+                      key: const ValueKey('group-member-count'),
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+            ],
+          ),
+        ),
+        // Quyền / loại / vai gộp thành dải số liệu ngang
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            0,
+          ),
+          child: AppStatStrip(
+            stats: [
+              AppStat(
+                value: group.maxMembers > 0
+                    ? '${group.memberCount}/${group.maxMembers}'
+                    : '${group.memberCount}',
+                label: l10n.studentGroupMembers,
+              ),
+              AppStat(
+                value: groupPrivacyLabel(l10n, group.privacy),
+                label: l10n.studentGroupFieldPrivacy,
+              ),
+              AppStat(
+                value: groupTypeLabel(l10n, group.type),
+                label: l10n.studentGroupFieldType,
+              ),
+              AppStat(
+                value: role == null ? '—' : groupRoleLabel(l10n, role),
+                label: l10n.studentGroupRoleLabel,
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            0,
+          ),
+          child: CommunityNoteLine(
+            icon: groupPrivacyIcon(group.privacy),
+            text: groupPrivacyHint(l10n, group.privacy),
+          ),
+        ),
+        CommunitySectionTitle(l10n.studentGroupAbout),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: Text(
+            group.description ?? l10n.studentGroupNoDescription,
+            style: tt.bodyMedium?.copyWith(
+              color: group.description == null ? cs.onSurfaceVariant : null,
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            GroupChip(
-              icon: groupPrivacyIcon(group.privacy),
-              label: groupPrivacyLabel(l10n, group.privacy),
-            ),
-            GroupChip(label: groupTypeLabel(l10n, group.type)),
-            if (role != null) GroupChip(label: groupRoleLabel(l10n, role)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          groupPrivacyHint(l10n, group.privacy),
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: 16),
-        _MembershipActions(deps: deps, state: state, group: group),
-        const SizedBox(height: 24),
-        Text(l10n.studentGroupAbout, style: tt.titleMedium),
-        const SizedBox(height: 8),
-        Text(
-          group.description ?? l10n.studentGroupNoDescription,
-          style: group.description == null
-              ? tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)
-              : tt.bodyMedium,
-        ),
-        const SizedBox(height: 16),
-        const Divider(),
+        const SizedBox(height: AppSpacing.lg),
+        const CommunityRowDivider(),
         if (group.canSeeMembers)
-          ListTile(
+          AppListRow(
             key: const ValueKey('group-view-members'),
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.people_outline_rounded),
-            title: Text(l10n.studentGroupViewMembers),
-            subtitle: Text(groupMemberCountText(l10n, group)),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            leading: const AppIconBadge(Icons.people_outline_rounded),
+            title: l10n.studentGroupViewMembers,
+            subtitle: groupMemberCountText(l10n, group),
             onTap: () =>
                 _push(context, GroupMembersScreen(deps: deps, group: group)),
           )
         else
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Icon(Icons.lock_outline_rounded, color: cs.onSurfaceVariant),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    l10n.studentGroupMembersHidden,
-                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ),
-              ],
+          AppListRow(
+            leading: AppIconBadge(
+              Icons.lock_outline_rounded,
+              color: cs.onSurfaceVariant,
+              background: cs.surfaceContainerHigh,
             ),
+            title: l10n.studentGroupMembersHidden,
           ),
         // Nhóm PUBLIC vào thẳng, không có yêu cầu để duyệt
         if (role != null &&
             role.canReviewRequests &&
-            group.privacy != GroupPrivacy.public)
-          ListTile(
+            group.privacy != GroupPrivacy.public) ...[
+          const CommunityRowDivider(indent: 68),
+          AppListRow(
             key: const ValueKey('group-view-requests'),
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.how_to_reg_outlined),
-            title: Text(l10n.studentGroupRequests),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            leading: AppIconBadge(
+              Icons.how_to_reg_outlined,
+              color: context.tokens.streak,
+              background: context.tokens.streakContainer,
+            ),
+            title: l10n.studentGroupRequests,
             onTap: () =>
                 _push(context, GroupRequestsScreen(deps: deps, group: group)),
           ),
+        ],
+        const CommunityRowDivider(),
       ],
+    );
+  }
+}
+
+/// Skeleton đầu màn chi tiết khi tải lần đầu.
+class _DetailSkeleton extends StatelessWidget {
+  const _DetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppSkeleton(width: 64, height: 64, radius: AppRadius.full),
+              SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeleton(width: 180, height: 20),
+                    SizedBox(height: AppSpacing.sm),
+                    AppSkeleton(width: 100, height: 14),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.xl),
+          AppSkeleton(height: 48),
+          SizedBox(height: AppSpacing.xl),
+          AppSkeleton(width: 120, height: 18),
+          SizedBox(height: AppSpacing.md),
+          AppSkeleton(height: 14),
+          SizedBox(height: AppSpacing.sm),
+          AppSkeleton(width: 220, height: 14),
+        ],
+      ),
     );
   }
 }
@@ -444,111 +544,87 @@ class _MembershipActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final cubit = context.read<GroupDetailCubit>();
     final busy = state.isBusy;
     final role = group.myRole;
-    const spinner = SizedBox.square(
-      dimension: 18,
-      child: CircularProgressIndicator(strokeWidth: 2),
-    );
+    final running = state.running;
 
-    Widget note(IconData icon, String text, {Key? key}) => Row(
-      key: key,
-      children: [
-        Icon(icon, size: 20, color: cs.onSurfaceVariant),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
-        ),
-      ],
-    );
-
-    final children = <Widget>[];
+    Widget? top;
+    final buttons = <Widget>[];
     if (role != null) {
-      if (group.canOpenChat) {
-        children.add(
-          FilledButton.icon(
-            key: const ValueKey('group-chat'),
-            onPressed: () => deps.openChat(context, group.conversationId!),
-            icon: const Icon(Icons.chat_bubble_outline_rounded),
-            label: Text(l10n.studentGroupChat),
+      if (role == GroupRole.owner) {
+        // Backend chặn chủ nhóm rời nhóm → không hiện nút, báo rõ
+        top = CommunityNoteLine(
+          key: const ValueKey('group-owner-note'),
+          icon: Icons.workspace_premium_outlined,
+          text: l10n.studentGroupOwnerNote,
+        );
+      } else {
+        buttons.add(
+          AppButton(
+            key: const ValueKey('group-leave'),
+            label: l10n.studentGroupLeave,
+            icon: Icons.logout_rounded,
+            variant: AppButtonVariant.secondary,
+            loading: running == GroupMembershipAction.leave,
+            onPressed: busy ? null : () => _leave(context),
           ),
         );
       }
-      if (role == GroupRole.owner) {
-        // Backend chặn chủ nhóm rời nhóm → không hiện nút, báo rõ
-        children.add(
-          note(
-            Icons.workspace_premium_outlined,
-            l10n.studentGroupOwnerNote,
-            key: const ValueKey('group-owner-note'),
-          ),
-        );
-      } else {
-        children.add(
-          OutlinedButton.icon(
-            key: const ValueKey('group-leave'),
-            onPressed: busy ? null : () => _leave(context),
-            icon: state.running == GroupMembershipAction.leave
-                ? spinner
-                : const Icon(Icons.logout_rounded),
-            label: Text(l10n.studentGroupLeave),
+      if (group.canOpenChat) {
+        buttons.add(
+          AppButton(
+            key: const ValueKey('group-chat'),
+            label: l10n.studentGroupChat,
+            icon: Icons.chat_bubble_outline_rounded,
+            onPressed: () => deps.openChat(context, group.conversationId!),
           ),
         );
       }
     } else if (group.hasPendingRequest) {
-      children.addAll([
-        note(
-          Icons.schedule_rounded,
-          l10n.studentGroupRequested,
-          key: const ValueKey('group-requested'),
-        ),
-        OutlinedButton.icon(
+      top = CommunityNoteLine(
+        key: const ValueKey('group-requested'),
+        icon: Icons.schedule_rounded,
+        text: l10n.studentGroupRequested,
+      );
+      buttons.add(
+        AppButton(
           key: const ValueKey('group-cancel-request'),
+          label: l10n.studentGroupCancelRequest,
+          icon: Icons.close_rounded,
+          variant: AppButtonVariant.secondary,
+          loading: running == GroupMembershipAction.cancelRequest,
           onPressed: busy ? null : () => _cancelRequest(context),
-          icon: state.running == GroupMembershipAction.cancelRequest
-              ? spinner
-              : const Icon(Icons.close_rounded),
-          label: Text(l10n.studentGroupCancelRequest),
         ),
-      ]);
+      );
     } else if (group.isFull) {
-      children.add(note(Icons.block_outlined, l10n.studentGroupFullNote));
+      top = CommunityNoteBox(
+        icon: Icons.block_outlined,
+        text: l10n.studentGroupFullNote,
+      );
     } else if (group.privacy == GroupPrivacy.public) {
-      children.add(
-        FilledButton.icon(
+      buttons.add(
+        AppButton(
           key: const ValueKey('group-join'),
+          label: l10n.studentGroupJoin,
+          icon: Icons.group_add_outlined,
+          loading: running == GroupMembershipAction.join,
           onPressed: busy ? null : cubit.join,
-          icon: state.running == GroupMembershipAction.join
-              ? spinner
-              : const Icon(Icons.group_add_outlined),
-          label: Text(l10n.studentGroupJoin),
         ),
       );
     } else if (group.privacy == GroupPrivacy.private) {
-      children.add(
-        FilledButton.icon(
+      buttons.add(
+        AppButton(
           key: const ValueKey('group-request'),
+          label: l10n.studentGroupRequestJoin,
+          icon: Icons.person_add_alt_outlined,
+          loading: running == GroupMembershipAction.join,
           onPressed: busy ? null : () => _requestJoin(context),
-          icon: state.running == GroupMembershipAction.join
-              ? spinner
-              : const Icon(Icons.person_add_alt_outlined),
-          label: Text(l10n.studentGroupRequestJoin),
         ),
       );
     }
     // SECRET với người ngoài: backend trả 404 nên không tới đây
-    if (children.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: children,
-    );
+    if (top == null && buttons.isEmpty) return const SizedBox.shrink();
+    return CommunityFootBar(top: top, children: buttons);
   }
 }
