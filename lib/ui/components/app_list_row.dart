@@ -200,8 +200,11 @@ class AppSectionTitle extends StatelessWidget {
           Expanded(
             child: Text(title, style: Theme.of(context).textTheme.titleLarge),
           ),
+          // Flexible để action không tràn ở màn hẹp + chữ lớn
           if (actionLabel != null && onAction != null)
-            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            Flexible(
+              child: TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            ),
         ],
       ),
     );

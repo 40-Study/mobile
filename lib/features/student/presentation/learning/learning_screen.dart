@@ -8,13 +8,11 @@ import 'package:study/features/student/bloc/course_detail/course_detail_event.da
 import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_event.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
-import 'package:study/features/student/presentation/bookmark/bookmark_screen.dart';
 import 'package:study/features/student/presentation/learning/all_courses_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/explore_courses_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_list_parts.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_tab_widgets.dart';
-import 'package:study/features/student/presentation/search/search_screen.dart';
 import 'package:study/features/student/presentation/widgets/student_tab_header.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -82,21 +80,6 @@ class _LearningScreenState extends State<LearningScreen> {
           child: const ExploreCoursesScreen(),
         ),
       ),
-    );
-  }
-
-  // Lối vào mới: giống drawer của shell đang mở
-  void _openBookmarks() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const BookmarkScreen()),
-    );
-  }
-
-  void _openSearch() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
     );
   }
 
@@ -219,22 +202,6 @@ class _LearningScreenState extends State<LearningScreen> {
     final recHeight = 84 + MediaQuery.textScalerOf(context).scale(64);
 
     return [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md + 2,
-          AppSpacing.md + 2,
-          AppSpacing.md + 2,
-          0,
-        ),
-        sliver: SliverToBoxAdapter(
-          child: LearningShortcutStrip(
-            onExplore: _openExplore,
-            onBookmarks: _openBookmarks,
-            onSearch: _openSearch,
-          ),
-        ),
-      ),
-
       if (continueLearning != null) ...[
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(

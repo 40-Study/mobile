@@ -64,29 +64,32 @@ class LearningProgressLine extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final color = done ? context.tokens.success : cs.primary;
-    return Row(
-      children: [
-        Expanded(
-          child: AppProgressBar(
-            value: percent / 100,
-            height: AppSpacing.sm - 2,
-            color: color,
-          ),
-        ),
-        AppSpacing.hGap8,
-        Flexible(
-          flex: 0,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tt.labelMedium?.copyWith(
-              color: done ? color : cs.onSurface,
-              fontWeight: FontWeight.w800,
+    // Cap label width để không tràn ở màn hẹp + chữ lớn
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          Expanded(
+            child: AppProgressBar(
+              value: percent / 100,
+              height: AppSpacing.sm - 2,
+              color: color,
             ),
           ),
-        ),
-      ],
+          AppSpacing.hGap8,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.5),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tt.labelMedium?.copyWith(
+                color: done ? color : cs.onSurface,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
