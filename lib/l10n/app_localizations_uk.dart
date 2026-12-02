@@ -32,10 +32,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appearanceTitle => 'Зовнішній вигляд';
 
   @override
-  String get dynamicColorSettingsItemTitle => 'Використовувати динамічні кольори';
+  String get dynamicColorSettingsItemTitle =>
+      'Використовувати динамічні кольори';
 
   @override
-  String get dynamicColorSettingsItemDescription => 'Адаптувати кольори додатку до шпалер';
+  String get dynamicColorSettingsItemDescription =>
+      'Адаптувати кольори додатку до шпалер';
 
   @override
   String get darkThemeSettingsItemTitle => 'Режим теми';
@@ -47,7 +49,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get darkThemeOffSettingsItemTitle => 'Світла';
 
   @override
-  String get darkThemeFollowSystemSettingsItemTitle => 'Системна за замовчуванням';
+  String get darkThemeFollowSystemSettingsItemTitle =>
+      'Системна за замовчуванням';
 
   @override
   String get tryAgainButton => 'Спробувати ще раз';
@@ -56,7 +59,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appearanceSettingsItem => 'Зовнішній вигляд';
 
   @override
-  String get appearanceSettingsItemDescription => 'Темна тема, динамічні кольори, мови';
+  String get appearanceSettingsItemDescription =>
+      'Темна тема, динамічні кольори, мови';
 
   @override
   String get aboutSettingsItem => 'Про додаток';
@@ -716,10 +720,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get errorNetworkError => 'Network connection error';
 
   @override
-  String get errorNetworkTimeout => 'The connection is too slow, please try again.';
+  String get errorNetworkTimeout =>
+      'The connection is too slow, please try again.';
 
   @override
-  String get errorNetworkBadCertificate => 'The connection certificate is invalid.';
+  String get errorNetworkBadCertificate =>
+      'The connection certificate is invalid.';
 
   @override
   String get errorUnknown => 'An error occurred';
@@ -823,7 +829,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get changePassword => 'Change Password';
 
   @override
-  String get changePasswordHint => 'Use a strong password you don\'t use elsewhere';
+  String get changePasswordHint =>
+      'Use a strong password you don\'t use elsewhere';
 
   @override
   String get passwordChangedSuccess => 'Password changed successfully';
@@ -866,7 +873,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get logoutAllDevicesTitle => 'Logout all devices';
 
   @override
-  String get logoutAllDevicesContent => 'You will be logged out of all devices, including this one. You will need to log in again.';
+  String get logoutAllDevicesContent =>
+      'You will be logged out of all devices, including this one. You will need to log in again.';
 
   @override
   String unlinkAccount(Object provider) {
@@ -930,7 +938,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get chooseProfileTitle => 'Choose profile';
 
   @override
-  String get chooseProfileSubtitle => 'You have multiple profiles. Choose one to continue.';
+  String get chooseProfileSubtitle =>
+      'You have multiple profiles. Choose one to continue.';
 
   @override
   String get achievementTitle => 'Achievement';
@@ -1021,7 +1030,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get certificateDetail => 'Certificate Detail';
 
   @override
-  String get certificateConfirm => 'This certificate confirms you have completed the course and mastered the fundamentals.';
+  String get certificateConfirm =>
+      'This certificate confirms you have completed the course and mastered the fundamentals.';
 
   @override
   String get download => 'Download';
@@ -1382,7 +1392,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get courseLoadError => 'Cannot load course';
 
   @override
-  String get lessonUnlockError => 'You need to complete the previous lesson to unlock this one';
+  String get lessonUnlockError =>
+      'You need to complete the previous lesson to unlock this one';
 
   @override
   String certificateIssueError(Object error) {
@@ -1536,25 +1547,29 @@ class AppLocalizationsUk extends AppLocalizations {
   String get helpFaqPasswordChange => 'How to change password?';
 
   @override
-  String get helpFaqPasswordChangeAnswer => 'Go to Account > Password & Security > Change Password to update your password.';
+  String get helpFaqPasswordChangeAnswer =>
+      'Go to Account > Password & Security > Change Password to update your password.';
 
   @override
   String get helpFaqForgotPassword => 'I forgot my password, what should I do?';
 
   @override
-  String get helpFaqForgotPasswordAnswer => 'On the login screen, tap \'Forgot password\' and follow the instructions to reset your password via email.';
+  String get helpFaqForgotPasswordAnswer =>
+      'On the login screen, tap \'Forgot password\' and follow the instructions to reset your password via email.';
 
   @override
   String get helpFaqViewCertificate => 'How to view earned certificates?';
 
   @override
-  String get helpFaqViewCertificateAnswer => 'Go to the Achievements tab to view all certificates you have earned.';
+  String get helpFaqViewCertificateAnswer =>
+      'Go to the Achievements tab to view all certificates you have earned.';
 
   @override
   String get helpFaqRefund => 'I want a refund for a course?';
 
   @override
-  String get helpFaqRefundAnswer => 'Contact us via email or hotline within 7 days of purchase for refund support.';
+  String get helpFaqRefundAnswer =>
+      'Contact us via email or hotline within 7 days of purchase for refund support.';
 
   @override
   String get scheduleErrorLoadData => 'Cannot load data';
@@ -1733,25 +1748,30 @@ class AppLocalizationsUk extends AppLocalizations {
   String get addButton => 'Add';
 
   @override
-  String get authOrgRoleUnsupported => 'Organization roles are not supported in the mobile app yet. Please use the web version or sign in again to choose another role.';
+  String get authOrgRoleUnsupported =>
+      'Organization roles are not supported in the mobile app yet. Please use the web version or sign in again to choose another role.';
 
   @override
-  String get authRoleSessionExpired => 'Your session has expired. Please sign in again to choose a role.';
+  String get authRoleSessionExpired =>
+      'Your session has expired. Please sign in again to choose a role.';
 
   @override
   String get authRoleLoadFailed => 'Couldn\'t load the list of roles';
 
   @override
-  String get authRoleSelectFailed => 'Couldn\'t select the role, please try again';
+  String get authRoleSelectFailed =>
+      'Couldn\'t select the role, please try again';
 
   @override
-  String get authLoginIncomplete => 'Couldn\'t complete sign-in, please try again';
+  String get authLoginIncomplete =>
+      'Couldn\'t complete sign-in, please try again';
 
   @override
   String get authRoleRegistrationTitle => 'Choose your role';
 
   @override
-  String get authRoleRegistrationSubtitle => 'Your account doesn\'t have a role yet. Choose one to get started.';
+  String get authRoleRegistrationSubtitle =>
+      'Your account doesn\'t have a role yet. Choose one to get started.';
 
   @override
   String get authRoleRegistrationEmpty => 'No roles are available to register.';
@@ -1771,7 +1791,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authTeacherApplicantLabel => 'Apply to become a teacher';
 
   @override
-  String get authTeacherApplicantDescription => 'Submit a teacher application and wait for admin approval';
+  String get authTeacherApplicantDescription =>
+      'Submit a teacher application and wait for admin approval';
 
   @override
   String get authFullNameRequired => 'Please enter your full name';
@@ -1791,7 +1812,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherEditOnWeb => 'Edit on web';
 
   @override
-  String get teacherEditOnWebCodingContest => 'Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.';
+  String get teacherEditOnWebCodingContest =>
+      'Coding contests need their problems and test cases edited on the 40Study website (Teacher → Contests). The app can only edit multiple-choice contests.';
 
   @override
   String get teacherGotIt => 'Got it';
@@ -1809,40 +1831,50 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherWalletRefund => 'Refunds';
 
   @override
-  String get studentSessionExpired => 'Your session has expired. Please sign in again.';
+  String get studentSessionExpired =>
+      'Your session has expired. Please sign in again.';
 
   @override
   String get studentQuizNoQuestions => 'This quiz has no questions';
 
   @override
-  String get studentQuizMaxAttempts => 'You have used all attempts for this quiz';
+  String get studentQuizMaxAttempts =>
+      'You have used all attempts for this quiz';
 
   @override
-  String get studentQuizForbidden => 'You are not enrolled or this quiz is locked.';
+  String get studentQuizForbidden =>
+      'You are not enrolled or this quiz is locked.';
 
   @override
   String get studentQuizNotFound => 'Quiz not found.';
 
   @override
-  String get studentQuizSubmitForbidden => 'Could not submit: you are not enrolled or this quiz has been locked.';
+  String get studentQuizSubmitForbidden =>
+      'Could not submit: you are not enrolled or this quiz has been locked.';
 
   @override
-  String get studentQuizSubmitNotFound => 'This attempt could not be found, so it was not submitted. Please take the quiz again.';
+  String get studentQuizSubmitNotFound =>
+      'This attempt could not be found, so it was not submitted. Please take the quiz again.';
 
   @override
-  String get studentQuizSubmitFailed => 'Could not submit the quiz. Please try again.';
+  String get studentQuizSubmitFailed =>
+      'Could not submit the quiz. Please try again.';
 
   @override
-  String get studentQuizLoadFailed => 'Could not load the quiz. Please try again.';
+  String get studentQuizLoadFailed =>
+      'Could not load the quiz. Please try again.';
 
   @override
-  String get studentWishlistNetworkError => 'No network connection. Please try again.';
+  String get studentWishlistNetworkError =>
+      'No network connection. Please try again.';
 
   @override
-  String get studentWishlistCourseUnavailable => 'This course is no longer available to save.';
+  String get studentWishlistCourseUnavailable =>
+      'This course is no longer available to save.';
 
   @override
-  String get studentWishlistUpdateFailed => 'Could not update your saved courses. Please try again.';
+  String get studentWishlistUpdateFailed =>
+      'Could not update your saved courses. Please try again.';
 
   @override
   String get studentBookmarkTitle => 'Saved';
@@ -1851,7 +1883,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentBookmarkEmptyTitle => 'No saved courses yet';
 
   @override
-  String get studentBookmarkEmptySubtitle => 'Save courses to come back to them later';
+  String get studentBookmarkEmptySubtitle =>
+      'Save courses to come back to them later';
 
   @override
   String get studentBookmarkUntitledCourse => 'Course';
@@ -1866,7 +1899,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCourseSaveTooltip => 'Save course';
 
   @override
-  String get studentCourseMaterialsUnavailable => 'Course materials not available yet';
+  String get studentCourseMaterialsUnavailable =>
+      'Course materials not available yet';
 
   @override
   String get studentCourseNotForSaleHeadline => 'No longer for sale';
@@ -1878,16 +1912,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCourseNotEligibleHeadline => 'Cannot enroll';
 
   @override
-  String get studentCoursePaidSubtitle => 'Paid course: purchase it on the web. In-app payment is not supported yet.';
+  String get studentCoursePaidSubtitle =>
+      'Paid course: purchase it on the web. In-app payment is not supported yet.';
 
   @override
-  String get studentCourseNotForSaleSubtitle => 'This course is not accepting new enrollments.';
+  String get studentCourseNotForSaleSubtitle =>
+      'This course is not accepting new enrollments.';
 
   @override
-  String get studentCourseUnavailableSubtitle => 'This course does not exist or has not been published.';
+  String get studentCourseUnavailableSubtitle =>
+      'This course does not exist or has not been published.';
 
   @override
-  String get studentCourseNotEligibleSubtitle => 'Your current account cannot enroll in this course.';
+  String get studentCourseNotEligibleSubtitle =>
+      'Your current account cannot enroll in this course.';
 
   @override
   String get studentLessonCongratsTitle => 'Congratulations!';
@@ -1896,7 +1934,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLessonCourseCompleted => 'You have completed the course!';
 
   @override
-  String get studentLessonCourseCompletedWithCertificate => 'You have completed the course!\n\nTap \"View Certificate\" to get your certificate.';
+  String get studentLessonCourseCompletedWithCertificate =>
+      'You have completed the course!\n\nTap \"View Certificate\" to get your certificate.';
 
   @override
   String get studentLessonCloseButton => 'Close';
@@ -1905,7 +1944,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLessonVideoUnwatchedTitle => 'Video not finished';
 
   @override
-  String get studentLessonVideoUnwatchedMessage => 'You have not watched the video as required by the course.\n\nAre you sure you want to go to the next lesson?';
+  String get studentLessonVideoUnwatchedMessage =>
+      'You have not watched the video as required by the course.\n\nAre you sure you want to go to the next lesson?';
 
   @override
   String get studentLessonKeepWatching => 'Keep watching';
@@ -1925,7 +1965,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLessonDoExercises => 'Do exercises';
 
   @override
-  String get studentLessonNotCompleted => 'Lesson not completed. Watch the full video and complete the quizzes required by the course.';
+  String get studentLessonNotCompleted =>
+      'Lesson not completed. Watch the full video and complete the quizzes required by the course.';
 
   @override
   String get studentLessonTabContent => 'Content';
@@ -1940,19 +1981,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLessonTabNotes => 'Notes';
 
   @override
-  String get studentLessonDocumentsEmptyTitle => 'No documents for this lesson yet';
+  String get studentLessonDocumentsEmptyTitle =>
+      'No documents for this lesson yet';
 
   @override
-  String get studentLessonDocumentsEmptySubtitle => 'Lesson attachments are not available in the app yet.';
+  String get studentLessonDocumentsEmptySubtitle =>
+      'Lesson attachments are not available in the app yet.';
 
   @override
-  String get studentLessonDocumentsPreviewBanner => 'Sample data (demo): no real files, downloads are not supported.';
+  String get studentLessonDocumentsPreviewBanner =>
+      'Sample data (demo): no real files, downloads are not supported.';
 
   @override
-  String get studentLessonDocumentDownloadUnavailable => 'Download not available yet';
+  String get studentLessonDocumentDownloadUnavailable =>
+      'Download not available yet';
 
   @override
-  String get studentExerciseNoRequired => 'This lesson has no required exercises';
+  String get studentExerciseNoRequired =>
+      'This lesson has no required exercises';
 
   @override
   String studentExercisePassedCount(int completed, int total) {
@@ -1992,7 +2038,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentQuizSyncWarning => 'Could not load results from the server. Scores shown (if any) are saved on this device and do not count toward completion.';
+  String get studentQuizSyncWarning =>
+      'Could not load results from the server. Scores shown (if any) are saved on this device and do not count toward completion.';
 
   @override
   String get studentQuizModeOfficial => 'Official';
@@ -2013,10 +2060,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentExerciseEmptyTitle => 'No exercises yet';
 
   @override
-  String get studentExerciseLoadFailedSubtitle => 'Check your connection and reopen the lesson';
+  String get studentExerciseLoadFailedSubtitle =>
+      'Check your connection and reopen the lesson';
 
   @override
-  String get studentExerciseEmptySubtitle => 'This lesson has no exercises or multiple-choice questions yet';
+  String get studentExerciseEmptySubtitle =>
+      'This lesson has no exercises or multiple-choice questions yet';
 
   @override
   String studentQuizScore(int percent) {
@@ -2029,7 +2078,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentCertificateCourseUnknown => 'Could not identify the course. Open the certificate from the course page.';
+  String get studentCertificateCourseUnknown =>
+      'Could not identify the course. Open the certificate from the course page.';
 
   @override
   String get studentDefaultUserName => 'You';
@@ -2050,7 +2100,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentNavAccount => 'Account';
 
   @override
-  String get studentFamilyRespondFailed => 'Could not process the request. Please try again.';
+  String get studentFamilyRespondFailed =>
+      'Could not process the request. Please try again.';
 
   @override
   String get studentFamilyAccepted => 'Parent link confirmed.';
@@ -2059,7 +2110,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentFamilyRejected => 'Link request declined.';
 
   @override
-  String get studentFamilyUnlinkFailed => 'Could not remove the link. Please try again.';
+  String get studentFamilyUnlinkFailed =>
+      'Could not remove the link. Please try again.';
 
   @override
   String get studentFamilyUnlinked => 'Parent link removed.';
@@ -2089,49 +2141,62 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentFamilyRelationshipOther => 'Relative';
 
   @override
-  String get studentFamilySessionExpired => 'Your session has expired, please sign in again.';
+  String get studentFamilySessionExpired =>
+      'Your session has expired, please sign in again.';
 
   @override
   String get studentFamilyForbidden => 'You don\'t have permission to do this.';
 
   @override
-  String get studentFamilyRateLimited => 'You\'re doing that too fast. Please try again in a few minutes.';
+  String get studentFamilyRateLimited =>
+      'You\'re doing that too fast. Please try again in a few minutes.';
 
   @override
-  String get studentFamilyErrorStudentNotFound => 'No student account found with this email. Check the email or ask your child to sign up first.';
+  String get studentFamilyErrorStudentNotFound =>
+      'No student account found with this email. Check the email or ask your child to sign up first.';
 
   @override
-  String get studentFamilyErrorPendingExists => 'You\'ve already sent a request to this email, please wait for your child to confirm.';
+  String get studentFamilyErrorPendingExists =>
+      'You\'ve already sent a request to this email, please wait for your child to confirm.';
 
   @override
-  String get studentFamilyErrorAlreadyActive => 'You\'re already linked with this student.';
+  String get studentFamilyErrorAlreadyActive =>
+      'You\'re already linked with this student.';
 
   @override
-  String get studentFamilyErrorCooldown => 'Your child recently declined or removed the link. Please try again later.';
+  String get studentFamilyErrorCooldown =>
+      'Your child recently declined or removed the link. Please try again later.';
 
   @override
-  String get studentFamilyErrorDailyLimit => 'You\'ve reached the maximum number of link requests in 24 hours. Please try again later.';
+  String get studentFamilyErrorDailyLimit =>
+      'You\'ve reached the maximum number of link requests in 24 hours. Please try again later.';
 
   @override
-  String get studentFamilyErrorLinkSelf => 'You can\'t send a link request to yourself.';
+  String get studentFamilyErrorLinkSelf =>
+      'You can\'t send a link request to yourself.';
 
   @override
-  String get studentFamilyErrorParentRoleRequired => 'Only parent accounts can send link requests.';
+  String get studentFamilyErrorParentRoleRequired =>
+      'Only parent accounts can send link requests.';
 
   @override
-  String get studentFamilyErrorValidationFailed => 'Please enter a valid student email and choose a relationship.';
+  String get studentFamilyErrorValidationFailed =>
+      'Please enter a valid student email and choose a relationship.';
 
   @override
-  String get studentFamilyErrorCircular => 'This account is already your parent, so it cannot be linked the other way.';
+  String get studentFamilyErrorCircular =>
+      'This account is already your parent, so it cannot be linked the other way.';
 
   @override
-  String get studentFamilyErrorParentRoleRevoked => 'The requesting account is no longer a parent account, so it cannot be confirmed.';
+  String get studentFamilyErrorParentRoleRevoked =>
+      'The requesting account is no longer a parent account, so it cannot be confirmed.';
 
   @override
   String get studentFamilyErrorRequestNotFound => 'Link request not found.';
 
   @override
-  String get studentFamilyErrorRequestNotPending => 'This request has already been handled.';
+  String get studentFamilyErrorRequestNotPending =>
+      'This request has already been handled.';
 
   @override
   String get studentFamilyErrorLinkNotFound => 'No active link found.';
@@ -2140,19 +2205,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLinkLoadSentFailed => 'Couldn\'t load sent requests.';
 
   @override
-  String get parentLinkSendFailed => 'Couldn\'t send the request, please try again.';
+  String get parentLinkSendFailed =>
+      'Couldn\'t send the request, please try again.';
 
   @override
-  String get parentLinkSendRateLimited => 'You\'ve sent too many link requests. Please try again later.';
+  String get parentLinkSendRateLimited =>
+      'You\'ve sent too many link requests. Please try again later.';
 
   @override
-  String get parentLinkRequestSent => 'Link request sent. Your child needs to sign in and confirm.';
+  String get parentLinkRequestSent =>
+      'Link request sent. Your child needs to sign in and confirm.';
 
   @override
   String get parentLinkRequestCancelled => 'Link request cancelled.';
 
   @override
-  String get parentLinkCancelFailed => 'Couldn\'t cancel the request, please try again.';
+  String get parentLinkCancelFailed =>
+      'Couldn\'t cancel the request, please try again.';
 
   @override
   String get parentLinkChildUnlinked => 'Unlinked from your child.';
@@ -2161,13 +2230,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLinkUnlinkFailed => 'Couldn\'t unlink, please try again.';
 
   @override
-  String get parentLinkEmailRequired => 'Please enter your child\'s student account email.';
+  String get parentLinkEmailRequired =>
+      'Please enter your child\'s student account email.';
 
   @override
-  String get parentLinkEmailInvalid => 'Please enter a valid student account email.';
+  String get parentLinkEmailInvalid =>
+      'Please enter a valid student account email.';
 
   @override
-  String get parentLinkRelationshipRequired => 'Please choose your relationship to your child.';
+  String get parentLinkRelationshipRequired =>
+      'Please choose your relationship to your child.';
 
   @override
   String parentLinkMessageTooLong(int max) {
@@ -2178,7 +2250,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLinkSendTitle => 'Send link request';
 
   @override
-  String get parentLinkFormDescription => 'Enter your child\'s student account email. Your child needs to sign in and confirm before you can see their learning progress.';
+  String get parentLinkFormDescription =>
+      'Enter your child\'s student account email. Your child needs to sign in and confirm before you can see their learning progress.';
 
   @override
   String get parentLinkEmailLabel => 'Child\'s email';
@@ -2193,7 +2266,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLinkMessageLabel => 'Message to your child (optional)';
 
   @override
-  String get parentLinkNoSentRequests => 'You haven\'t sent any link requests yet.';
+  String get parentLinkNoSentRequests =>
+      'You haven\'t sent any link requests yet.';
 
   @override
   String get parentLinkSentRequestsTitle => 'Sent requests';
@@ -2249,7 +2323,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentUnlinkChild => 'Unlink';
 
   @override
-  String get parentLearningLoadFailed => 'Couldn\'t load learning data. Please try again.';
+  String get parentLearningLoadFailed =>
+      'Couldn\'t load learning data. Please try again.';
 
   @override
   String parentLearningEnrolledCourses(int count) {
@@ -2257,7 +2332,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentLearningFollowEnrolled => 'Follow the courses your child is enrolled in';
+  String get parentLearningFollowEnrolled =>
+      'Follow the courses your child is enrolled in';
 
   @override
   String get parentLearningNoEnrolled => 'Not enrolled in any course yet';
@@ -2268,13 +2344,15 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentHomeChildrenSyncFailed => 'The children list may not be up to date.';
+  String get parentHomeChildrenSyncFailed =>
+      'The children list may not be up to date.';
 
   @override
   String get parentAnalyticsNoFinalScoreTitle => 'No final score data yet';
 
   @override
-  String get parentAnalyticsNoFinalScoreMessage => 'The average score will appear once teachers enter final scores for your child\'s class.';
+  String get parentAnalyticsNoFinalScoreMessage =>
+      'The average score will appear once teachers enter final scores for your child\'s class.';
 
   @override
   String get parentAnalyticsNoReportLabel => 'No report label yet';
@@ -2300,16 +2378,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPleaseTryAgain => 'Please try again.';
 
   @override
-  String get parentInboxPraiseUnavailable => 'Sending praise isn\'t available yet.';
+  String get parentInboxPraiseUnavailable =>
+      'Sending praise isn\'t available yet.';
 
   @override
-  String get parentInboxPraiseSimulationFailed => 'Couldn\'t simulate the praise.';
+  String get parentInboxPraiseSimulationFailed =>
+      'Couldn\'t simulate the praise.';
 
   @override
   String get parentInboxPraiseSimulated => 'Praise simulated';
 
   @override
-  String get parentNetworkErrorRetry => 'Check your network connection and try again.';
+  String get parentNetworkErrorRetry =>
+      'Check your network connection and try again.';
 
   @override
   String get parentSessionExpired => 'Your session has expired.';
@@ -2318,13 +2399,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentAnalyticsLoadFailed => 'Couldn\'t load learning analytics';
 
   @override
-  String get parentInboxRefreshFailed => 'Couldn\'t refresh the inbox. Please try again.';
+  String get parentInboxRefreshFailed =>
+      'Couldn\'t refresh the inbox. Please try again.';
 
   @override
   String get parentInboxEmptyTitle => 'No analytics for your child yet';
 
   @override
-  String get parentInboxEmptyMessage => 'The system doesn\'t provide per-child feedback and weekly reports yet.';
+  String get parentInboxEmptyMessage =>
+      'The system doesn\'t provide per-child feedback and weekly reports yet.';
 
   @override
   String get parentInsightBreakthrough => 'Breakthrough progress';
@@ -2383,7 +2466,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentMessageTeacher => 'Message';
 
   @override
-  String get parentCourseLoadFailed => 'Couldn\'t load course information. Please try again.';
+  String get parentCourseLoadFailed =>
+      'Couldn\'t load course information. Please try again.';
 
   @override
   String get parentCourseShare => 'Share course';
@@ -2392,7 +2476,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentCourseSave => 'Save course';
 
   @override
-  String get parentCourseNoRecommendation => 'No recommended course data for your child yet.';
+  String get parentCourseNoRecommendation =>
+      'No recommended course data for your child yet.';
 
   @override
   String get parentCourseRegister => 'Register';
@@ -2415,7 +2500,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsNoDataMessage => 'The system doesn\'t provide weekly reports, trends and in-depth feedback to parents yet. See grades and course progress in the other sections.';
+  String get parentInsightsNoDataMessage =>
+      'The system doesn\'t provide weekly reports, trends and in-depth feedback to parents yet. See grades and course progress in the other sections.';
 
   @override
   String get parentInsightsRequestPractice => 'Request personalized practice';
@@ -2435,13 +2521,15 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedEmptyMessage => 'The system has no per-child course recommendations yet.';
+  String get parentRecommendedEmptyMessage =>
+      'The system has no per-child course recommendations yet.';
 
   @override
   String get parentRoadmapConsultShort => 'Roadmap consultation';
 
   @override
-  String get parentRoadmapConsult => 'Learning roadmap consultation for your child';
+  String get parentRoadmapConsult =>
+      'Learning roadmap consultation for your child';
 
   @override
   String get parentCallHotline => 'Call hotline';
@@ -2462,7 +2550,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeworkStatusNotPassed => 'Submitted, not passed';
 
   @override
-  String get parentHomeworkStatusOverdueNotSubmitted => 'Overdue, not submitted';
+  String get parentHomeworkStatusOverdueNotSubmitted =>
+      'Overdue, not submitted';
 
   @override
   String get parentHomeworkStatusNotSubmitted => 'Not submitted';
@@ -2553,13 +2642,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeworkDetailTitle => 'Assignment details';
 
   @override
-  String get parentHomeworkDetailLoadFailed => 'Couldn\'t load assignment information';
+  String get parentHomeworkDetailLoadFailed =>
+      'Couldn\'t load assignment information';
 
   @override
   String get parentHomeworkDetailNotFound => 'Assignment information not found';
 
   @override
-  String get parentHomeworkDemoBanner => 'DEMO DATA – not your child\'s real assignment';
+  String get parentHomeworkDemoBanner =>
+      'DEMO DATA – not your child\'s real assignment';
 
   @override
   String parentHomeworkDueDateLabel(String date) {
@@ -2576,10 +2667,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeworkRequirements => 'ASSIGNMENT REQUIREMENTS';
 
   @override
-  String get parentHomeworkNoRequirements => 'No assignment description available for parents yet.';
+  String get parentHomeworkNoRequirements =>
+      'No assignment description available for parents yet.';
 
   @override
-  String get parentHomeworkTeacherAttachments => 'Attachments from the teacher:';
+  String get parentHomeworkTeacherAttachments =>
+      'Attachments from the teacher:';
 
   @override
   String get parentHomeworkChildSubmission => 'YOUR CHILD\'S SUBMISSION';
@@ -2629,7 +2722,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeworkEmptyAllTitle => 'No assignments yet';
 
   @override
-  String get parentHomeworkEmptyOverdueTitle => 'No overdue assignments in the loaded list';
+  String get parentHomeworkEmptyOverdueTitle =>
+      'No overdue assignments in the loaded list';
 
   @override
   String get parentHomeworkEmptyFilterTitle => 'No assignments in this section';
@@ -2640,10 +2734,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentHomeworkEmptyOverdueMessage => 'The list isn\'t fully loaded, so some overdue assignments may not be shown yet.';
+  String get parentHomeworkEmptyOverdueMessage =>
+      'The list isn\'t fully loaded, so some overdue assignments may not be shown yet.';
 
   @override
-  String get parentHomeworkEmptyFilterMessage => 'No assignments match the selected filter.';
+  String get parentHomeworkEmptyFilterMessage =>
+      'No assignments match the selected filter.';
 
   @override
   String parentHomeworkShowingOf(int loaded, int total) {
@@ -2661,10 +2757,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentHomeworkListLoadFailed => 'Couldn\'t load the assignment list';
+  String get parentHomeworkListLoadFailed =>
+      'Couldn\'t load the assignment list';
 
   @override
-  String get parentHomeworkListLoadFailedMessage => 'Please check your connection or parent viewing permission and try again.';
+  String get parentHomeworkListLoadFailedMessage =>
+      'Please check your connection or parent viewing permission and try again.';
 
   @override
   String get parentDetails => 'Details';
@@ -2673,13 +2771,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentProgressTimeout => 'Connection timed out. Please try again.';
 
   @override
-  String get parentProgressForbidden => 'You don\'t have permission to view your child\'s learning progress.';
+  String get parentProgressForbidden =>
+      'You don\'t have permission to view your child\'s learning progress.';
 
   @override
-  String get parentProgressChildNotFound => 'Your child\'s information was not found.';
+  String get parentProgressChildNotFound =>
+      'Your child\'s information was not found.';
 
   @override
-  String get parentProgressLoadFailed => 'Couldn\'t load learning progress. Please try again.';
+  String get parentProgressLoadFailed =>
+      'Couldn\'t load learning progress. Please try again.';
 
   @override
   String get parentProgressLoadFailedTitle => 'Couldn\'t load progress';
@@ -2688,13 +2789,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentProgressNoChildTitle => 'No linked child yet';
 
   @override
-  String get parentProgressNoChildMessage => 'Link your child\'s account to follow their learning progress.';
+  String get parentProgressNoChildMessage =>
+      'Link your child\'s account to follow their learning progress.';
 
   @override
   String get parentProgressNoData => 'No progress data yet';
 
   @override
-  String get parentProgressNoDataMessage => 'The system has no progress data for your child yet.';
+  String get parentProgressNoDataMessage =>
+      'The system has no progress data for your child yet.';
 
   @override
   String parentProgressShowingCourses(int loaded, int total) {
@@ -2723,13 +2826,15 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentPreviewDataDefault => 'DEMO DATA — figures are for preview only, not real learning results.';
+  String get parentPreviewDataDefault =>
+      'DEMO DATA — figures are for preview only, not real learning results.';
 
   @override
   String get parentPaymentSimulate => 'Simulate payment';
 
   @override
-  String get parentPaymentCheckoutDemoBanner => 'DEMO — payment is simulated only, no real transaction is created.';
+  String get parentPaymentCheckoutDemoBanner =>
+      'DEMO — payment is simulated only, no real transaction is created.';
 
   @override
   String get parentPaymentUnavailable => 'Online payment isn\'t available yet.';
@@ -2744,7 +2849,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPaymentVietQrDemo => 'Simulated VietQR';
 
   @override
-  String get parentPaymentHistoryDemoBanner => 'DEMO DATA — transactions are for preview only, not real payments.';
+  String get parentPaymentHistoryDemoBanner =>
+      'DEMO DATA — transactions are for preview only, not real payments.';
 
   @override
   String parentPaymentHistoryEmptyForChild(String name, String year) {
@@ -2765,19 +2871,22 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentPaymentInvoiceCodeCopyFailed => 'Couldn\'t copy the invoice code.';
+  String get parentPaymentInvoiceCodeCopyFailed =>
+      'Couldn\'t copy the invoice code.';
 
   @override
   String get parentPaymentSupportTitle => 'Tuition & accounting support';
 
   @override
-  String get parentPaymentSupportMessage => 'Please contact the Finance & Accounting office via these channels:';
+  String get parentPaymentSupportMessage =>
+      'Please contact the Finance & Accounting office via these channels:';
 
   @override
   String get parentPaymentAccountingHotline => 'Accounting hotline';
 
   @override
-  String get parentPaymentAccountingHotlineHours => '1900 6868 (Press 2) — 08:00 - 18:00';
+  String get parentPaymentAccountingHotlineHours =>
+      '1900 6868 (Press 2) — 08:00 - 18:00';
 
   @override
   String get parentPaymentModeOffline => 'Mode: Offline';
@@ -2789,7 +2898,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPaymentShareTuition => 'Share tuition information';
 
   @override
-  String get parentPaymentInvoiceDemoBanner => 'DEMO DATA — invoice is for preview only, not a real charge.';
+  String get parentPaymentInvoiceDemoBanner =>
+      'DEMO DATA — invoice is for preview only, not a real charge.';
 
   @override
   String get parentPaymentReceipt => 'Receipt';
@@ -2804,19 +2914,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPaymentLoadFailed => 'Couldn\'t load tuition data.';
 
   @override
-  String get parentPaymentUnavailableMessage => 'The app doesn\'t support looking up and paying tuition yet. Please contact the school for your child\'s tuition status.';
+  String get parentPaymentUnavailableMessage =>
+      'The app doesn\'t support looking up and paying tuition yet. Please contact the school for your child\'s tuition status.';
 
   @override
   String get parentPaymentPayUnavailable => 'Pay (unavailable)';
 
   @override
-  String get parentPaymentDemoBanner => 'DEMO DATA — invoices and transactions are for preview only, not real tuition.';
+  String get parentPaymentDemoBanner =>
+      'DEMO DATA — invoices and transactions are for preview only, not real tuition.';
 
   @override
   String get parentPaymentViewEReceipt => 'View e-receipt (PDF)';
 
   @override
-  String get parentPaymentResultDemoBanner => 'DEMO RESULT — no real transaction, no money was recorded.';
+  String get parentPaymentResultDemoBanner =>
+      'DEMO RESULT — no real transaction, no money was recorded.';
 
   @override
   String get parentCopied => 'Copied.';
@@ -2833,10 +2946,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentReminderCopied => 'Message copied! You can paste it into Zalo/SMS to send to your child.';
+  String get parentReminderCopied =>
+      'Message copied! You can paste it into Zalo/SMS to send to your child.';
 
   @override
-  String get parentReminderCopyFailed => 'Couldn\'t copy the message, please try again.';
+  String get parentReminderCopyFailed =>
+      'Couldn\'t copy the message, please try again.';
 
   @override
   String get parentSendNotice => 'Send notice';
@@ -2848,7 +2963,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentSendReview => 'Send review';
 
   @override
-  String parentSessionShareSummary(String name, String subject, String time, String date, String room, String teacher) {
+  String parentSessionShareSummary(
+    String name,
+    String subject,
+    String time,
+    String date,
+    String room,
+    String teacher,
+  ) {
     return '$name\'s schedule:\n• Subject: $subject\n• Time: $time on $date\n• Room: $room\n• Teacher: $teacher';
   }
 
@@ -2865,7 +2987,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentSummaryCopied => 'Summary copied to clipboard.';
 
   @override
-  String get parentSummaryCopyFailed => 'Couldn\'t copy the summary, please try again.';
+  String get parentSummaryCopyFailed =>
+      'Couldn\'t copy the summary, please try again.';
 
   @override
   String get parentAddToCalendar => 'Add to calendar';
@@ -2945,7 +3068,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentAlertPartialMeta => 'The assignment list isn\'t fully loaded';
+  String get parentAlertPartialMeta =>
+      'The assignment list isn\'t fully loaded';
 
   @override
   String get parentAlertPartialTag => 'Incomplete data';
@@ -2954,16 +3078,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentAttachmentsEmpty => 'No documents yet';
 
   @override
-  String get studentAttachmentsLocked => 'Complete the required lessons or enroll to access these documents.';
+  String get studentAttachmentsLocked =>
+      'Complete the required lessons or enroll to access these documents.';
 
   @override
-  String get studentAttachmentsForbidden => 'You do not have permission to access these documents.';
+  String get studentAttachmentsForbidden =>
+      'You do not have permission to access these documents.';
 
   @override
-  String get studentAttachmentsUnavailable => 'Documents are unavailable. Please try again later.';
+  String get studentAttachmentsUnavailable =>
+      'Documents are unavailable. Please try again later.';
 
   @override
-  String get studentAttachmentsOpenFailed => 'Could not open this file. Refresh the list and try again.';
+  String get studentAttachmentsOpenFailed =>
+      'Could not open this file. Refresh the list and try again.';
 
   @override
   String get studentAttachmentsOpen => 'Open document';
@@ -2972,16 +3100,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentAttachmentsRefresh => 'Refresh documents';
 
   @override
-  String get studentCertificateNotEligible => 'Complete the course before requesting a certificate.';
+  String get studentCertificateNotEligible =>
+      'Complete the course before requesting a certificate.';
 
   @override
-  String get studentCertificateEnrollmentMissing => 'No valid enrollment was found for this certificate.';
+  String get studentCertificateEnrollmentMissing =>
+      'No valid enrollment was found for this certificate.';
 
   @override
-  String get parentApiForbidden => 'You don\'t have permission to view this information for your child.';
+  String get parentApiForbidden =>
+      'You don\'t have permission to view this information for your child.';
 
   @override
-  String get parentApiNotLinked => 'Your account is not linked (or the link is not active yet) with this child.';
+  String get parentApiNotLinked =>
+      'Your account is not linked (or the link is not active yet) with this child.';
 
   @override
   String get parentApiLoadFailed => 'Couldn\'t load data. Please try again.';
@@ -2998,7 +3130,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentLearningFollowClasses => 'Follow the classes your child is taking';
+  String get parentLearningFollowClasses =>
+      'Follow the classes your child is taking';
 
   @override
   String get parentLearningNoClasses => 'No classes yet';
@@ -3015,7 +3148,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentClassNotFound => 'Class not found';
 
   @override
-  String get parentClassNotFoundMessage => 'This class doesn\'t belong to your child or is no longer available.';
+  String get parentClassNotFoundMessage =>
+      'This class doesn\'t belong to your child or is no longer available.';
 
   @override
   String get parentClassNoTeacher => 'No teacher assigned yet';
@@ -3131,7 +3265,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsRuleBased => 'Figures are computed by fixed rules from grades, submissions and attendance (no AI).';
+  String get parentInsightsRuleBased =>
+      'Figures are computed by fixed rules from grades, submissions and attendance (no AI).';
 
   @override
   String parentRecommendedLessons(int count) {
@@ -3148,7 +3283,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentRecommendedFree => 'Free';
 
   @override
-  String get parentRecommendedRuleSubtitle => 'Based on the courses your child is taking';
+  String get parentRecommendedRuleSubtitle =>
+      'Based on the courses your child is taking';
 
   @override
   String parentCourseReviews(int count) {
@@ -3226,7 +3362,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLessonFinish => 'Finish';
 
   @override
-  String get studentCourseShareUnavailable => 'Sharing courses is not available in the app yet';
+  String get studentCourseShareUnavailable =>
+      'Sharing courses is not available in the app yet';
 
   @override
   String get settingsLanguageEnglish => 'English';
@@ -3305,16 +3442,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentAssignmentSubmittedOnWeb => 'Submitted on the web';
 
   @override
-  String get studentAssignmentWaitingGrade => 'Your teacher has not graded it yet.';
+  String get studentAssignmentWaitingGrade =>
+      'Your teacher has not graded it yet.';
 
   @override
-  String get studentAssignmentGradedMessage => 'Your teacher has graded this assignment.';
+  String get studentAssignmentGradedMessage =>
+      'Your teacher has graded this assignment.';
 
   @override
-  String get studentAssignmentSubmitOnWeb => 'Submit this assignment on the 40Study website. The app does not support submitting yet.';
+  String get studentAssignmentSubmitOnWeb =>
+      'Submit this assignment on the 40Study website. The app does not support submitting yet.';
 
   @override
-  String get studentAssignmentLateAllowed => 'The deadline has passed, but late submissions are still accepted.';
+  String get studentAssignmentLateAllowed =>
+      'The deadline has passed, but late submissions are still accepted.';
 
   @override
   String get studentAssignmentLateClosed => 'The deadline has passed.';
@@ -3347,7 +3488,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentAssignmentsEmptyHomeTitle => 'No pending assignments';
 
   @override
-  String get studentAssignmentsEmptyHomeMessage => 'Great! You have completed all assigned tasks.';
+  String get studentAssignmentsEmptyHomeMessage =>
+      'Great! You have completed all assigned tasks.';
 
   @override
   String get studentAssignmentsLoadFailed => 'Could not load assignments';
@@ -3433,7 +3575,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentHelpUnavailable => 'Live chat (Not available yet)';
 
   @override
-  String get studentHelpUnavailableDescription => 'This feature is not available yet';
+  String get studentHelpUnavailableDescription =>
+      'This feature is not available yet';
 
   @override
   String get studentHelpEmailAddress => 'support@fortex.edu.vn';
@@ -3454,7 +3597,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGradesTitle => 'My grades';
 
   @override
-  String get studentGradesEmpty => 'No grades yet. Grades appear after your teacher marks your work.';
+  String get studentGradesEmpty =>
+      'No grades yet. Grades appear after your teacher marks your work.';
 
   @override
   String get studentGradesNoData => 'No data available';
@@ -3616,7 +3760,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentAchievementLevelProgressComplete => 'Current level goal completed!';
+  String get studentAchievementLevelProgressComplete =>
+      'Current level goal completed!';
 
   @override
   String studentAchievementXpValue(String xp) {
@@ -3724,7 +3869,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCertificateSectionIssued => 'Issued certificates';
 
   @override
-  String get studentCertificateEmptyCategory => 'No certificates in this category yet';
+  String get studentCertificateEmptyCategory =>
+      'No certificates in this category yet';
 
   @override
   String get studentCertificateCourseFallback => 'Course';
@@ -3747,7 +3893,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCertificateHeroTitle => 'Certificates & Diplomas';
 
   @override
-  String get studentCertificateHeroVerifyNote => 'Each certificate has a verifiable certificate number';
+  String get studentCertificateHeroVerifyNote =>
+      'Each certificate has a verifiable certificate number';
 
   @override
   String get studentCertificateCardTag => 'COMPLETION CERTIFICATE';
@@ -3778,7 +3925,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentInstructorProfileHidden => 'This instructor has hidden their personal information. You can still view their courses.';
+  String get studentInstructorProfileHidden =>
+      'This instructor has hidden their personal information. You can still view their courses.';
 
   @override
   String get studentInstructorStatCourses => 'Courses';
@@ -3833,10 +3981,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentInstructorSeeAll => 'See all';
 
   @override
-  String get studentInstructorNoCourses => 'This instructor has no published courses yet.';
+  String get studentInstructorNoCourses =>
+      'This instructor has no published courses yet.';
 
   @override
-  String get studentInstructorLoadFailed => 'Couldn\'t load the instructor profile';
+  String get studentInstructorLoadFailed =>
+      'Couldn\'t load the instructor profile';
 
   @override
   String get studentInstructorNotFound => 'This instructor could not be found.';
@@ -3908,7 +4058,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentInstructorReviewsTitle => 'Student reviews';
 
   @override
-  String get studentInstructorReviewsNoData => 'No data yet. Reviews are shown on each course page.';
+  String get studentInstructorReviewsNoData =>
+      'No data yet. Reviews are shown on each course page.';
 
   @override
   String studentInstructorReviewCount(int count) {
@@ -3947,7 +4098,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentNotesEmptyTitle => 'No notes yet';
 
   @override
-  String get studentNotesEmptyMessage => 'Take notes to remember what you have learned!';
+  String get studentNotesEmptyMessage =>
+      'Take notes to remember what you have learned!';
 
   @override
   String get studentNotesLoadFailed => 'Couldn\'t load your notes.';
@@ -3977,7 +4129,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentNotesDeleteConfirmTitle => 'Delete this note?';
 
   @override
-  String get studentNotesDeleteConfirmMessage => 'This note will be permanently deleted.';
+  String get studentNotesDeleteConfirmMessage =>
+      'This note will be permanently deleted.';
 
   @override
   String get studentNotesDeleteButton => 'Delete';
@@ -3986,7 +4139,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentNotesForbidden => 'Enroll in this course to use notes.';
 
   @override
-  String get studentNotesSaveFailed => 'Couldn\'t save the note. Your text has been kept.';
+  String get studentNotesSaveFailed =>
+      'Couldn\'t save the note. Your text has been kept.';
 
   @override
   String get studentNotesDeleteFailed => 'Couldn\'t delete the note.';
@@ -4057,7 +4211,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentReviewYourReview => 'Your review';
 
   @override
-  String get studentReviewCommentHint => 'Share your thoughts about the course (optional)';
+  String get studentReviewCommentHint =>
+      'Share your thoughts about the course (optional)';
 
   @override
   String get studentReviewSubmit => 'Submit review';
@@ -4078,7 +4233,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentReviewDeleteConfirmTitle => 'Delete your review?';
 
   @override
-  String get studentReviewDeleteConfirmMessage => 'Your review will be removed from this course.';
+  String get studentReviewDeleteConfirmMessage =>
+      'Your review will be removed from this course.';
 
   @override
   String studentReviewStarLabel(int count) {
@@ -4112,19 +4268,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentReviewDeleted => 'Review deleted';
 
   @override
-  String get studentReviewNotEnrolled => 'Only enrolled learners who don\'t teach this course can review it.';
+  String get studentReviewNotEnrolled =>
+      'Only enrolled learners who don\'t teach this course can review it.';
 
   @override
-  String get studentReviewAlreadyReviewed => 'You have already reviewed this course.';
+  String get studentReviewAlreadyReviewed =>
+      'You have already reviewed this course.';
 
   @override
   String get studentReviewNotFound => 'This review no longer exists.';
 
   @override
-  String get studentReviewActionFailed => 'Something went wrong. Please try again.';
+  String get studentReviewActionFailed =>
+      'Something went wrong. Please try again.';
 
   @override
-  String get studentReviewEnrollToWrite => 'Enroll in this course to write a review.';
+  String get studentReviewEnrollToWrite =>
+      'Enroll in this course to write a review.';
 
   @override
   String get studentNotesVideoDemoBadge => 'SAMPLE VIDEO (DEMO)';
@@ -4223,7 +4383,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentVoucherUnavailable => 'Currently unavailable';
 
   @override
-  String get studentVoucherUsageNote => 'Personal usage history is unavailable. Eligibility is checked by the server.';
+  String get studentVoucherUsageNote =>
+      'Personal usage history is unavailable. Eligibility is checked by the server.';
 
   @override
   String studentVoucherDiscount(String amount) {
@@ -4253,7 +4414,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentVoucherCopied => 'Code copied';
 
   @override
-  String get studentVoucherCopyFailed => 'Could not copy. Select the code to copy manually.';
+  String get studentVoucherCopyFailed =>
+      'Could not copy. Select the code to copy manually.';
 
   @override
   String get studentLeaderboardTitle => 'Leaderboard';
@@ -4280,7 +4442,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLeaderboardUnranked => 'No rank data for this period.';
 
   @override
-  String get studentLeaderboardClassUnranked => 'Your rank is unavailable in the top 100 for this class.';
+  String get studentLeaderboardClassUnranked =>
+      'Your rank is unavailable in the top 100 for this class.';
 
   @override
   String get studentLeaderboardEmpty => 'No learners on this leaderboard yet.';
@@ -4298,7 +4461,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLeaderboardMyRankError => 'Could not load your rank.';
 
   @override
-  String get studentLeaderboardUnavailable => 'This leaderboard is unavailable or you no longer have access.';
+  String get studentLeaderboardUnavailable =>
+      'This leaderboard is unavailable or you no longer have access.';
 
   @override
   String studentLeaderboardPoints(int points) {
@@ -4392,7 +4556,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCertVerifyValid => 'Valid certificate';
 
   @override
-  String get studentCertVerifyInvalid => 'Invalid certificate or certificate not found.';
+  String get studentCertVerifyInvalid =>
+      'Invalid certificate or certificate not found.';
 
   @override
   String get studentCertVerifyRevoked => 'This certificate has been revoked.';
@@ -4442,7 +4607,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentDiscussionForumEmpty => 'No posts yet.';
 
   @override
-  String get studentDiscussionLessonEmpty => 'No questions for this lesson yet. Ask the first one!';
+  String get studentDiscussionLessonEmpty =>
+      'No questions for this lesson yet. Ask the first one!';
 
   @override
   String get studentDiscussionNewPost => 'New post';
@@ -4479,7 +4645,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentDiscussionPosted => 'Posted';
 
   @override
-  String get studentDiscussionSubmitFailed => 'Could not post. Please try again.';
+  String get studentDiscussionSubmitFailed =>
+      'Could not post. Please try again.';
 
   @override
   String studentDiscussionReplyCount(int count) {
@@ -4516,7 +4683,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentDiscussionCommentSend => 'Send comment';
 
   @override
-  String get studentDiscussionCommentFailed => 'Could not send the comment. Please try again.';
+  String get studentDiscussionCommentFailed =>
+      'Could not send the comment. Please try again.';
 
   @override
   String get studentDiscussionDelete => 'Delete';
@@ -4525,7 +4693,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentDiscussionDeletePostTitle => 'Delete this post?';
 
   @override
-  String get studentDiscussionDeletePostMessage => 'The post and its comments will be removed. This cannot be undone.';
+  String get studentDiscussionDeletePostMessage =>
+      'The post and its comments will be removed. This cannot be undone.';
 
   @override
   String get studentDiscussionDeleteCommentTitle => 'Delete this comment?';
@@ -4537,13 +4706,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentDiscussionDeleted => 'Deleted';
 
   @override
-  String get studentDiscussionForbidden => 'You don\'t have permission to do this.';
+  String get studentDiscussionForbidden =>
+      'You don\'t have permission to do this.';
 
   @override
-  String get studentDiscussionNotEnrolled => 'Enroll in the course to view and ask questions.';
+  String get studentDiscussionNotEnrolled =>
+      'Enroll in the course to view and ask questions.';
 
   @override
-  String get studentDiscussionNotFound => 'This post doesn\'t exist or has been removed.';
+  String get studentDiscussionNotFound =>
+      'This post doesn\'t exist or has been removed.';
 
   @override
   String get studentDiscussionLessonNotFound => 'Lesson not found.';
@@ -4555,16 +4727,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentDiscussionLoadMoreFailed => 'Could not load more.';
 
   @override
-  String get studentDiscussionActionFailed => 'Could not update. Please try again.';
+  String get studentDiscussionActionFailed =>
+      'Could not update. Please try again.';
 
   @override
-  String get studentDiscussionRefreshFailed => 'Could not refresh; showing previous data.';
+  String get studentDiscussionRefreshFailed =>
+      'Could not refresh; showing previous data.';
 
   @override
   String get studentDiscussionOpenDetail => 'View discussion';
 
   @override
-  String get studentCoinsPending => 'Your previous redemption is still processing. Try again shortly.';
+  String get studentCoinsPending =>
+      'Your previous redemption is still processing. Try again shortly.';
 
   @override
   String get studentLiveRoomTitle => 'Live class';
@@ -4579,13 +4754,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveReconnecting => 'Connection lost, reconnecting…';
 
   @override
-  String get studentLiveDisconnected => 'You were disconnected from the classroom.';
+  String get studentLiveDisconnected =>
+      'You were disconnected from the classroom.';
 
   @override
   String get studentLiveReconnectButton => 'Reconnect';
 
   @override
-  String get studentLiveWaitingTeacher => 'The teacher hasn\'t turned on the camera or shared the screen yet.';
+  String get studentLiveWaitingTeacher =>
+      'The teacher hasn\'t turned on the camera or shared the screen yet.';
 
   @override
   String get studentLiveAudioActive => 'You can hear the teacher\'s audio';
@@ -4596,7 +4773,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentLiveViewOnlyHint => 'You are watching and listening. Your mic and camera stay off.';
+  String get studentLiveViewOnlyHint =>
+      'You are watching and listening. Your mic and camera stay off.';
 
   @override
   String studentLiveParticipantCount(int count) {
@@ -4616,31 +4794,38 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveBackButton => 'Go back';
 
   @override
-  String get studentLiveErrorNotStarted => 'The class hasn\'t started yet. Come back when the teacher starts it.';
+  String get studentLiveErrorNotStarted =>
+      'The class hasn\'t started yet. Come back when the teacher starts it.';
 
   @override
   String get studentLiveErrorEnded => 'This class has ended.';
 
   @override
-  String get studentLiveErrorNotMember => 'You are not in the class for this session.';
+  String get studentLiveErrorNotMember =>
+      'You are not in the class for this session.';
 
   @override
-  String get studentLiveErrorKicked => 'The teacher removed you from this class.';
+  String get studentLiveErrorKicked =>
+      'The teacher removed you from this class.';
 
   @override
-  String get studentLiveErrorFull => 'The classroom is full. Please try again later.';
+  String get studentLiveErrorFull =>
+      'The classroom is full. Please try again later.';
 
   @override
   String get studentLiveErrorNotFound => 'This class could not be found.';
 
   @override
-  String get studentLiveErrorUnavailable => 'Live classes are not available right now. Please try again later.';
+  String get studentLiveErrorUnavailable =>
+      'Live classes are not available right now. Please try again later.';
 
   @override
-  String get studentLiveErrorConnectFailed => 'Couldn\'t connect to the classroom. Check your network and try again.';
+  String get studentLiveErrorConnectFailed =>
+      'Couldn\'t connect to the classroom. Check your network and try again.';
 
   @override
-  String get studentLiveErrorDuplicate => 'You joined this class on another device.';
+  String get studentLiveErrorDuplicate =>
+      'You joined this class on another device.';
 
   @override
   String get studentLiveJoinButton => 'Join live class';
@@ -4800,7 +4985,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentContestCodingOnWeb => 'Coding contests are done on the 40Study website.';
+  String get studentContestCodingOnWeb =>
+      'Coding contests are done on the 40Study website.';
 
   @override
   String get studentContestJoin => 'Join contest';
@@ -4826,10 +5012,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentContestRegisteredMissed => 'You registered but did not take the contest in time.';
+  String get studentContestRegisteredMissed =>
+      'You registered but did not take the contest in time.';
 
   @override
-  String get studentContestExpiredInfo => 'Your time ran out; this attempt was not counted.';
+  String get studentContestExpiredInfo =>
+      'Your time ran out; this attempt was not counted.';
 
   @override
   String get studentContestBlockLogin => 'Sign in to join this contest.';
@@ -4838,10 +5026,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestBlockRole => 'Only students can join contests.';
 
   @override
-  String get studentContestBlockOwner => 'You created this contest so you cannot join it.';
+  String get studentContestBlockOwner =>
+      'You created this contest so you cannot join it.';
 
   @override
-  String get studentContestBlockCourse => 'This contest is only for students of the linked course.';
+  String get studentContestBlockCourse =>
+      'This contest is only for students of the linked course.';
 
   @override
   String get studentContestBlockFull => 'This contest is full.';
@@ -4850,7 +5040,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestBlockClosed => 'Registration is closed.';
 
   @override
-  String get studentContestBlockUnknown => 'You cannot join this contest right now.';
+  String get studentContestBlockUnknown =>
+      'You cannot join this contest right now.';
 
   @override
   String studentContestJoinFailed(String reason) {
@@ -4861,25 +5052,30 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestNotFound => 'Contest not found.';
 
   @override
-  String get studentContestErrorNotActive => 'The contest is not open for taking right now.';
+  String get studentContestErrorNotActive =>
+      'The contest is not open for taking right now.';
 
   @override
-  String get studentContestErrorNotJoined => 'You have not registered for this contest.';
+  String get studentContestErrorNotJoined =>
+      'You have not registered for this contest.';
 
   @override
-  String get studentContestErrorAlreadySubmitted => 'You have already submitted.';
+  String get studentContestErrorAlreadySubmitted =>
+      'You have already submitted.';
 
   @override
   String get studentContestErrorDeadline => 'Time is up for this attempt.';
 
   @override
-  String get studentContestErrorRateLimited => 'Too many requests. Please wait a moment.';
+  String get studentContestErrorRateLimited =>
+      'Too many requests. Please wait a moment.';
 
   @override
   String get studentContestReadyTitle => 'Ready to start?';
 
   @override
-  String get studentContestReadyBody => 'The timer starts when you tap Start and the server keeps the time. When time runs out your answers are submitted automatically. You can submit only once.';
+  String get studentContestReadyBody =>
+      'The timer starts when you tap Start and the server keeps the time. When time runs out your answers are submitted automatically. You can submit only once.';
 
   @override
   String get studentContestPreparing => 'Preparing questions…';
@@ -4924,7 +5120,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestTimeUp => 'Time is up. Submitting your answers…';
 
   @override
-  String get studentContestTimeUpRetry => 'Time is up. Submit again before the grace period ends.';
+  String get studentContestTimeUpRetry =>
+      'Time is up. Submit again before the grace period ends.';
 
   @override
   String studentContestQuestionLabel(int index) {
@@ -4949,7 +5146,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestHintFill => 'Type your answer';
 
   @override
-  String get studentContestHintUnsupported => 'This question type is not supported in the app and will be left blank.';
+  String get studentContestHintUnsupported =>
+      'This question type is not supported in the app and will be left blank.';
 
   @override
   String get studentContestNoQuestions => 'This contest has no questions.';
@@ -4961,7 +5159,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestLeaveTitle => 'Leave the contest?';
 
   @override
-  String get studentContestLeaveBody => 'The timer keeps running on the server. You can come back while time remains.';
+  String get studentContestLeaveBody =>
+      'The timer keeps running on the server. You can come back while time remains.';
 
   @override
   String get studentContestLeave => 'Leave';
@@ -4970,7 +5169,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestSubmittedTitle => 'Submitted';
 
   @override
-  String get studentContestAutoSubmittedTitle => 'Time is up, your answers were submitted';
+  String get studentContestAutoSubmittedTitle =>
+      'Time is up, your answers were submitted';
 
   @override
   String studentContestServerScore(String score, String total) {
@@ -4978,7 +5178,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentContestAlreadySubmittedBody => 'Each participant can submit only once.';
+  String get studentContestAlreadySubmittedBody =>
+      'Each participant can submit only once.';
 
   @override
   String get studentContestExpiredTitle => 'Time is up';
@@ -5010,7 +5211,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentContestNoResult => 'You have not submitted this contest yet.';
+  String get studentContestNoResult =>
+      'You have not submitted this contest yet.';
 
   @override
   String get studentContestResultLoadFailed => 'Could not load your result';
@@ -5029,10 +5231,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentContestNoAwardFinalized => 'Results are final. You did not win a prize this time.';
+  String get studentContestNoAwardFinalized =>
+      'Results are final. You did not win a prize this time.';
 
   @override
-  String get studentContestAwardPending => 'Rank and prizes are available after results are finalized.';
+  String get studentContestAwardPending =>
+      'Rank and prizes are available after results are finalized.';
 
   @override
   String get studentContestReviewTitle => 'Answers and explanations';
@@ -5043,7 +5247,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentContestAnswersPending => 'Answers are published after the contest ends.';
+  String get studentContestAnswersPending =>
+      'Answers are published after the contest ends.';
 
   @override
   String studentContestReviewYourAnswer(String answer) {
@@ -5082,7 +5287,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestLeaderboardEmpty => 'No ranked participants yet';
 
   @override
-  String get studentContestLeaderboardHidden => 'The leaderboard is shown after the contest ends.';
+  String get studentContestLeaderboardHidden =>
+      'The leaderboard is shown after the contest ends.';
 
   @override
   String get studentContestLeaderboardLive => 'Live ranking, not final yet';
@@ -5091,7 +5297,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestLeaderboardFinal => 'Final ranking';
 
   @override
-  String get studentContestLeaderboardLoadFailed => 'Could not load the leaderboard';
+  String get studentContestLeaderboardLoadFailed =>
+      'Could not load the leaderboard';
 
   @override
   String get studentContestYou => 'You';
@@ -5100,13 +5307,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentContestCertificateTitle => 'Contest certificate';
 
   @override
-  String get studentContestCertificateNone => 'You have no certificate for this contest.';
+  String get studentContestCertificateNone =>
+      'You have no certificate for this contest.';
 
   @override
-  String get studentContestCertificateLoadFailed => 'Could not load the certificate';
+  String get studentContestCertificateLoadFailed =>
+      'Could not load the certificate';
 
   @override
-  String get studentContestCertificateAwarded => 'is awarded this certificate for';
+  String get studentContestCertificateAwarded =>
+      'is awarded this certificate for';
 
   @override
   String studentContestCertificateRank(int rank) {
@@ -5208,7 +5418,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLearningLoadError => 'Couldn\'t load your learning content';
 
   @override
-  String get studentLearningRefreshFailed => 'Couldn\'t refresh. Showing previously loaded courses.';
+  String get studentLearningRefreshFailed =>
+      'Couldn\'t refresh. Showing previously loaded courses.';
 
   @override
   String get studentLearningMyCourses => 'My courses';
@@ -5235,7 +5446,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLearningEmptyInProgress => 'No courses in progress.';
 
   @override
-  String get studentLearningEmptyCompleted => 'You haven\'t completed any courses yet.';
+  String get studentLearningEmptyCompleted =>
+      'You haven\'t completed any courses yet.';
 
   @override
   String get studentLearningEmptyUpcoming => 'No upcoming courses.';
@@ -5264,13 +5476,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get drawerCloseMenu => 'Close menu';
 
   @override
-  String get studentAchievementBadgesLoadFailed => 'Couldn\'t load badges. Please try again.';
+  String get studentAchievementBadgesLoadFailed =>
+      'Couldn\'t load badges. Please try again.';
 
   @override
   String get authChangePasswordRevokeOthers => 'Sign out of other devices';
 
   @override
-  String get authChangePasswordRevokeOthersHint => 'All other sign-in sessions will be signed out';
+  String get authChangePasswordRevokeOthersHint =>
+      'All other sign-in sessions will be signed out';
 
   @override
   String get authEditProfileEmailVerified => 'Verified';
@@ -5295,7 +5509,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentW2CertificateLinkCopied => 'Certificate verification link copied';
+  String get studentW2CertificateLinkCopied =>
+      'Certificate verification link copied';
 
   @override
   String get studentW2CertificateCodeCopied => 'Certificate number copied';
@@ -5388,7 +5603,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentW2RecentBadgesEmptyTitle => 'No badges unlocked yet';
 
   @override
-  String get studentW2RecentBadgesEmptyHint => 'Complete lessons to earn your first badge!';
+  String get studentW2RecentBadgesEmptyHint =>
+      'Complete lessons to earn your first badge!';
 
   @override
   String get studentW2HallOfFameLabel => 'HALL OF FAME';
@@ -5467,7 +5683,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentFriendFilterHint => 'Search your friends';
 
   @override
-  String get studentFriendEmpty => 'You have no friends yet. Find classmates and send them a request.';
+  String get studentFriendEmpty =>
+      'You have no friends yet. Find classmates and send them a request.';
 
   @override
   String get studentFriendEmptyFiltered => 'No friends match your search';
@@ -5566,16 +5783,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentFriendErrorSelf => 'You can\'t add yourself as a friend';
 
   @override
-  String get studentFriendErrorRole => 'Friends are only available for students';
+  String get studentFriendErrorRole =>
+      'Friends are only available for students';
 
   @override
-  String get studentFriendErrorNotAllowed => 'You can\'t send a friend request to this person';
+  String get studentFriendErrorNotAllowed =>
+      'You can\'t send a friend request to this person';
 
   @override
   String get studentFriendErrorUserNotFound => 'User not found';
 
   @override
-  String get studentFriendErrorRequestGone => 'This request is no longer pending';
+  String get studentFriendErrorRequestGone =>
+      'This request is no longer pending';
 
   @override
   String get studentFriendErrorNotFriends => 'You are not friends';
@@ -5584,22 +5804,28 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentFriendErrorAlreadyFriends => 'You are already friends';
 
   @override
-  String get studentFriendErrorRequestExists => 'You already sent this person a request';
+  String get studentFriendErrorRequestExists =>
+      'You already sent this person a request';
 
   @override
-  String get studentFriendErrorCooldown => 'You can\'t send this person a request right now. Please try again later';
+  String get studentFriendErrorCooldown =>
+      'You can\'t send this person a request right now. Please try again later';
 
   @override
-  String get studentFriendErrorLimit => 'One of you has reached the maximum number of friends';
+  String get studentFriendErrorLimit =>
+      'One of you has reached the maximum number of friends';
 
   @override
-  String get studentFriendErrorDailyLimit => 'You\'ve sent too many requests in the last 24 hours';
+  String get studentFriendErrorDailyLimit =>
+      'You\'ve sent too many requests in the last 24 hours';
 
   @override
-  String get studentFriendErrorPendingLimit => 'You have too many pending requests';
+  String get studentFriendErrorPendingLimit =>
+      'You have too many pending requests';
 
   @override
-  String get studentFriendErrorRateLimited => 'You\'re doing that too fast. Please wait about a minute and try again.';
+  String get studentFriendErrorRateLimited =>
+      'You\'re doing that too fast. Please wait about a minute and try again.';
 
   @override
   String get studentW1ArticleImage => '[Image]';
@@ -5619,7 +5845,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentAiEmptyTitle => 'Ask the AI assistant about your lessons';
 
   @override
-  String get studentAiDisclaimer => 'Answers are AI-generated and may be inaccurate. Double-check important information.';
+  String get studentAiDisclaimer =>
+      'Answers are AI-generated and may be inaccurate. Double-check important information.';
 
   @override
   String get studentAiInputHint => 'Type your question…';
@@ -5659,16 +5886,19 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentAiRateLimitedNoTime => 'You\'re sending too fast. Please try again in a few minutes.';
+  String get studentAiRateLimitedNoTime =>
+      'You\'re sending too fast. Please try again in a few minutes.';
 
   @override
-  String get studentAiUnavailable => 'The AI assistant is temporarily unavailable. Please try again later.';
+  String get studentAiUnavailable =>
+      'The AI assistant is temporarily unavailable. Please try again later.';
 
   @override
   String get studentAiInterrupted => 'The answer was interrupted.';
 
   @override
-  String get studentAiInvalidMessage => 'Questions must be 1 to 4000 characters.';
+  String get studentAiInvalidMessage =>
+      'Questions must be 1 to 4000 characters.';
 
   @override
   String get studentAiCopyCode => 'Copy code';
@@ -5804,7 +6034,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentMsgDeleteTitle => 'Delete message?';
 
   @override
-  String get studentMsgDeleteMessage => 'This message will be removed for everyone.';
+  String get studentMsgDeleteMessage =>
+      'This message will be removed for everyone.';
 
   @override
   String get studentMsgDiscard => 'Remove';
@@ -5813,16 +6044,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentMsgRetry => 'Send again';
 
   @override
-  String get studentMsgBlocked => 'You can\'t send messages in this conversation.';
+  String get studentMsgBlocked =>
+      'You can\'t send messages in this conversation.';
 
   @override
   String get studentMsgActionFailed => 'Action failed.';
 
   @override
-  String get studentMsgNotFound => 'Conversation not found or you are no longer a member.';
+  String get studentMsgNotFound =>
+      'Conversation not found or you are no longer a member.';
 
   @override
-  String get studentMsgNotAllowed => 'You can only message teachers of your courses, linked parents, friends or admins.';
+  String get studentMsgNotAllowed =>
+      'You can only message teachers of your courses, linked parents, friends or admins.';
 
   @override
   String get studentMsgOnline => 'Online';
@@ -5897,7 +6131,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveChatSending => 'Sending…';
 
   @override
-  String get studentLiveWhiteboardEmpty => 'The teacher hasn\'t drawn anything yet.';
+  String get studentLiveWhiteboardEmpty =>
+      'The teacher hasn\'t drawn anything yet.';
 
   @override
   String get studentLiveWhiteboardError => 'Couldn\'t load the whiteboard.';
@@ -5925,7 +6160,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentLiveParticipantsRolesUnavailable => 'Couldn\'t load roles. Showing names only.';
+  String get studentLiveParticipantsRolesUnavailable =>
+      'Couldn\'t load roles. Showing names only.';
 
   @override
   String get studentLiveRoleTeacher => 'Teacher';
@@ -5949,7 +6185,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveEndedTitle => 'The class has ended';
 
   @override
-  String get studentLiveEndedBody => 'Thanks for joining. The teacher has ended this class.';
+  String get studentLiveEndedBody =>
+      'Thanks for joining. The teacher has ended this class.';
 
   @override
   String get studentLiveKickedTitle => 'You left the class';
@@ -6043,7 +6280,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupPrivacyPrivateHint => 'Joining needs approval';
 
   @override
-  String get studentGroupPrivacySecretHint => 'Only invited people can see this group';
+  String get studentGroupPrivacySecretHint =>
+      'Only invited people can see this group';
 
   @override
   String get studentGroupTypeStudy => 'Study group';
@@ -6115,7 +6353,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupLeaveTitle => 'Leave group?';
 
   @override
-  String get studentGroupOwnerNote => 'You are the owner. The owner cannot leave the group.';
+  String get studentGroupOwnerNote =>
+      'You are the owner. The owner cannot leave the group.';
 
   @override
   String get studentGroupFullNote => 'This group is full';
@@ -6124,7 +6363,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupRequestTitle => 'Request to join';
 
   @override
-  String get studentGroupRequestMessageHint => 'Message to the group admins (optional)';
+  String get studentGroupRequestMessageHint =>
+      'Message to the group admins (optional)';
 
   @override
   String get studentGroupRequestSend => 'Send request';
@@ -6148,7 +6388,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupViewMembers => 'View members';
 
   @override
-  String get studentGroupMembersHidden => 'Only members can see the member list of a private group.';
+  String get studentGroupMembersHidden =>
+      'Only members can see the member list of a private group.';
 
   @override
   String get studentGroupMembersEmpty => 'This group has no members';
@@ -6205,16 +6446,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupBannedToast => 'Member banned';
 
   @override
-  String get studentGroupNotFound => 'This group does not exist or you cannot view it.';
+  String get studentGroupNotFound =>
+      'This group does not exist or you cannot view it.';
 
   @override
-  String get studentGroupErrorForbidden => 'You do not have permission to do this.';
+  String get studentGroupErrorForbidden =>
+      'You do not have permission to do this.';
 
   @override
-  String get studentGroupErrorNotMember => 'You are no longer a member of this group.';
+  String get studentGroupErrorNotMember =>
+      'You are no longer a member of this group.';
 
   @override
-  String get studentGroupErrorAlreadyMember => 'You are already a member of this group.';
+  String get studentGroupErrorAlreadyMember =>
+      'You are already a member of this group.';
 
   @override
   String get studentGroupErrorBanned => 'You are banned from this group.';
@@ -6223,19 +6468,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupErrorFull => 'This group is full.';
 
   @override
-  String get studentGroupErrorRequestExists => 'You already sent a join request. It is waiting for approval.';
+  String get studentGroupErrorRequestExists =>
+      'You already sent a join request. It is waiting for approval.';
 
   @override
   String get studentGroupErrorOwnerLeave => 'The owner cannot leave the group.';
 
   @override
-  String get studentGroupErrorRequestGone => 'This request has already been handled.';
+  String get studentGroupErrorRequestGone =>
+      'This request has already been handled.';
 
   @override
-  String get studentGroupErrorMemberGone => 'This person is no longer in the group.';
+  String get studentGroupErrorMemberGone =>
+      'This person is no longer in the group.';
 
   @override
-  String get studentGroupErrorOwnerTarget => 'You cannot do this to the group owner.';
+  String get studentGroupErrorOwnerTarget =>
+      'You cannot do this to the group owner.';
 
   @override
   String studentGroupMemberCount(int count) {
@@ -6292,7 +6541,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveWhiteboardFit => 'Fit board to screen';
 
   @override
-  String get studentMsgEditTargetDeleted => 'The message you were editing was deleted.';
+  String get studentMsgEditTargetDeleted =>
+      'The message you were editing was deleted.';
 
   @override
   String get studentLiveFullscreen => 'Full screen';
@@ -6319,16 +6569,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveCameraTurnOff => 'Turn off camera';
 
   @override
-  String get studentLivePublishGranted => 'The teacher allowed you to speak. You can turn on your microphone.';
+  String get studentLivePublishGranted =>
+      'The teacher allowed you to speak. You can turn on your microphone.';
 
   @override
-  String get studentLivePublishRevoked => 'The teacher turned off your permission to broadcast.';
+  String get studentLivePublishRevoked =>
+      'The teacher turned off your permission to broadcast.';
 
   @override
-  String get studentLivePublishOsDenied => 'The app has no microphone/camera permission. Open Settings to allow it.';
+  String get studentLivePublishOsDenied =>
+      'The app has no microphone/camera permission. Open Settings to allow it.';
 
   @override
-  String get studentLivePublishFailed => 'Couldn\'t turn on the device. Please try again.';
+  String get studentLivePublishFailed =>
+      'Couldn\'t turn on the device. Please try again.';
 
   @override
   String get studentLiveSelfPreview => 'You';
@@ -6387,7 +6641,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupDeleteTitle => 'Delete group?';
 
   @override
-  String get studentGroupDeleteMessage => 'All members and the group chat will be deleted permanently. This cannot be undone.';
+  String get studentGroupDeleteMessage =>
+      'All members and the group chat will be deleted permanently. This cannot be undone.';
 
   @override
   String get studentGroupDeleteContinue => 'Continue';
@@ -6459,10 +6714,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupUnbannedToast => 'Member unbanned';
 
   @override
-  String get studentGroupErrorValidation => 'Some information is invalid. Please check again.';
+  String get studentGroupErrorValidation =>
+      'Some information is invalid. Please check again.';
 
   @override
-  String get studentGroupErrorInviteNotAllowed => 'You can only invite people you have a valid relationship with.';
+  String get studentGroupErrorInviteNotAllowed =>
+      'You can only invite people you have a valid relationship with.';
 
   @override
   String studentGroupNameError(int min, int max) {
@@ -6547,19 +6804,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP3NoData => 'No data yet';
 
   @override
-  String get parentP3NoFocusDataHint => 'Data appears once your child studies video lessons on the platform.';
+  String get parentP3NoFocusDataHint =>
+      'Data appears once your child studies video lessons on the platform.';
 
   @override
-  String get parentP3NoFocusScore => 'No study session in this period was long enough to compute focus.';
+  String get parentP3NoFocusScore =>
+      'No study session in this period was long enough to compute focus.';
 
   @override
-  String get parentP3FocusNote => 'The 0–100 score is computed automatically by fixed rules from video-watching behaviour (watch time, tab switches, inactivity).';
+  String get parentP3FocusNote =>
+      'The 0–100 score is computed automatically by fixed rules from video-watching behaviour (watch time, tab switches, inactivity).';
 
   @override
-  String get parentP3Unavailable => 'This feature is temporarily unavailable. Please try again later.';
+  String get parentP3Unavailable =>
+      'This feature is temporarily unavailable. Please try again later.';
 
   @override
-  String get parentP3RateLimited => 'Too many requests. Please try again in a few seconds.';
+  String get parentP3RateLimited =>
+      'Too many requests. Please try again in a few seconds.';
 
   @override
   String get parentP3StaleData => 'Couldn\'t refresh. Showing previous data.';
@@ -6577,7 +6839,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP3AiReportTitle => 'Progress report';
 
   @override
-  String get parentP3AiReportEntrySubtitle => 'Automatic notes on attendance, focus and progress';
+  String get parentP3AiReportEntrySubtitle =>
+      'Automatic notes on attendance, focus and progress';
 
   @override
   String get parentP3AiReportRefresh => 'Refresh';
@@ -6586,7 +6849,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP3AiReportGenerating => 'Preparing the report…';
 
   @override
-  String get parentP3AiReportUnavailable => 'No report for this period yet. It is created once your child has enough learning data.';
+  String get parentP3AiReportUnavailable =>
+      'No report for this period yet. It is created once your child has enough learning data.';
 
   @override
   String parentP3AiReportUpdatedAt(String time) {
@@ -6594,7 +6858,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentP3AiReportSourceRule => 'Generated automatically by fixed rules from your child\'s scores, attendance and study time. Not written by a teacher.';
+  String get parentP3AiReportSourceRule =>
+      'Generated automatically by fixed rules from your child\'s scores, attendance and study time. Not written by a teacher.';
 
   @override
   String parentP3AiReportSourceOther(String source) {
@@ -6628,7 +6893,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentP1InsightsInboxSubtitle => 'Weekly learning trends for each child';
+  String get parentP1InsightsInboxSubtitle =>
+      'Weekly learning trends for each child';
 
   @override
   String get parentP1TimetableTitle => 'Weekly timetable';
@@ -6637,7 +6903,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP1TimetableEmpty => 'No timetable data yet';
 
   @override
-  String get parentP1TimetableDenied => 'You don\'t have permission to view this child\'s schedule';
+  String get parentP1TimetableDenied =>
+      'You don\'t have permission to view this child\'s schedule';
 
   @override
   String get parentP1TimetableLoadFailed => 'Couldn\'t load the timetable';
@@ -6679,7 +6946,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP4SummaryOverdue => 'Overdue';
 
   @override
-  String get parentP4SummaryPartial => 'Only recent orders are counted. See the full list on the web.';
+  String get parentP4SummaryPartial =>
+      'Only recent orders are counted. See the full list on the web.';
 
   @override
   String get parentP4SectionPending => 'ORDERS AWAITING PAYMENT';
@@ -6700,13 +6968,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP4PayOnWeb => 'Pay on the web';
 
   @override
-  String get parentP4PayOnWebHint => 'The app only shows tuition. Please sign in to 40Study on the web to pay.';
+  String get parentP4PayOnWebHint =>
+      'The app only shows tuition. Please sign in to 40Study on the web to pay.';
 
   @override
   String get parentP4ReceiptOnWeb => 'Download receipt on the web';
 
   @override
-  String get parentP4ReceiptHint => 'The PDF receipt is available on the 40Study website, in your child\'s Tuition tab.';
+  String get parentP4ReceiptHint =>
+      'The PDF receipt is available on the 40Study website, in your child\'s Tuition tab.';
 
   @override
   String get parentP4OpenWebFailed => 'Could not open the browser.';
@@ -6724,16 +6994,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP4StateUnknown => 'Reconciling';
 
   @override
-  String get parentP4HintPending => 'This order is awaiting payment. You can pay for your child on the web.';
+  String get parentP4HintPending =>
+      'This order is awaiting payment. You can pay for your child on the web.';
 
   @override
-  String get parentP4HintSuccess => 'This order is paid and the course is in your child\'s account.';
+  String get parentP4HintSuccess =>
+      'This order is paid and the course is in your child\'s account.';
 
   @override
-  String get parentP4HintFailed => 'This order was cancelled or expired. Your child needs to create a new order.';
+  String get parentP4HintFailed =>
+      'This order was cancelled or expired. Your child needs to create a new order.';
 
   @override
-  String get parentP4HintUnknown => 'We are reconciling with the bank. If you already transferred, do not transfer again.';
+  String get parentP4HintUnknown =>
+      'We are reconciling with the bank. If you already transferred, do not transfer again.';
 
   @override
   String get parentP4StatusPending => 'Pending';
@@ -6787,16 +7061,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP4HoldUntil => 'Hold until';
 
   @override
-  String get parentP4Reconciling => 'Reconciling with the bank. If you already transferred, do not transfer again.';
+  String get parentP4Reconciling =>
+      'Reconciling with the bank. If you already transferred, do not transfer again.';
 
   @override
-  String get parentP4LatePayment => 'Payment arrived after the deadline. Support will refund it; do not pay again.';
+  String get parentP4LatePayment =>
+      'Payment arrived after the deadline. Support will refund it; do not pay again.';
 
   @override
-  String get parentP4BankUnavailable => 'Could not reach the bank. Please check again later.';
+  String get parentP4BankUnavailable =>
+      'Could not reach the bank. Please check again later.';
 
   @override
-  String get parentP4StaleDetail => 'Could not refresh the order; showing loaded data.';
+  String get parentP4StaleDetail =>
+      'Could not refresh the order; showing loaded data.';
 
   @override
   String get parentP4OrderNotFound => 'This order was not found.';
@@ -6896,40 +7174,50 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2UnknownClass => 'Class';
 
   @override
-  String get parentP2ErrorNoPermission => 'You don\'t have permission to view this for your child.';
+  String get parentP2ErrorNoPermission =>
+      'You don\'t have permission to view this for your child.';
 
   @override
-  String get parentP2ErrorNotLinked => 'The link with this child is inactive or was removed.';
+  String get parentP2ErrorNotLinked =>
+      'The link with this child is inactive or was removed.';
 
   @override
   String get parentP2ErrorLoad => 'Couldn\'t load data. Please try again.';
 
   @override
-  String get parentP2ErrorSessionCancelled => 'This session was cancelled, no request needed.';
+  String get parentP2ErrorSessionCancelled =>
+      'This session was cancelled, no request needed.';
 
   @override
-  String get parentP2ErrorDuplicate => 'A pending request already exists for this session.';
+  String get parentP2ErrorDuplicate =>
+      'A pending request already exists for this session.';
 
   @override
-  String get parentP2ErrorAlreadyApproved => 'The teacher already approved an absence for this session.';
+  String get parentP2ErrorAlreadyApproved =>
+      'The teacher already approved an absence for this session.';
 
   @override
-  String get parentP2ErrorNotPending => 'This request was already processed and can\'t be cancelled.';
+  String get parentP2ErrorNotPending =>
+      'This request was already processed and can\'t be cancelled.';
 
   @override
-  String get parentP2ErrorSessionNotFound => 'This session wasn\'t found for your child.';
+  String get parentP2ErrorSessionNotFound =>
+      'This session wasn\'t found for your child.';
 
   @override
   String get parentP2ErrorRequestNotFound => 'Absence request not found.';
 
   @override
-  String get parentP2ErrorValidation => 'Some information is invalid, please check again.';
+  String get parentP2ErrorValidation =>
+      'Some information is invalid, please check again.';
 
   @override
-  String get parentP2ErrorSubmit => 'Couldn\'t send the request, please try again.';
+  String get parentP2ErrorSubmit =>
+      'Couldn\'t send the request, please try again.';
 
   @override
-  String get parentP2ErrorCancel => 'Couldn\'t cancel the request, please try again.';
+  String get parentP2ErrorCancel =>
+      'Couldn\'t cancel the request, please try again.';
 
   @override
   String get parentP2AbsenceTitle => 'Absence requests';
@@ -6983,7 +7271,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2AbsenceCancelConfirmTitle => 'Cancel this request?';
 
   @override
-  String get parentP2AbsenceCancelConfirmBody => 'The teacher won\'t review this request anymore. You can send a new one later.';
+  String get parentP2AbsenceCancelConfirmBody =>
+      'The teacher won\'t review this request anymore. You can send a new one later.';
 
   @override
   String get parentP2AbsenceKeep => 'Keep';
@@ -7001,7 +7290,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2FormSessionLabel => 'Choose a session';
 
   @override
-  String get parentP2FormNoSessions => 'Your child has no upcoming sessions to request absence for.';
+  String get parentP2FormNoSessions =>
+      'Your child has no upcoming sessions to request absence for.';
 
   @override
   String get parentP2FormSessionRequested => 'Already requested';
@@ -7010,7 +7300,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2FormReasonLabel => 'Reason';
 
   @override
-  String get parentP2FormReasonHint => 'E.g. My child has a fever and will miss this session.';
+  String get parentP2FormReasonHint =>
+      'E.g. My child has a fever and will miss this session.';
 
   @override
   String get parentP2FormReasonRequired => 'Please enter a reason.';
@@ -7027,7 +7318,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2FormSubmit => 'Send request';
 
   @override
-  String get parentP2FormHelper => 'Only sessions that haven\'t started can be chosen. The class teacher will review it.';
+  String get parentP2FormHelper =>
+      'Only sessions that haven\'t started can be chosen. The class teacher will review it.';
 
   @override
   String get parentP5MessageTeacher => 'Message a teacher';
@@ -7036,16 +7328,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP5TeacherContactsTitle => 'Your children\'s teachers';
 
   @override
-  String get parentP5TeacherContactsHint => 'Choose a teacher to start a conversation.';
+  String get parentP5TeacherContactsHint =>
+      'Choose a teacher to start a conversation.';
 
   @override
-  String get parentP5TeacherContactsNoCourses => 'Your children have no courses yet, so there is no teacher to message.';
+  String get parentP5TeacherContactsNoCourses =>
+      'Your children have no courses yet, so there is no teacher to message.';
 
   @override
-  String get parentP5TeacherContactsMissingInstructor => 'Your children\'s courses have no teacher information yet.';
+  String get parentP5TeacherContactsMissingInstructor =>
+      'Your children\'s courses have no teacher information yet.';
 
   @override
-  String get parentP5TeacherContactsLoadFailed => 'Could not load the teacher list.';
+  String get parentP5TeacherContactsLoadFailed =>
+      'Could not load the teacher list.';
 
   @override
   String get parentP5TeacherFallbackName => 'Teacher';
@@ -7084,16 +7380,19 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentP5InvitationAccepted => 'Invitation accepted. Your child is now linked.';
+  String get parentP5InvitationAccepted =>
+      'Invitation accepted. Your child is now linked.';
 
   @override
   String get parentP5InvitationRejected => 'Invitation declined.';
 
   @override
-  String get parentP5InvitationRespondFailed => 'Could not respond to the invitation. Please try again.';
+  String get parentP5InvitationRespondFailed =>
+      'Could not respond to the invitation. Please try again.';
 
   @override
-  String get parentP5InvitationsLoadFailed => 'Could not load invitations from your children.';
+  String get parentP5InvitationsLoadFailed =>
+      'Could not load invitations from your children.';
 
   @override
   String get parentP5InvitationExpired => 'Expired';
@@ -7123,7 +7422,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentP5MsgNotAllowed => 'You can\'t message this teacher. Check that your child is still linked and that teacher contact is allowed for the link.';
+  String get parentP5MsgNotAllowed =>
+      'You can\'t message this teacher. Check that your child is still linked and that teacher contact is allowed for the link.';
 
   @override
   String parentP5InvitationExpiresInHours(int count) {
@@ -7143,7 +7443,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2SessionPast => 'Already held';
 
   @override
-  String get parentP2MessageTeacherSubtitle => 'Chat with your child\'s teachers';
+  String get parentP2MessageTeacherSubtitle =>
+      'Chat with your child\'s teachers';
 
   @override
   String get parentP4LoadMore => 'Load more';
@@ -7157,10 +7458,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP4Tax => 'Tax';
 
   @override
-  String get parentP1InsightGradesDenied => 'You don\'t have permission to view grades';
+  String get parentP1InsightGradesDenied =>
+      'You don\'t have permission to view grades';
 
   @override
-  String get parentP1InsightAttendanceDenied => 'You don\'t have permission to view attendance';
+  String get parentP1InsightAttendanceDenied =>
+      'You don\'t have permission to view attendance';
 
   @override
   String parentP1ScheduleRoom(String room) {
@@ -7188,13 +7491,15 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentP1UpcomingLoadFailed => 'Couldn\'t load the schedule right now';
+  String get parentP1UpcomingLoadFailed =>
+      'Couldn\'t load the schedule right now';
 
   @override
   String get parentP1UpcomingEmptyTitle => 'No upcoming sessions';
 
   @override
-  String get parentP1UpcomingEmptyMessage => 'New sessions from your child\'s classes will appear here.';
+  String get parentP1UpcomingEmptyMessage =>
+      'New sessions from your child\'s classes will appear here.';
 
   @override
   String get parentP1UpcomingViewFull => 'View full schedule';
@@ -7203,55 +7508,69 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP1TimetableLiveTitle => 'Upcoming online sessions';
 
   @override
-  String get parentP1TimetableNotLinked => 'This child isn\'t linked or the link isn\'t active yet';
+  String get parentP1TimetableNotLinked =>
+      'This child isn\'t linked or the link isn\'t active yet';
 
   @override
-  String get teacherErrorTimeout => 'The connection timed out. Check saved data before trying again.';
+  String get teacherErrorTimeout =>
+      'The connection timed out. Check saved data before trying again.';
 
   @override
-  String get teacherErrorSessionExpired => 'Your session has expired. Please sign in again.';
+  String get teacherErrorSessionExpired =>
+      'Your session has expired. Please sign in again.';
 
   @override
   String get teacherErrorForbidden => 'You don\'t have permission to do this.';
 
   @override
-  String get teacherErrorNotFound => 'This content is no longer available or you don\'t have access.';
+  String get teacherErrorNotFound =>
+      'This content is no longer available or you don\'t have access.';
 
   @override
-  String get teacherErrorConflict => 'The status has changed. Reload the data before continuing.';
+  String get teacherErrorConflict =>
+      'The status has changed. Reload the data before continuing.';
 
   @override
-  String get teacherErrorServerUnavailable => 'Couldn\'t connect to the server. Please try again.';
+  String get teacherErrorServerUnavailable =>
+      'Couldn\'t connect to the server. Please try again.';
 
   @override
-  String get teacherErrorGeneric => 'Couldn\'t complete the action. Please try again.';
+  String get teacherErrorGeneric =>
+      'Couldn\'t complete the action. Please try again.';
 
   @override
-  String get teacherErrorWorkplaceInactiveMember => 'You\'re no longer an active member of the selected workplace. Choose a workplace again or sign in again.';
+  String get teacherErrorWorkplaceInactiveMember =>
+      'You\'re no longer an active member of the selected workplace. Choose a workplace again or sign in again.';
 
   @override
-  String get teacherErrorWorkplaceUnavailable => 'This workplace is no longer available.';
+  String get teacherErrorWorkplaceUnavailable =>
+      'This workplace is no longer available.';
 
   @override
-  String get teacherErrorNoNewSession => 'No new session was received. Please sign in again.';
+  String get teacherErrorNoNewSession =>
+      'No new session was received. Please sign in again.';
 
   @override
-  String get teacherErrorVideoMismatch => 'Select the exact original video again (name and size must match).';
+  String get teacherErrorVideoMismatch =>
+      'Select the exact original video again (name and size must match).';
 
   @override
-  String get teacherErrorUploadSessionInvalid => 'Invalid video upload session.';
+  String get teacherErrorUploadSessionInvalid =>
+      'Invalid video upload session.';
 
   @override
   String get teacherErrorStorageUrlInvalid => 'Invalid storage address.';
 
   @override
-  String get teacherErrorChunkUnconfirmed => 'The storage server hasn\'t confirmed this part of the video. You can resume this session.';
+  String get teacherErrorChunkUnconfirmed =>
+      'The storage server hasn\'t confirmed this part of the video. You can resume this session.';
 
   @override
   String get teacherCoursePriceInvalid => 'Enter a valid, non-negative amount';
 
   @override
-  String get teacherCourseDiscountInvalid => 'The discount price must be greater than 0 and less than the original price';
+  String get teacherCourseDiscountInvalid =>
+      'The discount price must be greater than 0 and less than the original price';
 
   @override
   String get teacherCourseStatusDraft => 'Draft';
@@ -7269,16 +7588,20 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseStatusArchived => 'Archived';
 
   @override
-  String get teacherWithdrawOpenRequest => 'A request is being processed. Check your history.';
+  String get teacherWithdrawOpenRequest =>
+      'A request is being processed. Check your history.';
 
   @override
-  String get teacherWithdrawBankIncomplete => 'Please complete your bank account details.';
+  String get teacherWithdrawBankIncomplete =>
+      'Please complete your bank account details.';
 
   @override
-  String get teacherWithdrawAmountInvalid => 'Enter a whole amount greater than 0.';
+  String get teacherWithdrawAmountInvalid =>
+      'Enter a whole amount greater than 0.';
 
   @override
-  String get teacherWithdrawBelowMinimum => 'The amount is below the minimum withdrawal.';
+  String get teacherWithdrawBelowMinimum =>
+      'The amount is below the minimum withdrawal.';
 
   @override
   String get teacherWithdrawInsufficient => 'Insufficient available balance.';
@@ -7364,7 +7687,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeActionAllStable => 'All good';
 
   @override
-  String get parentHomeAnalyticsLoadFailed => 'Unable to load learning analytics';
+  String get parentHomeAnalyticsLoadFailed =>
+      'Unable to load learning analytics';
 
   @override
   String get parentHomeAnalyticsTitle => 'LEARNING ANALYTICS';
@@ -7373,7 +7697,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeAnalyticsNoReport => 'No report yet';
 
   @override
-  String get parentHomeAnalyticsPastTranscripts => 'View previous term transcripts';
+  String get parentHomeAnalyticsPastTranscripts =>
+      'View previous term transcripts';
 
   @override
   String parentHomeAnalyticsViewChild(String name) {
@@ -7384,7 +7709,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeAnalyticsViewAll => 'All analytics >';
 
   @override
-  String get parentHomeAnalyticsAllChildrenSummary => 'Summary for all children';
+  String get parentHomeAnalyticsAllChildrenSummary =>
+      'Summary for all children';
 
   @override
   String parentHomeGreetingFamily(String greeting) {
@@ -7403,7 +7729,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentNoChildSupportTitle => 'Get help with the student code';
 
   @override
-  String get parentNoChildSupportBody => 'The Student Code is issued when the student enrolls in a course at a 40Study center. If you don\'t have a code or have lost it, please contact the Academic Office directly:';
+  String get parentNoChildSupportBody =>
+      'The Student Code is issued when the student enrolls in a course at a 40Study center. If you don\'t have a code or have lost it, please contact the Academic Office directly:';
 
   @override
   String get parentNoChildHotlineLabel => '40Study Academic Office hotline';
@@ -7415,34 +7742,42 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentNoChildTitle => 'No linked child profile yet';
 
   @override
-  String get parentNoChildDescription => 'Link your child\'s account with the student code provided by the center to start tracking progress, schedule and results.';
+  String get parentNoChildDescription =>
+      'Link your child\'s account with the student code provided by the center to start tracking progress, schedule and results.';
 
   @override
   String get parentNoChildLinkNow => 'Link child profile now';
 
   @override
-  String get parentNoChildNoCodeHelp => 'No student code? Contact the Academic Office';
+  String get parentNoChildNoCodeHelp =>
+      'No student code? Contact the Academic Office';
 
   @override
   String get parentNoChildFeaturesHeader => 'AFTER LINKING YOU CAN TRACK';
 
   @override
-  String get parentNoChildFeatureScheduleTitle => 'Real-time schedule & attendance';
+  String get parentNoChildFeatureScheduleTitle =>
+      'Real-time schedule & attendance';
 
   @override
-  String get parentNoChildFeatureScheduleBody => 'Get notified when your child enters class, of upcoming sessions, room or teacher changes.';
+  String get parentNoChildFeatureScheduleBody =>
+      'Get notified when your child enters class, of upcoming sessions, room or teacher changes.';
 
   @override
-  String get parentNoChildFeatureHomeworkTitle => 'Homework, deadlines & grading';
+  String get parentNoChildFeatureHomeworkTitle =>
+      'Homework, deadlines & grading';
 
   @override
-  String get parentNoChildFeatureHomeworkBody => 'Know right away about new homework, assignments nearly overdue and scores after teachers grade them.';
+  String get parentNoChildFeatureHomeworkBody =>
+      'Know right away about new homework, assignments nearly overdue and scores after teachers grade them.';
 
   @override
-  String get parentNoChildFeatureInsightsTitle => 'Live Tracking & learning analytics reports';
+  String get parentNoChildFeatureInsightsTitle =>
+      'Live Tracking & learning analytics reports';
 
   @override
-  String get parentNoChildFeatureInsightsBody => 'Follow your child working in real time and see weekly analysis of strengths and areas to improve.';
+  String get parentNoChildFeatureInsightsBody =>
+      'Follow your child working in real time and see weekly analysis of strengths and areas to improve.';
 
   @override
   String get parentSectionLoadFailedTitle => 'Unable to load this content';
@@ -7489,7 +7824,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentHomeAchievementPlaceholderTitle => 'Hall of achievements';
 
   @override
-  String get studentHomeAchievementPlaceholderSubtitle => 'See your badges and reward points';
+  String get studentHomeAchievementPlaceholderSubtitle =>
+      'See your badges and reward points';
 
   @override
   String studentHomeTodaySessions(int count) {
@@ -7542,13 +7878,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentHomeGoalsSetTitle => 'Set today\'s goals';
 
   @override
-  String get studentHomeGoalsSetSubtitle => 'Build 1-2 study habits to level up';
+  String get studentHomeGoalsSetSubtitle =>
+      'Build 1-2 study habits to level up';
 
   @override
   String get studentHomeNoSessionTitle => 'No sessions today';
 
   @override
-  String get studentHomeNoSessionSubtitle => 'You can review on your own or rest to recharge!';
+  String get studentHomeNoSessionSubtitle =>
+      'You can review on your own or rest to recharge!';
 
   @override
   String get studentHomeQuoteTitle => 'Today\'s quote';
@@ -7563,10 +7901,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentScheduleLoadError => 'Unable to load schedule';
 
   @override
-  String get studentScheduleClassCourseNotFound => 'This class\'s course is no longer available';
+  String get studentScheduleClassCourseNotFound =>
+      'This class\'s course is no longer available';
 
   @override
-  String get studentScheduleClassCourseNotEnrolled => 'You are not enrolled in this class\'s course';
+  String get studentScheduleClassCourseNotEnrolled =>
+      'You are not enrolled in this class\'s course';
 
   @override
   String studentGoalsDayTitle(int day, int month) {
@@ -7612,19 +7952,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGoalStatusInProgress => 'In progress';
 
   @override
-  String get studentGoalsQuoteEmpty => 'Set clear study goals to make today a breakthrough!';
+  String get studentGoalsQuoteEmpty =>
+      'Set clear study goals to make today a breakthrough!';
 
   @override
-  String get studentGoalsQuoteAllDone => 'Awesome! You\'ve completed 100% of today\'s goals 🎉';
+  String get studentGoalsQuoteAllDone =>
+      'Awesome! You\'ve completed 100% of today\'s goals 🎉';
 
   @override
-  String get studentGoalsQuoteHalf => 'Keep going, you\'re almost done for the day!';
+  String get studentGoalsQuoteHalf =>
+      'Keep going, you\'re almost done for the day!';
 
   @override
-  String get studentGoalsQuoteStarted => 'Great start! Keep up the study energy 💪';
+  String get studentGoalsQuoteStarted =>
+      'Great start! Keep up the study energy 💪';
 
   @override
-  String get studentGoalsQuoteNone => 'Kick off your day with your first goal 🚀';
+  String get studentGoalsQuoteNone =>
+      'Kick off your day with your first goal 🚀';
 
   @override
   String get studentGoalsZeroBadge => '0 goals';
@@ -7641,7 +7986,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGoalsCategoryPrompt => 'Category:';
 
   @override
-  String get studentGoalsCustomCategoryHint => 'Enter a custom category (e.g. Reading, Project...)';
+  String get studentGoalsCustomCategoryHint =>
+      'Enter a custom category (e.g. Reading, Project...)';
 
   @override
   String get studentGoalsSuggestionPrompt => 'Suggestions:';
@@ -7665,7 +8011,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGoalsEmptyDayTitle => 'No goals for this day';
 
   @override
-  String get studentGoalsEmptyDaySubtitle => 'Setting goals helps you focus and study more effectively!';
+  String get studentGoalsEmptyDaySubtitle =>
+      'Setting goals helps you focus and study more effectively!';
 
   @override
   String get studentGoalsAddFirst => 'Add your first goal';
@@ -7674,7 +8021,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentScheduleFreeDayTitle => 'No sessions';
 
   @override
-  String get studentScheduleFreeDaySubtitle => 'You have no classes today. Review on your own or take a rest!';
+  String get studentScheduleFreeDaySubtitle =>
+      'You have no classes today. Review on your own or take a rest!';
 
   @override
   String get studentScheduleDayTitle => 'Today\'s agenda';
@@ -7785,7 +8133,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherWalletUpdateBank => 'Update bank';
 
   @override
-  String get teacherWalletBankChangeNote => 'Changing your bank doesn\'t change the payout details of requests already sent.';
+  String get teacherWalletBankChangeNote =>
+      'Changing your bank doesn\'t change the payout details of requests already sent.';
 
   @override
   String get teacherWalletTotalEarnings => 'Total earnings';
@@ -7806,10 +8155,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherWithdrawAmountLabel => 'Amount (VND)';
 
   @override
-  String get teacherWithdrawUncertainResend => 'The previous submission result is unclear. Close the form and check your history; don\'t resend.';
+  String get teacherWithdrawUncertainResend =>
+      'The previous submission result is unclear. Close the form and check your history; don\'t resend.';
 
   @override
-  String teacherWithdrawConfirm(String amount, String bank, String account, String holder) {
+  String teacherWithdrawConfirm(
+    String amount,
+    String bank,
+    String account,
+    String holder,
+  ) {
     return 'Withdraw $amount to $bank · $account\nAccount holder: $holder?';
   }
 
@@ -7817,7 +8172,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherWithdrawNotConfirmed => 'Submission not confirmed.';
 
   @override
-  String get teacherWithdrawUncertain => 'It\'s unclear whether the request was recorded. Check your history and balance; don\'t resend the request in this session.';
+  String get teacherWithdrawUncertain =>
+      'It\'s unclear whether the request was recorded. Check your history and balance; don\'t resend the request in this session.';
 
   @override
   String get teacherWalletBankTitle => 'Bank account';
@@ -7841,7 +8197,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherEarningsRefresh => 'Refresh balance';
 
   @override
-  String get teacherEarningsIntro => 'Your course revenue, always in your personal account.';
+  String get teacherEarningsIntro =>
+      'Your course revenue, always in your personal account.';
 
   @override
   String get teacherEarningsPayoutAccount => 'Payout account';
@@ -7894,10 +8251,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherWalletNoTransactions => 'No transactions yet';
 
   @override
-  String get teacherWalletNoWithdrawalsMessage => 'Withdrawal requests and their progress will appear here.';
+  String get teacherWalletNoWithdrawalsMessage =>
+      'Withdrawal requests and their progress will appear here.';
 
   @override
-  String get teacherWalletNoTransactionsMessage => 'Course transactions will be updated as they occur.';
+  String get teacherWalletNoTransactionsMessage =>
+      'Course transactions will be updated as they occur.';
 
   @override
   String get teacherWalletDetailTitle => 'Details';
@@ -8022,19 +8381,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherApplicantCompleteTitle => 'Complete your teacher profile';
 
   @override
-  String get teacherApplicantPendingMessage => 'Your profile is under review. You can view what you submitted and check for updates.';
+  String get teacherApplicantPendingMessage =>
+      'Your profile is under review. You can view what you submitted and check for updates.';
 
   @override
-  String get teacherApplicantRejectedCanResubmit => 'Update your information based on the feedback, save your profile, then resubmit.';
+  String get teacherApplicantRejectedCanResubmit =>
+      'Update your information based on the feedback, save your profile, then resubmit.';
 
   @override
-  String get teacherApplicantRejectedNoResubmit => 'Your profile has no resubmissions left. You can still view your information and use other roles.';
+  String get teacherApplicantRejectedNoResubmit =>
+      'Your profile has no resubmissions left. You can still view your information and use other roles.';
 
   @override
-  String get teacherApplicantApprovedMessage => 'Your profile has been approved. Refresh your session to start teaching.';
+  String get teacherApplicantApprovedMessage =>
+      'Your profile has been approved. Refresh your session to start teaching.';
 
   @override
-  String get teacherApplicantDefaultMessage => 'Provide your specialization, education, experience and certificates to submit for review.';
+  String get teacherApplicantDefaultMessage =>
+      'Provide your specialization, education, experience and certificates to submit for review.';
 
   @override
   String teacherApplicantRejectionReason(String reason) {
@@ -8073,7 +8437,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherApplicantOtherRoles => 'Other roles';
 
   @override
-  String get teacherApplicantRoleNotReady => 'Your teacher access hasn\'t been updated yet. Please try again or sign in again.';
+  String get teacherApplicantRoleNotReady =>
+      'Your teacher access hasn\'t been updated yet. Please try again or sign in again.';
 
   @override
   String get teacherFieldSpecialization => 'Specialization';
@@ -8097,13 +8462,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherProfessionalTitle => 'Professional profile';
 
   @override
-  String get teacherProfessionalIntro => 'Complete your professional information to submit your teacher application for review.';
+  String get teacherProfessionalIntro =>
+      'Complete your professional information to submit your teacher application for review.';
 
   @override
-  String get teacherProfessionalExperienceInvalid => 'Enter a whole number from 0.';
+  String get teacherProfessionalExperienceInvalid =>
+      'Enter a whole number from 0.';
 
   @override
-  String get teacherProfessionalFieldRequired => 'Please fill in this information.';
+  String get teacherProfessionalFieldRequired =>
+      'Please fill in this information.';
 
   @override
   String get teacherProfessionalSubmit => 'Submit profile';
@@ -8112,13 +8480,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherProfessionalSave => 'Save profile';
 
   @override
-  String get teacherProfessionalRejectedNote => 'Saving changes doesn\'t resubmit your profile. Go back to the status page to submit for review.';
+  String get teacherProfessionalRejectedNote =>
+      'Saving changes doesn\'t resubmit your profile. Go back to the status page to submit for review.';
 
   @override
   String get teacherRemindersTitle => 'Schedule reminders';
 
   @override
-  String get teacherRemindersEmpty => 'No reminder settings from the server yet.';
+  String get teacherRemindersEmpty =>
+      'No reminder settings from the server yet.';
 
   @override
   String get teacherReminderEventClass => 'Class session';
@@ -8143,7 +8513,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherClassNoEditPermission => 'You don\'t have permission to edit this class.';
+  String get teacherClassNoEditPermission =>
+      'You don\'t have permission to edit this class.';
 
   @override
   String get teacherClassEditorUnsavedTitle => 'Unsaved class information';
@@ -8155,7 +8526,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassEditTitle => 'Edit class';
 
   @override
-  String get teacherClassEditorDraftNote => 'New classes start as drafts. After creating one, assign teachers so the class appears in schedules and assignment lists.';
+  String get teacherClassEditorDraftNote =>
+      'New classes start as drafts. After creating one, assign teachers so the class appears in schedules and assignment lists.';
 
   @override
   String get teacherClassFieldName => 'Class name';
@@ -8170,10 +8542,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassFieldMaxStudents => 'Maximum students (optional)';
 
   @override
-  String get teacherClassFieldMaxStudentsInvalid => 'Enter a positive whole number.';
+  String get teacherClassFieldMaxStudentsInvalid =>
+      'Enter a positive whole number.';
 
   @override
-  String get teacherClassArchiveNote => 'Archiving makes class operations read-only.';
+  String get teacherClassArchiveNote =>
+      'Archiving makes class operations read-only.';
 
   @override
   String get teacherClassSave => 'Save class';
@@ -8206,7 +8580,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassesEmptyTitle => 'Classes will appear here';
 
   @override
-  String get teacherClassesNotFoundMessage => 'Try another keyword or clear filters to see more classes.';
+  String get teacherClassesNotFoundMessage =>
+      'Try another keyword or clear filters to see more classes.';
 
   @override
   String teacherClassesEmptyAssigned(String workplace) {
@@ -8243,7 +8618,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassDeleteScheduleTitle => 'Delete recurring schedule?';
 
   @override
-  String get teacherClassDeleteScheduleMessage => 'Sessions already created are managed separately. Review and cancel each session if needed.';
+  String get teacherClassDeleteScheduleMessage =>
+      'Sessions already created are managed separately. Review and cancel each session if needed.';
 
   @override
   String get teacherClassDeleteSchedule => 'Delete schedule';
@@ -8282,7 +8658,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassReadOnly => 'View only';
 
   @override
-  String get teacherClassArchivedNote => 'This class is archived. You can look up information but can\'t make changes.';
+  String get teacherClassArchivedNote =>
+      'This class is archived. You can look up information but can\'t make changes.';
 
   @override
   String get teacherClassTeachersInClass => 'Teachers in class';
@@ -8355,7 +8732,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherClassNoTeachers => 'No teachers assigned to this class yet.';
+  String get teacherClassNoTeachers =>
+      'No teachers assigned to this class yet.';
 
   @override
   String get teacherAssignmentNoDeadline => 'No deadline set';
@@ -8375,7 +8753,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherDifficultyHard => 'Hard';
 
   @override
-  String get teacherAssignmentPublishConfirm => 'Publish this assignment to students?';
+  String get teacherAssignmentPublishConfirm =>
+      'Publish this assignment to students?';
 
   @override
   String get teacherAssignmentUnpublishConfirm => 'Unpublish this assignment?';
@@ -8413,7 +8792,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAssignmentFieldStarterCode => 'Starter code';
 
   @override
-  String get teacherAssignmentEditInvalid => 'Fill in both the title and content.';
+  String get teacherAssignmentEditInvalid =>
+      'Fill in both the title and content.';
 
   @override
   String get teacherAssignmentEdit => 'Edit';
@@ -8425,7 +8805,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAssignmentSubmissions => 'Submissions';
 
   @override
-  String get teacherAssignmentSubmissionsHint => 'Each row is one submission, not one student.';
+  String get teacherAssignmentSubmissionsHint =>
+      'Each row is one submission, not one student.';
 
   @override
   String get teacherAssignmentNewTitle => 'New coding assignment';
@@ -8470,22 +8851,27 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAssignmentFieldGracePeriod => 'Grace period (minutes)';
 
   @override
-  String get teacherAssignmentCreateInvalidTitle => 'Enter a title of at least 3 characters and the problem statement.';
+  String get teacherAssignmentCreateInvalidTitle =>
+      'Enter a title of at least 3 characters and the problem statement.';
 
   @override
   String get teacherAssignmentInvalidDifficulty => 'Invalid difficulty.';
 
   @override
-  String get teacherAssignmentLanguageRequired => 'Choose at least one language.';
+  String get teacherAssignmentLanguageRequired =>
+      'Choose at least one language.';
 
   @override
-  String get teacherAssignmentInvalidTimes => 'Please choose the start time and deadline again.';
+  String get teacherAssignmentInvalidTimes =>
+      'Please choose the start time and deadline again.';
 
   @override
-  String get teacherAssignmentDeadlineAfterStart => 'The deadline must be after the start time.';
+  String get teacherAssignmentDeadlineAfterStart =>
+      'The deadline must be after the start time.';
 
   @override
-  String get teacherAssignmentAllowLateInvalid => 'Allow late submissions accepts true or false.';
+  String get teacherAssignmentAllowLateInvalid =>
+      'Allow late submissions accepts true or false.';
 
   @override
   String teacherFieldInvalid(String field) {
@@ -8526,7 +8912,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherTestcaseFieldExpectedOutput => 'Expected output';
 
   @override
-  String get teacherTestcaseInvalid => 'Fill in Input/Output and choose true or false for hidden testcase.';
+  String get teacherTestcaseInvalid =>
+      'Fill in Input/Output and choose true or false for hidden testcase.';
 
   @override
   String get teacherTestcaseEmpty => 'No testcases yet.';
@@ -8548,7 +8935,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherTestcaseOutputNotProvided => 'Not provided';
 
   @override
-  String teacherSubmissionSummary(String language, String passed, String total, String createdAt) {
+  String teacherSubmissionSummary(
+    String language,
+    String passed,
+    String total,
+    String createdAt,
+  ) {
     return '$language · $passed/$total testcase\n$createdAt';
   }
 
@@ -8556,7 +8948,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherSubmissionReadOnlyTitle => 'Submission · Read only';
 
   @override
-  String teacherSubmissionDetail(String verdict, String score, String time, String memory) {
+  String teacherSubmissionDetail(
+    String verdict,
+    String score,
+    String time,
+    String memory,
+  ) {
     return 'Result: $verdict\nScore: $score\nTime: $time · Memory: $memory';
   }
 
@@ -8579,10 +8976,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassFallbackName => 'Class';
 
   @override
-  String get teacherClassToolsPermissionNote => 'Permissions follow your assignment.';
+  String get teacherClassToolsPermissionNote =>
+      'Permissions follow your assignment.';
 
   @override
-  String get teacherClassToolsAssignmentsSubtitle => 'Assignments, testcases and submissions';
+  String get teacherClassToolsAssignmentsSubtitle =>
+      'Assignments, testcases and submissions';
 
   @override
   String get teacherClassToolsGradebook => 'Gradebook and final results';
@@ -8672,7 +9071,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherGradeFieldWeight => 'Weight (0–1)';
 
   @override
-  String get teacherGradeColumnNameInvalid => 'Column name must be 1–100 characters.';
+  String get teacherGradeColumnNameInvalid =>
+      'Column name must be 1–100 characters.';
 
   @override
   String teacherGradeTypeInvalid(String types) {
@@ -8680,7 +9080,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherGradeScaleInvalid => 'Max score must be greater than 0; weight within (0, 1].';
+  String get teacherGradeScaleInvalid =>
+      'Max score must be greater than 0; weight within (0, 1].';
 
   @override
   String teacherGradeColumnDeleteConfirm(String name) {
@@ -8694,10 +9095,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherGradeColumnsTitle => 'Grade columns';
 
   @override
-  String get teacherGradeColumnsIntro => 'Set the name, max score and weight before entering grades. Changing the configuration doesn\'t modify saved grades.';
+  String get teacherGradeColumnsIntro =>
+      'Set the name, max score and weight before entering grades. Changing the configuration doesn\'t modify saved grades.';
 
   @override
-  String get teacherGradeColumnsEmpty => 'No grade columns yet. Add a column to get started.';
+  String get teacherGradeColumnsEmpty =>
+      'No grade columns yet. Add a column to get started.';
 
   @override
   String teacherGradeColumnSubtitle(String max, String weight) {
@@ -8727,7 +9130,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherGradeUncertainSave => 'It\'s unclear whether the grade batch was saved. Your drafts are kept. Go back and check the gradebook before entering more; don\'t resubmit.';
+  String get teacherGradeUncertainSave =>
+      'It\'s unclear whether the grade batch was saved. Your drafts are kept. Go back and check the gradebook before entering more; don\'t resubmit.';
 
   @override
   String get teacherGradeFieldScore => 'Score';
@@ -8751,10 +9155,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherGradebookEmpty => 'No students in the gradebook yet.';
 
   @override
-  String get teacherFinalRecalculateConfirm => 'Recalculate final grades from saved grades?';
+  String get teacherFinalRecalculateConfirm =>
+      'Recalculate final grades from saved grades?';
 
   @override
-  String get teacherFinalFinalizeConfirm => 'Finalize the whole class\'s results? Review each student before confirming.';
+  String get teacherFinalFinalizeConfirm =>
+      'Finalize the whole class\'s results? Review each student before confirming.';
 
   @override
   String get teacherFinalTitle => 'Class final results';
@@ -8799,7 +9205,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherGradeColumnConfigEdit => 'Edit column configuration';
 
   @override
-  String get teacherGradeEntryHint => 'Empty cells mean no grade yet. Existing grades are edited individually; final results use each saved grade\'s weight.';
+  String get teacherGradeEntryHint =>
+      'Empty cells mean no grade yet. Existing grades are edited individually; final results use each saved grade\'s weight.';
 
   @override
   String teacherGradeSaveNew(int count) {
@@ -8812,7 +9219,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String teacherGradeItemSubtitle(String feedback, String weight, String gradedBy, String gradedAt) {
+  String teacherGradeItemSubtitle(
+    String feedback,
+    String weight,
+    String gradedBy,
+    String gradedAt,
+  ) {
     return '$feedback\nWeight $weight · $gradedBy · $gradedAt';
   }
 
@@ -8837,28 +9249,33 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authLoginFailedGeneric => 'Something went wrong while signing in';
 
   @override
-  String get authSelectRoleProfileMismatch => 'Couldn\'t determine the profile for the selected role, please sign in again';
+  String get authSelectRoleProfileMismatch =>
+      'Couldn\'t determine the profile for the selected role, please sign in again';
 
   @override
-  String get authSwitchRoleMissingInfo => 'Can\'t switch role: missing role information';
+  String get authSwitchRoleMissingInfo =>
+      'Can\'t switch role: missing role information';
 
   @override
   String get accountRetryRoles => 'Retry loading roles';
 
   @override
-  String get authAddProfileLoadFailed => 'Couldn\'t load data. Please try again.';
+  String get authAddProfileLoadFailed =>
+      'Couldn\'t load data. Please try again.';
 
   @override
   String get authAddProfileAllRolesTitle => 'You already have all roles';
 
   @override
-  String get authAddProfileAllRolesMessage => 'There are no other roles to add to your account';
+  String get authAddProfileAllRolesMessage =>
+      'There are no other roles to add to your account';
 
   @override
   String get authAddProfileHeaderTitle => 'Choose a role to add';
 
   @override
-  String get authAddProfileHeaderSubtitle => 'The new role will be added to your account';
+  String get authAddProfileHeaderSubtitle =>
+      'The new role will be added to your account';
 
   @override
   String get authAddProfileAvailableSection => 'AVAILABLE ROLES';
@@ -8894,16 +9311,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authRoleAdmin => 'Administrator';
 
   @override
-  String get authRoleStudentDescription => 'Study, practice tests and track progress';
+  String get authRoleStudentDescription =>
+      'Study, practice tests and track progress';
 
   @override
   String get authRoleTeacherDescription => 'Create courses, manage students';
 
   @override
-  String get authRoleParentDescription => 'Follow your child\'s learning results';
+  String get authRoleParentDescription =>
+      'Follow your child\'s learning results';
 
   @override
-  String get authRoleOrgOwnerDescription => 'Manage your education organization';
+  String get authRoleOrgOwnerDescription =>
+      'Manage your education organization';
 
   @override
   String get authRoleAdminDescription => 'System administration';
@@ -8915,13 +9335,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authValidatorPasswordRequired => 'Please enter your password';
 
   @override
-  String get authValidatorPasswordMinLength => 'Password must be at least 8 characters';
+  String get authValidatorPasswordMinLength =>
+      'Password must be at least 8 characters';
 
   @override
   String get authValidatorUsernameRequired => 'Please enter a username';
 
   @override
-  String get authValidatorUsernameMinLength => 'Username must be at least 3 characters';
+  String get authValidatorUsernameMinLength =>
+      'Username must be at least 3 characters';
 
   @override
   String get authValidatorOtpRequired => 'Please enter the OTP code';
@@ -9022,13 +9444,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authLinkedAccountLink => 'Link';
 
   @override
-  String get authInvalidSessionRole => 'Couldn\'t determine the account\'s role.';
+  String get authInvalidSessionRole =>
+      'Couldn\'t determine the account\'s role.';
 
   @override
   String get onboardingPage1Title => 'Master every skill';
 
   @override
-  String get onboardingPage1Subtitle => 'Follow the right path and progress at your own pace.';
+  String get onboardingPage1Subtitle =>
+      'Follow the right path and progress at your own pace.';
 
   @override
   String get onboardingPage1Highlight => 'every skill';
@@ -9037,7 +9461,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get onboardingPage2Title => 'Learn by doing';
 
   @override
-  String get onboardingPage2Subtitle => 'Turn knowledge into skills with exercises and real projects.';
+  String get onboardingPage2Subtitle =>
+      'Turn knowledge into skills with exercises and real projects.';
 
   @override
   String get onboardingPage2Highlight => 'doing';
@@ -9046,7 +9471,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get onboardingPage3Title => 'Grow together';
 
   @override
-  String get onboardingPage3Subtitle => 'Connect with a community of learners and instructors.';
+  String get onboardingPage3Subtitle =>
+      'Connect with a community of learners and instructors.';
 
   @override
   String get onboardingPage3Highlight => 'together';
@@ -9082,7 +9508,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherWorkplaceTitle => 'Workplace';
 
   @override
-  String get teacherWorkplaceScopeHint => 'Classes and schedules follow your workplace. Courses and earnings always stay personal.';
+  String get teacherWorkplaceScopeHint =>
+      'Classes and schedules follow your workplace. Courses and earnings always stay personal.';
 
   @override
   String get teacherWorkplaceSearchLabel => 'Search organizations';
@@ -9102,7 +9529,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherWorkplaceReselect => 'Choose workplace again';
 
   @override
-  String get teacherWorkplaceErrorHint => 'You can still manage your personal info, switch roles or sign out in Account.';
+  String get teacherWorkplaceErrorHint =>
+      'You can still manage your personal info, switch roles or sign out in Account.';
 
   @override
   String teacherHomeGreetingName(String name) {
@@ -9132,7 +9560,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherHomeNextSession => 'Next session';
 
   @override
-  String get teacherHomeOverlapWarning => 'Some sessions overlap. Check your schedule before starting.';
+  String get teacherHomeOverlapWarning =>
+      'Some sessions overlap. Check your schedule before starting.';
 
   @override
   String get teacherHomeTodaySchedule => 'Today\'s schedule';
@@ -9144,7 +9573,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherHomeEmptyTitle => 'You have no sessions today.';
 
   @override
-  String get teacherHomeEmptyMessage => 'You can check upcoming sessions or keep preparing materials.';
+  String get teacherHomeEmptyMessage =>
+      'You can check upcoming sessions or keep preparing materials.';
 
   @override
   String get teacherHomeEmptyAction => 'View teaching schedule';
@@ -9156,7 +9586,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherTeachingProfile => 'Teaching profile';
 
   @override
-  String get teacherHomeProfileSubtitle => 'Expertise, experience and certificates';
+  String get teacherHomeProfileSubtitle =>
+      'Expertise, experience and certificates';
 
   @override
   String get teacherHomeToolsTitle => 'Teaching tools';
@@ -9207,7 +9638,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCoursesEarningsTitle => 'Personal earnings';
 
   @override
-  String get teacherCoursesEarningsSubtitle => 'Course revenue and payout account';
+  String get teacherCoursesEarningsSubtitle =>
+      'Course revenue and payout account';
 
   @override
   String get teacherCoursesSearchLabel => 'Search my courses';
@@ -9219,10 +9651,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCoursesEmptyTitle => 'Your first course';
 
   @override
-  String get teacherCoursesEmptyFilteredMessage => 'Try another keyword or clear the filters to see other courses.';
+  String get teacherCoursesEmptyFilteredMessage =>
+      'Try another keyword or clear the filters to see other courses.';
 
   @override
-  String get teacherCoursesEmptyMessage => 'Start with a topic you want to share. Courses always belong to your personal account, even when you work for an organization.';
+  String get teacherCoursesEmptyMessage =>
+      'Start with a topic you want to share. Courses always belong to your personal account, even when you work for an organization.';
 
   @override
   String get teacherCoursesClearFilters => 'Clear filters';
@@ -9255,7 +9689,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseOutlineNotReady => 'Curriculum not ready';
 
   @override
-  String get teacherCourseNeedLesson => 'Add at least one lesson before submitting for review.';
+  String get teacherCourseNeedLesson =>
+      'Add at least one lesson before submitting for review.';
 
   @override
   String teacherCourseEmptyLessons(String lessons) {
@@ -9272,10 +9707,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseSubmitTitle => 'Submit course for review?';
 
   @override
-  String get teacherCourseWithdrawBody => 'The course returns to draft so you can keep editing.';
+  String get teacherCourseWithdrawBody =>
+      'The course returns to draft so you can keep editing.';
 
   @override
-  String get teacherCourseSubmitBody => 'The curriculum has content. It will be checked again before acceptance. You can\'t edit while it\'s pending review.';
+  String get teacherCourseSubmitBody =>
+      'The curriculum has content. It will be checked again before acceptance. You can\'t edit while it\'s pending review.';
 
   @override
   String get teacherCourseDetailTitle => 'Manage personal course';
@@ -9338,7 +9775,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherOutlineReadOnlyTitle => 'View-only curriculum';
 
   @override
-  String get teacherOutlineReadOnlyBody => 'The curriculum is read-only due to the course\'s current status.';
+  String get teacherOutlineReadOnlyBody =>
+      'The curriculum is read-only due to the course\'s current status.';
 
   @override
   String teacherOutlineSummary(int sections, int lessons) {
@@ -9358,13 +9796,16 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherOutlineHintWritable => 'Organize knowledge by chapter. Open a lesson to write its content.';
+  String get teacherOutlineHintWritable =>
+      'Organize knowledge by chapter. Open a lesson to write its content.';
 
   @override
-  String get teacherOutlineHintReadOnly => 'Open each chapter to see its lessons and materials.';
+  String get teacherOutlineHintReadOnly =>
+      'Open each chapter to see its lessons and materials.';
 
   @override
-  String get teacherOutlineEmpty => 'No chapters yet. Add the first chapter to start building the curriculum.';
+  String get teacherOutlineEmpty =>
+      'No chapters yet. Add the first chapter to start building the curriculum.';
 
   @override
   String get teacherOutlineAddSection => 'Add chapter';
@@ -9382,10 +9823,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherOutlineAddLessonToSection => 'Add lesson to chapter';
 
   @override
-  String get teacherLessonContentsReadOnly => 'Read-only: the course status doesn\'t allow editing.';
+  String get teacherLessonContentsReadOnly =>
+      'Read-only: the course status doesn\'t allow editing.';
 
   @override
-  String get teacherLessonContentsEmpty => 'No content yet. Add an article, video, quiz or coding exercise.';
+  String get teacherLessonContentsEmpty =>
+      'No content yet. Add an article, video, quiz or coding exercise.';
 
   @override
   String get teacherContentArticle => 'Article';
@@ -9412,7 +9855,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherLessonContentsDeleteTitle => 'Delete content?';
 
   @override
-  String get teacherLessonContentsDeleteBody => 'Remove the content from the lesson. Linked quizzes/coding exercises are kept.';
+  String get teacherLessonContentsDeleteBody =>
+      'Remove the content from the lesson. Linked quizzes/coding exercises are kept.';
 
   @override
   String get teacherCourseTagPick => 'Choose course tags';
@@ -9438,19 +9882,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherExerciseDeleteTestcaseTitle => 'Delete test case?';
 
   @override
-  String get teacherExerciseDeleteTestcaseBody => 'The test case will be permanently deleted.';
+  String get teacherExerciseDeleteTestcaseBody =>
+      'The test case will be permanently deleted.';
 
   @override
   String get teacherExercisePick => 'Choose this exercise';
 
   @override
-  String get teacherExerciseIntro => 'Write the problem, then add sample and hidden test cases. The exercise is only attached to the lesson after you save the content on the previous screen.';
+  String get teacherExerciseIntro =>
+      'Write the problem, then add sample and hidden test cases. The exercise is only attached to the lesson after you save the content on the previous screen.';
 
   @override
   String get teacherExerciseCreate => 'Create coding exercise';
 
   @override
-  String teacherExerciseLimits(String languages, String seconds, String memory) {
+  String teacherExerciseLimits(
+    String languages,
+    String seconds,
+    String memory,
+  ) {
     return '$languages · $seconds s/test case · $memory MB';
   }
 
@@ -9461,7 +9911,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherTestcase => 'Test cases';
 
   @override
-  String get teacherExerciseNoTestcases => 'No test cases yet; the exercise can\'t be auto-graded.';
+  String get teacherExerciseNoTestcases =>
+      'No test cases yet; the exercise can\'t be auto-graded.';
 
   @override
   String teacherExerciseTestcaseTitle(int index, String visibility) {
@@ -9543,7 +9994,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseFieldLanguage => 'Language';
 
   @override
-  String get teacherCourseLanguageLength => 'Language code must be 1 to 10 characters';
+  String get teacherCourseLanguageLength =>
+      'Language code must be 1 to 10 characters';
 
   @override
   String get teacherCourseFieldCategory => 'Category (optional)';
@@ -9570,13 +10022,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseFieldDiscountPrice => 'Discount price (optional)';
 
   @override
-  String get teacherCourseDiscountPriceHelper => 'Leave empty to remove the current discount';
+  String get teacherCourseDiscountPriceHelper =>
+      'Leave empty to remove the current discount';
 
   @override
   String get teacherCourseFieldDiscountEnd => 'Discount ends (optional)';
 
   @override
-  String get teacherCourseDiscountEndHelper => 'Uses device time. The end date is removed when the discount is removed.';
+  String get teacherCourseDiscountEndHelper =>
+      'Uses device time. The end date is removed when the discount is removed.';
 
   @override
   String get teacherCoursePickDateTime => 'Choose date and time';
@@ -9588,7 +10042,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseFieldSequential => 'Learn in order';
 
   @override
-  String get teacherCourseSequentialHint => 'Students finish a lesson before the next one unlocks.';
+  String get teacherCourseSequentialHint =>
+      'Students finish a lesson before the next one unlocks.';
 
   @override
   String get teacherCourseFieldMinVideo => 'Minimum video watch rate (%)';
@@ -9597,7 +10052,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseMinVideoRange => 'Enter a number from 1 to 100';
 
   @override
-  String get teacherCourseSaveNote => 'Saving details doesn\'t submit for review. You can build the curriculum, then submit from the course management page.';
+  String get teacherCourseSaveNote =>
+      'Saving details doesn\'t submit for review. You can build the curriculum, then submit from the course management page.';
 
   @override
   String get teacherQuizEditorTitle => 'Build quiz';
@@ -9606,7 +10062,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherQuizPick => 'Choose this quiz';
 
   @override
-  String get teacherQuizIntro => 'Create the settings first, then add questions. The quiz is only attached to the lesson content after you save on the previous screen.';
+  String get teacherQuizIntro =>
+      'Create the settings first, then add questions. The quiz is only attached to the lesson content after you save on the previous screen.';
 
   @override
   String get teacherQuizCreate => 'Create quiz';
@@ -9623,7 +10080,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherQuizEditSettings => 'Edit quiz settings';
 
   @override
-  String get teacherQuizNoQuestions => 'No questions yet. Students can\'t take this quiz.';
+  String get teacherQuizNoQuestions =>
+      'No questions yet. Students can\'t take this quiz.';
 
   @override
   String teacherQuizQuestionMeta(String points, String type) {
@@ -9643,7 +10101,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherQuizDeleteQuestionTitle => 'Delete question?';
 
   @override
-  String get teacherQuizDeleteQuestionBody => 'The question and its answers will be removed from the quiz.';
+  String get teacherQuizDeleteQuestionBody =>
+      'The question and its answers will be removed from the quiz.';
 
   @override
   String teacherQuizExplanation(String text) {
@@ -9672,13 +10131,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherQuestionAnswersRequired => 'Fill in all answers';
 
   @override
-  String get teacherQuestionExactlyOneCorrect => 'Select exactly one correct answer';
+  String get teacherQuestionExactlyOneCorrect =>
+      'Select exactly one correct answer';
 
   @override
-  String get teacherQuestionTrueFalseTwo => 'True/false questions need two answers';
+  String get teacherQuestionTrueFalseTwo =>
+      'True/false questions need two answers';
 
   @override
-  String get teacherQuestionAtLeastOneCorrect => 'Select at least one correct answer';
+  String get teacherQuestionAtLeastOneCorrect =>
+      'Select at least one correct answer';
 
   @override
   String get teacherQuestionField => 'Question';
@@ -9693,7 +10155,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherQuestionPointsPositive => 'Points must be greater than 0';
 
   @override
-  String get teacherQuestionEssayNote => 'The backend doesn\'t support manual grading of essay questions in quizzes yet. Don\'t use this to promise manual grading.';
+  String get teacherQuestionEssayNote =>
+      'The backend doesn\'t support manual grading of essay questions in quizzes yet. Don\'t use this to promise manual grading.';
 
   @override
   String get teacherQuestionAcceptedAnswers => 'Accepted answers';
@@ -9718,7 +10181,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherQuestionExplanation => 'Answer explanation';
 
   @override
-  String get teacherExercisePositiveInt => 'Enter a whole number greater than 0';
+  String get teacherExercisePositiveInt =>
+      'Enter a whole number greater than 0';
 
   @override
   String get teacherExerciseSettingsTitle => 'Coding problem';
@@ -9739,16 +10203,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherExerciseFieldLanguages => 'Programming languages';
 
   @override
-  String get teacherExerciseLanguagesHelper => 'Comma-separated language codes: python, go, javascript';
+  String get teacherExerciseLanguagesHelper =>
+      'Comma-separated language codes: python, go, javascript';
 
   @override
-  String get teacherExerciseLanguagesError => 'Enter at least one language code; no blanks between commas';
+  String get teacherExerciseLanguagesError =>
+      'Enter at least one language code; no blanks between commas';
 
   @override
   String get teacherExerciseFieldStarter => 'Starter code';
 
   @override
-  String get teacherExerciseFieldTimeLimit => 'Time limit per test case (seconds)';
+  String get teacherExerciseFieldTimeLimit =>
+      'Time limit per test case (seconds)';
 
   @override
   String get teacherExerciseFieldMemory => 'Memory limit (MB)';
@@ -9775,7 +10242,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherLessonFieldMinutes => 'Duration (minutes)';
 
   @override
-  String get teacherLessonMinutesError => 'Enter a non-negative number of minutes';
+  String get teacherLessonMinutesError =>
+      'Enter a non-negative number of minutes';
 
   @override
   String get teacherLessonFieldPreview => 'Allow preview';
@@ -9817,16 +10285,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherTestcaseJsonField => 'Test case JSON array';
 
   @override
-  String get teacherTestcaseJsonInvalid => 'Invalid JSON; check input, expected_output, is_hidden and display_order';
+  String get teacherTestcaseJsonInvalid =>
+      'Invalid JSON; check input, expected_output, is_hidden and display_order';
 
   @override
   String get teacherTestcaseHideField => 'Hide test case from students';
 
   @override
-  String get teacherTestcaseHideHint => 'Hidden test cases are still used for grading.';
+  String get teacherTestcaseHideHint =>
+      'Hidden test cases are still used for grading.';
 
   @override
-  String get teacherArticlePreviewNote => 'Text preview · HTML formatting is kept when saved';
+  String get teacherArticlePreviewNote =>
+      'Text preview · HTML formatting is kept when saved';
 
   @override
   String get teacherResourceQuizTitle => 'Quizzes in lesson';
@@ -9835,7 +10306,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherResourceExerciseTitle => 'Coding exercise library';
 
   @override
-  String get teacherResourceEmpty => 'No matching content. Go back to create new content.';
+  String get teacherResourceEmpty =>
+      'No matching content. Go back to create new content.';
 
   @override
   String teacherResourceQuestionCount(int count) {
@@ -9871,7 +10343,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContentArticleMax => 'Up to 200,000 characters';
 
   @override
-  String get teacherContentArticleHelper => 'HTML supported; e.g. <h2>Title</h2><p>Content</p>';
+  String get teacherContentArticleHelper =>
+      'HTML supported; e.g. <h2>Title</h2><p>Content</p>';
 
   @override
   String get teacherContentClosePreview => 'Close preview';
@@ -9886,7 +10359,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContentFieldVideoUrl => 'Uploaded video URL';
 
   @override
-  String get teacherContentVideoUrlHelper => 'Use a URL owned by your account. The server checks ownership.';
+  String get teacherContentVideoUrlHelper =>
+      'Use a URL owned by your account. The server checks ownership.';
 
   @override
   String get teacherContentFieldSubtitle => 'VTT subtitle URL (optional)';
@@ -9898,7 +10372,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContentFieldDuration => 'Duration (seconds)';
 
   @override
-  String get teacherContentDurationError => 'Enter a non-negative number of seconds';
+  String get teacherContentDurationError =>
+      'Enter a non-negative number of seconds';
 
   @override
   String get teacherContentResourceRequired => 'Choose content before saving';
@@ -9919,10 +10394,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContentEditSelected => 'Edit selected content';
 
   @override
-  String get teacherContentAttachNote => 'Content is attached to the lesson only when you tap Save.';
+  String get teacherContentAttachNote =>
+      'Content is attached to the lesson only when you tap Save.';
 
   @override
-  String get teacherContentLivestreamNote => 'Livestream content is created in the curriculum. Class links and schedules are managed under classes; saving this content doesn\'t create a session.';
+  String get teacherContentLivestreamNote =>
+      'Livestream content is created in the curriculum. Class links and schedules are managed under classes; saving this content doesn\'t create a session.';
 
   @override
   String get teacherContentFieldMandatory => 'Required content';
@@ -9953,7 +10430,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherEnrollmentsTitle => 'Course students';
 
   @override
-  String get teacherEnrollmentsEmpty => 'No students have enrolled in this course yet.';
+  String get teacherEnrollmentsEmpty =>
+      'No students have enrolled in this course yet.';
 
   @override
   String teacherEnrollmentsSubtitle(String progress, String date) {
@@ -9983,22 +10461,27 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherCourseInfoAndPrice => 'Details and price';
 
   @override
-  String get teacherCourseInfoWritable => 'Course name, objectives, cover image and fee';
+  String get teacherCourseInfoWritable =>
+      'Course name, objectives, cover image and fee';
 
   @override
-  String get teacherCourseReadOnlyByStatus => 'Read-only due to the course\'s current status';
+  String get teacherCourseReadOnlyByStatus =>
+      'Read-only due to the course\'s current status';
 
   @override
   String get teacherCourseEnrolledTitle => 'Enrolled students';
 
   @override
-  String get teacherCourseEnrolledSubtitle => 'Track students and learning progress';
+  String get teacherCourseEnrolledSubtitle =>
+      'Track students and learning progress';
 
   @override
-  String get teacherCourseOutlineWritable => 'Build each chapter, lesson and material for your course.';
+  String get teacherCourseOutlineWritable =>
+      'Build each chapter, lesson and material for your course.';
 
   @override
-  String get teacherCourseOutlineReadOnly => 'View existing chapters, lessons and content.';
+  String get teacherCourseOutlineReadOnly =>
+      'View existing chapters, lessons and content.';
 
   @override
   String get teacherReviewTitle => 'Review status';
@@ -10009,13 +10492,16 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherReviewPendingHint => 'The course is pending review. Withdraw the request if you need to edit.';
+  String get teacherReviewPendingHint =>
+      'The course is pending review. Withdraw the request if you need to edit.';
 
   @override
-  String get teacherReviewArchivedHint => 'The course is archived; content is read-only.';
+  String get teacherReviewArchivedHint =>
+      'The course is archived; content is read-only.';
 
   @override
-  String get teacherReviewDraftHint => 'Complete the details and curriculum before submitting. The course is published only after approval.';
+  String get teacherReviewDraftHint =>
+      'Complete the details and curriculum before submitting. The course is published only after approval.';
 
   @override
   String get teacherProcessing => 'Processing…';
@@ -10112,7 +10598,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherScheduleEmptyDay => 'No matching teaching sessions on this day.';
+  String get teacherScheduleEmptyDay =>
+      'No matching teaching sessions on this day.';
 
   @override
   String get parentScheduleTimetableCategory => 'TIMETABLE';
@@ -10157,7 +10644,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentSessionNotStartedTitle => 'Session hasn\'t started yet';
 
   @override
-  String get parentSessionNotStartedBody => 'In-class results and teacher comments will appear after the session ends.';
+  String get parentSessionNotStartedBody =>
+      'In-class results and teacher comments will appear after the session ends.';
 
   @override
   String get parentScheduleToday => 'TODAY';
@@ -10166,17 +10654,33 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentScheduleTomorrow => 'TOMORROW';
 
   @override
-  String parentScheduleDateGroupTitle(String prefix, int day, int month, int year) {
+  String parentScheduleDateGroupTitle(
+    String prefix,
+    int day,
+    int month,
+    int year,
+  ) {
     return '• $prefix, $month/$day/$year';
   }
 
   @override
-  String parentCalendarWeekSameMonth(int week, int startDay, int endDay, int month) {
+  String parentCalendarWeekSameMonth(
+    int week,
+    int startDay,
+    int endDay,
+    int month,
+  ) {
     return 'Week $week · $startDay - $endDay Month $month';
   }
 
   @override
-  String parentCalendarWeekCrossMonth(int week, int startDay, int startMonth, int endDay, int endMonth) {
+  String parentCalendarWeekCrossMonth(
+    int week,
+    int startDay,
+    int startMonth,
+    int endDay,
+    int endMonth,
+  ) {
     return 'Week $week · $startDay/$startMonth - $endDay/$endMonth';
   }
 
@@ -10215,10 +10719,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentSessionPrepHeader => 'PREPARE BEFORE THE SESSION';
 
   @override
-  String get parentSessionNoMaterials => 'Attachments: No materials for this session yet.';
+  String get parentSessionNoMaterials =>
+      'Attachments: No materials for this session yet.';
 
   @override
-  String get parentSessionNoPrepTasks => 'Preparation tasks: No specific requirements for this session.';
+  String get parentSessionNoPrepTasks =>
+      'Preparation tasks: No specific requirements for this session.';
 
   @override
   String get parentSessionDownload => 'Download';
@@ -10230,13 +10736,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentSessionRecordingFallbackTitle => 'Session recording';
 
   @override
-  String get parentSessionRecordingQuality => '1080p video · Stored for 30 days in the profile';
+  String get parentSessionRecordingQuality =>
+      '1080p video · Stored for 30 days in the profile';
 
   @override
   String get parentSessionNoRecording => 'No recording for this session yet.';
 
   @override
-  String get parentSessionNoGuidance => 'Support tips: No special notes from the teacher yet.';
+  String get parentSessionNoGuidance =>
+      'Support tips: No special notes from the teacher yet.';
 
   @override
   String get parentSessionGuidanceTitle => 'Tips for supporting your child';
@@ -10261,7 +10769,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentReminderPushOption => 'Send a notification to your child\'s device';
+  String get parentReminderPushOption =>
+      'Send a notification to your child\'s device';
 
   @override
   String get parentReminderCopyOption => 'Copy message to send via Zalo / SMS';
@@ -10286,10 +10795,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentAbsenceLateArrival => 'Report late arrival';
 
   @override
-  String get parentAbsenceReasonHint => 'Enter a reason for the teacher (sick, busy...)';
+  String get parentAbsenceReasonHint =>
+      'Enter a reason for the teacher (sick, busy...)';
 
   @override
-  String get parentTeacherChatSheetBody => 'Send a direct message to the teacher in charge of the session.';
+  String get parentTeacherChatSheetBody =>
+      'Send a direct message to the teacher in charge of the session.';
 
   @override
   String get parentFeedbackSheetTitle => 'RATE SESSION';
@@ -10314,10 +10825,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentSessionStatusRescheduled => 'Rescheduled';
 
   @override
-  String get parentSessionCancelledByCenter => 'The session was cancelled as planned by the center.';
+  String get parentSessionCancelledByCenter =>
+      'The session was cancelled as planned by the center.';
 
   @override
-  String get parentSessionRescheduledFallback => 'The session has been rescheduled.';
+  String get parentSessionRescheduledFallback =>
+      'The session has been rescheduled.';
 
   @override
   String get parentSessionNoLessonContent => 'Lesson content not updated yet';
@@ -10356,7 +10869,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentQuizViewDetails => 'View your child\'s work in detail';
 
   @override
-  String get parentTeacherCommentPending => 'The teacher is finishing the session comments.';
+  String get parentTeacherCommentPending =>
+      'The teacher is finishing the session comments.';
 
   @override
   String get parentTeacherFeedbackHeader => 'TEACHER EVALUATION & COMMENTS';
@@ -10381,13 +10895,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeworkLabel => 'Homework:';
 
   @override
-  String get parentViewInsightsTrend => 'View learning trend analysis (Insights) ->';
+  String get parentViewInsightsTrend =>
+      'View learning trend analysis (Insights) ->';
 
   @override
   String get teacherScheduleCheckRange => 'Check the end time and date range.';
 
   @override
-  String get teacherScheduleReadOnly => 'This class is read-only or you don\'t have permission to edit the schedule.';
+  String get teacherScheduleReadOnly =>
+      'This class is read-only or you don\'t have permission to edit the schedule.';
 
   @override
   String get teacherScheduleUnsavedTitle => 'Unsaved schedule';
@@ -10402,7 +10918,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherScheduleDiscard => 'Discard changes';
 
   @override
-  String get teacherScheduleGenerateTitle => 'Generate sessions from recurring schedule';
+  String get teacherScheduleGenerateTitle =>
+      'Generate sessions from recurring schedule';
 
   @override
   String get teacherScheduleRecurringTitle => 'Recurring teaching schedule';
@@ -10484,7 +11001,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentAllCoursesStatTotal => 'Total';
 
   @override
-  String get studentAllCoursesSearchHint => 'Search by course or instructor name...';
+  String get studentAllCoursesSearchHint =>
+      'Search by course or instructor name...';
 
   @override
   String studentAllCoursesFilterAll(int count) {
@@ -10505,13 +11023,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCoursesNoMatchTitle => 'No matching courses found';
 
   @override
-  String get studentAllCoursesNoMatchSubtitle => 'Try changing the keyword or status filter.';
+  String get studentAllCoursesNoMatchSubtitle =>
+      'Try changing the keyword or status filter.';
 
   @override
   String get studentAllCoursesEmptyTitle => 'No courses yet';
 
   @override
-  String get studentAllCoursesEmptySubtitle => 'You haven\'t enrolled in any courses. Explore the course library to start your learning journey!';
+  String get studentAllCoursesEmptySubtitle =>
+      'You haven\'t enrolled in any courses. Explore the course library to start your learning journey!';
 
   @override
   String get studentExploreSortPopular => 'Most popular';
@@ -10538,7 +11058,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentExploreLoadError => 'Unable to load courses';
 
   @override
-  String get studentExploreSearchHint => 'Search courses, instructors, skills...';
+  String get studentExploreSearchHint =>
+      'Search courses, instructors, skills...';
 
   @override
   String get studentExploreFeaturedBadge => 'FEATURED COURSE';
@@ -10555,7 +11076,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentExploreNoMatchSubtitle => 'Try another keyword or remove some of the current filters.';
+  String get studentExploreNoMatchSubtitle =>
+      'Try another keyword or remove some of the current filters.';
 
   @override
   String get studentExploreResetFilters => 'Reset filters';
@@ -10587,7 +11109,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherSessionDetailTitle => 'Session details';
 
   @override
-  String get teacherSessionProjectedSchedule => 'Planned schedule · session not created';
+  String get teacherSessionProjectedSchedule =>
+      'Planned schedule · session not created';
 
   @override
   String get teacherSessionContent => 'Session content';
@@ -10606,13 +11129,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherSessionNoReason => 'None';
 
   @override
-  String get teacherSessionArchived => 'This class is archived and is view-only.';
+  String get teacherSessionArchived =>
+      'This class is archived and is view-only.';
 
   @override
   String get teacherSessionAttendance => 'Attendance';
 
   @override
-  String get teacherSessionCreateForAttendance => 'Create session to take attendance';
+  String get teacherSessionCreateForAttendance =>
+      'Create session to take attendance';
 
   @override
   String get teacherSessionViewClass => 'View class and students';
@@ -10656,16 +11181,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAttendanceUnsavedTitle => 'Unsaved attendance';
 
   @override
-  String get teacherAttendanceUnsavedMessage => 'Save attendance before leaving the session?';
+  String get teacherAttendanceUnsavedMessage =>
+      'Save attendance before leaving the session?';
 
   @override
   String get teacherAttendanceSaveAndBack => 'Save and go back';
 
   @override
-  String get teacherAttendanceOverwriteTitle => 'Overwrite selected attendance?';
+  String get teacherAttendanceOverwriteTitle =>
+      'Overwrite selected attendance?';
 
   @override
-  String get teacherAttendanceOverwriteMessage => 'Marked statuses will change to Present. Changes are only recorded when you tap Save.';
+  String get teacherAttendanceOverwriteMessage =>
+      'Marked statuses will change to Present. Changes are only recorded when you tap Save.';
 
   @override
   String get teacherAttendanceMarkAll => 'Mark all';
@@ -10682,7 +11210,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAttendanceApply => 'Apply';
 
   @override
-  String get teacherAttendanceSelectStatusFirst => 'Select a status before adding a note.';
+  String get teacherAttendanceSelectStatusFirst =>
+      'Select a status before adding a note.';
 
   @override
   String teacherAttendanceSummary(int students, int marked) {
@@ -10728,10 +11257,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLearningInsightsCardTitle => 'Insights / Analysis';
 
   @override
-  String get parentLearningInsightsCardSubtitle => 'Learning trends, skills & highlights';
+  String get parentLearningInsightsCardSubtitle =>
+      'Learning trends, skills & highlights';
 
   @override
-  String get parentLearningInsightsCardEmpty => 'No new comments or analysis this week';
+  String get parentLearningInsightsCardEmpty =>
+      'No new comments or analysis this week';
 
   @override
   String parentLearningNewInsights(int count) {
@@ -10786,7 +11317,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentInsightsSubjectTeacher => 'Subject teacher';
 
   @override
-  String get parentInsightsDiscussTopic => 'What would you like to discuss with the teacher?';
+  String get parentInsightsDiscussTopic =>
+      'What would you like to discuss with the teacher?';
 
   @override
   String get parentInsightsEvidenceTitle => 'Quantitative evidence';
@@ -10876,7 +11408,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedSkillSubtitle => 'Based on learning skill analysis';
+  String get parentRecommendedSkillSubtitle =>
+      'Based on learning skill analysis';
 
   @override
   String parentRecommendedListHeader(String name, int count) {
@@ -10884,7 +11417,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedFooter => '© 40Study Mobile · Active & Personalized Learning';
+  String get parentRecommendedFooter =>
+      '© 40Study Mobile · Active & Personalized Learning';
 
   @override
   String parentRecommendedOnTrack(String name) {
@@ -10892,7 +11426,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedNoSupplementary => 'No supplementary topics needed in this category.';
+  String get parentRecommendedNoSupplementary =>
+      'No supplementary topics needed in this category.';
 
   @override
   String get parentAiAdvisorTitle => 'AI & TEACHER ADVISOR';
@@ -10908,7 +11443,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentConsultationBody => 'Book a 1–1 session with an academic advisor to fit the school timetable.';
+  String get parentConsultationBody =>
+      'Book a 1–1 session with an academic advisor to fit the school timetable.';
 
   @override
   String parentRecommendedFilterBestMatch(String name) {
@@ -11044,10 +11580,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAdvancedTitle => 'Teaching tools';
 
   @override
-  String get teacherAdvancedIntro => 'Choose tools for your sessions and content.';
+  String get teacherAdvancedIntro =>
+      'Choose tools for your sessions and content.';
 
   @override
-  String get teacherAdvancedIntroClass => 'Tools for the class you\'re viewing.';
+  String get teacherAdvancedIntroClass =>
+      'Tools for the class you\'re viewing.';
 
   @override
   String get teacherAdvancedTeachingSection => 'Teaching and communication';
@@ -11068,7 +11606,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAdvancedDiscussionsTitle => 'Discussions & Q&A';
 
   @override
-  String get teacherAdvancedDiscussionsSubtitle => 'Questions and learning discussions';
+  String get teacherAdvancedDiscussionsSubtitle =>
+      'Questions and learning discussions';
 
   @override
   String get teacherAdvancedMaterialsSection => 'Personal materials';
@@ -11077,19 +11616,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAdvancedVideoTitle => 'Lecture videos';
 
   @override
-  String get teacherAdvancedVideoSubtitle => 'Upload videos and resume unfinished sessions';
+  String get teacherAdvancedVideoSubtitle =>
+      'Upload videos and resume unfinished sessions';
 
   @override
   String get teacherAdvancedContestsTitle => 'My contests';
 
   @override
-  String get teacherAdvancedContestsSubtitle => 'Create contests from question sets and submit for review';
+  String get teacherAdvancedContestsSubtitle =>
+      'Create contests from question sets and submit for review';
 
   @override
   String get teacherContestsCreate => 'Create contest';
 
   @override
-  String get teacherContestsEmpty => 'No contests yet. Create one from your question sets.';
+  String get teacherContestsEmpty =>
+      'No contests yet. Create one from your question sets.';
 
   @override
   String teacherContestsSubtitle(String status, int count) {
@@ -11120,7 +11662,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherMessagesEmptyTitle => 'Start a conversation';
 
   @override
-  String get teacherMessagesEmptyMessage => 'Choose a student in a class or course to discuss lessons.';
+  String get teacherMessagesEmptyMessage =>
+      'Choose a student in a class or course to discuss lessons.';
 
   @override
   String get teacherMessagesChooseStudent => 'Choose student';
@@ -11141,7 +11684,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContestDeleteMessage => 'This contest will be deleted.';
 
   @override
-  String get teacherContestSubmitMessage => 'After submitting, the content will be locked during review.';
+  String get teacherContestSubmitMessage =>
+      'After submitting, the content will be locked during review.';
 
   @override
   String get teacherContestDetailTitle => 'Contest details';
@@ -11187,7 +11731,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get teacherContestEditorTimeInvalid => 'Choose a question set and a time window long enough for the duration.';
+  String get teacherContestEditorTimeInvalid =>
+      'Choose a question set and a time window long enough for the duration.';
 
   @override
   String get teacherContestEditTitle => 'Edit contest';
@@ -11228,13 +11773,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContestSaveDraft => 'Save draft';
 
   @override
-  String get studentQuizResultReviewLoadFailed => 'Unable to load attempt details';
+  String get studentQuizResultReviewLoadFailed =>
+      'Unable to load attempt details';
 
   @override
-  String get studentQuizResultReviewError => 'An error occurred while loading the attempt';
+  String get studentQuizResultReviewError =>
+      'An error occurred while loading the attempt';
 
   @override
-  String get studentQuizResultShareSnack => 'Academic transcript snapshot created for sharing!';
+  String get studentQuizResultShareSnack =>
+      'Academic transcript snapshot created for sharing!';
 
   @override
   String get studentQuizResultTitle => 'Quiz result';
@@ -11255,7 +11803,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentQuizResultEmptyCorrect => 'No correct answers';
 
   @override
-  String get studentQuizResultEmptyWrong => 'Great! You didn\'t get any question wrong 🎉';
+  String get studentQuizResultEmptyWrong =>
+      'Great! You didn\'t get any question wrong 🎉';
 
   @override
   String get studentQuizResultEmptyAll => 'No questions in the list';
@@ -11286,7 +11835,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCourseIntroTitle => 'Course introduction';
 
   @override
-  String get studentCourseIntroFallback => 'This course helps you master essential knowledge and skills.';
+  String get studentCourseIntroFallback =>
+      'This course helps you master essential knowledge and skills.';
 
   @override
   String get studentCourseStatLessons => 'Lessons';
@@ -11310,7 +11860,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCourseCertificateTitle => 'Course completion certificate';
 
   @override
-  String get studentCourseCertificateDesc => 'You\'ve completed every lesson and are eligible for the completion certificate.';
+  String get studentCourseCertificateDesc =>
+      'You\'ve completed every lesson and are eligible for the completion certificate.';
 
   @override
   String studentCourseContentSummary(int lessons, int sections) {
@@ -11405,7 +11956,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentQuizMultiSelectTag => 'Multi-select';
 
   @override
-  String get studentQuizMultiSelectNote => '• Question with more than one correct answer';
+  String get studentQuizMultiSelectNote =>
+      '• Question with more than one correct answer';
 
   @override
   String get studentQuizReviewYouChoseCorrect => 'You chose correctly';
@@ -11432,34 +11984,42 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentQuizStampNeedsWork => '⚑ NEEDS MORE STUDY';
 
   @override
-  String get studentQuizFeedbackPerfectTitle => 'A perfect 100%! Flawless mastery';
+  String get studentQuizFeedbackPerfectTitle =>
+      'A perfect 100%! Flawless mastery';
 
   @override
-  String get studentQuizFeedbackPerfectDesc => 'You\'ve fully mastered all the in-depth knowledge of this module.';
+  String get studentQuizFeedbackPerfectDesc =>
+      'You\'ve fully mastered all the in-depth knowledge of this module.';
 
   @override
-  String get studentQuizFeedbackExcellentTitle => 'Excellent! Very solid knowledge';
+  String get studentQuizFeedbackExcellentTitle =>
+      'Excellent! Very solid knowledge';
 
   @override
-  String get studentQuizFeedbackExcellentDesc => 'You show outstanding academic thinking and are ready for the next lesson.';
+  String get studentQuizFeedbackExcellentDesc =>
+      'You show outstanding academic thinking and are ready for the next lesson.';
 
   @override
-  String get studentQuizFeedbackPassedTitle => 'Congratulations, you passed! 👏';
+  String get studentQuizFeedbackPassedTitle =>
+      'Congratulations, you passed! 👏';
 
   @override
-  String get studentQuizFeedbackPassedDesc => 'You\'ve met the academic standard for this lesson\'s fundamentals.';
+  String get studentQuizFeedbackPassedDesc =>
+      'You\'ve met the academic standard for this lesson\'s fundamentals.';
 
   @override
   String get studentQuizFeedbackAlmostTitle => 'Just a little more effort!';
 
   @override
-  String get studentQuizFeedbackAlmostDesc => 'You\'re just short of 70%. Review the wrong answers and try again.';
+  String get studentQuizFeedbackAlmostDesc =>
+      'You\'re just short of 70%. Review the wrong answers and try again.';
 
   @override
   String get studentQuizFeedbackFailedTitle => 'Below the academic requirement';
 
   @override
-  String get studentQuizFeedbackFailedDesc => 'Take a few minutes to review the lecture before retaking.';
+  String get studentQuizFeedbackFailedDesc =>
+      'Take a few minutes to review the lecture before retaking.';
 
   @override
   String studentQuizPassRate(int percent) {
@@ -11485,7 +12045,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentQuizNextUnlocked => 'NEXT LESSON UNLOCKED';
 
   @override
-  String get studentQuizNextUnlockedDesc => 'Ready to move on to the next lesson in your path';
+  String get studentQuizNextUnlockedDesc =>
+      'Ready to move on to the next lesson in your path';
 
   @override
   String get studentQuizNextLocked => 'NEXT LESSON LOCKED (NEED ≥ 70%)';
@@ -11540,7 +12101,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentQuizCannotLoad => 'Unable to load quiz';
 
   @override
-  String get studentQuizAttemptLimitNote => 'Each quiz is limited to 5 attempts';
+  String get studentQuizAttemptLimitNote =>
+      'Each quiz is limited to 5 attempts';
 
   @override
   String get studentQuizFilterTotal => 'Total';
@@ -11566,7 +12128,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentQuizMarkReview => 'Review';
 
   @override
-  String get studentQuizMultiSelectHint => 'You can choose more than one correct answer';
+  String get studentQuizMultiSelectHint =>
+      'You can choose more than one correct answer';
 
   @override
   String get studentQuizPaceDefault => '~20s/question';
@@ -11640,10 +12203,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContactEmpty => 'No students to contact yet.';
 
   @override
-  String get teacherConversationOffline => 'Not connected live. You can reload messages.';
+  String get teacherConversationOffline =>
+      'Not connected live. You can reload messages.';
 
   @override
-  String get teacherConversationBlocked => 'This conversation is blocked. Messages can\'t be sent.';
+  String get teacherConversationBlocked =>
+      'This conversation is blocked. Messages can\'t be sent.';
 
   @override
   String get teacherConversationAttachment => '[Attachment]';
@@ -11674,7 +12239,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsCoachTipBody => 'Praising specific effort instead of focusing only on scores helps your child gain confidence in essays and build lasting self-study habits.';
+  String get parentInsightsCoachTipBody =>
+      'Praising specific effort instead of focusing only on scores helps your child gain confidence in essays and build lasting self-study habits.';
 
   @override
   String parentInsightsWeeklyReportDone(int week) {
@@ -11687,7 +12253,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentProfileManageChildrenSubtitle => 'View and link child profiles';
+  String get parentProfileManageChildrenSubtitle =>
+      'View and link child profiles';
 
   @override
   String get parentChildBasicInfo => 'Basic information';
@@ -11702,7 +12269,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentChildrenEmptyTitle => 'No child profiles yet';
 
   @override
-  String get parentChildrenEmptyBody => 'Link a child profile to track learning progress';
+  String get parentChildrenEmptyBody =>
+      'Link a child profile to track learning progress';
 
   @override
   String get parentScopeNotLinked => 'No child account linked';
@@ -11714,7 +12282,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentScopeEmptyTitle => 'No child accounts linked yet';
 
   @override
-  String get parentScopeEmptyBody => 'No child accounts are linked to this phone number/email.';
+  String get parentScopeEmptyBody =>
+      'No child accounts are linked to this phone number/email.';
 
   @override
   String get parentScopeLinkChildAccount => 'Link child account';
@@ -11738,7 +12307,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentSessionSheetFormatRoom => 'Format / Room';
 
   @override
-  String get parentSessionSheetPrepNote => 'Parents, please remind your child to prepare materials before class.';
+  String get parentSessionSheetPrepNote =>
+      'Parents, please remind your child to prepare materials before class.';
 
   @override
   String get teacherDiscussionCreateTitle => 'Create discussion';
@@ -11750,7 +12320,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherDiscussionContentLabel => 'Content';
 
   @override
-  String get teacherDiscussionInvalid => 'Enter a title of at least 3 characters and some content.';
+  String get teacherDiscussionInvalid =>
+      'Enter a title of at least 3 characters and some content.';
 
   @override
   String get teacherDiscussionPosting => 'Posting…';
@@ -11765,7 +12336,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherDiscussionEmptyTitle => 'Discuss lessons together';
 
   @override
-  String get teacherDiscussionEmptyMessage => 'Ask questions and share learning tips with the community.';
+  String get teacherDiscussionEmptyMessage =>
+      'Ask questions and share learning tips with the community.';
 
   @override
   String teacherDiscussionReplies(String author, int count) {
@@ -11794,7 +12366,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherVideoTitle => 'Upload lecture video';
 
   @override
-  String get teacherVideoIntro => 'Videos belong to personal courses. Interrupted sessions can be resumed with the exact original file.';
+  String get teacherVideoIntro =>
+      'Videos belong to personal courses. Interrupted sessions can be resumed with the exact original file.';
 
   @override
   String get teacherVideoCourseLabel => 'Course';
@@ -11811,10 +12384,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherVideoReady => 'The video is ready.';
 
   @override
-  String get teacherVideoFailed => 'Video processing failed. You can request reprocessing.';
+  String get teacherVideoFailed =>
+      'Video processing failed. You can request reprocessing.';
 
   @override
-  String get teacherVideoProcessing => 'Upload complete; the server is processing it. It can only be played once processing finishes.';
+  String get teacherVideoProcessing =>
+      'Upload complete; the server is processing it. It can only be played once processing finishes.';
 
   @override
   String get teacherVideoCheckStatus => 'Check processing';
@@ -11853,10 +12428,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherLiveClassLabel => 'Class';
 
   @override
-  String get teacherLiveCreateNote => 'The room is created in waiting status. It only starts when you\'re ready.';
+  String get teacherLiveCreateNote =>
+      'The room is created in waiting status. It only starts when you\'re ready.';
 
   @override
-  String get teacherLiveCreateInvalid => 'Enter a name of at least 3 characters and choose a class.';
+  String get teacherLiveCreateInvalid =>
+      'Enter a name of at least 3 characters and choose a class.';
 
   @override
   String get teacherLiveCreating => 'Creating…';
@@ -11868,7 +12445,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherLiveEmptyTitle => 'No online sessions on this page';
 
   @override
-  String get teacherLiveEmptyMessage => 'Create a room for your class or view the other pages.';
+  String get teacherLiveEmptyMessage =>
+      'Create a room for your class or view the other pages.';
 
   @override
   String get teacherLiveStatusLive => 'In progress';
@@ -11895,7 +12473,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherLiveEndMessage => 'All participants will leave the room.';
 
   @override
-  String get teacherLiveDeleteMessage => 'The classroom that hasn\'t started will be deleted.';
+  String get teacherLiveDeleteMessage =>
+      'The classroom that hasn\'t started will be deleted.';
 
   @override
   String get teacherLiveJoinMissing => 'Classroom details weren\'t received.';
@@ -11941,13 +12520,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherLiveTabWhiteboard => 'Whiteboard';
 
   @override
-  String get teacherLiveReconnectingKeepOpen => 'Reconnecting. Please keep the screen open.';
+  String get teacherLiveReconnectingKeepOpen =>
+      'Reconnecting. Please keep the screen open.';
 
   @override
   String get teacherLiveConnecting => 'Connecting…';
 
   @override
-  String get teacherLiveMediaOffNote => 'Camera and microphone are off by default. Turn them on after joining.';
+  String get teacherLiveMediaOffNote =>
+      'Camera and microphone are off by default. Turn them on after joining.';
 
   @override
   String get teacherLiveReconnecting => 'Reconnecting…';
@@ -12004,7 +12585,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherLiveChatHint => 'Message the class…';
 
   @override
-  String get teacherBoardConflict => 'The board was changed by someone else. Reload before drawing again.';
+  String get teacherBoardConflict =>
+      'The board was changed by someone else. Reload before drawing again.';
 
   @override
   String get teacherBoardLocked => 'Student drawing is locked.';
@@ -12025,25 +12607,31 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherBoardUnsaved => 'There are unsaved strokes.';
 
   @override
-  String get teacherBoardNote => 'Freehand strokes are shown in the app. Other content types are kept when saving.';
+  String get teacherBoardNote =>
+      'Freehand strokes are shown in the app. Other content types are kept when saving.';
 
   @override
-  String get parentLoadErrorTimeout => 'Connection timed out. Please check your network and try again.';
+  String get parentLoadErrorTimeout =>
+      'Connection timed out. Please check your network and try again.';
 
   @override
-  String get parentLoadErrorGeneric => 'Something went wrong. Please try again.';
+  String get parentLoadErrorGeneric =>
+      'Something went wrong. Please try again.';
 
   @override
-  String get parentLoadErrorNetwork => 'Unable to connect to the server. Please check your network.';
+  String get parentLoadErrorNetwork =>
+      'Unable to connect to the server. Please check your network.';
 
   @override
-  String get parentLoadErrorUnauthorized => 'Your session has expired. Please sign in again.';
+  String get parentLoadErrorUnauthorized =>
+      'Your session has expired. Please sign in again.';
 
   @override
   String get parentLoadErrorHomeUnknown => 'Unable to load data right now.';
 
   @override
-  String get parentLoadErrorScheduleUnknown => 'Unable to load the schedule. Please tap \"Try again\".';
+  String get parentLoadErrorScheduleUnknown =>
+      'Unable to load the schedule. Please tap \"Try again\".';
 
   @override
   String parentManageChildrenError(String error) {
@@ -12075,7 +12663,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentNotifEmptyTitle => 'No notifications';
 
   @override
-  String get studentNotifEmptySubtitle => 'You\'ll be notified when there are new updates on courses, assignments or events.';
+  String get studentNotifEmptySubtitle =>
+      'You\'ll be notified when there are new updates on courses, assignments or events.';
 
   @override
   String get studentNotifLoadError => 'Unable to load notifications';
@@ -12090,13 +12679,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentFamilyLinkedParentsTitle => 'Linked parents';
 
   @override
-  String get studentFamilyNoLinkedParents => 'No parents are linked with you yet.';
+  String get studentFamilyNoLinkedParents =>
+      'No parents are linked with you yet.';
 
   @override
   String get studentFamilyEmptyTitle => 'No links yet';
 
   @override
-  String get studentFamilyEmptySubtitle => 'Parents can send a link request from their app to follow your learning progress.';
+  String get studentFamilyEmptySubtitle =>
+      'Parents can send a link request from their app to follow your learning progress.';
 
   @override
   String get studentFamilyUnlinkConfirmTitle => 'Unlink?';
@@ -12149,7 +12740,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentSessionAttendanceNotOpened => 'Attendance not open yet\n(Opens 10 min before class)';
+  String get parentSessionAttendanceNotOpened =>
+      'Attendance not open yet\n(Opens 10 min before class)';
 
   @override
   String get teacherScheduleMonday => 'Monday';
@@ -12216,25 +12808,31 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentMsgAttachTooLarge => 'The file is larger than 4 MB.';
 
   @override
-  String get studentMsgAttachTypeNotAllowed => 'Unsupported file type. You can send images, PDF, Word, Excel, PowerPoint, ZIP or TXT.';
+  String get studentMsgAttachTypeNotAllowed =>
+      'Unsupported file type. You can send images, PDF, Word, Excel, PowerPoint, ZIP or TXT.';
 
   @override
   String get studentMsgAttachUnreadable => 'Could not read the selected file.';
 
   @override
-  String get studentMsgAttachGone => 'The attachment is no longer available. Please choose it again.';
+  String get studentMsgAttachGone =>
+      'The attachment is no longer available. Please choose it again.';
 
   @override
-  String get studentMsgAttachUsed => 'This file was already sent. Please choose it again.';
+  String get studentMsgAttachUsed =>
+      'This file was already sent. Please choose it again.';
 
   @override
-  String get studentMsgAttachTooMany => 'You can send up to 10 files per message.';
+  String get studentMsgAttachTooMany =>
+      'You can send up to 10 files per message.';
 
   @override
-  String get studentMsgAttachUnavailable => 'Attachments are temporarily unavailable.';
+  String get studentMsgAttachUnavailable =>
+      'Attachments are temporarily unavailable.';
 
   @override
-  String get studentMsgAttachOpenFailed => 'Could not open the file. Please try again.';
+  String get studentMsgAttachOpenFailed =>
+      'Could not open the file. Please try again.';
 
   @override
   String get studentMsgPreviewImage => '[Photo]';
@@ -12246,7 +12844,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveErrorCancelled => 'This class has been cancelled.';
 
   @override
-  String get studentQuizLockedByContest => 'This quiz is being used in a contest. Please take it from the Contests section.';
+  String get studentQuizLockedByContest =>
+      'This quiz is being used in a contest. Please take it from the Contests section.';
 
   @override
   String get courseDeliverySelfPaced => 'Self-paced';
@@ -12258,43 +12857,54 @@ class AppLocalizationsUk extends AppLocalizations {
   String get courseNoOpenClassHeadline => 'No open class yet';
 
   @override
-  String get courseNoOpenClassSubtitle => 'This class-based course has no class with open seats yet.';
+  String get courseNoOpenClassSubtitle =>
+      'This class-based course has no class with open seats yet.';
 
   @override
-  String get courseEnrollNoOpenClass => 'This course has no open class yet. Turn on \"Notify me when a class opens\" to get notified.';
+  String get courseEnrollNoOpenClass =>
+      'This course has no open class yet. Turn on \"Notify me when a class opens\" to get notified.';
 
   @override
   String get courseIntakeNotifyTitle => 'Notify me when a class opens';
 
   @override
-  String get courseIntakeSubscribed => 'You will be notified when a class opens';
+  String get courseIntakeSubscribed =>
+      'You will be notified when a class opens';
 
   @override
-  String get courseIntakeUnsubscribed => 'Class opening notifications turned off';
+  String get courseIntakeUnsubscribed =>
+      'Class opening notifications turned off';
 
   @override
-  String get courseIntakeHasOpenClass => 'A class is now open, you can enroll now';
+  String get courseIntakeHasOpenClass =>
+      'A class is now open, you can enroll now';
 
   @override
-  String get courseIntakeAlreadyEnrolled => 'You are already enrolled in this course';
+  String get courseIntakeAlreadyEnrolled =>
+      'You are already enrolled in this course';
 
   @override
   String get courseIntakeNotCohort => 'This course is not class-based';
 
   @override
-  String get courseIntakeCourseUnavailable => 'This course is no longer available';
+  String get courseIntakeCourseUnavailable =>
+      'This course is no longer available';
 
   @override
-  String get courseIntakeUpdateFailed => 'Couldn\'t update class opening notifications, please try again';
+  String get courseIntakeUpdateFailed =>
+      'Couldn\'t update class opening notifications, please try again';
 
   @override
-  String get courseIntakeLoadFailed => 'Couldn\'t load class opening notification status';
+  String get courseIntakeLoadFailed =>
+      'Couldn\'t load class opening notification status';
 
   @override
-  String get certificatePdfPreparing => 'The certificate PDF is being prepared, please try again in a few minutes';
+  String get certificatePdfPreparing =>
+      'The certificate PDF is being prepared, please try again in a few minutes';
 
   @override
-  String get certificatePdfLoadFailed => 'Couldn\'t get the certificate file, please try again';
+  String get certificatePdfLoadFailed =>
+      'Couldn\'t get the certificate file, please try again';
 
   @override
   String get studentGroupCancelRequest => 'Cancel request';
@@ -12311,7 +12921,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentGroupRequestCancelledToast => 'Join request cancelled';
 
   @override
-  String get studentGroupErrorRequestNotFound => 'This join request no longer exists.';
+  String get studentGroupErrorRequestNotFound =>
+      'This join request no longer exists.';
 
   @override
   String get studentGroupErrorMemberNotBanned => 'This person is not banned.';
@@ -12320,13 +12931,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentReviewOwnCourse => 'You cannot review your own course.';
 
   @override
-  String get studentReviewNeedEnrollment => 'You need to enroll in this course to review it.';
+  String get studentReviewNeedEnrollment =>
+      'You need to enroll in this course to review it.';
 
   @override
   String get studentSearchLoadMore => 'Load more results';
 
   @override
-  String get studentSearchKeywordInvalid => 'Keywords must be 1 to 100 characters.';
+  String get studentSearchKeywordInvalid =>
+      'Keywords must be 1 to 100 characters.';
 
   @override
   String get studentSearchPartialFailed => 'Some results could not be loaded.';
@@ -12337,7 +12950,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get studentInstructorReviewsEmpty => 'This instructor has no reviews yet.';
+  String get studentInstructorReviewsEmpty =>
+      'This instructor has no reviews yet.';
 
   @override
   String get studentInstructorReviewsLoadFailed => 'Could not load reviews.';
@@ -12384,16 +12998,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsNotifPromotions => 'Promotions';
 
   @override
-  String get settingsNotifAchievements => 'Achievements, certificates and points';
+  String get settingsNotifAchievements =>
+      'Achievements, certificates and points';
 
   @override
   String get settingsNotifStreakReminders => 'Streak reminders';
 
   @override
-  String get settingsNotifNote => 'Turning an item off stops instant alerts for it, but those notifications still appear in your notification list. Account, payment, security and schedule reminder notifications are always sent.';
+  String get settingsNotifNote =>
+      'Turning an item off stops instant alerts for it, but those notifications still appear in your notification list. Account, payment, security and schedule reminder notifications are always sent.';
 
   @override
-  String get settingsNotifSaveFailed => 'Couldn\'t save notification settings. The previous value was restored.';
+  String get settingsNotifSaveFailed =>
+      'Couldn\'t save notification settings. The previous value was restored.';
 
   @override
   String settingsNotifLoadFailed(String reason) {
@@ -12416,7 +13033,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentLiveRecordingFailed => 'Recording failed';
 
   @override
-  String get studentLiveRecordingUnavailable => 'This recording can\'t be played right now.';
+  String get studentLiveRecordingUnavailable =>
+      'This recording can\'t be played right now.';
 
   @override
   String studentLiveRecordingItem(String time) {
@@ -12706,7 +13324,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPayEmptyTitle => 'No orders yet';
 
   @override
-  String get parentPayEmptyText => 'Orders your child creates will appear here.';
+  String get parentPayEmptyText =>
+      'Orders your child creates will appear here.';
 
   @override
   String get parentPayDeniedTitle => 'No permission yet';
@@ -12726,10 +13345,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPayCourses => 'Courses';
 
   @override
-  String get parentPayTransferNote => 'Already transferred? Don\'t transfer again.';
+  String get parentPayTransferNote =>
+      'Already transferred? Don\'t transfer again.';
 
   @override
-  String get parentPayLateNote => 'Payment received after the deadline, it will be refunded.';
+  String get parentPayLateNote =>
+      'Payment received after the deadline, it will be refunded.';
 
   @override
   String parentPayAmountButton(String amount) {
@@ -12774,7 +13395,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentPayQrExhausted => 'No transfer yet. We keep reconciling in the background.';
+  String get parentPayQrExhausted =>
+      'No transfer yet. We keep reconciling in the background.';
 
   @override
   String get parentPayQrAccount => 'Account no.';
@@ -12808,7 +13430,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPayQrNotPayable => 'This order can no longer be paid.';
 
   @override
-  String get parentPayResultSuccessText => 'The course is now in your child\'s account.';
+  String get parentPayResultSuccessText =>
+      'The course is now in your child\'s account.';
 
   @override
   String get parentPayResultOrderCode => 'Order';
@@ -12826,7 +13449,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentPayResultErrorTitle => 'Couldn\'t check yet';
 
   @override
-  String get parentPayResultErrorText => 'Money you sent is safe. Try again in a few minutes.';
+  String get parentPayResultErrorText =>
+      'Money you sent is safe. Try again in a few minutes.';
 
   @override
   String get parentPayHistoryTitle => 'Transaction history';
@@ -12878,7 +13502,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeNoChildTitle => 'No child linked';
 
   @override
-  String get parentHomeNoChildBody => 'Link your child to follow their learning.';
+  String get parentHomeNoChildBody =>
+      'Link your child to follow their learning.';
 
   @override
   String get parentHomeNoChildAction => 'Link child';
@@ -12927,4 +13552,241 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentTeacherMessageShort => 'Message';
+
+  @override
+  String get parentLearnSectionClasses => 'Classes';
+
+  @override
+  String get parentLearnSectionHomework => 'Homework';
+
+  @override
+  String get parentLearnSectionCourses => 'Online courses';
+
+  @override
+  String get parentLearnSectionInsights => 'Insights';
+
+  @override
+  String get parentLearnSectionSuggestions => 'Suggestions';
+
+  @override
+  String get parentLearnSeeMore => 'See more';
+
+  @override
+  String get parentLearnViewSuggested => 'View suggested courses';
+
+  @override
+  String get parentLearnTabReport => 'Feedback';
+
+  @override
+  String get parentLearnTabWeekly => 'Weekly';
+
+  @override
+  String get parentLearnTabScores => 'Scores';
+
+  @override
+  String get parentLearnTabTime => 'Time';
+
+  @override
+  String parentLearnHomeworkToSubmit(int count) {
+    return '$count to submit';
+  }
+
+  @override
+  String get parentLearnStatSessions => 'sessions';
+
+  @override
+  String get parentLearnSectionSessions => 'Sessions';
+
+  @override
+  String get parentLearnFilterToSubmit => 'To submit';
+
+  @override
+  String get parentLearnDueLabel => 'Due';
+
+  @override
+  String get parentLearnSubmissionLabel => 'Submission';
+
+  @override
+  String get parentLearnSectionRequirements => 'Assignment';
+
+  @override
+  String get parentLearnSectionChildWork => 'Child\'s work';
+
+  @override
+  String get parentLearnRemindChild => 'Remind child';
+
+  @override
+  String get parentLearnStatAverage => 'avg. progress';
+
+  @override
+  String get parentLearnStatEnrolled => 'enrolled courses';
+
+  @override
+  String get parentLearnHomeroomNote => 'Homeroom teacher note';
+
+  @override
+  String get parentLearnRecommendedTitle => 'Suggested courses';
+
+  @override
+  String parentScheduleQuickAttendance(int rate) {
+    return 'Attendance $rate%';
+  }
+
+  @override
+  String get parentScheduleEmptyWeekTitle => 'No classes';
+
+  @override
+  String get parentScheduleEmptyWeekBody => 'No more classes this week.';
+
+  @override
+  String get parentSchedulePrevWeek => 'Previous week';
+
+  @override
+  String get parentScheduleNextWeek => 'Next week';
+
+  @override
+  String get parentScheduleDayToday => 'Today';
+
+  @override
+  String parentScheduleDayHeader(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String get parentSessionDetailTitle => 'Class session';
+
+  @override
+  String get parentSessionStatusUpcoming => 'Upcoming';
+
+  @override
+  String get parentSessionStatusLive => 'In progress';
+
+  @override
+  String get parentSessionStatusCancelled => 'Cancelled';
+
+  @override
+  String get parentSessionLeavePending => 'Leave pending';
+
+  @override
+  String get parentSessionLeaveApproved => 'Leave approved';
+
+  @override
+  String get parentSessionKvTime => 'Time';
+
+  @override
+  String get parentSessionKvRoom => 'Room';
+
+  @override
+  String get parentSessionKvTeacher => 'Teacher';
+
+  @override
+  String get parentSessionKvChild => 'Child';
+
+  @override
+  String get parentSessionKvQuiz => 'Quick quiz';
+
+  @override
+  String get parentSessionKvNote => 'Note';
+
+  @override
+  String get parentSessionContentTitle => 'Content';
+
+  @override
+  String get parentSessionCommentTitle => 'Teacher\'s comment';
+
+  @override
+  String get parentSessionRequestLeave => 'Request leave for this class';
+
+  @override
+  String get parentSessionViewRequest => 'View request';
+
+  @override
+  String parentSessionMessageNamed(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String get parentAttendanceSessionsUnit => 'sessions';
+
+  @override
+  String get parentAttendanceRateUnit => 'attendance';
+
+  @override
+  String get parentAttendanceNotExcused => 'No request sent';
+
+  @override
+  String get parentAttendanceRequestLate => 'Send a late request';
+
+  @override
+  String parentAttendanceSentRequests(int count) {
+    return 'Sent requests ($count)';
+  }
+
+  @override
+  String get parentAttendanceSentRequestsPlain => 'Sent requests';
+
+  @override
+  String parentAttendanceCellLabel(String status, String date) {
+    return '$status, $date';
+  }
+
+  @override
+  String get parentAbsenceListTitle => 'Absence requests';
+
+  @override
+  String get parentAbsenceFormSessionLabel => 'Class to miss';
+
+  @override
+  String get parentAbsenceFormNoteLabel => 'Note';
+
+  @override
+  String get parentAbsenceReasonSick => 'Sick';
+
+  @override
+  String get parentAbsenceReasonFamily => 'Family matters';
+
+  @override
+  String get parentAbsenceReasonExam => 'Exams';
+
+  @override
+  String get parentAbsenceReasonOther => 'Other';
+
+  @override
+  String get parentSearchHint => 'Search classes, homework, courses, orders';
+
+  @override
+  String get parentSearchRecent => 'Recent';
+
+  @override
+  String get parentSearchClearRecent => 'Clear';
+
+  @override
+  String get parentSearchClearQuery => 'Clear search';
+
+  @override
+  String get parentSearchFilterAll => 'All';
+
+  @override
+  String get parentSearchFilterClasses => 'Classes';
+
+  @override
+  String get parentSearchFilterHomework => 'Homework';
+
+  @override
+  String get parentSearchFilterCourses => 'Courses';
+
+  @override
+  String get parentSearchFilterOrders => 'Orders';
+
+  @override
+  String get parentSearchNoResults => 'No results';
+
+  @override
+  String get parentSearchLoadFailed => 'Couldn\'t load your children\'s data';
+
+  @override
+  String get parentSearchPartialFailed => 'Some data couldn\'t be loaded';
+
+  @override
+  String get parentSearchRetry => 'Try again';
 }

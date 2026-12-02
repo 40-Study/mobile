@@ -13550,4 +13550,241 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentTeacherMessageShort => 'Message';
+
+  @override
+  String get parentLearnSectionClasses => 'Classes';
+
+  @override
+  String get parentLearnSectionHomework => 'Homework';
+
+  @override
+  String get parentLearnSectionCourses => 'Online courses';
+
+  @override
+  String get parentLearnSectionInsights => 'Insights';
+
+  @override
+  String get parentLearnSectionSuggestions => 'Suggestions';
+
+  @override
+  String get parentLearnSeeMore => 'See more';
+
+  @override
+  String get parentLearnViewSuggested => 'View suggested courses';
+
+  @override
+  String get parentLearnTabReport => 'Feedback';
+
+  @override
+  String get parentLearnTabWeekly => 'Weekly';
+
+  @override
+  String get parentLearnTabScores => 'Scores';
+
+  @override
+  String get parentLearnTabTime => 'Time';
+
+  @override
+  String parentLearnHomeworkToSubmit(int count) {
+    return '$count to submit';
+  }
+
+  @override
+  String get parentLearnStatSessions => 'sessions';
+
+  @override
+  String get parentLearnSectionSessions => 'Sessions';
+
+  @override
+  String get parentLearnFilterToSubmit => 'To submit';
+
+  @override
+  String get parentLearnDueLabel => 'Due';
+
+  @override
+  String get parentLearnSubmissionLabel => 'Submission';
+
+  @override
+  String get parentLearnSectionRequirements => 'Assignment';
+
+  @override
+  String get parentLearnSectionChildWork => 'Child\'s work';
+
+  @override
+  String get parentLearnRemindChild => 'Remind child';
+
+  @override
+  String get parentLearnStatAverage => 'avg. progress';
+
+  @override
+  String get parentLearnStatEnrolled => 'enrolled courses';
+
+  @override
+  String get parentLearnHomeroomNote => 'Homeroom teacher note';
+
+  @override
+  String get parentLearnRecommendedTitle => 'Suggested courses';
+
+  @override
+  String parentScheduleQuickAttendance(int rate) {
+    return 'Attendance $rate%';
+  }
+
+  @override
+  String get parentScheduleEmptyWeekTitle => 'No classes';
+
+  @override
+  String get parentScheduleEmptyWeekBody => 'No more classes this week.';
+
+  @override
+  String get parentSchedulePrevWeek => 'Previous week';
+
+  @override
+  String get parentScheduleNextWeek => 'Next week';
+
+  @override
+  String get parentScheduleDayToday => 'Today';
+
+  @override
+  String parentScheduleDayHeader(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String get parentSessionDetailTitle => 'Class session';
+
+  @override
+  String get parentSessionStatusUpcoming => 'Upcoming';
+
+  @override
+  String get parentSessionStatusLive => 'In progress';
+
+  @override
+  String get parentSessionStatusCancelled => 'Cancelled';
+
+  @override
+  String get parentSessionLeavePending => 'Leave pending';
+
+  @override
+  String get parentSessionLeaveApproved => 'Leave approved';
+
+  @override
+  String get parentSessionKvTime => 'Time';
+
+  @override
+  String get parentSessionKvRoom => 'Room';
+
+  @override
+  String get parentSessionKvTeacher => 'Teacher';
+
+  @override
+  String get parentSessionKvChild => 'Child';
+
+  @override
+  String get parentSessionKvQuiz => 'Quick quiz';
+
+  @override
+  String get parentSessionKvNote => 'Note';
+
+  @override
+  String get parentSessionContentTitle => 'Content';
+
+  @override
+  String get parentSessionCommentTitle => 'Teacher\'s comment';
+
+  @override
+  String get parentSessionRequestLeave => 'Request leave for this class';
+
+  @override
+  String get parentSessionViewRequest => 'View request';
+
+  @override
+  String parentSessionMessageNamed(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String get parentAttendanceSessionsUnit => 'sessions';
+
+  @override
+  String get parentAttendanceRateUnit => 'attendance';
+
+  @override
+  String get parentAttendanceNotExcused => 'No request sent';
+
+  @override
+  String get parentAttendanceRequestLate => 'Send a late request';
+
+  @override
+  String parentAttendanceSentRequests(int count) {
+    return 'Sent requests ($count)';
+  }
+
+  @override
+  String get parentAttendanceSentRequestsPlain => 'Sent requests';
+
+  @override
+  String parentAttendanceCellLabel(String status, String date) {
+    return '$status, $date';
+  }
+
+  @override
+  String get parentAbsenceListTitle => 'Absence requests';
+
+  @override
+  String get parentAbsenceFormSessionLabel => 'Class to miss';
+
+  @override
+  String get parentAbsenceFormNoteLabel => 'Note';
+
+  @override
+  String get parentAbsenceReasonSick => 'Sick';
+
+  @override
+  String get parentAbsenceReasonFamily => 'Family matters';
+
+  @override
+  String get parentAbsenceReasonExam => 'Exams';
+
+  @override
+  String get parentAbsenceReasonOther => 'Other';
+
+  @override
+  String get parentSearchHint => 'Search classes, homework, courses, orders';
+
+  @override
+  String get parentSearchRecent => 'Recent';
+
+  @override
+  String get parentSearchClearRecent => 'Clear';
+
+  @override
+  String get parentSearchClearQuery => 'Clear search';
+
+  @override
+  String get parentSearchFilterAll => 'All';
+
+  @override
+  String get parentSearchFilterClasses => 'Classes';
+
+  @override
+  String get parentSearchFilterHomework => 'Homework';
+
+  @override
+  String get parentSearchFilterCourses => 'Courses';
+
+  @override
+  String get parentSearchFilterOrders => 'Orders';
+
+  @override
+  String get parentSearchNoResults => 'No results';
+
+  @override
+  String get parentSearchLoadFailed => 'Couldn\'t load your children\'s data';
+
+  @override
+  String get parentSearchPartialFailed => 'Some data couldn\'t be loaded';
+
+  @override
+  String get parentSearchRetry => 'Try again';
 }

@@ -5,7 +5,7 @@ import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/bloc/parent_load_error.dart';
-import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 
 class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
@@ -194,7 +194,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
 
   Future<void> _fetchAlerts(Emitter<ParentHomeState> emit, int seq) async {
     try {
-      final alerts = await _repository.getAlerts(childId: _selectedChildId);
+      final alerts = await _loadAlerts();
       // Response của con/phiên cũ → bỏ
       if (seq != _loadSeq) return;
       final current = state;
@@ -220,6 +220,57 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         );
       }
     }
+  }
+
+  // "Cả nhà": gộp cảnh báo từng con; chỉ báo lỗi khi mọi con đều lỗi
+  Future<List<ParentAlertItem>> _loadAlerts() async {
+    final current = state;
+    final children = current is ParentHomeSuccess
+        ? current.children
+        : const <FamilyScopeChild>[];
+    if (_selectedChildId != null || children.length < 2) {
+      return _repository.getAlerts(
+        childId: _selectedChildId ?? children.firstOrNull?.id,
+      );
+    }
+    (Object, StackTrace)? firstError;
+    var failures = 0;
+    final lists = await Future.wait(
+      children.map((c) async {
+        try {
+          return await _repository.getAlerts(childId: c.id);
+        } catch (e, st) {
+          firstError ??= (e, st);
+          failures++;
+          return const <ParentAlertItem>[];
+        }
+      }),
+    );
+    final error = firstError;
+    if (error != null && failures == children.length) {
+      Error.throwWithStackTrace(error.$1, error.$2);
+    }
+    return [
+      for (var i = 0; i < children.length; i++)
+        for (final a in lists[i])
+          // Gắn childId để UI ghi tên con trước dòng
+          a.childId != null
+              ? a
+              : ParentAlertItem(
+                  tier: a.tier,
+                  type: a.type,
+                  childId: children[i].id,
+                  targetId: a.targetId,
+                  childName: a.childName,
+                  subjectName: a.subjectName,
+                  detail: a.detail,
+                  metaText: a.metaText,
+                  tagLabel: a.tagLabel,
+                  timestamp: a.timestamp,
+                  partialNotice: a.partialNotice,
+                  overdueNotice: a.overdueNotice,
+                ),
+    ];
   }
 
   Future<void> _fetchSchedules(Emitter<ParentHomeState> emit, int seq) async {

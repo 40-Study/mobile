@@ -4,30 +4,26 @@ import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/bloc/parent_load_error.dart';
+import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/widgets.dart';
-import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
+import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
+import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Trang chủ Phụ huynh - dashboard giám sát học tập của con.
+/// Trang chủ phụ huynh: Cần xử lý · Hôm nay · Tuần này.
+///
+/// Header (lời chào + chọn con) do ParentTopBar của shell vẽ.
 class ParentHomeScreen extends StatefulWidget {
-  const ParentHomeScreen({
-    super.key,
-    this.onNavigateToProfile,
-    this.onNavigateToSchedule,
-    this.onNavigateToLearning,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
+  const ParentHomeScreen({super.key, this.onNavigateToSchedule});
 
-  final VoidCallback? onNavigateToProfile;
+  /// Chuyển sang tab Lịch học của shell.
   final VoidCallback? onNavigateToSchedule;
-  final VoidCallback? onNavigateToLearning;
-  // Shell truyền unread từ server + handler để refresh badge khi quay lại
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
 
   @override
   State<ParentHomeScreen> createState() => _ParentHomeScreenState();
@@ -40,275 +36,150 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
     context.read<ParentHomeBloc>().add(const ParentHomeStarted());
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return _HomeContent(
-      onNavigateToProfile: widget.onNavigateToProfile,
-      onNavigateToSchedule: widget.onNavigateToSchedule,
-      onNavigateToLearning: widget.onNavigateToLearning,
-      hasUnreadNotifications: widget.hasUnreadNotifications,
-      onNotificationTap: widget.onNotificationTap,
+  Future<void> _refresh() async {
+    final bloc = context.read<ParentHomeBloc>()
+      ..add(const ParentHomeRefreshed());
+    await bloc.stream.firstWhere(
+      (s) => s is ParentHomeSuccess || s is ParentHomeFailure,
     );
   }
-}
 
-class _HomeContent extends StatelessWidget {
-  const _HomeContent({
-    this.onNavigateToProfile,
-    this.onNavigateToSchedule,
-    this.onNavigateToLearning,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
-
-  final VoidCallback? onNavigateToProfile;
-  final VoidCallback? onNavigateToSchedule;
-  final VoidCallback? onNavigateToLearning;
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
+  void _retry(ParentHomeSection section) =>
+      context.read<ParentHomeBloc>().add(ParentHomeSectionRetried(section));
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ParentHomeBloc, ParentHomeState>(
-      builder: (context, state) {
-        final cs = Theme.of(context).colorScheme;
-        final surfaceBg = Color.alphaBlend(
-          cs.primary.withValues(
-            alpha: Theme.of(context).brightness == Brightness.light
-                ? 0.045
-                : 0.065,
-          ),
-          cs.surfaceContainer,
-        );
-
-        return Scaffold(
-          backgroundColor: surfaceBg,
-          body: SafeArea(
-            child: switch (state) {
-              ParentHomeInitial() ||
-              ParentHomeLoading() => const _HomeLoading(),
-              ParentHomeFailure(:final error) => _HomeError(
-                message: _loadErrorText(context, error),
-                onRetry: () => context.read<ParentHomeBloc>().add(
-                  const ParentHomeRefreshed(),
-                ),
-              ),
-              final ParentHomeSuccess successState => _HomeSuccess(
-                state: successState,
-                surfaceBg: surfaceBg,
-                onNavigateToProfile: onNavigateToProfile,
-                onNavigateToSchedule: onNavigateToSchedule,
-                onNavigateToLearning: onNavigateToLearning,
-                hasUnreadNotifications: hasUnreadNotifications,
-                onNotificationTap: onNotificationTap,
-                onChildSelected: (id) => context.read<ParentHomeBloc>().add(
-                  ParentHomeChildSelected(id),
-                ),
-                onRefresh: () async {
-                  final bloc = context.read<ParentHomeBloc>()
-                    ..add(const ParentHomeRefreshed());
-                  await bloc.stream.firstWhere(
-                    (s) => s is ParentHomeSuccess || s is ParentHomeFailure,
-                  );
-                },
-                onRetryAlerts: () => context.read<ParentHomeBloc>().add(
-                  const ParentHomeSectionRetried(ParentHomeSection.alerts),
-                ),
-                onRetrySchedules: () => context.read<ParentHomeBloc>().add(
-                  const ParentHomeSectionRetried(ParentHomeSection.schedules),
-                ),
-                onRetryAnalytics: () => context.read<ParentHomeBloc>().add(
-                  const ParentHomeSectionRetried(ParentHomeSection.analytics),
-                ),
-                onRetryChildrenSync: () => context.read<ParentHomeBloc>().add(
-                  const ParentHomeRefreshed(),
-                ),
-              ),
-            },
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _HomeSuccess extends StatelessWidget {
-  const _HomeSuccess({
-    required this.state,
-    required this.surfaceBg,
-    required this.onChildSelected,
-    required this.onRefresh,
-    required this.onRetryAlerts,
-    required this.onRetrySchedules,
-    required this.onRetryAnalytics,
-    required this.onRetryChildrenSync,
-    this.onNavigateToProfile,
-    this.onNavigateToSchedule,
-    this.onNavigateToLearning,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
-
-  final ParentHomeSuccess state;
-  final Color surfaceBg;
-  final ValueChanged<String?> onChildSelected;
-  final Future<void> Function() onRefresh;
-  final VoidCallback onRetryAlerts;
-  final VoidCallback onRetrySchedules;
-  final VoidCallback onRetryAnalytics;
-  final VoidCallback onRetryChildrenSync;
-  final VoidCallback? onNavigateToProfile;
-  final VoidCallback? onNavigateToSchedule;
-  final VoidCallback? onNavigateToLearning;
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final hasChildren = state.children.isNotEmpty;
-    // Sync list con lỗi → báo để phụ huynh biết list có thể chưa cập nhật
-    final childrenSyncError = state.childrenSyncFailure == null
-        ? null
-        : SectionErrorCard(
-            message: AppLocalizations.of(context)!.parentHomeChildrenSyncFailed,
-            onRetry: onRetryChildrenSync,
-          );
-
-    if (!hasChildren) {
-      return RefreshIndicator(
-        onRefresh: onRefresh,
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            if (childrenSyncError != null)
-              Container(
-                color: surfaceBg,
-                padding: const EdgeInsets.only(top: AppSpacing.md),
-                child: childrenSyncError,
-              ),
-            Container(
-              decoration: BoxDecoration(
-                color: surfaceBg,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
-                border: Border(
-                  top: BorderSide(color: cs.primary.withValues(alpha: 0.08)),
-                ),
-              ),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                24,
-                AppSpacing.lg,
-                AppSpacing.xxl,
-              ),
-              child: ParentNoChildView(
-                onLinkChild: () => _openManageChildren(context),
+    return Scaffold(
+      body: SafeArea(
+        child: BlocBuilder<ParentHomeBloc, ParentHomeState>(
+          builder: (context, state) => switch (state) {
+            ParentHomeInitial() || ParentHomeLoading() => const _HomeLoading(),
+            ParentHomeFailure(:final error) => AppStateView(
+              icon: Icons.cloud_off_rounded,
+              title: AppLocalizations.of(context)!.parentHomeLoadFailedTitle,
+              message: _loadErrorText(context, error),
+              actionLabel: AppLocalizations.of(context)!.tryAgainButton,
+              isError: true,
+              onAction: () => context.read<ParentHomeBloc>().add(
+                const ParentHomeRefreshed(),
               ),
             ),
-          ],
+            final ParentHomeSuccess s => RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                children: _successChildren(context, s),
+              ),
+            ),
+          },
         ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: CustomScrollView(
-        slivers: [
-          // Header + chọn con nằm ở ParentTopBar của shell
-          if (childrenSyncError != null)
-            SliverToBoxAdapter(
-              child: Container(
-                color: surfaceBg,
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: childrenSyncError,
-              ),
-            ),
-
-          // 3. Khối nội dung chính
-          SliverToBoxAdapter(
-            child: Container(
-              color: surfaceBg,
-              padding: const EdgeInsets.only(top: 8, bottom: AppSpacing.xxl),
-              child: Column(
-                children: [
-                  ActionRequiredSection(
-                    alerts: state.alerts,
-                    children: state.children,
-                    selectedChildId: state.selectedChildId,
-                    status: state.alertsStatus,
-                    errorMessage: _sectionErrorText(
-                      context,
-                      state.alertsErrorMessage,
-                    ),
-                    onRetry: onRetryAlerts,
-                    childrenNames: _childrenNamesText(
-                      AppLocalizations.of(context)!,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  UpcomingScheduleSection(
-                    schedules: state.schedules,
-                    children: state.children,
-                    selectedChildId: state.selectedChildId,
-                    status: state.schedulesStatus,
-                    errorMessage: _sectionErrorText(
-                      context,
-                      state.schedulesErrorMessage,
-                    ),
-                    onRetry: onRetrySchedules,
-                    onViewFullSchedule: onNavigateToSchedule,
-                  ),
-                  const SizedBox(height: 20),
-                  LearningAnalyticsCard(
-                    analytics: state.analytics,
-                    analyticsList: state.analyticsList,
-                    selectedChildId: state.selectedChildId,
-                    status: state.analyticsStatus,
-                    errorMessage: _sectionErrorText(
-                      context,
-                      state.analyticsErrorMessage,
-                    ),
-                    onRetry: onRetryAnalytics,
-                    onViewLearning: onNavigateToLearning,
-                    onViewDetailForChild: (childId) =>
-                        FamilyInsightsInboxScreen.open(
-                          context,
-                          initialChildId: childId,
-                        ),
-                    onViewAllReports: () =>
-                        FamilyInsightsInboxScreen.open(context),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
 
-  void _openManageChildren(BuildContext context) => openManageChildren(context);
+  List<Widget> _successChildren(BuildContext context, ParentHomeSuccess s) {
+    final l10n = AppLocalizations.of(context)!;
+    final syncError = s.childrenSyncFailure == null
+        ? null
+        : HomeInlineError(
+            message: l10n.parentHomeChildrenSyncFailed,
+            onRetry: () =>
+                context.read<ParentHomeBloc>().add(const ParentHomeRefreshed()),
+          );
 
-  // Tên con để render câu giải thích empty state, VD "Minh & Lan" / "các con".
-  String _childrenNamesText(AppLocalizations l10n) {
-    final children = state.children;
-    if (children.isEmpty) return l10n.parentHomeChildrenFallback;
-    if (state.selectedChildId != null) {
-      for (final c in children) {
-        if (c.id == state.selectedChildId) return c.name;
-      }
-      return children.first.name;
+    if (s.children.isEmpty) {
+      return [
+        ?syncError,
+        ParentNoChildView(onLinkChild: () => openManageChildren(context)),
+      ];
     }
-    return children.map((c) => c.name).join(' & ');
+
+    final allChildren = s.selectedChildId == null;
+    return [
+      ?syncError,
+      HomeTodoSection(
+        alerts: s.alerts,
+        status: s.alertsStatus,
+        errorMessage: _sectionErrorText(context, s.alertsErrorMessage),
+        showChildName: allChildren,
+        childNameOf: (a) => _childName(l10n, s, a),
+        onRetry: () => _retry(ParentHomeSection.alerts),
+        onAlertTap: (a) => _alertAction(context, s, a),
+      ),
+      HomeTodaySection(
+        schedules: s.schedules,
+        children: s.children,
+        status: s.schedulesStatus,
+        errorMessage: _sectionErrorText(context, s.schedulesErrorMessage),
+        showChildName: allChildren,
+        onRetry: () => _retry(ParentHomeSection.schedules),
+        onViewSchedule: widget.onNavigateToSchedule,
+      ),
+      // "Cả nhà" không có Tuần này
+      if (!allChildren)
+        HomeWeekSection(
+          analytics: s.analytics,
+          status: s.analyticsStatus,
+          errorMessage: _sectionErrorText(context, s.analyticsErrorMessage),
+          onRetry: () => _retry(ParentHomeSection.analytics),
+          onViewInsights: () =>
+              openParentInsights(context, initialTab: ParentInsightsTab.scores),
+        ),
+    ];
+  }
+
+  String _childName(
+    AppLocalizations l10n,
+    ParentHomeSuccess s,
+    ParentAlertItem alert,
+  ) {
+    final id = alert.childId;
+    final byId = id == null
+        ? null
+        : s.children.where((c) => c.id == id).firstOrNull?.name;
+    if (byId != null && byId.isNotEmpty) return byId;
+    if (alert.childName.isNotEmpty) return alert.childName;
+    return l10n.parentChildDefaultName;
+  }
+
+  /// Màn đích theo loại việc; null = chưa có màn phù hợp.
+  VoidCallback? _alertAction(
+    BuildContext context,
+    ParentHomeSuccess s,
+    ParentAlertItem alert,
+  ) {
+    final childId = alert.childId ?? s.selectedChildId;
+    void push(WidgetBuilder builder) =>
+        Navigator.of(context).push<void>(parentScopedRoute(context, builder));
+    void openOverdueList() => push(
+      (_) => ParentHomeworkScreen(
+        initialChildId: childId,
+        initialFilter: ParentHomeworkFilter.overdue,
+      ),
+    );
+
+    // List chưa tải đủ → mở danh sách bài quá hạn
+    if (alert.partialNotice != null) return openOverdueList;
+    switch (alert.type) {
+      case ParentAlertType.overdue:
+        final id = alert.targetId;
+        if (id == null || id.isEmpty) return openOverdueList;
+        return () => push(
+          (_) => ParentHomeworkDetailScreen(homeworkId: id, childId: childId),
+        );
+      case ParentAlertType.scheduleChange:
+      case ParentAlertType.dueToday:
+      case ParentAlertType.upcomingExam:
+        return widget.onNavigateToSchedule;
+      case ParentAlertType.announcement:
+        return null;
+    }
   }
 }
 
-// Map lỗi bloc sang câu l10n cho Parent Home
+// Map lỗi bloc sang câu l10n cho Trang chủ
 String _loadErrorText(BuildContext context, ParentLoadError error) {
   final l10n = AppLocalizations.of(context)!;
-
   return parentLoadErrorMessage(
     l10n,
     error,
@@ -324,72 +195,17 @@ class _HomeLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
-        for (var i = 0; i < 4; i++)
-          Container(
-            height: 96,
-            margin: const EdgeInsets.only(bottom: AppSpacing.md),
-            decoration: BoxDecoration(
-              color: cs.slate100,
-              borderRadius: AppRadius.borderLg,
-            ),
-          ),
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      children: const [
+        HomeSkeletonRow(),
+        HomeSkeletonRow(),
+        HomeSkeletonRow(),
+        HomeSkeletonRow(),
+        HomeSkeletonRow(),
+        HomeSkeletonRow(),
       ],
-    );
-  }
-}
-
-class _HomeError extends StatelessWidget {
-  const _HomeError({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.sync_problem, color: cs.onErrorContainer),
-            ),
-            AppSpacing.vGap16,
-            Text(
-              AppLocalizations.of(context)!.scheduleErrorLoadData,
-              style: tt.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap8,
-            Text(
-              message,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap16,
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh, size: 18),
-              label: Text(AppLocalizations.of(context)!.tryAgainButton),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

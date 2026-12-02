@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
-import 'package:study/features/parent/presentation/home/widgets/parent_home_header.dart';
 import 'package:study/features/parent/presentation/widgets/parent_app_header.dart';
 import 'package:study/features/parent/presentation/widgets/parent_top_bar.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
@@ -87,15 +86,6 @@ void main() {
         tester,
         const ParentAppHeader(title: 'T', hasUnreadNotifications: true),
       );
-      expect(_bellBadge(tester).isLabelVisible, isTrue);
-    });
-  });
-
-  group('ParentHomeHeader', () {
-    testWidgets('should toggle badge by unread flag', (tester) async {
-      await _pump(tester, const ParentHomeHeader());
-      expect(_bellBadge(tester).isLabelVisible, isFalse);
-      await _pump(tester, const ParentHomeHeader(hasUnreadNotifications: true));
       expect(_bellBadge(tester).isLabelVisible, isTrue);
     });
   });

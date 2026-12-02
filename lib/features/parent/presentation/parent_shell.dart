@@ -15,8 +15,8 @@ import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/presentation/home/parent_greeting.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
-import 'package:study/features/parent/presentation/home/widgets/parent_home_header.dart';
 import 'package:study/features/parent/presentation/learning/parent_learning_screen.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/payment/parent_payment_screen.dart';
@@ -137,8 +137,6 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
                   ParentHomeScreen(
                     onNavigateToSchedule: () =>
                         _onNavTap(ParentTab.schedule.index),
-                    onNavigateToLearning: () =>
-                        _onNavTap(ParentTab.learning.index),
                   ),
                   const ParentScheduleScreen(),
                   const ParentLearningScreen(),
@@ -206,10 +204,7 @@ class _TabTopBar extends StatelessWidget {
         builder: (context, auth) {
           final user = auth is AuthAuthenticated ? auth.user : null;
           return ParentTopBar(
-            title: ParentHomeHeader.getDynamicGreeting(
-              l10n,
-              user?.fullName ?? user?.username,
-            ),
+            title: getDynamicGreeting(l10n, user?.fullName ?? user?.username),
             eyebrow: DateFormat('EEEE, d/M', locale).format(DateTime.now()),
             allowAllChildren: true,
             onNotificationTap: onNotificationTap,

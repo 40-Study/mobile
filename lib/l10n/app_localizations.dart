@@ -65,7 +65,8 @@ import 'app_localizations_vi.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -73,7 +74,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -85,12 +87,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -98,7 +101,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('pt'),
     Locale('uk'),
-    Locale('vi')
+    Locale('vi'),
   ];
 
   /// The title of the application
@@ -5391,7 +5394,14 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name}\'s schedule:\n• Subject: {subject}\n• Time: {time} on {date}\n• Room: {room}\n• Teacher: {teacher}'**
-  String parentSessionShareSummary(String name, String subject, String time, String date, String room, String teacher);
+  String parentSessionShareSummary(
+    String name,
+    String subject,
+    String time,
+    String date,
+    String room,
+    String teacher,
+  );
 
   /// No description provided for @parentShareSessionTitle.
   ///
@@ -13737,7 +13747,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Withdraw {amount} to {bank} · {account}\nAccount holder: {holder}?'**
-  String teacherWithdrawConfirm(String amount, String bank, String account, String holder);
+  String teacherWithdrawConfirm(
+    String amount,
+    String bank,
+    String account,
+    String holder,
+  );
 
   /// teacherWithdrawNotConfirmed
   ///
@@ -15063,7 +15078,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{language} · {passed}/{total} testcase\n{createdAt}'**
-  String teacherSubmissionSummary(String language, String passed, String total, String createdAt);
+  String teacherSubmissionSummary(
+    String language,
+    String passed,
+    String total,
+    String createdAt,
+  );
 
   /// teacherSubmissionReadOnlyTitle
   ///
@@ -15075,7 +15095,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Result: {verdict}\nScore: {score}\nTime: {time} · Memory: {memory}'**
-  String teacherSubmissionDetail(String verdict, String score, String time, String memory);
+  String teacherSubmissionDetail(
+    String verdict,
+    String score,
+    String time,
+    String memory,
+  );
 
   /// teacherTestcaseDelete
   ///
@@ -15543,7 +15568,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{feedback}\nWeight {weight} · {gradedBy} · {gradedAt}'**
-  String teacherGradeItemSubtitle(String feedback, String weight, String gradedBy, String gradedAt);
+  String teacherGradeItemSubtitle(
+    String feedback,
+    String weight,
+    String gradedBy,
+    String gradedAt,
+  );
 
   /// teacherGradeEdit
   ///
@@ -17931,19 +17961,35 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'• {prefix}, {month}/{day}/{year}'**
-  String parentScheduleDateGroupTitle(String prefix, int day, int month, int year);
+  String parentScheduleDateGroupTitle(
+    String prefix,
+    int day,
+    int month,
+    int year,
+  );
 
   /// Week title in same month
   ///
   /// In en, this message translates to:
   /// **'Week {week} · {startDay} - {endDay} Month {month}'**
-  String parentCalendarWeekSameMonth(int week, int startDay, int endDay, int month);
+  String parentCalendarWeekSameMonth(
+    int week,
+    int startDay,
+    int endDay,
+    int month,
+  );
 
   /// Week title across months
   ///
   /// In en, this message translates to:
   /// **'Week {week} · {startDay}/{startMonth} - {endDay}/{endMonth}'**
-  String parentCalendarWeekCrossMonth(int week, int startDay, int startMonth, int endDay, int endMonth);
+  String parentCalendarWeekCrossMonth(
+    int week,
+    int startDay,
+    int startMonth,
+    int endDay,
+    int endMonth,
+  );
 
   /// Week session badge
   ///
@@ -22720,9 +22766,460 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Message'**
   String get parentTeacherMessageShort;
+
+  /// Learning tab: classes section
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get parentLearnSectionClasses;
+
+  /// Learning tab: homework section
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get parentLearnSectionHomework;
+
+  /// Learning tab: online courses section
+  ///
+  /// In en, this message translates to:
+  /// **'Online courses'**
+  String get parentLearnSectionCourses;
+
+  /// Learning tab: insights section
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get parentLearnSectionInsights;
+
+  /// Learning tab: suggestions section
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get parentLearnSectionSuggestions;
+
+  /// Learning tab: see more action
+  ///
+  /// In en, this message translates to:
+  /// **'See more'**
+  String get parentLearnSeeMore;
+
+  /// Learning: open suggested courses
+  ///
+  /// In en, this message translates to:
+  /// **'View suggested courses'**
+  String get parentLearnViewSuggested;
+
+  /// Insights shortcut: report tab
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get parentLearnTabReport;
+
+  /// Insights shortcut: weekly tab
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get parentLearnTabWeekly;
+
+  /// Insights shortcut: scores tab
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get parentLearnTabScores;
+
+  /// Insights shortcut: time tab
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get parentLearnTabTime;
+
+  /// Learning tab: homework to submit
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to submit'**
+  String parentLearnHomeworkToSubmit(int count);
+
+  /// Class detail: sessions stat label
+  ///
+  /// In en, this message translates to:
+  /// **'sessions'**
+  String get parentLearnStatSessions;
+
+  /// Class detail: sessions section
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get parentLearnSectionSessions;
+
+  /// Homework filter: not submitted yet
+  ///
+  /// In en, this message translates to:
+  /// **'To submit'**
+  String get parentLearnFilterToSubmit;
+
+  /// Homework detail: due label
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get parentLearnDueLabel;
+
+  /// Homework detail: submission label
+  ///
+  /// In en, this message translates to:
+  /// **'Submission'**
+  String get parentLearnSubmissionLabel;
+
+  /// Homework detail: requirements section
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get parentLearnSectionRequirements;
+
+  /// Homework detail: child submission section
+  ///
+  /// In en, this message translates to:
+  /// **'Child\'s work'**
+  String get parentLearnSectionChildWork;
+
+  /// Homework detail: copy reminder for child
+  ///
+  /// In en, this message translates to:
+  /// **'Remind child'**
+  String get parentLearnRemindChild;
+
+  /// Progress: average stat label
+  ///
+  /// In en, this message translates to:
+  /// **'avg. progress'**
+  String get parentLearnStatAverage;
+
+  /// Progress: enrolled stat label
+  ///
+  /// In en, this message translates to:
+  /// **'enrolled courses'**
+  String get parentLearnStatEnrolled;
+
+  /// Progress: homeroom note section
+  ///
+  /// In en, this message translates to:
+  /// **'Homeroom teacher note'**
+  String get parentLearnHomeroomNote;
+
+  /// Recommended courses title
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested courses'**
+  String get parentLearnRecommendedTitle;
+
+  /// Schedule tab quick link to attendance with rate
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance {rate}%'**
+  String parentScheduleQuickAttendance(int rate);
+
+  /// Schedule tab: no sessions for the rest of the week
+  ///
+  /// In en, this message translates to:
+  /// **'No classes'**
+  String get parentScheduleEmptyWeekTitle;
+
+  /// Schedule tab empty week body
+  ///
+  /// In en, this message translates to:
+  /// **'No more classes this week.'**
+  String get parentScheduleEmptyWeekBody;
+
+  /// Tooltip: go to previous week
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get parentSchedulePrevWeek;
+
+  /// Tooltip: go to next week
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get parentScheduleNextWeek;
+
+  /// Day header for today in schedule list
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get parentScheduleDayToday;
+
+  /// Day header: weekday + dd/MM
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday} {date}'**
+  String parentScheduleDayHeader(String weekday, String date);
+
+  /// Parent session detail app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Class session'**
+  String get parentSessionDetailTitle;
+
+  /// Session status: upcoming
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get parentSessionStatusUpcoming;
+
+  /// Session status: in progress
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get parentSessionStatusLive;
+
+  /// Session status: cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get parentSessionStatusCancelled;
+
+  /// Session status when an absence request is pending
+  ///
+  /// In en, this message translates to:
+  /// **'Leave pending'**
+  String get parentSessionLeavePending;
+
+  /// Session status when an absence request is approved
+  ///
+  /// In en, this message translates to:
+  /// **'Leave approved'**
+  String get parentSessionLeaveApproved;
+
+  /// Session detail label: time
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get parentSessionKvTime;
+
+  /// Session detail label: room or platform
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get parentSessionKvRoom;
+
+  /// Session detail label: teacher
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get parentSessionKvTeacher;
+
+  /// Session detail label: child
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get parentSessionKvChild;
+
+  /// Session detail label: quiz score
+  ///
+  /// In en, this message translates to:
+  /// **'Quick quiz'**
+  String get parentSessionKvQuiz;
+
+  /// Session detail label: reschedule/cancel note
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get parentSessionKvNote;
+
+  /// Session detail section: content
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get parentSessionContentTitle;
+
+  /// Session detail section: teacher comment
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher\'s comment'**
+  String get parentSessionCommentTitle;
+
+  /// Session detail footer: request absence
+  ///
+  /// In en, this message translates to:
+  /// **'Request leave for this class'**
+  String get parentSessionRequestLeave;
+
+  /// Session detail footer: view absence request
+  ///
+  /// In en, this message translates to:
+  /// **'View request'**
+  String get parentSessionViewRequest;
+
+  /// Session detail footer: message teacher
+  ///
+  /// In en, this message translates to:
+  /// **'Message {name}'**
+  String parentSessionMessageNamed(String name);
+
+  /// Attendance inline stat unit after x/y
+  ///
+  /// In en, this message translates to:
+  /// **'sessions'**
+  String get parentAttendanceSessionsUnit;
+
+  /// Attendance inline stat unit after percent
+  ///
+  /// In en, this message translates to:
+  /// **'attendance'**
+  String get parentAttendanceRateUnit;
+
+  /// Attendance popover: absent without request
+  ///
+  /// In en, this message translates to:
+  /// **'No request sent'**
+  String get parentAttendanceNotExcused;
+
+  /// Attendance popover link to absence form
+  ///
+  /// In en, this message translates to:
+  /// **'Send a late request'**
+  String get parentAttendanceRequestLate;
+
+  /// Attendance link to absence list with count
+  ///
+  /// In en, this message translates to:
+  /// **'Sent requests ({count})'**
+  String parentAttendanceSentRequests(int count);
+
+  /// Attendance link to absence list
+  ///
+  /// In en, this message translates to:
+  /// **'Sent requests'**
+  String get parentAttendanceSentRequestsPlain;
+
+  /// Semantics label for one attendance cell
+  ///
+  /// In en, this message translates to:
+  /// **'{status}, {date}'**
+  String parentAttendanceCellLabel(String status, String date);
+
+  /// Absence request list title
+  ///
+  /// In en, this message translates to:
+  /// **'Absence requests'**
+  String get parentAbsenceListTitle;
+
+  /// Absence form field label: session
+  ///
+  /// In en, this message translates to:
+  /// **'Class to miss'**
+  String get parentAbsenceFormSessionLabel;
+
+  /// Absence form field label: note
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get parentAbsenceFormNoteLabel;
+
+  /// Absence reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Sick'**
+  String get parentAbsenceReasonSick;
+
+  /// Absence reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Family matters'**
+  String get parentAbsenceReasonFamily;
+
+  /// Absence reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get parentAbsenceReasonExam;
+
+  /// Absence reason chip
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get parentAbsenceReasonOther;
+
+  /// Search field hint on parent search
+  ///
+  /// In en, this message translates to:
+  /// **'Search classes, homework, courses, orders'**
+  String get parentSearchHint;
+
+  /// Recent searches header
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get parentSearchRecent;
+
+  /// Clear recent searches
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get parentSearchClearRecent;
+
+  /// Tooltip: clear the search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get parentSearchClearQuery;
+
+  /// Filter chip
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get parentSearchFilterAll;
+
+  /// Filter chip / group header
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get parentSearchFilterClasses;
+
+  /// Filter chip / group header
+  ///
+  /// In en, this message translates to:
+  /// **'Homework'**
+  String get parentSearchFilterHomework;
+
+  /// Filter chip / group header
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get parentSearchFilterCourses;
+
+  /// Filter chip / group header
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get parentSearchFilterOrders;
+
+  /// Empty search result
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get parentSearchNoResults;
+
+  /// Search data load error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your children\'s data'**
+  String get parentSearchLoadFailed;
+
+  /// Some search sources failed
+  ///
+  /// In en, this message translates to:
+  /// **'Some data couldn\'t be loaded'**
+  String get parentSearchPartialFailed;
+
+  /// Retry button
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get parentSearchRetry;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -22731,28 +23228,32 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['de', 'en', 'pt', 'uk', 'vi'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en', 'pt', 'uk', 'vi'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'de': return AppLocalizationsDe();
-    case 'en': return AppLocalizationsEn();
-    case 'pt': return AppLocalizationsPt();
-    case 'uk': return AppLocalizationsUk();
-    case 'vi': return AppLocalizationsVi();
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'uk':
+      return AppLocalizationsUk();
+    case 'vi':
+      return AppLocalizationsVi();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }
