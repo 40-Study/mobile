@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 /// Nhãn + tông màu trạng thái đơn xin phép.
@@ -38,3 +39,10 @@ String absenceSessionTimeText(DateTime? date, String start, String end) {
     if (time.isNotEmpty) time,
   ].join(' · ');
 }
+
+/// Tên buổi ngắn: `Toán 9A · T6 04/12 · 19:00`.
+String absenceSessionTitle(AppLocalizations l10n, AbsenceSessionOption s) => [
+  s.className ?? l10n.parentP2UnknownClass,
+  '${parentWeekdayShort(l10n, s.date.weekday)} ${formatChildShortDay(s.date)}',
+  if (s.startTime.isNotEmpty) s.startTime,
+].join(' · ');

@@ -19,3 +19,15 @@ String parentWeekdayName(AppLocalizations l10n, int weekday) {
       return l10n.studentWeekdaySunday;
   }
 }
+
+// Tên thứ ngắn: T2…CN (vi) / Mon…Sun (en)
+String parentWeekdayShort(AppLocalizations l10n, int weekday) =>
+    switch (weekday) {
+      DateTime.monday => l10n.studentAchievementWeekdayMon,
+      DateTime.tuesday => l10n.studentAchievementWeekdayTue,
+      DateTime.wednesday => l10n.studentAchievementWeekdayWed,
+      DateTime.thursday => l10n.studentAchievementWeekdayThu,
+      DateTime.friday => l10n.studentAchievementWeekdayFri,
+      DateTime.saturday => l10n.studentAchievementWeekdaySat,
+      _ => l10n.studentAchievementWeekdaySun,
+    };
