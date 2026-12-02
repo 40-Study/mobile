@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/payment/parent_order_detail_cubit.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
-import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -143,7 +143,7 @@ class _ParentOrderDetailView extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final order = state.order;
     final now = clock();
-    final status = orderDisplayStatus(l10n, order, now);
+    final status = orderDisplayStatus(l10n, order, now, compact: true);
     final ps = state.paymentStatus;
     final date = DateFormat('dd/MM').format(order.createdAt);
     final reconciling =
@@ -169,73 +169,59 @@ class _ParentOrderDetailView extends StatelessWidget {
           const LinearProgressIndicator(minHeight: 2)
         else
           const SizedBox(height: 2),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.parentPayOrderedByChild(date),
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.parentP4OrderNumber(order.orderNumber),
-                style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              OrderStatusText(label: status.label, tone: status.tone),
-              if (state.failure != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.parentP4StaleDetail,
-                        style: tt.bodySmall?.copyWith(color: cs.error),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () =>
-                          context.read<ParentOrderDetailCubit>().refreshed(),
-                      child: Text(l10n.tryAgainButton),
-                    ),
-                  ],
-                ),
-              ],
-              if (note != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 18,
-                      color: noteColor,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        note,
-                        style: tt.bodyMedium?.copyWith(color: noteColor),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+        // Khối tóm tắt: số tiền lớn + trạng thái + "Con đặt · dd/MM"
+        ParentSummaryBlock(
+          title: formatVnd(order.totalAmount),
+          subtitle: '${status.label} · ${l10n.parentPayOrderedByChild(date)}',
         ),
+        if (state.failure != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: kParentSectionHPadding,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.parentP4StaleDetail,
+                    style: tt.bodySmall?.copyWith(color: cs.error),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      context.read<ParentOrderDetailCubit>().refreshed(),
+                  child: Text(l10n.tryAgainButton),
+                ),
+              ],
+            ),
+          ),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              kParentSectionHPadding,
+              0,
+              kParentSectionHPadding,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline_rounded, size: 18, color: noteColor),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    note,
+                    style: tt.bodyMedium?.copyWith(color: noteColor),
+                  ),
+                ),
+              ],
+            ),
+          ),
         PaymentSectionHeader(title: l10n.parentPayCourses),
         if (order.items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
+              horizontal: kParentSectionHPadding,
               vertical: AppSpacing.sm,
             ),
             child: Text(
@@ -243,29 +229,23 @@ class _ParentOrderDetailView extends StatelessWidget {
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-        for (final (i, item) in order.items.indexed) ...[
-          if (i > 0) const PaymentRowDivider(),
-          AppListRow(
-            title: item.courseName,
-            subtitle: item.className == null
-                ? null
-                : '${l10n.parentP4Class}: ${item.className}',
-            trailing: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+        ParentStatusRows(
+          children: [
+            for (final item in order.items)
+              ParentStatusRow(
+                title: item.courseName,
+                subtitle: item.className == null
+                    ? null
+                    : '${l10n.parentP4Class}: ${item.className}',
+                tone: orderParentTone(status.tone),
+                trailingLabel: formatVnd(
+                  item.price > 0 ? item.price : item.finalPrice,
+                ),
               ),
-              child: Text(
-                formatVnd(item.price > 0 ? item.price : item.finalPrice),
-                textAlign: TextAlign.right,
-                style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-        ],
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Divider(height: AppSpacing.lg, thickness: 0.5),
+          ],
         ),
+        Divider(height: AppSpacing.lg, thickness: 1, color: cs.outlineVariant),
+        _Kv(label: l10n.parentPayResultOrderCode, value: order.orderNumber),
         if (order.taxAmount > 0)
           _Kv(label: l10n.parentP4Subtotal, value: formatVnd(order.subtotal)),
         if (order.discountAmount > 0)
@@ -303,7 +283,7 @@ class _Kv extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+        horizontal: kParentSectionHPadding,
         vertical: AppSpacing.xs + 2,
       ),
       child: Row(
