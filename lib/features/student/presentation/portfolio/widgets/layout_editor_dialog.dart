@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-
-import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 
 class LayoutEditorDialog extends StatefulWidget {
   const LayoutEditorDialog({
@@ -139,7 +138,9 @@ class _LayoutSectionTile extends StatelessWidget {
         color: visible ? cs.surface : cs.surfaceContainerHighest,
         borderRadius: AppRadius.borderMd,
         border: Border.all(
-          color: visible ? cs.primary.withValues(alpha: 0.3) : cs.outlineVariant,
+          color: visible
+              ? cs.primary.withValues(alpha: 0.3)
+              : cs.outlineVariant,
           width: visible ? 1.5 : 1,
         ),
       ),
@@ -154,11 +155,7 @@ class _LayoutSectionTile extends StatelessWidget {
                 color: cs.primary.withValues(alpha: 0.1),
                 borderRadius: AppRadius.borderSm,
               ),
-              child: Icon(
-                Icons.drag_indicator,
-                color: cs.primary,
-                size: 24,
-              ),
+              child: Icon(Icons.drag_indicator, color: cs.primary, size: 24),
             ),
           ),
           AppSpacing.hGap16,

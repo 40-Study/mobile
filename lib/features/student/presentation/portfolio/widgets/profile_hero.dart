@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'social_button.dart';
 
+/// Đầu màn hồ sơ portfolio: avatar, tên, chức danh, liên kết, bio.
 class ProfileHero extends StatelessWidget {
   const ProfileHero({
     super.key,
@@ -20,165 +22,100 @@ class ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final meta = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        0,
+      ),
       child: Column(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Avatar
-              Stack(
-                children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: cs.primary.withValues(alpha: 0.2),
-                        width: 3,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: cs.primary.withValues(alpha: 0.1),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: CircleAvatar(
-                      radius: 47,
-                      backgroundColor: cs.primaryContainer,
-                      child: Text(
-                        'LN',
-                        style: tt.headlineMedium?.copyWith(
-                          color: cs.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (isEditMode)
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: cs.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: cs.surface, width: 2),
-                        ),
-                        child: const Icon(
-                          Icons.edit,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              AppSpacing.hGap16,
-              // Info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      profile.name,
-                      style: tt.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      profile.title,
-                      style: tt.bodyLarge?.copyWith(
-                        color: cs.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    AppSpacing.vGap8,
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 16,
-                          color: cs.onSurfaceVariant,
-                        ),
-                        AppSpacing.hGap4,
-                        Flexible(
-                          child: Text(
-                            profile.location,
-                            style: tt.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    AppSpacing.vGap4,
-                    Row(
-                      children: [
-                        Icon(Icons.link, size: 16, color: cs.primary),
-                        AppSpacing.hGap4,
-                        Flexible(
-                          child: Text(
-                            profile.website,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tt.bodySmall?.copyWith(
-                              color: cs.primary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          AppSpacing.vGap16,
-          // Bio
-          Text(
-            profile.bio,
-            style: tt.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-              height: 1.5,
+          CircleAvatar(
+            radius: 40,
+            backgroundColor: cs.primaryContainer,
+            child: Text(
+              'LN',
+              style: tt.headlineSmall?.copyWith(color: cs.onPrimaryContainer),
             ),
           ),
-          AppSpacing.vGap16,
-          // Social links
+          const SizedBox(height: AppSpacing.md),
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              ...profile.socialLinks.map(
-                (link) => Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: SocialButton(type: link.type),
+              Flexible(
+                child: Text(
+                  profile.name,
+                  textAlign: TextAlign.center,
+                  style: tt.headlineSmall,
                 ),
               ),
-              const Spacer(),
               if (isEditMode && onEdit != null)
-                GestureDetector(
-                  onTap: onEdit,
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: cs.primary.withValues(alpha: 0.1),
-                      borderRadius: AppRadius.borderSm,
-                      border: Border.all(
-                        color: cs.primary.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Icon(Icons.edit, size: 18, color: cs.primary),
-                  ),
+                IconButton(
+                  onPressed: onEdit,
+                  tooltip: l10n.editProfile,
+                  icon: Icon(Icons.edit_outlined, color: cs.primary),
                 ),
             ],
+          ),
+          Text(
+            profile.title,
+            textAlign: TextAlign.center,
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: AppIconSize.xs,
+                    color: cs.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 2),
+                  Flexible(child: Text(profile.location, style: meta)),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.link, size: AppIconSize.xs, color: cs.primary),
+                  const SizedBox(width: 2),
+                  Flexible(
+                    child: Text(
+                      profile.website,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: meta?.copyWith(color: cs.primary),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppSpacing.xs + 2,
+            runSpacing: AppSpacing.xs + 2,
+            children: [
+              for (final link in profile.socialLinks)
+                SocialButton(type: link.type),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            profile.bio,
+            textAlign: TextAlign.center,
+            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
       ),

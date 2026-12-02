@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'portfolio_section_header.dart';
 
+/// Mục Kỹ năng: chip bọc dòng, chấm mức độ nhỏ.
 class SkillsSection extends StatelessWidget {
   const SkillsSection({
     super.key,
@@ -25,13 +26,13 @@ class SkillsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
     return AnimatedOpacity(
       opacity: visible ? 1.0 : 0.5,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.of(context, AppMotion.fast),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PortfolioSectionHeader(
             title: l10n.skills,
@@ -40,74 +41,29 @@ class SkillsSection extends StatelessWidget {
             onToggleVisibility: onToggleVisibility,
           ),
           if (visible) ...[
-            AppSpacing.vGap12,
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              child: Column(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                0,
+              ),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: [
-                  // Grid 2 columns
-                  for (int i = 0; i < skills.length; i += 2)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: i + 2 < skills.length ? 8 : 0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _SkillChip(
-                              skill: skills[i],
-                              isEditMode: isEditMode,
-                              onRemove: isEditMode && onRemoveSkill != null
-                                  ? () => onRemoveSkill!(i)
-                                  : null,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          if (i + 1 < skills.length)
-                            Expanded(
-                              child: _SkillChip(
-                                skill: skills[i + 1],
-                                isEditMode: isEditMode,
-                                onRemove: isEditMode && onRemoveSkill != null
-                                    ? () => onRemoveSkill!(i + 1)
-                                    : null,
-                              ),
-                            )
-                          else
-                            const Expanded(child: SizedBox()),
-                        ],
-                      ),
+                  for (var i = 0; i < skills.length; i++)
+                    _SkillChip(
+                      skill: skills[i],
+                      onRemove: isEditMode && onRemoveSkill != null
+                          ? () => onRemoveSkill!(i)
+                          : null,
                     ),
-                  if (isEditMode && onAddSkill != null) ...[
-                    const SizedBox(height: 8),
-                    GestureDetector(
-                      onTap: onAddSkill,
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: cs.primary.withValues(alpha: 0.1),
-                          borderRadius: AppRadius.borderMd,
-                          border: Border.all(color: cs.primary),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.add, size: 16, color: cs.primary),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.addSkill,
-                              style: TextStyle(
-                                color: cs.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
+            if (isEditMode && onAddSkill != null)
+              PortfolioAddButton(label: l10n.addSkill, onPressed: onAddSkill),
           ],
         ],
       ),
@@ -116,76 +72,69 @@ class SkillsSection extends StatelessWidget {
 }
 
 class _SkillChip extends StatelessWidget {
-  const _SkillChip({
-    required this.skill,
-    this.isEditMode = false,
-    this.onRemove,
-  });
+  const _SkillChip({required this.skill, this.onRemove});
 
   final Skill skill;
-  final bool isEditMode;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+
+    final dots = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (index) {
+        return Container(
+          width: 5,
+          height: 5,
+          margin: const EdgeInsets.only(left: 2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: index < skill.level
+                ? cs.onPrimaryContainer
+                : cs.onPrimaryContainer.withValues(alpha: 0.25),
+          ),
+        );
+      }),
+    );
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: EdgeInsets.only(
+        left: AppSpacing.md,
+        right: onRemove == null ? AppSpacing.md : 0,
+      ),
+      constraints: const BoxConstraints(minHeight: 36),
       decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: AppRadius.borderMd,
-        border: Border.all(color: cs.outlineVariant),
+        color: cs.primaryContainer,
+        borderRadius: AppRadius.borderFull,
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_getSkillIcon(skill.name), size: 16, color: cs.primary),
-          AppSpacing.hGap8,
-          Expanded(
+          Flexible(
             child: Text(
               skill.name,
-              style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w500),
+              style: tt.labelMedium?.copyWith(color: cs.onPrimaryContainer),
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          AppSpacing.hGap8,
-          // Level dots
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(5, (index) {
-              return Container(
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(left: 2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: index < skill.level ? cs.primary : cs.outlineVariant,
-                ),
-              );
-            }),
-          ),
-          // Delete button in edit mode
-          if (isEditMode && onRemove != null) ...[
-            AppSpacing.hGap8,
-            GestureDetector(
-              onTap: onRemove,
-              child: Icon(Icons.close, size: 16, color: cs.error),
+          const SizedBox(width: AppSpacing.xs),
+          ExcludeSemantics(child: dots),
+          if (onRemove != null)
+            IconButton(
+              onPressed: onRemove,
+              tooltip: l10n.studentPortfolioRemoveItem(skill.name),
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                Icons.close_rounded,
+                size: AppIconSize.sm,
+                color: cs.onPrimaryContainer,
+              ),
             ),
-          ],
         ],
       ),
     );
-  }
-
-  IconData _getSkillIcon(String name) {
-    if (name.contains('Design')) return Icons.brush;
-    if (name.contains('Research')) return Icons.search;
-    if (name.contains('Figma')) return Icons.design_services;
-    if (name.contains('Prototyping')) return Icons.architecture;
-    if (name.contains('System')) return Icons.grid_view;
-    if (name.contains('Wire')) return Icons.crop_square;
-    if (name.contains('Testing')) return Icons.check_circle_outline;
-    return Icons.lightbulb_outline;
   }
 }

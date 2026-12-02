@@ -41,9 +41,9 @@ class _AddExperienceDialogState extends State<AddExperienceDialog> {
               children: [
                 Text(
                   l10n.addExperience,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
                 IconButton(
@@ -105,12 +105,14 @@ class _AddExperienceDialogState extends State<AddExperienceDialog> {
 
   void _submit() {
     if (_positionController.text.isEmpty) return;
-    widget.onAdd(Experience(
-      position: _positionController.text,
-      company: _companyController.text,
-      startDate: '${DateTime.now().month}/${DateTime.now().year}',
-      description: _descController.text,
-    ));
+    widget.onAdd(
+      Experience(
+        position: _positionController.text,
+        company: _companyController.text,
+        startDate: '${DateTime.now().month}/${DateTime.now().year}',
+        description: _descController.text,
+      ),
+    );
     Navigator.pop(context);
   }
 }

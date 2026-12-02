@@ -42,9 +42,9 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
               children: [
                 Text(
                   l10n.addProject,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
                 IconButton(
@@ -87,9 +87,12 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                 labelText: l10n.categoryLabel,
                 border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
               ),
-              items: ['UI/UX DESIGN', 'MOBILE APP', 'WEBSITE', 'BRANDING']
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
+              items: [
+                'UI/UX DESIGN',
+                'MOBILE APP',
+                'WEBSITE',
+                'BRANDING',
+              ].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
               onChanged: (v) => setState(() => _category = v ?? _category),
             ),
             AppSpacing.vGap16,
@@ -118,14 +121,16 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
 
   void _submit() {
     if (_titleController.text.isEmpty) return;
-    widget.onAdd(Project(
-      title: _titleController.text,
-      subtitle: _subtitleController.text,
-      description: _descController.text,
-      category: _category,
-      tool: 'Figma',
-      year: DateTime.now().year.toString(),
-    ));
+    widget.onAdd(
+      Project(
+        title: _titleController.text,
+        subtitle: _subtitleController.text,
+        description: _descController.text,
+        category: _category,
+        tool: 'Figma',
+        year: DateTime.now().year.toString(),
+      ),
+    );
     Navigator.pop(context);
   }
 }

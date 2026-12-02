@@ -31,17 +31,18 @@ class MenuTile extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.1),
+          color: cs.surfaceContainerHigh,
           borderRadius: AppRadius.borderSm,
         ),
         child: Icon(icon, color: iconColor, size: 22),
       ),
-      title: Text(title, style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+      title: Text(title, style: tt.titleSmall),
       subtitle: Text(
         subtitle,
         style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
       ),
-      trailing: trailing ?? Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+      trailing:
+          trailing ?? Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
     );
   }
 }

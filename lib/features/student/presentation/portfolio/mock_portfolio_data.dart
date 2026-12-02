@@ -8,7 +8,8 @@ const kMockProfile = PortfolioProfile(
   title: 'UI/UX Designer',
   location: 'Hà Nội, Việt Nam',
   website: 'linhnguyen.design',
-  bio: 'Mình là UI/UX Designer với niềm đam mê tạo ra những trải nghiệm số đẹp mắt, hữu ích và dễ sử dụng.',
+  bio:
+      'Mình là UI/UX Designer với niềm đam mê tạo ra những trải nghiệm số đẹp mắt, hữu ích và dễ sử dụng.',
   socialLinks: [
     SocialLink(type: 'dribbble', url: ''),
     SocialLink(type: 'behance', url: ''),
@@ -28,7 +29,8 @@ const kMockProjects = [
   Project(
     title: 'EduFlow',
     subtitle: 'Hệ thống quản lý học tập',
-    description: 'Thiết kế hệ thống dashboard và trải nghiệm học tập toàn diện.',
+    description:
+        'Thiết kế hệ thống dashboard và trải nghiệm học tập toàn diện.',
     category: 'UI/UX DESIGN',
     tool: 'Figma',
     year: '2024',
@@ -36,7 +38,8 @@ const kMockProjects = [
   Project(
     title: 'Mindora',
     subtitle: 'Ứng dụng thiền và thư giãn',
-    description: 'Thiết kế ứng dụng giúp người dùng thiền định và theo dõi thói quen.',
+    description:
+        'Thiết kế ứng dụng giúp người dùng thiền định và theo dõi thói quen.',
     category: 'MOBILE APP',
     tool: 'Figma',
     year: '2023',
@@ -44,7 +47,8 @@ const kMockProjects = [
   Project(
     title: 'GreenSpace',
     subtitle: 'Website thương hiệu',
-    description: 'Thiết kế website giới thiệu sản phẩm và thương hiệu thân thiện.',
+    description:
+        'Thiết kế website giới thiệu sản phẩm và thương hiệu thân thiện.',
     category: 'WEBSITE',
     tool: 'Figma',
     year: '2023',
@@ -68,6 +72,7 @@ const kMockExperiences = [
     company: 'Vela Creative Studio',
     startDate: '03/2022',
     endDate: null,
-    description: 'Thiết kế sản phẩm số cho khách hàng trong lĩnh vực edtech, fintech và healthtech. Dẫn dắt team 4 designer trong các dự án lớn.',
+    description:
+        'Thiết kế sản phẩm số cho khách hàng trong lĩnh vực edtech, fintech và healthtech. Dẫn dắt team 4 designer trong các dự án lớn.',
   ),
 ];

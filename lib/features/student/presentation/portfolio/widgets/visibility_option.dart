@@ -29,29 +29,23 @@ class VisibilityOption extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: isSelected ? cs.primary.withValues(alpha: 0.1) : cs.surfaceContainerHighest,
+          color: isSelected ? cs.primaryContainer : cs.surfaceContainerHigh,
           borderRadius: AppRadius.borderSm,
         ),
         child: Icon(
           icon,
-          color: isSelected ? cs.primary : cs.onSurfaceVariant,
+          color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
           size: 22,
         ),
       ),
-      title: Text(
-        title,
-        style: tt.bodyLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: isSelected ? cs.primary : cs.onSurface,
-        ),
-      ),
+      title: Text(title, style: tt.titleSmall),
       subtitle: Text(
         subtitle,
         style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
       ),
       trailing: isSelected
-          ? Icon(Icons.check_circle, color: cs.primary)
-          : Icon(Icons.circle_outlined, color: cs.outlineVariant),
+          ? Icon(Icons.check_rounded, color: cs.primary)
+          : null,
     );
   }
 }

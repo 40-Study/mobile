@@ -65,9 +65,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
               children: [
                 Text(
                   l10n.editIntroduction,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
                 IconButton(
@@ -85,7 +85,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                       controller: _nameController,
                       decoration: InputDecoration(
                         labelText: l10n.fullName,
-                        border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderMd,
+                        ),
                       ),
                     ),
                     AppSpacing.vGap12,
@@ -94,7 +96,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                       decoration: InputDecoration(
                         labelText: l10n.jobTitle,
                         hintText: l10n.jobTitleHint,
-                        border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderMd,
+                        ),
                       ),
                     ),
                     AppSpacing.vGap12,
@@ -103,7 +107,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                       decoration: InputDecoration(
                         labelText: l10n.locationLabel,
                         hintText: l10n.locationHint,
-                        border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderMd,
+                        ),
                       ),
                     ),
                     AppSpacing.vGap12,
@@ -112,7 +118,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                       decoration: InputDecoration(
                         labelText: l10n.websiteLabel,
                         hintText: l10n.websiteHint,
-                        border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderMd,
+                        ),
                       ),
                     ),
                     AppSpacing.vGap12,
@@ -122,7 +130,9 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                       decoration: InputDecoration(
                         labelText: l10n.aboutYourself,
                         hintText: l10n.aboutYourselfHint,
-                        border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderMd,
+                        ),
                       ),
                     ),
                   ],
@@ -154,14 +164,16 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   }
 
   void _submit() {
-    widget.onSave(PortfolioProfile(
-      name: _nameController.text,
-      title: _titleController.text,
-      location: _locationController.text,
-      website: _websiteController.text,
-      bio: _bioController.text,
-      socialLinks: widget.profile.socialLinks,
-    ));
+    widget.onSave(
+      PortfolioProfile(
+        name: _nameController.text,
+        title: _titleController.text,
+        location: _locationController.text,
+        website: _websiteController.text,
+        bio: _bioController.text,
+        socialLinks: widget.profile.socialLinks,
+      ),
+    );
     Navigator.pop(context);
   }
 }

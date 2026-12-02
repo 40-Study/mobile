@@ -72,7 +72,9 @@ class _AddSkillDialogState extends State<AddSkillDialog> {
                     margin: const EdgeInsets.only(right: 8),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isSelected ? cs.primary : cs.surfaceContainerHighest,
+                      color: isSelected
+                          ? cs.primary
+                          : cs.surfaceContainerHighest,
                       border: Border.all(
                         color: isSelected ? cs.primary : cs.outlineVariant,
                       ),
@@ -81,7 +83,9 @@ class _AddSkillDialogState extends State<AddSkillDialog> {
                       child: Text(
                         '${index + 1}',
                         style: tt.labelMedium?.copyWith(
-                          color: isSelected ? Colors.white : cs.onSurfaceVariant,
+                          color: isSelected
+                              ? Colors.white
+                              : cs.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

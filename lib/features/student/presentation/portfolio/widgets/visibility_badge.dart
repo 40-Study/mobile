@@ -52,7 +52,10 @@ class VisibilityBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             text,
-            style: tt.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600),
+            style: tt.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),

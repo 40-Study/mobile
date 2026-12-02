@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
 import 'portfolio_section_header.dart';
 
+/// Mục Kinh nghiệm: dòng phẳng, mô tả nằm dưới.
 class ExperienceSection extends StatelessWidget {
   const ExperienceSection({
     super.key,
@@ -27,8 +30,9 @@ class ExperienceSection extends StatelessWidget {
 
     return AnimatedOpacity(
       opacity: visible ? 1.0 : 0.5,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.of(context, AppMotion.fast),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PortfolioSectionHeader(
             title: l10n.experience,
@@ -37,29 +41,15 @@ class ExperienceSection extends StatelessWidget {
             onToggleVisibility: onToggleVisibility,
           ),
           if (visible) ...[
-            AppSpacing.vGap12,
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-              child: Column(
-                children: [
-                  ...experiences.map((exp) => _ExperienceItem(experience: exp)),
-                  if (isEditMode) ...[
-                    AppSpacing.vGap12,
-                    OutlinedButton.icon(
-                      onPressed: onAddExperience,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(l10n.addExperience),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppRadius.borderMd,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+            for (var i = 0; i < experiences.length; i++) ...[
+              if (i > 0) const CommunityRowDivider(indent: 72),
+              _ExperienceItem(experience: experiences[i]),
+            ],
+            if (isEditMode)
+              PortfolioAddButton(
+                label: l10n.addExperience,
+                onPressed: onAddExperience,
               ),
-            ),
           ],
         ],
       ),
@@ -78,54 +68,37 @@ class _ExperienceItem extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: AppRadius.borderLg,
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Timeline indicator
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: 0.1),
-              borderRadius: AppRadius.borderSm,
-            ),
-            child: Icon(Icons.work_outline, size: 20, color: cs.primary),
-          ),
-          AppSpacing.hGap12,
+          const AppIconBadge(Icons.work_outline_rounded, size: 44),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(experience.position, style: tt.titleSmall),
+                const SizedBox(height: 2),
                 Text(
-                  experience.position,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  experience.company,
+                  '${experience.company} · ${experience.startDate} – '
+                  '${experience.endDate ?? l10n.present}',
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
-                AppSpacing.vGap4,
-                Text(
-                  '${experience.startDate} – ${experience.endDate ?? l10n.present}',
-                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
+                if (experience.description.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    experience.description,
+                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                ],
               ],
             ),
           ),
-          Expanded(
-            child: Text(
-              experience.description,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ),
-          Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
         ],
       ),
     );

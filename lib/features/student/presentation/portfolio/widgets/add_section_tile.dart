@@ -25,12 +25,12 @@ class AddSectionTile extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: cs.primary.withValues(alpha: 0.1),
+          color: cs.primaryContainer,
           borderRadius: AppRadius.borderSm,
         ),
-        child: Icon(icon, color: cs.primary, size: 20),
+        child: Icon(icon, color: cs.onPrimaryContainer, size: 20),
       ),
-      title: Text(title, style: tt.bodyLarge),
+      title: Text(title, style: tt.titleSmall),
       trailing: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
     );
   }

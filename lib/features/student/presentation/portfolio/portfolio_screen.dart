@@ -4,8 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/config/preview_flags.dart';
 import 'package:study/features/student/bloc/portfolio/portfolio_cubit.dart';
 import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
+
 import 'dialogs/dialogs.dart';
 import 'mock_portfolio_data.dart';
 import 'widgets/widgets.dart';
@@ -19,6 +22,7 @@ class PortfolioScreen extends StatefulWidget {
 
 class _PortfolioScreenState extends State<PortfolioScreen> {
   late final PortfolioCubit _cubit;
+  final _jump = SectionJumpController();
 
   PortfolioProfile _profile = kMockProfile;
   final _stats = kMockStats;
@@ -38,6 +42,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   @override
   void dispose() {
     _cubit.close();
+    _jump.dispose();
     super.dispose();
   }
 
@@ -76,110 +81,99 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           final isEditMode = state.isEditMode;
           return Scaffold(
             backgroundColor: cs.surface,
-            body: SafeArea(
-              child: CustomScrollView(
-                slivers: [
-                  _buildAppBar(cs, isEditMode),
-                  SliverToBoxAdapter(
-                    child: MaterialBanner(
-                      content: Text(l10n.studentPortfolioDemo),
-                      actions: const [SizedBox.shrink()],
-                    ),
+            appBar: AppBar(
+              title: Text(l10n.portfolio),
+              actions: [
+                if (isEditMode)
+                  IconButton(
+                    onPressed: () => _showLayoutEditor(context),
+                    icon: const Icon(Icons.grid_view_rounded),
+                    tooltip: l10n.manageLayout,
                   ),
-                  SliverToBoxAdapter(
-                    child: ProfileHero(
-                      profile: _profile,
-                      isEditMode: isEditMode,
-                      onEdit: () => _showEditProfileDialog(context),
-                    ),
-                  ),
-                  const SliverToBoxAdapter(child: AppSpacing.vGap24),
-                  ..._sections.asMap().entries.expand((entry) {
-                    final index = entry.key;
-                    final section = entry.value;
-                    return [
-                      SliverToBoxAdapter(
-                        child: _buildSection(
-                          context,
-                          section,
-                          index,
-                          isEditMode,
-                        ),
-                      ),
-                      if (index < _sections.length - 1)
-                        const SliverToBoxAdapter(child: AppSpacing.vGap16),
-                    ];
-                  }),
-                  const SliverToBoxAdapter(child: AppSpacing.vGap24),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: 120),
-                  ), // ponytail: no token for 120, keep as-is
-                ],
+                IconButton(
+                  onPressed: () => _showMoreMenu(context),
+                  icon: const Icon(Icons.more_horiz),
+                  tooltip: MaterialLocalizations.of(context).moreButtonTooltip,
+                ),
+              ],
+              bottom: PreferredSize(
+                preferredSize: Size.fromHeight(
+                  MediaQuery.textScalerOf(context).scale(40) + AppSpacing.md,
+                ),
+                child: ModeToggleButton(
+                  isEditMode: isEditMode,
+                  onToggle: () => _cubit.toggleEditMode(),
+                ),
               ),
             ),
-            floatingActionButton: isEditMode
-                ? FloatingActionButton(
-                    onPressed: () => _showAddSectionSheet(context),
-                    backgroundColor: cs.primary,
-                    child: const Icon(Icons.add, color: Colors.white),
-                  )
-                : null,
+            body: CustomScrollView(
+              controller: _jump.scroll,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      0,
+                    ),
+                    child: CommunityNoteBox(
+                      icon: Icons.info_outline_rounded,
+                      text: l10n.studentPortfolioDemo,
+                      warning: true,
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: ProfileHero(
+                    profile: _profile,
+                    isEditMode: isEditMode,
+                    onEdit: () => _showEditProfileDialog(context),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: AppSpacing.vGap16),
+                // Tab chỉ cuộn tới mục, thứ tự theo bố cục hiện tại
+                SectionJumpHeader(
+                  controller: _jump,
+                  ids: [for (final s in _sections) s.id],
+                  labels: [for (final s in _sections) s.title],
+                ),
+                for (final (index, section) in _sections.indexed)
+                  SliverToBoxAdapter(
+                    child: KeyedSubtree(
+                      key: _jump.keyOf(section.id),
+                      child: _buildSection(context, section, index, isEditMode),
+                    ),
+                  ),
+                const SliverToBoxAdapter(child: AppSpacing.vGap24),
+              ],
+            ),
+            bottomNavigationBar: CommunityFootBar(
+              children: isEditMode
+                  ? [
+                      AppButton(
+                        label: l10n.addItem,
+                        icon: Icons.add_rounded,
+                        onPressed: () => _showAddSectionSheet(context),
+                      ),
+                    ]
+                  : [
+                      AppButton(
+                        label: l10n.previewPortfolio,
+                        icon: Icons.visibility_outlined,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () => _openPreview(context),
+                      ),
+                      AppButton(
+                        label: l10n.share,
+                        icon: Icons.share_outlined,
+                        onPressed: () => _sharePortfolio(context),
+                      ),
+                    ],
+            ),
           );
         },
       ),
-    );
-  }
-
-  SliverAppBar _buildAppBar(ColorScheme cs, bool isEditMode) {
-    return SliverAppBar(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      pinned: true,
-      leading: IconButton(
-        onPressed: () => Navigator.pop(context),
-        icon: Container(
-          padding: AppSpacing.paddingSm,
-          decoration: BoxDecoration(
-            color: cs.surface,
-            borderRadius: AppRadius.borderSm,
-            border: Border.all(color: cs.outlineVariant),
-          ),
-          child: Icon(Icons.arrow_back, size: 20, color: cs.onSurface),
-        ),
-      ),
-      actions: [
-        ModeToggleButton(
-          isEditMode: isEditMode,
-          onToggle: () => _cubit.toggleEditMode(),
-        ),
-        AppSpacing.hGap8,
-        if (isEditMode)
-          Container(
-            decoration: BoxDecoration(
-              color: cs.surface,
-              borderRadius: AppRadius.borderSm,
-              border: Border.all(color: cs.outlineVariant),
-            ),
-            child: IconButton(
-              onPressed: () => _showLayoutEditor(context),
-              icon: Icon(Icons.grid_view, color: cs.primary),
-              tooltip: AppLocalizations.of(context)!.manageLayout,
-            ),
-          ),
-        if (isEditMode) AppSpacing.hGap8,
-        Container(
-          margin: const EdgeInsets.only(right: AppSpacing.md),
-          decoration: BoxDecoration(
-            color: cs.surface,
-            borderRadius: AppRadius.borderSm,
-            border: Border.all(color: cs.outlineVariant),
-          ),
-          child: IconButton(
-            onPressed: () => _showMoreMenu(context),
-            icon: Icon(Icons.more_horiz, color: cs.onSurface),
-          ),
-        ),
-      ],
     );
   }
 

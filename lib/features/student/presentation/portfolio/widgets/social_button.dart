@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:study/theme/theme.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 
+/// Chip mạng xã hội trong đầu màn portfolio.
 class SocialButton extends StatelessWidget {
   const SocialButton({super.key, required this.type});
 
@@ -21,19 +22,16 @@ class SocialButton extends StatelessWidget {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+  // Tên thương hiệu, không dịch
+  String get _label => switch (type) {
+    'dribbble' => 'Dribbble',
+    'behance' => 'Behance',
+    'linkedin' => 'LinkedIn',
+    'github' => 'GitHub',
+    _ => type,
+  };
 
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: AppRadius.borderSm,
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      child: Icon(_icon, size: 18, color: cs.onSurface),
-    );
-  }
+  @override
+  Widget build(BuildContext context) =>
+      CommunityChip(icon: _icon, label: _label);
 }
