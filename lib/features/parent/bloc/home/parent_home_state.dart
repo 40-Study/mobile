@@ -1,7 +1,22 @@
 import 'package:equatable/equatable.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/parent_load_error.dart';
+import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
 import 'package:study/features/parent/data/models/models.dart';
+
+/// Buổi vắng chưa có đơn xin phép còn hiệu lực.
+class ParentHomeAbsenceTodo extends Equatable {
+  const ParentHomeAbsenceTodo({required this.childId, required this.record});
+
+  final String childId;
+  final ChildAttendanceRecord record;
+
+  @override
+  List<Object?> get props => [childId, record];
+}
+
+/// Chuyên cần tuần này: có mặt + trễ / số buổi đã điểm danh.
+typedef ParentWeekAttendance = ({int attended, int total});
 
 /// Trạng thái của từng phân vùng dữ liệu trên Parent Home Screen
 enum HomeSectionStatus { initial, loading, success, failure }
@@ -40,6 +55,9 @@ class ParentHomeSuccess extends ParentHomeState {
     this.analyticsStatus = HomeSectionStatus.initial,
     this.analyticsErrorMessage,
     this.childrenSyncFailure,
+    this.absenceTodos = const [],
+    this.pendingOrders = const [],
+    this.weekAttendance,
   });
 
   final List<FamilyScopeChild> children;
@@ -63,6 +81,13 @@ class ParentHomeSuccess extends ParentHomeState {
 
   // Lỗi sync list con khi refresh; list cũ vẫn giữ để hiển thị
   final Failure? childrenSyncFailure;
+
+  // Bổ sung Cần xử lý: lỗi từng nguồn → rỗng, không chặn màn
+  final List<ParentHomeAbsenceTodo> absenceTodos;
+  final List<ParentChildOrder> pendingOrders;
+
+  // Tuần này (một con); null = chưa có buổi điểm danh trong tuần
+  final ParentWeekAttendance? weekAttendance;
 
   ParentHomeData get toLegacyData => ParentHomeData(
     children: children,
@@ -88,6 +113,9 @@ class ParentHomeSuccess extends ParentHomeState {
     ParentLoadError? analyticsErrorMessage,
     Failure? childrenSyncFailure,
     bool clearChildrenSyncFailure = false,
+    List<ParentHomeAbsenceTodo>? absenceTodos,
+    List<ParentChildOrder>? pendingOrders,
+    ParentWeekAttendance? Function()? weekAttendance,
   }) {
     return ParentHomeSuccess(
       children: children ?? this.children,
@@ -109,6 +137,15 @@ class ParentHomeSuccess extends ParentHomeState {
       childrenSyncFailure: clearChildrenSyncFailure
           ? null
           : (childrenSyncFailure ?? this.childrenSyncFailure),
+      absenceTodos: absenceTodos == null
+          ? this.absenceTodos
+          : List.unmodifiable(absenceTodos),
+      pendingOrders: pendingOrders == null
+          ? this.pendingOrders
+          : List.unmodifiable(pendingOrders),
+      weekAttendance: weekAttendance == null
+          ? this.weekAttendance
+          : weekAttendance(),
     );
   }
 
@@ -127,6 +164,9 @@ class ParentHomeSuccess extends ParentHomeState {
     analyticsStatus,
     analyticsErrorMessage,
     childrenSyncFailure,
+    absenceTodos,
+    pendingOrders,
+    weekAttendance,
   ];
 }
 

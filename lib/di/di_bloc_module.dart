@@ -5,8 +5,11 @@ import 'package:study/features/course/repository/course_repository.dart';
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
+import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
+import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
+import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository.dart';
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
 import 'package:study/features/student/bloc/bookmark/bookmark_bloc.dart';
@@ -26,8 +29,17 @@ import 'package:study/features/student/repository/wishlist_repository.dart';
 @module
 abstract class BlocModule {
   @factoryMethod
-  ParentHomeBloc parentHomeBloc(ParentHomeRepository repo) =>
-      ParentHomeBloc(repo);
+  ParentHomeBloc parentHomeBloc(
+    ParentHomeRepository repo,
+    ChildAttendanceRepository attendance,
+    ChildAbsenceRepository absence,
+    ParentPaymentRepository payment,
+  ) => ParentHomeBloc(
+    repo,
+    attendanceRepository: attendance,
+    absenceRepository: absence,
+    paymentRepository: payment,
+  );
 
   @factoryMethod
   ParentScheduleBloc parentScheduleBloc(ParentScheduleRepository repo) =>

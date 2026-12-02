@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/bloc/parent_load_error.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
+import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/widgets.dart';
 import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
+import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -105,6 +110,7 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
         childNameOf: (a) => _childName(l10n, s, a),
         onRetry: () => _retry(ParentHomeSection.alerts),
         onAlertTap: (a) => _alertAction(context, s, a),
+        extras: _extras(context, s, allChildren),
       ),
       HomeTodaySection(
         schedules: s.schedules,
@@ -121,9 +127,59 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
           analytics: s.analytics,
           status: s.analyticsStatus,
           errorMessage: _sectionErrorText(context, s.analyticsErrorMessage),
+          attendance: s.weekAttendance,
           onRetry: () => _retry(ParentHomeSection.analytics),
           onViewInsights: () =>
               openParentInsights(context, initialTab: ParentInsightsTab.scores),
+        ),
+    ];
+  }
+
+  // Buổi vắng chưa xin phép → form điền sẵn; đơn chờ trả → chi tiết đơn
+  List<HomeTodoExtra> _extras(
+    BuildContext context,
+    ParentHomeSuccess s,
+    bool allChildren,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    String? nameOf(String childId) => allChildren
+        ? s.children.where((c) => c.id == childId).firstOrNull?.name
+        : null;
+    return [
+      for (final a in s.absenceTodos)
+        HomeTodoExtra(
+          key: Key('home_absence_${a.record.id}'),
+          title: [
+            l10n.parentP2AttendanceAbsent,
+            a.record.className ?? l10n.parentP2UnknownClass,
+            if (a.record.date != null) formatChildShortDay(a.record.date!),
+          ].join(' · '),
+          status: l10n.parentAttendanceNotExcused,
+          tier: ParentAlertTier.emergency,
+          childName: nameOf(a.childId),
+          onTap: () => openChildAbsenceForm(
+            context,
+            childId: a.childId,
+            initialClassId: a.record.classId,
+            initialDate: a.record.date,
+          ),
+        ),
+      for (final o in s.pendingOrders)
+        HomeTodoExtra(
+          key: Key('home_order_${o.id}'),
+          title: o.courseTitle ?? o.orderNumber,
+          status: l10n.parentPaySectionPending,
+          tier: ParentAlertTier.dueToday,
+          childName: nameOf(o.childId),
+          onTap: () => Navigator.of(context).push<void>(
+            parentScopedRoute(
+              context,
+              (_) => ParentOrderDetailScreen(
+                order: o,
+                repository: diContainer<ParentPaymentRepository>(),
+              ),
+            ),
+          ),
         ),
     ];
   }

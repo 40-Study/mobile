@@ -5,6 +5,25 @@ import 'package:study/features/parent/presentation/home/widgets/home_section.dar
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
+/// Việc bổ sung ngoài alert (buổi vắng chưa xin phép, đơn chờ trả).
+class HomeTodoExtra {
+  const HomeTodoExtra({
+    required this.key,
+    required this.title,
+    required this.status,
+    required this.tier,
+    this.childName,
+    this.onTap,
+  });
+
+  final Key key;
+  final String title;
+  final String status;
+  final ParentAlertTier tier;
+  final String? childName;
+  final VoidCallback? onTap;
+}
+
 /// Khối "Cần xử lý": dòng phẳng + chấm trạng thái; ẩn khi không có việc.
 class HomeTodoSection extends StatelessWidget {
   const HomeTodoSection({
@@ -16,6 +35,7 @@ class HomeTodoSection extends StatelessWidget {
     required this.onRetry,
     this.errorMessage,
     this.onAlertTap,
+    this.extras = const [],
   });
 
   final List<ParentAlertItem> alerts;
@@ -30,9 +50,24 @@ class HomeTodoSection extends StatelessWidget {
   /// Trả null → dòng không bấm được (chưa có màn đích).
   final VoidCallback? Function(ParentAlertItem alert)? onAlertTap;
 
+  /// Nạp riêng; hiện cả khi alert đang tải/lỗi.
+  final List<HomeTodoExtra> extras;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final extraRows = [
+      for (final e in extras)
+        _TodoRowView(
+          key: e.key,
+          title: e.childName == null || e.childName!.isEmpty
+              ? e.title
+              : '${e.childName} · ${e.title}',
+          status: e.status,
+          tier: e.tier,
+          onTap: e.onTap,
+        ),
+    ];
     final List<Widget> rows;
     switch (status) {
       case HomeSectionStatus.initial:
@@ -47,7 +82,7 @@ class HomeTodoSection extends StatelessWidget {
         ];
       case HomeSectionStatus.success:
         // Không việc gì → ẩn hẳn khối
-        if (alerts.isEmpty) return const SizedBox.shrink();
+        if (alerts.isEmpty && extras.isEmpty) return const SizedBox.shrink();
         final sorted = List<ParentAlertItem>.of(alerts)
           ..sort((a, b) => a.tier.index.compareTo(b.tier.index));
         rows = [
@@ -59,7 +94,10 @@ class HomeTodoSection extends StatelessWidget {
             ),
         ];
     }
-    return HomeSection(title: l10n.parentHomeTodoTitle, children: rows);
+    return HomeSection(
+      title: l10n.parentHomeTodoTitle,
+      children: [...rows, ...extraRows],
+    );
   }
 }
 
@@ -72,18 +110,41 @@ class _TodoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+    final texts = _alertTexts(AppLocalizations.of(context)!, alert);
+    return _TodoRowView(
+      title: childName == null || childName!.isEmpty
+          ? texts.title
+          : '$childName · ${texts.title}',
+      status: texts.status,
+      tier: alert.tier,
+      onTap: onTap,
+    );
+  }
+}
+
+class _TodoRowView extends StatelessWidget {
+  const _TodoRowView({
+    super.key,
+    required this.title,
+    required this.status,
+    required this.tier,
+    this.onTap,
+  });
+
+  final String title;
+  final String status;
+  final ParentAlertTier tier;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final texts = _alertTexts(l10n, alert);
-    final color = switch (alert.tier) {
+    final color = switch (tier) {
       ParentAlertTier.emergency => cs.error,
       ParentAlertTier.dueToday => context.tokens.streak,
       ParentAlertTier.nextEvent => cs.primary,
       ParentAlertTier.generalInfo => cs.onSurfaceVariant,
     };
-    final title = childName == null || childName!.isEmpty
-        ? texts.title
-        : '$childName · ${texts.title}';
 
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
@@ -101,7 +162,7 @@ class _TodoRow extends StatelessWidget {
                 children: [
                   Text(title, style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
-                  HomeStatusLabel(label: texts.status, color: color),
+                  HomeStatusLabel(label: status, color: color),
                 ],
               ),
             ),

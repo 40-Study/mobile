@@ -39,6 +39,7 @@ class AbsenceRequest extends Equatable {
     required this.id,
     required this.sessionId,
     required this.status,
+    this.classId,
     this.className,
     this.sessionNumber = 0,
     this.sessionDate,
@@ -52,6 +53,9 @@ class AbsenceRequest extends Equatable {
   final String id;
   final String sessionId;
   final AbsenceRequestStatus status;
+
+  /// Khớp với bản ghi điểm danh (class_id + ngày).
+  final String? classId;
   final String? className;
   final int sessionNumber;
   final DateTime? sessionDate;
@@ -78,6 +82,7 @@ class AbsenceRequest extends Equatable {
       id: id,
       sessionId: sessionId,
       status: parseAbsenceRequestStatus(raw['status']),
+      classId: _text(raw['class_id']),
       className: _text(raw['class_name']),
       sessionNumber: number is num ? number.toInt() : 0,
       sessionDate: parseDayOnly(raw['session_date']),
@@ -94,6 +99,7 @@ class AbsenceRequest extends Equatable {
     id,
     sessionId,
     status,
+    classId,
     className,
     sessionNumber,
     sessionDate,

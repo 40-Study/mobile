@@ -2,14 +2,30 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/bloc/parent_load_error.dart';
+import 'package:study/features/parent/data/absence/absence_request_models.dart';
+import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
+import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
+import 'package:study/features/parent/repository/parent_payment_repository.dart';
 
 class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
-  ParentHomeBloc(this._repository) : super(const ParentHomeInitial()) {
+  ParentHomeBloc(
+    this._repository, {
+    ChildAttendanceRepository? attendanceRepository,
+    ChildAbsenceRepository? absenceRepository,
+    ParentPaymentRepository? paymentRepository,
+    DateTime Function()? clock,
+  }) : _attendance = attendanceRepository,
+       _absence = absenceRepository,
+       _payment = paymentRepository,
+       _clock = clock ?? DateTime.now,
+       super(const ParentHomeInitial()) {
     on<ParentHomeStarted>(_onStarted);
     on<ParentHomeChildSelected>(_onChildSelected);
     on<ParentHomeRefreshed>(_onRefreshed);
@@ -18,6 +34,13 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
   }
 
   final ParentHomeRepository _repository;
+  final ChildAttendanceRepository? _attendance;
+  final ChildAbsenceRepository? _absence;
+  final ParentPaymentRepository? _payment;
+  final DateTime Function() _clock;
+
+  /// Chỉ nhắc buổi vắng gần đây, buổi cũ hơn xem ở Chuyên cần.
+  static const absenceLookback = Duration(days: 14);
   String? _selectedChildId;
   // Phiên tải theo con đang chọn; response của phiên cũ bị bỏ
   int _loadSeq = 0;
@@ -44,6 +67,10 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           alertsStatus: HomeSectionStatus.loading,
           schedulesStatus: HomeSectionStatus.loading,
           analyticsStatus: HomeSectionStatus.loading,
+          // Dữ liệu bổ sung của con cũ → bỏ
+          absenceTodos: const [],
+          pendingOrders: const [],
+          weekAttendance: () => null,
         ),
       );
       await _loadSectionsIndependently(emit, seq);
@@ -127,7 +154,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
             alertsErrorMessage: null,
           ),
         );
-        await _fetchAlerts(emit, seq);
+        await Future.wait([_fetchAlerts(emit, seq), _fetchExtras(emit, seq)]);
       case ParentHomeSection.schedules:
         emit(
           currentState.copyWith(
@@ -189,7 +216,134 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
       _fetchAlerts(emit, seq),
       _fetchSchedules(emit, seq),
       _fetchAnalytics(emit, seq),
+      _fetchExtras(emit, seq),
     ]);
+  }
+
+  List<String> _scopeChildIds() {
+    final current = state;
+    if (current is! ParentHomeSuccess) return const [];
+    final selected = _selectedChildId;
+    if (selected != null) return [selected];
+    return [for (final c in current.children) c.id];
+  }
+
+  // Vắng chưa xin phép + đơn chờ trả + chuyên cần tuần; nguồn lỗi → bỏ qua
+  Future<void> _fetchExtras(Emitter<ParentHomeState> emit, int seq) async {
+    if (_attendance == null && _payment == null) return;
+    final ids = _scopeChildIds();
+    if (ids.isEmpty) return;
+    final now = _clock();
+    final perChild = await Future.wait([
+      for (final id in ids)
+        Future.wait<Object?>([_absenceTodosOf(id, now), _ordersOf(id, now)]),
+    ]);
+    if (seq != _loadSeq) return;
+    final current = state;
+    if (current is! ParentHomeSuccess) return;
+    final todos = <ParentHomeAbsenceTodo>[];
+    final orders = <ParentChildOrder>[];
+    ParentWeekAttendance? week;
+    for (var i = 0; i < ids.length; i++) {
+      final absence = perChild[i][0] as _AbsenceLoad?;
+      if (absence != null) {
+        todos.addAll(absence.todos);
+        if (ids.length == 1) week = absence.week;
+      }
+      orders.addAll(perChild[i][1] as List<ParentChildOrder>? ?? const []);
+    }
+    emit(
+      current.copyWith(
+        absenceTodos: todos,
+        pendingOrders: orders,
+        weekAttendance: () => week,
+      ),
+    );
+  }
+
+  Future<_AbsenceLoad?> _absenceTodosOf(String childId, DateTime now) async {
+    final attendance = _attendance;
+    if (attendance == null) return null;
+    final absence = _absence;
+    final results = await Future.wait<Object?>([
+      attendance.getAttendance(childId),
+      if (absence != null)
+        for (final status in const [
+          AbsenceRequestStatus.pending,
+          AbsenceRequestStatus.approved,
+        ])
+          absence.getRequests(childId, pageSize: 50, status: status),
+    ]);
+    final page = (results[0]! as ApiResult<ChildAttendancePage>).valueOrNull;
+    if (page == null) return null;
+    final week = _weekAttendance(page.records, now);
+    // Không đọc được đơn → không nhắc, tránh báo sai
+    final requestPages = [
+      for (final r in results.skip(1))
+        (r! as ApiResult<AbsenceRequestPage>).valueOrNull,
+    ];
+    if (absence == null || requestPages.any((p) => p == null)) {
+      return (todos: const <ParentHomeAbsenceTodo>[], week: week);
+    }
+    final requested = {
+      for (final p in requestPages)
+        for (final r in p!.items)
+          if (r.classId != null && r.sessionDate != null)
+            _dayKey(r.classId!, r.sessionDate!),
+    };
+    final today = DateTime(now.year, now.month, now.day);
+    final from = today.subtract(absenceLookback);
+    return (
+      todos: [
+        for (final r in page.records)
+          if (r.status == ChildAttendanceStatus.absent &&
+              r.classId != null &&
+              r.date != null &&
+              !r.date!.isBefore(from) &&
+              !requested.contains(_dayKey(r.classId!, r.date!)))
+            ParentHomeAbsenceTodo(childId: childId, record: r),
+      ],
+      week: week,
+    );
+  }
+
+  static String _dayKey(String classId, DateTime d) =>
+      '$classId|${d.year}-${d.month}-${d.day}';
+
+  // Tuần bắt đầu thứ Hai (giờ máy)
+  static ParentWeekAttendance? _weekAttendance(
+    List<ChildAttendanceRecord> records,
+    DateTime now,
+  ) {
+    final today = DateTime(now.year, now.month, now.day);
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final inWeek = records.where(
+      (r) =>
+          r.date != null &&
+          !r.date!.isBefore(monday) &&
+          !r.date!.isAfter(today) &&
+          r.status != ChildAttendanceStatus.unknown,
+    );
+    final total = inWeek.length;
+    if (total == 0) return null;
+    final attended = inWeek
+        .where(
+          (r) =>
+              r.status == ChildAttendanceStatus.present ||
+              r.status == ChildAttendanceStatus.late,
+        )
+        .length;
+    return (attended: attended, total: total);
+  }
+
+  Future<List<ParentChildOrder>?> _ordersOf(
+    String childId,
+    DateTime now,
+  ) async {
+    final payment = _payment;
+    if (payment == null) return null;
+    final result = await payment.getChildOrders(childId, limit: 20);
+    return result.valueOrNull?.orders.where((o) => o.isPayable(now)).toList();
   }
 
   Future<void> _fetchAlerts(Emitter<ParentHomeState> emit, int seq) async {
@@ -343,3 +497,8 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
   ParentLoadError _formatErrorMessage(Object error) =>
       ParentLoadError.from(error);
 }
+
+typedef _AbsenceLoad = ({
+  List<ParentHomeAbsenceTodo> todos,
+  ParentWeekAttendance? week,
+});

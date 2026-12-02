@@ -576,9 +576,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i166.ContentSearchApiClient>(),
       ),
     );
-    gh.factory<_i661.ParentHomeBloc>(
-      () => blocModule.parentHomeBloc(gh<_i90.ParentHomeRepository>()),
-    );
     gh.factory<_i584.AuthRepository>(
       () => repositoryModule.provideAuthRepository(
         gh<_i384.AuthApiClient>(),
@@ -587,6 +584,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i830.BookmarkStorage>(),
         gh<_i340.LastAccessedCourseStorage>(),
         gh<_i673.QuizResultStorage>(),
+      ),
+    );
+    gh.factory<_i661.ParentHomeBloc>(
+      () => blocModule.parentHomeBloc(
+        gh<_i90.ParentHomeRepository>(),
+        gh<_i1020.ChildAttendanceRepository>(),
+        gh<_i623.ChildAbsenceRepository>(),
+        gh<_i481.ParentPaymentRepository>(),
       ),
     );
     gh.lazySingleton<_i962.StudentRepository>(

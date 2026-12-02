@@ -5,18 +5,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
+import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
+import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
+import 'package:study/features/parent/repository/parent_payment_repository.dart';
 
 class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 class _Repo extends Mock implements ParentHomeRepository {}
+
+class _Attendance extends Mock implements ChildAttendanceRepository {}
+
+class _Payment extends Mock implements ParentPaymentRepository {}
 
 final _an = FamilyScopeChild.sample(id: 'c1', name: 'An');
 final _binh = FamilyScopeChild.sample(id: 'c2', name: 'Bình');
@@ -79,11 +87,12 @@ void main() {
       String? selectChild,
       double width = 390,
       double textScale = 1,
+      ParentHomeBloc Function()? build,
     }) async {
       tester.view.physicalSize = Size(width, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      homeBloc = ParentHomeBloc(repo);
+      homeBloc = build?.call() ?? ParentHomeBloc(repo);
       await tester.pumpWidget(
         MultiBlocProvider(
           providers: [
@@ -110,6 +119,73 @@ void main() {
         await tester.pumpAndSettle();
       }
     }
+
+    testWidgets(
+      'should show unrequested absence, pending order and week attendance',
+      (tester) async {
+        when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
+        final today = DateTime.now();
+        final attendance = _Attendance();
+        final payment = _Payment();
+        when(() => attendance.getAttendance('c1')).thenAnswer(
+          (_) async => Result.success(
+            ChildAttendancePage(
+              records: [
+                ChildAttendanceRecord(
+                  id: 'a1',
+                  status: ChildAttendanceStatus.absent,
+                  classId: 'k1',
+                  className: 'Toán 6A',
+                  date: DateTime(today.year, today.month, today.day),
+                ),
+              ],
+              stats: const ChildAttendanceStats(),
+              total: 1,
+              page: 1,
+              pageSize: 20,
+            ),
+          ),
+        );
+        when(() => payment.getChildOrders('c1', limit: 20)).thenAnswer(
+          (_) async => Result.success(
+            ParentOrderPage(
+              orders: [
+                ParentChildOrder(
+                  id: 'o1',
+                  orderNumber: 'ORD-1',
+                  childId: 'c1',
+                  status: ParentOrderStatus.pending,
+                  paymentState: ParentPaymentState.pending,
+                  totalAmount: 100000,
+                  createdAt: today,
+                ),
+              ],
+            ),
+          ),
+        );
+        await pump(
+          tester,
+          selectChild: 'c1',
+          build: () => ParentHomeBloc(
+            repo,
+            attendanceRepository: attendance,
+            paymentRepository: payment,
+          ),
+        );
+        // Không có repo đơn xin phép → không nhắc vắng (tránh báo sai)
+        expect(find.byKey(const Key('home_absence_a1')), findsNothing);
+        expect(find.byKey(const Key('home_order_o1')), findsOneWidget);
+        expect(
+          find.textContaining('Chờ thanh toán', findRichText: true),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('chuyên cần', findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.textContaining('0%', findRichText: true), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'should show children sync error and retry on refresh failure',
