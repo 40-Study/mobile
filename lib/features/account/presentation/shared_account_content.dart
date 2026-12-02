@@ -14,14 +14,36 @@ import 'package:study/features/student/presentation/settings/help_center_screen.
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
+
+typedef AccountHeaderBuilder =
+    Widget Function(
+      BuildContext context,
+      UserModel user,
+      ProfileModel? activeProfile,
+    );
 
 /// Shared identity and account actions. Role wrappers supply only their own
 /// optional settings; teaching, organization and learning state stay outside.
 class SharedAccountContent extends StatelessWidget {
-  const SharedAccountContent({super.key, this.header, this.roleSettings});
+  const SharedAccountContent({
+    super.key,
+    this.header,
+    this.roleSettings,
+    this.headerBuilder,
+    this.roleSections,
+  });
 
+  /// Header cố định phía trên list (không cuộn).
   final Widget? header;
   final List<SettingItem> Function(BuildContext)? roleSettings;
+
+  /// Header cuộn cùng list, tự lo status bar; có thì thông tin hồ sơ nằm
+  /// trong header nên thân màn chỉ còn nút sửa hồ sơ thay cho [ProfileCard].
+  final AccountHeaderBuilder? headerBuilder;
+
+  /// Nhóm dòng riêng của vai trò, chèn sau nhóm Tài khoản.
+  final List<Widget> Function(BuildContext)? roleSections;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AuthBloc, AuthState>(
@@ -38,6 +60,8 @@ class SharedAccountContent extends StatelessWidget {
           activeProfile: auth.activeProfile,
           header: header,
           roleSettings: roleSettings,
+          headerBuilder: headerBuilder,
+          roleSections: roleSections,
         ),
       );
     },
@@ -50,11 +74,15 @@ class _AccountBody extends StatelessWidget {
     this.activeProfile,
     this.header,
     this.roleSettings,
+    this.headerBuilder,
+    this.roleSections,
   });
   final UserModel user;
   final ProfileModel? activeProfile;
   final Widget? header;
   final List<SettingItem> Function(BuildContext)? roleSettings;
+  final AccountHeaderBuilder? headerBuilder;
+  final List<Widget> Function(BuildContext)? roleSections;
 
   void _open(BuildContext context, Widget screen) => Navigator.of(
     context,
@@ -74,9 +102,11 @@ class _AccountBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    final scrollHeader = headerBuilder?.call(context, user, activeProfile);
     return Scaffold(
       backgroundColor: cs.surface,
       body: SafeArea(
+        top: scrollHeader == null,
         bottom: false,
         child: Column(
           children: [
@@ -115,53 +145,73 @@ class _AccountBody extends StatelessWidget {
                     child: ListView(
                       key: const PageStorageKey('shared-account'),
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.only(
-                        top: AppSpacing.sm,
+                      padding: EdgeInsets.only(
+                        top: scrollHeader == null ? AppSpacing.sm : 0,
                         bottom: AppSpacing.xxl,
                       ),
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.screenPadding,
+                        if (scrollHeader != null) ...[
+                          scrollHeader,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.lg,
+                              AppSpacing.lg,
+                              0,
+                            ),
+                            child: AppButton(
+                              label: l10n.editProfile,
+                              icon: Icons.edit_outlined,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: () => _edit(context),
+                            ),
                           ),
-                          child: ProfileCard(
-                            user: user,
-                            activeProfile: activeProfile,
-                            onEditProfile: () => _edit(context),
+                        ] else
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: ProfileCard(
+                              user: user,
+                              activeProfile: activeProfile,
+                              onEditProfile: () => _edit(context),
+                            ),
                           ),
-                        ),
-                        AppSpacing.vGap16,
                         if (state is ProfileLoading)
                           const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppSpacing.screenPadding,
+                            padding: EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.md,
+                              AppSpacing.lg,
+                              0,
                             ),
                             child: LinearProgressIndicator(),
                           ),
                         if (state is ProfileFailure)
                           Padding(
-                            padding: AppSpacing.paddingScreenAll,
-                            child: Column(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: SettingsGroup(
                               children: [
-                                Text(
-                                  state.message,
-                                  textAlign: TextAlign.center,
-                                ),
-                                TextButton.icon(
-                                  onPressed: () => context
-                                      .read<ProfileCubit>()
-                                      .loadProfiles(),
-                                  icon: const Icon(Icons.refresh),
-                                  label: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.accountRetryRoles,
+                                AppListRow(
+                                  leading: AppIconBadge(
+                                    Icons.sync_problem_rounded,
+                                    color: cs.onErrorContainer,
+                                    background: cs.errorContainer,
+                                  ),
+                                  title: state.message,
+                                  trailing: TextButton(
+                                    onPressed: () => context
+                                        .read<ProfileCubit>()
+                                        .loadProfiles(),
+                                    child: Text(l10n.accountRetryRoles),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        if (profiles.length > 1) ...[
+                        if (profiles.length > 1)
                           SwitchProfileSection(
                             profiles: profiles,
                             activeProfile: activeProfile,
@@ -177,9 +227,8 @@ class _AccountBody extends StatelessWidget {
                               }
                             },
                           ),
-                          AppSpacing.vGap16,
-                        ],
                         SettingsSection(
+                          title: l10n.accountLabel,
                           items: [
                             SettingItem(
                               icon: Icons.person_outline_rounded,
@@ -191,7 +240,7 @@ class _AccountBody extends StatelessWidget {
                             ...?roleSettings?.call(context),
                             SettingItem(
                               icon: Icons.shield_outlined,
-                              iconColor: cs.blue500,
+                              iconColor: cs.primary,
                               title: l10n.passwordAndSecurity,
                               subtitle: l10n.passwordSecurityHint,
                               onTap: () =>
@@ -200,7 +249,7 @@ class _AccountBody extends StatelessWidget {
                             ),
                           ],
                         ),
-                        AppSpacing.vGap24,
+                        ...?roleSections?.call(context),
                         GeneralSection(
                           onSettingsTap: () =>
                               _open(context, const SettingsScreen()),
@@ -214,7 +263,7 @@ class _AccountBody extends StatelessWidget {
                         AppSpacing.vGap24,
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.screenPadding,
+                            horizontal: AppSpacing.lg,
                           ),
                           child: LogoutTile(
                             onTap: () => showLogoutConfirmation(context),

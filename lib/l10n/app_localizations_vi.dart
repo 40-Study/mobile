@@ -12500,4 +12500,95 @@ class AppLocalizationsVi extends AppLocalizations {
   String studentHeaderNotificationsUnread(int count) {
     return 'Thông báo, $count chưa đọc';
   }
+
+  @override
+  String get studentLearningStatInProgress => 'đang học';
+
+  @override
+  String get studentLearningStatCompleted => 'hoàn thành';
+
+  @override
+  String get studentLearningStatLessonsDone => 'bài đã học';
+
+  @override
+  String get studentLearningShortcutExplore => 'Khám phá';
+
+  @override
+  String get studentLearningShortcutSearch => 'Tìm khoá học';
+
+  @override
+  String get studentAllCoursesStatAvgProgress => 'Tiến độ TB';
+
+  @override
+  String get studentBookmarkSwipeHint => 'Vuốt sang trái để bỏ lưu';
+
+  @override
+  String studentHomeGreetingTitle(String name) {
+    return '$name ơi, học tiếp nhé!';
+  }
+
+  @override
+  String studentHomeNextSessionEyebrow(String time) {
+    return 'Buổi học kế tiếp · $time';
+  }
+
+  @override
+  String get studentHomeSessionDetails => 'Xem chi tiết buổi học';
+
+  @override
+  String get studentHomeDueSoonTitle => 'Sắp đến hạn';
+
+  @override
+  String get studentGradesViewClass => 'Xem lớp';
+
+  @override
+  String get studentScheduleStripMonth => 'Tháng';
+
+  @override
+  String get studentScheduleStripEventDays => 'ngày có lịch học';
+
+  @override
+  String get studentScheduleStripDayActivities => 'hoạt động trong ngày';
+
+  @override
+  String studentPortfolioHideSection(String section) {
+    return 'Ẩn mục $section';
+  }
+
+  @override
+  String studentPortfolioShowSection(String section) {
+    return 'Hiện mục $section';
+  }
+
+  @override
+  String studentPortfolioRemoveItem(String name) {
+    return 'Xoá $name';
+  }
+
+  @override
+  String get studentGroupRoleLabel => 'Vai trò';
+
+  @override
+  String get studentAchievementCompeteWalletTitle => 'Thi đua & Ví';
+
+  @override
+  String get studentAchievementShortcutCoins => 'Xu';
+
+  @override
+  String get studentAchievementShortcutVouchers => 'Voucher';
+
+  @override
+  String get studentLeaderboardRankShort => 'Hạng';
+
+  @override
+  String get accountCommunityFriendsHint => 'Bạn bè và lời mời kết bạn';
+
+  @override
+  String get accountCommunityGroupsHint => 'Nhóm học cùng bạn bè';
+
+  @override
+  String get accountCommunityForumHint => 'Hỏi đáp, thảo luận';
+
+  @override
+  String get accountCommunityCertHint => 'Kiểm tra mã chứng chỉ';
 }

@@ -21950,6 +21950,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications, {count} unread'**
   String studentHeaderNotificationsUnread(int count);
+
+  /// No description provided for @studentLearningStatInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'in progress'**
+  String get studentLearningStatInProgress;
+
+  /// No description provided for @studentLearningStatCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get studentLearningStatCompleted;
+
+  /// No description provided for @studentLearningStatLessonsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'lessons done'**
+  String get studentLearningStatLessonsDone;
+
+  /// No description provided for @studentLearningShortcutExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get studentLearningShortcutExplore;
+
+  /// No description provided for @studentLearningShortcutSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find courses'**
+  String get studentLearningShortcutSearch;
+
+  /// No description provided for @studentAllCoursesStatAvgProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. progress'**
+  String get studentAllCoursesStatAvgProgress;
+
+  /// No description provided for @studentBookmarkSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left to remove'**
+  String get studentBookmarkSwipeHint;
+
+  /// Home greeting title
+  ///
+  /// In en, this message translates to:
+  /// **'Keep learning, {name}!'**
+  String studentHomeGreetingTitle(String name);
+
+  /// Home next session eyebrow
+  ///
+  /// In en, this message translates to:
+  /// **'Next session · {time}'**
+  String studentHomeNextSessionEyebrow(String time);
+
+  /// No description provided for @studentHomeSessionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View session details'**
+  String get studentHomeSessionDetails;
+
+  /// No description provided for @studentHomeDueSoonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get studentHomeDueSoonTitle;
+
+  /// Grades: open one class grades
+  ///
+  /// In en, this message translates to:
+  /// **'View class'**
+  String get studentGradesViewClass;
+
+  /// Schedule header strip: month label
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get studentScheduleStripMonth;
+
+  /// Schedule header strip: event days label
+  ///
+  /// In en, this message translates to:
+  /// **'days with classes'**
+  String get studentScheduleStripEventDays;
+
+  /// Schedule header strip: selected day activity count label
+  ///
+  /// In en, this message translates to:
+  /// **'activities that day'**
+  String get studentScheduleStripDayActivities;
+
+  /// studentPortfolioHideSection
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {section}'**
+  String studentPortfolioHideSection(String section);
+
+  /// studentPortfolioShowSection
+  ///
+  /// In en, this message translates to:
+  /// **'Show {section}'**
+  String studentPortfolioShowSection(String section);
+
+  /// studentPortfolioRemoveItem
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String studentPortfolioRemoveItem(String name);
+
+  /// No description provided for @studentGroupRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get studentGroupRoleLabel;
+
+  /// Achievement tab shortcut section title
+  ///
+  /// In en, this message translates to:
+  /// **'Compete & Wallet'**
+  String get studentAchievementCompeteWalletTitle;
+
+  /// Achievement shortcut to coins
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get studentAchievementShortcutCoins;
+
+  /// Achievement shortcut to vouchers
+  ///
+  /// In en, this message translates to:
+  /// **'Vouchers'**
+  String get studentAchievementShortcutVouchers;
+
+  /// Short rank label in my-rank bar
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get studentLeaderboardRankShort;
+
+  /// Account community row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Friends and friend requests'**
+  String get accountCommunityFriendsHint;
+
+  /// Account community row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Study groups with friends'**
+  String get accountCommunityGroupsHint;
+
+  /// Account community row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Q&A and discussions'**
+  String get accountCommunityForumHint;
+
+  /// Account community row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Check a certificate number'**
+  String get accountCommunityCertHint;
 }
 
 class _AppLocalizationsDelegate

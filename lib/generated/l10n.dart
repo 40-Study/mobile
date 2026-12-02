@@ -35619,6 +35619,276 @@ class S {
       args: [count],
     );
   }
+
+  /// `in progress`
+  String get studentLearningStatInProgress {
+    return Intl.message(
+      'in progress',
+      name: 'studentLearningStatInProgress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `completed`
+  String get studentLearningStatCompleted {
+    return Intl.message(
+      'completed',
+      name: 'studentLearningStatCompleted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `lessons done`
+  String get studentLearningStatLessonsDone {
+    return Intl.message(
+      'lessons done',
+      name: 'studentLearningStatLessonsDone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Explore`
+  String get studentLearningShortcutExplore {
+    return Intl.message(
+      'Explore',
+      name: 'studentLearningShortcutExplore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Find courses`
+  String get studentLearningShortcutSearch {
+    return Intl.message(
+      'Find courses',
+      name: 'studentLearningShortcutSearch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Avg. progress`
+  String get studentAllCoursesStatAvgProgress {
+    return Intl.message(
+      'Avg. progress',
+      name: 'studentAllCoursesStatAvgProgress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Swipe left to remove`
+  String get studentBookmarkSwipeHint {
+    return Intl.message(
+      'Swipe left to remove',
+      name: 'studentBookmarkSwipeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep learning, {name}!`
+  String studentHomeGreetingTitle(String name) {
+    return Intl.message(
+      'Keep learning, $name!',
+      name: 'studentHomeGreetingTitle',
+      desc: 'Home greeting title',
+      args: [name],
+    );
+  }
+
+  /// `Next session · {time}`
+  String studentHomeNextSessionEyebrow(String time) {
+    return Intl.message(
+      'Next session · $time',
+      name: 'studentHomeNextSessionEyebrow',
+      desc: 'Home next session eyebrow',
+      args: [time],
+    );
+  }
+
+  /// `View session details`
+  String get studentHomeSessionDetails {
+    return Intl.message(
+      'View session details',
+      name: 'studentHomeSessionDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Due soon`
+  String get studentHomeDueSoonTitle {
+    return Intl.message(
+      'Due soon',
+      name: 'studentHomeDueSoonTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View class`
+  String get studentGradesViewClass {
+    return Intl.message(
+      'View class',
+      name: 'studentGradesViewClass',
+      desc: 'Grades: open one class grades',
+      args: [],
+    );
+  }
+
+  /// `Month`
+  String get studentScheduleStripMonth {
+    return Intl.message(
+      'Month',
+      name: 'studentScheduleStripMonth',
+      desc: 'Schedule header strip: month label',
+      args: [],
+    );
+  }
+
+  /// `days with classes`
+  String get studentScheduleStripEventDays {
+    return Intl.message(
+      'days with classes',
+      name: 'studentScheduleStripEventDays',
+      desc: 'Schedule header strip: event days label',
+      args: [],
+    );
+  }
+
+  /// `activities that day`
+  String get studentScheduleStripDayActivities {
+    return Intl.message(
+      'activities that day',
+      name: 'studentScheduleStripDayActivities',
+      desc: 'Schedule header strip: selected day activity count label',
+      args: [],
+    );
+  }
+
+  /// `Hide {section}`
+  String studentPortfolioHideSection(String section) {
+    return Intl.message(
+      'Hide $section',
+      name: 'studentPortfolioHideSection',
+      desc: 'studentPortfolioHideSection',
+      args: [section],
+    );
+  }
+
+  /// `Show {section}`
+  String studentPortfolioShowSection(String section) {
+    return Intl.message(
+      'Show $section',
+      name: 'studentPortfolioShowSection',
+      desc: 'studentPortfolioShowSection',
+      args: [section],
+    );
+  }
+
+  /// `Remove {name}`
+  String studentPortfolioRemoveItem(String name) {
+    return Intl.message(
+      'Remove $name',
+      name: 'studentPortfolioRemoveItem',
+      desc: 'studentPortfolioRemoveItem',
+      args: [name],
+    );
+  }
+
+  /// `Role`
+  String get studentGroupRoleLabel {
+    return Intl.message(
+      'Role',
+      name: 'studentGroupRoleLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compete & Wallet`
+  String get studentAchievementCompeteWalletTitle {
+    return Intl.message(
+      'Compete & Wallet',
+      name: 'studentAchievementCompeteWalletTitle',
+      desc: 'Achievement tab shortcut section title',
+      args: [],
+    );
+  }
+
+  /// `Coins`
+  String get studentAchievementShortcutCoins {
+    return Intl.message(
+      'Coins',
+      name: 'studentAchievementShortcutCoins',
+      desc: 'Achievement shortcut to coins',
+      args: [],
+    );
+  }
+
+  /// `Vouchers`
+  String get studentAchievementShortcutVouchers {
+    return Intl.message(
+      'Vouchers',
+      name: 'studentAchievementShortcutVouchers',
+      desc: 'Achievement shortcut to vouchers',
+      args: [],
+    );
+  }
+
+  /// `Rank`
+  String get studentLeaderboardRankShort {
+    return Intl.message(
+      'Rank',
+      name: 'studentLeaderboardRankShort',
+      desc: 'Short rank label in my-rank bar',
+      args: [],
+    );
+  }
+
+  /// `Friends and friend requests`
+  String get accountCommunityFriendsHint {
+    return Intl.message(
+      'Friends and friend requests',
+      name: 'accountCommunityFriendsHint',
+      desc: 'Account community row subtitle',
+      args: [],
+    );
+  }
+
+  /// `Study groups with friends`
+  String get accountCommunityGroupsHint {
+    return Intl.message(
+      'Study groups with friends',
+      name: 'accountCommunityGroupsHint',
+      desc: 'Account community row subtitle',
+      args: [],
+    );
+  }
+
+  /// `Q&A and discussions`
+  String get accountCommunityForumHint {
+    return Intl.message(
+      'Q&A and discussions',
+      name: 'accountCommunityForumHint',
+      desc: 'Account community row subtitle',
+      args: [],
+    );
+  }
+
+  /// `Check a certificate number`
+  String get accountCommunityCertHint {
+    return Intl.message(
+      'Check a certificate number',
+      name: 'accountCommunityCertHint',
+      desc: 'Account community row subtitle',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

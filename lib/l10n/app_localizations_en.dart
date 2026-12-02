@@ -12812,4 +12812,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String studentHeaderNotificationsUnread(int count) {
     return 'Notifications, $count unread';
   }
+
+  @override
+  String get studentLearningStatInProgress => 'in progress';
+
+  @override
+  String get studentLearningStatCompleted => 'completed';
+
+  @override
+  String get studentLearningStatLessonsDone => 'lessons done';
+
+  @override
+  String get studentLearningShortcutExplore => 'Explore';
+
+  @override
+  String get studentLearningShortcutSearch => 'Find courses';
+
+  @override
+  String get studentAllCoursesStatAvgProgress => 'Avg. progress';
+
+  @override
+  String get studentBookmarkSwipeHint => 'Swipe left to remove';
+
+  @override
+  String studentHomeGreetingTitle(String name) {
+    return 'Keep learning, $name!';
+  }
+
+  @override
+  String studentHomeNextSessionEyebrow(String time) {
+    return 'Next session · $time';
+  }
+
+  @override
+  String get studentHomeSessionDetails => 'View session details';
+
+  @override
+  String get studentHomeDueSoonTitle => 'Due soon';
+
+  @override
+  String get studentGradesViewClass => 'View class';
+
+  @override
+  String get studentScheduleStripMonth => 'Month';
+
+  @override
+  String get studentScheduleStripEventDays => 'days with classes';
+
+  @override
+  String get studentScheduleStripDayActivities => 'activities that day';
+
+  @override
+  String studentPortfolioHideSection(String section) {
+    return 'Hide $section';
+  }
+
+  @override
+  String studentPortfolioShowSection(String section) {
+    return 'Show $section';
+  }
+
+  @override
+  String studentPortfolioRemoveItem(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get studentGroupRoleLabel => 'Role';
+
+  @override
+  String get studentAchievementCompeteWalletTitle => 'Compete & Wallet';
+
+  @override
+  String get studentAchievementShortcutCoins => 'Coins';
+
+  @override
+  String get studentAchievementShortcutVouchers => 'Vouchers';
+
+  @override
+  String get studentLeaderboardRankShort => 'Rank';
+
+  @override
+  String get accountCommunityFriendsHint => 'Friends and friend requests';
+
+  @override
+  String get accountCommunityGroupsHint => 'Study groups with friends';
+
+  @override
+  String get accountCommunityForumHint => 'Q&A and discussions';
+
+  @override
+  String get accountCommunityCertHint => 'Check a certificate number';
 }
