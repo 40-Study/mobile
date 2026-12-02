@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
-/// Nhóm dòng phẳng: tiêu đề nhỏ (+ link phải) rồi các dòng kẻ mảnh, không card.
+/// Nhóm dòng phẳng (v7): tiêu đề mục 17/900 (+ link phải 12.5) rồi các dòng
+/// kẻ mảnh, không card.
 class ParentFlatSection extends StatelessWidget {
   const ParentFlatSection({
     super.key,
@@ -31,30 +33,51 @@ class ParentFlatSection extends StatelessWidget {
         if (title != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.sm,
-              0,
+              kParentSectionHPadding,
+              14,
+              kParentSectionHPadding,
+              6,
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(
                       title!,
-                      style: tt.titleSmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        fontWeight: FontWeight.w800,
+                      style: tt.titleMedium?.copyWith(
+                        color: cs.onSurface,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 17,
                       ),
                     ),
                   ),
                 ),
                 if (actionLabel != null && onAction != null)
-                  TextButton(
-                    key: actionKey,
-                    onPressed: onAction,
-                    child: Text(actionLabel!),
+                  Flexible(
+                    child: TextButton(
+                      key: actionKey,
+                      onPressed: onAction,
+                      style: TextButton.styleFrom(
+                        foregroundColor: cs.primary,
+                        minimumSize: const Size(48, 40),
+                        padding: const EdgeInsetsDirectional.only(
+                          start: AppSpacing.sm,
+                        ),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        textStyle: tt.labelLarge?.copyWith(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: Text(
+                        actionLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -189,73 +212,6 @@ class ParentKeyValueRow extends StatelessWidget {
               textAlign: TextAlign.end,
               style: tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Đầu màn kiểu hồ sơ: tên to bên trái, dòng phụ, avatar bên phải.
-class ParentProfileHeader extends StatelessWidget {
-  const ParentProfileHeader({
-    super.key,
-    required this.name,
-    this.subtitle,
-    this.avatarUrl,
-    this.action,
-  });
-
-  final String name;
-  final String? subtitle;
-  final String? avatarUrl;
-
-  /// Link dưới tên (vd "Sửa hồ sơ").
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  AppSpacing.vGap4,
-                  Text(
-                    subtitle!,
-                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ],
-                ?action,
-              ],
-            ),
-          ),
-          AppSpacing.hGap16,
-          CachedAvatar(
-            url: avatarUrl,
-            radius: AppIconSize.hero / 2 + AppSpacing.sm,
-            backgroundColor: context.tokens.roleContainer(AppRole.parent, cs),
-            name: name,
           ),
         ],
       ),

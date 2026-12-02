@@ -1,25 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
+import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
+import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/bloc/parent_link/parent_link_cubit.dart';
 import 'package:study/features/parent/bloc/parent_link/parent_link_state.dart';
+import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/children/parent_link_messages.dart';
 import 'package:study/features/parent/presentation/children/widgets/parent_flat_section.dart';
 import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
+import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_link_repository.dart';
 import 'package:study/features/parent/repository/parent_link_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Chi tiết con: thông tin cơ bản, lối theo dõi, huỷ liên kết.
+/// Chi tiết con (v7): khối tóm tắt · thông tin · lối theo dõi · huỷ liên kết.
 ///
 /// Dùng [ParentLinkCubit] có sẵn trên cây (mở từ Quản lý con) hoặc tự tạo.
 /// Huỷ liên kết xong → pop(true).
@@ -29,9 +37,13 @@ class ChildDetailScreen extends StatelessWidget {
     required this.child,
     this.onOpenLearning,
     this.linkRepository,
+    this.stats,
   });
 
   final UserModel child;
+
+  /// Số liệu tóm tắt (Trang chủ đã tải); null → khối chỉ có tên.
+  final ChildDetailStats? stats;
 
   /// Chuyển sang tab Học tập của shell; null → mở Phân tích.
   final VoidCallback? onOpenLearning;
@@ -45,10 +57,19 @@ class ChildDetailScreen extends StatelessWidget {
     UserModel child, {
     VoidCallback? onOpenLearning,
   }) async {
+    // Lấy số liệu sẵn có của Trang chủ, không gọi API thêm
+    final stats = ChildDetailStats.fromHome(
+      context.read<ParentHomeBloc?>()?.state,
+      child.id,
+    );
     final unlinked = await Navigator.of(context).push<bool>(
       parentScopedRoute(
         context,
-        (_) => ChildDetailScreen(child: child, onOpenLearning: onOpenLearning),
+        (_) => ChildDetailScreen(
+          child: child,
+          onOpenLearning: onOpenLearning,
+          stats: stats,
+        ),
       ),
     );
     return unlinked ?? false;
@@ -60,6 +81,7 @@ class ChildDetailScreen extends StatelessWidget {
       return _ChildDetailView(
         child: child,
         onOpenLearning: onOpenLearning,
+        stats: stats,
         ownsCubit: false,
       );
     }
@@ -75,6 +97,7 @@ class ChildDetailScreen extends StatelessWidget {
       child: _ChildDetailView(
         child: child,
         onOpenLearning: onOpenLearning,
+        stats: stats,
         ownsCubit: true,
       ),
     );
@@ -85,11 +108,13 @@ class _ChildDetailView extends StatelessWidget {
   const _ChildDetailView({
     required this.child,
     required this.onOpenLearning,
+    required this.stats,
     required this.ownsCubit,
   });
 
   final UserModel child;
   final VoidCallback? onOpenLearning;
+  final ChildDetailStats? stats;
 
   /// Cubit riêng → tự hiện SnackBar (Quản lý con đã lo khi dùng chung).
   final bool ownsCubit;
@@ -173,10 +198,10 @@ class _ChildDetailView extends StatelessWidget {
               body: ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                 children: [
-                  ParentProfileHeader(
-                    name: name,
+                  ParentSummaryBlock(
+                    title: name,
                     subtitle: className,
-                    avatarUrl: child.avatarUrl,
+                    stats: _summaryStats(context, l10n, name),
                   ),
                   if (info.isNotEmpty) ...[
                     AppSpacing.vGap8,
@@ -240,6 +265,61 @@ class _ChildDetailView extends StatelessWidget {
     );
   }
 
+  // Chỉ hiện số có dữ liệu; thiếu hết → khối chỉ có tên
+  List<ParentSummaryStat> _summaryStats(
+    BuildContext context,
+    AppLocalizations l10n,
+    String name,
+  ) {
+    final s = stats;
+    if (s == null) return const [];
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final scoreFormat = NumberFormat.decimalPattern(locale)
+      ..minimumFractionDigits = 0
+      ..maximumFractionDigits = 1;
+    final rate = s.attendanceRate;
+    final avg = s.averageScore;
+    final overdue = s.overdueCount;
+    return [
+      if (rate != null)
+        ParentSummaryStat(
+          key: const Key('child_detail_stat_attendance'),
+          value: '${rate.round()}%',
+          label: l10n.parentInsightsAttendanceRate,
+          onTap: () => _push(
+            context,
+            () => ChildAttendanceScreen(childId: child.id, childName: name),
+          ),
+        ),
+      if (avg != null)
+        ParentSummaryStat(
+          key: const Key('child_detail_stat_score'),
+          value: scoreFormat.format(avg),
+          label: l10n.parentInsightsAverageScore,
+          onTap: () {
+            _selectChild(context);
+            openParentInsights(
+              context,
+              initialTab: ParentInsightsTab.scores,
+              childId: child.id,
+              childName: name,
+            );
+          },
+        ),
+      if (overdue != null)
+        ParentSummaryStat(
+          key: const Key('child_detail_stat_overdue'),
+          value: '$overdue${s.overduePartial ? '+' : ''}',
+          label: l10n.parentInsightsOverdue,
+          tone: overdue > 0 ? ParentTone.danger : ParentTone.neutral,
+          onTap: () => _push(
+            context,
+            () => ParentHomeworkScreen(initialChildId: child.id),
+          ),
+        ),
+    ];
+  }
+
   Future<void> _confirmUnlink(BuildContext context, String name) async {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
@@ -289,5 +369,67 @@ class _ChildDetailView extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
     await context.read<ParentLinkCubit>().unlinkChild(child.id);
+  }
+}
+
+/// Số liệu tóm tắt một con, lấy từ state Trang chủ đã tải.
+@immutable
+class ChildDetailStats {
+  const ChildDetailStats({
+    this.attendanceRate,
+    this.averageScore,
+    this.overdueCount,
+    this.overduePartial = false,
+  });
+
+  /// 0–100.
+  final double? attendanceRate;
+  final double? averageScore;
+  final int? overdueCount;
+
+  /// Danh sách quá hạn chưa tải đủ → "n+".
+  final bool overduePartial;
+
+  /// null khi Trang chủ chưa có số nào của [childId].
+  static ChildDetailStats? fromHome(ParentHomeState? state, String childId) {
+    if (state is! ParentHomeSuccess) return null;
+    final single =
+        state.selectedChildId ??
+        (state.children.length == 1 ? state.children.first.id : null);
+    final isSingle = single == childId;
+    final rate = isSingle ? state.attendanceRate : null;
+    final avg = state.analyticsStatus != HomeSectionStatus.success
+        ? null
+        : isSingle
+        ? state.analytics?.averageScore
+        : state.analyticsList
+              .where((a) => a.childId == childId)
+              .firstOrNull
+              ?.averageScore;
+    // Alert chỉ đủ khi đang xem con này hoặc cả nhà
+    final alertsCover =
+        state.alertsStatus == HomeSectionStatus.success &&
+        (isSingle || state.selectedChildId == null);
+    final alerts = alertsCover
+        ? state.alerts
+              .where(
+                (a) => a.childId == childId || (isSingle && a.childId == null),
+              )
+              .toList()
+        : null;
+    final overdue = alerts
+        ?.where(
+          (a) =>
+              a.partialNotice == null &&
+              (a.overdueNotice != null || a.type == ParentAlertType.overdue),
+        )
+        .length;
+    if (rate == null && avg == null && overdue == null) return null;
+    return ChildDetailStats(
+      attendanceRate: rate,
+      averageScore: avg,
+      overdueCount: overdue,
+      overduePartial: alerts?.any((a) => a.partialNotice != null) ?? false,
+    );
   }
 }

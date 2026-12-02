@@ -21,16 +21,21 @@ import 'package:study/features/parent/presentation/children/widgets/parent_flat_
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/profile/widgets/logout_tile.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_sheet.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
 import 'package:study/features/student/presentation/settings/help_center_screen.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
+import 'package:study/widgets/cached_avatar.dart';
 
 /// Tab Tài khoản phụ huynh: hồ sơ, con của bạn, mục chung.
 ///
-/// Thanh trên do ParentShell vẽ; tab này không có dòng chọn con.
+/// v7: vùng đầu teal (avatar + tên + số con) · tấm trắng chứa các mục.
+/// Tab này không có chip chọn con.
 class ParentProfileScreen extends StatelessWidget {
   const ParentProfileScreen({super.key, this.onOpenLearning});
 
@@ -126,89 +131,82 @@ class _AccountView extends StatelessWidget {
           );
         }
       },
+      // Scaffold cho SnackBar/sheet; nội dung trong khung tab v7
       child: Scaffold(
-        body: RefreshIndicator(
+        body: ParentTabScaffold(
+          hero: ParentTabHero(
+            child: BlocBuilder<ManageChildrenCubit, ManageChildrenState>(
+              builder: (context, state) => _AccountHeroRow(
+                name: name,
+                avatarUrl: user.avatarUrl,
+                subtitle: switch (state) {
+                  ManageChildrenSuccess(:final children) =>
+                    l10n.parentAccountLinkedChildren(children.length),
+                  _ => l10n.roleParent,
+                },
+                onTap: () => _editProfile(context),
+              ),
+            ),
+          ),
           onRefresh: () => Future.wait([
             context.read<ProfileCubit>().loadProfiles(),
             context.read<ManageChildrenCubit>().refresh(),
           ]),
-          child: ListView(
-            key: const PageStorageKey('parent-account'),
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-            children: [
-              ParentProfileHeader(
-                name: name,
-                subtitle: l10n.roleParent,
-                avatarUrl: user.avatarUrl,
-                action: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    key: const Key('parent_account_edit_profile'),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, AppSpacing.xxxl),
-                    ),
-                    onPressed: () => _editProfile(context),
-                    child: Text(l10n.editProfile),
+          sheetChildren: [
+            BlocBuilder<ManageChildrenCubit, ManageChildrenState>(
+              builder: (context, state) => ParentFlatSection(
+                title: l10n.parentAccountChildrenTitle,
+                actionLabel: l10n.parentAccountManage,
+                actionKey: const Key('parent_account_manage_children'),
+                onAction: () => _openManage(context),
+                children: [
+                  ..._childRows(context, l10n, state),
+                  ParentActionRow(
+                    key: const Key('parent_account_link_child'),
+                    icon: Icons.add_rounded,
+                    label: l10n.parentChildLinkMore,
+                    onTap: () => _open(context, const AddChildScreen()),
                   ),
-                ),
+                ],
               ),
-              BlocBuilder<ManageChildrenCubit, ManageChildrenState>(
-                builder: (context, state) => ParentFlatSection(
-                  title: l10n.parentAccountChildrenTitle,
-                  actionLabel: l10n.parentAccountManage,
-                  actionKey: const Key('parent_account_manage_children'),
-                  onAction: () => _openManage(context),
-                  children: [
-                    ..._childRows(context, l10n, state),
-                    ParentActionRow(
-                      key: const Key('parent_account_link_child'),
-                      icon: Icons.add_rounded,
-                      label: l10n.parentChildLinkMore,
-                      onTap: () => _open(context, const AddChildScreen()),
-                    ),
-                  ],
-                ),
+            ),
+            BlocBuilder<ProfileCubit, ProfileState>(
+              builder: (context, profileState) => ParentFlatSection(
+                title: l10n.general,
+                children: [
+                  AppListRow(
+                    key: const Key('parent_account_messages'),
+                    title: l10n.studentMsgTitle,
+                    trailing: const _UnreadCount(),
+                    showChevron: true,
+                    onTap: () => openParentMessages(context),
+                  ),
+                  AppListRow(
+                    key: const Key('parent_account_settings'),
+                    title: l10n.settingsTitle,
+                    onTap: () => _open(context, const SettingsScreen()),
+                  ),
+                  AppListRow(
+                    key: const Key('parent_account_security'),
+                    title: l10n.passwordAndSecurity,
+                    onTap: () => _open(context, const SecurityScreen()),
+                  ),
+                  AppListRow(
+                    key: const Key('parent_account_help'),
+                    title: l10n.drawerHelp,
+                    onTap: () => _open(context, const HelpCenterScreen()),
+                  ),
+                  ..._switchProfileRow(context, l10n, profileState),
+                  ParentActionRow(
+                    key: const Key('logout_tile'),
+                    label: l10n.logout,
+                    destructive: true,
+                    onTap: () => showLogoutConfirmation(context),
+                  ),
+                ],
               ),
-              BlocBuilder<ProfileCubit, ProfileState>(
-                builder: (context, profileState) => ParentFlatSection(
-                  title: l10n.general,
-                  children: [
-                    AppListRow(
-                      key: const Key('parent_account_messages'),
-                      title: l10n.studentMsgTitle,
-                      trailing: const _UnreadCount(),
-                      showChevron: true,
-                      onTap: () => openParentMessages(context),
-                    ),
-                    AppListRow(
-                      key: const Key('parent_account_settings'),
-                      title: l10n.settingsTitle,
-                      onTap: () => _open(context, const SettingsScreen()),
-                    ),
-                    AppListRow(
-                      key: const Key('parent_account_security'),
-                      title: l10n.passwordAndSecurity,
-                      onTap: () => _open(context, const SecurityScreen()),
-                    ),
-                    AppListRow(
-                      key: const Key('parent_account_help'),
-                      title: l10n.drawerHelp,
-                      onTap: () => _open(context, const HelpCenterScreen()),
-                    ),
-                    ..._switchProfileRow(context, l10n, profileState),
-                    ParentActionRow(
-                      key: const Key('logout_tile'),
-                      label: l10n.logout,
-                      destructive: true,
-                      onTap: () => showLogoutConfirmation(context),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -357,6 +355,92 @@ class _AccountView extends StatelessWidget {
     if (picked == null || picked.id == activeProfile?.id) return;
     if (!context.mounted) return;
     await context.read<ProfileCubit>().switchProfile(picked);
+  }
+}
+
+/// Hàng hồ sơ trong vùng đầu teal: avatar 56 · tên · "N con đã liên kết".
+/// Chạm → Sửa hồ sơ.
+class _AccountHeroRow extends StatelessWidget {
+  const _AccountHeroRow({
+    required this.name,
+    required this.subtitle,
+    required this.onTap,
+    this.avatarUrl,
+  });
+
+  final String name;
+  final String subtitle;
+  final String? avatarUrl;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ParentHeroColors.of(context);
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+      child: Semantics(
+        button: true,
+        hint: l10n.editProfile,
+        child: InkWell(
+          key: const Key('parent_account_edit_profile'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                CachedAvatar(
+                  url: avatarUrl,
+                  radius: 28,
+                  // Nền mint để chữ viết tắt teal đọc rõ trên vùng teal
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer,
+                  name: name,
+                ),
+                AppSpacing.hGap12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.titleLarge?.copyWith(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900,
+                          height: 1.15,
+                          color: colors.foreground,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodySmall?.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: colors.label,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 22,
+                  color: colors.foreground,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

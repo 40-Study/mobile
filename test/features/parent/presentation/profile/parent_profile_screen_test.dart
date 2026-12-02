@@ -58,6 +58,34 @@ void main() {
       await disposeScreenFixture(tester);
     });
 
+    testWidgets('should show linked child count in hero', (tester) async {
+      when(() => auth.getChildren()).thenAnswer((_) async => [_an]);
+      await pumpScreenFixture(tester, const ParentProfileScreen());
+
+      expect(find.byKey(const Key('parent_tab_hero')), findsOneWidget);
+      expect(find.text('1 con đã liên kết'), findsOneWidget);
+      expect(
+        find.byKey(const Key('parent_account_edit_profile')),
+        findsOneWidget,
+      );
+    });
+
+    for (final width in [360.0, 390.0]) {
+      testWidgets('should not overflow at ${width.toInt()}px x2', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        when(() => auth.getChildren()).thenAnswer((_) async => [_an]);
+        await pumpScreenFixture(
+          tester,
+          const ParentProfileScreen(),
+          size: Size(width, 800),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('should open child detail and link child screens', (
       tester,
     ) async {
