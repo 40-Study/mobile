@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/discussions/discussion_detail_cubit.dart';
 import 'package:study/features/student/data/discussions/discussion_models.dart';
 import 'package:study/features/student/presentation/discussions/discussion_widgets.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/widgets/cached_avatar.dart';
 
 /// Chi tiết `/discussions/:slug`: nội dung, comment, vote, xoá bài của mình.
 /// Cần [DiscussionDetailCubit] ở trên cây; [viewerId] null → ẩn nút xoá.
@@ -32,29 +35,21 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
 
   Future<void> _confirmDelete(String id, {required bool isPost}) async {
     final l10n = AppLocalizations.of(context)!;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          isPost
-              ? l10n.studentDiscussionDeletePostTitle
-              : l10n.studentDiscussionDeleteCommentTitle,
-        ),
-        content: Text(
-          isPost
-              ? l10n.studentDiscussionDeletePostMessage
-              : l10n.studentDiscussionDeleteCommentMessage,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.studentDiscussionDelete),
-          ),
-        ],
+    final ok = await showCommunityConfirmSheet<bool>(
+      context,
+      title: isPost
+          ? l10n.studentDiscussionDeletePostTitle
+          : l10n.studentDiscussionDeleteCommentTitle,
+      message: isPost
+          ? l10n.studentDiscussionDeletePostMessage
+          : l10n.studentDiscussionDeleteCommentMessage,
+      cancelLabel: l10n.cancel,
+      icon: Icons.delete_outline_rounded,
+      destructive: true,
+      confirmBuilder: (ctx) => FilledButton(
+        style: communityConfirmStyle(ctx, destructive: true),
+        onPressed: () => Navigator.pop(ctx, true),
+        child: Text(l10n.studentDiscussionDelete),
       ),
     );
     if (ok != true || !mounted) return;
@@ -142,82 +137,119 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
     final failure = state.failure;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: [
-        if (failure != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              '${l10n.studentDiscussionRefreshFailed} '
-              '${discussionFailureText(l10n, failure)}',
-              style: TextStyle(color: cs.error),
-            ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            0,
           ),
-        Text(
-          discussionCategoryLabel(l10n, post.category),
-          style: tt.labelMedium?.copyWith(color: cs.primary),
-        ),
-        if (post.title.isNotEmpty)
-          Text(
-            post.title,
-            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (failure != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: CommunityNoteLine(
+                    icon: Icons.error_outline_rounded,
+                    color: cs.error,
+                    text:
+                        '${l10n.studentDiscussionRefreshFailed} '
+                        '${discussionFailureText(l10n, failure)}',
+                  ),
+                ),
+              Text(
+                discussionCategoryLabel(l10n, post.category).toUpperCase(),
+                style: tt.labelSmall?.copyWith(color: cs.primary),
+              ),
+              if (post.title.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(post.title, style: tt.headlineSmall),
+                ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  CachedAvatar(
+                    url: post.avatarUrl,
+                    name:
+                        post.authorName ?? l10n.studentDiscussionAuthorUnknown,
+                    radius: 14,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: DiscussionAuthorLink(
+                      authorId: post.authorId,
+                      authorName: post.authorName,
+                      date: post.createdAt,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SelectableText(
+                discussionPlainText(post.content),
+                style: tt.bodyLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  _UpvoteButton(
+                    id: post.id,
+                    voted: post.hasUpvoted,
+                    count: post.upvoteCount,
+                    busy: state.votingIds.contains(post.id),
+                    tonal: true,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.studentDiscussionReplyCount(post.replyCount),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ),
+                  if (_isMine(post.authorId))
+                    TextButton.icon(
+                      key: const ValueKey('discussion-delete-post'),
+                      onPressed: state.deletingIds.contains(post.id)
+                          ? null
+                          : () => _confirmDelete(post.id, isPost: true),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: Text(l10n.studentDiscussionDelete),
+                      style: TextButton.styleFrom(foregroundColor: cs.error),
+                    ),
+                ],
+              ),
+            ],
           ),
-        const SizedBox(height: 4),
-        DiscussionAuthorLink(
-          authorId: post.authorId,
-          authorName: post.authorName,
-          date: post.createdAt,
         ),
-        const SizedBox(height: 12),
-        SelectableText(discussionPlainText(post.content), style: tt.bodyLarge),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            _UpvoteButton(
-              id: post.id,
-              voted: post.hasUpvoted,
-              count: post.upvoteCount,
-              busy: state.votingIds.contains(post.id),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                l10n.studentDiscussionReplyCount(post.replyCount),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (_isMine(post.authorId))
-              TextButton.icon(
-                key: const ValueKey('discussion-delete-post'),
-                onPressed: state.deletingIds.contains(post.id)
-                    ? null
-                    : () => _confirmDelete(post.id, isPost: true),
-                icon: const Icon(Icons.delete_outline_rounded),
-                label: Text(l10n.studentDiscussionDelete),
-                style: TextButton.styleFrom(foregroundColor: cs.error),
-              ),
-          ],
-        ),
-        const Divider(height: 24),
-        Text(
+        const SizedBox(height: AppSpacing.sm),
+        const CommunityRowDivider(indent: AppSpacing.lg),
+        CommunitySectionTitle(
           l10n.studentDiscussionCommentsTitle(_countComments(detail.comments)),
-          style: tt.titleMedium,
         ),
-        const SizedBox(height: 8),
         if (detail.comments.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
             child: Text(
               l10n.studentDiscussionCommentsEmpty,
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-        for (final c in detail.comments) ...[
+        for (final (i, c) in detail.comments.indexed) ...[
+          if (i > 0) const CommunityRowDivider(indent: 56),
           _buildComment(context, state, c),
+          // Trả lời lùi lề
           for (final r in c.replies)
             Padding(
-              padding: const EdgeInsets.only(left: 24),
+              padding: const EdgeInsets.only(left: AppSpacing.xxl + 8),
               child: _buildComment(context, state, r),
             ),
         ],
@@ -237,33 +269,57 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
     final cs = Theme.of(context).colorScheme;
     return Padding(
       key: ValueKey('discussion-comment-${comment.id}'),
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.sm,
+        0,
+      ),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DiscussionAuthorLink(
-            authorId: comment.authorId,
-            authorName: comment.authorName,
-            date: comment.createdAt,
+          CachedAvatar(
+            url: comment.avatarUrl,
+            name: comment.authorName ?? l10n.studentDiscussionAuthorUnknown,
+            radius: 14,
           ),
-          Text(discussionPlainText(comment.content)),
-          Row(
-            children: [
-              _UpvoteButton(
-                id: comment.id,
-                voted: comment.hasUpvoted,
-                count: comment.upvoteCount,
-                busy: state.votingIds.contains(comment.id),
-              ),
-              if (_isMine(comment.authorId))
-                IconButton(
-                  tooltip: l10n.studentDiscussionDelete,
-                  onPressed: state.deletingIds.contains(comment.id)
-                      ? null
-                      : () => _confirmDelete(comment.id, isPost: false),
-                  icon: Icon(Icons.delete_outline_rounded, color: cs.error),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DiscussionAuthorLink(
+                  authorId: comment.authorId,
+                  authorName: comment.authorName,
+                  date: comment.createdAt,
                 ),
-            ],
+                Text(
+                  discussionPlainText(comment.content),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                Row(
+                  children: [
+                    _UpvoteButton(
+                      id: comment.id,
+                      voted: comment.hasUpvoted,
+                      count: comment.upvoteCount,
+                      busy: state.votingIds.contains(comment.id),
+                    ),
+                    if (_isMine(comment.authorId))
+                      IconButton(
+                        tooltip: l10n.studentDiscussionDelete,
+                        onPressed: state.deletingIds.contains(comment.id)
+                            ? null
+                            : () => _confirmDelete(comment.id, isPost: false),
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          color: cs.error,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -277,54 +333,83 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
     final failure = state.commentStatus == DiscussionCommentStatus.failure
         ? state.commentFailure
         : null;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (failure != null)
-              Text(
-                '${l10n.studentDiscussionCommentFailed} '
-                '${discussionFailureText(l10n, failure)}',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('discussion-comment-field'),
-                    controller: _comment,
-                    enabled: !submitting,
-                    minLines: 1,
-                    maxLines: 4,
-                    decoration: InputDecoration(
-                      hintText: l10n.studentDiscussionCommentHint,
+    final cs = Theme.of(context).colorScheme;
+    // Ô viết bình luận cố định ở đáy kiểu chat
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.sm,
+            AppSpacing.sm,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (failure != null)
+                Text(
+                  '${l10n.studentDiscussionCommentFailed} '
+                  '${discussionFailureText(l10n, failure)}',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: cs.error),
+                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('discussion-comment-field'),
+                      controller: _comment,
+                      enabled: !submitting,
+                      minLines: 1,
+                      maxLines: 4,
+                      decoration: InputDecoration(
+                        hintText: l10n.studentDiscussionCommentHint,
+                        filled: true,
+                        fillColor: cs.surfaceContainerHigh,
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderXl,
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: AppRadius.borderXl,
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: _comment,
-                  builder: (context, value, _) => IconButton(
-                    tooltip: l10n.studentDiscussionCommentSend,
-                    onPressed: submitting || value.text.trim().isEmpty
-                        ? null
-                        : () => context
-                              .read<DiscussionDetailCubit>()
-                              .addComment(value.text),
-                    icon: submitting
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.send_rounded),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _comment,
+                    builder: (context, value, _) => IconButton.filled(
+                      tooltip: l10n.studentDiscussionCommentSend,
+                      onPressed: submitting || value.text.trim().isEmpty
+                          ? null
+                          : () => context
+                                .read<DiscussionDetailCubit>()
+                                .addComment(value.text),
+                      icon: submitting
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.send_rounded),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -338,12 +423,16 @@ class _UpvoteButton extends StatelessWidget {
     required this.voted,
     required this.count,
     required this.busy,
+    this.tonal = false,
   });
 
   final String id;
   final bool voted;
   final int count;
   final bool busy;
+
+  /// Nút hữu ích của bài: nền nhạt.
+  final bool tonal;
 
   @override
   Widget build(BuildContext context) {
@@ -364,6 +453,10 @@ class _UpvoteButton extends StatelessWidget {
       label: Text('$count'),
       style: TextButton.styleFrom(
         foregroundColor: voted ? cs.primary : cs.onSurfaceVariant,
+        backgroundColor: tonal
+            ? cs.primaryContainer.withValues(alpha: 0.5)
+            : null,
+        minimumSize: const Size(48, 40),
       ),
     );
   }
