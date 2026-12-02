@@ -51,8 +51,12 @@ class ParentSectionHeader extends StatelessWidget {
               ),
             ),
           ),
+          // Không bọc Flexible: chia flex 1:1 với title đẩy link ra giữa
           if (actionLabel != null && onAction != null)
-            Flexible(
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+              ),
               child: TextButton(
                 onPressed: onAction,
                 style: TextButton.styleFrom(

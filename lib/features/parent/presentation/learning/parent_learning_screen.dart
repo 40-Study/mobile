@@ -237,7 +237,10 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
         ParentSectionHeader(l10n.parentLearnSectionCourses),
         ParentStatusRows(
           children: [
-            for (final c in data.courses)
+            // Khoá đang học (chưa xong) lên đầu, tiến độ thấp trước
+            for (final c in [
+              ...data.courses,
+            ]..sort((a, b) => a.progress.compareTo(b.progress)))
               _CourseRow(
                 key: Key('parent_learning_course_${c.id}'),
                 course: c,

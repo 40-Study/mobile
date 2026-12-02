@@ -550,8 +550,12 @@ class _WeekLegend extends StatelessWidget {
                   )
                 : const SizedBox.shrink(),
           ),
+          // Không Flexible: chia 1:1 làm legend bị wrap 2 dòng
           if (absenceRepo != null)
-            Flexible(
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+              ),
               child: TextButton.icon(
                 key: const Key('schedule_quick_absence'),
                 onPressed: () => openChildAbsenceForm(

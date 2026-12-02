@@ -439,9 +439,13 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         // reportLabel null → UI dựng nhãn theo locale từ count bên dưới
         reportLabel: null,
         subjectName: classNames.length == 1 ? classNames.first : null,
-        // Chưa có final_grades => điểm tổng kết null, UI hiện chưa có dữ liệu
-        averageScore: summary?.average,
-        gradedClassCount: summary?.count,
+        // Chưa có final_grades => fallback TB các lớp (cùng thang điểm)
+        averageScore: summary?.average ?? _averageOfClasses(classGrades),
+        gradedClassCount:
+            summary?.count ??
+            (_averageOfClasses(classGrades) == null
+                ? null
+                : classGrades.length),
         classGrades: classGrades,
       );
     } catch (e, stackTrace) {
@@ -591,6 +595,16 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       maxScore: sameScale ? items.first.max : 100,
       gradeCount: items.length,
     );
+  }
+
+  // Khác thang điểm => không gộp được, trả null thay vì số sai đơn vị
+  double? _averageOfClasses(List<ParentClassGrade> grades) {
+    if (grades.isEmpty) return null;
+    final scale = grades.first.maxScore;
+    if (grades.any((g) => g.maxScore != scale)) return null;
+    final avg =
+        grades.map((g) => g.score).reduce((a, b) => a + b) / grades.length;
+    return double.parse(avg.toStringAsFixed(1));
   }
 
   ({double average, int count})? _extractAverage(List<dynamic> grades) {

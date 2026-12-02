@@ -435,7 +435,8 @@ void main() {
       expect(find.text('BUỔI TIẾP THEO'), findsOneWidget);
       expect(find.text('Hôm nay'), findsOneWidget);
       expect(find.text('Toán a'), findsOneWidget);
-      expect(find.textContaining('Phòng 203 · '), findsOneWidget);
+      // Hôm nay: giờ ở ô lớn, dòng phụ chỉ còn phòng
+      expect(find.text('Phòng 203'), findsOneWidget);
       expect(find.text('Toán b'), findsNothing);
     });
 

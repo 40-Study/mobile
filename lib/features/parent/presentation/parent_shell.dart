@@ -58,8 +58,8 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   ParentTab _currentTab = ParentTab.home;
   // Mở drawer từ hero trong tab (tab có Scaffold riêng không có drawer)
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  // Tab đã tự vẽ vùng đầu teal (ParentTabScaffold)
-  final Set<ParentTab> _heroTabs = {};
+  // Ref-count hero mỗi tab: attach mới có thể tới trước detach cũ
+  final Map<ParentTab, int> _heroCounts = {};
   // Callback cố định mỗi tab để scope không báo lại mỗi build
   late final Map<ParentTab, ValueChanged<bool>> _heroCallbacks = {
     for (final tab in ParentTab.values)
@@ -101,9 +101,13 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
 
   void _onHeroAttached(ParentTab tab, bool attached) {
     if (!mounted) return;
-    final changed = attached ? _heroTabs.add(tab) : _heroTabs.remove(tab);
-    if (changed) setState(() {});
+    final before = _hasHero(tab);
+    final count = (_heroCounts[tab] ?? 0) + (attached ? 1 : -1);
+    _heroCounts[tab] = count < 0 ? 0 : count;
+    if (_hasHero(tab) != before) setState(() {});
   }
+
+  bool _hasHero(ParentTab tab) => (_heroCounts[tab] ?? 0) > 0;
 
   void _onPageChanged(int index) {
     setState(() => _currentTab = ParentTab.values[index]);
@@ -161,13 +165,13 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
             // Thanh shell đã lo status bar; tab có hero tự lo
             child: MediaQuery.removePadding(
               context: context,
-              removeTop: !_heroTabs.contains(tab),
+              removeTop: !_hasHero(tab),
               child: child,
             ),
           );
           return Column(
             children: [
-              if (!_heroTabs.contains(_currentTab)) bar(_currentTab),
+              if (!_hasHero(_currentTab)) bar(_currentTab),
               Expanded(
                 child: PageView(
                   controller: _pageController,

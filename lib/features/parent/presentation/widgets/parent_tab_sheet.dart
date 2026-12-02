@@ -157,16 +157,30 @@ class _ParentTabScaffoldState extends State<ParentTabScaffold> {
       ],
     );
     final onRefresh = widget.onRefresh;
+    final topInset = MediaQuery.paddingOf(context).top;
     // Nền surface: phần dưới tấm khi nội dung ngắn vẫn trắng
     return Material(
       color: Theme.of(context).colorScheme.surface,
-      child: onRefresh == null
-          ? scroll
-          : RefreshIndicator(
+      child: Stack(
+        children: [
+          if (onRefresh == null)
+            scroll
+          else
+            RefreshIndicator(
               onRefresh: onRefresh,
-              edgeOffset: MediaQuery.paddingOf(context).top,
+              edgeOffset: topInset,
               child: scroll,
             ),
+          // Dải teal ghim dưới status bar: nội dung cuộn không chui dưới notch
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: topInset,
+            child: ColoredBox(color: ParentHeroColors.of(context).background),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -67,8 +67,8 @@ class HomeNextSession extends StatelessWidget {
     final big = isToday ? startText : DateFormat('dd/MM').format(start);
     final sub = [
       if (childName case final name? when name.isNotEmpty) name,
-      // Hôm nay: phòng trước giờ; ngày khác: giờ trước phòng (theo bản duyệt)
-      ...(isToday ? [place, range] : [range, place]),
+      // Hôm nay: giờ bắt đầu đã ở ô lớn → chỉ hiện phòng, tránh lặp giờ
+      ...(isToday ? [place] : [range, place]),
     ].where((s) => s.isNotEmpty).join(' · ');
 
     return Padding(
@@ -105,6 +105,16 @@ class HomeNextSession extends StatelessWidget {
                           color: on,
                         ),
                       ),
+                      // Hôm nay: giờ kết thúc ngay dưới giờ bắt đầu
+                      if (isToday && endText != null && endText.isNotEmpty)
+                        Text(
+                          '–$endText',
+                          style: tt.labelSmall?.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: on.withValues(alpha: 0.8),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -136,6 +146,8 @@ class HomeNextSession extends StatelessWidget {
                       if (sub.isNotEmpty)
                         Text(
                           sub,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: tt.bodySmall?.copyWith(
                             fontSize: 12,
                             color: on.withValues(alpha: 0.85),
