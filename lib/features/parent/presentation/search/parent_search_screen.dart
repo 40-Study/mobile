@@ -11,7 +11,7 @@ import 'package:study/features/parent/presentation/learning/homework/homework_l1
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
 import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
-import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/student/data/search_history_storage.dart';
@@ -168,21 +168,42 @@ class _RecentList extends StatelessWidget {
     if (recent.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return ListView(
       children: [
         Padding(
-          padding: AppSpacing.paddingHorizontalLg,
+          padding: const EdgeInsets.fromLTRB(
+            kParentSectionHPadding,
+            14,
+            kParentSectionHPadding,
+            6,
+          ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
-                child: Text(
-                  l10n.parentSearchRecent,
-                  style: Theme.of(context).textTheme.titleSmall,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.parentSearchRecent,
+                    style: tt.titleMedium?.copyWith(
+                      color: cs.onSurface,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 17,
+                    ),
+                  ),
                 ),
               ),
               TextButton(
                 key: const Key('parent_search_clear_recent'),
                 onPressed: onClear,
+                style: TextButton.styleFrom(
+                  textStyle: tt.labelLarge?.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 child: Text(l10n.parentSearchClearRecent),
               ),
             ],
@@ -299,25 +320,13 @@ class _Results extends StatelessWidget {
             ),
           ),
         for (final entry in groups.entries) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.xs,
-            ),
-            child: Semantics(
-              header: true,
-              child: Text(
-                _kindLabel(l10n, entry.key),
-                style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ),
+          ParentSectionHeader(_kindLabel(l10n, entry.key)),
+          ParentStatusRows(
+            children: [
+              for (final hit in entry.value)
+                _HitRow(hit: hit, payment: payment),
+            ],
           ),
-          for (final (i, hit) in entry.value.indexed) ...[
-            if (i > 0) const Divider(height: 1, indent: AppSpacing.lg),
-            _HitRow(hit: hit, payment: payment),
-          ],
         ],
       ],
     );
@@ -340,17 +349,16 @@ class _HitRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     String sub(String? extra) => [
       hit.childName,
       if (extra != null && extra.isNotEmpty) extra,
     ].join(' · ');
 
     return switch (hit) {
-      ParentSearchClassHit(:final item) => AppListRow(
+      ParentSearchClassHit(:final item) => ParentStatusRow(
         title: item.name,
         subtitle: sub(item.teacherName),
+        tone: ParentTone.info,
         onTap: () => _open(
           context,
           (_) => ParentClassDetailScreen(
@@ -360,16 +368,10 @@ class _HitRow extends StatelessWidget {
           ),
         ),
       ),
-      ParentSearchHomeworkHit(:final item) => AppListRow(
+      ParentSearchHomeworkHit(:final item) => ParentStatusRow(
         title: l10n.parentHomeworkTitleOf(item.title),
         subtitle: sub(item.subjectName),
-        trailing: switch (l10n.parentHomeworkItemStatus(item)) {
-          final status? => Text(
-            status,
-            style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
-          null => null,
-        },
+        trailingLabel: l10n.parentHomeworkItemStatus(item),
         onTap: () => _open(
           context,
           (_) => ParentHomeworkDetailScreen(
@@ -379,18 +381,11 @@ class _HitRow extends StatelessWidget {
           ),
         ),
       ),
-      ParentSearchCourseHit(:final item) => AppListRow(
+      ParentSearchCourseHit(:final item) => ParentStatusRow(
         title: item.title,
         subtitle: sub(item.teacherName),
-        trailing: item.tuitionFee > 0
-            ? Text(
-                formatVnd(item.tuitionFee),
-                style: tt.labelLarge?.copyWith(
-                  color: cs.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              )
-            : null,
+        tone: ParentTone.info,
+        trailingLabel: item.tuitionFee > 0 ? formatVnd(item.tuitionFee) : null,
         onTap: () => _open(
           context,
           (_) => ParentCourseDetailScreen(
@@ -412,13 +407,14 @@ class _HitRow extends StatelessWidget {
       DateTime.now(),
       compact: true,
     );
-    return AppListRow(
+    return ParentStatusRow(
       title: order.orderNumber,
       subtitle: [
         hit.childName,
         if (order.courseTitle case final t? when t.isNotEmpty) t,
       ].join(' · '),
-      trailing: OrderStatusText(label: status.label, tone: status.tone),
+      tone: orderParentTone(status.tone),
+      trailingLabel: status.label,
       onTap: () => _open(
         context,
         (_) => ParentOrderDetailScreen(order: order, repository: payment),
