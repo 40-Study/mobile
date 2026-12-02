@@ -4018,5 +4018,8 @@
   "parentSearchNoResults": "Không có kết quả",
   "parentSearchLoadFailed": "Không tải được dữ liệu của con",
   "parentSearchPartialFailed": "Một phần dữ liệu chưa tải được",
-  "parentSearchRetry": "Thử lại"
+  "parentSearchRetry": "Thử lại",
+  "parentCourseChildLearning": "{name} đang học · {percent}%",
+  "parentCoursePendingOrder": "{name} đã tạo đơn, chờ thanh toán.",
+  "parentCourseTrialLesson": "Học thử"
 }

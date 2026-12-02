@@ -23216,6 +23216,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get parentSearchRetry;
+
+  /// Parent course detail: child owns the course, with progress
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is learning · {percent}%'**
+  String parentCourseChildLearning(String name, String percent);
+
+  /// Parent course detail: child has a pending order for this course
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has an order awaiting payment.'**
+  String parentCoursePendingOrder(String name);
+
+  /// Parent course detail: lesson open for trial
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get parentCourseTrialLesson;
 }
 
 class _AppLocalizationsDelegate

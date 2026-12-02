@@ -1,18 +1,36 @@
 import 'package:bloc/bloc.dart';
 import 'package:study/features/parent/bloc/attendance/child_attendance_state.dart';
+import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 
 export 'child_attendance_state.dart';
 
 class ChildAttendanceCubit extends Cubit<ChildAttendanceState> {
-  ChildAttendanceCubit(this._repository, {required this.childId})
-    : super(const ChildAttendanceState());
+  ChildAttendanceCubit(
+    this._repository, {
+    required this.childId,
+    ChildAbsenceRepository? absenceRepository,
+  }) : _absence = absenceRepository,
+       super(const ChildAttendanceState());
 
   final ChildAttendanceRepository _repository;
+  final ChildAbsenceRepository? _absence;
   final String childId;
   int _request = 0;
 
-  Future<void> load() => _fetch(refresh: true);
+  Future<void> load() async {
+    await Future.wait([_fetch(refresh: true), _loadRequestCount()]);
+  }
+
+  // Số đơn đã gửi cho link "Đơn đã gửi (n)"; lỗi → giữ null, không chặn màn
+  Future<void> _loadRequestCount() async {
+    final repo = _absence;
+    if (repo == null) return;
+    final result = await repo.getRequests(childId, pageSize: 1);
+    if (isClosed) return;
+    final total = result.valueOrNull?.total;
+    if (total != null) emit(state.copyWith(requestCount: () => total));
+  }
 
   Future<void> loadMore() => _fetch(refresh: false);
 

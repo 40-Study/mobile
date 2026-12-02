@@ -13789,4 +13789,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentSearchRetry => 'Try again';
+
+  @override
+  String parentCourseChildLearning(String name, String percent) {
+    return '$name is learning · $percent%';
+  }
+
+  @override
+  String parentCoursePendingOrder(String name) {
+    return '$name has an order awaiting payment.';
+  }
+
+  @override
+  String get parentCourseTrialLesson => 'Trial';
 }

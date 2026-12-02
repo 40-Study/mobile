@@ -13199,4 +13199,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentSearchRetry => 'Thử lại';
+
+  @override
+  String parentCourseChildLearning(String name, String percent) {
+    return '$name đang học · $percent%';
+  }
+
+  @override
+  String parentCoursePendingOrder(String name) {
+    return '$name đã tạo đơn, chờ thanh toán.';
+  }
+
+  @override
+  String get parentCourseTrialLesson => 'Học thử';
 }

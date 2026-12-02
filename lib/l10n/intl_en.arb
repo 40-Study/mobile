@@ -7302,5 +7302,11 @@
   "parentSearchPartialFailed": "Some data couldn't be loaded",
   "@parentSearchPartialFailed": {"description": "Some search sources failed"},
   "parentSearchRetry": "Try again",
-  "@parentSearchRetry": {"description": "Retry button"}
+  "@parentSearchRetry": {"description": "Retry button"},
+  "parentCourseChildLearning": "{name} is learning · {percent}%",
+  "@parentCourseChildLearning": {"description": "Parent course detail: child owns the course, with progress", "placeholders": {"name": {"type": "String"}, "percent": {"type": "String"}}},
+  "parentCoursePendingOrder": "{name} has an order awaiting payment.",
+  "@parentCoursePendingOrder": {"description": "Parent course detail: child has a pending order for this course", "placeholders": {"name": {"type": "String"}}},
+  "parentCourseTrialLesson": "Trial",
+  "@parentCourseTrialLesson": {"description": "Parent course detail: lesson open for trial"}
 }
