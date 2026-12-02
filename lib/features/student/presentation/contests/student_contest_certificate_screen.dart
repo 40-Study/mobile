@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/contests/contest_certificate_cubit.dart';
 import 'package:study/features/student/data/contests/contest_models.dart';
+import 'package:study/features/student/presentation/achievement/widgets/certificate_paper.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -53,61 +54,50 @@ class _CertificateView extends StatelessWidget {
     return ListView(
       padding: AppSpacing.paddingLg,
       children: [
-        Container(
-          padding: AppSpacing.paddingXl,
-          decoration: BoxDecoration(
-            border: Border.all(color: cs.tertiary, width: 3),
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-          child: Column(
-            children: [
-              Icon(Icons.workspace_premium, size: 56, color: cs.tertiary),
-              AppSpacing.vGap12,
-              Text(
-                l10n.studentContestCertificateTitle,
-                style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                textAlign: TextAlign.center,
-              ),
-              AppSpacing.vGap16,
-              Text(
-                cert.userName,
-                style: tt.headlineSmall?.copyWith(
-                  color: cs.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              AppSpacing.vGap8,
-              Text(
-                l10n.studentContestCertificateAwarded,
-                textAlign: TextAlign.center,
-              ),
-              AppSpacing.vGap4,
-              Text(
-                cert.contestTitle,
-                style: tt.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              if (cert.rank != null) ...[
-                AppSpacing.vGap8,
-                Text(l10n.studentContestCertificateRank(cert.rank!)),
-              ],
-              AppSpacing.vGap16,
-              SelectableText(
-                l10n.studentContestCertificateNumber(cert.certificateNumber),
-                style: tt.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-              if (issued != null)
-                Text(
-                  l10n.studentContestCertificateIssued(
-                    ContestFormat.date(l10n, issued),
-                  ),
-                  style: tt.bodySmall,
-                ),
-            ],
+        // Cùng mẫu giấy chứng chỉ khoá học, thêm ruy băng hạng
+        // Giới hạn bề rộng để số chứng nhận vẫn nằm trong màn
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: CertificatePaper(
+              brand: l10n.appTitle,
+              subtitle: 'OF ACHIEVEMENT',
+              preamble: 'This is to certify that',
+              recipient: cert.userName,
+              statement: 'has achieved in the contest',
+              title: cert.contestTitle,
+              ribbon: cert.rank == null
+                  ? null
+                  : l10n.studentContestCertificateRank(cert.rank!),
+              leftValue: issued == null
+                  ? null
+                  : ContestFormat.date(l10n, issued),
+              leftLabel: 'Issued on',
+            ),
           ),
         ),
+        AppSpacing.vGap16,
+        Text(
+          l10n.studentContestCertificateAwarded,
+          textAlign: TextAlign.center,
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        AppSpacing.vGap8,
+        SelectableText(
+          l10n.studentContestCertificateNumber(cert.certificateNumber),
+          style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+          textAlign: TextAlign.center,
+        ),
+        if (issued != null) ...[
+          AppSpacing.vGap4,
+          Text(
+            l10n.studentContestCertificateIssued(
+              ContestFormat.date(l10n, issued),
+            ),
+            textAlign: TextAlign.center,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ],
       ],
     );
   }
