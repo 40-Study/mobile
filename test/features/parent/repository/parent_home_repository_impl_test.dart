@@ -304,6 +304,34 @@ void main() {
     });
 
     test(
+      'getAlerts should tag overdue alerts with the fetched child',
+      () async {
+        // BE /assignments không trả student_id => UI cần childId để tra tên
+        when(
+          () => api.getAssignments(
+            _childId,
+            page: 1,
+            pageSize: 50,
+            status: 'overdue',
+          ),
+        ).thenAnswer(
+          (_) async => _ok({
+            'data': {
+              'assignments': [
+                {'id': 'late', 'title': 'Bài trễ', 'status': 'overdue'},
+              ],
+              'total': 1,
+            },
+          }),
+        );
+
+        final alerts = await repo().getAlerts(childId: _childId);
+
+        expect(alerts.single.childId, _childId);
+      },
+    );
+
+    test(
       'getAlerts should include overdue assignments from later pages',
       () async {
         // Trang 1 đủ 50 bài chưa quá hạn, bài overdue nằm ở trang 2

@@ -240,10 +240,11 @@ class _QuickLinks extends StatelessWidget {
         AppSpacing.sm,
         0,
       ),
+      // Spacer chiếm 1 phần flex => mỗi link chỉ còn 1/3 width, bị cắt chữ
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(child: attendance),
-          const Spacer(),
           if (absenceRepo != null)
             Flexible(
               child: TextButton.icon(

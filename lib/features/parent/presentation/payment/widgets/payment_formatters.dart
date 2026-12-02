@@ -19,6 +19,15 @@ String formatVnd(num amount) {
   return '${isNegative ? '-' : ''}${buffer.toString()} đ';
 }
 
+// Tháng ngắn: vi giữ "Th11" (MMM vi ra "Tháng 11", quá dài), còn lại MMM
+String formatMonthShort(BuildContext context, DateTime date) {
+  final locale = Localizations.localeOf(context);
+  if (locale.languageCode == 'vi') {
+    return AppLocalizations.of(context)!.parentPayMonthShort(date.month);
+  }
+  return DateFormat.MMM(locale.toLanguageTag()).format(date);
+}
+
 /// "28/09/2026 14:05" giống web (ngày trước giờ sau)
 String formatOrderDateTime(DateTime value) =>
     DateFormat('dd/MM/yyyy HH:mm').format(value);

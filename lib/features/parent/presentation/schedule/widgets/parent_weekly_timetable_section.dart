@@ -244,9 +244,8 @@ class _ClassRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final today = ParentSessionTime.vnToday();
-    final dateFormat = DateFormat.yMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
+    // dd/MM/yyyy cho khớp các ngày khác trong app
+    final dateFormat = DateFormat('dd/MM/yyyy');
     final slots = <String, List<int>>{};
     final sorted = [...entries]..sort((a, b) => a.weekday - b.weekday);
     for (final e in sorted) {

@@ -12106,6 +12106,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String parentLearnHomeworkOverdue(int count) {
+    return '$count overdue';
+  }
+
+  @override
   String get parentLearnStatSessions => 'sessions';
 
   @override

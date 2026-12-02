@@ -6472,6 +6472,8 @@
   "@parentLearnTabTime": {"description": "Insights shortcut: time tab"},
   "parentLearnHomeworkToSubmit": "{count} to submit",
   "@parentLearnHomeworkToSubmit": {"description": "Learning tab: homework to submit", "placeholders": {"count": {"type": "int"}}},
+  "parentLearnHomeworkOverdue": "{count} overdue",
+  "@parentLearnHomeworkOverdue": {"description": "Learning tab: overdue homework count", "placeholders": {"count": {"type": "int"}}},
   "parentLearnStatSessions": "sessions",
   "@parentLearnStatSessions": {"description": "Class detail: sessions stat label"},
   "parentLearnSectionSessions": "Sessions",

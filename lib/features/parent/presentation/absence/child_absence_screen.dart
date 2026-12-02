@@ -6,6 +6,7 @@ import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_labels.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
+import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -373,7 +374,6 @@ class _DateBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final d = date;
@@ -389,7 +389,7 @@ class _DateBox extends StatelessWidget {
                   style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 Text(
-                  l10n.parentPayMonthShort(d.month),
+                  formatMonthShort(context, d),
                   style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],

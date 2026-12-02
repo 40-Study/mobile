@@ -11600,6 +11600,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String parentLearnHomeworkOverdue(int count) {
+    return '$count bài quá hạn';
+  }
+
+  @override
   String get parentLearnStatSessions => 'buổi';
 
   @override

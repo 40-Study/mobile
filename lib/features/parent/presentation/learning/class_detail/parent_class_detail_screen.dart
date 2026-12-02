@@ -5,6 +5,7 @@ import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
@@ -168,7 +169,7 @@ class _Header extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final schedule = detail.scheduleFixed.isNotEmpty
-        ? detail.scheduleFixed
+        ? localizeScheduleSummary(l10n, detail.scheduleFixed)
         : detail.semester;
     final average = detail.averageGrade;
     final attendance = detail.attendanceRatePercent;

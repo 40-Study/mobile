@@ -12,6 +12,7 @@ import 'package:study/features/parent/presentation/learning/homework/parent_home
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -176,7 +177,8 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
           title: c.name.isEmpty ? l10n.parentClassDefaultName : c.name,
           subtitle: [
             if ((c.teacherName ?? '').isNotEmpty) c.teacherName!,
-            if ((c.scheduleSummary ?? '').isNotEmpty) c.scheduleSummary!,
+            if ((c.scheduleSummary ?? '').isNotEmpty)
+              localizeScheduleSummary(l10n, c.scheduleSummary!),
           ].join(' · '),
           onTap: () => _openClass(context, data, c.id),
         ),
@@ -258,7 +260,7 @@ class _HomeworkRow extends StatelessWidget {
                   if (overdue > 0) ...[
                     const SizedBox(height: AppSpacing.xs),
                     LearningStatusText(
-                      label: l10n.parentLearningOverdueSoon(overdue),
+                      label: l10n.parentLearnHomeworkOverdue(overdue),
                       tone: LearningTone.error,
                     ),
                   ],

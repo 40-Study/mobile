@@ -379,7 +379,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         }
       }
       final overdue = list
-          .map((e) => _mapOverdueAlert(e as Map<String, dynamic>))
+          .map((e) => _mapOverdueAlert(e as Map<String, dynamic>, childId))
           .whereType<ParentAlertItem>()
           .toList();
       if (!isComplete) {
@@ -512,15 +512,16 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     );
   }
 
-  ParentAlertItem? _mapOverdueAlert(Map<String, dynamic> json) {
+  ParentAlertItem? _mapOverdueAlert(Map<String, dynamic> json, String childId) {
     final status = json['status'] as String?;
     if (status != 'overdue') return null;
 
     final title = json['title'] as String?;
     final dueDate = json['due_date'] as String? ?? '';
     final id = json['id'] as String? ?? json['assignment_id'] as String?;
+    // BE /assignments không trả student_id => dùng con đang fetch để UI tra tên
     final studentId =
-        json['student_id'] as String? ?? json['child_id'] as String?;
+        json['student_id'] as String? ?? json['child_id'] as String? ?? childId;
 
     return ParentAlertItem(
       tier: ParentAlertTier.emergency,

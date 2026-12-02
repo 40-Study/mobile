@@ -3505,6 +3505,7 @@
   "parentLearnTabScores": "Điểm số",
   "parentLearnTabTime": "Thời gian",
   "parentLearnHomeworkToSubmit": "{count} cần nộp",
+  "parentLearnHomeworkOverdue": "{count} bài quá hạn",
   "parentLearnStatSessions": "buổi",
   "parentLearnSectionSessions": "Buổi học",
   "parentLearnFilterToSubmit": "Cần nộp",

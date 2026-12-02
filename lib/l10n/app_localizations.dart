@@ -20501,6 +20501,12 @@ abstract class AppLocalizations {
   /// **'{count} to submit'**
   String parentLearnHomeworkToSubmit(int count);
 
+  /// Learning tab: overdue homework count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String parentLearnHomeworkOverdue(int count);
+
   /// Class detail: sessions stat label
   ///
   /// In en, this message translates to:

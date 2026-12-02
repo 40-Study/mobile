@@ -318,14 +318,13 @@ class _Kv extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: emphasize
-                  ? tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)
-                  : tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
+          // Value ngắn (tiền/ngày) => không Flexible để luôn sát phải
+          Text(
+            value,
+            textAlign: TextAlign.right,
+            style: emphasize
+                ? tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)
+                : tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/parent/bloc/payment/parent_order_history_cubit.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -239,7 +240,7 @@ class _DateBox extends StatelessWidget {
             style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           Text(
-            AppLocalizations.of(context)!.parentPayMonthShort(date.month),
+            formatMonthShort(context, date),
             style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
