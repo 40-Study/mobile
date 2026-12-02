@@ -6,7 +6,7 @@ import 'package:study/features/auth/presentation/utils/otp_countdown_mixin.dart'
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
 import 'package:study/features/auth/presentation/widgets/auth_button.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
-import 'package:study/features/auth/presentation/widgets/login_bear.dart';
+import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/otp_boxes.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -26,7 +26,6 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen>
   final _otpKey = GlobalKey<OtpBoxesState>();
   late final ForgotPasswordBloc _forgotPasswordBloc;
   final _animCubit = AuthAnimationCubit();
-  final _bearKey = GlobalKey<AuthBearState>();
   String _otp = '';
 
   @override
@@ -71,8 +70,8 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen>
         BlocProvider.value(value: _animCubit),
       ],
       child: Scaffold(
-        backgroundColor: cs.surface,
-        appBar: AppBar(
+        backgroundColor: authBackdropColors(context).bg,
+        appBar: AuthAppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.of(context).pop(),
@@ -107,105 +106,99 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen>
                 break;
             }
           },
-          child: SafeArea(
-            top: false,
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Transform.translate(
-                      offset: const Offset(0, 40),
-                      child: AuthBear(key: _bearKey),
-                    ),
-                    AuthFormCard(
-                      child: StaggeredColumn(
-                        animate: _animCubit.state.shouldAnimate,
-                        spacing: 20,
-                        onComplete: _animCubit.entranceComplete,
-                        children: [
-                          Column(
-                            children: [
-                              Text(
-                                l10n.otpTitle,
-                                style: tt.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: cs.onSurface,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: AppSpacing.xs + 2),
-                              Text(
-                                l10n.otpSubtitle(email),
-                                style: tt.bodyLarge?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                          OtpBoxes(
-                            key: _otpKey,
-                            onCompleted: (otp) => _otp = otp,
-                          ),
-                          Center(
-                            child: Text(
+          child: AuthBody(
+            safeTop: false,
+            header: AuthHeroTitle(
+              title: l10n.otpTitle,
+              subtitle: l10n.otpSubtitle(email),
+            ),
+            sheet: AuthFormCard(
+              child: StaggeredColumn(
+                animate: _animCubit.state.shouldAnimate,
+                spacing: 20,
+                onComplete: _animCubit.entranceComplete,
+                children: [
+                  OtpBoxes(key: _otpKey, onCompleted: (otp) => _otp = otp),
+                  // Pill hết hạn + gửi lại cùng hàng, xuống dòng khi hẹp
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs + 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isCountdownActive
+                              ? cs.primaryContainer
+                              : cs.errorContainer,
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.timer_outlined,
+                              size: 16,
+                              color: isCountdownActive
+                                  ? cs.onPrimaryContainer
+                                  : cs.onErrorContainer,
+                            ),
+                            const SizedBox(width: AppSpacing.xs + 2),
+                            Text(
                               l10n.authOtpExpiresIn(countdownText),
-                              style: tt.bodyMedium?.copyWith(
+                              style: tt.labelLarge?.copyWith(
                                 color: isCountdownActive
-                                    ? cs.primary
-                                    : cs.error,
+                                    ? cs.onPrimaryContainer
+                                    : cs.onErrorContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: isCountdownActive
+                            ? null
+                            : () {
+                                context.read<ForgotPasswordBloc>().add(
+                                  ForgotPasswordOTPResent(email: email),
+                                );
+                              },
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Align(
+                            widthFactor: 1,
+                            child: Text(
+                              isCountdownActive
+                                  ? l10n.resendOtpIn(countdownText)
+                                  : l10n.resendOtp,
+                              style: tt.labelLarge?.copyWith(
+                                color: isCountdownActive
+                                    ? cs.onSurfaceVariant
+                                    : cs.primary,
                               ),
                             ),
                           ),
-                          AppSpacing.vGap4,
-                          BlocBuilder<ForgotPasswordBloc, ForgotPasswordState>(
-                            builder: (context, state) {
-                              return AuthButton(
-                                key: const Key('forgot_otp_submit'),
-                                label: l10n.verifyButton,
-                                isLoading: state is ForgotPasswordInProgress,
-                                onPressed: () => _onVerify(email),
-                              );
-                            },
-                          ),
-                          AppSpacing.vGap4,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                '${l10n.resendOtp}? ',
-                                style: tt.bodyMedium?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: isCountdownActive
-                                    ? null
-                                    : () {
-                                        context.read<ForgotPasswordBloc>().add(
-                                          ForgotPasswordOTPResent(email: email),
-                                        );
-                                      },
-                                child: Text(
-                                  isCountdownActive
-                                      ? l10n.resendOtpIn(countdownText)
-                                      : l10n.resendOtp,
-                                  style: tt.labelLarge?.copyWith(
-                                    color: isCountdownActive
-                                        ? cs.onSurfaceVariant
-                                        : cs.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                  AppSpacing.vGap8,
+                  BlocBuilder<ForgotPasswordBloc, ForgotPasswordState>(
+                    builder: (context, state) {
+                      return AuthButton(
+                        key: const Key('forgot_otp_submit'),
+                        label: l10n.verifyButton,
+                        isLoading: state is ForgotPasswordInProgress,
+                        onPressed: () => _onVerify(email),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ),
