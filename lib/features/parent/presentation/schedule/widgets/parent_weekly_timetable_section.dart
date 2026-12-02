@@ -6,65 +6,58 @@ import 'package:study/features/parent/bloc/schedule/parent_timetable_state.dart'
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/features/parent/data/models/parent_timetable_entry.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Khối "Thời khoá biểu hằng tuần" (lịch lặp tuần, giống tab Lịch học web).
+/// "Thời khoá biểu hằng tuần": mỗi lớp một dòng phẳng `T2, T4 · 19:00–20:30`.
 class ParentWeeklyTimetableSection extends StatelessWidget {
   const ParentWeeklyTimetableSection({super.key, required this.children});
 
-  // Danh sách con để lấy tên + màu badge
+  // Danh sách con để lấy tên khi xem nhiều con
   final List<FamilyScopeChild> children;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
+          child: Semantics(
             header: true,
             child: Text(
               l10n.parentP1TimetableTitle,
-              style: tt.titleSmall?.copyWith(
-                color: cs.slate900,
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          const SizedBox(height: 8),
-          BlocBuilder<ParentTimetableCubit, ParentTimetableState>(
-            builder: (context, state) => switch (state.status) {
-              ParentTimetableStatus.initial ||
-              ParentTimetableStatus.loading => const _TimetableCard(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.md),
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  ),
-                ),
+        ),
+        BlocBuilder<ParentTimetableCubit, ParentTimetableState>(
+          builder: (context, state) => switch (state.status) {
+            ParentTimetableStatus.initial ||
+            ParentTimetableStatus.loading => const Padding(
+              padding: EdgeInsets.all(AppSpacing.md),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+            ),
+            ParentTimetableStatus.failure => _Message(
+              icon: Icons.sync_problem,
+              text: l10n.parentP1TimetableLoadFailed,
+              action: TextButton(
+                onPressed: context.read<ParentTimetableCubit>().retry,
+                child: Text(l10n.parentP1TimetableRetry),
               ),
-              ParentTimetableStatus.failure => _TimetableCard(
-                child: _Message(
-                  icon: Icons.sync_problem,
-                  text: l10n.parentP1TimetableLoadFailed,
-                  action: TextButton.icon(
-                    onPressed: context.read<ParentTimetableCubit>().retry,
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: Text(l10n.parentP1TimetableRetry),
-                  ),
-                ),
-              ),
-              ParentTimetableStatus.success => _buildSuccess(context, state),
-            },
-          ),
-        ],
-      ),
+            ),
+            ParentTimetableStatus.success => _buildSuccess(context, state),
+          },
+        ),
+      ],
     );
   }
 
@@ -74,11 +67,9 @@ class ParentWeeklyTimetableSection extends StatelessWidget {
     final today = ParentSessionTime.vnToday();
 
     if (state.timetables.isEmpty) {
-      return _TimetableCard(
-        child: _Message(
-          icon: Icons.event_note_outlined,
-          text: l10n.parentP1TimetableEmpty,
-        ),
+      return _Message(
+        icon: Icons.event_note_outlined,
+        text: l10n.parentP1TimetableEmpty,
       );
     }
 
@@ -90,25 +81,22 @@ class ParentWeeklyTimetableSection extends StatelessWidget {
             if (children.where((c) => c.id == tt.childId).firstOrNull
                 case final child?)
               _ChildHeader(child: child),
-          _TimetableCard(
-            child: switch (tt.access) {
-              ParentTimetableAccess.permissionDenied => _Message(
-                icon: Icons.lock_outline_rounded,
-                text: l10n.parentP1TimetableDenied,
-              ),
-              ParentTimetableAccess.notLinked => _Message(
-                icon: Icons.link_off_rounded,
-                text: l10n.parentP1TimetableNotLinked,
-              ),
-              ParentTimetableAccess.allowed => _EntryList(
-                entries: tt.entries.where((e) => e.isActiveOn(today)).toList(),
-                liveSessions: tt.liveSessions
-                    .where((l) => l.isUpcomingOn(today))
-                    .toList(),
-              ),
-            },
-          ),
-          const SizedBox(height: 10),
+          switch (tt.access) {
+            ParentTimetableAccess.permissionDenied => _Message(
+              icon: Icons.lock_outline_rounded,
+              text: l10n.parentP1TimetableDenied,
+            ),
+            ParentTimetableAccess.notLinked => _Message(
+              icon: Icons.link_off_rounded,
+              text: l10n.parentP1TimetableNotLinked,
+            ),
+            ParentTimetableAccess.allowed => _EntryList(
+              entries: tt.entries.where((e) => e.isActiveOn(today)).toList(),
+              liveSessions: tt.liveSessions
+                  .where((l) => l.isUpcomingOn(today))
+                  .toList(),
+            ),
+          },
         ],
       ],
     );
@@ -122,106 +110,22 @@ class _ChildHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: AppSpacing.paddingVerticalSm,
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: child.badgeColor,
-            child: Text(
-              child.initialLetter,
-              style: tt.labelSmall?.copyWith(
-                color: _darker(child.badgeColor),
-                fontWeight: FontWeight.w800,
-                fontSize: 11,
-              ),
-            ),
-          ),
-          AppSpacing.hGap8,
-          Expanded(
-            child: Text(
-              child.className != null
-                  ? '${child.name} • ${child.className}'
-                  : child.name,
-              style: tt.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.slate800,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Chữ đậm tương phản trên nền badge pastel (như ParentScheduleCard)
-Color _darker(Color bg) {
-  final hsl = HSLColor.fromColor(bg);
-  return hsl
-      .withLightness((hsl.lightness - 0.45).clamp(0.15, 0.4))
-      .withSaturation((hsl.saturation + 0.3).clamp(0.5, 1.0))
-      .toColor();
-}
-
-class _LiveRow extends StatelessWidget {
-  const _LiveRow({required this.live});
-
-  final ParentTimetableLiveSession live;
-
-  @override
-  Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final day = DateFormat.MMMEd(locale).format(live.date);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$day · ${live.startTime}–${live.endTime}',
-            style: tt.bodySmall?.copyWith(
-              color: cs.slate700,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          Text(
-            [
-              live.className,
-              ?live.topic,
-            ].where((s) => s.isNotEmpty).join(' · '),
-            style: tt.bodyMedium?.copyWith(
-              color: cs.slate900,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        0,
       ),
-    );
-  }
-}
-
-class _TimetableCard extends StatelessWidget {
-  const _TimetableCard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: AppRadius.borderLg,
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+      child: Text(
+        child.className != null
+            ? '${child.name} · ${child.className}'
+            : child.name,
+        style: Theme.of(
+          context,
+        ).textTheme.labelLarge?.copyWith(color: cs.onSurfaceVariant),
       ),
-      child: child,
     );
   }
 }
@@ -236,18 +140,26 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Icon(icon, color: cs.slate400, size: 28),
-        const SizedBox(height: 6),
-        Text(
-          text,
-          style: tt.bodySmall?.copyWith(color: cs.slate500),
-          textAlign: TextAlign.center,
-        ),
-        ?action,
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: cs.onSurfaceVariant, size: 20),
+          AppSpacing.hGap8,
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+          ?action,
+        ],
+      ),
     );
   }
 }
@@ -267,106 +179,99 @@ class _EntryList extends StatelessWidget {
         text: l10n.parentP1TimetableEmpty,
       );
     }
+    // Gộp lịch theo lớp, giữ thứ tự xuất hiện
+    final byClass = <String, List<ParentTimetableEntry>>{};
+    for (final e in entries) {
+      byClass.putIfAbsent(e.className, () => []).add(e);
+    }
     final locale = Localizations.localeOf(context).toLanguageTag();
-    // 1/1/2024 là thứ Hai => cộng weekday-1 để lấy tên thứ theo locale
-    final dayFormat = DateFormat.EEEE(locale);
-    String dayName(int weekday) => dayFormat.format(DateTime(2024, 1, weekday));
-
+    final dayFormat = DateFormat('dd/MM', locale);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < entries.length; i++) ...[
-          if (i == 0 || entries[i - 1].weekday != entries[i].weekday) ...[
-            if (i > 0) const Divider(height: 16),
-            Text(
-              dayName(entries[i].weekday),
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.blue600,
-                fontWeight: FontWeight.w800,
+        AppRowGroup(
+          surface: false,
+          children: [
+            for (final e in byClass.entries)
+              _ClassRow(className: e.key, entries: e.value),
+          ],
+        ),
+        if (liveSessions.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              0,
+            ),
+            child: Text(
+              l10n.parentP1TimetableLiveTitle,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 4),
-          ],
-          _EntryRow(entry: entries[i]),
-        ],
-        if (liveSessions.isNotEmpty) ...[
-          if (entries.isNotEmpty) const Divider(height: 16),
-          Text(
-            l10n.parentP1TimetableLiveTitle,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: Theme.of(context).colorScheme.blue600,
-              fontWeight: FontWeight.w800,
-            ),
           ),
-          const SizedBox(height: 4),
-          for (final live in liveSessions) _LiveRow(live: live),
+          AppRowGroup(
+            surface: false,
+            children: [
+              for (final live in liveSessions)
+                AppListRow(
+                  title: [
+                    live.className,
+                    ?live.topic,
+                  ].where((s) => s.isNotEmpty).join(' · '),
+                  subtitle:
+                      '${parentWeekdayShort(l10n, live.date.weekday)} '
+                      '${dayFormat.format(live.date)} · '
+                      '${live.startTime}–${live.endTime}',
+                ),
+            ],
+          ),
         ],
       ],
     );
   }
 }
 
-class _EntryRow extends StatelessWidget {
-  const _EntryRow({required this.entry});
+/// Một lớp: các buổi cùng giờ gộp thành `T2, T4 · 19:00–20:30`.
+class _ClassRow extends StatelessWidget {
+  const _ClassRow({required this.className, required this.entries});
 
-  final ParentTimetableEntry entry;
+  final String className;
+  final List<ParentTimetableEntry> entries;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
+    final today = ParentSessionTime.vnToday();
     final dateFormat = DateFormat.yMd(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    final today = ParentSessionTime.vnToday();
-    final from = entry.effectiveFrom;
-    final until = entry.effectiveUntil;
+    final slots = <String, List<int>>{};
+    final sorted = [...entries]..sort((a, b) => a.weekday - b.weekday);
+    for (final e in sorted) {
+      slots.putIfAbsent('${e.startTime}–${e.endTime}', () => []).add(e.weekday);
+    }
+    final first = entries.first;
+    final from = first.effectiveFrom;
+    final until = first.effectiveUntil;
     final meta = [
-      if (entry.room case final room?) l10n.parentP1TimetableRoom(room),
-      ?entry.teacherName,
+      if (first.room case final room?) l10n.parentP1TimetableRoom(room),
+      ?first.teacherName,
       if (from != null && from.isAfter(today))
         l10n.parentP1TimetableFrom(dateFormat.format(from)),
       if (until != null) l10n.parentP1TimetableUntil(dateFormat.format(until)),
     ];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 92,
-            child: Text(
-              '${entry.startTime}–${entry.endTime}',
-              style: tt.bodySmall?.copyWith(
-                color: cs.slate700,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.className,
-                  style: tt.bodyMedium?.copyWith(
-                    color: cs.slate900,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (meta.isNotEmpty)
-                  Text(
-                    meta.join(' · '),
-                    style: tt.bodySmall?.copyWith(color: cs.slate500),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return AppListRow(
+      title: className,
+      subtitle: [
+        for (final s in slots.entries)
+          [
+            s.value.map((d) => parentWeekdayShort(l10n, d)).join(', '),
+            s.key,
+          ].join(' · '),
+        if (meta.isNotEmpty) meta.join(' · '),
+      ].join('\n'),
     );
   }
 }

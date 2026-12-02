@@ -75,10 +75,11 @@ void main() {
         expect(bloc.state.status, ParentScheduleStatus.success);
         expect(bloc.state.children.map((c) => c.id), ['c2']);
         expect(bloc.state.selectedChildId, 'c2');
+        // Mỗi lần tải gọi đếm tuần 1 lần (ngày/tuần gọi nhiều ngày)
         verify(
-          () => repo.getSessionsForDate(
+          () => repo.getSessionCountForWeek(
             childId: 'c2',
-            date: any(named: 'date'),
+            anchorDate: any(named: 'anchorDate'),
           ),
         ).called(1);
       },
@@ -100,10 +101,11 @@ void main() {
       },
       verify: (bloc) {
         expect(bloc.state.selectedChildId, 'c2');
+        // Mỗi lần tải gọi đếm tuần 1 lần (ngày/tuần gọi nhiều ngày)
         verify(
-          () => repo.getSessionsForDate(
+          () => repo.getSessionCountForWeek(
             childId: 'c2',
-            date: any(named: 'date'),
+            anchorDate: any(named: 'anchorDate'),
           ),
         ).called(1);
       },

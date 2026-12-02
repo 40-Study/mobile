@@ -111,8 +111,7 @@ void main() {
       await pumpScreen(tester);
 
       expect(find.text('Thời khoá biểu hằng tuần'), findsOneWidget);
-      expect(find.text('Thứ Tư'), findsOneWidget);
-      expect(find.text('18:00–19:30'), findsOneWidget);
+      expect(find.textContaining('T4 · 18:00–19:30'), findsOneWidget);
       expect(find.text('Toán 6A'), findsOneWidget);
       expect(
         find.text('Bạn chưa được cấp quyền xem lịch học của con'),
@@ -136,7 +135,7 @@ void main() {
           themeMode: mode,
           locale: locale,
         );
-        expect(find.text('18:00–19:30'), findsOneWidget);
+        expect(find.textContaining('18:00–19:30'), findsOneWidget);
         expectNoRenderErrors(tester);
       });
     }

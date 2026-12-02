@@ -5,10 +5,7 @@ sealed class ParentScheduleEvent {
 
 /// Bắt đầu tải dữ liệu lịch học lần đầu.
 class ParentScheduleStarted extends ParentScheduleEvent {
-  const ParentScheduleStarted({
-    this.childId,
-    this.initialDate,
-  });
+  const ParentScheduleStarted({this.childId, this.initialDate});
 
   final String? childId;
   final DateTime? initialDate;

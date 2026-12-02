@@ -103,9 +103,9 @@ void main() {
       await pump(tester, ids: ['a', 'b']);
 
       expect(find.text('Thời khoá biểu hằng tuần'), findsOneWidget);
-      expect(find.text('Thứ Hai'), findsOneWidget);
-      expect(find.text('19:00–20:30'), findsOneWidget);
-      expect(find.text('Phòng A1 · Cô Hà'), findsOneWidget);
+      // Một dòng mỗi lớp: thứ ngắn + giờ, dòng dưới phòng · giáo viên
+      expect(find.textContaining('T2 · 19:00–20:30'), findsOneWidget);
+      expect(find.textContaining('Phòng A1 · Cô Hà'), findsOneWidget);
       expect(find.textContaining('Bình'), findsOneWidget);
       expect(
         find.text('Bạn chưa được cấp quyền xem lịch học của con'),
@@ -206,7 +206,7 @@ void main() {
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
 
-      expect(find.text('19:00–20:30'), findsOneWidget);
+      expect(find.textContaining('19:00–20:30'), findsOneWidget);
     });
 
     for (final width in [320.0, 1024.0]) {
@@ -233,7 +233,7 @@ void main() {
               );
 
               expect(tester.takeException(), isNull);
-              expect(find.text('19:00–20:30'), findsNWidgets(2));
+              expect(find.textContaining('19:00–20:30'), findsNWidgets(2));
             },
           );
         }

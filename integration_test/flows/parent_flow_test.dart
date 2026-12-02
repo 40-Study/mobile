@@ -108,28 +108,28 @@ void main() {
       await app.stop();
     });
 
-    testWidgets('should create absence request from child detail', (
+    testWidgets('should create absence request from schedule quick link', (
       tester,
     ) async {
       final app = await _login(tester);
-      await _openChildren(app);
-      await app.tapKey('child_card_c1');
-      await app.waitFor(find.byType(ChildDetailScreen));
-      await app.scrollTap(app.key('child_detail_absence'));
-      await app.waitFor(find.byType(ChildAbsenceScreen));
-      await app.tapKey('absence_create');
+      // Lối nhanh "+ Xin phép nghỉ" ở đầu tab Lịch học (con đang chọn)
+      await app.tapKey('parent_nav_schedule');
+      await app.tapKey('schedule_quick_absence');
       await app.waitFor(find.byType(ChildAbsenceFormScreen));
-      await app.waitFor(app.key('absence_session_s-next'));
+      await app.waitFor(app.key('absence_session_field'));
 
       // Thiếu buổi + lý do → không gửi
       await app.scrollTap(app.key('absence_submit'));
       expect(app.backend.callsTo('POST', '$_child/absence-requests'), isEmpty);
       expect(find.byType(ChildAbsenceFormScreen), findsOneWidget);
 
+      await app.tapKey('absence_session_field');
       await app.tapKey('absence_session_s-next');
       await app.enter('absence-reason', 'Con bị sốt');
       await app.scrollTap(app.key('absence_submit'));
       await app.waitGone(find.byType(ChildAbsenceFormScreen));
+      // Gửi xong sang danh sách đơn kèm dòng báo
+      await app.waitFor(find.byType(ChildAbsenceScreen));
       await app.waitFor(find.textContaining('Con bị sốt'));
       final posts = app.backend.callsTo('POST', '$_child/absence-requests');
       expect(posts, hasLength(1));

@@ -148,6 +148,9 @@ class ParentScheduleBloc
                 anchorDate: date,
               )
             : Future.value(),
+        fetchDay
+            ? _restOfWeek(childId: childId, from: date)
+            : Future.value(),
         fetchMonth
             ? _repository.getEventsMapByMonth(
                 childId: childId,
@@ -166,7 +169,8 @@ class ParentScheduleBloc
           clearSelectedChild: childId == null,
           sessions: results[0] as List<ParentScheduleSession>?,
           totalSessionsInWeek: results[1] as int?,
-          eventsMap: results[2] as Map<DateTime, List<String>>?,
+          weekSessions: results[2] as List<ParentScheduleSession>?,
+          eventsMap: results[3] as Map<DateTime, List<String>>?,
         ),
       );
     } catch (e) {
@@ -178,6 +182,23 @@ class ParentScheduleBloc
         ),
       );
     }
+  }
+
+  // Buổi từ ngày chọn tới hết Chủ nhật; repo cache 1 response/lần tải
+  Future<List<ParentScheduleSession>> _restOfWeek({
+    required String? childId,
+    required DateTime from,
+  }) async {
+    final start = DateTime(from.year, from.month, from.day);
+    final days = DateTime.daysPerWeek - start.weekday + 1;
+    final perDay = await Future.wait([
+      for (var i = 0; i < days; i++)
+        _repository.getSessionsForDate(
+          childId: childId,
+          date: DateTime(start.year, start.month, start.day + i),
+        ),
+    ]);
+    return [for (final list in perDay) ...list];
   }
 
   void _onCalendarModeToggled(
@@ -203,6 +224,7 @@ class ParentScheduleBloc
       state.copyWith(
         status: ParentScheduleStatus.loading,
         sessions: const [],
+        weekSessions: const [],
         eventsMap: const {},
         totalSessionsInWeek: 0,
       ),
