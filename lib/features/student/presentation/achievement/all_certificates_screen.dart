@@ -4,6 +4,7 @@ import 'package:study/features/student/presentation/achievement/certificate_deta
 import 'package:study/features/student/presentation/achievement/widgets/widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 enum CertificateCategory { all, design, programming, business, language }
 
@@ -120,26 +121,20 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
+      appBar: AppBar(
+        title: Text(l10n.certificate),
+        actions: [
+          IconButton(
+            tooltip: l10n.studentAchievementFilterLabel,
+            icon: const Icon(Icons.tune_rounded),
+            onPressed: () => _showFilterSheet(context),
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            // Top App Bar (Always visible)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.xs,
-              ),
-              child: Row(
-                children: [
-                  AchievementBackButton(onTap: () => Navigator.pop(context)),
-                  const Spacer(),
-                  FilterButton(onTap: () => _showFilterSheet(context)),
-                ],
-              ),
-            ),
-
             // NestedScrollView: Hero Banner scrolls away,
             // Category Tabs stay pinned, PageView swipes horizontally
             Expanded(
@@ -270,33 +265,9 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        Container(
-          margin: const EdgeInsets.all(AppSpacing.lg),
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: 0.6),
-              width: 0.8,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(
-                Icons.workspace_premium_outlined,
-                size: 48,
-                color: cs.slate400,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.studentCertificateEmptyCategory,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+        AppStateView(
+          icon: Icons.workspace_premium_outlined,
+          title: l10n.studentCertificateEmptyCategory,
         ),
       ],
     );
