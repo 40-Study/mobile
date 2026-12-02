@@ -50,21 +50,15 @@ void main() {
       final api = _ServerApi();
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-        isTrue,
-      );
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
 
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
 
       expect(api.puts.single['is_enabled'], isFalse);
       expect(api.puts.single['event_type'], 'class');
       expect(api.puts.single['remind_before_minutes'], [15, 60]);
-      expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-        isFalse,
-      );
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
     });
 
     testWidgets('should render preview reminder with contract shape', (

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class TeacherRemindersScreen extends StatefulWidget {
   const TeacherRemindersScreen({super.key, required this.api});
@@ -47,34 +50,65 @@ class _TeacherRemindersScreenState extends State<TeacherRemindersScreen> {
         load: () async =>
             teacherList(await widget.api.get('/reminders/settings')),
         builder: (context, rows) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
           children: [
-            if (rows.isEmpty) Text(l10n.teacherRemindersEmpty),
-            for (final row in rows)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(switch (row['event_type']) {
-                  'class' => l10n.teacherReminderEventClass,
-                  'livestream' => l10n.teacherReminderEventLivestream,
-                  'assignment' => l10n.teacherReminderEventAssignment,
-                  'quiz' => l10n.teacherReminderEventQuiz,
-                  _ => '${row['event_type']}',
-                }),
-                subtitle: Text(
-                  '${l10n.teacherReminderBefore((row['remind_before_minutes'] as List?)?.join(', ') ?? '')}\n'
-                  '${(row['channels'] as List?)?.join(', ') ?? ''}',
+            if (_saving) const LinearProgressIndicator(minHeight: 2),
+            if (rows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxl),
+                child: AppStateView(
+                  icon: Icons.notifications_none_rounded,
+                  title: l10n.teacherRemindersEmpty,
                 ),
-                value: row['is_enabled'] == true,
-                onChanged: _saving ? null : (enabled) => _update(row, enabled),
+              )
+            else
+              TeacherSection(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  0,
+                ),
+                children: [
+                  for (final row in rows)
+                    AppListRow(
+                      key: Key('teacher_reminder_${row['event_type']}'),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      title: switch (row['event_type']) {
+                        'class' => l10n.teacherReminderEventClass,
+                        'livestream' => l10n.teacherReminderEventLivestream,
+                        'assignment' => l10n.teacherReminderEventAssignment,
+                        'quiz' => l10n.teacherReminderEventQuiz,
+                        _ => '${row['event_type']}',
+                      },
+                      // Chỉ "Trước N phút"; kênh nhận giữ nguyên khi lưu
+                      subtitle: l10n.teacherReminderBefore(
+                        (row['remind_before_minutes'] as List?)?.join(', ') ??
+                            '',
+                      ),
+                      trailing: Switch(
+                        value: row['is_enabled'] == true,
+                        onChanged: _saving
+                            ? null
+                            : (enabled) => _update(row, enabled),
+                      ),
+                    ),
+                ],
               ),
-            if (_saving) const LinearProgressIndicator(),
             if (_error != null)
-              Text(
-                teacherErrorMessage(
-                  _error!,
-                  l10n: AppLocalizations.of(context),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
                 ),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                child: Text(
+                  teacherErrorMessage(_error!, l10n: l10n),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
           ],
         ),
