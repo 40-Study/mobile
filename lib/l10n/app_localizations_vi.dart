@@ -5072,6 +5072,22 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get studentContestNowMarker => 'BÂY GIỜ';
+
+  @override
+  String get studentContestEnter => 'Vào thi';
+
+  @override
+  String studentContestUntil(String date) {
+    return 'đến $date';
+  }
+
+  @override
+  String studentContestAgendaToday(String date) {
+    return 'Hôm nay · $date';
+  }
+
+  @override
   String get drawerNotifications => 'Thông báo';
 
   @override
@@ -12594,4 +12610,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentCourseBuyOnWeb => 'Mua trên web';
+
+  @override
+  String get studentAttendanceByClass => 'Theo lớp';
+
+  @override
+  String get studentAttendanceRecent => 'Các buổi gần đây';
+
+  @override
+  String studentAttendanceClassCount(int count) {
+    return '$count buổi';
+  }
+
+  @override
+  String get studentGradesLatest => 'Mới nhất';
 }

@@ -11,6 +11,18 @@ import 'package:study/ui/components/components.dart';
 class StudentAttendanceScreen extends StatelessWidget {
   const StudentAttendanceScreen({super.key});
 
+  void _openClass(BuildContext context, String? className) {
+    final cubit = context.read<StudentAttendanceCubit>();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: cubit,
+          child: _AttendanceClassScreen(className: className),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -20,41 +32,225 @@ class StudentAttendanceScreen extends StatelessWidget {
       body: BlocBuilder<StudentAttendanceCubit, StudentAttendanceState>(
         builder: (context, state) {
           final cubit = context.read<StudentAttendanceCubit>();
+          // Nhóm theo tên lớp, giữ thứ tự xuất hiện đầu tiên
+          final groups = <String?, List<StudentAttendance>>{};
+          for (final item in state.items) {
+            (groups[item.className] ??= []).add(item);
+          }
           return StudentRecordsBody(
-            loading:
-                state.status == StudentAttendanceLoadStatus.initial ||
-                state.status == StudentAttendanceLoadStatus.loading,
+            loading: _isLoading(state),
             failure: state.failure,
             empty: l10n.studentAttendanceEmpty,
             emptyIcon: Icons.fact_check_outlined,
             onRefresh: cubit.load,
-            // Lỗi ở trang tiếp theo → thử lại trang đó; lỗi refresh → tải lại trang 1
+            // Lỗi trang sau → thử lại trang đó; lỗi refresh → tải lại trang 1
             onRetry: state.failedOnLoadMore ? cubit.loadMore : cubit.load,
             children: [
-              for (var i = 0; i < state.items.length; i++) ...[
-                if (i > 0) const StudentRecordDivider(),
-                _AttendanceTile(item: state.items[i]),
-              ],
-              if (state.hasMore)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    0,
-                  ),
-                  child: AppButton(
-                    label: l10n.studentAttendanceLoadMore,
-                    variant: AppButtonVariant.secondary,
-                    loading: state.loadingMore,
-                    onPressed:
-                        state.loadingMore ||
-                            state.status == StudentAttendanceLoadStatus.loading
-                        ? null
-                        : cubit.loadMore,
-                  ),
+              if (groups.isNotEmpty) ...[
+                StudentRecordsSectionHeader(
+                  title: l10n.studentAttendanceByClass,
                 ),
+                for (final (i, group) in groups.entries.indexed) ...[
+                  if (i > 0) const StudentRecordDivider(),
+                  _ClassSummaryRow(
+                    className: group.key,
+                    items: group.value,
+                    onTap: () => _openClass(context, group.key),
+                  ),
+                ],
+                AppSpacing.vGap16,
+                StudentRecordsSectionHeader(
+                  title: l10n.studentAttendanceRecent,
+                ),
+              ],
+              ..._sessionRows(context, state, state.items),
             ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+bool _isLoading(StudentAttendanceState state) =>
+    state.status == StudentAttendanceLoadStatus.initial ||
+    state.status == StudentAttendanceLoadStatus.loading;
+
+/// Các dòng buổi học + nút "Xem thêm" (nạp trang tiếp theo của cubit).
+List<Widget> _sessionRows(
+  BuildContext context,
+  StudentAttendanceState state,
+  List<StudentAttendance> items,
+) {
+  final l10n = AppLocalizations.of(context)!;
+  final cubit = context.read<StudentAttendanceCubit>();
+  return [
+    for (var i = 0; i < items.length; i++) ...[
+      if (i > 0) const StudentRecordDivider(),
+      _AttendanceTile(item: items[i]),
+    ],
+    if (state.hasMore && items.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          0,
+        ),
+        child: AppButton(
+          label: l10n.studentAttendanceLoadMore,
+          variant: AppButtonVariant.secondary,
+          loading: state.loadingMore,
+          onPressed:
+              state.loadingMore ||
+                  state.status == StudentAttendanceLoadStatus.loading
+              ? null
+              : cubit.loadMore,
+        ),
+      ),
+  ];
+}
+
+(String, Color) _statusLabel(BuildContext context, StudentAttendanceStatus s) {
+  final l10n = AppLocalizations.of(context)!;
+  final cs = Theme.of(context).colorScheme;
+  final tokens = context.tokens;
+  return switch (s) {
+    StudentAttendanceStatus.present => (
+      l10n.studentAttendancePresent,
+      tokens.success,
+    ),
+    StudentAttendanceStatus.absent => (l10n.studentAttendanceAbsent, cs.error),
+    StudentAttendanceStatus.late => (l10n.studentAttendanceLate, tokens.streak),
+    StudentAttendanceStatus.excused => (
+      l10n.studentAttendanceExcused,
+      cs.primary,
+    ),
+    StudentAttendanceStatus.unknown => (
+      l10n.studentAttendanceUnknown,
+      cs.onSurfaceVariant,
+    ),
+  };
+}
+
+/// Một lớp: tên, tóm tắt các buổi lệch (vắng/muộn/có phép), tỉ lệ có mặt.
+class _ClassSummaryRow extends StatelessWidget {
+  const _ClassSummaryRow({
+    required this.className,
+    required this.items,
+    required this.onTap,
+  });
+
+  final String? className;
+  final List<StudentAttendance> items;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    int count(StudentAttendanceStatus s) =>
+        items.where((e) => e.status == s).length;
+    final attended =
+        count(StudentAttendanceStatus.present) +
+        count(StudentAttendanceStatus.excused);
+    final deviations = [
+      for (final s in const [
+        StudentAttendanceStatus.absent,
+        StudentAttendanceStatus.late,
+        StudentAttendanceStatus.excused,
+        StudentAttendanceStatus.unknown,
+      ])
+        if (count(s) > 0) '${_statusLabel(context, s).$1} ${count(s)}',
+    ];
+    final summary = deviations.isEmpty
+        ? l10n.studentAttendanceClassCount(items.length)
+        : deviations.join(' · ');
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSpacing.xxxl),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      className ?? l10n.studentAttendanceUnknown,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      summary,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              AppSpacing.hGap8,
+              Text(
+                '$attended/${items.length}',
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Các buổi của một lớp, mới nhất trước; dùng chung cubit với màn tổng.
+class _AttendanceClassScreen extends StatelessWidget {
+  const _AttendanceClassScreen({required this.className});
+  final String? className;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      backgroundColor: context.surfaceBg,
+      appBar: AppBar(title: Text(className ?? l10n.studentAttendanceUnknown)),
+      body: BlocBuilder<StudentAttendanceCubit, StudentAttendanceState>(
+        builder: (context, state) {
+          final cubit = context.read<StudentAttendanceCubit>();
+          final indexed =
+              [
+                  for (final (i, item) in state.items.indexed)
+                    if (item.className == className) (i, item),
+                ]
+                // Mới nhất trước; buổi chưa có giờ xuống cuối, giữ thứ tự gốc
+                ..sort((a, b) {
+                  final ta = a.$2.sessionStartTime;
+                  final tb = b.$2.sessionStartTime;
+                  if (ta == null && tb == null) return a.$1.compareTo(b.$1);
+                  if (ta == null) return 1;
+                  if (tb == null) return -1;
+                  final c = tb.compareTo(ta);
+                  return c != 0 ? c : a.$1.compareTo(b.$1);
+                });
+          return StudentRecordsBody(
+            loading: _isLoading(state),
+            failure: state.failure,
+            empty: l10n.studentAttendanceEmpty,
+            emptyIcon: Icons.fact_check_outlined,
+            onRefresh: cubit.load,
+            onRetry: state.failedOnLoadMore ? cubit.loadMore : cubit.load,
+            children: _sessionRows(context, state, [
+              for (final e in indexed) e.$2,
+            ]),
           );
         },
       ),
@@ -71,84 +267,80 @@ class _AttendanceTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final tokens = context.tokens;
     final start = item.sessionStartTime?.toUtc().add(const Duration(hours: 7));
-    final (String label, Color fg, Color bg) = switch (item.status) {
-      StudentAttendanceStatus.present => (
-        l10n.studentAttendancePresent,
-        tokens.onSuccessContainer,
-        tokens.successContainer,
-      ),
-      StudentAttendanceStatus.absent => (
-        l10n.studentAttendanceAbsent,
-        cs.onErrorContainer,
-        cs.errorContainer,
-      ),
-      StudentAttendanceStatus.late => (
-        l10n.studentAttendanceLate,
-        tokens.streak,
-        tokens.streakContainer,
-      ),
-      StudentAttendanceStatus.excused => (
-        l10n.studentAttendanceExcused,
-        cs.onPrimaryContainer,
-        cs.primaryContainer,
-      ),
-      StudentAttendanceStatus.unknown => (
-        l10n.studentAttendanceUnknown,
-        cs.onSurfaceVariant,
-        cs.surfaceContainerHigh,
-      ),
-    };
+    final (label, tone) = _statusLabel(context, item.status);
     final sub = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
-    return StudentRecordRow(
-      // Ngày/giờ buổi học bên trái
-      leading: SizedBox(
-        width: AppSpacing.xxxl + AppSpacing.xs,
-        child: start == null
-            ? Icon(Icons.event_outlined, color: cs.onSurfaceVariant)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    DateFormat.Md(l10n.localeName).format(start),
-                    style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    DateFormat.Hm(l10n.localeName).format(start),
-                    style: sub,
-                  ),
-                ],
-              ),
+    final meta = [
+      item.className ?? l10n.studentAttendanceUnknown,
+      if ((item.lateMinutes ?? 0) > 0)
+        l10n.studentAttendanceLateMinutes(item.lateMinutes!),
+      ?item.note,
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
-      title: item.className ?? l10n.studentAttendanceUnknown,
-      lines: [
-        if (item.sessionTitle != null) Text(item.sessionTitle!, style: sub),
-        if ((item.lateMinutes ?? 0) > 0)
-          Text(
-            l10n.studentAttendanceLateMinutes(item.lateMinutes!),
-            style: tt.bodySmall?.copyWith(color: tokens.streak),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Ngày/giờ buổi học bên trái
+          SizedBox(
+            width: AppSpacing.xxxl + AppSpacing.xs,
+            child: start == null
+                ? Icon(Icons.event_outlined, color: cs.onSurfaceVariant)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        DateFormat('d/M').format(start),
+                        style: tt.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        DateFormat.Hm(l10n.localeName).format(start),
+                        style: sub,
+                      ),
+                    ],
+                  ),
           ),
-        if (item.note != null) Text(item.note!, style: sub),
-      ],
-      trailing: DecoratedBox(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: AppRadius.borderFull,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm + 2,
-            vertical: AppSpacing.xs,
-          ),
-          child: Text(
-            label,
-            style: tt.labelMedium?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w700,
+          AppSpacing.hGap12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.sessionTitle ??
+                      item.className ??
+                      l10n.studentAttendanceUnknown,
+                  style: tt.titleSmall,
+                ),
+                const SizedBox(height: 2),
+                StudentRecordMeta(meta),
+              ],
             ),
           ),
-        ),
+          AppSpacing.hGap8,
+          // Trạng thái: chữ màu + chấm nhỏ, không nền
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+                child: const SizedBox.square(dimension: AppSpacing.sm - 2),
+              ),
+              AppSpacing.hGap4,
+              Text(
+                label,
+                style: tt.labelLarge?.copyWith(
+                  color: tone,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -1659,6 +1659,10 @@
   "studentContestCertificateRank": "Đạt hạng {rank}",
   "studentContestCertificateNumber": "Số chứng nhận: {number}",
   "studentContestCertificateIssued": "Ngày cấp: {date}",
+  "studentContestNowMarker": "BÂY GIỜ",
+  "studentContestEnter": "Vào thi",
+  "studentContestUntil": "đến {date}",
+  "studentContestAgendaToday": "Hôm nay · {date}",
   "drawerNotifications": "Thông báo",
   "drawerBookmarks": "Đã lưu",
   "drawerSearch": "Tìm kiếm",
@@ -3835,5 +3839,9 @@
   "accountCommunityGroupsHint": "Nhóm học cùng bạn bè",
   "accountCommunityForumHint": "Hỏi đáp, thảo luận",
   "accountCommunityCertHint": "Kiểm tra mã chứng chỉ",
-  "studentCourseBuyOnWeb": "Mua trên web"
+  "studentCourseBuyOnWeb": "Mua trên web",
+  "studentAttendanceByClass": "Theo lớp",
+  "studentAttendanceRecent": "Các buổi gần đây",
+  "studentAttendanceClassCount": "{count} buổi",
+  "studentGradesLatest": "Mới nhất"
 }

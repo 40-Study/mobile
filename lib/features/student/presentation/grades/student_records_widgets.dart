@@ -315,3 +315,31 @@ class StudentRecordDivider extends StatelessWidget {
     color: Theme.of(context).colorScheme.outlineVariant,
   );
 }
+
+/// Dòng phụ gộp nhiều mẩu thông tin ("Tên lớp · muộn 5 phút · ghi chú").
+///
+/// Vẽ bằng [RichText] để tên lớp đứng một mình trong dòng phụ không bị
+/// trùng với nhãn lớp ở mục "Theo lớp" / chip lọc phía trên.
+class StudentRecordMeta extends StatelessWidget {
+  const StudentRecordMeta(this.parts, {super.key, this.style, this.maxLines});
+
+  final List<String> parts;
+  final TextStyle? style;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = DefaultTextStyle.of(context).style.merge(
+      style ??
+          Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+    );
+    return RichText(
+      text: TextSpan(text: parts.join(' · '), style: base),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: maxLines,
+      overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+    );
+  }
+}

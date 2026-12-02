@@ -2608,6 +2608,14 @@
   "@studentContestCertificateNumber": {"description": "studentContestCertificateNumber", "placeholders": {"number": {"type": "String"}}},
   "studentContestCertificateIssued": "Issued: {date}",
   "@studentContestCertificateIssued": {"description": "studentContestCertificateIssued", "placeholders": {"date": {"type": "String"}}},
+  "studentContestNowMarker": "NOW",
+  "@studentContestNowMarker": {"description": "Contest agenda: line marking the current time"},
+  "studentContestEnter": "Enter",
+  "@studentContestEnter": {"description": "Contest agenda: small button on a live contest row"},
+  "studentContestUntil": "until {date}",
+  "@studentContestUntil": {"description": "Contest agenda: time column for a live contest", "placeholders": {"date": {"type": "String"}}},
+  "studentContestAgendaToday": "Today · {date}",
+  "@studentContestAgendaToday": {"description": "Contest agenda: day header for today", "placeholders": {"date": {"type": "String"}}},
   "drawerNotifications": "Notifications",
   "@drawerNotifications": {"description": "Drawer item"},
   "drawerBookmarks": "Saved",
@@ -6939,5 +6947,10 @@
   "@accountCommunityForumHint": {"description": "Account community row subtitle"},
   "accountCommunityCertHint": "Check a certificate number",
   "@accountCommunityCertHint": {"description": "Account community row subtitle"},
-  "studentCourseBuyOnWeb": "Buy on the web"
+  "studentCourseBuyOnWeb": "Buy on the web",
+  "studentAttendanceByClass": "By class",
+  "studentAttendanceRecent": "Recent sessions",
+  "studentAttendanceClassCount": "{count, plural, =1{1 session} other{{count} sessions}}",
+  "@studentAttendanceClassCount": {"placeholders": {"count": {"type": "int"}}},
+  "studentGradesLatest": "Latest"
 }

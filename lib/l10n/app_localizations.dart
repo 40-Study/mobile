@@ -9021,6 +9021,30 @@ abstract class AppLocalizations {
   /// **'Issued: {date}'**
   String studentContestCertificateIssued(String date);
 
+  /// Contest agenda: line marking the current time
+  ///
+  /// In en, this message translates to:
+  /// **'NOW'**
+  String get studentContestNowMarker;
+
+  /// Contest agenda: small button on a live contest row
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get studentContestEnter;
+
+  /// Contest agenda: time column for a live contest
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String studentContestUntil(String date);
+
+  /// Contest agenda: day header for today
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {date}'**
+  String studentContestAgendaToday(String date);
+
   /// Drawer item
   ///
   /// In en, this message translates to:
@@ -22118,6 +22142,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Buy on the web'**
   String get studentCourseBuyOnWeb;
+
+  /// No description provided for @studentAttendanceByClass.
+  ///
+  /// In en, this message translates to:
+  /// **'By class'**
+  String get studentAttendanceByClass;
+
+  /// No description provided for @studentAttendanceRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get studentAttendanceRecent;
+
+  /// No description provided for @studentAttendanceClassCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String studentAttendanceClassCount(int count);
+
+  /// No description provided for @studentGradesLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get studentGradesLatest;
 }
 
 class _AppLocalizationsDelegate

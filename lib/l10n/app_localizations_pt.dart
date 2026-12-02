@@ -5278,6 +5278,22 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get studentContestNowMarker => 'NOW';
+
+  @override
+  String get studentContestEnter => 'Enter';
+
+  @override
+  String studentContestUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String studentContestAgendaToday(String date) {
+    return 'Today · $date';
+  }
+
+  @override
   String get drawerNotifications => 'Notifications';
 
   @override
@@ -12906,4 +12922,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get studentCourseBuyOnWeb => 'Buy on the web';
+
+  @override
+  String get studentAttendanceByClass => 'By class';
+
+  @override
+  String get studentAttendanceRecent => 'Recent sessions';
+
+  @override
+  String studentAttendanceClassCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentGradesLatest => 'Latest';
 }
