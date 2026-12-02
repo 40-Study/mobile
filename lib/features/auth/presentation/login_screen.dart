@@ -11,6 +11,7 @@ import 'package:study/features/auth/presentation/utils/login_failure_message.dar
 import 'package:study/features/auth/presentation/utils/validators.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animated_submit_button.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
+import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
 import 'package:study/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:study/features/auth/presentation/widgets/login_bear.dart';
@@ -83,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
         BlocProvider.value(value: _animCubit),
       ],
       child: Scaffold(
-        backgroundColor: cs.surface,
+        backgroundColor: authBackdropColors(context).bg,
         body: BlocListener<LoginBloc, LoginState>(
           listener: (context, state) {
             final anim = context.read<AuthAnimationCubit>();
@@ -137,177 +138,158 @@ class _LoginScreenState extends State<LoginScreen> {
                 break;
             }
           },
-          child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          child: AuthBody(
+            safeTop: true,
+            header: Center(
+              child: Transform.translate(
+                offset: const Offset(0, 40),
+                child: AuthBear(
+                  key: _bearKey,
+                  emailFocus: _emailFocus,
+                  passwordFocusNodes: [_passwordFocus],
+                  emailController: _emailCtrl,
+                ),
+              ),
+            ),
+            sheet: AuthFormCard(
+              child: Form(
+                key: _formKey,
+                child: StaggeredColumn(
+                  animate: false,
+                  spacing: 12,
                   children: [
-                    Transform.translate(
-                      offset: const Offset(0, 40),
-                      child: AuthBear(
-                        key: _bearKey,
-                        emailFocus: _emailFocus,
-                        passwordFocusNodes: [_passwordFocus],
-                        emailController: _emailCtrl,
-                      ),
-                    ),
-                    AuthFormCard(
-                      child: Form(
-                        key: _formKey,
-                        child: StaggeredColumn(
-                          animate: false,
-                          spacing: 12,
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  l10n.loginTitle,
-                                  style: tt.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.onSurface,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                AppSpacing.vGap4,
-                                Text(
-                                  l10n.loginSubtitle,
-                                  style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                            AuthTextField(
-                              key: const Key('login_email'),
-                              controller: _emailCtrl,
-                              focusNode: _emailFocus,
-                              label: l10n.emailLabel,
-                              hint: l10n.emailHint,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.next,
-                              validator: (v) => AuthValidators.email(l10n, v),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                AuthTextField(
-                                  key: const Key('login_password'),
-                                  controller: _passwordCtrl,
-                                  focusNode: _passwordFocus,
-                                  label: l10n.passwordLabel,
-                                  hint: l10n.passwordHint,
-                                  textInputAction: TextInputAction.done,
-                                  isObscured: _obscure,
-                                  onToggleObscure: () {
-                                    setState(() => _obscure = !_obscure);
-                                  },
-                                  validator: (v) =>
-                                      AuthValidators.password(l10n, v),
-                                ),
-                                TextButton(
-                                  key: const Key('login_forgot_password'),
-                                  onPressed: () => navigator.navigateTo(
-                                    Routes.forgotPassword,
-                                  ),
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  child: Text(
-                                    l10n.forgotPassword,
-                                    style: tt.bodyMedium?.copyWith(
-                                      color: cs.primary,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            AuthAnimatedSubmitButton<LoginBloc, LoginState>(
-                              key: const Key('login_submit'),
-                              label: l10n.loginButton,
-                              isLoading: (state) => state is LoginInProgress,
-                              onPressed: _onSubmit,
-                            ),
-                            // Wrap để xuống dòng khi màn hẹp / text scale lớn
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  '${l10n.dontHaveAccount} ',
-                                  style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                GestureDetector(
-                                  key: const Key('login_register'),
-                                  onTap: () =>
-                                      navigator.navigateTo(Routes.selectRole),
-                                  child: Text(
-                                    l10n.register,
-                                    style: tt.labelLarge?.copyWith(
-                                      color: cs.primary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            AppSpacing.vGap8,
-                            // OAuth divider
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Divider(color: cs.outlineVariant),
-                                ),
-                                Flexible(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.md,
-                                    ),
-                                    child: Text(
-                                      l10n.orContinueWith,
-                                      textAlign: TextAlign.center,
-                                      style: tt.bodySmall?.copyWith(
-                                        color: cs.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Divider(color: cs.outlineVariant),
-                                ),
-                              ],
-                            ),
-                            AppSpacing.vGap4,
-                            // OAuth buttons
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                OAuthButton(
-                                  provider: 'google',
-                                  onTap: () => _loginWithOAuth('google'),
-                                ),
-                                AppSpacing.hGap12,
-                                OAuthButton(
-                                  provider: 'facebook',
-                                  onTap: () => _loginWithOAuth('facebook'),
-                                ),
-                                AppSpacing.hGap12,
-                                OAuthButton(
-                                  provider: 'github',
-                                  onTap: () => _loginWithOAuth('github'),
-                                ),
-                              ],
-                            ),
-                          ],
+                    Column(
+                      children: [
+                        Text(
+                          l10n.loginTitle,
+                          style: tt.headlineMedium?.copyWith(
+                            color: cs.onSurface,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                      ),
+                        AppSpacing.vGap4,
+                        Text(
+                          l10n.loginSubtitle,
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                    AuthTextField(
+                      key: const Key('login_email'),
+                      controller: _emailCtrl,
+                      focusNode: _emailFocus,
+                      label: l10n.emailLabel,
+                      hint: l10n.emailHint,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      validator: (v) => AuthValidators.email(l10n, v),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        AuthTextField(
+                          key: const Key('login_password'),
+                          controller: _passwordCtrl,
+                          focusNode: _passwordFocus,
+                          label: l10n.passwordLabel,
+                          hint: l10n.passwordHint,
+                          textInputAction: TextInputAction.done,
+                          isObscured: _obscure,
+                          onToggleObscure: () {
+                            setState(() => _obscure = !_obscure);
+                          },
+                          validator: (v) => AuthValidators.password(l10n, v),
+                        ),
+                        TextButton(
+                          key: const Key('login_forgot_password'),
+                          onPressed: () =>
+                              navigator.navigateTo(Routes.forgotPassword),
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            l10n.forgotPassword,
+                            style: tt.bodyMedium?.copyWith(
+                              color: cs.primary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    AuthAnimatedSubmitButton<LoginBloc, LoginState>(
+                      key: const Key('login_submit'),
+                      label: l10n.loginButton,
+                      isLoading: (state) => state is LoginInProgress,
+                      onPressed: _onSubmit,
+                    ),
+                    // Wrap để xuống dòng khi màn hẹp / text scale lớn
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '${l10n.dontHaveAccount} ',
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                        // TextButton: tap target 48dp thay cho chữ trơn
+                        TextButton(
+                          key: const Key('login_register'),
+                          onPressed: () =>
+                              navigator.navigateTo(Routes.selectRole),
+                          child: Text(l10n.register),
+                        ),
+                      ],
+                    ),
+                    AppSpacing.vGap8,
+                    // OAuth divider
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: cs.outlineVariant)),
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            child: Text(
+                              l10n.orContinueWith,
+                              textAlign: TextAlign.center,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: cs.outlineVariant)),
+                      ],
+                    ),
+                    AppSpacing.vGap4,
+                    // OAuth buttons
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        OAuthButton(
+                          provider: 'google',
+                          onTap: () => _loginWithOAuth('google'),
+                        ),
+                        AppSpacing.hGap12,
+                        OAuthButton(
+                          provider: 'facebook',
+                          onTap: () => _loginWithOAuth('facebook'),
+                        ),
+                        AppSpacing.hGap12,
+                        OAuthButton(
+                          provider: 'github',
+                          onTap: () => _loginWithOAuth('github'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
