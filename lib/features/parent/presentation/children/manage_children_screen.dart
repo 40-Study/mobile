@@ -274,8 +274,9 @@ class _ManageChildrenContentState extends State<_ManageChildrenContent> {
   Future<void> _openAddChild(BuildContext context) async {
     final sent = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<bool>(
-        builder: (_) => AddChildScreen(repository: widget.linkRepository),
+      parentScopedRoute<bool>(
+        context,
+        (_) => AddChildScreen(repository: widget.linkRepository),
       ),
     );
     if (!context.mounted) return;

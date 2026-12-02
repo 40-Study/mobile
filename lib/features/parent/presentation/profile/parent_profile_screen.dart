@@ -20,6 +20,7 @@ import 'package:study/features/parent/presentation/children/open_manage_children
 import 'package:study/features/parent/presentation/children/widgets/parent_flat_section.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/profile/widgets/logout_tile.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
 import 'package:study/features/student/presentation/settings/help_center_screen.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
@@ -75,7 +76,7 @@ class _AccountView extends StatelessWidget {
 
   void _open(BuildContext context, Widget screen) => Navigator.of(
     context,
-  ).push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+  ).push<void>(parentScopedRoute<void>(context, (_) => screen));
 
   void _editProfile(BuildContext context) => _open(
     context,
