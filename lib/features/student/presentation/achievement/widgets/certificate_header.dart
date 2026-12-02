@@ -3,6 +3,8 @@ import 'package:study/features/course/data/models/certificate_model.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
+import 'tone_chip.dart';
+
 class CertificateHeader extends StatelessWidget {
   const CertificateHeader({super.key, required this.certificate});
 
@@ -12,82 +14,39 @@ class CertificateHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final ok = context.tokens.success;
 
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.workspace_premium_rounded,
-                    size: 18,
-                    color: cs.primary,
-                  ),
-                  AppSpacing.hGap4,
-                  Flexible(
-                    child: Text(
-                      AppLocalizations.of(context)!.certificate,
-                      style: tt.labelLarge?.copyWith(
-                        color: cs.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              AppSpacing.vGap8,
-              Text(
-                certificate.courseTitle ?? '',
-                style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              AppSpacing.vGap12,
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 16,
-                      color: cs.primary,
-                    ),
-                    AppSpacing.hGap4,
-                    Flexible(
-                      child: Text(
-                        AppLocalizations.of(context)!.completed,
-                        style: tt.labelMedium?.copyWith(
-                          color: cs.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              AppSpacing.vGap12,
-              Text(
-                AppLocalizations.of(context)!.certificateConfirm,
-                style: tt.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
+        ToneChip(label: l10n.certificate, tone: AchTone.warning),
+        AppSpacing.vGap8,
+        Text(
+          certificate.courseTitle ?? '',
+          style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
         ),
-        AppSpacing.hGap16,
-        const CertificateAchievementBadge(),
+        AppSpacing.vGap4,
+        Row(
+          children: [
+            Icon(Icons.check_circle_rounded, size: AppIconSize.sm, color: ok),
+            AppSpacing.hGap4,
+            Flexible(
+              child: Text(
+                l10n.completed,
+                style: tt.labelMedium?.copyWith(
+                  color: ok,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        AppSpacing.vGap8,
+        Text(
+          l10n.certificateConfirm,
+          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
       ],
     );
   }

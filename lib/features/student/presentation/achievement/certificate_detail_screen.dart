@@ -75,45 +75,44 @@ class _CertificateDetailBody extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: cs.surface,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Column(
-              children: [
-                CertificateTopBar(
-                  onBack: () => Navigator.pop(context),
-                  certificate: certificate,
-                  webBaseUrl: webBaseUrl,
-                  launcher: launcher,
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CertificateHeader(certificate: certificate),
-                        AppSpacing.vGap24,
-                        CertificatePreview(certificate: certificate),
-                        AppSpacing.vGap24,
-                        CertificateActions(
-                          certificate: certificate,
-                          webBaseUrl: webBaseUrl,
-                          launcher: launcher,
-                        ),
-                        AppSpacing.vGap24,
-                        CourseInformation(certificate: certificate),
-                        const SizedBox(height: 100),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            CertificateTopBar(
+              onBack: () => Navigator.pop(context),
+              certificate: certificate,
+              webBaseUrl: webBaseUrl,
+              launcher: launcher,
             ),
-          ),
-        ],
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.xxl,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CertificateHeader(certificate: certificate),
+                    AppSpacing.vGap16,
+                    // Chạm để xem toàn màn
+                    CertificatePreview(certificate: certificate),
+                    AppSpacing.vGap16,
+                    CertificateActions(
+                      certificate: certificate,
+                      webBaseUrl: webBaseUrl,
+                      launcher: launcher,
+                    ),
+                    AppSpacing.vGap8,
+                    CourseInformation(certificate: certificate),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

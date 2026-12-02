@@ -10,16 +10,11 @@ class CourseInformation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: cs.primary.withValues(alpha: 0.3)),
-      ),
+    // Mục phẳng: cặp nhãn–giá trị kẻ mảnh
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Builder(
         builder: (context) {
           final l10n = AppLocalizations.of(context)!;
