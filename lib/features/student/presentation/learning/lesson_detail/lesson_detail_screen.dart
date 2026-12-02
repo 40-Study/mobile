@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/repository/note_repository.dart';
@@ -475,6 +476,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                ),
+                // Hỏi AI kèm ngữ cảnh bài đang học
+                IconButton(
+                  key: const Key('lesson_ask_ai'),
+                  onPressed: () => openAiAssistant(
+                    context,
+                    lessonId: state.lesson.id,
+                    lessonTitle: state.lesson.title,
+                    lessonContext: state.lesson.description,
+                  ),
+                  icon: const Icon(Icons.auto_awesome_rounded),
+                  tooltip: AppLocalizations.of(context)!.studentAiTitle,
                 ),
                 // Ghi chú/Hỏi đáp đã có tab riêng nên không cần menu more
                 ?bookmark,

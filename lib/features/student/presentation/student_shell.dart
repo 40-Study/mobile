@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
@@ -108,6 +109,12 @@ class _StudentShellState extends State<StudentShell>
     );
     final auth = context.read<AuthBloc>().state;
     return [
+      entry(
+        AppDrawerGroup.study,
+        Icons.auto_awesome_rounded,
+        l10n.studentAiTitle,
+        (ctx) => openAiAssistant(ctx),
+      ),
       entry(
         AppDrawerGroup.community,
         Icons.chat_bubble_outline,
