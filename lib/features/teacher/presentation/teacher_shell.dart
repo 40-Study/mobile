@@ -26,6 +26,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_contests_sc
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignments_screen.dart';
+import 'package:study/features/teacher/presentation/stats/teacher_analytics_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_drawer.dart';
@@ -342,6 +343,19 @@ class _TeacherShellState extends State<TeacherShell> {
           // Duyệt xong → cập nhật badge
           if (mounted) _loadPendingAbsence();
         },
+      ),
+    ]),
+    TeacherDrawerGroup(l10n.teacherDrawerReports, [
+      TeacherDrawerItem(
+        key: const Key('teacher_drawer_stats'),
+        icon: Icons.insights_outlined,
+        label: l10n.teacherDrawerStats,
+        onTap: () => _push(
+          TeacherAnalyticsScreen(
+            api: _api,
+            organizationId: _workplace.activeOrg?.id,
+          ),
+        ),
       ),
     ]),
   ];
