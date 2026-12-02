@@ -7,6 +7,8 @@ import 'package:study/features/student/data/messages/message_models.dart';
 import 'package:study/features/student/presentation/messages/conversation_chat_screen.dart';
 import 'package:study/features/student/presentation/messages/messages_failure_text.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/widgets/cached_avatar.dart';
 import 'package:study/widgets/empty_state.dart';
 
@@ -63,6 +65,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
+              minTileHeight: 52,
               leading: Icon(
                 c.isPinned ? Icons.push_pin_outlined : Icons.push_pin,
               ),
@@ -72,6 +75,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               onTap: () => Navigator.pop(ctx, 'pin'),
             ),
             ListTile(
+              minTileHeight: 52,
               leading: Icon(
                 c.isMuted
                     ? Icons.notifications_active_outlined
@@ -81,6 +85,12 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 c.isMuted ? l10n.studentMsgUnmute : l10n.studentMsgMute,
               ),
               onTap: () => Navigator.pop(ctx, 'mute'),
+            ),
+            ListTile(
+              minTileHeight: 52,
+              leading: const Icon(Icons.close_rounded),
+              title: Text(l10n.cancel),
+              onTap: () => Navigator.pop(ctx),
             ),
           ],
         ),
@@ -94,9 +104,15 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
+      backgroundColor: cs.surface,
       appBar: AppBar(
         title: Text(l10n.studentMsgTitle),
+        centerTitle: false,
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         actions: widget.actions,
       ),
       body: BlocListener<ConversationListCubit, ConversationListState>(
@@ -111,15 +127,34 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xs,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
               child: TextField(
                 controller: _search,
                 onChanged: _onQuery,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: l10n.studentMsgSearchHint,
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: Icon(Icons.search, color: cs.onSurfaceVariant),
                   isDense: true,
+                  filled: true,
+                  fillColor: cs.surfaceContainerHighest,
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadius.borderFull,
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.borderFull,
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.borderFull,
+                    borderSide: BorderSide(color: cs.primary, width: 1.5),
+                  ),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
@@ -150,15 +185,16 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     switch (state.status) {
       case ConversationListStatus.initial:
       case ConversationListStatus.loading:
-        if (state.conversations.isEmpty) {
-          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
-        }
+        if (state.conversations.isEmpty) return const _ListSkeleton();
       case ConversationListStatus.failure:
-        return EmptyState(
-          icon: Icons.cloud_off,
-          message: messagesFailureText(l10n, state.failure!),
-          actionLabel: l10n.retry,
-          onAction: cubit.load,
+        return SingleChildScrollView(
+          child: EmptyState(
+            style: EmptyStateStyle.inline,
+            icon: Icons.wifi_off_rounded,
+            message: messagesFailureText(l10n, state.failure!),
+            actionLabel: l10n.retry,
+            onAction: cubit.load,
+          ),
         );
       case ConversationListStatus.success:
         break;
@@ -179,6 +215,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           children: [
             const SizedBox(height: 48),
             EmptyState(
+              style: EmptyStateStyle.inline,
               icon: Icons.forum_outlined,
               message: l10n.studentMsgEmpty,
             ),
@@ -193,8 +230,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       },
       child: RefreshIndicator(
         onRefresh: cubit.refresh,
-        child: ListView.builder(
+        child: ListView.separated(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
           itemCount: visible.length + (state.loadingMore ? 1 : 0),
+          separatorBuilder: (_, _) => const _RowDivider(),
           itemBuilder: (context, i) {
             if (i >= visible.length) {
               return const Padding(
@@ -277,6 +316,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                     for (final m in search.results)
                       ListTile(
                         key: Key('search-result-${m.id}'),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
                         leading: CachedAvatar(
                           url: m.senderAvatar,
                           name: m.senderDisplayName,
@@ -315,11 +357,67 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        color: Theme.of(context).colorScheme.primary,
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.lg,
+      AppSpacing.lg,
+      AppSpacing.lg,
+      AppSpacing.xs,
+    ),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Kẻ mảnh giữa các dòng hội thoại (thụt theo avatar).
+class _RowDivider extends StatelessWidget {
+  const _RowDivider();
+
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    indent: AppSpacing.lg + 48 + AppSpacing.md,
+    endIndent: AppSpacing.lg,
+    color: Theme.of(context).colorScheme.outlineVariant,
+  );
+}
+
+/// Skeleton danh sách khi tải lần đầu.
+class _ListSkeleton extends StatelessWidget {
+  const _ListSkeleton();
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: 6,
+    itemBuilder: (_, _) => const Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          AppSkeleton(width: 48, height: 48, radius: AppRadius.full),
+          AppSpacing.hGap12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppSkeleton(width: 140, height: 12),
+                AppSpacing.vGap8,
+                AppSkeleton(height: 10),
+              ],
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -350,109 +448,144 @@ class ConversationTile extends StatelessWidget {
     final name = c.displayName(viewerId);
     final unread = c.unreadCount > 0;
     final time = _timeLabel(l10n, c.lastMessage?.createdAt ?? c.lastMessageAt);
-    return ListTile(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      leading: c.isGroup
-          ? CircleAvatar(
-              backgroundColor: cs.secondaryContainer,
-              child: Icon(
-                Icons.groups,
-                color: cs.onSecondaryContainer,
-                semanticLabel: l10n.studentMsgGroup,
-              ),
-            )
-          : Stack(
-              clipBehavior: Clip.none,
-              children: [
-                CachedAvatar(url: peer?.avatarUrl, name: name, radius: 22),
-                if (peer?.isOnline ?? false)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: cs.surface, width: 2),
-                      ),
+    final success = context.tokens.success;
+    final avatar = c.isGroup
+        ? CircleAvatar(
+            radius: 24,
+            backgroundColor: cs.secondaryContainer,
+            child: Icon(
+              Icons.groups,
+              color: cs.onSecondaryContainer,
+              semanticLabel: l10n.studentMsgGroup,
+            ),
+          )
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              CachedAvatar(url: peer?.avatarUrl, name: name, radius: 24),
+              if (peer?.isOnline ?? false)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: success,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: cs.surface, width: 2),
                     ),
                   ),
-              ],
-            ),
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(
-              name.isEmpty ? l10n.studentMsgUnknownUser : name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tt.titleSmall?.copyWith(
-                fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
+                ),
+            ],
+          );
+    return InkWell(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 72),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
           ),
-          if (c.isPinned)
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Icon(
-                Icons.push_pin,
-                size: 14,
-                color: cs.primary,
-                semanticLabel: l10n.studentMsgPinnedConversation,
+          child: Row(
+            children: [
+              avatar,
+              AppSpacing.hGap12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            name.isEmpty ? l10n.studentMsgUnknownUser : name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.titleSmall?.copyWith(
+                              fontWeight: unread
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (c.isPinned)
+                          Padding(
+                            padding: const EdgeInsets.only(left: AppSpacing.xs),
+                            child: Icon(
+                              Icons.push_pin,
+                              size: AppIconSize.xs,
+                              color: cs.primary,
+                              semanticLabel: l10n.studentMsgPinnedConversation,
+                            ),
+                          ),
+                        if (c.isMuted)
+                          Padding(
+                            padding: const EdgeInsets.only(left: AppSpacing.xs),
+                            child: Icon(
+                              Icons.notifications_off,
+                              size: AppIconSize.xs,
+                              color: cs.onSurfaceVariant,
+                              semanticLabel: l10n.studentMsgMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      conversationPreview(l10n, c, viewerId),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.bodySmall?.copyWith(
+                        color: unread ? cs.onSurface : cs.onSurfaceVariant,
+                        fontWeight: unread ? FontWeight.w600 : null,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          if (c.isMuted)
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Icon(
-                Icons.notifications_off,
-                size: 14,
-                color: cs.onSurfaceVariant,
-                semanticLabel: l10n.studentMsgMuted,
+              AppSpacing.hGap8,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (time != null)
+                    Text(
+                      time,
+                      style: tt.labelSmall?.copyWith(
+                        color: unread ? cs.primary : cs.onSurfaceVariant,
+                      ),
+                    ),
+                  if (unread) ...[
+                    AppSpacing.vGap4,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      constraints: const BoxConstraints(minWidth: 20),
+                      decoration: BoxDecoration(
+                        color: c.isMuted ? cs.outline : cs.primary,
+                        borderRadius: AppRadius.borderFull,
+                      ),
+                      child: Text(
+                        c.unreadCount > 99 ? '99+' : '${c.unreadCount}',
+                        textAlign: TextAlign.center,
+                        style: tt.labelSmall?.copyWith(
+                          color: c.isMuted ? cs.surface : cs.onPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ),
-          if (time != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                time,
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ),
-        ],
-      ),
-      subtitle: Row(
-        children: [
-          Expanded(
-            child: Text(
-              conversationPreview(l10n, c, viewerId),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tt.bodySmall?.copyWith(
-                color: unread ? cs.onSurface : cs.onSurfaceVariant,
-                fontWeight: unread ? FontWeight.w600 : null,
-              ),
-            ),
+            ],
           ),
-          if (unread)
-            Container(
-              margin: const EdgeInsets.only(left: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              constraints: const BoxConstraints(minWidth: 20),
-              decoration: BoxDecoration(
-                color: c.isMuted ? cs.outline : cs.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                c.unreadCount > 99 ? '99+' : '${c.unreadCount}',
-                textAlign: TextAlign.center,
-                style: tt.labelSmall?.copyWith(color: cs.onPrimary),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
