@@ -6,9 +6,12 @@ import 'package:study/features/parent/bloc/analytics/child_focus_state.dart';
 import 'package:study/features/parent/data/analytics/child_focus_models.dart';
 import 'package:study/features/parent/presentation/insights/widgets/focus_charts.dart';
 import 'package:study/features/parent/presentation/insights/widgets/insights_ui.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/ui/components/components.dart';
 
 /// Tab Thời gian: phút học + điểm tập trung (`GET /focus`).
 class InsightsTimeTab extends StatelessWidget {
@@ -100,30 +103,23 @@ class InsightsFocusView extends StatelessWidget {
     String score(double? v) => v == null
         ? l10n.parentP3NoScore
         : l10n.parentP3FocusOutOf100(formatReportNumber(context, v));
-    const gutter = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
+    const gutter = EdgeInsets.symmetric(horizontal: kParentSectionHPadding);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
-            0,
-          ),
-          child: AppStatStrip(
-            stats: [
-              AppStat(
-                value: formatStudyMinutes(l10n, series.totalMinutes),
-                label: l10n.parentP3TotalMinutes,
-              ),
-              AppStat(
-                value: score(avg),
-                label: l10n.parentP3AverageFocus,
-                color: insightToneColor(context, insightToneOf100(avg)),
-              ),
-            ],
-          ),
+        ParentSummaryBlock(
+          title: l10n.parentInsightsTabTime,
+          stats: [
+            ParentSummaryStat(
+              value: formatStudyMinutes(l10n, series.totalMinutes),
+              label: l10n.parentP3TotalMinutes,
+            ),
+            ParentSummaryStat(
+              value: score(avg),
+              label: l10n.parentP3AverageFocus,
+              tone: parentToneOfInsight(insightToneOf100(avg)),
+            ),
+          ],
         ),
         InsightSection(
           title: l10n.parentP3StudyMinutesTitle,
@@ -151,26 +147,20 @@ class InsightsFocusView extends StatelessWidget {
         ),
         InsightSection(
           title: l10n.parentInsightsByBucket,
-          child: AppRowGroup(
-            surface: false,
-            indent: 0,
+          flush: true,
+          child: ParentStatusRows(
             children: [
               for (var i = 0; i < series.points.length; i++)
-                MergeSemantics(
-                  child: AppListRow(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    title: labels[i],
-                    subtitle: formatStudyMinutes(
-                      l10n,
-                      series.points[i].studyMinutes,
-                    ),
-                    trailing: InsightValueText(
-                      score(series.points[i].focusScore),
-                      tone: insightToneOf100(series.points[i].focusScore),
-                    ),
+                ParentStatusRow(
+                  title: labels[i],
+                  subtitle: formatStudyMinutes(
+                    l10n,
+                    series.points[i].studyMinutes,
                   ),
+                  tone: parentToneOfInsight(
+                    insightToneOf100(series.points[i].focusScore),
+                  ),
+                  trailingLabel: score(series.points[i].focusScore),
                 ),
             ],
           ),

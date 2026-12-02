@@ -7,6 +7,8 @@ import 'package:study/features/parent/data/ai_report/child_ai_report_models.dart
 import 'package:study/features/parent/presentation/insights/widgets/insights_ui.dart';
 import 'package:study/features/parent/presentation/insights/widgets/safe_report_text.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -132,29 +134,18 @@ class InsightsReportView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (at != null)
-                Text(
-                  l10n.parentP3AiReportUpdatedAt(
-                    DateFormat('HH:mm dd/MM/yyyy', locale).format(at.toLocal()),
-                  ),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        ParentSummaryBlock(
+          title: switch (report.risk) {
+            ChildReportRisk.high => l10n.parentP3RiskHigh,
+            ChildReportRisk.medium => l10n.parentP3RiskMedium,
+            ChildReportRisk.unknown => l10n.parentInsightsTabReport,
+            _ => l10n.parentP3RiskLow,
+          },
+          subtitle: at == null
+              ? null
+              : l10n.parentP3AiReportUpdatedAt(
+                  DateFormat('HH:mm dd/MM/yyyy', locale).format(at.toLocal()),
                 ),
-              if (report.risk != ChildReportRisk.unknown) ...[
-                AppSpacing.vGap4,
-                _RiskText(risk: report.risk),
-              ],
-            ],
-          ),
         ),
         InsightSection(
           title: l10n.parentInsightsCriteria,
@@ -188,9 +179,9 @@ class InsightsReportView extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
+            kParentSectionHPadding,
             AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
+            kParentSectionHPadding,
             0,
           ),
           child: OutlinedButton.icon(
@@ -202,9 +193,9 @@ class InsightsReportView extends StatelessWidget {
         if (source != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
+              kParentSectionHPadding,
               AppSpacing.md,
-              AppSpacing.lg,
+              kParentSectionHPadding,
               0,
             ),
             child: Text(
@@ -212,51 +203,6 @@ class InsightsReportView extends StatelessWidget {
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-      ],
-    );
-  }
-}
-
-class _RiskText extends StatelessWidget {
-  const _RiskText({required this.risk});
-
-  final ChildReportRisk risk;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    // Màu chỉ ở chấm + chữ, kèm icon cho người mù màu
-    final (label, icon, tone) = switch (risk) {
-      ChildReportRisk.high => (
-        l10n.parentP3RiskHigh,
-        Icons.error_outline_rounded,
-        InsightTone.bad,
-      ),
-      ChildReportRisk.medium => (
-        l10n.parentP3RiskMedium,
-        Icons.warning_amber_rounded,
-        InsightTone.warn,
-      ),
-      _ => (
-        l10n.parentP3RiskLow,
-        Icons.check_circle_outline_rounded,
-        InsightTone.good,
-      ),
-    };
-    final color = insightToneColor(context, tone);
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: color),
-        AppSpacing.hGap8,
-        Flexible(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
       ],
     );
   }

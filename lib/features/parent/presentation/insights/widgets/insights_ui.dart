@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/data/analytics/child_report_period.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -57,33 +59,37 @@ InsightTone insightToneOf100(double? v) => switch (v) {
   _ => InsightTone.bad,
 };
 
-/// Tiêu đề section phẳng, có padding lề màn.
+/// Đổi mức [InsightTone] sang [ParentTone] của dòng/khối v7.
+ParentTone parentToneOfInsight(InsightTone tone) => switch (tone) {
+  InsightTone.good => ParentTone.success,
+  InsightTone.warn => ParentTone.warning,
+  InsightTone.bad => ParentTone.danger,
+  InsightTone.neutral => ParentTone.neutral,
+};
+
+/// Mục v7: tiêu đề 17 ([ParentSectionHeader]) + thân, lề ngang 18.
+/// [flush] = thân tự lo lề ngang (vd các dòng trạng thái).
 class InsightSection extends StatelessWidget {
-  const InsightSection({super.key, required this.title, required this.child});
+  const InsightSection({
+    super.key,
+    required this.title,
+    required this.child,
+    this.flush = false,
+  });
 
   final String title;
   final Widget child;
+  final bool flush;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-          AppSpacing.vGap4,
-          child,
-        ],
-      ),
+    const gutter = EdgeInsets.symmetric(horizontal: kParentSectionHPadding);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ParentSectionHeader(title),
+        if (flush) child else Padding(padding: gutter, child: child),
+      ],
     );
   }
 }

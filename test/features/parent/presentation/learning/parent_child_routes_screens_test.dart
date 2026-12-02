@@ -153,7 +153,8 @@ void main() {
       expect(adapter.requests.single.path, '$_base/insights');
       expect(adapter.requests.single.queryParameters['period'], 'week');
       expect(find.text('72,5%'), findsOneWidget);
-      expect(find.text('Kỳ trước: 85%'), findsOneWidget);
+      // Kỳ trước nằm ở dòng phụ khối tóm tắt (cùng số bài nộp)
+      expect(find.textContaining('Kỳ trước: 85%'), findsOneWidget);
       expect(
         find.text('Có 2 bài tập đã quá hạn mà con chưa nộp.'),
         findsOneWidget,
@@ -200,7 +201,8 @@ void main() {
 
       expect(find.text('Python nâng cao'), findsOneWidget);
       expect(
-        find.text('Cùng chủ đề Lập trình với khoá con đang học.'),
+        // Lý do nằm chung dòng phụ với số bài · giảng viên
+        find.textContaining('Cùng chủ đề Lập trình với khoá con đang học.'),
         findsOneWidget,
       );
       expect(find.textContaining('10 bài học'), findsOneWidget);
