@@ -25,24 +25,19 @@ class CalendarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
 
+    // Thẻ duy nhất của màn Lịch học
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
       decoration: BoxDecoration(
-        color: isLight ? Colors.white : cs.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.6),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: cs.surfaceContainerLowest,
+        borderRadius: AppRadius.borderLg,
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         children: [
@@ -52,11 +47,11 @@ class CalendarWidget extends StatelessWidget {
             onPrevMonth: () => _changeMonth(-1),
             onNextMonth: () => _changeMonth(1),
           ),
-          AppSpacing.vGap16,
+          AppSpacing.vGap8,
 
           // Weekday headers
           _WeekdayHeaders(),
-          AppSpacing.vGap8,
+          AppSpacing.vGap4,
 
           // Calendar grid
           ..._buildWeeks(context),
@@ -143,21 +138,15 @@ class _MonthHeader extends StatelessWidget {
           onTap: onPrevMonth,
           tooltip: AppLocalizations.of(context)!.studentCalendarPrevMonth,
         ),
-        Flexible(
-          child: Column(
-            children: [
-              Text(
-                _monthName(AppLocalizations.of(context)!, currentMonth.month),
-                style: tt.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
-                ),
-              ),
-              Text(
-                '${currentMonth.year}',
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ],
+        Expanded(
+          child: Text(
+            '${_monthName(AppLocalizations.of(context)!, currentMonth.month)} '
+            '${currentMonth.year}',
+            textAlign: TextAlign.center,
+            style: tt.titleMedium?.copyWith(
+              fontWeight: FontWeight.w900,
+              color: cs.onSurface,
+            ),
           ),
         ),
         _NavButton(
@@ -201,23 +190,7 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: cs.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Icon(icon, size: 22, color: cs.onSurfaceVariant),
-          ),
-        ),
-      ),
-    );
+    return IconButton(tooltip: tooltip, onPressed: onTap, icon: Icon(icon));
   }
 }
 
@@ -286,52 +259,66 @@ class _DayCell extends StatelessWidget {
     final isSelected = _isSameDay(date, selectedDate);
     final isWeekend = date.weekday == 6 || date.weekday == 7;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        height: 44,
-        margin: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? cs.primary
-              : isToday
-              ? cs.primaryContainer.withValues(alpha: 0.5)
-              : null,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: isToday && !isSelected
-              ? Border.all(color: cs.primary, width: 1.5)
-              : null,
-        ),
-        // FittedBox: ô ngày cao cố định, chữ lớn thì thu nhỏ thay vì tràn
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${date.day}',
-                style: tt.bodyMedium?.copyWith(
-                  color: _textColor(cs, isSelected, isCurrentMonth, isWeekend),
-                  fontWeight: isToday || isSelected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                ),
+    final radius = BorderRadius.circular(AppRadius.sm + 2);
+
+    return Semantics(
+      button: onTap != null,
+      selected: isSelected,
+      child: Padding(
+        padding: const EdgeInsets.all(1),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: AnimatedContainer(
+              duration: AppMotion.of(context, AppMotion.fast),
+              curve: AppMotion.standard,
+              height: 44,
+              decoration: BoxDecoration(
+                color: isSelected ? cs.primary : null,
+                borderRadius: radius,
+                border: isToday && !isSelected
+                    ? Border.all(color: cs.primary, width: 1.5)
+                    : null,
               ),
-              if ((hasEvent || hasNote) && isCurrentMonth) ...[
-                const SizedBox(height: 2),
-                Row(
+              // FittedBox: ô ngày cao cố định, chữ lớn thì thu nhỏ thay vì tràn
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (hasEvent) _EventDot(isSelected: isSelected),
-                    if (hasEvent && hasNote) const SizedBox(width: 2),
-                    if (hasNote) _NoteDot(isSelected: isSelected),
+                    Text(
+                      '${date.day}',
+                      style: tt.titleSmall?.copyWith(
+                        color: _textColor(
+                          cs,
+                          isSelected,
+                          isCurrentMonth,
+                          isWeekend,
+                          isToday: isToday,
+                        ),
+                        fontWeight: isToday || isSelected
+                            ? FontWeight.w900
+                            : FontWeight.w700,
+                      ),
+                    ),
+                    if ((hasEvent || hasNote) && isCurrentMonth) ...[
+                      const SizedBox(height: 2),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (hasEvent) _EventDot(isSelected: isSelected),
+                          if (hasEvent && hasNote) const SizedBox(width: 2),
+                          if (hasNote) _NoteDot(isSelected: isSelected),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
         ),
       ),
@@ -342,10 +329,12 @@ class _DayCell extends StatelessWidget {
     ColorScheme cs,
     bool isSelected,
     bool isCurrentMonth,
-    bool isWeekend,
-  ) {
+    bool isWeekend, {
+    bool isToday = false,
+  }) {
     if (isSelected) return cs.onPrimary;
     if (!isCurrentMonth) return cs.onSurfaceVariant.withValues(alpha: 0.3);
+    if (isToday) return cs.primary;
     if (isWeekend) return cs.primary.withValues(alpha: 0.8);
     return cs.onSurface;
   }
@@ -376,7 +365,7 @@ class _EventDot extends StatelessWidget {
       height: 6,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isSelected ? cs.onPrimary : cs.tertiary,
+        color: isSelected ? cs.onPrimary : cs.primary,
       ),
     );
   }
