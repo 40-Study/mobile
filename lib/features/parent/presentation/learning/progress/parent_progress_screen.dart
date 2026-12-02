@@ -12,6 +12,11 @@ import 'package:study/features/parent/presentation/learning/course_detail/parent
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -222,7 +227,7 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
         children: [
           if (data.isPreview) LearningMutedLine(l10n.parentPreviewDataDefault),
-          _Overview(overview: data.overview),
+          _Overview(overview: data.overview, childName: _childName),
           if (data.courses.isEmpty)
             AppStateView(
               icon: Icons.menu_book_outlined,
@@ -247,14 +252,16 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
             if (courses.isEmpty)
               LearningMutedLine(l10n.parentHomeworkEmptyFilterMessage)
             else
-              for (final (i, course) in courses.indexed) ...[
-                if (i > 0) const LearningRowDivider(),
-                _CourseBlock(
-                  course: course,
-                  // Course id preview là id mẫu → không mở chi tiết
-                  onTap: data.isPreview ? null : () => _openCourse(course),
-                ),
-              ],
+              ParentStatusRows(
+                children: [
+                  for (final course in courses)
+                    _CourseBlock(
+                      course: course,
+                      // Course id preview là id mẫu → không mở chi tiết
+                      onTap: data.isPreview ? null : () => _openCourse(course),
+                    ),
+                ],
+              ),
             // Báo rõ khi danh sách bị cắt so với total
             if (total > data.courses.length)
               LearningMutedLine(
@@ -262,9 +269,11 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
               ),
           ],
           if (data.homeroomNote case final note?) ...[
-            LearningSectionHeader(title: l10n.parentLearnHomeroomNote),
+            ParentSectionHeader(l10n.parentLearnHomeroomNote),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: kParentSectionHPadding,
+              ),
               child: Text(
                 note.content,
                 style: Theme.of(context).textTheme.bodyMedium,
@@ -277,11 +286,12 @@ class _ParentProgressScreenState extends State<ParentProgressScreen> {
   }
 }
 
-/// 1 dải số liệu: tiến độ TB · số khoá ghi danh, kèm dòng đang học/hoàn thành.
+/// Khối tóm tắt: tên con, dòng đang học/hoàn thành, tiến độ TB · số khoá.
 class _Overview extends StatelessWidget {
-  const _Overview({required this.overview});
+  const _Overview({required this.overview, required this.childName});
 
   final ParentProgressOverviewModel overview;
+  final String childName;
 
   @override
   Widget build(BuildContext context) {
@@ -294,42 +304,25 @@ class _Overview extends StatelessWidget {
             overview.activeCourseCount,
           )
         : '';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppStatStrip(
-            stats: [
-              // null = chưa có khoá để tính; 0% vẫn là số thật
-              AppStat(
-                value: average == null ? '—' : '${(average * 100).round()}%',
-                label: l10n.parentLearnStatAverage,
-              ),
-              AppStat(
-                value: '${overview.activeCourseCount}',
-                label: l10n.parentLearnStatEnrolled,
-              ),
-            ],
+    return ParentSummaryBlock(
+      title: childName,
+      subtitle:
+          scope +
+          l10n.parentProgressStudyingCompleted(
+            overview.studyingCourseCount,
+            overview.completedCourseCount,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            scope +
-                l10n.parentProgressStudyingCompleted(
-                  overview.studyingCourseCount,
-                  overview.completedCourseCount,
-                ),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
+      stats: [
+        // null = chưa có khoá để tính; 0% vẫn là số thật
+        ParentSummaryStat(
+          value: average == null ? null : '${(average * 100).round()}%',
+          label: l10n.parentLearnStatAverage,
+        ),
+        ParentSummaryStat(
+          value: '${overview.activeCourseCount}',
+          label: l10n.parentLearnStatEnrolled,
+        ),
+      ],
     );
   }
 }
@@ -354,57 +347,84 @@ class _CourseBlock extends StatelessWidget {
         '$done/$total ${l10n.parentLearnStatSessions}',
       ?course.remainingSessionsText,
     ].join(' · ');
+    final tone = course.isCompleted
+        ? ParentTone.success
+        : course.warningNote != null
+        ? ParentTone.warning
+        : ParentTone.info;
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          horizontal: kParentSectionHPadding,
+          vertical: 10,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    course.courseName.isEmpty
-                        ? l10n.parentCourseDefaultName
-                        : course.courseName,
-                    style: tt.titleSmall,
-                  ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: tone.barColor(context),
+                  borderRadius: BorderRadius.circular(2),
                 ),
-                if (onTap != null)
-                  Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-              ],
-            ),
-            if (meta.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              Text(
-                meta,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
+              const SizedBox(width: 12),
+              Expanded(child: _content(context, l10n, tt, cs, meta)),
             ],
-            const SizedBox(height: AppSpacing.sm),
-            LearningProgressLine(value: course.progressPercent),
-            if (course.progressNote case final note?) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                note,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ],
-            if (course.warningNote case final warning?) ...[
-              const SizedBox(height: AppSpacing.xs),
-              LearningStatusText(label: warning, tone: LearningTone.warning),
-            ],
-            if (course.certificateText case final cert?) ...[
-              const SizedBox(height: AppSpacing.xs),
-              LearningStatusText(label: cert, tone: LearningTone.success),
-            ],
-          ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    AppLocalizations l10n,
+    TextTheme tt,
+    ColorScheme cs,
+    String meta,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                course.courseName.isEmpty
+                    ? l10n.parentCourseDefaultName
+                    : course.courseName,
+                style: tt.bodyMedium?.copyWith(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+          ],
+        ),
+        if (meta.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(meta, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        ],
+        const SizedBox(height: AppSpacing.sm),
+        LearningProgressLine(value: course.progressPercent),
+        if (course.progressNote case final note?) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(note, style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        ],
+        if (course.warningNote case final warning?) ...[
+          const SizedBox(height: AppSpacing.xs),
+          LearningStatusText(label: warning, tone: LearningTone.warning),
+        ],
+        if (course.certificateText case final cert?) ...[
+          const SizedBox(height: AppSpacing.xs),
+          LearningStatusText(label: cert, tone: LearningTone.success),
+        ],
+      ],
     );
   }
 }
