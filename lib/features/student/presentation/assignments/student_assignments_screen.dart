@@ -7,6 +7,7 @@ import 'package:study/features/student/presentation/assignments/assignment_text.
 import 'package:study/features/student/presentation/home/widgets/assignment_item.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/utils/network_failure_text.dart';
 
 /// Toàn bộ bài tập lớp theo trạng thái: cần làm / quá hạn / đã nộp / đã chấm.
@@ -54,9 +55,7 @@ class StudentAssignmentsScreen extends StatelessWidget {
             ),
             body: switch (state.status) {
               StudentAssignmentsStatus.initial ||
-              StudentAssignmentsStatus.loading => const Center(
-                child: CircularProgressIndicator(),
-              ),
+              StudentAssignmentsStatus.loading => const _LoadingView(),
               StudentAssignmentsStatus.failure => _ErrorView(
                 failure: state.failure,
                 onRetry: cubit.load,
@@ -99,44 +98,106 @@ class _AssignmentTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
         // Luôn kéo được để làm mới kể cả khi rỗng
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
+        padding: EdgeInsets.only(
+          top: AppSpacing.sm,
+          bottom: AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           if (refreshFailure != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                key: const Key('assignments_refresh_error'),
-                '${l10n.studentAssignmentsLoadFailed}: '
-                '${failureText(l10n, refreshFailure!)}',
-                style: TextStyle(color: cs.error),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.wifi_off_rounded,
+                    size: AppIconSize.sm,
+                    color: cs.error,
+                  ),
+                  AppSpacing.hGap8,
+                  Expanded(
+                    child: Text(
+                      key: const Key('assignments_refresh_error'),
+                      '${l10n.studentAssignmentsLoadFailed}: '
+                      '${failureText(l10n, refreshFailure!)}',
+                      style: tt.bodySmall?.copyWith(color: cs.error),
+                    ),
+                  ),
+                ],
               ),
             ),
           if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xxl),
-              child: Center(
-                child: Text(
-                  l10n.studentAssignmentsEmptyTab,
-                  style: TextStyle(color: cs.onSurfaceVariant),
-                ),
-              ),
+            AppStateView(
+              icon: Icons.assignment_outlined,
+              title: l10n.studentAssignmentsEmptyTab,
             )
           else
-            for (final a in items) ...[
-              AssignmentItem(assignment: a, now: now, onTap: () => onTap(a)),
-              const Divider(height: 1),
-            ],
+            AppRowGroup(
+              surface: false,
+              children: [
+                for (final a in items)
+                  AssignmentItem(
+                    assignment: a,
+                    now: now,
+                    onTap: () => onTap(a),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
+    );
+  }
+}
+
+/// Khung xương khi đang tải danh sách.
+class _LoadingView extends StatelessWidget {
+  const _LoadingView();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: AppSpacing.paddingLg,
+      children: [
+        for (var i = 0; i < 6; i++) ...[
+          const Row(
+            children: [
+              AppSkeleton(
+                width: AppIconSize.avatar,
+                height: AppIconSize.avatar,
+                radius: AppRadius.md,
+              ),
+              AppSpacing.hGap12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeleton(height: AppSpacing.md),
+                    AppSpacing.vGap8,
+                    AppSkeleton(width: AppSpacing.section * 2, height: 10),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          AppSpacing.vGap24,
+        ],
+      ],
     );
   }
 }
@@ -151,34 +212,24 @@ class _ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final f = failure;
-    return Center(
-      child: Padding(
-        padding: AppSpacing.paddingScreenAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 48,
-              color: Theme.of(context).colorScheme.error,
-            ),
-            AppSpacing.vGap12,
-            Text(
-              l10n.studentAssignmentsLoadFailed,
-              textAlign: TextAlign.center,
-            ),
-            if (f != null) ...[
-              AppSpacing.vGap8,
-              Text(failureText(l10n, f), textAlign: TextAlign.center),
-            ],
-            AppSpacing.vGap16,
-            FilledButton(
-              key: const Key('assignments_retry'),
-              onPressed: onRetry,
-              child: Text(l10n.tryAgainButton),
-            ),
-          ],
-        ),
+    return SingleChildScrollView(
+      padding: AppSpacing.paddingXl,
+      child: Column(
+        children: [
+          AppStateView(
+            icon: Icons.cloud_off_rounded,
+            isError: true,
+            title: l10n.studentAssignmentsLoadFailed,
+            message: f == null ? null : failureText(l10n, f),
+          ),
+          AppButton(
+            key: const Key('assignments_retry'),
+            label: l10n.tryAgainButton,
+            expand: false,
+            variant: AppButtonVariant.secondary,
+            onPressed: onRetry,
+          ),
+        ],
       ),
     );
   }
