@@ -4,7 +4,9 @@ import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/friends/friend_paged_cubit.dart';
 import 'package:study/features/student/data/friends/friend_errors.dart';
 import 'package:study/features/student/data/friends/friend_models.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/utils/network_failure_text.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
@@ -62,27 +64,20 @@ Future<bool> _confirm(
   required String title,
   required String message,
   required String confirmLabel,
+  required IconData icon,
 }) async {
   final l10n = AppLocalizations.of(context)!;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: Theme.of(ctx).colorScheme.error,
-            foregroundColor: Theme.of(ctx).colorScheme.onError,
-          ),
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(confirmLabel),
-        ),
-      ],
+  final ok = await showCommunityConfirmSheet<bool>(
+    context,
+    title: title,
+    message: message,
+    cancelLabel: l10n.cancel,
+    icon: icon,
+    destructive: true,
+    confirmBuilder: (ctx) => FilledButton(
+      style: communityConfirmStyle(ctx, destructive: true),
+      onPressed: () => Navigator.of(ctx).pop(true),
+      child: Text(confirmLabel),
     ),
   );
   return ok ?? false;
@@ -95,6 +90,7 @@ Future<bool> confirmUnfriend(BuildContext context, String name) {
     title: l10n.studentFriendUnfriendTitle,
     message: l10n.studentFriendUnfriendMessage(name),
     confirmLabel: l10n.studentFriendUnfriend,
+    icon: Icons.person_remove_outlined,
   );
 }
 
@@ -105,6 +101,7 @@ Future<bool> confirmBlock(BuildContext context, String name) {
     title: l10n.studentFriendBlockTitle,
     message: l10n.studentFriendBlockMessage(name),
     confirmLabel: l10n.studentFriendBlock,
+    icon: Icons.block_rounded,
   );
 }
 
@@ -130,55 +127,63 @@ class FriendUserTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          trailing == null ? AppSpacing.lg : AppSpacing.xs,
+          AppSpacing.md,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                CachedAvatar(
-                  url: user.avatarUrl,
-                  name: user.displayName,
-                  radius: 22,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user.displayName,
-                        style: tt.titleSmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (user.userName.isNotEmpty && user.fullName != null)
+            CachedAvatar(
+              url: user.avatarUrl,
+              name: user.displayName,
+              radius: 22,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ConstrainedBox(
+                    // Canh tên giữa avatar khi không có username
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          '@${user.userName}',
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                          maxLines: 1,
+                          user.displayName,
+                          style: tt.titleSmall,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                    ],
+                        if (user.userName.isNotEmpty && user.fullName != null)
+                          Text(
+                            '@${user.userName}',
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                ?trailing,
-              ],
-            ),
-            if (actions.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.only(left: 56),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.end,
-                  children: actions,
-                ),
+                  // Nút nằm dưới tên để không tràn ở màn hẹp/chữ to
+                  if (actions.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: actions,
+                    ),
+                  ],
+                ],
               ),
-            ],
+            ),
+            ?trailing,
           ],
         ),
       ),
@@ -200,22 +205,10 @@ class FriendFailureView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(24),
-      children: [
-        Icon(Icons.error_outline_rounded, size: 40, color: cs.error),
-        const SizedBox(height: 12),
-        Text(friendFailureText(l10n, failure), textAlign: TextAlign.center),
-        const SizedBox(height: 12),
-        Center(
-          child: OutlinedButton(
-            onPressed: onRetry,
-            child: Text(l10n.tryAgainButton),
-          ),
-        ),
-      ],
+    return CommunityErrorView(
+      message: friendFailureText(l10n, failure),
+      retryLabel: l10n.tryAgainButton,
+      onRetry: onRetry,
     );
   }
 }
@@ -236,27 +229,12 @@ class FriendMessageView extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(24),
-      children: [
-        Icon(icon, size: 40, color: cs.outline),
-        const SizedBox(height: 12),
-        Text(message, textAlign: TextAlign.center),
-        if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: 12),
-          Center(
-            child: FilledButton.tonal(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => CommunityEmptyView(
+    icon: icon,
+    message: message,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
 }
 
 /// List phân trang dùng chung: loading / lỗi / trống / data + xem thêm.
@@ -287,15 +265,7 @@ class FriendPagedList<T> extends StatelessWidget {
         if (state.items.isEmpty &&
             (state.status == FriendPagedStatus.loading ||
                 state.status == FriendPagedStatus.initial)) {
-          body = ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
-              Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-              ),
-            ],
-          );
+          body = const CommunitySkeletonList();
         } else if (state.items.isEmpty && failure != null) {
           body = FriendFailureView(failure: failure, onRetry: cubit.load);
         } else if (state.items.isEmpty) {
@@ -304,32 +274,41 @@ class FriendPagedList<T> extends StatelessWidget {
           final loadMoreFailure = state.loadMoreFailure;
           body = ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             children: [
               // Làm mới lỗi nhưng còn data cũ
               if (failure != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    '${l10n.studentFriendRefreshFailed} '
-                    '${friendFailureText(l10n, failure)}',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    0,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                  ),
+                  child: CommunityNoteLine(
+                    icon: Icons.error_outline_rounded,
+                    color: Theme.of(context).colorScheme.error,
+                    text:
+                        '${l10n.studentFriendRefreshFailed} '
+                        '${friendFailureText(l10n, failure)}',
                   ),
                 ),
-              for (final item in state.items)
+              for (final (i, item) in state.items.indexed) ...[
+                if (i > 0) const CommunityRowDivider(indent: 72),
                 itemBuilder(context, item, state.isBusy(cubit.idOf(item))),
+              ],
               if (state.isLoadingMore)
                 const Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(AppSpacing.lg),
                   child: Center(
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                 )
               else if (loadMoreFailure != null) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
                   child: Text(
                     '${l10n.studentFriendLoadMoreFailed} '
                     '${friendFailureText(l10n, loadMoreFailure)}',

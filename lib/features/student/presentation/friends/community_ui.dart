@@ -374,6 +374,92 @@ class CommunitySectionTitle extends StatelessWidget {
   }
 }
 
+/// Hộp xác nhận dạng sheet đáy: icon, tiêu đề, mô tả, nút xác nhận + Huỷ.
+/// [extra] là nội dung thêm (vd ô nhập) nằm trên các nút.
+Future<T?> showCommunityConfirmSheet<T>(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String cancelLabel,
+  required Widget Function(BuildContext sheetContext) confirmBuilder,
+  IconData icon = Icons.help_outline_rounded,
+  bool destructive = false,
+  Widget? extra,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheetContext) {
+      final cs = Theme.of(sheetContext).colorScheme;
+      final tt = Theme.of(sheetContext).textTheme;
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            0,
+            AppSpacing.xl,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: AppIconBadge(
+                  icon,
+                  size: 56,
+                  color: destructive ? cs.onErrorContainer : null,
+                  background: destructive ? cs.errorContainer : null,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(title, style: tt.titleLarge, textAlign: TextAlign.center),
+              if (message.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  message,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (extra != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                extra,
+              ],
+              const SizedBox(height: AppSpacing.lg),
+              confirmBuilder(sheetContext),
+              const SizedBox(height: AppSpacing.xs),
+              TextButton(
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                child: Text(cancelLabel),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Style FilledButton xác nhận trong sheet (cao 48, đỏ nếu nguy hiểm).
+ButtonStyle communityConfirmStyle(
+  BuildContext context, {
+  bool destructive = false,
+}) {
+  final cs = Theme.of(context).colorScheme;
+  return FilledButton.styleFrom(
+    minimumSize: const Size.fromHeight(48),
+    backgroundColor: destructive ? cs.error : null,
+    foregroundColor: destructive ? cs.onError : null,
+  );
+}
+
 // ===================================================================
 // Tab nhảy nhanh tới mục (chỉ cuộn, không đổi dữ liệu)
 // ===================================================================
