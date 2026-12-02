@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/bloc/teacher_contacts/parent_teacher_contacts_cubit.dart';
 import 'package:study/features/parent/data/models/parent_teacher_contact.dart';
 import 'package:study/features/parent/presentation/children/widgets/parent_flat_section.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -19,52 +21,69 @@ class ParentTeacherContactsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scope = context.read<ParentChildScopeCubit?>();
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.parentP5TeacherContactsTitle)),
-      body: BlocBuilder<ParentTeacherContactsCubit, ParentTeacherContactsState>(
-        builder: (context, state) {
-          final cubit = context.read<ParentTeacherContactsCubit>();
-          return switch (state.status) {
-            ParentTeacherContactsStatus.initial ||
-            ParentTeacherContactsStatus.loading => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            ParentTeacherContactsStatus.failure => _Message(
-              icon: Icons.cloud_off_rounded,
-              text: parentApiErrorMessage(
-                l10n,
-                state.failure!,
-                fallback: l10n.parentP5TeacherContactsLoadFailed,
-              ),
-              onRetry: cubit.load,
-            ),
-            ParentTeacherContactsStatus.success
-                when state.result.contacts.isEmpty =>
-              _Message(
-                icon: Icons.person_search_outlined,
-                text: state.result.missingInstructor
-                    ? l10n.parentP5TeacherContactsMissingInstructor
-                    : l10n.parentP5TeacherContactsNoCourses,
-                onRetry: cubit.load,
-              ),
-            ParentTeacherContactsStatus.success => RefreshIndicator(
-              onRefresh: cubit.load,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                children: [
-                  AppRowGroup(
-                    surface: false,
-                    children: [
-                      for (final c in state.result.contacts)
-                        _ContactRow(contact: c, onTap: () => onContactTap(c)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          };
-        },
+      appBar: AppBar(
+        title: Text(l10n.parentP5TeacherContactsTitle),
+        bottom: const ParentChildBar(),
       ),
+      // Có scope → chỉ giáo viên của con đang chọn
+      body: scope == null
+          ? _body(context, null)
+          : BlocBuilder<ParentChildScopeCubit, ParentChildScopeState>(
+              bloc: scope,
+              buildWhen: (a, b) => a.singleChildId != b.singleChildId,
+              builder: (context, s) => _body(context, s.singleChildId),
+            ),
+    );
+  }
+
+  Widget _body(BuildContext context, String? childId) {
+    final l10n = AppLocalizations.of(context)!;
+    return BlocBuilder<ParentTeacherContactsCubit, ParentTeacherContactsState>(
+      builder: (context, state) {
+        final cubit = context.read<ParentTeacherContactsCubit>();
+        final contacts = childId == null
+            ? state.result.contacts
+            : [for (final c in state.result.contacts) ?c.forChild(childId)];
+        return switch (state.status) {
+          ParentTeacherContactsStatus.initial ||
+          ParentTeacherContactsStatus.loading => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          ParentTeacherContactsStatus.failure => _Message(
+            icon: Icons.cloud_off_rounded,
+            text: parentApiErrorMessage(
+              l10n,
+              state.failure!,
+              fallback: l10n.parentP5TeacherContactsLoadFailed,
+            ),
+            onRetry: cubit.load,
+          ),
+          ParentTeacherContactsStatus.success when contacts.isEmpty => _Message(
+            icon: Icons.person_search_outlined,
+            text: state.result.missingInstructor
+                ? l10n.parentP5TeacherContactsMissingInstructor
+                : l10n.parentP5TeacherContactsNoCourses,
+            onRetry: cubit.load,
+          ),
+          ParentTeacherContactsStatus.success => RefreshIndicator(
+            onRefresh: cubit.load,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              children: [
+                AppRowGroup(
+                  surface: false,
+                  children: [
+                    for (final c in contacts)
+                      _ContactRow(contact: c, onTap: () => onContactTap(c)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        };
+      },
     );
   }
 }

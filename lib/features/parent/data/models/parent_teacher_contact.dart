@@ -7,13 +7,17 @@ class ParentTeacherContactContext extends Equatable {
   const ParentTeacherContactContext({
     required this.courseName,
     required this.childName,
+    this.childId,
   });
 
   final String courseName;
   final String childName;
 
+  /// Con học khoá này (lấy từ /children/:id/courses) để lọc theo con đang chọn.
+  final String? childId;
+
   @override
-  List<Object?> get props => [courseName, childName];
+  List<Object?> get props => [courseName, childName, childId];
 }
 
 /// Giáo viên của con mà phụ huynh nhắn được (`POST /conversations/direct`).
@@ -30,6 +34,16 @@ class ParentTeacherContact extends Equatable {
   /// Rỗng = backend không trả tên; UI dùng tên mặc định l10n.
   final String name;
   final List<ParentTeacherContactContext> contexts;
+
+  /// Chỉ giữ khoá của [childId]; null nếu giáo viên không dạy con này.
+  ParentTeacherContact? forChild(String childId) {
+    final own = [
+      for (final c in contexts)
+        if (c.childId == null || c.childId == childId) c,
+    ];
+    if (own.isEmpty) return null;
+    return ParentTeacherContact(id: id, name: name, contexts: own);
+  }
 
   @override
   List<Object?> get props => [id, name, contexts];
@@ -72,7 +86,10 @@ class ParentTeacherContactsResult extends Equatable {
 
   /// Gom giáo viên trùng id qua nhiều con/khoá, bỏ khoá thiếu giảng viên.
   factory ParentTeacherContactsResult.fromChildren(
-    List<({String childName, List<ParentChildCourseRef> courses})> children,
+    List<
+      ({String? childId, String childName, List<ParentChildCourseRef> courses})
+    >
+    children,
   ) {
     final byId =
         <String, ({String name, List<ParentTeacherContactContext> ctx})>{};
@@ -85,6 +102,7 @@ class ParentTeacherContactsResult extends Equatable {
         final ctx = ParentTeacherContactContext(
           courseName: c.courseName,
           childName: child.childName,
+          childId: child.childId,
         );
         final existing = byId[id];
         if (existing == null) {
