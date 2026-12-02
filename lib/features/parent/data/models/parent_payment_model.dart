@@ -381,3 +381,69 @@ class ParentTuitionSummary extends Equatable {
     reconcilingCount,
   ];
 }
+
+/// Kết quả `POST …/payment-intent` (payment_method = bank_transfer).
+class ParentPaymentIntent extends Equatable {
+  const ParentPaymentIntent({
+    required this.orderId,
+    required this.paymentCode,
+    required this.amount,
+    required this.expiresAt,
+    this.currency = 'VND',
+    this.bankName,
+    this.accountNumber,
+    this.accountName,
+    this.transferContent,
+  });
+
+  /// null khi thiếu mã thanh toán / hạn mã — không dựng được QR an toàn
+  static ParentPaymentIntent? tryParse(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    final code = _text(raw['payment_code']);
+    final expiresAt = _date(raw['expired_at']);
+    if (code == null || expiresAt == null) return null;
+    final bank = raw['bank_transfer_info'];
+    final info = bank is Map<String, dynamic>
+        ? bank
+        : const <String, dynamic>{};
+    return ParentPaymentIntent(
+      orderId: _text(raw['order_id']) ?? '',
+      paymentCode: code,
+      amount: _money(raw['amount']),
+      currency: _text(raw['currency']) ?? 'VND',
+      expiresAt: expiresAt,
+      bankName: _text(info['bank_name']),
+      accountNumber: _text(info['account_number']),
+      accountName: _text(info['account_name']),
+      transferContent: _text(info['content']),
+    );
+  }
+
+  final String orderId;
+  final String paymentCode;
+  final double amount;
+  final String currency;
+  final DateTime expiresAt;
+  final String? bankName;
+  final String? accountNumber;
+  final String? accountName;
+
+  /// Nội dung chuyển khoản đầy đủ ("40STUDY PAY…")
+  final String? transferContent;
+
+  /// Nội dung để sao chép: fallback về mã thanh toán
+  String get content => transferContent ?? paymentCode;
+
+  @override
+  List<Object?> get props => [
+    orderId,
+    paymentCode,
+    amount,
+    currency,
+    expiresAt,
+    bankName,
+    accountNumber,
+    accountName,
+    transferContent,
+  ];
+}

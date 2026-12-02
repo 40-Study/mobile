@@ -35,8 +35,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dynamicColorSettingsItemTitle => 'Use dynamic colors';
 
   @override
-  String get dynamicColorSettingsItemDescription =>
-      'Adapt app colors to your wallpaper';
+  String get dynamicColorSettingsItemDescription => 'Adapt app colors to your wallpaper';
 
   @override
   String get darkThemeSettingsItemTitle => 'Chế độ tối';
@@ -57,8 +56,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get appearanceSettingsItem => 'Appearance';
 
   @override
-  String get appearanceSettingsItemDescription =>
-      'Dark theme dynamic color, languages';
+  String get appearanceSettingsItemDescription => 'Dark theme dynamic color, languages';
 
   @override
   String get aboutSettingsItem => 'Thông tin';
@@ -825,8 +823,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get changePassword => 'Đổi mật khẩu';
 
   @override
-  String get changePasswordHint =>
-      'Nên sử dụng mật khẩu mạnh mà bạn không dùng ở nơi khác';
+  String get changePasswordHint => 'Nên sử dụng mật khẩu mạnh mà bạn không dùng ở nơi khác';
 
   @override
   String get passwordChangedSuccess => 'Đổi mật khẩu thành công';
@@ -852,15 +849,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get securityEmails => 'Email thông báo bảo mật';
 
   @override
-  String get securityEmailsHint =>
-      'Xem danh sách các email chính thức từ chúng tôi';
+  String get securityEmailsHint => 'Xem danh sách các email chính thức từ chúng tôi';
 
   @override
   String get activityHistory => 'Lịch sử hoạt động';
 
   @override
-  String get activityHistoryHint =>
-      'Xem tất cả các hành động liên quan đến tài khoản';
+  String get activityHistoryHint => 'Xem tất cả các hành động liên quan đến tài khoản';
 
   @override
   String accountId(Object id) {
@@ -871,8 +866,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get logoutAllDevicesTitle => 'Đăng xuất tất cả thiết bị';
 
   @override
-  String get logoutAllDevicesContent =>
-      'Bạn sẽ bị đăng xuất khỏi tất cả thiết bị, bao gồm cả thiết bị hiện tại. Bạn sẽ cần đăng nhập lại.';
+  String get logoutAllDevicesContent => 'Bạn sẽ bị đăng xuất khỏi tất cả thiết bị, bao gồm cả thiết bị hiện tại. Bạn sẽ cần đăng nhập lại.';
 
   @override
   String unlinkAccount(Object provider) {
@@ -936,8 +930,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chooseProfileTitle => 'Chọn profile';
 
   @override
-  String get chooseProfileSubtitle =>
-      'Bạn có nhiều profile. Chọn một để tiếp tục.';
+  String get chooseProfileSubtitle => 'Bạn có nhiều profile. Chọn một để tiếp tục.';
 
   @override
   String get achievementTitle => 'Thành tích';
@@ -1028,8 +1021,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get certificateDetail => 'Chi tiết chứng chỉ';
 
   @override
-  String get certificateConfirm =>
-      'Chứng chỉ xác nhận bạn đã hoàn thành khóa học và nắm vững các kiến thức nền tảng.';
+  String get certificateConfirm => 'Chứng chỉ xác nhận bạn đã hoàn thành khóa học và nắm vững các kiến thức nền tảng.';
 
   @override
   String get download => 'Tải xuống';
@@ -1390,8 +1382,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get courseLoadError => 'Không thể tải khóa học';
 
   @override
-  String get lessonUnlockError =>
-      'Bạn cần hoàn thành bài học trước để mở khoá bài này';
+  String get lessonUnlockError => 'Bạn cần hoàn thành bài học trước để mở khoá bài này';
 
   @override
   String certificateIssueError(Object error) {
@@ -1545,29 +1536,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get helpFaqPasswordChange => 'Làm sao để đổi mật khẩu?';
 
   @override
-  String get helpFaqPasswordChangeAnswer =>
-      'Vào Tài khoản > Mật khẩu & Bảo mật > Đổi mật khẩu để thay đổi mật khẩu của bạn.';
+  String get helpFaqPasswordChangeAnswer => 'Vào Tài khoản > Mật khẩu & Bảo mật > Đổi mật khẩu để thay đổi mật khẩu của bạn.';
 
   @override
   String get helpFaqForgotPassword => 'Tôi quên mật khẩu, phải làm sao?';
 
   @override
-  String get helpFaqForgotPasswordAnswer =>
-      'Tại màn hình đăng nhập, nhấn \"Quên mật khẩu\" và làm theo hướng dẫn để đặt lại mật khẩu qua email.';
+  String get helpFaqForgotPasswordAnswer => 'Tại màn hình đăng nhập, nhấn \"Quên mật khẩu\" và làm theo hướng dẫn để đặt lại mật khẩu qua email.';
 
   @override
   String get helpFaqViewCertificate => 'Làm sao để xem chứng chỉ đã nhận?';
 
   @override
-  String get helpFaqViewCertificateAnswer =>
-      'Vào tab Thành tích để xem tất cả chứng chỉ bạn đã đạt được.';
+  String get helpFaqViewCertificateAnswer => 'Vào tab Thành tích để xem tất cả chứng chỉ bạn đã đạt được.';
 
   @override
   String get helpFaqRefund => 'Tôi muốn hoàn tiền khóa học?';
 
   @override
-  String get helpFaqRefundAnswer =>
-      'Liên hệ với chúng tôi qua email hoặc hotline trong vòng 7 ngày kể từ ngày mua để được hỗ trợ hoàn tiền.';
+  String get helpFaqRefundAnswer => 'Liên hệ với chúng tôi qua email hoặc hotline trong vòng 7 ngày kể từ ngày mua để được hỗ trợ hoàn tiền.';
 
   @override
   String get scheduleErrorLoadData => 'Không thể tải dữ liệu';
@@ -1670,8 +1657,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationMarkReadFailed => 'Không thể đánh dấu đã đọc';
 
   @override
-  String get notificationMarkAllReadFailed =>
-      'Không thể đánh dấu tất cả đã đọc';
+  String get notificationMarkAllReadFailed => 'Không thể đánh dấu tất cả đã đọc';
 
   @override
   String get notificationDeleteFailed => 'Không thể xóa thông báo';
@@ -1747,12 +1733,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addButton => 'Thêm';
 
   @override
-  String get authOrgRoleUnsupported =>
-      'Vai trò tổ chức chưa được hỗ trợ trên ứng dụng di động. Vui lòng dùng phiên bản web hoặc đăng nhập lại để chọn vai trò khác.';
+  String get authOrgRoleUnsupported => 'Vai trò tổ chức chưa được hỗ trợ trên ứng dụng di động. Vui lòng dùng phiên bản web hoặc đăng nhập lại để chọn vai trò khác.';
 
   @override
-  String get authRoleSessionExpired =>
-      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để chọn vai trò.';
+  String get authRoleSessionExpired => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để chọn vai trò.';
 
   @override
   String get authRoleLoadFailed => 'Không tải được danh sách vai trò';
@@ -1761,19 +1745,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authRoleSelectFailed => 'Chọn vai trò thất bại, vui lòng thử lại';
 
   @override
-  String get authLoginIncomplete =>
-      'Không hoàn tất được đăng nhập, vui lòng thử lại';
+  String get authLoginIncomplete => 'Không hoàn tất được đăng nhập, vui lòng thử lại';
 
   @override
   String get authRoleRegistrationTitle => 'Chọn vai trò của bạn';
 
   @override
-  String get authRoleRegistrationSubtitle =>
-      'Tài khoản chưa có vai trò. Chọn vai trò để bắt đầu.';
+  String get authRoleRegistrationSubtitle => 'Tài khoản chưa có vai trò. Chọn vai trò để bắt đầu.';
 
   @override
-  String get authRoleRegistrationEmpty =>
-      'Không tìm thấy vai trò nào có thể đăng ký.';
+  String get authRoleRegistrationEmpty => 'Không tìm thấy vai trò nào có thể đăng ký.';
 
   @override
   String get authSignInWithAnotherAccount => 'Đăng nhập tài khoản khác';
@@ -1790,8 +1771,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authTeacherApplicantLabel => 'Đăng ký làm giáo viên';
 
   @override
-  String get authTeacherApplicantDescription =>
-      'Gửi hồ sơ giáo viên, chờ quản trị viên duyệt';
+  String get authTeacherApplicantDescription => 'Gửi hồ sơ giáo viên, chờ quản trị viên duyệt';
 
   @override
   String get authFullNameRequired => 'Vui lòng nhập họ tên';
@@ -1811,8 +1791,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherEditOnWeb => 'Sửa trên web';
 
   @override
-  String get teacherEditOnWebCodingContest =>
-      'Cuộc thi lập trình cần sửa đề bài và testcase trên web 40Study (Giáo viên → Cuộc thi). Ứng dụng chỉ sửa được cuộc thi trắc nghiệm.';
+  String get teacherEditOnWebCodingContest => 'Cuộc thi lập trình cần sửa đề bài và testcase trên web 40Study (Giáo viên → Cuộc thi). Ứng dụng chỉ sửa được cuộc thi trắc nghiệm.';
 
   @override
   String get teacherGotIt => 'Đã hiểu';
@@ -1830,8 +1809,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWalletRefund => 'Hoàn tiền';
 
   @override
-  String get studentSessionExpired =>
-      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  String get studentSessionExpired => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
 
   @override
   String get studentQuizNoQuestions => 'Không có câu hỏi';
@@ -1840,38 +1818,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizMaxAttempts => 'Bạn đã hết lượt làm bài kiểm tra này';
 
   @override
-  String get studentQuizForbidden =>
-      'Bạn chưa ghi danh hoặc bài kiểm tra đang bị khóa.';
+  String get studentQuizForbidden => 'Bạn chưa ghi danh hoặc bài kiểm tra đang bị khóa.';
 
   @override
   String get studentQuizNotFound => 'Không tìm thấy bài kiểm tra.';
 
   @override
-  String get studentQuizSubmitForbidden =>
-      'Không thể nộp bài: bạn chưa ghi danh hoặc bài kiểm tra đã bị khóa.';
+  String get studentQuizSubmitForbidden => 'Không thể nộp bài: bạn chưa ghi danh hoặc bài kiểm tra đã bị khóa.';
 
   @override
-  String get studentQuizSubmitNotFound =>
-      'Không tìm thấy lượt làm bài để nộp. Vui lòng làm lại bài kiểm tra.';
+  String get studentQuizSubmitNotFound => 'Không tìm thấy lượt làm bài để nộp. Vui lòng làm lại bài kiểm tra.';
 
   @override
   String get studentQuizSubmitFailed => 'Không thể nộp bài. Vui lòng thử lại.';
 
   @override
-  String get studentQuizLoadFailed =>
-      'Không thể tải bài kiểm tra. Vui lòng thử lại.';
+  String get studentQuizLoadFailed => 'Không thể tải bài kiểm tra. Vui lòng thử lại.';
 
   @override
-  String get studentWishlistNetworkError =>
-      'Không có kết nối mạng. Vui lòng thử lại.';
+  String get studentWishlistNetworkError => 'Không có kết nối mạng. Vui lòng thử lại.';
 
   @override
-  String get studentWishlistCourseUnavailable =>
-      'Khóa học không còn khả dụng để lưu.';
+  String get studentWishlistCourseUnavailable => 'Khóa học không còn khả dụng để lưu.';
 
   @override
-  String get studentWishlistUpdateFailed =>
-      'Không cập nhật được danh sách lưu. Vui lòng thử lại.';
+  String get studentWishlistUpdateFailed => 'Không cập nhật được danh sách lưu. Vui lòng thử lại.';
 
   @override
   String get studentBookmarkTitle => 'Đã lưu';
@@ -1895,8 +1866,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCourseSaveTooltip => 'Lưu khóa học';
 
   @override
-  String get studentCourseMaterialsUnavailable =>
-      'Tài liệu khóa học chưa khả dụng';
+  String get studentCourseMaterialsUnavailable => 'Tài liệu khóa học chưa khả dụng';
 
   @override
   String get studentCourseNotForSaleHeadline => 'Khóa học đã ngừng bán';
@@ -1908,20 +1878,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCourseNotEligibleHeadline => 'Không thể đăng ký';
 
   @override
-  String get studentCoursePaidSubtitle =>
-      'Khóa trả phí: mua trên web, chưa hỗ trợ thanh toán trên app.';
+  String get studentCoursePaidSubtitle => 'Khóa trả phí: mua trên web, chưa hỗ trợ thanh toán trên app.';
 
   @override
-  String get studentCourseNotForSaleSubtitle =>
-      'Khóa học không nhận đăng ký mới.';
+  String get studentCourseNotForSaleSubtitle => 'Khóa học không nhận đăng ký mới.';
 
   @override
-  String get studentCourseUnavailableSubtitle =>
-      'Khóa học không tồn tại hoặc chưa được xuất bản.';
+  String get studentCourseUnavailableSubtitle => 'Khóa học không tồn tại hoặc chưa được xuất bản.';
 
   @override
-  String get studentCourseNotEligibleSubtitle =>
-      'Tài khoản hiện tại không được đăng ký khóa học.';
+  String get studentCourseNotEligibleSubtitle => 'Tài khoản hiện tại không được đăng ký khóa học.';
 
   @override
   String get studentLessonCongratsTitle => 'Chúc mừng!';
@@ -1930,8 +1896,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLessonCourseCompleted => 'Bạn đã hoàn thành khóa học!';
 
   @override
-  String get studentLessonCourseCompletedWithCertificate =>
-      'Bạn đã hoàn thành khóa học!\n\nNhấn \"Xem chứng chỉ\" để nhận chứng chỉ từ hệ thống.';
+  String get studentLessonCourseCompletedWithCertificate => 'Bạn đã hoàn thành khóa học!\n\nNhấn \"Xem chứng chỉ\" để nhận chứng chỉ từ hệ thống.';
 
   @override
   String get studentLessonCloseButton => 'Đóng';
@@ -1940,8 +1905,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLessonVideoUnwatchedTitle => 'Chưa xem hết video';
 
   @override
-  String get studentLessonVideoUnwatchedMessage =>
-      'Bạn chưa xem hết video theo yêu cầu của khóa học.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?';
+  String get studentLessonVideoUnwatchedMessage => 'Bạn chưa xem hết video theo yêu cầu của khóa học.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?';
 
   @override
   String get studentLessonKeepWatching => 'Xem tiếp';
@@ -1961,8 +1925,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLessonDoExercises => 'Làm bài tập';
 
   @override
-  String get studentLessonNotCompleted =>
-      'Bài học chưa hoàn thành. Hãy xem đủ video và hoàn thành các bài kiểm tra theo yêu cầu của khóa học.';
+  String get studentLessonNotCompleted => 'Bài học chưa hoàn thành. Hãy xem đủ video và hoàn thành các bài kiểm tra theo yêu cầu của khóa học.';
 
   @override
   String get studentLessonTabContent => 'Nội dung';
@@ -1977,24 +1940,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLessonTabNotes => 'Ghi chú';
 
   @override
-  String get studentLessonDocumentsEmptyTitle =>
-      'Chưa có tài liệu cho bài học này';
+  String get studentLessonDocumentsEmptyTitle => 'Chưa có tài liệu cho bài học này';
 
   @override
-  String get studentLessonDocumentsEmptySubtitle =>
-      'Tài liệu đính kèm bài học hiện chưa khả dụng trên ứng dụng.';
+  String get studentLessonDocumentsEmptySubtitle => 'Tài liệu đính kèm bài học hiện chưa khả dụng trên ứng dụng.';
 
   @override
-  String get studentLessonDocumentsPreviewBanner =>
-      'Dữ liệu mẫu (demo) – không có tệp thật, chưa hỗ trợ tải.';
+  String get studentLessonDocumentsPreviewBanner => 'Dữ liệu mẫu (demo) – không có tệp thật, chưa hỗ trợ tải.';
 
   @override
-  String get studentLessonDocumentDownloadUnavailable =>
-      'Tải tài liệu chưa khả dụng';
+  String get studentLessonDocumentDownloadUnavailable => 'Tải tài liệu chưa khả dụng';
 
   @override
-  String get studentExerciseNoRequired =>
-      'Bài học này không có bài tập bắt buộc';
+  String get studentExerciseNoRequired => 'Bài học này không có bài tập bắt buộc';
 
   @override
   String studentExercisePassedCount(int completed, int total) {
@@ -2028,8 +1986,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentQuizSyncWarning =>
-      'Không tải được kết quả từ máy chủ. Điểm hiển thị (nếu có) là bản lưu trên máy, chưa được tính hoàn thành.';
+  String get studentQuizSyncWarning => 'Không tải được kết quả từ máy chủ. Điểm hiển thị (nếu có) là bản lưu trên máy, chưa được tính hoàn thành.';
 
   @override
   String get studentQuizModeOfficial => 'Chính thức';
@@ -2050,12 +2007,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentExerciseEmptyTitle => 'Chưa có bài tập';
 
   @override
-  String get studentExerciseLoadFailedSubtitle =>
-      'Kiểm tra kết nối rồi mở lại bài học';
+  String get studentExerciseLoadFailedSubtitle => 'Kiểm tra kết nối rồi mở lại bài học';
 
   @override
-  String get studentExerciseEmptySubtitle =>
-      'Bài học này hiện chưa có bài tập hoặc câu hỏi trắc nghiệm';
+  String get studentExerciseEmptySubtitle => 'Bài học này hiện chưa có bài tập hoặc câu hỏi trắc nghiệm';
 
   @override
   String studentQuizScore(int percent) {
@@ -2068,8 +2023,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentCertificateCourseUnknown =>
-      'Không xác định được khóa học. Hãy mở chứng chỉ từ trang khóa học.';
+  String get studentCertificateCourseUnknown => 'Không xác định được khóa học. Hãy mở chứng chỉ từ trang khóa học.';
 
   @override
   String get studentDefaultUserName => 'Bạn';
@@ -2090,8 +2044,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentNavAccount => 'Tài khoản';
 
   @override
-  String get studentFamilyRespondFailed =>
-      'Không xử lý được yêu cầu, vui lòng thử lại.';
+  String get studentFamilyRespondFailed => 'Không xử lý được yêu cầu, vui lòng thử lại.';
 
   @override
   String get studentFamilyAccepted => 'Đã xác nhận liên kết với phụ huynh.';
@@ -2100,23 +2053,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentFamilyRejected => 'Đã từ chối yêu cầu liên kết.';
 
   @override
-  String get studentFamilyUnlinkFailed =>
-      'Không huỷ được liên kết, vui lòng thử lại.';
+  String get studentFamilyUnlinkFailed => 'Không huỷ được liên kết, vui lòng thử lại.';
 
   @override
   String get studentFamilyUnlinked => 'Đã huỷ liên kết với phụ huynh.';
 
   @override
-  String get studentFamilyLoadFailed =>
-      'Không thể tải dữ liệu liên kết gia đình.';
+  String get studentFamilyLoadFailed => 'Không thể tải dữ liệu liên kết gia đình.';
 
   @override
-  String get studentFamilyRequestsLoadFailed =>
-      'Không tải được yêu cầu liên kết.';
+  String get studentFamilyRequestsLoadFailed => 'Không tải được yêu cầu liên kết.';
 
   @override
-  String get studentFamilyParentsLoadFailed =>
-      'Không tải được danh sách phụ huynh.';
+  String get studentFamilyParentsLoadFailed => 'Không tải được danh sách phụ huynh.';
 
   @override
   String get studentFamilyUnlinkTooltip => 'Hủy liên kết';
@@ -2134,109 +2083,85 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentFamilyRelationshipOther => 'Người thân';
 
   @override
-  String get studentFamilySessionExpired =>
-      'Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.';
+  String get studentFamilySessionExpired => 'Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.';
 
   @override
-  String get studentFamilyForbidden =>
-      'Bạn không có quyền thực hiện thao tác này.';
+  String get studentFamilyForbidden => 'Bạn không có quyền thực hiện thao tác này.';
 
   @override
-  String get studentFamilyRateLimited =>
-      'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.';
+  String get studentFamilyRateLimited => 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.';
 
   @override
-  String get studentFamilyErrorStudentNotFound =>
-      'Không tìm thấy tài khoản học sinh với email này. Hãy kiểm tra lại email hoặc nhờ con đăng ký trước.';
+  String get studentFamilyErrorStudentNotFound => 'Không tìm thấy tài khoản học sinh với email này. Hãy kiểm tra lại email hoặc nhờ con đăng ký trước.';
 
   @override
-  String get studentFamilyErrorPendingExists =>
-      'Bạn đã gửi yêu cầu tới email này, vui lòng chờ con xác nhận.';
+  String get studentFamilyErrorPendingExists => 'Bạn đã gửi yêu cầu tới email này, vui lòng chờ con xác nhận.';
 
   @override
-  String get studentFamilyErrorAlreadyActive =>
-      'Bạn đã liên kết với học sinh này.';
+  String get studentFamilyErrorAlreadyActive => 'Bạn đã liên kết với học sinh này.';
 
   @override
-  String get studentFamilyErrorCooldown =>
-      'Con đã từ chối hoặc huỷ liên kết gần đây. Vui lòng thử lại sau.';
+  String get studentFamilyErrorCooldown => 'Con đã từ chối hoặc huỷ liên kết gần đây. Vui lòng thử lại sau.';
 
   @override
-  String get studentFamilyErrorDailyLimit =>
-      'Bạn đã gửi tối đa số yêu cầu liên kết trong 24 giờ. Vui lòng thử lại sau.';
+  String get studentFamilyErrorDailyLimit => 'Bạn đã gửi tối đa số yêu cầu liên kết trong 24 giờ. Vui lòng thử lại sau.';
 
   @override
-  String get studentFamilyErrorLinkSelf =>
-      'Bạn không thể gửi yêu cầu liên kết cho chính mình.';
+  String get studentFamilyErrorLinkSelf => 'Bạn không thể gửi yêu cầu liên kết cho chính mình.';
 
   @override
-  String get studentFamilyErrorParentRoleRequired =>
-      'Chỉ tài khoản phụ huynh mới gửi được yêu cầu liên kết.';
+  String get studentFamilyErrorParentRoleRequired => 'Chỉ tài khoản phụ huynh mới gửi được yêu cầu liên kết.';
 
   @override
-  String get studentFamilyErrorValidationFailed =>
-      'Vui lòng nhập email học sinh hợp lệ và chọn mối quan hệ.';
+  String get studentFamilyErrorValidationFailed => 'Vui lòng nhập email học sinh hợp lệ và chọn mối quan hệ.';
 
   @override
-  String get studentFamilyErrorCircular =>
-      'Tài khoản này đang là phụ huynh của bạn, không thể liên kết ngược lại.';
+  String get studentFamilyErrorCircular => 'Tài khoản này đang là phụ huynh của bạn, không thể liên kết ngược lại.';
 
   @override
-  String get studentFamilyErrorParentRoleRevoked =>
-      'Tài khoản gửi yêu cầu không còn là tài khoản phụ huynh, không thể xác nhận.';
+  String get studentFamilyErrorParentRoleRevoked => 'Tài khoản gửi yêu cầu không còn là tài khoản phụ huynh, không thể xác nhận.';
 
   @override
-  String get studentFamilyErrorRequestNotFound =>
-      'Không tìm thấy yêu cầu liên kết.';
+  String get studentFamilyErrorRequestNotFound => 'Không tìm thấy yêu cầu liên kết.';
 
   @override
-  String get studentFamilyErrorRequestNotPending =>
-      'Yêu cầu này đã được xử lý trước đó.';
+  String get studentFamilyErrorRequestNotPending => 'Yêu cầu này đã được xử lý trước đó.';
 
   @override
-  String get studentFamilyErrorLinkNotFound =>
-      'Không tìm thấy liên kết đang hoạt động.';
+  String get studentFamilyErrorLinkNotFound => 'Không tìm thấy liên kết đang hoạt động.';
 
   @override
   String get parentLinkLoadSentFailed => 'Không tải được yêu cầu đã gửi.';
 
   @override
-  String get parentLinkSendFailed =>
-      'Không gửi được yêu cầu, vui lòng thử lại.';
+  String get parentLinkSendFailed => 'Không gửi được yêu cầu, vui lòng thử lại.';
 
   @override
-  String get parentLinkSendRateLimited =>
-      'Bạn đã gửi quá nhiều yêu cầu liên kết. Vui lòng thử lại sau.';
+  String get parentLinkSendRateLimited => 'Bạn đã gửi quá nhiều yêu cầu liên kết. Vui lòng thử lại sau.';
 
   @override
-  String get parentLinkRequestSent =>
-      'Đã gửi yêu cầu liên kết. Con cần đăng nhập và xác nhận.';
+  String get parentLinkRequestSent => 'Đã gửi yêu cầu liên kết. Con cần đăng nhập và xác nhận.';
 
   @override
   String get parentLinkRequestCancelled => 'Đã huỷ yêu cầu liên kết.';
 
   @override
-  String get parentLinkCancelFailed =>
-      'Không huỷ được yêu cầu, vui lòng thử lại.';
+  String get parentLinkCancelFailed => 'Không huỷ được yêu cầu, vui lòng thử lại.';
 
   @override
   String get parentLinkChildUnlinked => 'Đã huỷ liên kết với con.';
 
   @override
-  String get parentLinkUnlinkFailed =>
-      'Không huỷ được liên kết, vui lòng thử lại.';
+  String get parentLinkUnlinkFailed => 'Không huỷ được liên kết, vui lòng thử lại.';
 
   @override
-  String get parentLinkEmailRequired =>
-      'Vui lòng nhập email tài khoản học sinh của con.';
+  String get parentLinkEmailRequired => 'Vui lòng nhập email tài khoản học sinh của con.';
 
   @override
-  String get parentLinkEmailInvalid =>
-      'Vui lòng nhập đúng email tài khoản học sinh của con.';
+  String get parentLinkEmailInvalid => 'Vui lòng nhập đúng email tài khoản học sinh của con.';
 
   @override
-  String get parentLinkRelationshipRequired =>
-      'Vui lòng chọn mối quan hệ với con.';
+  String get parentLinkRelationshipRequired => 'Vui lòng chọn mối quan hệ với con.';
 
   @override
   String parentLinkMessageTooLong(int max) {
@@ -2247,8 +2172,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentLinkSendTitle => 'Gửi yêu cầu liên kết';
 
   @override
-  String get parentLinkFormDescription =>
-      'Nhập email tài khoản học sinh của con. Con cần đăng nhập và xác nhận thì bạn mới xem được tiến độ học tập.';
+  String get parentLinkFormDescription => 'Nhập email tài khoản học sinh của con. Con cần đăng nhập và xác nhận thì bạn mới xem được tiến độ học tập.';
 
   @override
   String get parentLinkEmailLabel => 'Email của con';
@@ -2319,8 +2243,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentUnlinkChild => 'Huỷ liên kết';
 
   @override
-  String get parentLearningLoadFailed =>
-      'Không thể tải dữ liệu học tập. Vui lòng thử lại.';
+  String get parentLearningLoadFailed => 'Không thể tải dữ liệu học tập. Vui lòng thử lại.';
 
   @override
   String parentLearningEnrolledCourses(int count) {
@@ -2328,8 +2251,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentLearningFollowEnrolled =>
-      'Theo dõi các khóa học con đã ghi danh';
+  String get parentLearningFollowEnrolled => 'Theo dõi các khóa học con đã ghi danh';
 
   @override
   String get parentLearningNoEnrolled => 'Chưa ghi danh khóa học nào';
@@ -2340,16 +2262,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentHomeChildrenSyncFailed =>
-      'Danh sách con có thể chưa được cập nhật.';
+  String get parentHomeChildrenSyncFailed => 'Danh sách con có thể chưa được cập nhật.';
 
   @override
-  String get parentAnalyticsNoFinalScoreTitle =>
-      'Chưa có dữ liệu điểm tổng kết';
+  String get parentAnalyticsNoFinalScoreTitle => 'Chưa có dữ liệu điểm tổng kết';
 
   @override
-  String get parentAnalyticsNoFinalScoreMessage =>
-      'Điểm trung bình sẽ hiển thị khi giáo viên nhập điểm tổng kết cho lớp của con.';
+  String get parentAnalyticsNoFinalScoreMessage => 'Điểm trung bình sẽ hiển thị khi giáo viên nhập điểm tổng kết cho lớp của con.';
 
   @override
   String get parentAnalyticsNoReportLabel => 'Chưa có nhãn báo cáo';
@@ -2375,12 +2294,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentPleaseTryAgain => 'Vui lòng thử lại.';
 
   @override
-  String get parentInboxPraiseUnavailable =>
-      'Tính năng gửi lời khen chưa khả dụng.';
+  String get parentInboxPraiseUnavailable => 'Tính năng gửi lời khen chưa khả dụng.';
 
   @override
-  String get parentInboxPraiseSimulationFailed =>
-      'Không thể mô phỏng lời khen.';
+  String get parentInboxPraiseSimulationFailed => 'Không thể mô phỏng lời khen.';
 
   @override
   String get parentInboxPraiseSimulated => 'Đã mô phỏng lời khen';
@@ -2395,15 +2312,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentAnalyticsLoadFailed => 'Không thể tải phân tích học tập';
 
   @override
-  String get parentInboxRefreshFailed =>
-      'Không thể làm mới hộp thư. Vui lòng thử lại.';
+  String get parentInboxRefreshFailed => 'Không thể làm mới hộp thư. Vui lòng thử lại.';
 
   @override
   String get parentInboxEmptyTitle => 'Chưa có dữ liệu phân tích cho con';
 
   @override
-  String get parentInboxEmptyMessage =>
-      'Hệ thống chưa cung cấp nhận xét và báo cáo tuần theo từng con.';
+  String get parentInboxEmptyMessage => 'Hệ thống chưa cung cấp nhận xét và báo cáo tuần theo từng con.';
 
   @override
   String get parentInsightBreakthrough => 'Tiến bộ vượt bậc';
@@ -2462,8 +2377,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentMessageTeacher => 'Nhắn tin';
 
   @override
-  String get parentCourseLoadFailed =>
-      'Không thể tải thông tin khóa học. Vui lòng thử lại.';
+  String get parentCourseLoadFailed => 'Không thể tải thông tin khóa học. Vui lòng thử lại.';
 
   @override
   String get parentCourseShare => 'Chia sẻ khóa học';
@@ -2472,8 +2386,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentCourseSave => 'Lưu khóa học';
 
   @override
-  String get parentCourseNoRecommendation =>
-      'Chưa có dữ liệu khóa học gợi ý cho con.';
+  String get parentCourseNoRecommendation => 'Chưa có dữ liệu khóa học gợi ý cho con.';
 
   @override
   String get parentCourseRegister => 'Đăng ký';
@@ -2496,8 +2409,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsNoDataMessage =>
-      'Hệ thống chưa cung cấp báo cáo tuần, xu hướng và nhận xét chuyên sâu cho phụ huynh. Xem điểm và tiến độ khóa học ở các mục khác.';
+  String get parentInsightsNoDataMessage => 'Hệ thống chưa cung cấp báo cáo tuần, xu hướng và nhận xét chuyên sâu cho phụ huynh. Xem điểm và tiến độ khóa học ở các mục khác.';
 
   @override
   String get parentInsightsRequestPractice => 'Xin bài tập củng cố cá nhân hoá';
@@ -2517,8 +2429,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedEmptyMessage =>
-      'Hệ thống chưa có dữ liệu gợi ý khóa học theo từng con.';
+  String get parentRecommendedEmptyMessage => 'Hệ thống chưa có dữ liệu gợi ý khóa học theo từng con.';
 
   @override
   String get parentRoadmapConsultShort => 'Tư vấn lộ trình';
@@ -2618,15 +2529,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentHomeworkDetailTitle => 'Chi tiết bài tập';
 
   @override
-  String get parentHomeworkDetailLoadFailed =>
-      'Không tải được thông tin bài tập';
+  String get parentHomeworkDetailLoadFailed => 'Không tải được thông tin bài tập';
 
   @override
   String get parentHomeworkDetailNotFound => 'Không tìm thấy thông tin bài tập';
 
   @override
-  String get parentHomeworkDemoBanner =>
-      'DỮ LIỆU DEMO – không phải bài tập thật của con';
+  String get parentHomeworkDemoBanner => 'DỮ LIỆU DEMO – không phải bài tập thật của con';
 
   @override
   String parentHomeworkDueDateLabel(String date) {
@@ -2643,12 +2552,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentHomeworkRequirements => 'YÊU CẦU ĐỀ BÀI';
 
   @override
-  String get parentHomeworkNoRequirements =>
-      'Chưa có dữ liệu đề bài cho phụ huynh.';
+  String get parentHomeworkNoRequirements => 'Chưa có dữ liệu đề bài cho phụ huynh.';
 
   @override
-  String get parentHomeworkTeacherAttachments =>
-      'Tài liệu đính kèm từ giáo viên:';
+  String get parentHomeworkTeacherAttachments => 'Tài liệu đính kèm từ giáo viên:';
 
   @override
   String get parentHomeworkChildSubmission => 'BÀI NỘP CỦA CON';
@@ -2698,8 +2605,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentHomeworkEmptyAllTitle => 'Chưa có bài tập nào';
 
   @override
-  String get parentHomeworkEmptyOverdueTitle =>
-      'Chưa thấy bài quá hạn trong phần đã tải';
+  String get parentHomeworkEmptyOverdueTitle => 'Chưa thấy bài quá hạn trong phần đã tải';
 
   @override
   String get parentHomeworkEmptyFilterTitle => 'Không có bài tập trong mục này';
@@ -2710,12 +2616,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentHomeworkEmptyOverdueMessage =>
-      'Danh sách chưa tải đủ nên có thể vẫn còn bài quá hạn chưa hiển thị.';
+  String get parentHomeworkEmptyOverdueMessage => 'Danh sách chưa tải đủ nên có thể vẫn còn bài quá hạn chưa hiển thị.';
 
   @override
-  String get parentHomeworkEmptyFilterMessage =>
-      'Hiện không có bài tập nào phù hợp với bộ lọc đã chọn.';
+  String get parentHomeworkEmptyFilterMessage => 'Hiện không có bài tập nào phù hợp với bộ lọc đã chọn.';
 
   @override
   String parentHomeworkShowingOf(int loaded, int total) {
@@ -2736,26 +2640,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentHomeworkListLoadFailed => 'Không tải được danh sách bài tập';
 
   @override
-  String get parentHomeworkListLoadFailedMessage =>
-      'Vui lòng kiểm tra kết nối hoặc quyền xem của phụ huynh rồi thử lại.';
+  String get parentHomeworkListLoadFailedMessage => 'Vui lòng kiểm tra kết nối hoặc quyền xem của phụ huynh rồi thử lại.';
 
   @override
   String get parentDetails => 'Chi tiết';
 
   @override
-  String get parentProgressTimeout =>
-      'Kết nối quá thời gian. Vui lòng thử lại.';
+  String get parentProgressTimeout => 'Kết nối quá thời gian. Vui lòng thử lại.';
 
   @override
-  String get parentProgressForbidden =>
-      'Bạn chưa được cấp quyền xem tiến độ học tập của con.';
+  String get parentProgressForbidden => 'Bạn chưa được cấp quyền xem tiến độ học tập của con.';
 
   @override
   String get parentProgressChildNotFound => 'Không tìm thấy thông tin của con.';
 
   @override
-  String get parentProgressLoadFailed =>
-      'Không thể tải tiến độ học tập. Vui lòng thử lại.';
+  String get parentProgressLoadFailed => 'Không thể tải tiến độ học tập. Vui lòng thử lại.';
 
   @override
   String get parentProgressLoadFailedTitle => 'Không tải được tiến độ';
@@ -2764,15 +2664,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentProgressNoChildTitle => 'Chưa có con được liên kết';
 
   @override
-  String get parentProgressNoChildMessage =>
-      'Liên kết tài khoản của con để theo dõi tiến độ học tập.';
+  String get parentProgressNoChildMessage => 'Liên kết tài khoản của con để theo dõi tiến độ học tập.';
 
   @override
   String get parentProgressNoData => 'Chưa có dữ liệu tiến độ';
 
   @override
-  String get parentProgressNoDataMessage =>
-      'Hệ thống chưa có dữ liệu tiến độ cho con.';
+  String get parentProgressNoDataMessage => 'Hệ thống chưa có dữ liệu tiến độ cho con.';
 
   @override
   String parentProgressShowingCourses(int loaded, int total) {
@@ -2801,15 +2699,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentPreviewDataDefault =>
-      'DỮ LIỆU DEMO — số liệu chỉ để xem thử, không phải kết quả học tập thật.';
+  String get parentPreviewDataDefault => 'DỮ LIỆU DEMO — số liệu chỉ để xem thử, không phải kết quả học tập thật.';
 
   @override
   String get parentPaymentSimulate => 'Mô phỏng thanh toán';
 
   @override
-  String get parentPaymentCheckoutDemoBanner =>
-      'DEMO — thanh toán chỉ mô phỏng, không tạo giao dịch thật.';
+  String get parentPaymentCheckoutDemoBanner => 'DEMO — thanh toán chỉ mô phỏng, không tạo giao dịch thật.';
 
   @override
   String get parentPaymentUnavailable => 'Thanh toán trực tuyến chưa khả dụng.';
@@ -2824,8 +2720,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentPaymentVietQrDemo => 'VietQR mô phỏng';
 
   @override
-  String get parentPaymentHistoryDemoBanner =>
-      'DỮ LIỆU DEMO — giao dịch chỉ để xem thử, không phải thanh toán thật.';
+  String get parentPaymentHistoryDemoBanner => 'DỮ LIỆU DEMO — giao dịch chỉ để xem thử, không phải thanh toán thật.';
 
   @override
   String parentPaymentHistoryEmptyForChild(String name, String year) {
@@ -2846,22 +2741,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentPaymentInvoiceCodeCopyFailed =>
-      'Không sao chép được mã hóa đơn.';
+  String get parentPaymentInvoiceCodeCopyFailed => 'Không sao chép được mã hóa đơn.';
 
   @override
   String get parentPaymentSupportTitle => 'Hỗ trợ Thu học phí & Kế toán';
 
   @override
-  String get parentPaymentSupportMessage =>
-      'Phụ huynh vui lòng liên hệ phòng Tài chính - Kế toán theo các kênh sau:';
+  String get parentPaymentSupportMessage => 'Phụ huynh vui lòng liên hệ phòng Tài chính - Kế toán theo các kênh sau:';
 
   @override
   String get parentPaymentAccountingHotline => 'Hotline Kế toán';
 
   @override
-  String get parentPaymentAccountingHotlineHours =>
-      '1900 6868 (Phím 2) — 08:00 - 18:00';
+  String get parentPaymentAccountingHotlineHours => '1900 6868 (Phím 2) — 08:00 - 18:00';
 
   @override
   String get parentPaymentModeOffline => 'Đang chế độ: Ngoại tuyến (Offline)';
@@ -2873,8 +2765,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentPaymentShareTuition => 'Chia sẻ thông tin học phí';
 
   @override
-  String get parentPaymentInvoiceDemoBanner =>
-      'DỮ LIỆU DEMO — hóa đơn chỉ để xem thử, không phải khoản thu thật.';
+  String get parentPaymentInvoiceDemoBanner => 'DỮ LIỆU DEMO — hóa đơn chỉ để xem thử, không phải khoản thu thật.';
 
   @override
   String get parentPaymentReceipt => 'Biên lai';
@@ -2889,22 +2780,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentPaymentLoadFailed => 'Không tải được dữ liệu học phí.';
 
   @override
-  String get parentPaymentUnavailableMessage =>
-      'Ứng dụng chưa hỗ trợ tra cứu và thanh toán học phí. Vui lòng liên hệ nhà trường để biết tình trạng học phí của con.';
+  String get parentPaymentUnavailableMessage => 'Ứng dụng chưa hỗ trợ tra cứu và thanh toán học phí. Vui lòng liên hệ nhà trường để biết tình trạng học phí của con.';
 
   @override
   String get parentPaymentPayUnavailable => 'Thanh toán (chưa khả dụng)';
 
   @override
-  String get parentPaymentDemoBanner =>
-      'DỮ LIỆU DEMO — hóa đơn và giao dịch chỉ để xem thử, không phải học phí thật.';
+  String get parentPaymentDemoBanner => 'DỮ LIỆU DEMO — hóa đơn và giao dịch chỉ để xem thử, không phải học phí thật.';
 
   @override
   String get parentPaymentViewEReceipt => 'Xem biên lai điện tử (PDF)';
 
   @override
-  String get parentPaymentResultDemoBanner =>
-      'KẾT QUẢ DEMO — không có giao dịch thật, không có tiền được ghi nhận.';
+  String get parentPaymentResultDemoBanner => 'KẾT QUẢ DEMO — không có giao dịch thật, không có tiền được ghi nhận.';
 
   @override
   String get parentCopied => 'Đã sao chép.';
@@ -2921,12 +2809,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentReminderCopied =>
-      'Đã sao chép lời nhắn! Phụ huynh có thể dán vào Zalo/SMS để gửi cho con.';
+  String get parentReminderCopied => 'Đã sao chép lời nhắn! Phụ huynh có thể dán vào Zalo/SMS để gửi cho con.';
 
   @override
-  String get parentReminderCopyFailed =>
-      'Không sao chép được lời nhắn, vui lòng thử lại.';
+  String get parentReminderCopyFailed => 'Không sao chép được lời nhắn, vui lòng thử lại.';
 
   @override
   String get parentSendNotice => 'Gửi thông báo';
@@ -2938,14 +2824,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentSendReview => 'Gửi đánh giá';
 
   @override
-  String parentSessionShareSummary(
-    String name,
-    String subject,
-    String time,
-    String date,
-    String room,
-    String teacher,
-  ) {
+  String parentSessionShareSummary(String name, String subject, String time, String date, String room, String teacher) {
     return 'Lịch học của $name:\n• Môn: $subject\n• Giờ: $time ngày $date\n• Phòng: $room\n• Giáo viên: $teacher';
   }
 
@@ -2962,8 +2841,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentSummaryCopied => 'Đã sao chép tóm tắt vào bộ nhớ tạm.';
 
   @override
-  String get parentSummaryCopyFailed =>
-      'Không sao chép được tóm tắt, vui lòng thử lại.';
+  String get parentSummaryCopyFailed => 'Không sao chép được tóm tắt, vui lòng thử lại.';
 
   @override
   String get parentAddToCalendar => 'Thêm vào lịch';
@@ -3034,20 +2912,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAttachmentsEmpty => 'Chưa có tài liệu';
 
   @override
-  String get studentAttachmentsLocked =>
-      'Hãy hoàn thành bài học bắt buộc hoặc ghi danh để xem tài liệu.';
+  String get studentAttachmentsLocked => 'Hãy hoàn thành bài học bắt buộc hoặc ghi danh để xem tài liệu.';
 
   @override
-  String get studentAttachmentsForbidden =>
-      'Bạn không có quyền xem tài liệu này.';
+  String get studentAttachmentsForbidden => 'Bạn không có quyền xem tài liệu này.';
 
   @override
-  String get studentAttachmentsUnavailable =>
-      'Tài liệu chưa khả dụng. Vui lòng thử lại sau.';
+  String get studentAttachmentsUnavailable => 'Tài liệu chưa khả dụng. Vui lòng thử lại sau.';
 
   @override
-  String get studentAttachmentsOpenFailed =>
-      'Không mở được tệp. Hãy tải lại danh sách và thử lại.';
+  String get studentAttachmentsOpenFailed => 'Không mở được tệp. Hãy tải lại danh sách và thử lại.';
 
   @override
   String get studentAttachmentsOpen => 'Mở tài liệu';
@@ -3056,20 +2930,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAttachmentsRefresh => 'Tải lại tài liệu';
 
   @override
-  String get studentCertificateNotEligible =>
-      'Hãy hoàn thành khóa học trước khi nhận chứng chỉ.';
+  String get studentCertificateNotEligible => 'Hãy hoàn thành khóa học trước khi nhận chứng chỉ.';
 
   @override
-  String get studentCertificateEnrollmentMissing =>
-      'Không tìm thấy ghi danh hợp lệ để cấp chứng chỉ.';
+  String get studentCertificateEnrollmentMissing => 'Không tìm thấy ghi danh hợp lệ để cấp chứng chỉ.';
 
   @override
-  String get parentApiForbidden =>
-      'Bạn chưa được cấp quyền xem thông tin này của con.';
+  String get parentApiForbidden => 'Bạn chưa được cấp quyền xem thông tin này của con.';
 
   @override
-  String get parentApiNotLinked =>
-      'Tài khoản chưa liên kết (hoặc liên kết chưa kích hoạt) với con này.';
+  String get parentApiNotLinked => 'Tài khoản chưa liên kết (hoặc liên kết chưa kích hoạt) với con này.';
 
   @override
   String get parentApiLoadFailed => 'Không tải được dữ liệu. Vui lòng thử lại.';
@@ -3097,8 +2967,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentClassNotFound => 'Không tìm thấy lớp học';
 
   @override
-  String get parentClassNotFoundMessage =>
-      'Lớp này không thuộc về con hoặc không còn khả dụng.';
+  String get parentClassNotFoundMessage => 'Lớp này không thuộc về con hoặc không còn khả dụng.';
 
   @override
   String get parentClassNoTeacher => 'Chưa có giáo viên phụ trách';
@@ -3208,8 +3077,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsRuleBased =>
-      'Số liệu tính theo luật từ điểm, bài nộp và điểm danh (không dùng AI).';
+  String get parentInsightsRuleBased => 'Số liệu tính theo luật từ điểm, bài nộp và điểm danh (không dùng AI).';
 
   @override
   String parentRecommendedLessons(int count) {
@@ -3280,8 +3148,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLessonFinish => 'Hoàn thành';
 
   @override
-  String get studentCourseShareUnavailable =>
-      'Chia sẻ khóa học chưa khả dụng trên ứng dụng';
+  String get studentCourseShareUnavailable => 'Chia sẻ khóa học chưa khả dụng trên ứng dụng';
 
   @override
   String get settingsLanguageEnglish => 'English';
@@ -3360,12 +3227,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAssignmentGradedMessage => 'Giáo viên đã chấm bài này.';
 
   @override
-  String get studentAssignmentSubmitOnWeb =>
-      'Bài tập này nộp trên web 40Study. Ứng dụng chưa hỗ trợ nộp bài.';
+  String get studentAssignmentSubmitOnWeb => 'Bài tập này nộp trên web 40Study. Ứng dụng chưa hỗ trợ nộp bài.';
 
   @override
-  String get studentAssignmentLateAllowed =>
-      'Đã quá hạn nhưng vẫn được nộp muộn.';
+  String get studentAssignmentLateAllowed => 'Đã quá hạn nhưng vẫn được nộp muộn.';
 
   @override
   String get studentAssignmentLateClosed => 'Đã quá hạn nộp.';
@@ -3398,8 +3263,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAssignmentsEmptyHomeTitle => 'Không còn bài tập tồn đọng';
 
   @override
-  String get studentAssignmentsEmptyHomeMessage =>
-      'Tuyệt vời! Bạn đã hoàn thành tất cả nhiệm vụ được giao.';
+  String get studentAssignmentsEmptyHomeMessage => 'Tuyệt vời! Bạn đã hoàn thành tất cả nhiệm vụ được giao.';
 
   @override
   String get studentAssignmentsLoadFailed => 'Không tải được bài tập';
@@ -3494,8 +3358,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGradesTitle => 'Điểm của tôi';
 
   @override
-  String get studentGradesEmpty =>
-      'Chưa có điểm. Điểm sẽ hiện sau khi giảng viên chấm bài.';
+  String get studentGradesEmpty => 'Chưa có điểm. Điểm sẽ hiện sau khi giảng viên chấm bài.';
 
   @override
   String get studentGradesNoData => 'Chưa có dữ liệu';
@@ -3645,8 +3508,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentAchievementLevelProgressComplete =>
-      'Đã hoàn thành mốc mục tiêu của cấp độ hiện tại!';
+  String get studentAchievementLevelProgressComplete => 'Đã hoàn thành mốc mục tiêu của cấp độ hiện tại!';
 
   @override
   String studentAchievementXpValue(String xp) {
@@ -3724,8 +3586,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCertificateSectionIssued => 'Chứng chỉ đã cấp';
 
   @override
-  String get studentCertificateEmptyCategory =>
-      'Chưa có chứng chỉ nào trong danh mục này';
+  String get studentCertificateEmptyCategory => 'Chưa có chứng chỉ nào trong danh mục này';
 
   @override
   String get studentCertificateCourseFallback => 'Khóa học';
@@ -3742,8 +3603,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCertificateHeroTitle => 'Chứng chỉ & Văn bằng';
 
   @override
-  String get studentCertificateHeroVerifyNote =>
-      'Mỗi chứng chỉ có mã số để tra cứu xác thực';
+  String get studentCertificateHeroVerifyNote => 'Mỗi chứng chỉ có mã số để tra cứu xác thực';
 
   @override
   String get studentCertificateCardTag => 'CHỨNG CHỈ HOÀN THÀNH';
@@ -3774,8 +3634,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentInstructorProfileHidden =>
-      'Giảng viên đã ẩn thông tin cá nhân. Bạn vẫn có thể xem các khoá học của họ.';
+  String get studentInstructorProfileHidden => 'Giảng viên đã ẩn thông tin cá nhân. Bạn vẫn có thể xem các khoá học của họ.';
 
   @override
   String get studentInstructorStatCourses => 'Khoá học';
@@ -3824,8 +3683,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentInstructorSeeAll => 'Xem tất cả';
 
   @override
-  String get studentInstructorNoCourses =>
-      'Giảng viên này chưa có khoá học nào được xuất bản.';
+  String get studentInstructorNoCourses => 'Giảng viên này chưa có khoá học nào được xuất bản.';
 
   @override
   String get studentInstructorLoadFailed => 'Không tải được hồ sơ giảng viên';
@@ -3882,8 +3740,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentInstructorReviewsTitle => 'Đánh giá từ học viên';
 
   @override
-  String get studentInstructorReviewsNoData =>
-      'Chưa có dữ liệu. Đánh giá được hiển thị trong trang của từng khoá học.';
+  String get studentInstructorReviewsNoData => 'Chưa có dữ liệu. Đánh giá được hiển thị trong trang của từng khoá học.';
 
   @override
   String studentInstructorReviewCount(int count) {
@@ -3916,8 +3773,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentNotesEmptyTitle => 'Chưa có ghi chú nào';
 
   @override
-  String get studentNotesEmptyMessage =>
-      'Hãy ghi chép để nhớ những gì bạn đã học!';
+  String get studentNotesEmptyMessage => 'Hãy ghi chép để nhớ những gì bạn đã học!';
 
   @override
   String get studentNotesLoadFailed => 'Không tải được ghi chú.';
@@ -3947,19 +3803,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentNotesDeleteConfirmTitle => 'Xoá ghi chú này?';
 
   @override
-  String get studentNotesDeleteConfirmMessage =>
-      'Ghi chú này sẽ bị xoá vĩnh viễn.';
+  String get studentNotesDeleteConfirmMessage => 'Ghi chú này sẽ bị xoá vĩnh viễn.';
 
   @override
   String get studentNotesDeleteButton => 'Xoá';
 
   @override
-  String get studentNotesForbidden =>
-      'Bạn cần ghi danh khoá học để dùng ghi chú.';
+  String get studentNotesForbidden => 'Bạn cần ghi danh khoá học để dùng ghi chú.';
 
   @override
-  String get studentNotesSaveFailed =>
-      'Không lưu được ghi chú. Nội dung bạn gõ vẫn được giữ lại.';
+  String get studentNotesSaveFailed => 'Không lưu được ghi chú. Nội dung bạn gõ vẫn được giữ lại.';
 
   @override
   String get studentNotesDeleteFailed => 'Không xoá được ghi chú.';
@@ -4006,8 +3859,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentReviewYourReview => 'Đánh giá của bạn';
 
   @override
-  String get studentReviewCommentHint =>
-      'Chia sẻ cảm nhận của bạn về khoá học (không bắt buộc)';
+  String get studentReviewCommentHint => 'Chia sẻ cảm nhận của bạn về khoá học (không bắt buộc)';
 
   @override
   String get studentReviewSubmit => 'Gửi đánh giá';
@@ -4028,8 +3880,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentReviewDeleteConfirmTitle => 'Xoá đánh giá của bạn?';
 
   @override
-  String get studentReviewDeleteConfirmMessage =>
-      'Đánh giá của bạn sẽ bị gỡ khỏi khoá học.';
+  String get studentReviewDeleteConfirmMessage => 'Đánh giá của bạn sẽ bị gỡ khỏi khoá học.';
 
   @override
   String studentReviewStarLabel(int count) {
@@ -4057,23 +3908,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentReviewDeleted => 'Đã xoá đánh giá';
 
   @override
-  String get studentReviewNotEnrolled =>
-      'Chỉ học viên đã ghi danh (không phải giảng viên của khoá) mới đánh giá được.';
+  String get studentReviewNotEnrolled => 'Chỉ học viên đã ghi danh (không phải giảng viên của khoá) mới đánh giá được.';
 
   @override
-  String get studentReviewAlreadyReviewed =>
-      'Bạn đã đánh giá khoá học này rồi.';
+  String get studentReviewAlreadyReviewed => 'Bạn đã đánh giá khoá học này rồi.';
 
   @override
   String get studentReviewNotFound => 'Đánh giá này không còn tồn tại.';
 
   @override
-  String get studentReviewActionFailed =>
-      'Không thực hiện được. Vui lòng thử lại.';
+  String get studentReviewActionFailed => 'Không thực hiện được. Vui lòng thử lại.';
 
   @override
-  String get studentReviewEnrollToWrite =>
-      'Ghi danh khoá học để viết đánh giá.';
+  String get studentReviewEnrollToWrite => 'Ghi danh khoá học để viết đánh giá.';
 
   @override
   String get studentNotesVideoDemoBadge => 'VIDEO MẪU (DEMO)';
@@ -4172,8 +4019,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentVoucherUnavailable => 'Hiện chưa dùng được';
 
   @override
-  String get studentVoucherUsageNote =>
-      'Chưa có lịch sử sử dụng cá nhân. Máy chủ kiểm tra điều kiện sử dụng.';
+  String get studentVoucherUsageNote => 'Chưa có lịch sử sử dụng cá nhân. Máy chủ kiểm tra điều kiện sử dụng.';
 
   @override
   String studentVoucherDiscount(String amount) {
@@ -4203,8 +4049,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentVoucherCopied => 'Đã sao chép mã';
 
   @override
-  String get studentVoucherCopyFailed =>
-      'Chưa sao chép được. Hãy chọn mã để sao chép thủ công.';
+  String get studentVoucherCopyFailed => 'Chưa sao chép được. Hãy chọn mã để sao chép thủ công.';
 
   @override
   String get studentLeaderboardTitle => 'Bảng xếp hạng';
@@ -4228,12 +4073,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLeaderboardMyRank => 'Hạng của tôi';
 
   @override
-  String get studentLeaderboardUnranked =>
-      'Chưa có dữ liệu thứ hạng trong kỳ này.';
+  String get studentLeaderboardUnranked => 'Chưa có dữ liệu thứ hạng trong kỳ này.';
 
   @override
-  String get studentLeaderboardClassUnranked =>
-      'Chưa có thứ hạng của bạn trong 100 người đầu của lớp.';
+  String get studentLeaderboardClassUnranked => 'Chưa có thứ hạng của bạn trong 100 người đầu của lớp.';
 
   @override
   String get studentLeaderboardEmpty => 'Chưa có học viên trên bảng xếp hạng.';
@@ -4251,8 +4094,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLeaderboardMyRankError => 'Không tải được hạng của bạn.';
 
   @override
-  String get studentLeaderboardUnavailable =>
-      'Bảng xếp hạng không còn khả dụng hoặc bạn không có quyền xem.';
+  String get studentLeaderboardUnavailable => 'Bảng xếp hạng không còn khả dụng hoặc bạn không có quyền xem.';
 
   @override
   String studentLeaderboardPoints(int points) {
@@ -4328,8 +4170,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCertVerifyValid => 'Chứng chỉ hợp lệ';
 
   @override
-  String get studentCertVerifyInvalid =>
-      'Chứng chỉ không hợp lệ hoặc không tìm thấy.';
+  String get studentCertVerifyInvalid => 'Chứng chỉ không hợp lệ hoặc không tìm thấy.';
 
   @override
   String get studentCertVerifyRevoked => 'Chứng chỉ này đã bị thu hồi.';
@@ -4379,8 +4220,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentDiscussionForumEmpty => 'Chưa có bài viết nào.';
 
   @override
-  String get studentDiscussionLessonEmpty =>
-      'Chưa có câu hỏi nào cho bài này. Hãy đặt câu hỏi đầu tiên!';
+  String get studentDiscussionLessonEmpty => 'Chưa có câu hỏi nào cho bài này. Hãy đặt câu hỏi đầu tiên!';
 
   @override
   String get studentDiscussionNewPost => 'Tạo bài viết';
@@ -4417,8 +4257,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentDiscussionPosted => 'Đã đăng';
 
   @override
-  String get studentDiscussionSubmitFailed =>
-      'Chưa đăng được. Vui lòng thử lại.';
+  String get studentDiscussionSubmitFailed => 'Chưa đăng được. Vui lòng thử lại.';
 
   @override
   String studentDiscussionReplyCount(int count) {
@@ -4449,8 +4288,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentDiscussionCommentSend => 'Gửi bình luận';
 
   @override
-  String get studentDiscussionCommentFailed =>
-      'Chưa gửi được bình luận. Vui lòng thử lại.';
+  String get studentDiscussionCommentFailed => 'Chưa gửi được bình luận. Vui lòng thử lại.';
 
   @override
   String get studentDiscussionDelete => 'Xoá';
@@ -4459,8 +4297,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentDiscussionDeletePostTitle => 'Xoá bài viết này?';
 
   @override
-  String get studentDiscussionDeletePostMessage =>
-      'Bài viết và các bình luận sẽ bị xoá. Không thể hoàn tác.';
+  String get studentDiscussionDeletePostMessage => 'Bài viết và các bình luận sẽ bị xoá. Không thể hoàn tác.';
 
   @override
   String get studentDiscussionDeleteCommentTitle => 'Xoá bình luận này?';
@@ -4472,16 +4309,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentDiscussionDeleted => 'Đã xoá';
 
   @override
-  String get studentDiscussionForbidden =>
-      'Bạn không có quyền thực hiện thao tác này.';
+  String get studentDiscussionForbidden => 'Bạn không có quyền thực hiện thao tác này.';
 
   @override
-  String get studentDiscussionNotEnrolled =>
-      'Bạn cần đăng ký khoá học để xem và đặt câu hỏi.';
+  String get studentDiscussionNotEnrolled => 'Bạn cần đăng ký khoá học để xem và đặt câu hỏi.';
 
   @override
-  String get studentDiscussionNotFound =>
-      'Bài viết không tồn tại hoặc đã bị gỡ.';
+  String get studentDiscussionNotFound => 'Bài viết không tồn tại hoặc đã bị gỡ.';
 
   @override
   String get studentDiscussionLessonNotFound => 'Không tìm thấy bài học.';
@@ -4493,19 +4327,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentDiscussionLoadMoreFailed => 'Không tải thêm được.';
 
   @override
-  String get studentDiscussionActionFailed =>
-      'Chưa cập nhật được. Vui lòng thử lại.';
+  String get studentDiscussionActionFailed => 'Chưa cập nhật được. Vui lòng thử lại.';
 
   @override
-  String get studentDiscussionRefreshFailed =>
-      'Không làm mới được, đang hiển thị dữ liệu cũ.';
+  String get studentDiscussionRefreshFailed => 'Không làm mới được, đang hiển thị dữ liệu cũ.';
 
   @override
   String get studentDiscussionOpenDetail => 'Xem thảo luận';
 
   @override
-  String get studentCoinsPending =>
-      'Lần đổi quà trước đang xử lý. Hãy thử lại sau ít phút.';
+  String get studentCoinsPending => 'Lần đổi quà trước đang xử lý. Hãy thử lại sau ít phút.';
 
   @override
   String get studentLiveRoomTitle => 'Lớp học trực tiếp';
@@ -4526,8 +4357,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLiveReconnectButton => 'Kết nối lại';
 
   @override
-  String get studentLiveWaitingTeacher =>
-      'Giáo viên chưa bật camera hoặc chia sẻ màn hình.';
+  String get studentLiveWaitingTeacher => 'Giáo viên chưa bật camera hoặc chia sẻ màn hình.';
 
   @override
   String get studentLiveAudioActive => 'Đang phát âm thanh của giáo viên';
@@ -4538,8 +4368,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentLiveViewOnlyHint =>
-      'Bạn đang xem và nghe. Micro và camera của bạn luôn tắt.';
+  String get studentLiveViewOnlyHint => 'Bạn đang xem và nghe. Micro và camera của bạn luôn tắt.';
 
   @override
   String studentLiveParticipantCount(int count) {
@@ -4553,38 +4382,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLiveBackButton => 'Quay lại';
 
   @override
-  String get studentLiveErrorNotStarted =>
-      'Buổi học chưa bắt đầu. Vui lòng quay lại khi giáo viên bắt đầu buổi học.';
+  String get studentLiveErrorNotStarted => 'Buổi học chưa bắt đầu. Vui lòng quay lại khi giáo viên bắt đầu buổi học.';
 
   @override
   String get studentLiveErrorEnded => 'Buổi học đã kết thúc.';
 
   @override
-  String get studentLiveErrorNotMember =>
-      'Bạn không thuộc lớp của buổi học này.';
+  String get studentLiveErrorNotMember => 'Bạn không thuộc lớp của buổi học này.';
 
   @override
-  String get studentLiveErrorKicked =>
-      'Giáo viên đã mời bạn ra khỏi buổi học này.';
+  String get studentLiveErrorKicked => 'Giáo viên đã mời bạn ra khỏi buổi học này.';
 
   @override
-  String get studentLiveErrorFull =>
-      'Phòng học đã đủ người. Vui lòng thử lại sau.';
+  String get studentLiveErrorFull => 'Phòng học đã đủ người. Vui lòng thử lại sau.';
 
   @override
   String get studentLiveErrorNotFound => 'Không tìm thấy buổi học.';
 
   @override
-  String get studentLiveErrorUnavailable =>
-      'Dịch vụ học trực tuyến hiện chưa sẵn sàng. Vui lòng thử lại sau.';
+  String get studentLiveErrorUnavailable => 'Dịch vụ học trực tuyến hiện chưa sẵn sàng. Vui lòng thử lại sau.';
 
   @override
-  String get studentLiveErrorConnectFailed =>
-      'Không kết nối được phòng học. Kiểm tra mạng rồi thử lại.';
+  String get studentLiveErrorConnectFailed => 'Không kết nối được phòng học. Kiểm tra mạng rồi thử lại.';
 
   @override
-  String get studentLiveErrorDuplicate =>
-      'Bạn đã vào buổi học này trên thiết bị khác.';
+  String get studentLiveErrorDuplicate => 'Bạn đã vào buổi học này trên thiết bị khác.';
 
   @override
   String get studentLiveJoinButton => 'Vào lớp trực tiếp';
@@ -4726,8 +4548,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentContestCodingOnWeb =>
-      'Cuộc thi lập trình làm trên web 40Study.';
+  String get studentContestCodingOnWeb => 'Cuộc thi lập trình làm trên web 40Study.';
 
   @override
   String get studentContestJoin => 'Đăng ký tham gia';
@@ -4753,12 +4574,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentContestRegisteredMissed =>
-      'Bạn đã đăng ký nhưng không làm bài trong thời gian thi.';
+  String get studentContestRegisteredMissed => 'Bạn đã đăng ký nhưng không làm bài trong thời gian thi.';
 
   @override
-  String get studentContestExpiredInfo =>
-      'Bạn đã hết giờ, bài không được tính.';
+  String get studentContestExpiredInfo => 'Bạn đã hết giờ, bài không được tính.';
 
   @override
   String get studentContestBlockLogin => 'Đăng nhập để tham gia cuộc thi.';
@@ -4767,12 +4586,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestBlockRole => 'Chỉ học viên được tham gia cuộc thi.';
 
   @override
-  String get studentContestBlockOwner =>
-      'Bạn là người tạo cuộc thi này nên không thể tham gia.';
+  String get studentContestBlockOwner => 'Bạn là người tạo cuộc thi này nên không thể tham gia.';
 
   @override
-  String get studentContestBlockCourse =>
-      'Cuộc thi chỉ dành cho học viên của khoá học liên kết.';
+  String get studentContestBlockCourse => 'Cuộc thi chỉ dành cho học viên của khoá học liên kết.';
 
   @override
   String get studentContestBlockFull => 'Cuộc thi đã đủ số người tham gia.';
@@ -4781,8 +4598,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestBlockClosed => 'Cuộc thi đã đóng đăng ký.';
 
   @override
-  String get studentContestBlockUnknown =>
-      'Hiện chưa thể tham gia cuộc thi này.';
+  String get studentContestBlockUnknown => 'Hiện chưa thể tham gia cuộc thi này.';
 
   @override
   String studentContestJoinFailed(String reason) {
@@ -4793,8 +4609,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestNotFound => 'Không tìm thấy cuộc thi.';
 
   @override
-  String get studentContestErrorNotActive =>
-      'Cuộc thi không trong thời gian làm bài.';
+  String get studentContestErrorNotActive => 'Cuộc thi không trong thời gian làm bài.';
 
   @override
   String get studentContestErrorNotJoined => 'Bạn chưa đăng ký cuộc thi này.';
@@ -4806,15 +4621,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestErrorDeadline => 'Đã hết thời gian làm bài.';
 
   @override
-  String get studentContestErrorRateLimited =>
-      'Thao tác quá nhanh, vui lòng đợi một lát.';
+  String get studentContestErrorRateLimited => 'Thao tác quá nhanh, vui lòng đợi một lát.';
 
   @override
   String get studentContestReadyTitle => 'Sẵn sàng làm bài?';
 
   @override
-  String get studentContestReadyBody =>
-      'Đồng hồ chạy khi bạn bấm Bắt đầu và tính theo giờ máy chủ. Hết giờ bài tự nộp. Mỗi thí sinh chỉ nộp một lần.';
+  String get studentContestReadyBody => 'Đồng hồ chạy khi bạn bấm Bắt đầu và tính theo giờ máy chủ. Hết giờ bài tự nộp. Mỗi thí sinh chỉ nộp một lần.';
 
   @override
   String get studentContestPreparing => 'Đang chuẩn bị đề thi…';
@@ -4859,8 +4672,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestTimeUp => 'Hết giờ. Đang tự nộp bài…';
 
   @override
-  String get studentContestTimeUpRetry =>
-      'Hết giờ. Hãy nộp lại ngay trước khi hết thời gian ân hạn.';
+  String get studentContestTimeUpRetry => 'Hết giờ. Hãy nộp lại ngay trước khi hết thời gian ân hạn.';
 
   @override
   String studentContestQuestionLabel(int index) {
@@ -4885,8 +4697,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestHintFill => 'Điền câu trả lời';
 
   @override
-  String get studentContestHintUnsupported =>
-      'Loại câu hỏi này chưa hỗ trợ trên app, sẽ để trống.';
+  String get studentContestHintUnsupported => 'Loại câu hỏi này chưa hỗ trợ trên app, sẽ để trống.';
 
   @override
   String get studentContestNoQuestions => 'Đề thi chưa có câu hỏi.';
@@ -4898,8 +4709,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestLeaveTitle => 'Rời màn làm bài?';
 
   @override
-  String get studentContestLeaveBody =>
-      'Đồng hồ vẫn chạy ở máy chủ. Bạn có thể quay lại khi còn giờ.';
+  String get studentContestLeaveBody => 'Đồng hồ vẫn chạy ở máy chủ. Bạn có thể quay lại khi còn giờ.';
 
   @override
   String get studentContestLeave => 'Rời đi';
@@ -4908,8 +4718,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestSubmittedTitle => 'Đã nộp bài';
 
   @override
-  String get studentContestAutoSubmittedTitle =>
-      'Hết giờ, hệ thống đã tự nộp bài';
+  String get studentContestAutoSubmittedTitle => 'Hết giờ, hệ thống đã tự nộp bài';
 
   @override
   String studentContestServerScore(String score, String total) {
@@ -4917,8 +4726,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentContestAlreadySubmittedBody =>
-      'Mỗi thí sinh chỉ nộp một lần.';
+  String get studentContestAlreadySubmittedBody => 'Mỗi thí sinh chỉ nộp một lần.';
 
   @override
   String get studentContestExpiredTitle => 'Đã hết giờ làm bài';
@@ -4969,12 +4777,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentContestNoAwardFinalized =>
-      'Kết quả đã chốt. Lần này bạn chưa đạt giải.';
+  String get studentContestNoAwardFinalized => 'Kết quả đã chốt. Lần này bạn chưa đạt giải.';
 
   @override
-  String get studentContestAwardPending =>
-      'Hạng và giải thưởng có sau khi chốt kết quả.';
+  String get studentContestAwardPending => 'Hạng và giải thưởng có sau khi chốt kết quả.';
 
   @override
   String get studentContestReviewTitle => 'Đáp án và giải thích';
@@ -4985,8 +4791,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentContestAnswersPending =>
-      'Đáp án công bố sau khi cuộc thi kết thúc.';
+  String get studentContestAnswersPending => 'Đáp án công bố sau khi cuộc thi kết thúc.';
 
   @override
   String studentContestReviewYourAnswer(String answer) {
@@ -5022,12 +4827,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestLeaderboardTitle => 'Bảng xếp hạng';
 
   @override
-  String get studentContestLeaderboardEmpty =>
-      'Chưa có thí sinh nào được xếp hạng';
+  String get studentContestLeaderboardEmpty => 'Chưa có thí sinh nào được xếp hạng';
 
   @override
-  String get studentContestLeaderboardHidden =>
-      'Bảng xếp hạng hiển thị sau khi cuộc thi kết thúc.';
+  String get studentContestLeaderboardHidden => 'Bảng xếp hạng hiển thị sau khi cuộc thi kết thúc.';
 
   @override
   String get studentContestLeaderboardLive => 'Xếp hạng tạm thời, chưa chốt';
@@ -5036,8 +4839,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestLeaderboardFinal => 'Xếp hạng chính thức';
 
   @override
-  String get studentContestLeaderboardLoadFailed =>
-      'Không tải được bảng xếp hạng';
+  String get studentContestLeaderboardLoadFailed => 'Không tải được bảng xếp hạng';
 
   @override
   String get studentContestYou => 'Bạn';
@@ -5046,15 +4848,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentContestCertificateTitle => 'Chứng nhận cuộc thi';
 
   @override
-  String get studentContestCertificateNone =>
-      'Bạn không có chứng nhận cho cuộc thi này.';
+  String get studentContestCertificateNone => 'Bạn không có chứng nhận cho cuộc thi này.';
 
   @override
   String get studentContestCertificateLoadFailed => 'Không tải được chứng nhận';
 
   @override
-  String get studentContestCertificateAwarded =>
-      'được trao chứng nhận tại cuộc thi';
+  String get studentContestCertificateAwarded => 'được trao chứng nhận tại cuộc thi';
 
   @override
   String studentContestCertificateRank(int rank) {
@@ -5156,8 +4956,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLearningLoadError => 'Không thể tải nội dung học tập';
 
   @override
-  String get studentLearningRefreshFailed =>
-      'Không thể làm mới. Đang hiển thị dữ liệu đã tải trước đó.';
+  String get studentLearningRefreshFailed => 'Không thể làm mới. Đang hiển thị dữ liệu đã tải trước đó.';
 
   @override
   String get studentLearningMyCourses => 'Khóa học của tôi';
@@ -5172,8 +4971,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLearningEmptyTitle => 'Bạn chưa tham gia khóa học nào';
 
   @override
-  String get studentLearningEmptyMessage =>
-      'Khám phá các khóa học phù hợp với bạn.';
+  String get studentLearningEmptyMessage => 'Khám phá các khóa học phù hợp với bạn.';
 
   @override
   String get studentLearningExploreCourses => 'Khám phá khóa học';
@@ -5182,12 +4980,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLearningEmptyAll => 'Không có khóa học nào.';
 
   @override
-  String get studentLearningEmptyInProgress =>
-      'Không có khóa học nào đang học.';
+  String get studentLearningEmptyInProgress => 'Không có khóa học nào đang học.';
 
   @override
-  String get studentLearningEmptyCompleted =>
-      'Bạn chưa hoàn thành khóa học nào.';
+  String get studentLearningEmptyCompleted => 'Bạn chưa hoàn thành khóa học nào.';
 
   @override
   String get studentLearningEmptyUpcoming => 'Không có khóa học nào sắp tới.';
@@ -5215,16 +5011,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get drawerCloseMenu => 'Đóng menu';
 
   @override
-  String get studentAchievementBadgesLoadFailed =>
-      'Không tải được huy hiệu. Vui lòng thử lại.';
+  String get studentAchievementBadgesLoadFailed => 'Không tải được huy hiệu. Vui lòng thử lại.';
 
   @override
-  String get authChangePasswordRevokeOthers =>
-      'Đăng xuất khỏi các thiết bị khác';
+  String get authChangePasswordRevokeOthers => 'Đăng xuất khỏi các thiết bị khác';
 
   @override
-  String get authChangePasswordRevokeOthersHint =>
-      'Tất cả các phiên đăng nhập khác sẽ bị đăng xuất';
+  String get authChangePasswordRevokeOthersHint => 'Tất cả các phiên đăng nhập khác sẽ bị đăng xuất';
 
   @override
   String get authEditProfileEmailVerified => 'Đã xác thực';
@@ -5249,8 +5042,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentW2CertificateLinkCopied =>
-      'Đã sao chép liên kết xác thực chứng chỉ';
+  String get studentW2CertificateLinkCopied => 'Đã sao chép liên kết xác thực chứng chỉ';
 
   @override
   String get studentW2CertificateCodeCopied => 'Đã sao chép mã chứng chỉ';
@@ -5328,8 +5120,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentW2AchievementLoadFailed => 'Không thể tải thành tích';
 
   @override
-  String get studentW2BadgeCategoryEmpty =>
-      'Chưa có huy hiệu nào trong danh mục này';
+  String get studentW2BadgeCategoryEmpty => 'Chưa có huy hiệu nào trong danh mục này';
 
   @override
   String get studentW2BadgeNoDescription => 'Chưa có mô tả';
@@ -5344,8 +5135,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentW2RecentBadgesEmptyTitle => 'Chưa mở khóa huy hiệu nào';
 
   @override
-  String get studentW2RecentBadgesEmptyHint =>
-      'Hoàn thành bài học để rinh về huy hiệu đầu tiên!';
+  String get studentW2RecentBadgesEmptyHint => 'Hoàn thành bài học để rinh về huy hiệu đầu tiên!';
 
   @override
   String get studentW2HallOfFameLabel => 'PHÒNG TRUYỀN THỐNG';
@@ -5424,8 +5214,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentFriendFilterHint => 'Tìm trong danh sách bạn';
 
   @override
-  String get studentFriendEmpty =>
-      'Bạn chưa có bạn bè nào. Hãy tìm và kết bạn với các bạn học.';
+  String get studentFriendEmpty => 'Bạn chưa có bạn bè nào. Hãy tìm và kết bạn với các bạn học.';
 
   @override
   String get studentFriendEmptyFiltered => 'Không có bạn nào khớp với từ khoá';
@@ -5440,12 +5229,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentFriendRequestsOutgoing => 'Đã gửi';
 
   @override
-  String get studentFriendRequestsIncomingEmpty =>
-      'Chưa có lời mời kết bạn nào';
+  String get studentFriendRequestsIncomingEmpty => 'Chưa có lời mời kết bạn nào';
 
   @override
-  String get studentFriendRequestsOutgoingEmpty =>
-      'Không có lời mời nào đang chờ phản hồi';
+  String get studentFriendRequestsOutgoingEmpty => 'Không có lời mời nào đang chờ phản hồi';
 
   @override
   String get studentFriendBlockedEmpty => 'Bạn chưa chặn ai';
@@ -5523,22 +5310,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentFriendRefreshFailed => 'Không làm mới được.';
 
   @override
-  String get studentFriendErrorSelf =>
-      'Bạn không thể tự kết bạn với chính mình';
+  String get studentFriendErrorSelf => 'Bạn không thể tự kết bạn với chính mình';
 
   @override
   String get studentFriendErrorRole => 'Tính năng bạn bè chỉ dành cho học viên';
 
   @override
-  String get studentFriendErrorNotAllowed =>
-      'Bạn không thể gửi lời mời kết bạn cho người này';
+  String get studentFriendErrorNotAllowed => 'Bạn không thể gửi lời mời kết bạn cho người này';
 
   @override
   String get studentFriendErrorUserNotFound => 'Không tìm thấy người dùng';
 
   @override
-  String get studentFriendErrorRequestGone =>
-      'Lời mời này không còn chờ phản hồi';
+  String get studentFriendErrorRequestGone => 'Lời mời này không còn chờ phản hồi';
 
   @override
   String get studentFriendErrorNotFriends => 'Hai bạn chưa là bạn bè';
@@ -5547,28 +5331,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentFriendErrorAlreadyFriends => 'Hai bạn đã là bạn bè';
 
   @override
-  String get studentFriendErrorRequestExists =>
-      'Bạn đã gửi lời mời cho người này, đang chờ phản hồi';
+  String get studentFriendErrorRequestExists => 'Bạn đã gửi lời mời cho người này, đang chờ phản hồi';
 
   @override
-  String get studentFriendErrorCooldown =>
-      'Chưa thể gửi lời mời cho người này lúc này, vui lòng thử lại sau';
+  String get studentFriendErrorCooldown => 'Chưa thể gửi lời mời cho người này lúc này, vui lòng thử lại sau';
 
   @override
-  String get studentFriendErrorLimit =>
-      'Một trong hai bạn đã đạt số lượng bạn bè tối đa';
+  String get studentFriendErrorLimit => 'Một trong hai bạn đã đạt số lượng bạn bè tối đa';
 
   @override
-  String get studentFriendErrorDailyLimit =>
-      'Bạn đã gửi quá nhiều lời mời trong 24 giờ qua';
+  String get studentFriendErrorDailyLimit => 'Bạn đã gửi quá nhiều lời mời trong 24 giờ qua';
 
   @override
-  String get studentFriendErrorPendingLimit =>
-      'Bạn đang có quá nhiều lời mời chờ phản hồi';
+  String get studentFriendErrorPendingLimit => 'Bạn đang có quá nhiều lời mời chờ phản hồi';
 
   @override
-  String get studentFriendErrorRateLimited =>
-      'Bạn thao tác quá nhanh. Vui lòng đợi khoảng một phút rồi thử lại.';
+  String get studentFriendErrorRateLimited => 'Bạn thao tác quá nhanh. Vui lòng đợi khoảng một phút rồi thử lại.';
 
   @override
   String get studentW1ArticleImage => '[Hình ảnh]';
@@ -5588,8 +5366,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAiEmptyTitle => 'Hỏi trợ lý AI về bài học của bạn';
 
   @override
-  String get studentAiDisclaimer =>
-      'Câu trả lời do AI tạo, có thể chưa chính xác. Hãy kiểm tra lại thông tin quan trọng.';
+  String get studentAiDisclaimer => 'Câu trả lời do AI tạo, có thể chưa chính xác. Hãy kiểm tra lại thông tin quan trọng.';
 
   @override
   String get studentAiInputHint => 'Nhập câu hỏi…';
@@ -5623,12 +5400,10 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentAiRateLimitedNoTime =>
-      'Bạn gửi quá nhanh. Vui lòng thử lại sau ít phút.';
+  String get studentAiRateLimitedNoTime => 'Bạn gửi quá nhanh. Vui lòng thử lại sau ít phút.';
 
   @override
-  String get studentAiUnavailable =>
-      'Trợ lý AI tạm không khả dụng. Vui lòng thử lại sau.';
+  String get studentAiUnavailable => 'Trợ lý AI tạm không khả dụng. Vui lòng thử lại sau.';
 
   @override
   String get studentAiInterrupted => 'Câu trả lời bị gián đoạn.';
@@ -5779,19 +5554,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentMsgRetry => 'Gửi lại';
 
   @override
-  String get studentMsgBlocked =>
-      'Bạn không thể gửi tin nhắn trong cuộc trò chuyện này.';
+  String get studentMsgBlocked => 'Bạn không thể gửi tin nhắn trong cuộc trò chuyện này.';
 
   @override
   String get studentMsgActionFailed => 'Không thực hiện được.';
 
   @override
-  String get studentMsgNotFound =>
-      'Không tìm thấy cuộc trò chuyện hoặc bạn không còn là thành viên.';
+  String get studentMsgNotFound => 'Không tìm thấy cuộc trò chuyện hoặc bạn không còn là thành viên.';
 
   @override
-  String get studentMsgNotAllowed =>
-      'Bạn chỉ có thể nhắn tin với giảng viên khoá đang học, phụ huynh đã liên kết, bạn bè hoặc quản trị viên.';
+  String get studentMsgNotAllowed => 'Bạn chỉ có thể nhắn tin với giảng viên khoá đang học, phụ huynh đã liên kết, bạn bè hoặc quản trị viên.';
 
   @override
   String get studentMsgOnline => 'Đang hoạt động';
@@ -5866,8 +5638,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLiveWhiteboardError => 'Không tải được bảng trắng.';
 
   @override
-  String get studentLiveWhiteboardViewOnly =>
-      'Chỉ xem · Chụm hai ngón để phóng to';
+  String get studentLiveWhiteboardViewOnly => 'Chỉ xem · Chụm hai ngón để phóng to';
 
   @override
   String get studentLiveWhiteboardLocked => 'Giáo viên đã khoá bảng';
@@ -5883,8 +5654,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentLiveParticipantsRolesUnavailable =>
-      'Không tải được vai trò, chỉ hiển thị tên.';
+  String get studentLiveParticipantsRolesUnavailable => 'Không tải được vai trò, chỉ hiển thị tên.';
 
   @override
   String get studentLiveRoleTeacher => 'Giáo viên';
@@ -5908,8 +5678,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLiveEndedTitle => 'Buổi học đã kết thúc';
 
   @override
-  String get studentLiveEndedBody =>
-      'Cảm ơn bạn đã tham gia. Giáo viên đã kết thúc buổi học.';
+  String get studentLiveEndedBody => 'Cảm ơn bạn đã tham gia. Giáo viên đã kết thúc buổi học.';
 
   @override
   String get studentLiveKickedTitle => 'Bạn đã rời buổi học';
@@ -5979,8 +5748,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupPrivacyPrivateHint => 'Cần được duyệt để tham gia';
 
   @override
-  String get studentGroupPrivacySecretHint =>
-      'Chỉ người được mời mới thấy nhóm';
+  String get studentGroupPrivacySecretHint => 'Chỉ người được mời mới thấy nhóm';
 
   @override
   String get studentGroupTypeStudy => 'Nhóm học tập';
@@ -6052,8 +5820,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupLeaveTitle => 'Rời nhóm?';
 
   @override
-  String get studentGroupOwnerNote =>
-      'Bạn là trưởng nhóm. Trưởng nhóm không thể rời nhóm.';
+  String get studentGroupOwnerNote => 'Bạn là trưởng nhóm. Trưởng nhóm không thể rời nhóm.';
 
   @override
   String get studentGroupFullNote => 'Nhóm đã đủ thành viên';
@@ -6062,8 +5829,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupRequestTitle => 'Xin tham gia nhóm';
 
   @override
-  String get studentGroupRequestMessageHint =>
-      'Lời nhắn cho quản trị nhóm (không bắt buộc)';
+  String get studentGroupRequestMessageHint => 'Lời nhắn cho quản trị nhóm (không bắt buộc)';
 
   @override
   String get studentGroupRequestSend => 'Gửi yêu cầu';
@@ -6087,8 +5853,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupViewMembers => 'Xem thành viên';
 
   @override
-  String get studentGroupMembersHidden =>
-      'Chỉ thành viên mới xem được danh sách thành viên của nhóm riêng tư.';
+  String get studentGroupMembersHidden => 'Chỉ thành viên mới xem được danh sách thành viên của nhóm riêng tư.';
 
   @override
   String get studentGroupMembersEmpty => 'Nhóm chưa có thành viên';
@@ -6145,20 +5910,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupBannedToast => 'Đã cấm thành viên';
 
   @override
-  String get studentGroupNotFound =>
-      'Nhóm không tồn tại hoặc bạn không có quyền xem.';
+  String get studentGroupNotFound => 'Nhóm không tồn tại hoặc bạn không có quyền xem.';
 
   @override
-  String get studentGroupErrorForbidden =>
-      'Bạn không có quyền thực hiện thao tác này.';
+  String get studentGroupErrorForbidden => 'Bạn không có quyền thực hiện thao tác này.';
 
   @override
-  String get studentGroupErrorNotMember =>
-      'Bạn không còn là thành viên của nhóm.';
+  String get studentGroupErrorNotMember => 'Bạn không còn là thành viên của nhóm.';
 
   @override
-  String get studentGroupErrorAlreadyMember =>
-      'Bạn đã là thành viên của nhóm này.';
+  String get studentGroupErrorAlreadyMember => 'Bạn đã là thành viên của nhóm này.';
 
   @override
   String get studentGroupErrorBanned => 'Bạn đã bị cấm khỏi nhóm này.';
@@ -6167,8 +5928,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupErrorFull => 'Nhóm đã đủ thành viên.';
 
   @override
-  String get studentGroupErrorRequestExists =>
-      'Bạn đã gửi yêu cầu tham gia nhóm này, đang chờ duyệt.';
+  String get studentGroupErrorRequestExists => 'Bạn đã gửi yêu cầu tham gia nhóm này, đang chờ duyệt.';
 
   @override
   String get studentGroupErrorOwnerLeave => 'Trưởng nhóm không thể rời nhóm.';
@@ -6180,8 +5940,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupErrorMemberGone => 'Người này không còn trong nhóm.';
 
   @override
-  String get studentGroupErrorOwnerTarget =>
-      'Không thể thao tác với trưởng nhóm.';
+  String get studentGroupErrorOwnerTarget => 'Không thể thao tác với trưởng nhóm.';
 
   @override
   String studentGroupMemberCount(int count) {
@@ -6259,19 +6018,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLiveCameraTurnOff => 'Tắt camera';
 
   @override
-  String get studentLivePublishGranted =>
-      'Giáo viên đã cho phép. Bạn có thể bật mic.';
+  String get studentLivePublishGranted => 'Giáo viên đã cho phép. Bạn có thể bật mic.';
 
   @override
   String get studentLivePublishRevoked => 'Giáo viên đã tắt quyền phát.';
 
   @override
-  String get studentLivePublishOsDenied =>
-      'Ứng dụng chưa có quyền micro/camera. Hãy mở Cài đặt để cấp quyền.';
+  String get studentLivePublishOsDenied => 'Ứng dụng chưa có quyền micro/camera. Hãy mở Cài đặt để cấp quyền.';
 
   @override
-  String get studentLivePublishFailed =>
-      'Không bật được thiết bị. Vui lòng thử lại.';
+  String get studentLivePublishFailed => 'Không bật được thiết bị. Vui lòng thử lại.';
 
   @override
   String get studentLiveSelfPreview => 'Bạn';
@@ -6324,8 +6080,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupDeleteTitle => 'Xoá nhóm?';
 
   @override
-  String get studentGroupDeleteMessage =>
-      'Toàn bộ thành viên và cuộc trò chuyện của nhóm sẽ bị xoá vĩnh viễn. Thao tác này không hoàn tác được.';
+  String get studentGroupDeleteMessage => 'Toàn bộ thành viên và cuộc trò chuyện của nhóm sẽ bị xoá vĩnh viễn. Thao tác này không hoàn tác được.';
 
   @override
   String get studentGroupDeleteContinue => 'Tiếp tục';
@@ -6397,12 +6152,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupUnbannedToast => 'Đã bỏ cấm';
 
   @override
-  String get studentGroupErrorValidation =>
-      'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.';
+  String get studentGroupErrorValidation => 'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.';
 
   @override
-  String get studentGroupErrorInviteNotAllowed =>
-      'Bạn chỉ mời được người có quan hệ hợp lệ (bạn bè, học viên - giảng viên, phụ huynh - con).';
+  String get studentGroupErrorInviteNotAllowed => 'Bạn chỉ mời được người có quan hệ hợp lệ (bạn bè, học viên - giảng viên, phụ huynh - con).';
 
   @override
   String studentGroupNameError(int min, int max) {
@@ -6453,8 +6206,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP3AnalyticsTitle => 'Phân tích học tập';
 
   @override
-  String get parentP3AnalyticsEntrySubtitle =>
-      'Thời gian học và mức tập trung theo kỳ';
+  String get parentP3AnalyticsEntrySubtitle => 'Thời gian học và mức tập trung theo kỳ';
 
   @override
   String get parentP3StudyMinutesTitle => 'Thời gian học (phút)';
@@ -6482,28 +6234,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP3NoData => 'Chưa có dữ liệu';
 
   @override
-  String get parentP3NoFocusDataHint =>
-      'Số liệu sẽ hiện khi con học bài video trên hệ thống.';
+  String get parentP3NoFocusDataHint => 'Số liệu sẽ hiện khi con học bài video trên hệ thống.';
 
   @override
-  String get parentP3NoFocusScore =>
-      'Chưa có phiên học đủ dài trong kỳ này để tính mức tập trung.';
+  String get parentP3NoFocusScore => 'Chưa có phiên học đủ dài trong kỳ này để tính mức tập trung.';
 
   @override
-  String get parentP3FocusNote =>
-      'Điểm 0–100 tính tự động theo quy tắc từ hành vi khi xem bài video (thời gian xem, chuyển tab, ngừng thao tác).';
+  String get parentP3FocusNote => 'Điểm 0–100 tính tự động theo quy tắc từ hành vi khi xem bài video (thời gian xem, chuyển tab, ngừng thao tác).';
 
   @override
-  String get parentP3Unavailable =>
-      'Tính năng này tạm thời chưa khả dụng. Vui lòng thử lại sau.';
+  String get parentP3Unavailable => 'Tính năng này tạm thời chưa khả dụng. Vui lòng thử lại sau.';
 
   @override
-  String get parentP3RateLimited =>
-      'Bạn thao tác quá nhanh, vui lòng thử lại sau ít giây.';
+  String get parentP3RateLimited => 'Bạn thao tác quá nhanh, vui lòng thử lại sau ít giây.';
 
   @override
-  String get parentP3StaleData =>
-      'Không cập nhật được số liệu mới, đang hiển thị dữ liệu trước đó.';
+  String get parentP3StaleData => 'Không cập nhật được số liệu mới, đang hiển thị dữ liệu trước đó.';
 
   @override
   String get parentP3ByBucketTitle => 'CHI TIẾT THEO MỐC';
@@ -6518,8 +6264,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP3AiReportTitle => 'Báo cáo nhận xét';
 
   @override
-  String get parentP3AiReportEntrySubtitle =>
-      'Nhận xét tự động về chuyên cần, tập trung và tiến độ';
+  String get parentP3AiReportEntrySubtitle => 'Nhận xét tự động về chuyên cần, tập trung và tiến độ';
 
   @override
   String get parentP3AiReportRefresh => 'Làm mới';
@@ -6528,8 +6273,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP3AiReportGenerating => 'Đang tổng hợp báo cáo…';
 
   @override
-  String get parentP3AiReportUnavailable =>
-      'Chưa có báo cáo nhận xét cho kỳ này. Báo cáo được tạo khi con có đủ dữ liệu học tập.';
+  String get parentP3AiReportUnavailable => 'Chưa có báo cáo nhận xét cho kỳ này. Báo cáo được tạo khi con có đủ dữ liệu học tập.';
 
   @override
   String parentP3AiReportUpdatedAt(String time) {
@@ -6537,8 +6281,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentP3AiReportSourceRule =>
-      'Tổng hợp tự động theo quy tắc cố định từ điểm số, điểm danh và thời gian học của con. Giảng viên không viết tay báo cáo này.';
+  String get parentP3AiReportSourceRule => 'Tổng hợp tự động theo quy tắc cố định từ điểm số, điểm danh và thời gian học của con. Giảng viên không viết tay báo cáo này.';
 
   @override
   String parentP3AiReportSourceOther(String source) {
@@ -6572,8 +6315,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentP1InsightsInboxSubtitle =>
-      'Xu hướng học tập theo tuần của từng con';
+  String get parentP1InsightsInboxSubtitle => 'Xu hướng học tập theo tuần của từng con';
 
   @override
   String get parentP1TimetableTitle => 'Thời khoá biểu hằng tuần';
@@ -6582,8 +6324,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP1TimetableEmpty => 'Chưa có dữ liệu thời khoá biểu';
 
   @override
-  String get parentP1TimetableDenied =>
-      'Bạn chưa được cấp quyền xem lịch học của con';
+  String get parentP1TimetableDenied => 'Bạn chưa được cấp quyền xem lịch học của con';
 
   @override
   String get parentP1TimetableLoadFailed => 'Không tải được thời khoá biểu';
@@ -6625,8 +6366,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP4SummaryOverdue => 'Quá hạn';
 
   @override
-  String get parentP4SummaryPartial =>
-      'Chỉ tính các đơn gần nhất. Xem đầy đủ trên web.';
+  String get parentP4SummaryPartial => 'Chỉ tính các đơn gần nhất. Xem đầy đủ trên web.';
 
   @override
   String get parentP4SectionPending => 'ĐƠN CHỜ THANH TOÁN';
@@ -6647,15 +6387,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP4PayOnWeb => 'Thanh toán trên web';
 
   @override
-  String get parentP4PayOnWebHint =>
-      'Ứng dụng chỉ hiển thị học phí. Vui lòng đăng nhập 40Study trên web để thanh toán.';
+  String get parentP4PayOnWebHint => 'Ứng dụng chỉ hiển thị học phí. Vui lòng đăng nhập 40Study trên web để thanh toán.';
 
   @override
   String get parentP4ReceiptOnWeb => 'Tải biên lai trên web';
 
   @override
-  String get parentP4ReceiptHint =>
-      'Biên lai PDF được tải trên web 40Study, mục Học phí của con.';
+  String get parentP4ReceiptHint => 'Biên lai PDF được tải trên web 40Study, mục Học phí của con.';
 
   @override
   String get parentP4OpenWebFailed => 'Không mở được trình duyệt.';
@@ -6673,20 +6411,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP4StateUnknown => 'Đang đối soát';
 
   @override
-  String get parentP4HintPending =>
-      'Đơn đang chờ thanh toán. Bạn có thể thanh toán hộ con trên web.';
+  String get parentP4HintPending => 'Đơn đang chờ thanh toán. Bạn có thể thanh toán hộ con trên web.';
 
   @override
-  String get parentP4HintSuccess =>
-      'Đơn đã được thanh toán và khoá học đã có trong tài khoản của con.';
+  String get parentP4HintSuccess => 'Đơn đã được thanh toán và khoá học đã có trong tài khoản của con.';
 
   @override
-  String get parentP4HintFailed =>
-      'Đơn đã huỷ hoặc hết hạn. Con cần tạo đơn mới nếu vẫn muốn mua.';
+  String get parentP4HintFailed => 'Đơn đã huỷ hoặc hết hạn. Con cần tạo đơn mới nếu vẫn muốn mua.';
 
   @override
-  String get parentP4HintUnknown =>
-      'Hệ thống đang đối chiếu với ngân hàng. Nếu đã chuyển khoản, đừng chuyển lại.';
+  String get parentP4HintUnknown => 'Hệ thống đang đối chiếu với ngân hàng. Nếu đã chuyển khoản, đừng chuyển lại.';
 
   @override
   String get parentP4StatusPending => 'Chờ thanh toán';
@@ -6740,20 +6474,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP4HoldUntil => 'Hạn giữ chỗ';
 
   @override
-  String get parentP4Reconciling =>
-      'Hệ thống đang đối chiếu với ngân hàng. Nếu đã chuyển khoản, đừng chuyển lại.';
+  String get parentP4Reconciling => 'Hệ thống đang đối chiếu với ngân hàng. Nếu đã chuyển khoản, đừng chuyển lại.';
 
   @override
-  String get parentP4LatePayment =>
-      'Đã nhận tiền sau hạn. Bộ phận hỗ trợ sẽ hoàn tiền, không cần trả lại.';
+  String get parentP4LatePayment => 'Đã nhận tiền sau hạn. Bộ phận hỗ trợ sẽ hoàn tiền, không cần trả lại.';
 
   @override
-  String get parentP4BankUnavailable =>
-      'Chưa tra được ngân hàng, vui lòng kiểm tra lại sau.';
+  String get parentP4BankUnavailable => 'Chưa tra được ngân hàng, vui lòng kiểm tra lại sau.';
 
   @override
-  String get parentP4StaleDetail =>
-      'Chưa cập nhật được chi tiết đơn, đang hiển thị dữ liệu đã tải.';
+  String get parentP4StaleDetail => 'Chưa cập nhật được chi tiết đơn, đang hiển thị dữ liệu đã tải.';
 
   @override
   String get parentP4OrderNotFound => 'Không tìm thấy đơn hàng này của con.';
@@ -6847,40 +6577,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP2UnknownClass => 'Lớp học';
 
   @override
-  String get parentP2ErrorNoPermission =>
-      'Bạn chưa được cấp quyền xem mục này của con.';
+  String get parentP2ErrorNoPermission => 'Bạn chưa được cấp quyền xem mục này của con.';
 
   @override
-  String get parentP2ErrorNotLinked =>
-      'Liên kết với con chưa được kích hoạt hoặc đã bị huỷ.';
+  String get parentP2ErrorNotLinked => 'Liên kết với con chưa được kích hoạt hoặc đã bị huỷ.';
 
   @override
   String get parentP2ErrorLoad => 'Không tải được dữ liệu. Vui lòng thử lại.';
 
   @override
-  String get parentP2ErrorSessionCancelled =>
-      'Buổi học đã bị huỷ, không cần xin phép.';
+  String get parentP2ErrorSessionCancelled => 'Buổi học đã bị huỷ, không cần xin phép.';
 
   @override
   String get parentP2ErrorDuplicate => 'Đã có đơn đang chờ duyệt cho buổi này.';
 
   @override
-  String get parentP2ErrorAlreadyApproved =>
-      'Buổi này đã được giáo viên cho phép vắng.';
+  String get parentP2ErrorAlreadyApproved => 'Buổi này đã được giáo viên cho phép vắng.';
 
   @override
   String get parentP2ErrorNotPending => 'Đơn này đã được xử lý, không thể huỷ.';
 
   @override
-  String get parentP2ErrorSessionNotFound =>
-      'Không tìm thấy buổi học này của con.';
+  String get parentP2ErrorSessionNotFound => 'Không tìm thấy buổi học này của con.';
 
   @override
   String get parentP2ErrorRequestNotFound => 'Không tìm thấy đơn xin phép.';
 
   @override
-  String get parentP2ErrorValidation =>
-      'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.';
+  String get parentP2ErrorValidation => 'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.';
 
   @override
   String get parentP2ErrorSubmit => 'Chưa gửi được đơn, vui lòng thử lại.';
@@ -6916,8 +6640,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP2AbsenceEmpty => 'Chưa có đơn xin phép nào.';
 
   @override
-  String get parentP2AbsenceEmptyFiltered =>
-      'Không có đơn nào ở trạng thái này.';
+  String get parentP2AbsenceEmptyFiltered => 'Không có đơn nào ở trạng thái này.';
 
   @override
   String parentP2AbsenceReason(String reason) {
@@ -6941,8 +6664,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP2AbsenceCancelConfirmTitle => 'Huỷ đơn xin phép?';
 
   @override
-  String get parentP2AbsenceCancelConfirmBody =>
-      'Giáo viên sẽ không duyệt đơn này nữa. Bạn có thể gửi đơn mới sau.';
+  String get parentP2AbsenceCancelConfirmBody => 'Giáo viên sẽ không duyệt đơn này nữa. Bạn có thể gửi đơn mới sau.';
 
   @override
   String get parentP2AbsenceKeep => 'Giữ lại';
@@ -6960,8 +6682,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP2FormSessionLabel => 'Chọn buổi học';
 
   @override
-  String get parentP2FormNoSessions =>
-      'Con chưa có buổi học nào sắp tới để xin phép.';
+  String get parentP2FormNoSessions => 'Con chưa có buổi học nào sắp tới để xin phép.';
 
   @override
   String get parentP2FormSessionRequested => 'Đã có đơn cho buổi này';
@@ -6987,8 +6708,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP2FormSubmit => 'Gửi đơn';
 
   @override
-  String get parentP2FormHelper =>
-      'Chỉ chọn được buổi chưa bắt đầu. Giáo viên của lớp sẽ duyệt đơn.';
+  String get parentP2FormHelper => 'Chỉ chọn được buổi chưa bắt đầu. Giáo viên của lớp sẽ duyệt đơn.';
 
   @override
   String get parentP5MessageTeacher => 'Nhắn giáo viên';
@@ -6997,20 +6717,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP5TeacherContactsTitle => 'Giáo viên của con';
 
   @override
-  String get parentP5TeacherContactsHint =>
-      'Chọn giáo viên để bắt đầu trò chuyện.';
+  String get parentP5TeacherContactsHint => 'Chọn giáo viên để bắt đầu trò chuyện.';
 
   @override
-  String get parentP5TeacherContactsNoCourses =>
-      'Con chưa tham gia khoá học nào nên chưa có giáo viên để nhắn.';
+  String get parentP5TeacherContactsNoCourses => 'Con chưa tham gia khoá học nào nên chưa có giáo viên để nhắn.';
 
   @override
-  String get parentP5TeacherContactsMissingInstructor =>
-      'Các khoá học của con chưa có thông tin giáo viên.';
+  String get parentP5TeacherContactsMissingInstructor => 'Các khoá học của con chưa có thông tin giáo viên.';
 
   @override
-  String get parentP5TeacherContactsLoadFailed =>
-      'Không tải được danh sách giáo viên.';
+  String get parentP5TeacherContactsLoadFailed => 'Không tải được danh sách giáo viên.';
 
   @override
   String get parentP5TeacherFallbackName => 'Giáo viên';
@@ -7049,15 +6765,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentP5InvitationAccepted =>
-      'Đã chấp nhận lời mời. Con đã được liên kết.';
+  String get parentP5InvitationAccepted => 'Đã chấp nhận lời mời. Con đã được liên kết.';
 
   @override
   String get parentP5InvitationRejected => 'Đã từ chối lời mời.';
 
   @override
-  String get parentP5InvitationRespondFailed =>
-      'Không phản hồi được lời mời. Vui lòng thử lại.';
+  String get parentP5InvitationRespondFailed => 'Không phản hồi được lời mời. Vui lòng thử lại.';
 
   @override
   String get parentP5InvitationsLoadFailed => 'Không tải được lời mời từ con.';
@@ -7084,8 +6798,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentP5MsgNotAllowed =>
-      'Bạn chưa nhắn được giáo viên này. Kiểm tra con còn liên kết và liên kết cho phép liên hệ giáo viên.';
+  String get parentP5MsgNotAllowed => 'Bạn chưa nhắn được giáo viên này. Kiểm tra con còn liên kết và liên kết cho phép liên hệ giáo viên.';
 
   @override
   String parentP5InvitationExpiresInHours(int count) {
@@ -7099,8 +6812,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP2SessionPast => 'Đã diễn ra';
 
   @override
-  String get parentP2MessageTeacherSubtitle =>
-      'Trò chuyện với giáo viên của con';
+  String get parentP2MessageTeacherSubtitle => 'Trò chuyện với giáo viên của con';
 
   @override
   String get parentP4LoadMore => 'Xem thêm';
@@ -7117,8 +6829,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP1InsightGradesDenied => 'Bạn chưa được cấp quyền xem điểm';
 
   @override
-  String get parentP1InsightAttendanceDenied =>
-      'Bạn chưa được cấp quyền xem điểm danh';
+  String get parentP1InsightAttendanceDenied => 'Bạn chưa được cấp quyền xem điểm danh';
 
   @override
   String parentP1ScheduleRoom(String room) {
@@ -7146,8 +6857,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP1UpcomingEmptyTitle => 'Chưa có buổi học sắp tới';
 
   @override
-  String get parentP1UpcomingEmptyMessage =>
-      'Khi lớp của con có lịch mới, buổi học sẽ hiện ở đây.';
+  String get parentP1UpcomingEmptyMessage => 'Khi lớp của con có lịch mới, buổi học sẽ hiện ở đây.';
 
   @override
   String get parentP1UpcomingViewFull => 'Xem lịch học đầy đủ';
@@ -7156,70 +6866,55 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentP1TimetableLiveTitle => 'Buổi trực tuyến sắp tới';
 
   @override
-  String get parentP1TimetableNotLinked =>
-      'Con chưa được liên kết hoặc liên kết chưa kích hoạt';
+  String get parentP1TimetableNotLinked => 'Con chưa được liên kết hoặc liên kết chưa kích hoạt';
 
   @override
-  String get teacherErrorTimeout =>
-      'Kết nối quá thời gian. Kiểm tra dữ liệu đã lưu trước khi thử lại.';
+  String get teacherErrorTimeout => 'Kết nối quá thời gian. Kiểm tra dữ liệu đã lưu trước khi thử lại.';
 
   @override
-  String get teacherErrorSessionExpired =>
-      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  String get teacherErrorSessionExpired => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
 
   @override
-  String get teacherErrorForbidden =>
-      'Bạn không có quyền thực hiện thao tác này.';
+  String get teacherErrorForbidden => 'Bạn không có quyền thực hiện thao tác này.';
 
   @override
-  String get teacherErrorNotFound =>
-      'Nội dung không còn khả dụng hoặc bạn không có quyền xem.';
+  String get teacherErrorNotFound => 'Nội dung không còn khả dụng hoặc bạn không có quyền xem.';
 
   @override
-  String get teacherErrorConflict =>
-      'Trạng thái đã thay đổi. Tải lại dữ liệu trước khi tiếp tục.';
+  String get teacherErrorConflict => 'Trạng thái đã thay đổi. Tải lại dữ liệu trước khi tiếp tục.';
 
   @override
-  String get teacherErrorServerUnavailable =>
-      'Chưa kết nối được máy chủ. Vui lòng thử lại.';
+  String get teacherErrorServerUnavailable => 'Chưa kết nối được máy chủ. Vui lòng thử lại.';
 
   @override
-  String get teacherErrorGeneric =>
-      'Chưa thực hiện được thao tác. Vui lòng thử lại.';
+  String get teacherErrorGeneric => 'Chưa thực hiện được thao tác. Vui lòng thử lại.';
 
   @override
-  String get teacherErrorWorkplaceInactiveMember =>
-      'Bạn không còn là thành viên đang hoạt động của nơi làm việc đã chọn. Chọn lại nơi làm việc hoặc đăng nhập lại.';
+  String get teacherErrorWorkplaceInactiveMember => 'Bạn không còn là thành viên đang hoạt động của nơi làm việc đã chọn. Chọn lại nơi làm việc hoặc đăng nhập lại.';
 
   @override
-  String get teacherErrorWorkplaceUnavailable =>
-      'Nơi làm việc này không còn khả dụng.';
+  String get teacherErrorWorkplaceUnavailable => 'Nơi làm việc này không còn khả dụng.';
 
   @override
-  String get teacherErrorNoNewSession =>
-      'Chưa nhận được phiên đăng nhập mới. Vui lòng đăng nhập lại.';
+  String get teacherErrorNoNewSession => 'Chưa nhận được phiên đăng nhập mới. Vui lòng đăng nhập lại.';
 
   @override
-  String get teacherErrorVideoMismatch =>
-      'Cần chọn lại đúng video gốc (tên và dung lượng trùng khớp).';
+  String get teacherErrorVideoMismatch => 'Cần chọn lại đúng video gốc (tên và dung lượng trùng khớp).';
 
   @override
-  String get teacherErrorUploadSessionInvalid =>
-      'Phiên tải video không hợp lệ.';
+  String get teacherErrorUploadSessionInvalid => 'Phiên tải video không hợp lệ.';
 
   @override
   String get teacherErrorStorageUrlInvalid => 'Địa chỉ lưu trữ không hợp lệ.';
 
   @override
-  String get teacherErrorChunkUnconfirmed =>
-      'Máy chủ lưu trữ chưa xác nhận phần video. Có thể tiếp tục phiên này.';
+  String get teacherErrorChunkUnconfirmed => 'Máy chủ lưu trữ chưa xác nhận phần video. Có thể tiếp tục phiên này.';
 
   @override
   String get teacherCoursePriceInvalid => 'Nhập số tiền hợp lệ, không âm';
 
   @override
-  String get teacherCourseDiscountInvalid =>
-      'Giá giảm phải lớn hơn 0 và nhỏ hơn giá gốc';
+  String get teacherCourseDiscountInvalid => 'Giá giảm phải lớn hơn 0 và nhỏ hơn giá gốc';
 
   @override
   String get teacherCourseStatusDraft => 'Nháp';
@@ -7237,19 +6932,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCourseStatusArchived => 'Lưu trữ';
 
   @override
-  String get teacherWithdrawOpenRequest =>
-      'Có yêu cầu đang xử lý. Hãy kiểm tra lịch sử.';
+  String get teacherWithdrawOpenRequest => 'Có yêu cầu đang xử lý. Hãy kiểm tra lịch sử.';
 
   @override
-  String get teacherWithdrawBankIncomplete =>
-      'Cần cập nhật đầy đủ tài khoản ngân hàng.';
+  String get teacherWithdrawBankIncomplete => 'Cần cập nhật đầy đủ tài khoản ngân hàng.';
 
   @override
   String get teacherWithdrawAmountInvalid => 'Nhập số tiền nguyên lớn hơn 0.';
 
   @override
-  String get teacherWithdrawBelowMinimum =>
-      'Số tiền thấp hơn mức rút tối thiểu.';
+  String get teacherWithdrawBelowMinimum => 'Số tiền thấp hơn mức rút tối thiểu.';
 
   @override
   String get teacherWithdrawInsufficient => 'Số dư khả dụng không đủ.';
@@ -7368,8 +7060,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentNoChildSupportTitle => 'Hỗ trợ lấy mã học viên';
 
   @override
-  String get parentNoChildSupportBody =>
-      'Mã học viên (Student Code) được cấp khi học sinh đăng ký khóa học tại trung tâm 40Study. Nếu chưa có mã hoặc làm mất mã, vui lòng liên hệ trực tiếp văn phòng Giáo vụ:';
+  String get parentNoChildSupportBody => 'Mã học viên (Student Code) được cấp khi học sinh đăng ký khóa học tại trung tâm 40Study. Nếu chưa có mã hoặc làm mất mã, vui lòng liên hệ trực tiếp văn phòng Giáo vụ:';
 
   @override
   String get parentNoChildHotlineLabel => 'Hotline Giáo vụ 40Study';
@@ -7381,43 +7072,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentNoChildTitle => 'Chưa có hồ sơ con được liên kết';
 
   @override
-  String get parentNoChildDescription =>
-      'Liên kết tài khoản của con bằng mã học viên do trung tâm cung cấp để bắt đầu theo dõi tiến độ, lịch học và kết quả.';
+  String get parentNoChildDescription => 'Liên kết tài khoản của con bằng mã học viên do trung tâm cung cấp để bắt đầu theo dõi tiến độ, lịch học và kết quả.';
 
   @override
   String get parentNoChildLinkNow => 'Liên kết hồ sơ con ngay';
 
   @override
-  String get parentNoChildNoCodeHelp =>
-      'Chưa có mã học viên? Liên hệ Giáo vụ hỗ trợ';
+  String get parentNoChildNoCodeHelp => 'Chưa có mã học viên? Liên hệ Giáo vụ hỗ trợ';
 
   @override
-  String get parentNoChildFeaturesHeader =>
-      'SAU KHI LIÊN KẾT BẠN SẼ THEO DÕI ĐƯỢC';
+  String get parentNoChildFeaturesHeader => 'SAU KHI LIÊN KẾT BẠN SẼ THEO DÕI ĐƯỢC';
 
   @override
-  String get parentNoChildFeatureScheduleTitle =>
-      'Lịch học & Điểm danh thời gian thực';
+  String get parentNoChildFeatureScheduleTitle => 'Lịch học & Điểm danh thời gian thực';
 
   @override
-  String get parentNoChildFeatureScheduleBody =>
-      'Nhận thông báo khi con vào lớp, ca học sắp tới, đổi phòng hoặc đổi giáo viên.';
+  String get parentNoChildFeatureScheduleBody => 'Nhận thông báo khi con vào lớp, ca học sắp tới, đổi phòng hoặc đổi giáo viên.';
 
   @override
-  String get parentNoChildFeatureHomeworkTitle =>
-      'Bài tập về nhà, Hạn nộp & Chấm điểm';
+  String get parentNoChildFeatureHomeworkTitle => 'Bài tập về nhà, Hạn nộp & Chấm điểm';
 
   @override
-  String get parentNoChildFeatureHomeworkBody =>
-      'Biết ngay khi có bài tập mới, bài sắp quá hạn và kết quả điểm số sau khi thầy cô chấm.';
+  String get parentNoChildFeatureHomeworkBody => 'Biết ngay khi có bài tập mới, bài sắp quá hạn và kết quả điểm số sau khi thầy cô chấm.';
 
   @override
-  String get parentNoChildFeatureInsightsTitle =>
-      'Live Tracking & Báo cáo phân tích học tập';
+  String get parentNoChildFeatureInsightsTitle => 'Live Tracking & Báo cáo phân tích học tập';
 
   @override
-  String get parentNoChildFeatureInsightsBody =>
-      'Theo dõi con làm bài trực tiếp theo thời gian thực và xem phân tích điểm mạnh, điểm cần cải thiện mỗi tuần.';
+  String get parentNoChildFeatureInsightsBody => 'Theo dõi con làm bài trực tiếp theo thời gian thực và xem phân tích điểm mạnh, điểm cần cải thiện mỗi tuần.';
 
   @override
   String get parentSectionLoadFailedTitle => 'Không thể tải nội dung này';
@@ -7458,15 +7140,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentHomeExploreTitle => 'Bắt đầu học ngay!';
 
   @override
-  String get studentHomeExploreSubtitle =>
-      'Khám phá khóa học & bài giảng dành cho bạn';
+  String get studentHomeExploreSubtitle => 'Khám phá khóa học & bài giảng dành cho bạn';
 
   @override
   String get studentHomeAchievementPlaceholderTitle => 'Bảng vàng thành tích';
 
   @override
-  String get studentHomeAchievementPlaceholderSubtitle =>
-      'Xem huy hiệu và điểm thưởng của bạn';
+  String get studentHomeAchievementPlaceholderSubtitle => 'Xem huy hiệu và điểm thưởng của bạn';
 
   @override
   String studentHomeTodaySessions(int count) {
@@ -7501,15 +7181,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentHomeGoalsSetTitle => 'Đặt mục tiêu hôm nay';
 
   @override
-  String get studentHomeGoalsSetSubtitle =>
-      'Tạo 1-2 thói quen học tập để bứt phá';
+  String get studentHomeGoalsSetSubtitle => 'Tạo 1-2 thói quen học tập để bứt phá';
 
   @override
   String get studentHomeNoSessionTitle => 'Hôm nay không có ca học';
 
   @override
-  String get studentHomeNoSessionSubtitle =>
-      'Bạn có thể tự ôn tập hoặc nghỉ ngơi để nạp năng lượng!';
+  String get studentHomeNoSessionSubtitle => 'Bạn có thể tự ôn tập hoặc nghỉ ngơi để nạp năng lượng!';
 
   @override
   String get studentHomeQuoteTitle => 'Quote hôm nay';
@@ -7524,12 +7202,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentScheduleLoadError => 'Không thể tải lịch học';
 
   @override
-  String get studentScheduleClassCourseNotFound =>
-      'Khóa học của lớp này hiện không còn khả dụng';
+  String get studentScheduleClassCourseNotFound => 'Khóa học của lớp này hiện không còn khả dụng';
 
   @override
-  String get studentScheduleClassCourseNotEnrolled =>
-      'Bạn chưa được ghi danh vào khóa học của lớp này';
+  String get studentScheduleClassCourseNotEnrolled => 'Bạn chưa được ghi danh vào khóa học của lớp này';
 
   @override
   String studentGoalsDayTitle(int day, int month) {
@@ -7575,24 +7251,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGoalStatusInProgress => 'Đang thực hiện';
 
   @override
-  String get studentGoalsQuoteEmpty =>
-      'Thiết lập các mục tiêu học tập rõ ràng để bứt phá ngày hôm nay!';
+  String get studentGoalsQuoteEmpty => 'Thiết lập các mục tiêu học tập rõ ràng để bứt phá ngày hôm nay!';
 
   @override
-  String get studentGoalsQuoteAllDone =>
-      'Tuyệt vời! Bạn đã hoàn thành 100% mục tiêu hôm nay 🎉';
+  String get studentGoalsQuoteAllDone => 'Tuyệt vời! Bạn đã hoàn thành 100% mục tiêu hôm nay 🎉';
 
   @override
-  String get studentGoalsQuoteHalf =>
-      'Cố gắng lên, chỉ còn một chút nữa để hoàn thành ngày!';
+  String get studentGoalsQuoteHalf => 'Cố gắng lên, chỉ còn một chút nữa để hoàn thành ngày!';
 
   @override
-  String get studentGoalsQuoteStarted =>
-      'Khởi đầu tuyệt vời! Hãy duy trì năng lượng học tập nhé 💪';
+  String get studentGoalsQuoteStarted => 'Khởi đầu tuyệt vời! Hãy duy trì năng lượng học tập nhé 💪';
 
   @override
-  String get studentGoalsQuoteNone =>
-      'Bắt đầu ngày học đầy hứng khởi bằng mục tiêu đầu tiên nào 🚀';
+  String get studentGoalsQuoteNone => 'Bắt đầu ngày học đầy hứng khởi bằng mục tiêu đầu tiên nào 🚀';
 
   @override
   String get studentGoalsZeroBadge => '0 mục tiêu';
@@ -7609,8 +7280,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGoalsCategoryPrompt => 'Phân loại:';
 
   @override
-  String get studentGoalsCustomCategoryHint =>
-      'Nhập tên phân loại riêng (VD: Đọc sách, Dự án...)';
+  String get studentGoalsCustomCategoryHint => 'Nhập tên phân loại riêng (VD: Đọc sách, Dự án...)';
 
   @override
   String get studentGoalsSuggestionPrompt => 'Gợi ý:';
@@ -7634,8 +7304,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGoalsEmptyDayTitle => 'Chưa có mục tiêu cho ngày này';
 
   @override
-  String get studentGoalsEmptyDaySubtitle =>
-      'Đặt mục tiêu giúp bạn tập trung và học tập hiệu quả hơn!';
+  String get studentGoalsEmptyDaySubtitle => 'Đặt mục tiêu giúp bạn tập trung và học tập hiệu quả hơn!';
 
   @override
   String get studentGoalsAddFirst => 'Thêm mục tiêu đầu tiên';
@@ -7644,8 +7313,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentScheduleFreeDayTitle => 'Không có ca học nào';
 
   @override
-  String get studentScheduleFreeDaySubtitle =>
-      'Hôm nay bạn không có lịch học. Hãy tự ôn tập hoặc nghỉ ngơi nhé!';
+  String get studentScheduleFreeDaySubtitle => 'Hôm nay bạn không có lịch học. Hãy tự ôn tập hoặc nghỉ ngơi nhé!';
 
   @override
   String get studentScheduleDayTitle => 'Lịch trong ngày';
@@ -7744,8 +7412,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWalletUpdateBank => 'Cập nhật ngân hàng';
 
   @override
-  String get teacherWalletBankChangeNote =>
-      'Đổi ngân hàng không thay đổi thông tin nhận tiền của yêu cầu đã gửi.';
+  String get teacherWalletBankChangeNote => 'Đổi ngân hàng không thay đổi thông tin nhận tiền của yêu cầu đã gửi.';
 
   @override
   String get teacherWalletTotalEarnings => 'Tổng thu nhập';
@@ -7766,16 +7433,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWithdrawAmountLabel => 'Số tiền (VND)';
 
   @override
-  String get teacherWithdrawUncertainResend =>
-      'Kết quả gửi trước chưa rõ. Hãy đóng biểu mẫu và kiểm tra lịch sử; không gửi lại.';
+  String get teacherWithdrawUncertainResend => 'Kết quả gửi trước chưa rõ. Hãy đóng biểu mẫu và kiểm tra lịch sử; không gửi lại.';
 
   @override
-  String teacherWithdrawConfirm(
-    String amount,
-    String bank,
-    String account,
-    String holder,
-  ) {
+  String teacherWithdrawConfirm(String amount, String bank, String account, String holder) {
     return 'Rút $amount về $bank · $account\nChủ tài khoản: $holder?';
   }
 
@@ -7783,8 +7444,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWithdrawNotConfirmed => 'Chưa xác nhận gửi.';
 
   @override
-  String get teacherWithdrawUncertain =>
-      'Chưa xác định yêu cầu đã được ghi nhận hay chưa. Kiểm tra lịch sử và số dư; không gửi lại yêu cầu trong phiên này.';
+  String get teacherWithdrawUncertain => 'Chưa xác định yêu cầu đã được ghi nhận hay chưa. Kiểm tra lịch sử và số dư; không gửi lại yêu cầu trong phiên này.';
 
   @override
   String get teacherWalletBankTitle => 'Tài khoản ngân hàng';
@@ -7808,8 +7468,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherEarningsRefresh => 'Làm mới số dư';
 
   @override
-  String get teacherEarningsIntro =>
-      'Doanh thu khóa học của bạn, luôn thuộc tài khoản cá nhân.';
+  String get teacherEarningsIntro => 'Doanh thu khóa học của bạn, luôn thuộc tài khoản cá nhân.';
 
   @override
   String get teacherEarningsPayoutAccount => 'Tài khoản nhận tiền';
@@ -7832,8 +7491,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherEarningsHistory => 'Lịch sử giao dịch';
 
   @override
-  String get teacherEarningsHistorySubtitle =>
-      'Theo dõi doanh thu và các khoản chi trả';
+  String get teacherEarningsHistorySubtitle => 'Theo dõi doanh thu và các khoản chi trả';
 
   @override
   String get teacherEarningsWithdrawSubtitle => 'Trạng thái và lịch sử yêu cầu';
@@ -7863,12 +7521,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWalletNoTransactions => 'Chưa có giao dịch';
 
   @override
-  String get teacherWalletNoWithdrawalsMessage =>
-      'Yêu cầu rút và tiến độ xử lý sẽ xuất hiện tại đây.';
+  String get teacherWalletNoWithdrawalsMessage => 'Yêu cầu rút và tiến độ xử lý sẽ xuất hiện tại đây.';
 
   @override
-  String get teacherWalletNoTransactionsMessage =>
-      'Giao dịch khóa học sẽ được cập nhật khi phát sinh.';
+  String get teacherWalletNoTransactionsMessage => 'Giao dịch khóa học sẽ được cập nhật khi phát sinh.';
 
   @override
   String get teacherWalletDetailTitle => 'Chi tiết';
@@ -7993,24 +7649,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherApplicantCompleteTitle => 'Hoàn thiện hồ sơ giáo viên';
 
   @override
-  String get teacherApplicantPendingMessage =>
-      'Hồ sơ đang được xét duyệt. Bạn có thể xem thông tin đã gửi và kiểm tra cập nhật.';
+  String get teacherApplicantPendingMessage => 'Hồ sơ đang được xét duyệt. Bạn có thể xem thông tin đã gửi và kiểm tra cập nhật.';
 
   @override
-  String get teacherApplicantRejectedCanResubmit =>
-      'Bổ sung thông tin theo phản hồi, lưu hồ sơ rồi nộp lại.';
+  String get teacherApplicantRejectedCanResubmit => 'Bổ sung thông tin theo phản hồi, lưu hồ sơ rồi nộp lại.';
 
   @override
-  String get teacherApplicantRejectedNoResubmit =>
-      'Hồ sơ đã hết lượt nộp lại. Bạn vẫn có thể xem thông tin và sử dụng vai trò khác.';
+  String get teacherApplicantRejectedNoResubmit => 'Hồ sơ đã hết lượt nộp lại. Bạn vẫn có thể xem thông tin và sử dụng vai trò khác.';
 
   @override
-  String get teacherApplicantApprovedMessage =>
-      'Hồ sơ đã được duyệt. Cập nhật phiên đăng nhập để bắt đầu giảng dạy.';
+  String get teacherApplicantApprovedMessage => 'Hồ sơ đã được duyệt. Cập nhật phiên đăng nhập để bắt đầu giảng dạy.';
 
   @override
-  String get teacherApplicantDefaultMessage =>
-      'Cung cấp chuyên môn, học vấn, kinh nghiệm và chứng chỉ để gửi xét duyệt.';
+  String get teacherApplicantDefaultMessage => 'Cung cấp chuyên môn, học vấn, kinh nghiệm và chứng chỉ để gửi xét duyệt.';
 
   @override
   String teacherApplicantRejectionReason(String reason) {
@@ -8049,8 +7700,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherApplicantOtherRoles => 'Vai trò khác';
 
   @override
-  String get teacherApplicantRoleNotReady =>
-      'Quyền giáo viên chưa được cập nhật. Vui lòng thử lại hoặc đăng nhập lại.';
+  String get teacherApplicantRoleNotReady => 'Quyền giáo viên chưa được cập nhật. Vui lòng thử lại hoặc đăng nhập lại.';
 
   @override
   String get teacherFieldSpecialization => 'Chuyên môn';
@@ -8074,15 +7724,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherProfessionalTitle => 'Hồ sơ nghề nghiệp';
 
   @override
-  String get teacherProfessionalIntro =>
-      'Hoàn thiện thông tin chuyên môn để gửi hồ sơ xét duyệt giáo viên.';
+  String get teacherProfessionalIntro => 'Hoàn thiện thông tin chuyên môn để gửi hồ sơ xét duyệt giáo viên.';
 
   @override
   String get teacherProfessionalExperienceInvalid => 'Nhập số nguyên từ 0.';
 
   @override
-  String get teacherProfessionalFieldRequired =>
-      'Vui lòng bổ sung thông tin này.';
+  String get teacherProfessionalFieldRequired => 'Vui lòng bổ sung thông tin này.';
 
   @override
   String get teacherProfessionalSubmit => 'Gửi hồ sơ';
@@ -8091,8 +7739,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherProfessionalSave => 'Lưu hồ sơ';
 
   @override
-  String get teacherProfessionalRejectedNote =>
-      'Lưu thay đổi chưa nộp lại hồ sơ. Quay lại trang trạng thái để gửi xét duyệt.';
+  String get teacherProfessionalRejectedNote => 'Lưu thay đổi chưa nộp lại hồ sơ. Quay lại trang trạng thái để gửi xét duyệt.';
 
   @override
   String get teacherRemindersTitle => 'Nhắc lịch';
@@ -8135,8 +7782,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherClassEditTitle => 'Chỉnh sửa lớp';
 
   @override
-  String get teacherClassEditorDraftNote =>
-      'Lớp mới là bản nháp. Sau khi tạo, phân công giáo viên để lớp xuất hiện trong lịch và danh sách được phân công.';
+  String get teacherClassEditorDraftNote => 'Lớp mới là bản nháp. Sau khi tạo, phân công giáo viên để lớp xuất hiện trong lịch và danh sách được phân công.';
 
   @override
   String get teacherClassFieldName => 'Tên lớp';
@@ -8154,8 +7800,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherClassFieldMaxStudentsInvalid => 'Nhập số nguyên dương.';
 
   @override
-  String get teacherClassArchiveNote =>
-      'Lưu trữ chuyển các nghiệp vụ lớp sang chỉ đọc.';
+  String get teacherClassArchiveNote => 'Lưu trữ chuyển các nghiệp vụ lớp sang chỉ đọc.';
 
   @override
   String get teacherClassSave => 'Lưu lớp';
@@ -8188,8 +7833,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherClassesEmptyTitle => 'Lớp học sẽ xuất hiện ở đây';
 
   @override
-  String get teacherClassesNotFoundMessage =>
-      'Thử từ khóa khác hoặc xóa bộ lọc để xem thêm lớp.';
+  String get teacherClassesNotFoundMessage => 'Thử từ khóa khác hoặc xóa bộ lọc để xem thêm lớp.';
 
   @override
   String teacherClassesEmptyAssigned(String workplace) {
@@ -8226,8 +7870,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherClassDeleteScheduleTitle => 'Xóa lịch lặp?';
 
   @override
-  String get teacherClassDeleteScheduleMessage =>
-      'Các buổi đã tạo được quản lý riêng. Kiểm tra và hủy từng buổi nếu cần.';
+  String get teacherClassDeleteScheduleMessage => 'Các buổi đã tạo được quản lý riêng. Kiểm tra và hủy từng buổi nếu cần.';
 
   @override
   String get teacherClassDeleteSchedule => 'Xóa lịch';
@@ -8260,8 +7903,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherClassReadOnly => 'Chỉ xem';
 
   @override
-  String get teacherClassArchivedNote =>
-      'Lớp đã lưu trữ. Bạn có thể tra cứu thông tin, không thể thay đổi.';
+  String get teacherClassArchivedNote => 'Lớp đã lưu trữ. Bạn có thể tra cứu thông tin, không thể thay đổi.';
 
   @override
   String get teacherClassTeachersInClass => 'Giáo viên trong lớp';
@@ -8404,8 +8046,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAssignmentSubmissions => 'Bài nộp';
 
   @override
-  String get teacherAssignmentSubmissionsHint =>
-      'Mỗi dòng là một lần nộp, không phải số học viên.';
+  String get teacherAssignmentSubmissionsHint => 'Mỗi dòng là một lần nộp, không phải số học viên.';
 
   @override
   String get teacherAssignmentNewTitle => 'Bài tập lập trình mới';
@@ -8450,8 +8091,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAssignmentFieldGracePeriod => 'Thời gian ân hạn (phút)';
 
   @override
-  String get teacherAssignmentCreateInvalidTitle =>
-      'Nhập tiêu đề ít nhất 3 ký tự và nội dung đề.';
+  String get teacherAssignmentCreateInvalidTitle => 'Nhập tiêu đề ít nhất 3 ký tự và nội dung đề.';
 
   @override
   String get teacherAssignmentInvalidDifficulty => 'Độ khó không hợp lệ.';
@@ -8460,16 +8100,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAssignmentLanguageRequired => 'Chọn ít nhất một ngôn ngữ.';
 
   @override
-  String get teacherAssignmentInvalidTimes =>
-      'Vui lòng chọn lại thời gian bắt đầu và hạn nộp.';
+  String get teacherAssignmentInvalidTimes => 'Vui lòng chọn lại thời gian bắt đầu và hạn nộp.';
 
   @override
-  String get teacherAssignmentDeadlineAfterStart =>
-      'Hạn nộp phải sau thời điểm bắt đầu.';
+  String get teacherAssignmentDeadlineAfterStart => 'Hạn nộp phải sau thời điểm bắt đầu.';
 
   @override
-  String get teacherAssignmentAllowLateInvalid =>
-      'Cho nộp muộn nhận true hoặc false.';
+  String get teacherAssignmentAllowLateInvalid => 'Cho nộp muộn nhận true hoặc false.';
 
   @override
   String teacherFieldInvalid(String field) {
@@ -8510,8 +8147,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherTestcaseFieldExpectedOutput => 'Output mong đợi';
 
   @override
-  String get teacherTestcaseInvalid =>
-      'Điền đủ Input/Output, chọn true hoặc false cho testcase ẩn.';
+  String get teacherTestcaseInvalid => 'Điền đủ Input/Output, chọn true hoặc false cho testcase ẩn.';
 
   @override
   String get teacherTestcaseEmpty => 'Chưa có testcase.';
@@ -8533,12 +8169,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherTestcaseOutputNotProvided => 'Không được cung cấp';
 
   @override
-  String teacherSubmissionSummary(
-    String language,
-    String passed,
-    String total,
-    String createdAt,
-  ) {
+  String teacherSubmissionSummary(String language, String passed, String total, String createdAt) {
     return '$language · $passed/$total testcase\n$createdAt';
   }
 
@@ -8546,12 +8177,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherSubmissionReadOnlyTitle => 'Bài nộp · Chỉ đọc';
 
   @override
-  String teacherSubmissionDetail(
-    String verdict,
-    String score,
-    String time,
-    String memory,
-  ) {
+  String teacherSubmissionDetail(String verdict, String score, String time, String memory) {
     return 'Kết quả: $verdict\nĐiểm: $score\nThời gian: $time · Bộ nhớ: $memory';
   }
 
@@ -8574,12 +8200,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherClassFallbackName => 'Lớp học';
 
   @override
-  String get teacherClassToolsPermissionNote =>
-      'Quyền thao tác theo phân công của bạn.';
+  String get teacherClassToolsPermissionNote => 'Quyền thao tác theo phân công của bạn.';
 
   @override
-  String get teacherClassToolsAssignmentsSubtitle =>
-      'Bài giao, testcase và bài nộp';
+  String get teacherClassToolsAssignmentsSubtitle => 'Bài giao, testcase và bài nộp';
 
   @override
   String get teacherClassToolsGradebook => 'Bảng điểm và tổng kết';
@@ -8600,8 +8224,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherPeopleKeywordRequired => 'Nhập tên cần tìm.';
 
   @override
-  String get teacherPeopleRoleInvalid =>
-      'Vai trò phải là primary hoặc assistant.';
+  String get teacherPeopleRoleInvalid => 'Vai trò phải là primary hoặc assistant.';
 
   @override
   String get teacherPeopleChoose => 'Chọn người phù hợp';
@@ -8678,8 +8301,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherGradeScaleInvalid =>
-      'Thang điểm phải lớn hơn 0; trọng số trong (0, 1].';
+  String get teacherGradeScaleInvalid => 'Thang điểm phải lớn hơn 0; trọng số trong (0, 1].';
 
   @override
   String teacherGradeColumnDeleteConfirm(String name) {
@@ -8693,12 +8315,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherGradeColumnsTitle => 'Cột điểm';
 
   @override
-  String get teacherGradeColumnsIntro =>
-      'Cấu hình tên, thang điểm và trọng số trước khi nhập. Đổi cấu hình không sửa các điểm đã lưu.';
+  String get teacherGradeColumnsIntro => 'Cấu hình tên, thang điểm và trọng số trước khi nhập. Đổi cấu hình không sửa các điểm đã lưu.';
 
   @override
-  String get teacherGradeColumnsEmpty =>
-      'Chưa có cột điểm. Thêm cột để bắt đầu.';
+  String get teacherGradeColumnsEmpty => 'Chưa có cột điểm. Thêm cột để bắt đầu.';
 
   @override
   String teacherGradeColumnSubtitle(String max, String weight) {
@@ -8728,8 +8348,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherGradeUncertainSave =>
-      'Chưa xác định lô điểm đã lưu hay chưa. Bản nháp được giữ. Hãy quay lại kiểm tra bảng điểm trước khi nhập tiếp; không gửi lặp.';
+  String get teacherGradeUncertainSave => 'Chưa xác định lô điểm đã lưu hay chưa. Bản nháp được giữ. Hãy quay lại kiểm tra bảng điểm trước khi nhập tiếp; không gửi lặp.';
 
   @override
   String get teacherGradeFieldScore => 'Điểm';
@@ -8753,12 +8372,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherGradebookEmpty => 'Chưa có học viên trong bảng điểm.';
 
   @override
-  String get teacherFinalRecalculateConfirm =>
-      'Tính lại điểm tổng kết từ các điểm đã lưu?';
+  String get teacherFinalRecalculateConfirm => 'Tính lại điểm tổng kết từ các điểm đã lưu?';
 
   @override
-  String get teacherFinalFinalizeConfirm =>
-      'Chốt kết quả tổng kết của cả lớp? Hãy xem lại từng học viên trước khi xác nhận.';
+  String get teacherFinalFinalizeConfirm => 'Chốt kết quả tổng kết của cả lớp? Hãy xem lại từng học viên trước khi xác nhận.';
 
   @override
   String get teacherFinalTitle => 'Tổng kết lớp';
@@ -8803,8 +8420,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherGradeColumnConfigEdit => 'Sửa cấu hình cột';
 
   @override
-  String get teacherGradeEntryHint =>
-      'Ô trống là chưa nhập điểm. Điểm đã có được sửa riêng; tổng kết dùng trọng số của từng điểm đã lưu.';
+  String get teacherGradeEntryHint => 'Ô trống là chưa nhập điểm. Điểm đã có được sửa riêng; tổng kết dùng trọng số của từng điểm đã lưu.';
 
   @override
   String teacherGradeSaveNew(int count) {
@@ -8817,12 +8433,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String teacherGradeItemSubtitle(
-    String feedback,
-    String weight,
-    String gradedBy,
-    String gradedAt,
-  ) {
+  String teacherGradeItemSubtitle(String feedback, String weight, String gradedBy, String gradedAt) {
     return '$feedback\nTrọng số $weight · $gradedBy · $gradedAt';
   }
 
@@ -8847,33 +8458,28 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authLoginFailedGeneric => 'Có lỗi xảy ra khi đăng nhập';
 
   @override
-  String get authSelectRoleProfileMismatch =>
-      'Không xác định được hồ sơ cho vai trò đã chọn, vui lòng đăng nhập lại';
+  String get authSelectRoleProfileMismatch => 'Không xác định được hồ sơ cho vai trò đã chọn, vui lòng đăng nhập lại';
 
   @override
-  String get authSwitchRoleMissingInfo =>
-      'Không thể chuyển vai trò: thiếu thông tin role';
+  String get authSwitchRoleMissingInfo => 'Không thể chuyển vai trò: thiếu thông tin role';
 
   @override
   String get accountRetryRoles => 'Thử lại vai trò';
 
   @override
-  String get authAddProfileLoadFailed =>
-      'Không thể tải dữ liệu. Vui lòng thử lại.';
+  String get authAddProfileLoadFailed => 'Không thể tải dữ liệu. Vui lòng thử lại.';
 
   @override
   String get authAddProfileAllRolesTitle => 'Bạn đã có tất cả vai trò';
 
   @override
-  String get authAddProfileAllRolesMessage =>
-      'Không có vai trò nào khác để thêm vào tài khoản của bạn';
+  String get authAddProfileAllRolesMessage => 'Không có vai trò nào khác để thêm vào tài khoản của bạn';
 
   @override
   String get authAddProfileHeaderTitle => 'Chọn vai trò muốn thêm';
 
   @override
-  String get authAddProfileHeaderSubtitle =>
-      'Vai trò mới sẽ được thêm vào tài khoản của bạn';
+  String get authAddProfileHeaderSubtitle => 'Vai trò mới sẽ được thêm vào tài khoản của bạn';
 
   @override
   String get authAddProfileAvailableSection => 'CÁC VAI TRÒ CÓ SẴN';
@@ -8909,8 +8515,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authRoleAdmin => 'Quản trị viên';
 
   @override
-  String get authRoleStudentDescription =>
-      'Học tập, luyện đề và theo dõi tiến độ';
+  String get authRoleStudentDescription => 'Học tập, luyện đề và theo dõi tiến độ';
 
   @override
   String get authRoleTeacherDescription => 'Tạo khóa học, quản lý học sinh';
@@ -8937,8 +8542,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authValidatorUsernameRequired => 'Vui lòng nhập tên đăng nhập';
 
   @override
-  String get authValidatorUsernameMinLength =>
-      'Tên đăng nhập tối thiểu 3 ký tự';
+  String get authValidatorUsernameMinLength => 'Tên đăng nhập tối thiểu 3 ký tự';
 
   @override
   String get authValidatorOtpRequired => 'Vui lòng nhập mã OTP';
@@ -9033,15 +8637,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authLinkedAccountLink => 'Liên kết';
 
   @override
-  String get authInvalidSessionRole =>
-      'Không xác định được vai trò của tài khoản.';
+  String get authInvalidSessionRole => 'Không xác định được vai trò của tài khoản.';
 
   @override
   String get onboardingPage1Title => 'Làm chủ mọi kỹ năng';
 
   @override
-  String get onboardingPage1Subtitle =>
-      'Học đúng lộ trình, tiến bộ theo nhịp độ của riêng bạn.';
+  String get onboardingPage1Subtitle => 'Học đúng lộ trình, tiến bộ theo nhịp độ của riêng bạn.';
 
   @override
   String get onboardingPage1Highlight => 'mọi kỹ năng';
@@ -9050,8 +8652,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingPage2Title => 'Học qua thực hành';
 
   @override
-  String get onboardingPage2Subtitle =>
-      'Biến kiến thức thành năng lực qua bài tập và dự án thực tế.';
+  String get onboardingPage2Subtitle => 'Biến kiến thức thành năng lực qua bài tập và dự án thực tế.';
 
   @override
   String get onboardingPage2Highlight => 'thực hành';
@@ -9060,8 +8661,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingPage3Title => 'Cùng nhau tiến bộ';
 
   @override
-  String get onboardingPage3Subtitle =>
-      'Kết nối với cộng đồng người học và đội ngũ giảng viên.';
+  String get onboardingPage3Subtitle => 'Kết nối với cộng đồng người học và đội ngũ giảng viên.';
 
   @override
   String get onboardingPage3Highlight => 'tiến bộ';
@@ -9097,8 +8697,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWorkplaceTitle => 'Nơi làm việc';
 
   @override
-  String get teacherWorkplaceScopeHint =>
-      'Lớp và lịch dạy theo nơi làm việc. Khóa học và thu nhập luôn thuộc cá nhân.';
+  String get teacherWorkplaceScopeHint => 'Lớp và lịch dạy theo nơi làm việc. Khóa học và thu nhập luôn thuộc cá nhân.';
 
   @override
   String get teacherWorkplaceSearchLabel => 'Tìm tổ chức';
@@ -9118,8 +8717,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWorkplaceReselect => 'Chọn lại nơi làm việc';
 
   @override
-  String get teacherWorkplaceErrorHint =>
-      'Bạn vẫn có thể quản lý thông tin cá nhân, đổi vai trò hoặc đăng xuất trong Tài khoản.';
+  String get teacherWorkplaceErrorHint => 'Bạn vẫn có thể quản lý thông tin cá nhân, đổi vai trò hoặc đăng xuất trong Tài khoản.';
 
   @override
   String teacherHomeGreetingName(String name) {
@@ -9143,8 +8741,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherHomeNextSession => 'Buổi tiếp theo';
 
   @override
-  String get teacherHomeOverlapWarning =>
-      'Có các buổi trùng giờ. Kiểm tra lịch trước khi bắt đầu.';
+  String get teacherHomeOverlapWarning => 'Có các buổi trùng giờ. Kiểm tra lịch trước khi bắt đầu.';
 
   @override
   String get teacherHomeTodaySchedule => 'Lịch hôm nay';
@@ -9156,8 +8753,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherHomeEmptyTitle => 'Hôm nay bạn không có buổi dạy.';
 
   @override
-  String get teacherHomeEmptyMessage =>
-      'Bạn có thể xem lịch sắp tới hoặc tiếp tục chuẩn bị học liệu.';
+  String get teacherHomeEmptyMessage => 'Bạn có thể xem lịch sắp tới hoặc tiếp tục chuẩn bị học liệu.';
 
   @override
   String get teacherHomeEmptyAction => 'Xem lịch dạy';
@@ -9169,8 +8765,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherTeachingProfile => 'Hồ sơ giảng dạy';
 
   @override
-  String get teacherHomeProfileSubtitle =>
-      'Chuyên môn, kinh nghiệm và chứng chỉ';
+  String get teacherHomeProfileSubtitle => 'Chuyên môn, kinh nghiệm và chứng chỉ';
 
   @override
   String get teacherHomeToolsTitle => 'Công cụ giảng dạy';
@@ -9221,8 +8816,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCoursesEarningsTitle => 'Thu nhập cá nhân';
 
   @override
-  String get teacherCoursesEarningsSubtitle =>
-      'Doanh thu khóa học và tài khoản nhận tiền';
+  String get teacherCoursesEarningsSubtitle => 'Doanh thu khóa học và tài khoản nhận tiền';
 
   @override
   String get teacherCoursesSearchLabel => 'Tìm khóa học của tôi';
@@ -9234,12 +8828,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCoursesEmptyTitle => 'Khóa học đầu tiên của bạn';
 
   @override
-  String get teacherCoursesEmptyFilteredMessage =>
-      'Thử từ khóa khác hoặc bỏ bộ lọc để xem các khóa còn lại.';
+  String get teacherCoursesEmptyFilteredMessage => 'Thử từ khóa khác hoặc bỏ bộ lọc để xem các khóa còn lại.';
 
   @override
-  String get teacherCoursesEmptyMessage =>
-      'Bắt đầu từ một chủ đề bạn muốn chia sẻ. Khóa học luôn thuộc tài khoản cá nhân, kể cả khi bạn làm việc tại tổ chức.';
+  String get teacherCoursesEmptyMessage => 'Bắt đầu từ một chủ đề bạn muốn chia sẻ. Khóa học luôn thuộc tài khoản cá nhân, kể cả khi bạn làm việc tại tổ chức.';
 
   @override
   String get teacherCoursesClearFilters => 'Xóa bộ lọc';
@@ -9266,8 +8858,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCourseOutlineNotReady => 'Giáo trình chưa sẵn sàng';
 
   @override
-  String get teacherCourseNeedLesson =>
-      'Thêm ít nhất một bài học trước khi gửi duyệt.';
+  String get teacherCourseNeedLesson => 'Thêm ít nhất một bài học trước khi gửi duyệt.';
 
   @override
   String teacherCourseEmptyLessons(String lessons) {
@@ -9284,12 +8875,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCourseSubmitTitle => 'Gửi khóa học để duyệt?';
 
   @override
-  String get teacherCourseWithdrawBody =>
-      'Khóa trở về nháp để bạn tiếp tục chỉnh sửa.';
+  String get teacherCourseWithdrawBody => 'Khóa trở về nháp để bạn tiếp tục chỉnh sửa.';
 
   @override
-  String get teacherCourseSubmitBody =>
-      'Giáo trình đã có nội dung. Hệ thống sẽ kiểm tra lại trước khi tiếp nhận. Bạn không thể chỉnh sửa khi đang chờ duyệt.';
+  String get teacherCourseSubmitBody => 'Giáo trình đã có nội dung. Hệ thống sẽ kiểm tra lại trước khi tiếp nhận. Bạn không thể chỉnh sửa khi đang chờ duyệt.';
 
   @override
   String get teacherCourseDetailTitle => 'Quản lý khóa cá nhân';
@@ -9352,8 +8941,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherOutlineReadOnlyTitle => 'Chỉ xem giáo trình';
 
   @override
-  String get teacherOutlineReadOnlyBody =>
-      'Giáo trình chỉ đọc theo trạng thái hiện tại của khóa.';
+  String get teacherOutlineReadOnlyBody => 'Giáo trình chỉ đọc theo trạng thái hiện tại của khóa.';
 
   @override
   String teacherOutlineSummary(int sections, int lessons) {
@@ -9361,16 +8949,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherOutlineHintWritable =>
-      'Sắp xếp kiến thức theo từng chương. Mở bài học để soạn nội dung.';
+  String get teacherOutlineHintWritable => 'Sắp xếp kiến thức theo từng chương. Mở bài học để soạn nội dung.';
 
   @override
-  String get teacherOutlineHintReadOnly =>
-      'Mở từng chương để xem các bài học và học liệu.';
+  String get teacherOutlineHintReadOnly => 'Mở từng chương để xem các bài học và học liệu.';
 
   @override
-  String get teacherOutlineEmpty =>
-      'Chưa có chương. Thêm chương đầu tiên để bắt đầu soạn giáo trình.';
+  String get teacherOutlineEmpty => 'Chưa có chương. Thêm chương đầu tiên để bắt đầu soạn giáo trình.';
 
   @override
   String get teacherOutlineAddSection => 'Thêm chương';
@@ -9388,12 +8973,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherOutlineAddLessonToSection => 'Thêm bài vào chương';
 
   @override
-  String get teacherLessonContentsReadOnly =>
-      'Chỉ đọc: trạng thái khóa không cho phép chỉnh sửa.';
+  String get teacherLessonContentsReadOnly => 'Chỉ đọc: trạng thái khóa không cho phép chỉnh sửa.';
 
   @override
-  String get teacherLessonContentsEmpty =>
-      'Chưa có nội dung. Thêm bài đọc, video, quiz hoặc bài lập trình.';
+  String get teacherLessonContentsEmpty => 'Chưa có nội dung. Thêm bài đọc, video, quiz hoặc bài lập trình.';
 
   @override
   String get teacherContentArticle => 'Bài đọc';
@@ -9420,8 +9003,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherLessonContentsDeleteTitle => 'Xóa nội dung?';
 
   @override
-  String get teacherLessonContentsDeleteBody =>
-      'Gỡ nội dung khỏi bài học. Quiz/bài lập trình liên kết vẫn được giữ lại.';
+  String get teacherLessonContentsDeleteBody => 'Gỡ nội dung khỏi bài học. Quiz/bài lập trình liên kết vẫn được giữ lại.';
 
   @override
   String get teacherCourseTagPick => 'Chọn tag khóa học';
@@ -9441,25 +9023,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherExerciseDeleteTestcaseTitle => 'Xóa testcase?';
 
   @override
-  String get teacherExerciseDeleteTestcaseBody =>
-      'Testcase sẽ bị xóa vĩnh viễn.';
+  String get teacherExerciseDeleteTestcaseBody => 'Testcase sẽ bị xóa vĩnh viễn.';
 
   @override
   String get teacherExercisePick => 'Chọn bài này';
 
   @override
-  String get teacherExerciseIntro =>
-      'Soạn đề, sau đó thêm testcase mẫu và testcase ẩn. Bài lập trình chỉ gắn vào bài học sau khi lưu nội dung ở màn trước.';
+  String get teacherExerciseIntro => 'Soạn đề, sau đó thêm testcase mẫu và testcase ẩn. Bài lập trình chỉ gắn vào bài học sau khi lưu nội dung ở màn trước.';
 
   @override
   String get teacherExerciseCreate => 'Tạo bài lập trình';
 
   @override
-  String teacherExerciseLimits(
-    String languages,
-    String seconds,
-    String memory,
-  ) {
+  String teacherExerciseLimits(String languages, String seconds, String memory) {
     return '$languages · $seconds giây/testcase · $memory MB';
   }
 
@@ -9470,8 +9046,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherTestcase => 'Testcase';
 
   @override
-  String get teacherExerciseNoTestcases =>
-      'Chưa có testcase; chưa thể chấm tự động bài lập trình.';
+  String get teacherExerciseNoTestcases => 'Chưa có testcase; chưa thể chấm tự động bài lập trình.';
 
   @override
   String teacherExerciseTestcaseTitle(int index, String visibility) {
@@ -9580,15 +9155,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCourseFieldDiscountPrice => 'Giá giảm (tùy chọn)';
 
   @override
-  String get teacherCourseDiscountPriceHelper =>
-      'Để trống để gỡ giá giảm hiện tại';
+  String get teacherCourseDiscountPriceHelper => 'Để trống để gỡ giá giảm hiện tại';
 
   @override
   String get teacherCourseFieldDiscountEnd => 'Hạn giảm giá (tùy chọn)';
 
   @override
-  String get teacherCourseDiscountEndHelper =>
-      'Theo giờ thiết bị. Hạn được gỡ khi bỏ giá giảm.';
+  String get teacherCourseDiscountEndHelper => 'Theo giờ thiết bị. Hạn được gỡ khi bỏ giá giảm.';
 
   @override
   String get teacherCoursePickDateTime => 'Chọn ngày và giờ';
@@ -9600,8 +9173,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCourseFieldSequential => 'Học theo thứ tự';
 
   @override
-  String get teacherCourseSequentialHint =>
-      'Học viên hoàn thành bài trước khi mở bài tiếp theo.';
+  String get teacherCourseSequentialHint => 'Học viên hoàn thành bài trước khi mở bài tiếp theo.';
 
   @override
   String get teacherCourseFieldMinVideo => 'Tỷ lệ xem video tối thiểu (%)';
@@ -9610,8 +9182,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCourseMinVideoRange => 'Nhập số từ 1 đến 100';
 
   @override
-  String get teacherCourseSaveNote =>
-      'Lưu thông tin không gửi duyệt. Bạn có thể soạn giáo trình rồi gửi duyệt từ trang quản lý khóa.';
+  String get teacherCourseSaveNote => 'Lưu thông tin không gửi duyệt. Bạn có thể soạn giáo trình rồi gửi duyệt từ trang quản lý khóa.';
 
   @override
   String get teacherQuizEditorTitle => 'Soạn quiz';
@@ -9620,8 +9191,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherQuizPick => 'Chọn quiz này';
 
   @override
-  String get teacherQuizIntro =>
-      'Tạo cấu hình trước, sau đó thêm câu hỏi. Quiz chỉ gắn vào nội dung bài học sau khi bạn lưu tại màn trước.';
+  String get teacherQuizIntro => 'Tạo cấu hình trước, sau đó thêm câu hỏi. Quiz chỉ gắn vào nội dung bài học sau khi bạn lưu tại màn trước.';
 
   @override
   String get teacherQuizCreate => 'Tạo quiz';
@@ -9638,8 +9208,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherQuizEditSettings => 'Sửa cấu hình quiz';
 
   @override
-  String get teacherQuizNoQuestions =>
-      'Chưa có câu hỏi. Học viên chưa thể làm quiz này.';
+  String get teacherQuizNoQuestions => 'Chưa có câu hỏi. Học viên chưa thể làm quiz này.';
 
   @override
   String teacherQuizQuestionMeta(String points, String type) {
@@ -9659,8 +9228,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherQuizDeleteQuestionTitle => 'Xóa câu hỏi?';
 
   @override
-  String get teacherQuizDeleteQuestionBody =>
-      'Câu hỏi và đáp án sẽ bị xóa khỏi quiz.';
+  String get teacherQuizDeleteQuestionBody => 'Câu hỏi và đáp án sẽ bị xóa khỏi quiz.';
 
   @override
   String teacherQuizExplanation(String text) {
@@ -9710,8 +9278,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherQuestionPointsPositive => 'Điểm phải lớn hơn 0';
 
   @override
-  String get teacherQuestionEssayNote =>
-      'Backend chưa hỗ trợ chấm thủ công câu tự luận trong quiz. Không dùng câu này để hứa hẹn luồng chấm tay.';
+  String get teacherQuestionEssayNote => 'Backend chưa hỗ trợ chấm thủ công câu tự luận trong quiz. Không dùng câu này để hứa hẹn luồng chấm tay.';
 
   @override
   String get teacherQuestionAcceptedAnswers => 'Các đáp án được chấp nhận';
@@ -9757,19 +9324,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherExerciseFieldLanguages => 'Ngôn ngữ lập trình';
 
   @override
-  String get teacherExerciseLanguagesHelper =>
-      'Mã ngôn ngữ phân cách bằng dấu phẩy: python, go, javascript';
+  String get teacherExerciseLanguagesHelper => 'Mã ngôn ngữ phân cách bằng dấu phẩy: python, go, javascript';
 
   @override
-  String get teacherExerciseLanguagesError =>
-      'Nhập ít nhất một mã ngôn ngữ; không để trống giữa các dấu phẩy';
+  String get teacherExerciseLanguagesError => 'Nhập ít nhất một mã ngôn ngữ; không để trống giữa các dấu phẩy';
 
   @override
   String get teacherExerciseFieldStarter => 'Mã khởi đầu';
 
   @override
-  String get teacherExerciseFieldTimeLimit =>
-      'Giới hạn thời gian / testcase (giây)';
+  String get teacherExerciseFieldTimeLimit => 'Giới hạn thời gian / testcase (giây)';
 
   @override
   String get teacherExerciseFieldMemory => 'Giới hạn bộ nhớ (MB)';
@@ -9838,19 +9402,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherTestcaseJsonField => 'Mảng testcase JSON';
 
   @override
-  String get teacherTestcaseJsonInvalid =>
-      'JSON không hợp lệ; kiểm tra input, expected_output, is_hidden và display_order';
+  String get teacherTestcaseJsonInvalid => 'JSON không hợp lệ; kiểm tra input, expected_output, is_hidden và display_order';
 
   @override
   String get teacherTestcaseHideField => 'Ẩn testcase với học viên';
 
   @override
-  String get teacherTestcaseHideHint =>
-      'Testcase ẩn vẫn được dùng để chấm bài.';
+  String get teacherTestcaseHideHint => 'Testcase ẩn vẫn được dùng để chấm bài.';
 
   @override
-  String get teacherArticlePreviewNote =>
-      'Xem trước văn bản · định dạng HTML được giữ khi lưu';
+  String get teacherArticlePreviewNote => 'Xem trước văn bản · định dạng HTML được giữ khi lưu';
 
   @override
   String get teacherResourceQuizTitle => 'Quiz trong bài học';
@@ -9859,8 +9420,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherResourceExerciseTitle => 'Thư viện bài lập trình';
 
   @override
-  String get teacherResourceEmpty =>
-      'Chưa có nội dung phù hợp. Quay lại để soạn nội dung mới.';
+  String get teacherResourceEmpty => 'Chưa có nội dung phù hợp. Quay lại để soạn nội dung mới.';
 
   @override
   String teacherResourceQuestionCount(int count) {
@@ -9890,8 +9450,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContentArticleMax => 'Tối đa 200.000 ký tự';
 
   @override
-  String get teacherContentArticleHelper =>
-      'Hỗ trợ HTML; ví dụ <h2>Tiêu đề</h2><p>Nội dung</p>';
+  String get teacherContentArticleHelper => 'Hỗ trợ HTML; ví dụ <h2>Tiêu đề</h2><p>Nội dung</p>';
 
   @override
   String get teacherContentClosePreview => 'Đóng xem trước';
@@ -9906,8 +9465,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContentFieldVideoUrl => 'URL video đã tải lên';
 
   @override
-  String get teacherContentVideoUrlHelper =>
-      'Dùng URL thuộc tài khoản của bạn. Máy chủ kiểm tra quyền sở hữu.';
+  String get teacherContentVideoUrlHelper => 'Dùng URL thuộc tài khoản của bạn. Máy chủ kiểm tra quyền sở hữu.';
 
   @override
   String get teacherContentFieldSubtitle => 'URL phụ đề VTT (tùy chọn)';
@@ -9940,12 +9498,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContentEditSelected => 'Chỉnh sửa nội dung đã chọn';
 
   @override
-  String get teacherContentAttachNote =>
-      'Nội dung chỉ được gắn vào bài học khi bạn bấm Lưu.';
+  String get teacherContentAttachNote => 'Nội dung chỉ được gắn vào bài học khi bạn bấm Lưu.';
 
   @override
-  String get teacherContentLivestreamNote =>
-      'Nội dung livestream được tạo trong giáo trình. Liên kết lớp và lịch dạy được quản lý trong mục lớp học; không tự tạo một buổi học khi lưu nội dung này.';
+  String get teacherContentLivestreamNote => 'Nội dung livestream được tạo trong giáo trình. Liên kết lớp và lịch dạy được quản lý trong mục lớp học; không tự tạo một buổi học khi lưu nội dung này.';
 
   @override
   String get teacherContentFieldMandatory => 'Nội dung bắt buộc';
@@ -9994,27 +9550,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherCourseInfoAndPrice => 'Thông tin và giá';
 
   @override
-  String get teacherCourseInfoWritable =>
-      'Tên khóa, mục tiêu, ảnh bìa và học phí';
+  String get teacherCourseInfoWritable => 'Tên khóa, mục tiêu, ảnh bìa và học phí';
 
   @override
-  String get teacherCourseReadOnlyByStatus =>
-      'Chỉ đọc theo trạng thái hiện tại của khóa';
+  String get teacherCourseReadOnlyByStatus => 'Chỉ đọc theo trạng thái hiện tại của khóa';
 
   @override
   String get teacherCourseEnrolledTitle => 'Học viên đã đăng ký khóa';
 
   @override
-  String get teacherCourseEnrolledSubtitle =>
-      'Theo dõi học viên và tiến độ học tập';
+  String get teacherCourseEnrolledSubtitle => 'Theo dõi học viên và tiến độ học tập';
 
   @override
-  String get teacherCourseOutlineWritable =>
-      'Xây dựng từng chương, bài học và học liệu cho khóa của bạn.';
+  String get teacherCourseOutlineWritable => 'Xây dựng từng chương, bài học và học liệu cho khóa của bạn.';
 
   @override
-  String get teacherCourseOutlineReadOnly =>
-      'Xem các chương, bài học và nội dung hiện có.';
+  String get teacherCourseOutlineReadOnly => 'Xem các chương, bài học và nội dung hiện có.';
 
   @override
   String get teacherReviewTitle => 'Trạng thái xét duyệt';
@@ -10025,15 +9576,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherReviewPendingHint =>
-      'Khóa đang chờ duyệt. Rút yêu cầu nếu bạn cần chỉnh sửa.';
+  String get teacherReviewPendingHint => 'Khóa đang chờ duyệt. Rút yêu cầu nếu bạn cần chỉnh sửa.';
 
   @override
   String get teacherReviewArchivedHint => 'Khóa đã lưu trữ; nội dung chỉ đọc.';
 
   @override
-  String get teacherReviewDraftHint =>
-      'Hoàn thiện thông tin và giáo trình trước khi gửi duyệt. Khóa chỉ được xuất bản sau khi được duyệt.';
+  String get teacherReviewDraftHint => 'Hoàn thiện thông tin và giáo trình trước khi gửi duyệt. Khóa chỉ được xuất bản sau khi được duyệt.';
 
   @override
   String get teacherProcessing => 'Đang xử lý…';
@@ -10118,8 +9667,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherScheduleEmptyDay =>
-      'Không có buổi dạy phù hợp trong ngày này.';
+  String get teacherScheduleEmptyDay => 'Không có buổi dạy phù hợp trong ngày này.';
 
   @override
   String get parentScheduleTimetableCategory => 'THỜI KHÓA BIỂU';
@@ -10158,8 +9706,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentSessionNotStartedTitle => 'Buổi học chưa diễn ra';
 
   @override
-  String get parentSessionNotStartedBody =>
-      'Kết quả bài tập trên lớp và nhận xét của giáo viên sẽ hiển thị sau khi buổi học kết thúc.';
+  String get parentSessionNotStartedBody => 'Kết quả bài tập trên lớp và nhận xét của giáo viên sẽ hiển thị sau khi buổi học kết thúc.';
 
   @override
   String get parentScheduleToday => 'HÔM NAY';
@@ -10168,33 +9715,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentScheduleTomorrow => 'NGÀY MAI';
 
   @override
-  String parentScheduleDateGroupTitle(
-    String prefix,
-    int day,
-    int month,
-    int year,
-  ) {
+  String parentScheduleDateGroupTitle(String prefix, int day, int month, int year) {
     return '• $prefix, $day THÁNG $month, $year';
   }
 
   @override
-  String parentCalendarWeekSameMonth(
-    int week,
-    int startDay,
-    int endDay,
-    int month,
-  ) {
+  String parentCalendarWeekSameMonth(int week, int startDay, int endDay, int month) {
     return 'Tuần $week · $startDay - $endDay Tháng $month';
   }
 
   @override
-  String parentCalendarWeekCrossMonth(
-    int week,
-    int startDay,
-    int startMonth,
-    int endDay,
-    int endMonth,
-  ) {
+  String parentCalendarWeekCrossMonth(int week, int startDay, int startMonth, int endDay, int endMonth) {
     return 'Tuần $week · $startDay/$startMonth - $endDay/$endMonth';
   }
 
@@ -10227,12 +9758,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentSessionPrepHeader => 'CHUẨN BỊ TRƯỚC BUỔI HỌC';
 
   @override
-  String get parentSessionNoMaterials =>
-      'Tài liệu đính kèm: Chưa có tài liệu nào cho buổi học này.';
+  String get parentSessionNoMaterials => 'Tài liệu đính kèm: Chưa có tài liệu nào cho buổi học này.';
 
   @override
-  String get parentSessionNoPrepTasks =>
-      'Nhiệm vụ chuẩn bị: Chưa có yêu cầu riêng cho buổi này.';
+  String get parentSessionNoPrepTasks => 'Nhiệm vụ chuẩn bị: Chưa có yêu cầu riêng cho buổi này.';
 
   @override
   String get parentSessionDownload => 'Tải về';
@@ -10244,16 +9773,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentSessionRecordingFallbackTitle => 'Ghi hình buổi học';
 
   @override
-  String get parentSessionRecordingQuality =>
-      'Video chất lượng 1080p · Lưu trữ 30 ngày trong hồ sơ';
+  String get parentSessionRecordingQuality => 'Video chất lượng 1080p · Lưu trữ 30 ngày trong hồ sơ';
 
   @override
-  String get parentSessionNoRecording =>
-      'Chưa có video ghi hình cho buổi học này.';
+  String get parentSessionNoRecording => 'Chưa có video ghi hình cho buổi học này.';
 
   @override
-  String get parentSessionNoGuidance =>
-      'Gợi ý đồng hành: Chưa có lưu ý đặc biệt từ giáo viên.';
+  String get parentSessionNoGuidance => 'Gợi ý đồng hành: Chưa có lưu ý đặc biệt từ giáo viên.';
 
   @override
   String get parentSessionGuidanceTitle => 'Gợi ý đồng hành cùng con';
@@ -10303,12 +9829,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentAbsenceLateArrival => 'Báo đến muộn';
 
   @override
-  String get parentAbsenceReasonHint =>
-      'Nhập lý do gửi giáo viên (bị ốm, bận việc...)';
+  String get parentAbsenceReasonHint => 'Nhập lý do gửi giáo viên (bị ốm, bận việc...)';
 
   @override
-  String get parentTeacherChatSheetBody =>
-      'Gửi tin nhắn trực tiếp cho giáo viên phụ trách ca học.';
+  String get parentTeacherChatSheetBody => 'Gửi tin nhắn trực tiếp cho giáo viên phụ trách ca học.';
 
   @override
   String get parentFeedbackSheetTitle => 'ĐÁNH GIÁ BUỔI HỌC';
@@ -10319,8 +9843,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentFeedbackHint =>
-      'Nhập ý kiến góp ý của phụ huynh (tùy chọn)...';
+  String get parentFeedbackHint => 'Nhập ý kiến góp ý của phụ huynh (tùy chọn)...';
 
   @override
   String parentSessionStudentCode(String code) {
@@ -10334,12 +9857,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentSessionStatusRescheduled => 'Đã đổi lịch';
 
   @override
-  String get parentSessionCancelledByCenter =>
-      'Buổi học đã được hủy theo kế hoạch của trung tâm.';
+  String get parentSessionCancelledByCenter => 'Buổi học đã được hủy theo kế hoạch của trung tâm.';
 
   @override
-  String get parentSessionRescheduledFallback =>
-      'Buổi học đã được dời lịch giảng dạy.';
+  String get parentSessionRescheduledFallback => 'Buổi học đã được dời lịch giảng dạy.';
 
   @override
   String get parentSessionNoLessonContent => 'Chưa cập nhật nội dung bài học';
@@ -10378,8 +9899,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentQuizViewDetails => 'Xem chi tiết bài làm của con';
 
   @override
-  String get parentTeacherCommentPending =>
-      'Giáo viên đang hoàn thiện nhận xét buổi học.';
+  String get parentTeacherCommentPending => 'Giáo viên đang hoàn thiện nhận xét buổi học.';
 
   @override
   String get parentTeacherFeedbackHeader => 'ĐÁNH GIÁ & NHẬN XÉT CỦA GIÁO VIÊN';
@@ -10404,16 +9924,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentHomeworkLabel => 'Bài tập về nhà:';
 
   @override
-  String get parentViewInsightsTrend =>
-      'Xem phân tích xu hướng học tập (Insights) ->';
+  String get parentViewInsightsTrend => 'Xem phân tích xu hướng học tập (Insights) ->';
 
   @override
-  String get teacherScheduleCheckRange =>
-      'Kiểm tra giờ kết thúc và khoảng ngày.';
+  String get teacherScheduleCheckRange => 'Kiểm tra giờ kết thúc và khoảng ngày.';
 
   @override
-  String get teacherScheduleReadOnly =>
-      'Lớp chỉ đọc hoặc bạn không có quyền sửa lịch.';
+  String get teacherScheduleReadOnly => 'Lớp chỉ đọc hoặc bạn không có quyền sửa lịch.';
 
   @override
   String get teacherScheduleUnsavedTitle => 'Lịch chưa lưu';
@@ -10504,8 +10021,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentAllCoursesStatTotal => 'Tổng số';
 
   @override
-  String get studentAllCoursesSearchHint =>
-      'Tìm kiếm theo tên khóa học hoặc giảng viên...';
+  String get studentAllCoursesSearchHint => 'Tìm kiếm theo tên khóa học hoặc giảng viên...';
 
   @override
   String studentAllCoursesFilterAll(int count) {
@@ -10526,15 +10042,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCoursesNoMatchTitle => 'Không tìm thấy khóa học phù hợp';
 
   @override
-  String get studentAllCoursesNoMatchSubtitle =>
-      'Hãy thử thay đổi từ khóa hoặc bộ lọc trạng thái.';
+  String get studentAllCoursesNoMatchSubtitle => 'Hãy thử thay đổi từ khóa hoặc bộ lọc trạng thái.';
 
   @override
   String get studentAllCoursesEmptyTitle => 'Chưa có khóa học nào';
 
   @override
-  String get studentAllCoursesEmptySubtitle =>
-      'Bạn chưa đăng ký khóa học nào. Hãy khám phá thư viện khóa học để bắt đầu hành trình học tập!';
+  String get studentAllCoursesEmptySubtitle => 'Bạn chưa đăng ký khóa học nào. Hãy khám phá thư viện khóa học để bắt đầu hành trình học tập!';
 
   @override
   String get studentExploreSortPopular => 'Phổ biến nhất';
@@ -10572,8 +10086,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentExploreNoMatchSubtitle =>
-      'Thử tìm với từ khóa khác hoặc xóa bớt các bộ lọc hiện tại.';
+  String get studentExploreNoMatchSubtitle => 'Thử tìm với từ khóa khác hoặc xóa bớt các bộ lọc hiện tại.';
 
   @override
   String get studentExploreResetFilters => 'Đặt lại bộ lọc';
@@ -10668,8 +10181,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAttendanceUnsavedTitle => 'Điểm danh chưa lưu';
 
   @override
-  String get teacherAttendanceUnsavedMessage =>
-      'Lưu điểm danh trước khi rời buổi học?';
+  String get teacherAttendanceUnsavedMessage => 'Lưu điểm danh trước khi rời buổi học?';
 
   @override
   String get teacherAttendanceSaveAndBack => 'Lưu và quay lại';
@@ -10678,8 +10190,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAttendanceOverwriteTitle => 'Ghi đè điểm danh đã chọn?';
 
   @override
-  String get teacherAttendanceOverwriteMessage =>
-      'Các trạng thái đã đánh dấu sẽ chuyển thành Có mặt. Thay đổi chỉ được ghi nhận khi bạn bấm Lưu.';
+  String get teacherAttendanceOverwriteMessage => 'Các trạng thái đã đánh dấu sẽ chuyển thành Có mặt. Thay đổi chỉ được ghi nhận khi bạn bấm Lưu.';
 
   @override
   String get teacherAttendanceMarkAll => 'Đánh dấu tất cả';
@@ -10696,8 +10207,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAttendanceApply => 'Áp dụng';
 
   @override
-  String get teacherAttendanceSelectStatusFirst =>
-      'Chọn trạng thái trước khi thêm ghi chú.';
+  String get teacherAttendanceSelectStatusFirst => 'Chọn trạng thái trước khi thêm ghi chú.';
 
   @override
   String teacherAttendanceSummary(int students, int marked) {
@@ -10743,12 +10253,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentLearningInsightsCardTitle => 'Insights / Phân tích';
 
   @override
-  String get parentLearningInsightsCardSubtitle =>
-      'Xu hướng học tập, năng lực & điểm nổi bật';
+  String get parentLearningInsightsCardSubtitle => 'Xu hướng học tập, năng lực & điểm nổi bật';
 
   @override
-  String get parentLearningInsightsCardEmpty =>
-      'Chưa có nhận xét hoặc phân tích mới tuần này';
+  String get parentLearningInsightsCardEmpty => 'Chưa có nhận xét hoặc phân tích mới tuần này';
 
   @override
   String parentLearningNewInsights(int count) {
@@ -10797,8 +10305,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentInsightsSubjectTeacher => 'Giáo viên phụ trách môn học';
 
   @override
-  String get parentInsightsDiscussTopic =>
-      'Bạn muốn trao đổi cùng giáo viên về vấn đề:';
+  String get parentInsightsDiscussTopic => 'Bạn muốn trao đổi cùng giáo viên về vấn đề:';
 
   @override
   String get parentInsightsEvidenceTitle => 'Bằng chứng định lượng (Evidence)';
@@ -10831,8 +10338,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentInsightsKpiVsTermStart => ' với đầu kỳ';
 
   @override
-  String get parentInsightsFocusEngagement =>
-      'Mức độ tập trung & tương tác trên lớp';
+  String get parentInsightsFocusEngagement => 'Mức độ tập trung & tương tác trên lớp';
 
   @override
   String get parentInsightsPedagogyHeader => 'PHÂN TÍCH SƯ PHẠM CHUYÊN SÂU';
@@ -10841,12 +10347,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentInsightsAreasToImprove => 'Điểm cần cải thiện';
 
   @override
-  String get parentInsightsStepObservation =>
-      '1. QUAN SÁT THỰC TẾ (OBSERVATION)';
+  String get parentInsightsStepObservation => '1. QUAN SÁT THỰC TẾ (OBSERVATION)';
 
   @override
-  String get parentInsightsStepInterpretation =>
-      '2. ĐÁNH GIÁ NGUYÊN NHÂN (INTERPRETATION)';
+  String get parentInsightsStepInterpretation => '2. ĐÁNH GIÁ NGUYÊN NHÂN (INTERPRETATION)';
 
   @override
   String get parentInsightsStepAction => '3. KHUYẾN NGHỊ HÀNH ĐỘNG (ACTION)';
@@ -10891,8 +10395,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedSkillSubtitle =>
-      'Dựa trên phân tích năng lực học tập';
+  String get parentRecommendedSkillSubtitle => 'Dựa trên phân tích năng lực học tập';
 
   @override
   String parentRecommendedListHeader(String name, int count) {
@@ -10900,8 +10403,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedFooter =>
-      '© 40Study Mobile · Học tập chủ động & Cá nhân hóa';
+  String get parentRecommendedFooter => '© 40Study Mobile · Học tập chủ động & Cá nhân hóa';
 
   @override
   String parentRecommendedOnTrack(String name) {
@@ -10909,8 +10411,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentRecommendedNoSupplementary =>
-      'Chưa có chuyên đề bổ trợ nào cần thiết trong danh mục này.';
+  String get parentRecommendedNoSupplementary => 'Chưa có chuyên đề bổ trợ nào cần thiết trong danh mục này.';
 
   @override
   String get parentAiAdvisorTitle => 'CỐ VẤN AI & GIÁO VIÊN';
@@ -10926,8 +10427,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentConsultationBody =>
-      'Đặt lịch tư vấn 1–1 cùng Cố vấn học tập để xếp lịch phù hợp với thời khóa biểu trường.';
+  String get parentConsultationBody => 'Đặt lịch tư vấn 1–1 cùng Cố vấn học tập để xếp lịch phù hợp với thời khóa biểu trường.';
 
   @override
   String parentRecommendedFilterBestMatch(String name) {
@@ -11057,8 +10557,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAdvancedTitle => 'Công cụ giảng dạy';
 
   @override
-  String get teacherAdvancedIntro =>
-      'Chọn công cụ cho buổi dạy và nội dung của bạn.';
+  String get teacherAdvancedIntro => 'Chọn công cụ cho buổi dạy và nội dung của bạn.';
 
   @override
   String get teacherAdvancedIntroClass => 'Công cụ dành cho lớp đang xem.';
@@ -11082,8 +10581,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAdvancedDiscussionsTitle => 'Thảo luận & hỏi đáp';
 
   @override
-  String get teacherAdvancedDiscussionsSubtitle =>
-      'Câu hỏi và trao đổi học tập';
+  String get teacherAdvancedDiscussionsSubtitle => 'Câu hỏi và trao đổi học tập';
 
   @override
   String get teacherAdvancedMaterialsSection => 'Học liệu cá nhân';
@@ -11092,22 +10590,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAdvancedVideoTitle => 'Video bài giảng';
 
   @override
-  String get teacherAdvancedVideoSubtitle =>
-      'Tải video và tiếp tục phiên dang dở';
+  String get teacherAdvancedVideoSubtitle => 'Tải video và tiếp tục phiên dang dở';
 
   @override
   String get teacherAdvancedContestsTitle => 'Cuộc thi của tôi';
 
   @override
-  String get teacherAdvancedContestsSubtitle =>
-      'Tạo cuộc thi từ bộ câu hỏi và gửi duyệt';
+  String get teacherAdvancedContestsSubtitle => 'Tạo cuộc thi từ bộ câu hỏi và gửi duyệt';
 
   @override
   String get teacherContestsCreate => 'Tạo cuộc thi';
 
   @override
-  String get teacherContestsEmpty =>
-      'Chưa có cuộc thi. Tạo từ một bộ câu hỏi của bạn.';
+  String get teacherContestsEmpty => 'Chưa có cuộc thi. Tạo từ một bộ câu hỏi của bạn.';
 
   @override
   String teacherContestsSubtitle(String status, int count) {
@@ -11132,8 +10627,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherMessagesEmptyTitle => 'Bắt đầu một cuộc trò chuyện';
 
   @override
-  String get teacherMessagesEmptyMessage =>
-      'Chọn học viên trong lớp hoặc khóa học để trao đổi bài học.';
+  String get teacherMessagesEmptyMessage => 'Chọn học viên trong lớp hoặc khóa học để trao đổi bài học.';
 
   @override
   String get teacherMessagesChooseStudent => 'Chọn học viên';
@@ -11154,8 +10648,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContestDeleteMessage => 'Cuộc thi này sẽ bị xóa.';
 
   @override
-  String get teacherContestSubmitMessage =>
-      'Sau khi gửi, nội dung sẽ được khóa trong thời gian xét duyệt.';
+  String get teacherContestSubmitMessage => 'Sau khi gửi, nội dung sẽ được khóa trong thời gian xét duyệt.';
 
   @override
   String get teacherContestDetailTitle => 'Chi tiết cuộc thi';
@@ -11201,8 +10694,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherContestEditorTimeInvalid =>
-      'Chọn bộ câu hỏi và khung thời gian đủ cho thời lượng làm bài.';
+  String get teacherContestEditorTimeInvalid => 'Chọn bộ câu hỏi và khung thời gian đủ cho thời lượng làm bài.';
 
   @override
   String get teacherContestEditTitle => 'Sửa cuộc thi';
@@ -11231,8 +10723,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContestDurationRange => 'Từ 1 đến 600 phút';
 
   @override
-  String get teacherContestCapacityLabel =>
-      'Số thí sinh tối đa (0: không giới hạn)';
+  String get teacherContestCapacityLabel => 'Số thí sinh tối đa (0: không giới hạn)';
 
   @override
   String get teacherContestCapacityRange => 'Từ 0 đến 100.000';
@@ -11244,15 +10735,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContestSaveDraft => 'Lưu bản nháp';
 
   @override
-  String get studentQuizResultReviewLoadFailed =>
-      'Không thể tải chi tiết bài làm';
+  String get studentQuizResultReviewLoadFailed => 'Không thể tải chi tiết bài làm';
 
   @override
   String get studentQuizResultReviewError => 'Đã có lỗi xảy ra khi tải bài làm';
 
   @override
-  String get studentQuizResultShareSnack =>
-      'Đã tạo bản chụp bảng điểm học thuật để chia sẻ!';
+  String get studentQuizResultShareSnack => 'Đã tạo bản chụp bảng điểm học thuật để chia sẻ!';
 
   @override
   String get studentQuizResultTitle => 'Kết quả bài kiểm tra';
@@ -11273,12 +10762,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizResultEmptyCorrect => 'Không có câu hỏi nào đúng';
 
   @override
-  String get studentQuizResultEmptyWrong =>
-      'Tuyệt vời! Bạn không làm sai câu nào cả 🎉';
+  String get studentQuizResultEmptyWrong => 'Tuyệt vời! Bạn không làm sai câu nào cả 🎉';
 
   @override
-  String get studentQuizResultEmptyAll =>
-      'Không có câu hỏi nào trong danh sách';
+  String get studentQuizResultEmptyAll => 'Không có câu hỏi nào trong danh sách';
 
   @override
   String get studentExerciseAllDone => 'Xuất sắc! Đã hoàn thành';
@@ -11306,8 +10793,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCourseIntroTitle => 'Giới thiệu khóa học';
 
   @override
-  String get studentCourseIntroFallback =>
-      'Khóa học giúp bạn nắm vững kiến thức và kỹ năng cần thiết.';
+  String get studentCourseIntroFallback => 'Khóa học giúp bạn nắm vững kiến thức và kỹ năng cần thiết.';
 
   @override
   String get studentCourseStatLessons => 'Bài học';
@@ -11331,8 +10817,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentCourseCertificateTitle => 'Chứng chỉ hoàn thành khóa học';
 
   @override
-  String get studentCourseCertificateDesc =>
-      'Bạn đã hoàn thành trọn vẹn toàn bộ bài học và đủ điều kiện nhận chứng chỉ tốt nghiệp.';
+  String get studentCourseCertificateDesc => 'Bạn đã hoàn thành trọn vẹn toàn bộ bài học và đủ điều kiện nhận chứng chỉ tốt nghiệp.';
 
   @override
   String studentCourseContentSummary(int lessons, int sections) {
@@ -11403,8 +10888,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizMultiSelectTag => 'Chọn nhiều';
 
   @override
-  String get studentQuizMultiSelectNote =>
-      '• Câu hỏi chọn nhiều hơn một đáp án';
+  String get studentQuizMultiSelectNote => '• Câu hỏi chọn nhiều hơn một đáp án';
 
   @override
   String get studentQuizReviewYouChoseCorrect => 'Bạn đã chọn đúng';
@@ -11431,41 +10915,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizStampNeedsWork => '⚑ CẦN BỔ SUNG KIẾN THỨC';
 
   @override
-  String get studentQuizFeedbackPerfectTitle =>
-      'Tuyệt đối 100%! Năng lực hoàn hảo';
+  String get studentQuizFeedbackPerfectTitle => 'Tuyệt đối 100%! Năng lực hoàn hảo';
 
   @override
-  String get studentQuizFeedbackPerfectDesc =>
-      'Bạn đã nắm trọn vẹn toàn bộ kiến thức chuyên sâu của học phần này.';
+  String get studentQuizFeedbackPerfectDesc => 'Bạn đã nắm trọn vẹn toàn bộ kiến thức chuyên sâu của học phần này.';
 
   @override
-  String get studentQuizFeedbackExcellentTitle =>
-      'Xuất sắc! Nắm rất vững kiến thức';
+  String get studentQuizFeedbackExcellentTitle => 'Xuất sắc! Nắm rất vững kiến thức';
 
   @override
-  String get studentQuizFeedbackExcellentDesc =>
-      'Bạn thể hiện tư duy học thuật vượt trội và sẵn sàng cho bài tiếp theo.';
+  String get studentQuizFeedbackExcellentDesc => 'Bạn thể hiện tư duy học thuật vượt trội và sẵn sàng cho bài tiếp theo.';
 
   @override
   String get studentQuizFeedbackPassedTitle => 'Chúc mừng bạn đã đạt! 👏';
 
   @override
-  String get studentQuizFeedbackPassedDesc =>
-      'Nền tảng kiến thức bài học được hoàn thành đạt chuẩn học vụ.';
+  String get studentQuizFeedbackPassedDesc => 'Nền tảng kiến thức bài học được hoàn thành đạt chuẩn học vụ.';
 
   @override
   String get studentQuizFeedbackAlmostTitle => 'Cần cố gắng thêm một chút nữa!';
 
   @override
-  String get studentQuizFeedbackAlmostDesc =>
-      'Bạn chỉ còn thiếu một chút để đạt 70%. Hãy ôn lại câu sai và thử lại nhé.';
+  String get studentQuizFeedbackAlmostDesc => 'Bạn chỉ còn thiếu một chút để đạt 70%. Hãy ôn lại câu sai và thử lại nhé.';
 
   @override
   String get studentQuizFeedbackFailedTitle => 'Chưa đạt yêu cầu học vụ';
 
   @override
-  String get studentQuizFeedbackFailedDesc =>
-      'Hãy dành ít phút xem lại bài giảng lý thuyết trước khi làm lại bài.';
+  String get studentQuizFeedbackFailedDesc => 'Hãy dành ít phút xem lại bài giảng lý thuyết trước khi làm lại bài.';
 
   @override
   String studentQuizPassRate(int percent) {
@@ -11491,12 +10968,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizNextUnlocked => 'BÀI HỌC KẾ TIẾP ĐÃ ĐƯỢC MỞ KHÓA';
 
   @override
-  String get studentQuizNextUnlockedDesc =>
-      'Sẵn sàng tiến tới bài học tiếp theo trong lộ trình';
+  String get studentQuizNextUnlockedDesc => 'Sẵn sàng tiến tới bài học tiếp theo trong lộ trình';
 
   @override
-  String get studentQuizNextLocked =>
-      'BÀI HỌC KẾ TIẾP TẠM KHÓA (CẦN ĐẠT ≥ 70%)';
+  String get studentQuizNextLocked => 'BÀI HỌC KẾ TIẾP TẠM KHÓA (CẦN ĐẠT ≥ 70%)';
 
   @override
   String studentQuizNextLockedDesc(int count) {
@@ -11568,8 +11043,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentQuizMarkReview => 'Xem lại';
 
   @override
-  String get studentQuizMultiSelectHint =>
-      'Có thể chọn nhiều hơn một đáp án đúng';
+  String get studentQuizMultiSelectHint => 'Có thể chọn nhiều hơn một đáp án đúng';
 
   @override
   String get studentQuizPaceDefault => '~20s/câu';
@@ -11643,12 +11117,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContactEmpty => 'Chưa có học viên để liên hệ.';
 
   @override
-  String get teacherConversationOffline =>
-      'Chưa kết nối trực tiếp. Bạn có thể tải lại tin nhắn.';
+  String get teacherConversationOffline => 'Chưa kết nối trực tiếp. Bạn có thể tải lại tin nhắn.';
 
   @override
-  String get teacherConversationBlocked =>
-      'Hội thoại đang bị chặn. Không thể gửi tin nhắn.';
+  String get teacherConversationBlocked => 'Hội thoại đang bị chặn. Không thể gửi tin nhắn.';
 
   @override
   String get teacherConversationAttachment => '[Tệp đính kèm]';
@@ -11679,8 +11151,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsCoachTipBody =>
-      'Khen ngợi nỗ lực cụ thể thay vì chỉ tập trung vào điểm số giúp con tự tin hơn trong các bài luận và rèn luyện thói quen tự học bền vững.';
+  String get parentInsightsCoachTipBody => 'Khen ngợi nỗ lực cụ thể thay vì chỉ tập trung vào điểm số giúp con tự tin hơn trong các bài luận và rèn luyện thói quen tự học bền vững.';
 
   @override
   String parentInsightsWeeklyReportDone(int week) {
@@ -11708,8 +11179,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentChildrenEmptyTitle => 'Chưa có hồ sơ con nào';
 
   @override
-  String get parentChildrenEmptyBody =>
-      'Liên kết hồ sơ con để theo dõi tiến độ học tập';
+  String get parentChildrenEmptyBody => 'Liên kết hồ sơ con để theo dõi tiến độ học tập';
 
   @override
   String get parentScopeNotLinked => 'Chưa liên kết tài khoản con';
@@ -11721,8 +11191,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentScopeEmptyTitle => 'Chưa có tài khoản con nào được liên kết';
 
   @override
-  String get parentScopeEmptyBody =>
-      'Chưa có tài khoản con nào được liên kết với số điện thoại/email này.';
+  String get parentScopeEmptyBody => 'Chưa có tài khoản con nào được liên kết với số điện thoại/email này.';
 
   @override
   String get parentScopeLinkChildAccount => 'Liên kết tài khoản con';
@@ -11746,8 +11215,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentSessionSheetFormatRoom => 'Hình thức / Phòng';
 
   @override
-  String get parentSessionSheetPrepNote =>
-      'Phụ huynh lưu ý nhắc con chuẩn bị tài liệu trước giờ học.';
+  String get parentSessionSheetPrepNote => 'Phụ huynh lưu ý nhắc con chuẩn bị tài liệu trước giờ học.';
 
   @override
   String get teacherDiscussionCreateTitle => 'Tạo thảo luận';
@@ -11759,8 +11227,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherDiscussionContentLabel => 'Nội dung';
 
   @override
-  String get teacherDiscussionInvalid =>
-      'Nhập tiêu đề ít nhất 3 ký tự và nội dung.';
+  String get teacherDiscussionInvalid => 'Nhập tiêu đề ít nhất 3 ký tự và nội dung.';
 
   @override
   String get teacherDiscussionPosting => 'Đang đăng…';
@@ -11775,8 +11242,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherDiscussionEmptyTitle => 'Cùng trao đổi bài học';
 
   @override
-  String get teacherDiscussionEmptyMessage =>
-      'Đặt câu hỏi và chia sẻ cách học với cộng đồng.';
+  String get teacherDiscussionEmptyMessage => 'Đặt câu hỏi và chia sẻ cách học với cộng đồng.';
 
   @override
   String teacherDiscussionReplies(String author, int count) {
@@ -11799,8 +11265,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherVideoTitle => 'Tải video bài giảng';
 
   @override
-  String get teacherVideoIntro =>
-      'Video thuộc khóa học cá nhân. Có thể tiếp tục phiên bị gián đoạn bằng đúng tệp gốc.';
+  String get teacherVideoIntro => 'Video thuộc khóa học cá nhân. Có thể tiếp tục phiên bị gián đoạn bằng đúng tệp gốc.';
 
   @override
   String get teacherVideoCourseLabel => 'Khóa học';
@@ -11817,12 +11282,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherVideoReady => 'Video đã sẵn sàng.';
 
   @override
-  String get teacherVideoFailed =>
-      'Xử lý video thất bại. Có thể yêu cầu xử lý lại.';
+  String get teacherVideoFailed => 'Xử lý video thất bại. Có thể yêu cầu xử lý lại.';
 
   @override
-  String get teacherVideoProcessing =>
-      'Video đã tải xong, máy chủ đang xử lý. Chỉ phát được khi xử lý hoàn tất.';
+  String get teacherVideoProcessing => 'Video đã tải xong, máy chủ đang xử lý. Chỉ phát được khi xử lý hoàn tất.';
 
   @override
   String get teacherVideoCheckStatus => 'Kiểm tra xử lý';
@@ -11861,12 +11324,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherLiveClassLabel => 'Lớp học';
 
   @override
-  String get teacherLiveCreateNote =>
-      'Phòng được tạo ở trạng thái chờ. Chỉ bắt đầu khi bạn sẵn sàng.';
+  String get teacherLiveCreateNote => 'Phòng được tạo ở trạng thái chờ. Chỉ bắt đầu khi bạn sẵn sàng.';
 
   @override
-  String get teacherLiveCreateInvalid =>
-      'Nhập tên ít nhất 3 ký tự và chọn lớp học.';
+  String get teacherLiveCreateInvalid => 'Nhập tên ít nhất 3 ký tự và chọn lớp học.';
 
   @override
   String get teacherLiveCreating => 'Đang tạo…';
@@ -11878,8 +11339,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherLiveEmptyTitle => 'Chưa có buổi trực tuyến trong trang này';
 
   @override
-  String get teacherLiveEmptyMessage =>
-      'Tạo phòng cho lớp của bạn hoặc xem các trang còn lại.';
+  String get teacherLiveEmptyMessage => 'Tạo phòng cho lớp của bạn hoặc xem các trang còn lại.';
 
   @override
   String get teacherLiveStatusLive => 'Đang diễn ra';
@@ -11952,15 +11412,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherLiveTabWhiteboard => 'Bảng trắng';
 
   @override
-  String get teacherLiveReconnectingKeepOpen =>
-      'Đang kết nối lại. Vui lòng giữ màn hình mở.';
+  String get teacherLiveReconnectingKeepOpen => 'Đang kết nối lại. Vui lòng giữ màn hình mở.';
 
   @override
   String get teacherLiveConnecting => 'Đang kết nối…';
 
   @override
-  String get teacherLiveMediaOffNote =>
-      'Camera và micro mặc định tắt. Bật sau khi vào phòng.';
+  String get teacherLiveMediaOffNote => 'Camera và micro mặc định tắt. Bật sau khi vào phòng.';
 
   @override
   String get teacherLiveReconnecting => 'Đang kết nối lại…';
@@ -12017,8 +11475,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherLiveChatHint => 'Nhắn trong lớp…';
 
   @override
-  String get teacherBoardConflict =>
-      'Bảng đã có thay đổi từ người khác. Tải lại trước khi vẽ tiếp.';
+  String get teacherBoardConflict => 'Bảng đã có thay đổi từ người khác. Tải lại trước khi vẽ tiếp.';
 
   @override
   String get teacherBoardLocked => 'Đã khóa quyền vẽ của học viên.';
@@ -12039,30 +11496,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherBoardUnsaved => 'Có nét vẽ chưa lưu.';
 
   @override
-  String get teacherBoardNote =>
-      'Nét vẽ tay được hiển thị trong ứng dụng. Các loại nội dung khác được giữ khi lưu.';
+  String get teacherBoardNote => 'Nét vẽ tay được hiển thị trong ứng dụng. Các loại nội dung khác được giữ khi lưu.';
 
   @override
-  String get parentLoadErrorTimeout =>
-      'Kết nối quá thời gian. Vui lòng kiểm tra lại mạng và thử lại.';
+  String get parentLoadErrorTimeout => 'Kết nối quá thời gian. Vui lòng kiểm tra lại mạng và thử lại.';
 
   @override
   String get parentLoadErrorGeneric => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 
   @override
-  String get parentLoadErrorNetwork =>
-      'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại mạng.';
+  String get parentLoadErrorNetwork => 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại mạng.';
 
   @override
-  String get parentLoadErrorUnauthorized =>
-      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  String get parentLoadErrorUnauthorized => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
 
   @override
   String get parentLoadErrorHomeUnknown => 'Không thể tải dữ liệu lúc này.';
 
   @override
-  String get parentLoadErrorScheduleUnknown =>
-      'Không thể tải lịch học. Vui lòng bấm \"Thử lại\".';
+  String get parentLoadErrorScheduleUnknown => 'Không thể tải lịch học. Vui lòng bấm \"Thử lại\".';
 
   @override
   String parentManageChildrenError(String error) {
@@ -12094,8 +11546,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentNotifEmptyTitle => 'Không có thông báo';
 
   @override
-  String get studentNotifEmptySubtitle =>
-      'Bạn sẽ nhận được thông báo khi có cập nhật mới về khóa học, bài tập hoặc sự kiện.';
+  String get studentNotifEmptySubtitle => 'Bạn sẽ nhận được thông báo khi có cập nhật mới về khóa học, bài tập hoặc sự kiện.';
 
   @override
   String get studentNotifLoadError => 'Không thể tải thông báo';
@@ -12110,15 +11561,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentFamilyLinkedParentsTitle => 'Phụ huynh đã liên kết';
 
   @override
-  String get studentFamilyNoLinkedParents =>
-      'Chưa có phụ huynh nào liên kết với bạn.';
+  String get studentFamilyNoLinkedParents => 'Chưa có phụ huynh nào liên kết với bạn.';
 
   @override
   String get studentFamilyEmptyTitle => 'Chưa có liên kết';
 
   @override
-  String get studentFamilyEmptySubtitle =>
-      'Phụ huynh có thể gửi yêu cầu liên kết từ ứng dụng của họ để theo dõi tiến độ học tập của bạn.';
+  String get studentFamilyEmptySubtitle => 'Phụ huynh có thể gửi yêu cầu liên kết từ ứng dụng của họ để theo dõi tiến độ học tập của bạn.';
 
   @override
   String get studentFamilyUnlinkConfirmTitle => 'Hủy liên kết?';
@@ -12171,8 +11620,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentSessionAttendanceNotOpened =>
-      'Chưa mở điểm danh\n(Mở trước giờ học 10p)';
+  String get parentSessionAttendanceNotOpened => 'Chưa mở điểm danh\n(Mở trước giờ học 10p)';
 
   @override
   String get teacherScheduleMonday => 'Thứ 2';
@@ -12239,15 +11687,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentMsgAttachTooLarge => 'Tệp vượt quá 4 MB.';
 
   @override
-  String get studentMsgAttachTypeNotAllowed =>
-      'Loại tệp không được hỗ trợ. Chỉ gửi được ảnh, PDF, Word, Excel, PowerPoint, ZIP hoặc TXT.';
+  String get studentMsgAttachTypeNotAllowed => 'Loại tệp không được hỗ trợ. Chỉ gửi được ảnh, PDF, Word, Excel, PowerPoint, ZIP hoặc TXT.';
 
   @override
   String get studentMsgAttachUnreadable => 'Không đọc được tệp đã chọn.';
 
   @override
-  String get studentMsgAttachGone =>
-      'Tệp đính kèm không còn. Vui lòng chọn lại.';
+  String get studentMsgAttachGone => 'Tệp đính kèm không còn. Vui lòng chọn lại.';
 
   @override
   String get studentMsgAttachUsed => 'Tệp này đã được gửi. Vui lòng chọn lại.';
@@ -12256,12 +11702,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentMsgAttachTooMany => 'Mỗi tin nhắn gửi tối đa 10 tệp.';
 
   @override
-  String get studentMsgAttachUnavailable =>
-      'Tạm thời chưa gửi được tệp đính kèm.';
+  String get studentMsgAttachUnavailable => 'Tạm thời chưa gửi được tệp đính kèm.';
 
   @override
-  String get studentMsgAttachOpenFailed =>
-      'Không mở được tệp. Vui lòng thử lại.';
+  String get studentMsgAttachOpenFailed => 'Không mở được tệp. Vui lòng thử lại.';
 
   @override
   String get studentMsgPreviewImage => '[Ảnh]';
@@ -12273,8 +11717,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLiveErrorCancelled => 'Buổi học này đã bị huỷ.';
 
   @override
-  String get studentQuizLockedByContest =>
-      'Bài kiểm tra này đang được dùng cho một cuộc thi. Hãy làm bài trong mục Cuộc thi.';
+  String get studentQuizLockedByContest => 'Bài kiểm tra này đang được dùng cho một cuộc thi. Hãy làm bài trong mục Cuộc thi.';
 
   @override
   String get courseDeliverySelfPaced => 'Tự học';
@@ -12286,26 +11729,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get courseNoOpenClassHeadline => 'Chưa mở lớp';
 
   @override
-  String get courseNoOpenClassSubtitle =>
-      'Khoá học theo lớp hiện chưa có lớp còn chỗ.';
+  String get courseNoOpenClassSubtitle => 'Khoá học theo lớp hiện chưa có lớp còn chỗ.';
 
   @override
-  String get courseEnrollNoOpenClass =>
-      'Khoá học chưa mở lớp. Hãy bật \"Nhận thông báo khai giảng\" để được báo khi có lớp.';
+  String get courseEnrollNoOpenClass => 'Khoá học chưa mở lớp. Hãy bật \"Nhận thông báo khai giảng\" để được báo khi có lớp.';
 
   @override
   String get courseIntakeNotifyTitle => 'Nhận thông báo khai giảng';
 
   @override
-  String get courseIntakeSubscribed =>
-      'Bạn sẽ được thông báo khi khoá học mở lớp';
+  String get courseIntakeSubscribed => 'Bạn sẽ được thông báo khi khoá học mở lớp';
 
   @override
   String get courseIntakeUnsubscribed => 'Đã tắt thông báo khai giảng';
 
   @override
-  String get courseIntakeHasOpenClass =>
-      'Khoá học đã mở lớp, bạn có thể đăng ký ngay';
+  String get courseIntakeHasOpenClass => 'Khoá học đã mở lớp, bạn có thể đăng ký ngay';
 
   @override
   String get courseIntakeAlreadyEnrolled => 'Bạn đã ghi danh khoá học này';
@@ -12317,20 +11756,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get courseIntakeCourseUnavailable => 'Khoá học không còn khả dụng';
 
   @override
-  String get courseIntakeUpdateFailed =>
-      'Không cập nhật được thông báo khai giảng, vui lòng thử lại';
+  String get courseIntakeUpdateFailed => 'Không cập nhật được thông báo khai giảng, vui lòng thử lại';
 
   @override
-  String get courseIntakeLoadFailed =>
-      'Không tải được trạng thái thông báo khai giảng';
+  String get courseIntakeLoadFailed => 'Không tải được trạng thái thông báo khai giảng';
 
   @override
-  String get certificatePdfPreparing =>
-      'File PDF chứng chỉ đang được chuẩn bị, vui lòng thử lại sau ít phút';
+  String get certificatePdfPreparing => 'File PDF chứng chỉ đang được chuẩn bị, vui lòng thử lại sau ít phút';
 
   @override
-  String get certificatePdfLoadFailed =>
-      'Không lấy được file chứng chỉ, vui lòng thử lại';
+  String get certificatePdfLoadFailed => 'Không lấy được file chứng chỉ, vui lòng thử lại';
 
   @override
   String get studentGroupCancelRequest => 'Huỷ yêu cầu';
@@ -12347,26 +11782,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentGroupRequestCancelledToast => 'Đã huỷ yêu cầu tham gia';
 
   @override
-  String get studentGroupErrorRequestNotFound =>
-      'Yêu cầu tham gia không còn tồn tại.';
+  String get studentGroupErrorRequestNotFound => 'Yêu cầu tham gia không còn tồn tại.';
 
   @override
   String get studentGroupErrorMemberNotBanned => 'Người này hiện không bị cấm.';
 
   @override
-  String get studentReviewOwnCourse =>
-      'Bạn không thể đánh giá khoá học của chính mình.';
+  String get studentReviewOwnCourse => 'Bạn không thể đánh giá khoá học của chính mình.';
 
   @override
-  String get studentReviewNeedEnrollment =>
-      'Bạn cần ghi danh khoá học này mới đánh giá được.';
+  String get studentReviewNeedEnrollment => 'Bạn cần ghi danh khoá học này mới đánh giá được.';
 
   @override
   String get studentSearchLoadMore => 'Xem thêm kết quả';
 
   @override
-  String get studentSearchKeywordInvalid =>
-      'Từ khoá phải dài từ 1 đến 100 ký tự.';
+  String get studentSearchKeywordInvalid => 'Từ khoá phải dài từ 1 đến 100 ký tự.';
 
   @override
   String get studentSearchPartialFailed => 'Không tải được một phần kết quả.';
@@ -12377,8 +11808,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get studentInstructorReviewsEmpty =>
-      'Giảng viên chưa có đánh giá nào.';
+  String get studentInstructorReviewsEmpty => 'Giảng viên chưa có đánh giá nào.';
 
   @override
   String get studentInstructorReviewsLoadFailed => 'Không tải được đánh giá.';
@@ -12431,12 +11861,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsNotifStreakReminders => 'Nhắc giữ chuỗi ngày học';
 
   @override
-  String get settingsNotifNote =>
-      'Tắt một mục thì app không báo ngay khi có thông báo loại đó, nhưng thông báo vẫn có trong danh sách thông báo. Thông báo về tài khoản, giao dịch, bảo mật và nhắc lịch luôn được gửi.';
+  String get settingsNotifNote => 'Tắt một mục thì app không báo ngay khi có thông báo loại đó, nhưng thông báo vẫn có trong danh sách thông báo. Thông báo về tài khoản, giao dịch, bảo mật và nhắc lịch luôn được gửi.';
 
   @override
-  String get settingsNotifSaveFailed =>
-      'Không lưu được cài đặt thông báo, đã khôi phục giá trị cũ.';
+  String get settingsNotifSaveFailed => 'Không lưu được cài đặt thông báo, đã khôi phục giá trị cũ.';
 
   @override
   String settingsNotifLoadFailed(String reason) {
@@ -12459,8 +11887,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get studentLiveRecordingFailed => 'Bản ghi bị lỗi';
 
   @override
-  String get studentLiveRecordingUnavailable =>
-      'Bản ghi này hiện không phát được.';
+  String get studentLiveRecordingUnavailable => 'Bản ghi này hiện không phát được.';
 
   @override
   String studentLiveRecordingItem(String time) {
@@ -12483,8 +11910,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingLearnersLabel => 'Người học tích cực';
 
   @override
-  String get authSelectRoleListSubtitle =>
-      'Bạn sẽ dùng ForteX với vai trò nào?';
+  String get authSelectRoleListSubtitle => 'Bạn sẽ dùng ForteX với vai trò nào?';
 
   @override
   String get drawerGroupStudy => 'Học tập';
@@ -12807,8 +12233,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentPayQrExhausted =>
-      'Chưa thấy giao dịch. Hệ thống vẫn tiếp tục đối soát.';
+  String get parentPayQrExhausted => 'Chưa thấy giao dịch. Hệ thống vẫn tiếp tục đối soát.';
 
   @override
   String get parentPayQrAccount => 'Số TK';
@@ -12860,8 +12285,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentPayResultErrorTitle => 'Chưa kiểm tra được';
 
   @override
-  String get parentPayResultErrorText =>
-      'Tiền đã chuyển không mất. Thử lại sau ít phút.';
+  String get parentPayResultErrorText => 'Tiền đã chuyển không mất. Thử lại sau ít phút.';
 
   @override
   String get parentPayHistoryTitle => 'Lịch sử giao dịch';
@@ -12881,4 +12305,85 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentPayRefundedSuffix => 'đã hoàn tiền';
+
+  @override
+  String get parentHomeTodoTitle => 'Cần xử lý';
+
+  @override
+  String get parentHomeTodayTitle => 'Hôm nay';
+
+  @override
+  String get parentHomeTodayEmpty => 'Hôm nay không có buổi học';
+
+  @override
+  String get parentHomeViewSchedule => 'Xem lịch';
+
+  @override
+  String get parentHomeWeekTitle => 'Tuần này';
+
+  @override
+  String get parentHomeViewInsights => 'Phân tích';
+
+  @override
+  String get parentHomeAvgScoreLabel => 'điểm TB';
+
+  @override
+  String get parentHomeGradedClassesLabel => 'lớp có điểm';
+
+  @override
+  String get parentHomeLoadFailedTitle => 'Không tải được';
+
+  @override
+  String get parentHomeNoChildTitle => 'Chưa liên kết con';
+
+  @override
+  String get parentHomeNoChildBody => 'Liên kết để theo dõi việc học của con.';
+
+  @override
+  String get parentHomeNoChildAction => 'Liên kết con';
+
+  @override
+  String get parentInsightsTabReport => 'Nhận xét';
+
+  @override
+  String get parentInsightsTabWeekly => 'Theo tuần';
+
+  @override
+  String get parentInsightsTabScores => 'Điểm số';
+
+  @override
+  String get parentInsightsTabTime => 'Thời gian';
+
+  @override
+  String get parentInsightsCriteria => 'Tiêu chí';
+
+  @override
+  String get parentInsightsSummary => 'Nhận xét chung';
+
+  @override
+  String get parentInsightsSeries => 'Diễn biến trong kỳ';
+
+  @override
+  String get parentInsightsNotes => 'Ghi chú';
+
+  @override
+  String get parentInsightsByBucket => 'Chi tiết theo mốc';
+
+  @override
+  String get parentAccountChildrenTitle => 'Con của bạn';
+
+  @override
+  String get parentAccountManage => 'Quản lý';
+
+  @override
+  String get parentChildrenLinkedTitle => 'Đã liên kết';
+
+  @override
+  String get parentChildrenPendingTitle => 'Đang chờ';
+
+  @override
+  String get parentLinkEmailHelper => 'Con cần xác nhận trong app.';
+
+  @override
+  String get parentTeacherMessageShort => 'Nhắn';
 }

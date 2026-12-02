@@ -160,6 +160,86 @@ void main() {
       expect(status.amount, 1400000);
     });
 
+    test(
+      'createPaymentIntent should send Idempotency-Key and bank_transfer',
+      () async {
+        backend.reply(
+          'POST',
+          '$_ordersPath/:orderId/payment-intent',
+          200,
+          ok({
+            'order_id': 'o1',
+            'payment_code': 'PAY1',
+            'amount': '1400000.00',
+            'currency': 'VND',
+            'expired_at': '2026-12-02T09:00:00Z',
+            'bank_transfer_info': {
+              'bank_name': 'MB Bank',
+              'account_number': '0801',
+              'account_name': '40STUDY',
+              'content': '40STUDY PAY1',
+            },
+          }),
+        );
+
+        final result = await repo().createPaymentIntent(
+          'kid-1',
+          'o1',
+          idempotencyKey: 'key-1',
+        );
+
+        final intent = result.valueOrNull!;
+        expect(intent.amount, 1400000);
+        expect(intent.accountNumber, '0801');
+        expect(intent.content, '40STUDY PAY1');
+        final req = backend.requests.single;
+        expect(
+          req.uri.path,
+          '/api/parent/children/kid-1/orders/o1/payment-intent',
+        );
+        expect(req.headers['Idempotency-Key'], 'key-1');
+        expect(req.data, {'payment_method': 'bank_transfer'});
+      },
+    );
+
+    test('createPaymentIntent should keep backend error code', () async {
+      backend.reply(
+        'POST',
+        '$_ordersPath/:orderId/payment-intent',
+        409,
+        err('ERR_ORDER_EXPIRED'),
+      );
+
+      final result = await repo().createPaymentIntent(
+        'kid-1',
+        'o1',
+        idempotencyKey: 'key-1',
+      );
+
+      final failure = result.errorOrNull;
+      expect(failure, isA<ServerFailure>());
+      expect((failure! as ServerFailure).code, 'ERR_ORDER_EXPIRED');
+    });
+
+    test('checkPayment should POST check-payment and parse status', () async {
+      backend.reply(
+        'POST',
+        '$_ordersPath/:orderId/check-payment',
+        200,
+        ok({
+          'order_id': 'o1',
+          'status': 'completed',
+          'payment_state': 'success',
+          'amount': '1400000',
+        }),
+      );
+
+      final result = await repo().checkPayment('kid-1', 'o1');
+
+      expect(result.valueOrNull!.paymentState, ParentPaymentState.success);
+      expect(backend.requests.single.method, 'POST');
+    });
+
     test('getChildren should return failure when preview disabled', () async {
       backend.failNetwork('GET', '/api/me/children');
 

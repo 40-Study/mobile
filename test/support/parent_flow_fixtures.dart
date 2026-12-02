@@ -5,6 +5,8 @@ import 'package:study/features/parent/presentation/learning/homework/parent_home
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/payment/history/payment_history_screen.dart';
 import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
+import 'package:study/features/parent/presentation/payment/qr/parent_payment_qr_screen.dart';
+import 'package:study/features/parent/presentation/payment/result/parent_payment_result_screen.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_payment_repository_impl.dart';
 
@@ -42,6 +44,15 @@ List<Widget> createParentFlowFixtures() => [
     onOpenOrder: (_) {},
   ),
   ParentOrderDetailScreen(
+    order: _order,
+    repository: ParentPaymentRepositoryImpl(enablePreviewFallback: false),
+  ),
+  ParentPaymentQrScreen(
+    order: _order,
+    repository: ParentPaymentRepositoryImpl(enablePreviewFallback: false),
+  ),
+  ParentPaymentResultScreen(
+    outcome: ParentPaymentOutcome.success,
     order: _order,
     repository: ParentPaymentRepositoryImpl(enablePreviewFallback: false),
   ),

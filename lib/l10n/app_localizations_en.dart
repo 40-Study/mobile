@@ -13468,4 +13468,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parentPayRefundedSuffix => 'refunded';
+
+  @override
+  String get parentHomeTodoTitle => 'To do';
+
+  @override
+  String get parentHomeTodayTitle => 'Today';
+
+  @override
+  String get parentHomeTodayEmpty => 'No classes today';
+
+  @override
+  String get parentHomeViewSchedule => 'View schedule';
+
+  @override
+  String get parentHomeWeekTitle => 'This week';
+
+  @override
+  String get parentHomeViewInsights => 'Insights';
+
+  @override
+  String get parentHomeAvgScoreLabel => 'avg score';
+
+  @override
+  String get parentHomeGradedClassesLabel => 'graded classes';
+
+  @override
+  String get parentHomeLoadFailedTitle => 'Couldn\'t load';
+
+  @override
+  String get parentHomeNoChildTitle => 'No child linked';
+
+  @override
+  String get parentHomeNoChildBody =>
+      'Link your child to follow their learning.';
+
+  @override
+  String get parentHomeNoChildAction => 'Link child';
+
+  @override
+  String get parentInsightsTabReport => 'Report';
+
+  @override
+  String get parentInsightsTabWeekly => 'Weekly';
+
+  @override
+  String get parentInsightsTabScores => 'Scores';
+
+  @override
+  String get parentInsightsTabTime => 'Time';
+
+  @override
+  String get parentInsightsCriteria => 'Criteria';
+
+  @override
+  String get parentInsightsSummary => 'Summary';
+
+  @override
+  String get parentInsightsSeries => 'During the period';
+
+  @override
+  String get parentInsightsNotes => 'Notes';
+
+  @override
+  String get parentInsightsByBucket => 'Details';
+
+  @override
+  String get parentAccountChildrenTitle => 'Your children';
+
+  @override
+  String get parentAccountManage => 'Manage';
+
+  @override
+  String get parentChildrenLinkedTitle => 'Linked';
+
+  @override
+  String get parentChildrenPendingTitle => 'Pending';
+
+  @override
+  String get parentLinkEmailHelper => 'Your child confirms in the app.';
+
+  @override
+  String get parentTeacherMessageShort => 'Message';
 }
