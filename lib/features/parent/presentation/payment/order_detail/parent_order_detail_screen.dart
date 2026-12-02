@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/payment/parent_order_detail_cubit.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -56,8 +57,9 @@ class _ParentOrderDetailView extends StatelessWidget {
   Future<void> _openQr(BuildContext context, ParentChildOrder order) async {
     final cubit = context.read<ParentOrderDetailCubit>();
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ParentPaymentQrScreen(
+      parentScopedRoute<void>(
+        context,
+        (_) => ParentPaymentQrScreen(
           order: order,
           repository: repository,
           clock: clock,
@@ -143,7 +145,6 @@ class _ParentOrderDetailView extends StatelessWidget {
     final now = clock();
     final status = orderDisplayStatus(l10n, order, now);
     final ps = state.paymentStatus;
-    final name = order.childName?.trim();
     final date = DateFormat('dd/MM').format(order.createdAt);
     final reconciling =
         order.isReconciling ||
@@ -153,7 +154,7 @@ class _ParentOrderDetailView extends StatelessWidget {
     var noteColor = cs.onSurfaceVariant;
     if (ps != null && ps.latePaymentReceived) {
       note = l10n.parentPayLateNote;
-      noteColor = context.tokens.streak;
+      noteColor = context.tokens.warningText;
     } else if (ps != null && ps.bankUnavailable) {
       note = l10n.parentP4BankUnavailable;
     } else if (reconciling) {
@@ -179,9 +180,7 @@ class _ParentOrderDetailView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                name == null || name.isEmpty
-                    ? date
-                    : l10n.parentPayCreatedBy(name, date),
+                l10n.parentPayOrderedByChild(date),
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -308,8 +307,10 @@ class _Kv extends StatelessWidget {
         vertical: AppSpacing.xs + 2,
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
+          Flexible(
             child: Text(
               label,
               style: emphasize
@@ -318,13 +319,15 @@ class _Kv extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          // Value ngắn (tiền/ngày) => không Flexible để luôn sát phải
-          Text(
-            value,
-            textAlign: TextAlign.right,
-            style: emphasize
-                ? tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)
-                : tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          // Chữ to/màn hẹp => value xuống dòng thay vì tràn, vẫn sát phải
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: emphasize
+                  ? tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)
+                  : tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),

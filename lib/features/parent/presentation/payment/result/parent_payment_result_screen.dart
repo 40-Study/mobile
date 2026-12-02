@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -46,8 +47,9 @@ class ParentPaymentResultScreen extends StatelessWidget {
 
   void _viewOrder(BuildContext context) {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => ParentOrderDetailScreen(
+      parentScopedRoute<void>(
+        context,
+        (_) => ParentOrderDetailScreen(
           order: order,
           repository: repository,
           clock: clock,
@@ -78,7 +80,7 @@ class ParentPaymentResultScreen extends StatelessWidget {
       ),
       ParentPaymentOutcome.expired => (
         Icons.schedule_rounded,
-        tokens.streak,
+        tokens.warningText,
         l10n.parentPayResultExpiredTitle,
         latePaymentReceived
             ? l10n.parentPayLateNote

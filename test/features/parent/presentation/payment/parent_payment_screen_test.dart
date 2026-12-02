@@ -92,7 +92,8 @@ void main() {
 
       expect(find.text('Chờ thanh toán'), findsOneWidget);
       expect(find.text('Toán 6'), findsOneWidget);
-      expect(find.text('An tạo · 30/11'), findsOneWidget);
+      expect(find.text('Con đặt · 30/11'), findsOneWidget);
+      expect(find.text('An tạo · 30/11'), findsNothing);
       expect(find.text('Giữ chỗ hôm nay'), findsOneWidget);
       expect(find.text('Tổng quan học phí'), findsNothing);
       expect(find.text('Thanh toán trên web'), findsNothing);
@@ -111,7 +112,9 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('should filter recent orders by status chip', (tester) async {
+    testWidgets('should filter recent orders by segmented control', (
+      tester,
+    ) async {
       final done = ParentChildOrder(
         id: 'o2',
         orderNumber: 'ORD-2',
@@ -142,10 +145,22 @@ void main() {
       expect(find.text('Văn 6'), findsOneWidget);
       expect(find.text('Anh 6'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Hoàn tất'));
+      // 3 lựa chọn: Tất cả / Chờ trả / Đã xong
+      expect(find.byType(ChoiceChip), findsNothing);
+      await tester.tap(find.text('Đã xong'));
       await tester.pumpAndSettle();
       expect(find.text('Văn 6'), findsOneWidget);
       expect(find.text('Anh 6'), findsNothing);
+
+      await tester.tap(find.text('Chờ trả'));
+      await tester.pumpAndSettle();
+      expect(find.text('Văn 6'), findsNothing);
+      expect(find.text('Anh 6'), findsNothing);
+
+      await tester.tap(find.text('Tất cả'));
+      await tester.pumpAndSettle();
+      expect(find.text('Văn 6'), findsOneWidget);
+      expect(find.text('Anh 6'), findsOneWidget);
     });
 
     testWidgets('should follow child selected in shared scope', (tester) async {

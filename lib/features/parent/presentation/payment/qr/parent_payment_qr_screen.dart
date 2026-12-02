@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:study/features/parent/bloc/payment/parent_payment_qr_cubit.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/data/payment/vietqr_payload.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -99,20 +100,23 @@ class _ParentPaymentQrScreenState extends State<ParentPaymentQrScreen>
     switch (state.status) {
       case ParentPaymentQrStatus.success:
         await navigator.pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => _result(ParentPaymentOutcome.success, state),
+          parentScopedRoute<void>(
+            context,
+            (_) => _result(ParentPaymentOutcome.success, state),
           ),
         );
       case ParentPaymentQrStatus.expired:
         await navigator.pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => _result(ParentPaymentOutcome.expired, state),
+          parentScopedRoute<void>(
+            context,
+            (_) => _result(ParentPaymentOutcome.expired, state),
           ),
         );
       case ParentPaymentQrStatus.checkFailure:
         final retry = await navigator.push<bool>(
-          MaterialPageRoute<bool>(
-            builder: (_) => _result(ParentPaymentOutcome.checkFailed, state),
+          parentScopedRoute<bool>(
+            context,
+            (_) => _result(ParentPaymentOutcome.checkFailed, state),
           ),
         );
         if (retry == true && mounted) await _cubit.transferConfirmed();

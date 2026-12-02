@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 import 'payment_formatters.dart';
 
-/// Dòng phẳng 1 đơn: tên khoá, "{con} tạo · ngày", trạng thái chấm màu,
+/// Dòng phẳng 1 đơn: tên khoá, "Con đặt · ngày", trạng thái chấm màu,
 /// số tiền bên phải; [onPay] hiện chữ "Thanh toán hộ" dưới số tiền.
 class ParentOrderRow extends StatelessWidget {
   const ParentOrderRow({
@@ -25,7 +26,7 @@ class ParentOrderRow extends StatelessWidget {
   final VoidCallback? onPay;
   final Widget? leading;
 
-  /// null → "{con} tạo · dd/MM"
+  /// null → "Con đặt · dd/MM"
   final String? subtitle;
 
   @override
@@ -36,12 +37,8 @@ class ParentOrderRow extends StatelessWidget {
     final title =
         order.courseTitle ?? l10n.parentP4OrderNumber(order.orderNumber);
     final date = DateFormat('dd/MM').format(order.createdAt);
-    final name = order.childName?.trim();
-    final sub =
-        subtitle ??
-        (name != null && name.isNotEmpty
-            ? l10n.parentPayCreatedBy(name, date)
-            : date);
+    // Phụ huynh chỉ trả hộ đơn con đặt => không lặp tên con
+    final sub = subtitle ?? l10n.parentPayOrderedByChild(date);
     final status = orderDisplayStatus(l10n, order, now, compact: true);
     final muted =
         status.tone == OrderTone.neutral && !order.isPaid && onPay == null;
@@ -52,7 +49,7 @@ class ParentOrderRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
+            horizontal: kParentSectionHPadding,
             vertical: AppSpacing.md,
           ),
           child: Row(
@@ -136,7 +133,7 @@ class ParentOrderRow extends StatelessWidget {
   }
 }
 
-/// Tiêu đề section phẳng, tuỳ chọn link bên phải
+/// Tiêu đề section phẳng, tuỳ chọn link bên phải (theo [ParentSectionHeader])
 class PaymentSectionHeader extends StatelessWidget {
   const PaymentSectionHeader({
     super.key,
@@ -150,32 +147,8 @@ class PaymentSectionHeader extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-          if (actionLabel != null && onAction != null)
-            TextButton(onPressed: onAction, child: Text(actionLabel!)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ParentSectionHeader(title, actionLabel: actionLabel, onAction: onAction);
 }
 
 /// Divider mảnh giữa các dòng, thụt theo padding dòng
@@ -186,7 +159,7 @@ class PaymentRowDivider extends StatelessWidget {
   Widget build(BuildContext context) => const Divider(
     height: 1,
     thickness: 0.5,
-    indent: AppSpacing.lg,
-    endIndent: AppSpacing.lg,
+    indent: kParentSectionHPadding,
+    endIndent: kParentSectionHPadding,
   );
 }

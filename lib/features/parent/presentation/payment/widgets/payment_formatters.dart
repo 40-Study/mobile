@@ -59,7 +59,7 @@ Color orderToneColor(BuildContext context, OrderTone tone) {
   final tokens = context.tokens;
   return switch (tone) {
     OrderTone.success => tokens.success,
-    OrderTone.warning => tokens.streak,
+    OrderTone.warning => tokens.warningText,
     OrderTone.info => cs.primary,
     OrderTone.neutral => cs.onSurfaceVariant,
     OrderTone.error => cs.error,
@@ -140,6 +140,8 @@ class OrderStatusText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = orderToneColor(context, tone);
+    // Chấm cam dùng tokens.warning, chữ dùng warningText
+    final dot = tone == OrderTone.warning ? context.tokens.warning : color;
     final base = style ?? Theme.of(context).textTheme.labelMedium;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -148,7 +150,7 @@ class OrderStatusText extends StatelessWidget {
           child: Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
           ),
         ),
         const SizedBox(width: AppSpacing.xs + 2),

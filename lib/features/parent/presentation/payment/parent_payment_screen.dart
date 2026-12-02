@@ -261,7 +261,7 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
           actionLabel: l10n.parentPayHistory,
           onAction: () => _openHistory(context, state),
         ),
-        _recentChips(l10n),
+        _recentSegmented(l10n),
         if (recent.isEmpty)
           _mutedLine(context, l10n.parentP4EmptyFiltered)
         else
@@ -277,25 +277,18 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
     ];
   }
 
-  Widget _recentChips(AppLocalizations l10n) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
+  // Segmented 3 lựa chọn thay chip lọc (chip tràn mép ở màn hẹp)
+  Widget _recentSegmented(AppLocalizations l10n) => Padding(
     padding: const EdgeInsets.fromLTRB(
-      AppSpacing.lg,
-      0,
-      AppSpacing.lg,
-      AppSpacing.xs,
+      kParentSectionHPadding,
+      6,
+      kParentSectionHPadding,
+      6,
     ),
-    child: Row(
-      children: [
-        for (final f in _RecentFilter.values) ...[
-          ChoiceChip(
-            label: Text(f.label(l10n)),
-            selected: _recentFilter == f,
-            onSelected: (_) => setState(() => _recentFilter = f),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ],
+    child: _RecentSegmented(
+      selected: _recentFilter,
+      labelOf: (f) => f.label(l10n),
+      onSelected: (f) => setState(() => _recentFilter = f),
     ),
   );
 
@@ -324,29 +317,104 @@ class _ParentPaymentScreenState extends State<ParentPaymentScreen> {
   }
 }
 
-/// Chip lọc "Đơn gần đây" (lọc tại chỗ trên đơn đã tải)
+/// Bộ lọc "Đơn gần đây" (lọc tại chỗ trên đơn đã tải)
 enum _RecentFilter {
   all,
   pending,
-  completed,
-  cancelled;
+  done;
 
   String label(AppLocalizations l10n) => switch (this) {
     _RecentFilter.all => l10n.parentP4FilterAll,
-    _RecentFilter.pending => l10n.parentPayFilterPending,
-    _RecentFilter.completed => l10n.parentP4StatusCompleted,
-    _RecentFilter.cancelled => l10n.parentP4StatusCancelled,
+    _RecentFilter.pending => l10n.parentPaySegmentPending,
+    _RecentFilter.done => l10n.parentPaySegmentDone,
   };
 
   bool matches(ParentChildOrder o) => switch (this) {
     _RecentFilter.all => true,
     _RecentFilter.pending =>
-      o.paymentState == ParentPaymentState.pending ||
-          o.paymentState == ParentPaymentState.unknown,
-    _RecentFilter.completed => o.isPaid,
-    _RecentFilter.cancelled =>
       !o.isPaid &&
-          (o.status == ParentOrderStatus.cancelled ||
-              o.status == ParentOrderStatus.expired),
+          (o.paymentState == ParentPaymentState.pending ||
+              o.paymentState == ParentPaymentState.unknown),
+    _RecentFilter.done => o.isPaid,
   };
+}
+
+/// Segmented: viền 1 outlineVariant, radius 12, ô padding 8, chữ 800 12.5;
+/// ô chọn nền primaryContainer.
+class _RecentSegmented extends StatelessWidget {
+  const _RecentSegmented({
+    required this.selected,
+    required this.labelOf,
+    required this.onSelected,
+  });
+
+  final _RecentFilter selected;
+  final String Function(_RecentFilter) labelOf;
+  final ValueChanged<_RecentFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final border = BorderSide(color: cs.outlineVariant);
+    const radius = BorderRadius.all(Radius.circular(12));
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.fromBorderSide(border),
+        borderRadius: radius,
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, f) in _RecentFilter.values.indexed) ...[
+                if (i > 0)
+                  VerticalDivider(
+                    width: 1,
+                    thickness: 1,
+                    color: cs.outlineVariant,
+                  ),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: f == selected,
+                    child: Material(
+                      color: f == selected
+                          ? cs.primaryContainer
+                          : Colors.transparent,
+                      child: InkWell(
+                        key: Key('parent_payment_filter_${f.name}'),
+                        onTap: () => onSelected(f),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: AppSpacing.xs,
+                          ),
+                          child: Center(
+                            child: Text(
+                              labelOf(f),
+                              textAlign: TextAlign.center,
+                              style: tt.labelLarge?.copyWith(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: f == selected
+                                    ? cs.onPrimaryContainer
+                                    : cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
