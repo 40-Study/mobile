@@ -63,8 +63,11 @@ class StudentContestLeaderboardScreen extends StatelessWidget {
           final rankingLabel = state.finalized
               ? l10n.studentContestLeaderboardFinal
               : l10n.studentContestLeaderboardLive;
-          final podium = entries.take(3).toList();
-          final rest = entries.skip(3).toList();
+          // Bục chỉ khi đủ top 3, ít hơn thì hiện dạng dòng
+          final podium = entries.length >= 3
+              ? entries.take(3).toList()
+              : const <ContestLeaderboardEntry>[];
+          final rest = entries.skip(podium.length).toList();
           return RefreshIndicator(
             onRefresh: cubit.retry,
             child: ListView(
@@ -293,30 +296,32 @@ class _Row extends StatelessWidget {
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: AppProgressBar(
-              value: (entry.percentage ?? 0) / 100,
-              height: 5,
-              color: cs.primary.withValues(alpha: 0.55),
-              trackColor: cs.outlineVariant,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppProgressBar(
+                  value: (entry.percentage ?? 0) / 100,
+                  height: 5,
+                  color: cs.primary.withValues(alpha: 0.55),
+                  trackColor: cs.outlineVariant,
+                ),
+                AppSpacing.vGap4,
+                Text(
+                  '${ContestFormat.percent(l10n, entry.percentage)} · '
+                  '${ContestFormat.seconds(entry.timeSpentSeconds)}',
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
             ),
           ),
-          trailing: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                _scoreText(l10n, entry),
-                style: tt.labelLarge?.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              Text(
-                '${ContestFormat.percent(l10n, entry.percentage)} · '
-                '${ContestFormat.seconds(entry.timeSpentSeconds)}',
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ],
+          // Trailing 1 dòng để không tràn khi chữ phóng to
+          trailing: Text(
+            _scoreText(l10n, entry),
+            style: tt.labelLarge?.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w900,
+            ),
           ),
           onTap: userId == null
               ? null
