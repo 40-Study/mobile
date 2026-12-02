@@ -3,8 +3,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/widgets/chat/chat_bubble.dart';
 import 'package:study/widgets/whiteboard/whiteboard_element.dart';
 import 'package:study/widgets/whiteboard/whiteboard_painter.dart';
 
@@ -15,11 +18,15 @@ class TeacherLiveChat extends StatefulWidget {
     required this.sessionId,
     required this.revision,
     required this.canManage,
+    this.myUserId,
   });
   final TeacherApi api;
   final String sessionId;
   final int revision;
   final bool canManage;
+
+  /// Id người dùng hiện tại để canh bong bóng của mình sang phải.
+  final String? myUserId;
   @override
   State<TeacherLiveChat> createState() => _TeacherLiveChatState();
 }
@@ -60,6 +67,61 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
     }
   }
 
+  // Nhấn giữ tin: ghim/bỏ ghim, xoá (xoá qua sheet xác nhận)
+  Future<void> _manage(Map<String, dynamic> e) async {
+    final l10n = AppLocalizations.of(context)!;
+    final pinned = e['is_pinned'] == true;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: teacherDivided(sheet, [
+            ListTile(
+              minTileHeight: 56,
+              leading: const Icon(Icons.push_pin_outlined),
+              title: Text(pinned ? l10n.teacherLiveUnpin : l10n.teacherLivePin),
+              onTap: () => Navigator.pop(sheet, pinned ? 'unpin' : 'pin'),
+            ),
+            ListTile(
+              minTileHeight: 56,
+              leading: Icon(
+                Icons.delete_outline,
+                color: Theme.of(sheet).colorScheme.error,
+              ),
+              title: Text(l10n.teacherLiveDeleteMessage2),
+              onTap: () => Navigator.pop(sheet, 'delete'),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'delete') {
+      final ok = await teacherConfirmSheet(
+        context,
+        title: l10n.teacherLiveDeleteMessage2,
+        message: '${e['message'] ?? ''}',
+        confirmLabel: l10n.teacherLiveDeleteMessage2,
+        cancelLabel: l10n.goBack,
+        danger: true,
+      );
+      if (!ok || !mounted) return;
+      await action('/chat/${e['id']}', delete: true);
+      return;
+    }
+    await action('/chat/${e['id']}/$choice');
+  }
+
+  void _send() {
+    if (busy || input.text.trim().isEmpty) return;
+    action(
+      '/chat/send',
+      data: {'session_id': widget.sessionId, 'message': input.text.trim()},
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -75,62 +137,52 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
             builder: (context, raw) {
               final items = teacherList(raw, keys: const ['messages']);
               return ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
+                ),
                 children: [
-                  if (items.isEmpty) Text(l10n.teacherLiveChatEmpty),
-                  ...items.reversed.map(
-                    (e) => ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('${e['message'] ?? ''}'),
-                      subtitle: Text('${e['user_name'] ?? ''}'),
-                      leading: e['is_pinned'] == true
-                          ? const Icon(Icons.push_pin, size: 18)
-                          : null,
-                      trailing: widget.canManage
-                          ? PopupMenuButton<String>(
-                              enabled: !busy,
-                              itemBuilder: (_) => [
-                                PopupMenuItem(
-                                  value: e['is_pinned'] == true
-                                      ? 'unpin'
-                                      : 'pin',
-                                  child: Text(
-                                    e['is_pinned'] == true
-                                        ? l10n.teacherLiveUnpin
-                                        : l10n.teacherLivePin,
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text(l10n.teacherLiveDeleteMessage2),
-                                ),
-                              ],
-                              onSelected: (v) => action(
-                                '/chat/${e['id']}${v == 'delete' ? '' : '/$v'}',
-                                delete: v == 'delete',
-                              ),
-                            )
+                  if (items.length == 30 || page > 1)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: items.length == 30
+                              ? () => setState(() => page++)
+                              : null,
+                          child: Text(l10n.teacherConversationOlder),
+                        ),
+                        TextButton(
+                          onPressed: page > 1
+                              ? () => setState(() => page--)
+                              : null,
+                          child: Text(l10n.teacherConversationNewer),
+                        ),
+                      ],
+                    ),
+                  if (items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xl),
+                      child: Text(
+                        l10n.teacherLiveChatEmpty,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  for (final e in items.reversed)
+                    ChatBubble(
+                      text: '${e['message'] ?? ''}',
+                      isMine:
+                          widget.myUserId != null &&
+                          '${e['user_id']}' == widget.myUserId,
+                      senderName: '${e['user_name'] ?? ''}',
+                      showSender: '${e['user_id']}' != widget.myUserId,
+                      time: DateTime.tryParse('${e['created_at']}'),
+                      pinned: e['is_pinned'] == true,
+                      onLongPress: widget.canManage && !busy
+                          ? () => _manage(e)
                           : null,
                     ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: page > 1
-                            ? () => setState(() => page--)
-                            : null,
-                        child: Text(l10n.teacherConversationNewer),
-                      ),
-                      Text('$page'),
-                      TextButton(
-                        onPressed: items.length == 30
-                            ? () => setState(() => page++)
-                            : null,
-                        child: Text(l10n.teacherConversationOlder),
-                      ),
-                    ],
-                  ),
                 ],
               );
             },
@@ -139,7 +191,12 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xs,
+              AppSpacing.sm,
+              AppSpacing.xs,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -147,6 +204,8 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
                     controller: input,
                     minLines: 1,
                     maxLines: 4,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
                     decoration: InputDecoration(
                       hintText: l10n.teacherLiveChatHint,
                     ),
@@ -154,20 +213,8 @@ class _TeacherLiveChatState extends State<TeacherLiveChat> {
                 ),
                 IconButton(
                   tooltip: l10n.teacherSend,
-                  onPressed: busy
-                      ? null
-                      : () {
-                          if (input.text.trim().isNotEmpty) {
-                            action(
-                              '/chat/send',
-                              data: {
-                                'session_id': widget.sessionId,
-                                'message': input.text.trim(),
-                              },
-                            );
-                          }
-                        },
-                  icon: const Icon(Icons.send),
+                  onPressed: busy ? null : _send,
+                  icon: const Icon(Icons.send_rounded),
                 ),
               ],
             ),
