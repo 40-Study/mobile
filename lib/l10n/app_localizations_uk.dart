@@ -3006,7 +3006,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentProgressAverageOf(int count) {
-    return 'Average of $count courses';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return 'Average of $_temp0';
   }
 
   @override
@@ -3114,7 +3120,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentLearningClassCount(int count) {
-    return '$count classes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '1 class',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3258,7 +3270,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentRecommendedLessons(int count) {
-    return '$count lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3270,7 +3288,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentCourseReviews(int count) {
-    return '$count reviews';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3298,7 +3322,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentCourseDurationMinutes(int count) {
-    return '$count minutes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4436,7 +4466,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentLeaderboardPoints(int points) {
-    return '$points points';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5840,7 +5876,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentAiRateLimited(int seconds) {
-    return 'You\'re sending too fast. Try again in $seconds seconds.';
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return 'You\'re sending too fast. Try again in $_temp0.';
   }
 
   @override
@@ -6021,7 +6063,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentMsgMembers(int count) {
-    return '$count members';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6685,7 +6733,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentGroupMaxMembersBelowCount(int count) {
-    return 'The group already has $count members';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return 'The group already has $_temp0';
   }
 
   @override
@@ -7040,7 +7094,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentP4OrderCount(int count) {
-    return '$count orders';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders',
+      one: '1 order',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7603,7 +7663,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentHomeActionReminderCount(int count) {
-    return '$count reminders';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders',
+      one: '1 reminder',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7774,7 +7840,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentHomeTodayAssignments(int count) {
-    return '$count tasks to do';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0 to do';
   }
 
   @override
@@ -7790,7 +7862,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentHomeGoalsRemaining(int count) {
-    return '$count goals left today';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0 left today';
   }
 
   @override
@@ -7991,7 +8069,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentScheduleMonthEventDays(int count) {
-    return '$count days with classes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 with classes';
   }
 
   @override
@@ -8557,8 +8641,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassViewGradebook => 'View class gradebook';
 
   @override
-  String teacherClassCardStudentCount(String count) {
-    return '$count students';
+  String teacherClassCardStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -9332,7 +9422,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String authDeviceDaysAgo(int count) {
-    return '$count days ago';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 ago';
   }
 
   @override
@@ -9570,7 +9666,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String teacherCoursesTotalPersonal(int count) {
-    return '$count courses · Personal';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0 · Personal';
   }
 
   @override
@@ -9678,7 +9780,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String teacherOutlineSummary(int sections, int lessons) {
-    return '$sections chapters · $lessons lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      sections,
+      locale: localeName,
+      other: '$sections chapters',
+      one: '1 chapter',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: '$lessons lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
@@ -9752,7 +9866,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String teacherTagSelectedCount(int count) {
-    return '$count tags selected';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tags',
+      one: '1 tag',
+    );
+    return '$_temp0 selected';
   }
 
   @override
@@ -10190,8 +10310,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'No matching content. Go back to create new content.';
 
   @override
-  String teacherResourceQuestionCount(String count) {
-    return '$count questions';
+  String teacherResourceQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10279,13 +10405,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContentFieldMandatory => 'Required content';
 
   @override
-  String teacherCourseLessonCount(String count) {
-    return '$count lessons';
+  String teacherCourseLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
-  String teacherCourseStudentCount(String count) {
-    return '$count students';
+  String teacherCourseStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10548,7 +10686,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentCalendarWeekSessions(int count) {
-    return '• $count sessions this week';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '• $_temp0 this week';
   }
 
   @override
@@ -10832,7 +10976,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentAllCoursesCount(int count) {
-    return '$count courses';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11121,7 +11271,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentLearningPendingHomework(int count) {
-    return '$count assignments to submit on time';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assignments',
+      one: '1 assignment',
+    );
+    return '$_temp0 to submit on time';
   }
 
   @override
@@ -11390,7 +11546,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentCourseSyllabusCount(int count) {
-    return '$count Topics · 8 Sessions';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count topics',
+      one: '1 topic',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11488,8 +11650,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'No contests yet. Create one from your question sets.';
 
   @override
-  String teacherContestsSubtitle(String status, String count) {
-    return '$status · $count participants';
+  String teacherContestsSubtitle(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    return '$status · $_temp0';
   }
 
   @override
@@ -11713,7 +11881,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentCourseContentSummary(int lessons, int sections) {
-    return '$sections sessions • $lessons lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      sections,
+      locale: localeName,
+      other: '$sections sections',
+      one: '1 section',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: '$lessons lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0 • $_temp1';
   }
 
   @override
@@ -11734,12 +11914,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentSectionTitle(int index, String title) {
-    return 'Session $index: $title';
+    return 'Section $index: $title';
   }
 
   @override
   String studentSectionSummary(int lessons, int minutes) {
-    return '$lessons lessons • $minutes min';
+    String _temp0 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: '$lessons lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0 • $minutes min';
   }
 
   @override
@@ -11883,7 +12069,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentQuizNextLockedDesc(int count) {
-    return 'You have $count retakes left • Review the lecture and try again to unlock';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count retakes',
+      one: '1 retake',
+    );
+    return 'You have $_temp0 left • Review the lecture and try again to unlock';
   }
 
   @override
@@ -12164,8 +12356,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'Ask questions and share learning tips with the community.';
 
   @override
-  String teacherDiscussionReplies(String author, String count) {
-    return '$author · $count replies';
+  String teacherDiscussionReplies(String author, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+    );
+    return '$author · $_temp0';
   }
 
   @override

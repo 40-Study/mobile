@@ -163,7 +163,7 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
                   subtitle: Text(
                     l10n.teacherDiscussionReplies(
                       '${e['author_name']}',
-                      '${e['reply_count'] ?? 0}',
+                      int.tryParse('${e['reply_count']}') ?? 0,
                     ),
                   ),
                   trailing: const Icon(Icons.chevron_right),

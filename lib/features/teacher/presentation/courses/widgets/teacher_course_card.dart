@@ -95,7 +95,7 @@ class TeacherCourseCard extends StatelessWidget {
                             context,
                             Icons.menu_book_outlined,
                             l10n.teacherCourseLessonCount(
-                              '${course['total_lessons']}',
+                              int.tryParse('${course['total_lessons']}') ?? 0,
                             ),
                           ),
                         if (course['total_students'] != null)
@@ -103,7 +103,7 @@ class TeacherCourseCard extends StatelessWidget {
                             context,
                             Icons.people_outline,
                             l10n.teacherCourseStudentCount(
-                              '${course['total_students']}',
+                              int.tryParse('${course['total_students']}') ?? 0,
                             ),
                           ),
                       ],

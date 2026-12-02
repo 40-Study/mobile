@@ -5203,7 +5203,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String studentCourseHeroStudents(int count, String label) {
-    return '$label học viên';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$label học viên',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -8244,7 +8249,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherClassViewGradebook => 'Xem bảng điểm của lớp';
 
   @override
-  String teacherClassCardStudentCount(String count) {
+  String teacherClassCardStudentCount(int count) {
     return '$count học viên';
   }
 
@@ -9858,7 +9863,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có nội dung phù hợp. Quay lại để soạn nội dung mới.';
 
   @override
-  String teacherResourceQuestionCount(String count) {
+  String teacherResourceQuestionCount(int count) {
     return '$count câu hỏi';
   }
 
@@ -9946,12 +9951,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherContentFieldMandatory => 'Nội dung bắt buộc';
 
   @override
-  String teacherCourseLessonCount(String count) {
+  String teacherCourseLessonCount(int count) {
     return '$count bài học';
   }
 
   @override
-  String teacherCourseStudentCount(String count) {
+  String teacherCourseStudentCount(int count) {
     return '$count học viên';
   }
 
@@ -11024,7 +11029,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String parentCourseSyllabusCount(int count) {
-    return '$count Chuyên đề · 8 Buổi';
+    return '$count chuyên đề';
   }
 
   @override
@@ -11121,7 +11126,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có cuộc thi. Tạo từ một bộ câu hỏi của bạn.';
 
   @override
-  String teacherContestsSubtitle(String status, String count) {
+  String teacherContestsSubtitle(String status, int count) {
     return '$status · $count thí sinh';
   }
 
@@ -11790,7 +11795,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đặt câu hỏi và chia sẻ cách học với cộng đồng.';
 
   @override
-  String teacherDiscussionReplies(String author, String count) {
+  String teacherDiscussionReplies(String author, int count) {
     return '$author · $count trả lời';
   }
 

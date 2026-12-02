@@ -65,7 +65,7 @@ class _TeacherContestsScreenState extends State<TeacherContestsScreen> {
                   subtitle: Text(
                     l10n.teacherContestsSubtitle(
                       contestStatus(e['status'], l10n),
-                      '${e['participant_count'] ?? 0}',
+                      int.tryParse('${e['participant_count']}') ?? 0,
                     ),
                   ),
                   trailing: const Icon(Icons.chevron_right),

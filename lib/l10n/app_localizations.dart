@@ -5460,7 +5460,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentProgressAverageOf.
   ///
   /// In en, this message translates to:
-  /// **'Average of {count} courses'**
+  /// **'Average of {count, plural, =1{1 course} other{{count} courses}}'**
   String parentProgressAverageOf(int count);
 
   /// No description provided for @parentProgressAverageOfLoaded.
@@ -5610,7 +5610,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentLearningClassCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} classes'**
+  /// **'{count, plural, =1{1 class} other{{count} classes}}'**
   String parentLearningClassCount(int count);
 
   /// No description provided for @parentLearningFollowClasses.
@@ -5856,7 +5856,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentRecommendedLessons.
   ///
   /// In en, this message translates to:
-  /// **'{count} lessons'**
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
   String parentRecommendedLessons(int count);
 
   /// No description provided for @parentRecommendedFree.
@@ -5874,7 +5874,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentCourseReviews.
   ///
   /// In en, this message translates to:
-  /// **'{count} reviews'**
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
   String parentCourseReviews(int count);
 
   /// No description provided for @parentCourseStudents.
@@ -5910,7 +5910,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentCourseDurationMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{count} minutes'**
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
   String parentCourseDurationMinutes(int count);
 
   /// No description provided for @parentCourseLevelBeginner.
@@ -7638,7 +7638,7 @@ abstract class AppLocalizations {
   /// studentLeaderboardPoints
   ///
   /// In en, this message translates to:
-  /// **'{points} points'**
+  /// **'{points, plural, =1{1 point} other{{points} points}}'**
   String studentLeaderboardPoints(int points);
 
   /// studentLeaderboardRank
@@ -9984,7 +9984,7 @@ abstract class AppLocalizations {
   /// studentAiRateLimited
   ///
   /// In en, this message translates to:
-  /// **'You\'re sending too fast. Try again in {seconds} seconds.'**
+  /// **'You\'re sending too fast. Try again in {seconds, plural, =1{1 second} other{{seconds} seconds}}.'**
   String studentAiRateLimited(int seconds);
 
   /// studentAiRateLimitedNoTime
@@ -10320,7 +10320,7 @@ abstract class AppLocalizations {
   /// studentMsgMembers
   ///
   /// In en, this message translates to:
-  /// **'{count} members'**
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
   String studentMsgMembers(int count);
 
   /// studentMsgOpenFailed
@@ -11430,7 +11430,7 @@ abstract class AppLocalizations {
   /// studentGroupMaxMembersBelowCount
   ///
   /// In en, this message translates to:
-  /// **'The group already has {count} members'**
+  /// **'The group already has {count, plural, =1{1 member} other{{count} members}}'**
   String studentGroupMaxMembersBelowCount(int count);
 
   /// studentGroupDeleteTypeName
@@ -12030,7 +12030,7 @@ abstract class AppLocalizations {
   /// parentP4OrderCount
   ///
   /// In en, this message translates to:
-  /// **'{count} orders'**
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
   String parentP4OrderCount(int count);
 
   /// parentP4PermissionDenied
@@ -12942,7 +12942,7 @@ abstract class AppLocalizations {
   /// Badge reminder count
   ///
   /// In en, this message translates to:
-  /// **'{count} reminders'**
+  /// **'{count, plural, =1{1 reminder} other{{count} reminders}}'**
   String parentHomeActionReminderCount(int count);
 
   /// Action required section title
@@ -13218,7 +13218,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} tasks to do
   ///
   /// In en, this message translates to:
-  /// **'{count} tasks to do'**
+  /// **'{count, plural, =1{1 task} other{{count} tasks}} to do'**
   String studentHomeTodayAssignments(int count);
 
   /// Student UI: Complete the next lesson
@@ -13242,7 +13242,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} goals left today
   ///
   /// In en, this message translates to:
-  /// **'{count} goals left today'**
+  /// **'{count, plural, =1{1 goal} other{{count} goals}} left today'**
   String studentHomeGoalsRemaining(int count);
 
   /// Student UI: Great! You're all done.
@@ -13584,7 +13584,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} days with classes
   ///
   /// In en, this message translates to:
-  /// **'{count} days with classes'**
+  /// **'{count, plural, =1{1 day} other{{count} days}} with classes'**
   String studentScheduleMonthEventDays(int count);
 
   /// Student UI: Previous month
@@ -14555,8 +14555,8 @@ abstract class AppLocalizations {
   /// teacherClassCardStudentCount
   ///
   /// In en, this message translates to:
-  /// **'{count} students'**
-  String teacherClassCardStudentCount(String count);
+  /// **'{count, plural, =1{1 student} other{{count} students}}'**
+  String teacherClassCardStudentCount(int count);
 
   /// teacherClassCardView
   ///
@@ -15914,7 +15914,7 @@ abstract class AppLocalizations {
   /// Device last login days
   ///
   /// In en, this message translates to:
-  /// **'{count} days ago'**
+  /// **'{count, plural, =1{1 day} other{{count} days}} ago'**
   String authDeviceDaysAgo(int count);
 
   /// Linked account status
@@ -16334,7 +16334,7 @@ abstract class AppLocalizations {
   /// Teacher UI: teacherCoursesTotalPersonal
   ///
   /// In en, this message translates to:
-  /// **'{count} courses · Personal'**
+  /// **'{count, plural, =1{1 course} other{{count} courses}} · Personal'**
   String teacherCoursesTotalPersonal(int count);
 
   /// Teacher UI: teacherCoursesPageSummary
@@ -16514,7 +16514,7 @@ abstract class AppLocalizations {
   /// Teacher UI: teacherOutlineSummary
   ///
   /// In en, this message translates to:
-  /// **'{sections} chapters · {lessons} lessons'**
+  /// **'{sections, plural, =1{1 chapter} other{{sections} chapters}} · {lessons, plural, =1{1 lesson} other{{lessons} lessons}}'**
   String teacherOutlineSummary(int sections, int lessons);
 
   /// Teacher UI: teacherOutlineHintWritable
@@ -16646,7 +16646,7 @@ abstract class AppLocalizations {
   /// Teacher UI: teacherTagSelectedCount
   ///
   /// In en, this message translates to:
-  /// **'{count} tags selected'**
+  /// **'{count, plural, =1{1 tag} other{{count} tags}} selected'**
   String teacherTagSelectedCount(int count);
 
   /// Teacher UI: teacherTagEmpty
@@ -17432,8 +17432,8 @@ abstract class AppLocalizations {
   /// Teacher UI: teacherResourceQuestionCount
   ///
   /// In en, this message translates to:
-  /// **'{count} questions'**
-  String teacherResourceQuestionCount(String count);
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String teacherResourceQuestionCount(int count);
 
   /// Teacher UI: teacherContentAddTitle
   ///
@@ -17588,14 +17588,14 @@ abstract class AppLocalizations {
   /// Teacher UI: teacherCourseLessonCount
   ///
   /// In en, this message translates to:
-  /// **'{count} lessons'**
-  String teacherCourseLessonCount(String count);
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String teacherCourseLessonCount(int count);
 
   /// Teacher UI: teacherCourseStudentCount
   ///
   /// In en, this message translates to:
-  /// **'{count} students'**
-  String teacherCourseStudentCount(String count);
+  /// **'{count, plural, =1{1 student} other{{count} students}}'**
+  String teacherCourseStudentCount(int count);
 
   /// Teacher UI: teacherEnrollmentsTitle
   ///
@@ -17994,7 +17994,7 @@ abstract class AppLocalizations {
   /// Week session badge
   ///
   /// In en, this message translates to:
-  /// **'• {count} sessions this week'**
+  /// **'• {count, plural, =1{1 session} other{{count} sessions}} this week'**
   String parentCalendarWeekSessions(int count);
 
   /// Tooltip expand calendar
@@ -18480,7 +18480,7 @@ abstract class AppLocalizations {
   /// Student UI: {count} courses
   ///
   /// In en, this message translates to:
-  /// **'{count} courses'**
+  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
   String studentAllCoursesCount(int count);
 
   /// Student UI: Recently studied
@@ -18954,7 +18954,7 @@ abstract class AppLocalizations {
   /// Pending homework
   ///
   /// In en, this message translates to:
-  /// **'{count} assignments to submit on time'**
+  /// **'{count, plural, =1{1 assignment} other{{count} assignments}} to submit on time'**
   String parentLearningPendingHomework(int count);
 
   /// No pending homework
@@ -19416,7 +19416,7 @@ abstract class AppLocalizations {
   /// Syllabus count
   ///
   /// In en, this message translates to:
-  /// **'{count} Topics · 8 Sessions'**
+  /// **'{count, plural, =1{1 topic} other{{count} topics}}'**
   String parentCourseSyllabusCount(int count);
 
   /// Guarantee label
@@ -19590,8 +19590,8 @@ abstract class AppLocalizations {
   /// teacherContestsSubtitle
   ///
   /// In en, this message translates to:
-  /// **'{status} · {count} participants'**
-  String teacherContestsSubtitle(String status, String count);
+  /// **'{status} · {count, plural, =1{1 participant} other{{count} participants}}'**
+  String teacherContestsSubtitle(String status, int count);
 
   /// teacherPrevious
   ///
@@ -19977,10 +19977,10 @@ abstract class AppLocalizations {
   /// **'You\'ve completed every lesson and are eligible for the completion certificate.'**
   String get studentCourseCertificateDesc;
 
-  /// Student UI: {sections} sessions • {lessons} lessons
+  /// Student UI: {sections} sections • {lessons} lessons
   ///
   /// In en, this message translates to:
-  /// **'{sections} sessions • {lessons} lessons'**
+  /// **'{sections, plural, =1{1 section} other{{sections} sections}} • {lessons, plural, =1{1 lesson} other{{lessons} lessons}}'**
   String studentCourseContentSummary(int lessons, int sections);
 
   /// Student UI: Collapse all
@@ -20010,13 +20010,13 @@ abstract class AppLocalizations {
   /// Student UI: Session {index}: {title}
   ///
   /// In en, this message translates to:
-  /// **'Session {index}: {title}'**
+  /// **'Section {index}: {title}'**
   String studentSectionTitle(int index, String title);
 
   /// Student UI: {lessons} lessons • {minutes} min
   ///
   /// In en, this message translates to:
-  /// **'{lessons} lessons • {minutes} min'**
+  /// **'{lessons, plural, =1{1 lesson} other{{lessons} lessons}} • {minutes} min'**
   String studentSectionSummary(int lessons, int minutes);
 
   /// Student UI: Lesson {index}. {title}
@@ -20232,7 +20232,7 @@ abstract class AppLocalizations {
   /// Student UI: You have {count} retakes left • Review the lecture and try again to unlock
   ///
   /// In en, this message translates to:
-  /// **'You have {count} retakes left • Review the lecture and try again to unlock'**
+  /// **'You have {count, plural, =1{1 retake} other{{count} retakes}} left • Review the lecture and try again to unlock'**
   String studentQuizNextLockedDesc(int count);
 
   /// Student UI: PROGRESS: {answered}/{total} QUESTIONS
@@ -20718,8 +20718,8 @@ abstract class AppLocalizations {
   /// teacherDiscussionReplies
   ///
   /// In en, this message translates to:
-  /// **'{author} · {count} replies'**
-  String teacherDiscussionReplies(String author, String count);
+  /// **'{author} · {count, plural, =1{1 reply} other{{count} replies}}'**
+  String teacherDiscussionReplies(String author, int count);
 
   /// teacherDiscussionDetailTitle
   ///

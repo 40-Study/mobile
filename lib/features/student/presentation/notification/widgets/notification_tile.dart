@@ -156,7 +156,9 @@ class NotificationTile extends StatelessWidget {
     if (diff.inMinutes < 60) return l10n.studentNotifMinutesAgo(diff.inMinutes);
     if (diff.inHours < 24) return l10n.studentNotifHoursAgo(diff.inHours);
     if (diff.inDays < 7) return l10n.studentNotifDaysAgo(diff.inDays);
-    return '${time.day}/${time.month}';
+    // API trả UTC; toLocal() để ngày không lệch
+    final local = time.toLocal();
+    return '${local.day}/${local.month}';
   }
 
   IconData _getTypeIcon(NotificationType type) {

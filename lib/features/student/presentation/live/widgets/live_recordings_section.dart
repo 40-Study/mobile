@@ -101,7 +101,7 @@ class _RecordingTile extends StatelessWidget {
     final title = started == null
         ? l10n.studentLiveRecordingsTitle
         : l10n.studentLiveRecordingItem(
-            DateFormat('HH:mm dd/MM/yyyy').format(started),
+            DateFormat('HH:mm dd/MM/yyyy').format(started.toLocal()),
           );
     final subtitle = switch (recording.status) {
       StudentLiveRecordingStatus.completed when recording.canPlay =>

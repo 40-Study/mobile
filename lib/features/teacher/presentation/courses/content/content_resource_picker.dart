@@ -56,7 +56,7 @@ class _TeacherContentResourcePickerState
                   subtitle: Text(
                     widget.type == 'quiz'
                         ? l10n.teacherResourceQuestionCount(
-                            '${item['question_count'] ?? 0}',
+                            int.tryParse('${item['question_count']}') ?? 0,
                           )
                         : '${item['difficulty'] ?? ''}',
                   ),

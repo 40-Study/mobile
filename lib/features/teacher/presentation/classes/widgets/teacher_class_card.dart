@@ -137,7 +137,7 @@ class TeacherClassCard extends StatelessWidget {
                           AppSpacing.hGap8,
                           Text(
                             l10n.teacherClassCardStudentCount(
-                              '${row.json['student_count']}',
+                              int.tryParse('${row.json['student_count']}') ?? 0,
                             ),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,

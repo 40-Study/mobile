@@ -225,7 +225,7 @@ class _Bubble extends StatelessWidget {
         : (message.userName ?? l10n.studentLiveChatUnknownSender);
     final time = message.createdAt == null
         ? ''
-        : DateFormat.Hm().format(message.createdAt!);
+        : DateFormat.Hm().format(message.createdAt!.toLocal());
     final meta = message.isPending
         ? l10n.studentLiveChatSending
         : [name, if (time.isNotEmpty) time].join(' · ');

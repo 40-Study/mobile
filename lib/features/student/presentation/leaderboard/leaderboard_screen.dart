@@ -28,6 +28,10 @@ class LeaderboardScreen extends StatelessWidget {
         title: Text(l10n.studentLeaderboardTitle),
         backgroundColor: band,
         foregroundColor: onBand,
+        // Theme titleTextStyle có màu onSurface, override để đọc được trên band
+        titleTextStyle: Theme.of(
+          context,
+        ).appBarTheme.titleTextStyle?.copyWith(color: onBand),
         surfaceTintColor: band,
         scrolledUnderElevation: 0,
         systemOverlayStyle:
@@ -394,76 +398,80 @@ class _EntryRow extends StatelessWidget {
     final fg = me ? cs.onPrimaryContainer : cs.onSurface;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm - 2),
-      child: ListTile(
-        selected: me,
-        selectedColor: fg,
-        selectedTileColor: cs.primaryContainer,
-        tileColor: cs.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderLg,
-          side: BorderSide(
-            color: me ? cs.primary : cs.outlineVariant,
-            width: 1.5,
+      // Material riêng để tileColor/border vẽ đúng chỗ, không lệch lên dòng trên
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          selected: me,
+          selectedColor: fg,
+          selectedTileColor: cs.primaryContainer,
+          tileColor: cs.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.borderLg,
+            side: BorderSide(
+              color: me ? cs.primary : cs.outlineVariant,
+              width: 1.5,
+            ),
           ),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        horizontalTitleGap: AppSpacing.md,
-        leading: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 28,
-              child: Text(
-                '${entry.rank}',
-                textAlign: TextAlign.center,
-                style: tt.titleSmall?.copyWith(
-                  color: me ? fg : cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w900,
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          horizontalTitleGap: AppSpacing.md,
+          leading: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 28,
+                child: Text(
+                  '${entry.rank}',
+                  textAlign: TextAlign.center,
+                  style: tt.titleSmall?.copyWith(
+                    color: me ? fg : cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
-            ),
-            AppSpacing.hGap8,
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: anonymous
-                  ? cs.surfaceContainerHighest
-                  : cs.secondaryContainer,
-              foregroundColor: anonymous
-                  ? cs.onSurfaceVariant
-                  : cs.onSecondaryContainer,
-              child: Text(
-                leaderboardInitials(entry.displayName, anonymous: anonymous),
-                textScaler: TextScaler.noScaling,
-                style: tt.labelSmall?.copyWith(fontWeight: FontWeight.w900),
+              AppSpacing.hGap8,
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: anonymous
+                    ? cs.surfaceContainerHighest
+                    : cs.secondaryContainer,
+                foregroundColor: anonymous
+                    ? cs.onSurfaceVariant
+                    : cs.onSecondaryContainer,
+                child: Text(
+                  leaderboardInitials(entry.displayName, anonymous: anonymous),
+                  textScaler: TextScaler.noScaling,
+                  style: tt.labelSmall?.copyWith(fontWeight: FontWeight.w900),
+                ),
               ),
+            ],
+          ),
+          title: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tt.titleSmall?.copyWith(color: fg),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: AppProgressBar(
+              value: ratio,
+              height: 5,
+              color: cs.primary.withValues(alpha: 0.55),
+              trackColor: cs.outlineVariant,
             ),
-          ],
-        ),
-        title: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: tt.titleSmall?.copyWith(color: fg),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: AppProgressBar(
-            value: ratio,
-            height: 5,
-            color: cs.primary.withValues(alpha: 0.55),
-            trackColor: cs.outlineVariant,
           ),
-        ),
-        trailing: Text(
-          l10n.studentLeaderboardPointsCount(entry.points),
-          style: tt.labelLarge?.copyWith(
-            color: fg,
-            fontWeight: FontWeight.w900,
+          trailing: Text(
+            l10n.studentLeaderboardPointsCount(entry.points),
+            style: tt.labelLarge?.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w900,
+            ),
           ),
+          onTap: entry.canOpenProfile
+              ? () => openPublicProfile(context, entry.userId!)
+              : null,
         ),
-        onTap: entry.canOpenProfile
-            ? () => openPublicProfile(context, entry.userId!)
-            : null,
       ),
     );
   }

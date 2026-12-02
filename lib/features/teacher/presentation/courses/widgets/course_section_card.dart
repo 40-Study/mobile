@@ -63,7 +63,7 @@ class CourseSectionCard extends StatelessWidget {
           subtitle: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
-              l10n.teacherCourseLessonCount('$lessonCount'),
+              l10n.teacherCourseLessonCount(lessonCount),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),

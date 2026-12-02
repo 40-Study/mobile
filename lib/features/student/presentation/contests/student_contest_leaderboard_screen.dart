@@ -35,6 +35,10 @@ class StudentContestLeaderboardScreen extends StatelessWidget {
         title: Text(l10n.studentContestLeaderboardTitle),
         backgroundColor: band,
         foregroundColor: onBand,
+        // Theme titleTextStyle có màu onSurface, override để đọc được trên band
+        titleTextStyle: Theme.of(
+          context,
+        ).appBarTheme.titleTextStyle?.copyWith(color: onBand),
         surfaceTintColor: band,
         scrolledUnderElevation: 0,
         systemOverlayStyle:

@@ -21,12 +21,16 @@ class CourseDetailHeader extends StatelessWidget {
       if (course['total_lessons'] != null)
         (
           Icons.menu_book_outlined,
-          l10n.teacherCourseLessonCount('${course['total_lessons']}'),
+          l10n.teacherCourseLessonCount(
+            int.tryParse('${course['total_lessons']}') ?? 0,
+          ),
         ),
       if (course['total_students'] != null)
         (
           Icons.people_outline,
-          l10n.teacherCourseStudentCount('${course['total_students']}'),
+          l10n.teacherCourseStudentCount(
+            int.tryParse('${course['total_students']}') ?? 0,
+          ),
         ),
       if (course['is_free'] == true)
         (Icons.sell_outlined, l10n.freeCourse)

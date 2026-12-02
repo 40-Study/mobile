@@ -75,8 +75,9 @@ String discussionCategoryLabel(AppLocalizations l10n, String? category) =>
       _ => l10n.studentDiscussionCategoryGeneral,
     };
 
-String? formatDiscussionDate(DateTime? value) =>
-    value == null ? null : DateFormat('HH:mm dd/MM/yyyy').format(value);
+String? formatDiscussionDate(DateTime? value) => value == null
+    ? null
+    : DateFormat('HH:mm dd/MM/yyyy').format(value.toLocal());
 
 /// Lỗi toàn màn + nút thử lại, cuộn được để kéo làm mới.
 class DiscussionFailureView extends StatelessWidget {
