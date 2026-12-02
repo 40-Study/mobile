@@ -4,9 +4,10 @@ import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
 import 'package:study/features/student/bloc/achievement/achievement_event.dart';
 import 'package:study/features/student/bloc/achievement/achievement_state.dart';
 import 'package:study/features/student/presentation/achievement/widgets/widgets.dart';
-import 'package:study/features/student/presentation/widgets/widgets.dart';
+import 'package:study/features/student/presentation/widgets/student_tab_header.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class AchievementScreen extends StatefulWidget {
   const AchievementScreen({super.key});
@@ -24,135 +25,145 @@ class _AchievementScreenState extends State<AchievementScreen> {
     });
   }
 
+  void _reload() =>
+      context.read<AchievementBloc>().add(const AchievementStarted());
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: context.surfaceBg,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            StudentAppHeader(
-              categoryLabel: AppLocalizations.of(
-                context,
-              )!.studentW2AchievementHeaderLabel,
-              title: AppLocalizations.of(
-                context,
-              )!.studentW2AchievementHeaderTitle,
-              icon: Icons.emoji_events_rounded,
-              iconBackgroundColor: const Color(0xFFFEF3C7),
-              iconColor: const Color(0xFFD97706),
-              iconBorderColor: Color(0xFFFDE68A),
-              showNotification: false,
-              showAvatar: false,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: BlocBuilder<AchievementBloc, AchievementState>(
+        builder: (context, state) {
+          final header = StudentTabHeader(
+            title: l10n.studentNavAchievements,
+            bottom: state is AchievementSuccess
+                ? StatPills(items: _pills(l10n, state))
+                : null,
+          );
+          return switch (state) {
+            AchievementInitial() || AchievementInProgress() => Column(
+              children: [
+                header,
+                const Expanded(child: _LoadingBody()),
+              ],
             ),
-            Expanded(
-              child: BlocBuilder<AchievementBloc, AchievementState>(
-                builder: (context, state) {
-                  return switch (state) {
-                    AchievementInitial() ||
-                    AchievementInProgress() => const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    AchievementFailure(:final message) => _buildError(
-                      context,
-                      message,
-                    ),
-                    AchievementSuccess() => _buildContent(context, state),
-                  };
-                },
-              ),
+            // Không in message server (có thể là chữ kỹ thuật)
+            AchievementFailure() => Column(
+              children: [
+                header,
+                Expanded(
+                  child: AppStateView(
+                    icon: Icons.sync_problem_rounded,
+                    title: l10n.studentW2AchievementLoadFailed,
+                    actionLabel: l10n.tryAgainButton,
+                    onAction: _reload,
+                    isError: true,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+            AchievementSuccess() => _buildContent(context, state, header),
+          };
+        },
       ),
     );
   }
 
-  Widget _buildError(BuildContext context, String message) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Center(
-      child: Padding(
-        padding: AppSpacing.paddingScreenAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.sync_problem, color: cs.onErrorContainer),
-            ),
-            AppSpacing.vGap16,
-            Text(
-              AppLocalizations.of(context)!.studentW2AchievementLoadFailed,
-              style: tt.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap4,
-            Text(
-              message,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap16,
-            FilledButton.icon(
-              onPressed: () => context.read<AchievementBloc>().add(
-                const AchievementStarted(),
-              ),
-              icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context)!.tryAgainButton),
-            ),
-          ],
-        ),
+  List<StatPillItem> _pills(AppLocalizations l10n, AchievementSuccess state) {
+    final s = state.stats;
+    final hours = s.totalStudyHours;
+    return [
+      StatPillItem(
+        icon: Icons.local_fire_department_rounded,
+        value: l10n.studentAchievementPodStreakValue(s.streakDays),
+        label: l10n.studentAchievementPodStreakLabel,
       ),
-    );
+      StatPillItem(
+        value: l10n.studentAchievementPodHoursValue(
+          hours.toStringAsFixed(hours.truncateToDouble() == hours ? 0 : 1),
+        ),
+        label: l10n.studentAchievementPodHoursLabel,
+      ),
+      StatPillItem(
+        value: l10n.studentAchievementPodLessonsValue(s.completedLessons),
+        label: l10n.studentAchievementPodLessonsLabel,
+      ),
+    ];
   }
 
-  Widget _buildContent(BuildContext context, AchievementSuccess state) {
+  Widget _buildContent(
+    BuildContext context,
+    AchievementSuccess state,
+    Widget header,
+  ) {
+    const gap = SliverToBoxAdapter(child: AppSpacing.vGap16);
+    Widget pad(Widget child) => SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      sliver: SliverToBoxAdapter(child: child),
+    );
     return RefreshIndicator(
       onRefresh: () async {
-        context.read<AchievementBloc>().add(const AchievementStarted());
+        _reload();
         await Future<void>.delayed(const Duration(milliseconds: 600));
       },
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenPadding,
-          AppSpacing.md,
-          AppSpacing.screenPadding,
-          AppSpacing.xxl,
-        ),
-        children: [
-          AcademicLevelRoadmap(
-            stats: state.stats,
-            earnedBadgesCount: state.earnedBadges.length,
-            totalBadgesCount: state.badges.length,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(child: header),
+          gap,
+          pad(
+            AchievementLevelCard(
+              stats: state.stats,
+              earnedBadgesCount: state.earnedBadges.length,
+            ),
           ),
-          AppSpacing.vGap24,
-          if (state.badgesFailure != null)
-            _BadgesLoadError(
-              onRetry: () => context.read<AchievementBloc>().add(
-                const AchievementStarted(),
-              ),
-            )
-          else
-            RecentBadges(badges: state.earnedBadges),
-          AppSpacing.vGap24,
+          gap,
+          pad(const AchievementShortcuts()),
+          gap,
+          pad(
+            state.badgesFailure != null
+                ? _BadgesLoadError(onRetry: _reload)
+                : RecentBadges(badges: state.earnedBadges),
+          ),
           if (state.certificates.isNotEmpty) ...[
-            CertificateCarousel(certificates: state.certificates),
-            AppSpacing.vGap24,
+            gap,
+            pad(CertificateRows(certificates: state.certificates)),
           ],
-          ContributionGrid(contributionData: state.contributions),
-          AppSpacing.vGap24,
-          LearningTrendChart(stats: state.stats),
-          const SizedBox(height: 80),
+          gap,
+          pad(ContributionGrid(contributionData: state.contributions)),
+          gap,
+          pad(LearningTrendChart(stats: state.stats)),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.hero)),
         ],
       ),
+    );
+  }
+}
+
+/// Skeleton khi tải: thẻ cấp độ + vài dòng.
+class _LoadingBody extends StatelessWidget {
+  const _LoadingBody();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: AppSpacing.paddingLg,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        const AppSkeleton(height: 180, radius: AppRadius.lg),
+        AppSpacing.vGap24,
+        for (var i = 0; i < 4; i++) ...[
+          const Row(
+            children: [
+              AppSkeleton(width: 40, height: 40, radius: AppRadius.md),
+              AppSpacing.hGap12,
+              Expanded(child: AppSkeleton(height: 14)),
+            ],
+          ),
+          AppSpacing.vGap16,
+        ],
+      ],
     );
   }
 }
@@ -165,16 +176,25 @@ class _BadgesLoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     return Semantics(
       liveRegion: true,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(Icons.error_outline_rounded, color: cs.error),
-          const SizedBox(width: 8),
-          Expanded(child: Text(l10n.studentAchievementBadgesLoadFailed)),
-          TextButton(onPressed: onRetry, child: Text(l10n.tryAgainButton)),
+          AppSectionTitle(l10n.recentBadges),
+          AppListRow(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            leading: const ToneIcon(
+              Icons.error_outline_rounded,
+              tone: AchTone.error,
+            ),
+            title: l10n.studentAchievementBadgesLoadFailed,
+            trailing: TextButton(
+              onPressed: onRetry,
+              child: Text(l10n.tryAgainButton),
+            ),
+          ),
         ],
       ),
     );
