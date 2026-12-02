@@ -6887,5 +6887,12 @@
   "onboardingAiEngineActive": "Active",
   "onboardingMentorsLabel": "Expert mentors",
   "onboardingLearnersLabel": "Active learners",
-  "authSelectRoleListSubtitle": "How will you use ForteX?"
+  "authSelectRoleListSubtitle": "How will you use ForteX?",
+  "drawerGroupStudy": "Learning",
+  "drawerGroupCommunity": "Community",
+  "drawerGroupCompete": "Compete",
+  "drawerGroupWallet": "Wallet",
+  "drawerGroupOther": "More",
+  "studentHeaderNotificationsUnread": "Notifications, {count} unread",
+  "@studentHeaderNotificationsUnread": {"description": "studentHeaderNotificationsUnread", "placeholders": {"count": {"type": "int"}}}
 }

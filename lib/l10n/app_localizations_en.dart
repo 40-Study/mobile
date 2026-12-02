@@ -12792,4 +12792,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSelectRoleListSubtitle => 'How will you use ForteX?';
+
+  @override
+  String get drawerGroupStudy => 'Learning';
+
+  @override
+  String get drawerGroupCommunity => 'Community';
+
+  @override
+  String get drawerGroupCompete => 'Compete';
+
+  @override
+  String get drawerGroupWallet => 'Wallet';
+
+  @override
+  String get drawerGroupOther => 'More';
+
+  @override
+  String studentHeaderNotificationsUnread(int count) {
+    return 'Notifications, $count unread';
+  }
 }

@@ -3801,5 +3801,11 @@
   "onboardingAiEngineActive": "Đang chạy",
   "onboardingMentorsLabel": "Giảng viên tận tâm",
   "onboardingLearnersLabel": "Người học tích cực",
-  "authSelectRoleListSubtitle": "Bạn sẽ dùng ForteX với vai trò nào?"
+  "authSelectRoleListSubtitle": "Bạn sẽ dùng ForteX với vai trò nào?",
+  "drawerGroupStudy": "Học tập",
+  "drawerGroupCommunity": "Cộng đồng",
+  "drawerGroupCompete": "Thi đua",
+  "drawerGroupWallet": "Ví",
+  "drawerGroupOther": "Khác",
+  "studentHeaderNotificationsUnread": "Thông báo, {count} chưa đọc"
 }

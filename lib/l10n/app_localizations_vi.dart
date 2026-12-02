@@ -12480,4 +12480,24 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get authSelectRoleListSubtitle =>
       'Bạn sẽ dùng ForteX với vai trò nào?';
+
+  @override
+  String get drawerGroupStudy => 'Học tập';
+
+  @override
+  String get drawerGroupCommunity => 'Cộng đồng';
+
+  @override
+  String get drawerGroupCompete => 'Thi đua';
+
+  @override
+  String get drawerGroupWallet => 'Ví';
+
+  @override
+  String get drawerGroupOther => 'Khác';
+
+  @override
+  String studentHeaderNotificationsUnread(int count) {
+    return 'Thông báo, $count chưa đọc';
+  }
 }

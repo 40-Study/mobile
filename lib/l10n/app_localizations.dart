@@ -21914,6 +21914,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How will you use ForteX?'**
   String get authSelectRoleListSubtitle;
+
+  /// No description provided for @drawerGroupStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get drawerGroupStudy;
+
+  /// No description provided for @drawerGroupCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get drawerGroupCommunity;
+
+  /// No description provided for @drawerGroupCompete.
+  ///
+  /// In en, this message translates to:
+  /// **'Compete'**
+  String get drawerGroupCompete;
+
+  /// No description provided for @drawerGroupWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get drawerGroupWallet;
+
+  /// No description provided for @drawerGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get drawerGroupOther;
+
+  /// studentHeaderNotificationsUnread
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, {count} unread'**
+  String studentHeaderNotificationsUnread(int count);
 }
 
 class _AppLocalizationsDelegate

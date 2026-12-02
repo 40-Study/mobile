@@ -35564,6 +35564,61 @@ class S {
       args: [],
     );
   }
+
+  /// `Learning`
+  String get drawerGroupStudy {
+    return Intl.message(
+      'Learning',
+      name: 'drawerGroupStudy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Community`
+  String get drawerGroupCommunity {
+    return Intl.message(
+      'Community',
+      name: 'drawerGroupCommunity',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compete`
+  String get drawerGroupCompete {
+    return Intl.message(
+      'Compete',
+      name: 'drawerGroupCompete',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wallet`
+  String get drawerGroupWallet {
+    return Intl.message(
+      'Wallet',
+      name: 'drawerGroupWallet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `More`
+  String get drawerGroupOther {
+    return Intl.message('More', name: 'drawerGroupOther', desc: '', args: []);
+  }
+
+  /// `Notifications, {count} unread`
+  String studentHeaderNotificationsUnread(int count) {
+    return Intl.message(
+      'Notifications, $count unread',
+      name: 'studentHeaderNotificationsUnread',
+      desc: 'studentHeaderNotificationsUnread',
+      args: [count],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
