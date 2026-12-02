@@ -15,6 +15,9 @@ import 'package:study/features/student/data/models/notification_model.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
+import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 
 // Role đang dùng; null khi chưa login hoặc không có AuthBloc (preview/test)
@@ -70,6 +73,10 @@ Future<void> openNotificationDestination(
     ),
     NotificationParentProgressDestination(:final childId) =>
       _parentProgressPage(context, childId),
+    NotificationTeacherAbsenceDestination() =>
+      const TeacherAbsenceRequestsScreen(),
+    NotificationTeacherCourseDestination(:final courseId) =>
+      TeacherCourseDetailScreen(api: TeacherApi(), courseId: courseId),
   };
   // Mang scope con đang xem theo route (nếu mở từ shell phụ huynh)
   return Navigator.of(

@@ -86,6 +86,35 @@ final class NotificationParentProgressDestination
   int get hashCode => Object.hash('progress', childId);
 }
 
+/// Giáo viên: đơn xin vắng mới (absence_request_created) → màn Duyệt đơn.
+final class NotificationTeacherAbsenceDestination
+    extends NotificationDestination {
+  const NotificationTeacherAbsenceDestination();
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherAbsenceDestination;
+
+  @override
+  int get hashCode => 2;
+}
+
+/// Giáo viên: kết quả duyệt khoá (course_update, ref course_review) → khoá.
+final class NotificationTeacherCourseDestination
+    extends NotificationDestination {
+  const NotificationTeacherCourseDestination(this.courseId);
+
+  final String courseId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherCourseDestination &&
+      other.courseId == courseId;
+
+  @override
+  int get hashCode => Object.hash('teacher_course', courseId);
+}
+
 final _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
@@ -113,7 +142,7 @@ NotificationDestination? resolveNotificationDestination(
 }) {
   final upperRole = role?.toUpperCase();
   if (upperRole == 'PARENT') return _parentDestination(n);
-  // Teacher chưa có màn đích tương ứng
+  if (upperRole == 'TEACHER') return _teacherDestination(n);
   if (upperRole != 'STUDENT') return null;
 
   final refType = n.referenceType;
@@ -184,3 +213,19 @@ String? _childIdOf(NotificationModel n) {
 }
 
 bool _isUuid(String? id) => id != null && _uuidPattern.hasMatch(id);
+
+// Giáo viên: BE chỉ gửi đơn xin vắng mới (ref absence_request) và kết quả
+// duyệt khoá (course_update + ref course_review = id khoá)
+NotificationDestination? _teacherDestination(NotificationModel n) {
+  if (n.type == NotificationType.absenceRequestCreated ||
+      (n.type == NotificationType.unknown &&
+          n.referenceType == 'absence_request')) {
+    return const NotificationTeacherAbsenceDestination();
+  }
+  if (n.type == NotificationType.courseUpdate &&
+      n.referenceType == 'course_review' &&
+      _isUuid(n.referenceId)) {
+    return NotificationTeacherCourseDestination(n.referenceId!);
+  }
+  return null;
+}
