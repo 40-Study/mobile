@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/teacher_contacts/parent_teacher_contacts_cubit.dart';
 import 'package:study/features/parent/presentation/messages/parent_teacher_contacts_screen.dart';
-import 'package:study/core/error/failures.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_teacher_contacts_repository.dart';
 import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
 import 'package:study/features/student/data/messages/message_models.dart';
@@ -21,8 +22,9 @@ Future<void> openParentMessages(BuildContext context) =>
 /// Mở danh bạ giáo viên của con; chọn → chat 1-1.
 Future<void> openParentTeacherContacts(BuildContext context) {
   return Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => BlocProvider(
+    parentScopedRoute<void>(
+      context,
+      (_) => BlocProvider(
         create: (_) => ParentTeacherContactsCubit(
           diContainer<ParentTeacherContactsRepository>(),
         )..load(),
