@@ -6,35 +6,22 @@ import 'package:study/features/parent/bloc/learning/parent_learning_state.dart';
 import 'package:study/features/parent/data/models/parent_learning_hub_data.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/parent_no_child_view.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
-import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
-import 'package:study/features/parent/presentation/learning/widgets/learning_hub_navigation_card.dart';
+import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Màn hình chính của Tab Học tập dành cho Phụ huynh (Learning Root Hub).
+/// Tab Học tập của phụ huynh: lớp, bài tập, khoá trực tuyến, phân tích, gợi ý.
 ///
-/// Phân hệ điều hướng trung tâm dẫn vào 5 khối chức năng cốt lõi:
-/// 1. Insights / Phân tích (Báo cáo sư phạm 3 bước, xu hướng học tập)
-/// 2. Lớp học (Tiến độ lớp, giáo viên, lộ trình buổi học)
-/// 3. Bài tập về nhà (Danh sách bài tập nộp đúng hạn, cảnh báo quá hạn)
-/// 4. Tiến độ khóa học (% hoàn thành học phần theo thời gian)
-/// 5. Gợi ý cho con (Khóa học và chuyên đề bổ trợ cá nhân hoá do AI đề xuất)
+/// Header + chọn con do `ParentTopBar` của shell vẽ.
 class ParentLearningScreen extends StatefulWidget {
-  const ParentLearningScreen({
-    super.key,
-    this.onNavigateToProfile,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
-
-  final VoidCallback? onNavigateToProfile;
-  // Shell truyền unread từ server + handler để refresh badge khi quay lại
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
+  const ParentLearningScreen({super.key});
 
   @override
   State<ParentLearningScreen> createState() => _ParentLearningScreenState();
@@ -47,120 +34,57 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
     context.read<ParentLearningBloc>().add(const ParentLearningStarted());
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return _LearningView(
-      onNavigateToProfile: widget.onNavigateToProfile,
-      hasUnreadNotifications: widget.hasUnreadNotifications,
-      onNotificationTap: widget.onNotificationTap,
-    );
-  }
-}
-
-class _LearningView extends StatelessWidget {
-  const _LearningView({
-    this.onNavigateToProfile,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
-
-  final VoidCallback? onNavigateToProfile;
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
-
-  void _openManageChildren(BuildContext context) => openManageChildren(context);
+  void _refresh() =>
+      context.read<ParentLearningBloc>().add(const ParentLearningRefreshed());
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(
-        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
-      ),
-      cs.surfaceContainer,
-    );
-
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: surfaceBg,
       body: SafeArea(
         child: BlocBuilder<ParentLearningBloc, ParentLearningState>(
           builder: (context, state) {
             if (state.isLoading && state.children.isEmpty) {
-              return const _LearningLoading();
+              return const Center(child: CircularProgressIndicator());
             }
-
             if (state.isFailure && state.children.isEmpty) {
-              return _LearningError(
-                message: AppLocalizations.of(context)!.parentLearningLoadFailed,
-                onRetry: () => context.read<ParentLearningBloc>().add(
-                  const ParentLearningRefreshed(),
-                ),
+              return AppStateView(
+                icon: Icons.cloud_off_rounded,
+                isError: true,
+                title: l10n.parentLearningLoadFailed,
+                actionLabel: l10n.tryAgainButton,
+                onAction: _refresh,
               );
             }
-
-            final hasChildren = state.children.isNotEmpty;
-
-            if (!hasChildren) {
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<ParentLearningBloc>().add(
-                    const ParentLearningRefreshed(),
-                  );
-                },
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                        vertical: 24,
-                      ),
-                      child: ParentNoChildView(
-                        onLinkChild: () => _openManageChildren(context),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-
-            return RefreshIndicator(
-              onRefresh: () async {
-                context.read<ParentLearningBloc>().add(
-                  const ParentLearningRefreshed(),
+            final data =
+                state.hubData ??
+                ParentLearningHubData(
+                  childId: state.selectedChildId ?? '',
+                  childName:
+                      state.activeChild?.name ?? l10n.parentChildDefaultName,
                 );
-              },
-              child: CustomScrollView(
+            return RefreshIndicator(
+              onRefresh: () async => _refresh(),
+              child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  // Header + chọn con nằm ở ParentTopBar của shell
-                  // Refresh lỗi nhưng còn data cũ -> báo lỗi + retry
-                  if (state.isFailure)
-                    SliverToBoxAdapter(
-                      child: _LearningInlineError(
-                        message: AppLocalizations.of(
-                          context,
-                        )!.parentLearningLoadFailed,
-                        onRetry: () => context.read<ParentLearningBloc>().add(
-                          const ParentLearningRefreshed(),
-                        ),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                children: [
+                  if (state.children.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: ParentNoChildView(
+                        onLinkChild: () => openManageChildren(context),
                       ),
-                    ),
-
-                  // 3. Nội dung 5 Navigation Cards (cho con đang chọn)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                      child: _buildSingleChildSections(
-                        context,
-                        state.hubData ??
-                            ParentLearningHubData(
-                              childId: state.selectedChildId ?? '',
-                              childName: state.activeChild?.name ?? 'Con',
-                            ),
+                    )
+                  else ...[
+                    // Refresh lỗi nhưng còn data cũ → báo + retry
+                    if (state.isFailure)
+                      _InlineError(
+                        message: l10n.parentLearningLoadFailed,
+                        onRetry: _refresh,
                       ),
-                    ),
-                  ),
+                    ..._sections(context, data),
+                  ],
                 ],
               ),
             );
@@ -170,362 +94,245 @@ class _LearningView extends StatelessWidget {
     );
   }
 
-  /// Hiển thị 5 thẻ điều hướng cho một con cụ thể
-  Widget _buildSingleChildSections(
-    BuildContext context,
-    ParentLearningHubData data,
-  ) {
-    final textTheme = Theme.of(context).textTheme;
+  List<Widget> _sections(BuildContext context, ParentLearningHubData data) {
     final l10n = AppLocalizations.of(context)!;
-    final hasClass = data.activeClassCount > 0;
+    final hasClass = data.activeClassCount > 0 || data.classes.isNotEmpty;
     final progress = data.courseProgressPercent;
-
-    return Column(
-      children: [
-        // Card 1: Insights / Phân tích
-        LearningHubNavigationCard(
-          icon: Icons.trending_up_rounded,
-          iconColor: const Color(0xFF2563EB),
-          iconBgColor: const Color(0xFFEFF6FF),
-          title: l10n.parentLearningInsightsCardTitle,
-          subtitle: data.newInsightsCount > 0
-              ? l10n.parentLearningInsightsCardSubtitle
-              : l10n.parentLearningInsightsCardEmpty,
-          extraContent: data.newInsightsCount > 0
-              ? Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF16A34A),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.parentLearningNewInsights(data.newInsightsCount),
-                        style: textTheme.labelMedium?.copyWith(
-                          color: const Color(0xFF15803D),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : null,
-          onTap: () => _openLearningInsights(context, data),
-        ),
-        const SizedBox(height: 14),
-
-        // Card 2: Lớp học
-        LearningHubNavigationCard(
-          icon: Icons.menu_book_rounded,
-          iconColor: const Color(0xFF0284C7),
-          iconBgColor: const Color(0xFFE0F2FE),
-          title: l10n.classes,
-          // Số lớp thật từ /classes.total, không phải số khóa ghi danh
-          inlineBadgeText: hasClass
-              ? AppLocalizations.of(
-                  context,
-                )!.parentLearningClassCount(data.activeClassCount)
-              : null,
-          inlineBadgeBgColor: const Color(0xFFE0F2FE),
-          inlineBadgeTextColor: const Color(0xFF0369A1),
-          subtitle: hasClass
-              ? AppLocalizations.of(context)!.parentLearningFollowClasses
-              : AppLocalizations.of(context)!.parentLearningNoClasses,
-          extraContent: data.activeClassNames.isNotEmpty
-              ? Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF0284C7),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        data.activeClassNames.join(', '),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFF0F172A),
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                )
-              : null,
-          onTap: () => _openClassDetail(context, data),
-        ),
-        const SizedBox(height: 14),
-
-        // Card 3: Bài tập về nhà
-        LearningHubNavigationCard(
-          icon: Icons.assignment_outlined,
-          iconColor: const Color(0xFFD97706),
-          iconBgColor: const Color(0xFFFFFBEB),
-          title: l10n.parentHomeworkTitle,
-          subtitle: data.pendingHomeworkCount > 0
-              ? l10n.parentLearningPendingHomework(data.pendingHomeworkCount)
-              : l10n.parentLearningNoPendingHomework,
-          extraContent: data.overdueHomeworkCount > 0
-              ? Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('⚠️', style: TextStyle(fontSize: 12)),
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.parentLearningOverdueSoon(
-                          data.overdueHomeworkCount,
-                        ),
-                        style: textTheme.labelMedium?.copyWith(
-                          color: const Color(0xFFDC2626),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : null,
-          onTap: () => _openHomeworkList(context, data),
-        ),
-        const SizedBox(height: 14),
-
-        // Card 4: Tiến độ khóa học
-        LearningHubNavigationCard(
-          icon: Icons.bar_chart_rounded,
-          iconColor: const Color(0xFF7C3AED),
-          iconBgColor: const Color(0xFFF5F3FF),
+    return [
+      if (hasClass) ...[
+        LearningSectionHeader(title: l10n.parentLearnSectionClasses),
+        ..._classRows(context, data),
+        LearningSectionHeader(title: l10n.parentLearnSectionHomework),
+        _HomeworkRow(data: data, onTap: () => _openHomework(context, data)),
+        LearningSectionHeader(title: l10n.parentLearnSectionCourses),
+        AppListRow(
+          key: const Key('parent_learning_courses'),
           title: l10n.parentCourseProgressLabel,
-          // TB progress_percent các khóa, không phải tỷ lệ khóa hoàn thành
-          subtitle: progress != null
-              ? AppLocalizations.of(
-                  context,
-                )!.parentLearningAverageProgress((progress * 100).round())
-              : l10n.parentLearningNoCourseProgress,
-          extraContent: progress != null
-              ? Row(
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 7,
-                          backgroundColor: const Color(0xFFF1F5F9),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFF7C3AED),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      '${(progress * 100).round()}%',
-                      style: textTheme.titleSmall?.copyWith(
-                        color: const Color(0xFF7C3AED),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                )
+          subtitle: progress == null
+              ? l10n.parentLearningNoCourseProgress
               : null,
-          onTap: () => _openProgressOverview(context, data),
-        ),
-        const SizedBox(height: 14),
-
-        // Card 5: Gợi ý cho con
-        LearningHubNavigationCard(
-          icon: Icons.auto_awesome_rounded,
-          iconColor: const Color(0xFFDB2777),
-          iconBgColor: const Color(0xFFFDF2F8),
-          title: l10n.parentLearningSuggestionsFor(data.childName),
-          inlineBadgeText: data.recommendedTopic != null
-              ? l10n.parentLearningAiSuggested
-              : null,
-          inlineBadgeBgColor: const Color(0xFFFCE7F3),
-          inlineBadgeTextColor: const Color(0xFFBE185D),
-          subtitle:
-              data.recommendedTopic ?? l10n.parentLearningNoSuggestedTopic,
-          onTap: () => _openRecommendedCourses(context, data),
-        ),
-      ],
-    );
-  }
-
-  // ===================== NAVIGATION HELPERS =====================
-
-  void _openLearningInsights(BuildContext context, ParentLearningHubData data) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => ParentLearningInsightsScreen(
-          childId: data.childId,
-          childName: data.childName,
-          onNavigateToRecommendations: () {
-            Navigator.pop(context);
-            _openRecommendedCourses(context, data);
-          },
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openClassDetail(
-    BuildContext context,
-    ParentLearningHubData data,
-  ) async {
-    final classes = data.classes;
-    var classId = classes.isEmpty ? null : classes.first.id;
-    // Nhiều lớp => cho phụ huynh chọn lớp trước khi mở chi tiết
-    if (classes.length > 1) {
-      classId = await showModalBottomSheet<String>(
-        context: context,
-        builder: (sheetContext) => SafeArea(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              ListTile(
-                title: Text(
-                  AppLocalizations.of(sheetContext)!.parentLearningPickClass,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+          trailing: progress == null
+              ? null
+              : SizedBox(
+                  width: 140,
+                  child: LearningProgressLine(value: progress),
                 ),
-              ),
-              for (final c in classes)
-                ListTile(
-                  leading: const Icon(Icons.menu_book_rounded),
-                  title: Text(c.name),
-                  subtitle: c.scheduleSummary == null
-                      ? null
-                      : Text(c.scheduleSummary!),
-                  onTap: () => Navigator.of(sheetContext).pop(c.id),
-                ),
-            ],
+          onTap: () => _openProgress(context, data),
+        ),
+      ] else
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.lg),
+          child: AppStateView(
+            icon: Icons.school_outlined,
+            title: l10n.parentLearningNoClasses,
+            actionLabel: l10n.parentLearnViewSuggested,
+            onAction: () => _openRecommended(context, data),
           ),
         ),
-      );
-      if (classId == null) return;
+      LearningSectionHeader(title: l10n.parentLearnSectionInsights),
+      AppListRow(
+        key: const Key('parent_learning_insights'),
+        title: l10n.parentDrawerInsights,
+        subtitle: data.newInsightsCount > 0
+            ? l10n.parentLearningNewInsights(data.newInsightsCount)
+            : null,
+        onTap: () => openParentInsights(context),
+      ),
+      _InsightShortcuts(
+        onOpen: (tab) => openParentInsights(context, initialTab: tab),
+      ),
+      if (hasClass) ...[
+        LearningSectionHeader(
+          title: l10n.parentLearnSectionSuggestions,
+          actionLabel: l10n.parentLearnSeeMore,
+          onAction: () => _openRecommended(context, data),
+        ),
+        AppListRow(
+          key: const Key('parent_learning_suggestion'),
+          title: data.recommendedTopic ?? l10n.parentLearningNoSuggestedTopic,
+          onTap: () => _openRecommended(context, data),
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _classRows(BuildContext context, ParentLearningHubData data) {
+    final l10n = AppLocalizations.of(context)!;
+    if (data.classes.isEmpty) {
+      // Hub chưa có list lớp chi tiết → 1 dòng tên lớp gộp
+      return [
+        AppListRow(
+          title: data.activeClassNames.isEmpty
+              ? l10n.parentLearningClassCount(data.activeClassCount)
+              : data.activeClassNames.join(', '),
+          onTap: () => _openClass(context, data, null),
+        ),
+      ];
     }
-    if (!context.mounted) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => classId == null && data.activeClassNames.isNotEmpty
-            // Preview: hub mẫu không có classId => giữ lớp mẫu mặc định
-            ? ParentClassDetailScreen(
-                childId: data.childId,
-                childName: data.childName,
-              )
-            : ParentClassDetailScreen(
-                classId: classId ?? '',
-                childId: data.childId,
-                childName: data.childName,
-              ),
-      ),
-    );
+    return [
+      for (final (i, c) in data.classes.indexed) ...[
+        if (i > 0) const LearningRowDivider(),
+        AppListRow(
+          title: c.name.isEmpty ? l10n.parentClassDefaultName : c.name,
+          subtitle: [
+            if ((c.teacherName ?? '').isNotEmpty) c.teacherName!,
+            if ((c.scheduleSummary ?? '').isNotEmpty) c.scheduleSummary!,
+          ].join(' · '),
+          onTap: () => _openClass(context, data, c.id),
+        ),
+      ],
+    ];
   }
 
-  void _openHomeworkList(BuildContext context, ParentLearningHubData data) {
-    Navigator.push<void>(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => ParentHomeworkScreen(initialChildId: data.childId),
-      ),
-    );
-  }
+  // ===================== Navigation =====================
 
-  void _openProgressOverview(BuildContext context, ParentLearningHubData data) {
-    Navigator.push<void>(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => ParentProgressScreen(initialChildId: data.childId),
-      ),
-    );
-  }
+  Future<void> _push(BuildContext context, WidgetBuilder builder) =>
+      Navigator.of(
+        context,
+      ).push<void>(parentScopedRoute<void>(context, builder));
 
-  void _openRecommendedCourses(
+  void _openClass(
     BuildContext context,
     ParentLearningHubData data,
+    String? classId,
   ) {
-    final l10n = AppLocalizations.of(context)!;
-    Navigator.push(
+    _push(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => ParentRecommendedCoursesScreen(
-          childId: data.childId,
-          childName: data.childName,
-          className: data.className?.isNotEmpty == true
-              ? data.className!
-              : l10n.classes,
-        ),
+      (_) => ParentClassDetailScreen(
+        classId: classId ?? '',
+        childId: data.childId,
+        childName: data.childName,
       ),
     );
   }
+
+  // childId chỉ là fallback; màn con đọc con đang chọn từ scope cubit
+  void _openHomework(BuildContext context, ParentLearningHubData data) =>
+      _push(context, (_) => ParentHomeworkScreen(initialChildId: data.childId));
+
+  void _openProgress(BuildContext context, ParentLearningHubData data) =>
+      _push(context, (_) => ParentProgressScreen(initialChildId: data.childId));
+
+  void _openRecommended(BuildContext context, ParentLearningHubData data) =>
+      _push(
+        context,
+        (_) => ParentRecommendedCoursesScreen(
+          childId: data.childId,
+          childName: data.childName,
+        ),
+      );
 }
 
-class _LearningLoading extends StatelessWidget {
-  const _LearningLoading();
+/// Một dòng tóm tắt bài tập: số bài cần nộp + số bài sắp/đã quá hạn.
+class _HomeworkRow extends StatelessWidget {
+  const _HomeworkRow({required this.data, required this.onTap});
+
+  final ParentLearningHubData data;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator());
+    final l10n = AppLocalizations.of(context)!;
+    final pending = data.pendingHomeworkCount;
+    final overdue = data.overdueHomeworkCount;
+    return InkWell(
+      key: const Key('parent_learning_homework'),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    pending > 0
+                        ? l10n.parentLearnHomeworkToSubmit(pending)
+                        : l10n.parentLearningNoPendingHomework,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  if (overdue > 0) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    LearningStatusText(
+                      label: l10n.parentLearningOverdueSoon(overdue),
+                      tone: LearningTone.error,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-class _LearningInlineError extends StatelessWidget {
-  const _LearningInlineError({required this.message, required this.onRetry});
+/// 4 lối tắt mở thẳng từng tab của màn Phân tích.
+class _InsightShortcuts extends StatelessWidget {
+  const _InsightShortcuts({required this.onOpen});
+
+  final ValueChanged<ParentInsightsTab> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final items = [
+      (ParentInsightsTab.report, l10n.parentLearnTabReport),
+      (ParentInsightsTab.weekly, l10n.parentLearnTabWeekly),
+      (ParentInsightsTab.scores, l10n.parentLearnTabScores),
+      (ParentInsightsTab.time, l10n.parentLearnTabTime),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      child: Wrap(
+        children: [
+          for (final (tab, label) in items)
+            TextButton(
+              key: Key('parent_learning_insights_${tab.name}'),
+              onPressed: () => onOpen(tab),
+              child: Text(label),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InlineError extends StatelessWidget {
+  const _InlineError({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFECACA)),
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        0,
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            size: 18,
-            color: Color(0xFFDC2626),
-          ),
-          const SizedBox(width: 8),
+          Icon(Icons.error_outline_rounded, size: 18, color: cs.error),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               message,
-              style: textTheme.labelMedium?.copyWith(
-                color: const Color(0xFFB91C1C),
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: cs.error),
             ),
           ),
           TextButton(
@@ -533,47 +340,6 @@ class _LearningInlineError extends StatelessWidget {
             child: Text(AppLocalizations.of(context)!.tryAgainButton),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LearningError extends StatelessWidget {
-  const _LearningError({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: AppSpacing.paddingXl,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.error_outline_rounded,
-              size: 48,
-              color: Color(0xFFDC2626),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(AppLocalizations.of(context)!.tryAgainButton),
-            ),
-          ],
-        ),
       ),
     );
   }
