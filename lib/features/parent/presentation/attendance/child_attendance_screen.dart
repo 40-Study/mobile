@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/attendance/child_attendance_cubit.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -190,7 +194,7 @@ class _AttendanceViewState extends State<_AttendanceView> {
         AppSpacing.vGap8,
         ChildRecordsStaleBanner(onRetry: cubit.load),
       ],
-      _InlineStats(stats: state.stats),
+      _Summary(childId: widget.childId, stats: state.stats),
       if (state.records.isEmpty)
         ChildRecordsEmpty(
           message: l10n.parentP2AttendanceEmpty,
@@ -335,59 +339,50 @@ class _StatusGlyph extends StatelessWidget {
   }
 }
 
-/// "17/20 buổi   92% chuyên cần" (inl): số Nunito 900 15, chữ 12.5 mờ.
-class _InlineStats extends StatelessWidget {
-  const _InlineStats({required this.stats});
+/// Khối tóm tắt (v7): tên con + "x/n buổi có mặt"; 3 số Chuyên cần % ·
+/// Số buổi · Vắng chưa phép (cam khi > 0). Chưa có số → "—".
+class _Summary extends StatelessWidget {
+  const _Summary({required this.childId, required this.stats});
 
+  final String childId;
   final ChildAttendanceStats? stats;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final s = stats;
     final hasData = s != null && s.totalSessions > 0;
-    final bold = tt.titleMedium?.copyWith(
-      fontSize: 15,
-      fontWeight: FontWeight.w900,
-      color: cs.onSurface,
-    );
-    final muted = tt.bodyMedium?.copyWith(
-      fontSize: 12.5,
-      color: cs.onSurfaceVariant,
-    );
-    Widget pair(String value, String unit) => Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: value, style: bold),
-          TextSpan(text: ' $unit', style: muted),
-        ],
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        kParentSectionHPadding,
-        14,
-        kParentSectionHPadding,
-        0,
-      ),
-      child: hasData
-          ? Wrap(
-              spacing: 14,
-              runSpacing: 4,
-              children: [
-                pair(
-                  '${s.presentCount + s.lateCount}/${s.totalSessions}',
-                  l10n.parentAttendanceSessionsUnit,
-                ),
-                pair(
-                  '${s.attendanceRate.round()}%',
-                  l10n.parentAttendanceRateUnit,
-                ),
-              ],
+    final name = context
+        .read<ParentChildScopeCubit?>()
+        ?.state
+        .childById(childId)
+        ?.name
+        .trim();
+    return ParentSummaryBlock(
+      title: name == null || name.isEmpty ? l10n.parentDrawerAttendance : name,
+      subtitle: hasData
+          ? l10n.parentAttendanceSummarySub(
+              s.presentCount + s.lateCount,
+              s.totalSessions,
             )
-          : Text(l10n.parentP2NoData, style: muted),
+          : l10n.parentP2NoData,
+      stats: [
+        ParentSummaryStat(
+          value: hasData ? '${s.attendanceRate.round()}%' : null,
+          label: l10n.parentDrawerAttendance,
+        ),
+        ParentSummaryStat(
+          value: hasData ? '${s.totalSessions}' : null,
+          label: l10n.parentAttendanceStatSessions,
+        ),
+        ParentSummaryStat(
+          value: hasData ? '${s.absentCount}' : null,
+          label: l10n.parentScheduleStatUnexcused,
+          tone: hasData && s.absentCount > 0
+              ? ParentTone.warning
+              : ParentTone.neutral,
+        ),
+      ],
     );
   }
 }
