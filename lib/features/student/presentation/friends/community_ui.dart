@@ -623,23 +623,27 @@ class _JumpBar extends StatelessWidget {
         ),
         child: ListenableBuilder(
           listenable: controller,
-          builder: (context, _) => ListView(
-            scrollDirection: Axis.horizontal,
+          // Row chia đều (không Scrollable) để không lẫn với vùng cuộn chính
+          builder: (context, _) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            children: [
-              for (var i = 0; i < ids.length; i++)
-                _JumpTab(
-                  label: labels[i],
-                  selected: controller.selected == ids[i],
-                  onTap: () => controller.jumpTo(
-                    ids[i],
-                    AppMotion.of(context, AppMotion.medium),
+            child: Row(
+              children: [
+                for (var i = 0; i < ids.length; i++)
+                  Expanded(
+                    child: _JumpTab(
+                      label: labels[i],
+                      selected: controller.selected == ids[i],
+                      onTap: () => controller.jumpTo(
+                        ids[i],
+                        AppMotion.of(context, AppMotion.medium),
+                      ),
+                      color: cs.primary,
+                      muted: cs.onSurfaceVariant,
+                      style: tt.labelLarge,
+                    ),
                   ),
-                  color: cs.primary,
-                  muted: cs.onSurfaceVariant,
-                  style: tt.labelLarge,
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -674,7 +678,7 @@ class _JumpTab extends StatelessWidget {
         child: AnimatedContainer(
           duration: AppMotion.of(context, AppMotion.fast),
           constraints: const BoxConstraints(minWidth: 48),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             border: Border(
@@ -684,10 +688,13 @@ class _JumpTab extends StatelessWidget {
               ),
             ),
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: style?.copyWith(color: selected ? color : muted),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: style?.copyWith(color: selected ? color : muted),
+            ),
           ),
         ),
       ),

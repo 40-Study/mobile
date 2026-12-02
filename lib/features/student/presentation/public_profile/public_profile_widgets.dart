@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/utils/network_failure_text.dart';
 
@@ -27,15 +28,9 @@ class PublicLookupError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(message),
-      const SizedBox(height: 12),
-      OutlinedButton(
-        onPressed: onRetry,
-        child: Text(AppLocalizations.of(context)!.tryAgainButton),
-      ),
-    ],
+  Widget build(BuildContext context) => CommunityErrorBlock(
+    message: message,
+    retryLabel: AppLocalizations.of(context)!.tryAgainButton,
+    onRetry: onRetry,
   );
 }
