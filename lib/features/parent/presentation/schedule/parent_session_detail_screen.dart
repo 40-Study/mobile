@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/schedule/parent_session_actions_cubit.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
@@ -7,17 +8,21 @@ import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
-import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
+import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
-import 'package:study/features/parent/presentation/schedule/widgets/widgets.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/session_detail_dialogs.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Màn hình Chi tiết ca học dành cho Phụ huynh.
-/// Tuân thủ: Locked Child Context, View-only, Back navigation, Real data.
+/// Chi tiết buổi học (phụ huynh chỉ xem): tiêu đề + trạng thái chấm màu,
+/// cặp nhãn–giá trị phẳng, nội dung; đáy nhắn giáo viên / xin nghỉ.
 class ParentSessionDetailScreen extends StatefulWidget {
   const ParentSessionDetailScreen({
     super.key,
@@ -45,9 +50,9 @@ class ParentSessionDetailScreen extends StatefulWidget {
     FamilyScopeChild? child,
   }) {
     return Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            ParentSessionDetailScreen(session: session, child: child),
+      parentScopedRoute<void>(
+        context,
+        (_) => ParentSessionDetailScreen(session: session, child: child),
       ),
     );
   }
@@ -57,34 +62,30 @@ class ParentSessionDetailScreen extends StatefulWidget {
       _ParentSessionDetailScreenState();
 }
 
-class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
-    with SingleTickerProviderStateMixin {
+class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
   late final ParentSessionDetail _detail;
-  late final TabController _tabController;
   late final ParentSessionActionsCubit _actions;
   ChildAbsenceRepository? _absenceRepository;
-  // Chặn bấm 2 lần push 2 form
-  bool _openingAbsence = false;
+  // Chặn bấm 2 lần push 2 màn
+  bool _opening = false;
+
+  ParentScheduleSession get _session => widget.session;
 
   @override
   void initState() {
     super.initState();
-    _detail = ParentSessionDetail.fromSession(
-      widget.session,
-      child: widget.child,
-    );
+    _detail = ParentSessionDetail.fromSession(_session, child: widget.child);
     _absenceRepository =
         widget.absenceRepository ??
         (diContainer.isRegistered<ChildAbsenceRepository>()
             ? diContainer<ChildAbsenceRepository>()
             : null);
-    final session = widget.session;
     _actions = ParentSessionActionsCubit(
-      childId: session.childId,
-      sessionId: session.id,
-      classId: session.classId,
-      sessionStart: session.startTime,
-      isUpcoming: session.status == ParentSessionStatus.upcoming,
+      childId: _session.childId,
+      sessionId: _session.id,
+      classId: _session.classId,
+      sessionStart: _session.startTime,
+      isUpcoming: _session.status == ParentSessionStatus.upcoming,
       learningRepository:
           widget.learningRepository ??
           (diContainer.isRegistered<ParentLearningRepository>()
@@ -92,347 +93,153 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
               : null),
       absenceRepository: _absenceRepository,
     )..load();
-    _tabController = TabController(
-      length: 2,
-      vsync: this,
-      initialIndex: _detail.isCompleted ? 1 : 0,
-    );
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) setState(() {});
-    });
   }
 
   @override
   void dispose() {
     _actions.close();
-    _tabController.dispose();
     super.dispose();
   }
 
+  Future<void> _guard(Future<void> Function() action) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await action();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  // Mở form chọn sẵn buổi này; gửi xong sang danh sách đơn
+  Future<void> _openAbsenceForm() => _guard(() async {
+    final repo = _absenceRepository;
+    if (repo == null) return;
+    final created = await openChildAbsenceForm(
+      context,
+      childId: _session.childId,
+      repository: repo,
+      initialSessionId: _session.id,
+    );
+    if (created != null) _actions.absenceCreated(created);
+  });
+
+  Future<void> _openRequests() => _guard(
+    () => Navigator.of(context).push<void>(
+      parentScopedRoute<void>(
+        context,
+        (_) => ChildAbsenceScreen(
+          childId: _session.childId,
+          repository: _absenceRepository,
+        ),
+      ),
+    ),
+  );
+
+  void _messageTeacher(String instructorId) =>
+      (widget.onMessageTeacher ?? openParentTeacherChat)(context, instructorId);
+
+  void _share() => showShareSessionSheet(
+    context,
+    childName: _session.childName,
+    subjectName: _session.subjectName,
+    timeRangeText: _session.timeRangeText,
+    startTime: _session.startTime,
+    roomOrPlatform: _session.roomOrPlatform,
+    instructorName: _session.instructorName,
+  );
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(
-        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
-      ),
-      cs.surfaceContainer,
-    );
-
-    return Scaffold(
-      backgroundColor: surfaceBg,
-      appBar: _buildAppBar(context, cs),
-      body: TabBarView(
-        controller: _tabController,
-        children: [_buildOverviewTab(cs), _buildAnalysisTab(cs)],
-      ),
-      bottomNavigationBar:
-          BlocBuilder<ParentSessionActionsCubit, ParentSessionActionsState>(
-            bloc: _actions,
-            builder: (context, actions) => SessionDetailBottomBar(
-              isCompleted: _detail.isCompleted,
-              onTeacherChat: actions.canMessageTeacher
-                  ? () => _openTeacherChatSheet(context)
-                  : null,
-              onReminder: () => _showReminderActionSheet(context),
-              onAbsenceRequest: actions.canRequestAbsence
-                  ? () => _openAbsenceForm(context)
-                  : null,
-            ),
-          ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar(BuildContext context, ColorScheme cs) {
-    final tt = Theme.of(context).textTheme;
-    final isDone = _detail.isCompleted;
-    final lessonTitle = _detail.session.lessonTopic.isNotEmpty
-        ? _detail.session.lessonTopic
-        : _detail.session.subjectName;
     final l10n = AppLocalizations.of(context)!;
-    final dateStr = _formatDayOfWeekAndDate(l10n, _detail.session.startTime);
-    final className = _detail.className;
-    final subtitle =
-        _detail.studentMajor ??
-        (className != null
-            ? l10n.parentSessionClassLabel(className)
-            : _detail.session.subjectName);
-
-    return AppBar(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0.5,
-      leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: cs.slate800,
-          size: 20,
-        ),
-        onPressed: () => Navigator.of(context).pop(),
-        tooltip: l10n.goBack,
-      ),
-      titleSpacing: 0,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.parentSessionLessonTitle(
-              lessonTitle,
-              _detail.session.childName,
-            ),
-            style: tt.titleMedium?.copyWith(
-              color: cs.slate900,
-              fontWeight: FontWeight.w700,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 1),
-          Text(
-            '$subtitle · $dateStr',
-            style: tt.labelSmall?.copyWith(
-              color: cs.slate500,
-              fontWeight: FontWeight.w500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-      actions: [
-        PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert_rounded, color: cs.slate700, size: 22),
-          onSelected: (val) => _handleMenuAction(context, val),
-          itemBuilder: (ctx) => [
-            // Chưa có calendar/giáo trình/báo cáo API → disable thay vì báo giả
-            _buildMenuItem(
-              'calendar',
-              Icons.event_note_outlined,
-              AppLocalizations.of(context)!.parentLabelUnavailable(
-                AppLocalizations.of(context)!.parentAddToCalendar,
-              ),
-              enabled: false,
-            ),
-            _buildMenuItem(
-              'share',
-              Icons.share_outlined,
-              l10n.parentSessionShareMenu,
-            ),
-            _buildMenuItem(
-              'lesson',
-              Icons.menu_book_outlined,
-              AppLocalizations.of(context)!.parentLabelUnavailable(
-                AppLocalizations.of(context)!.parentSyllabusDetails,
-              ),
-              enabled: false,
-            ),
-            if (isDone)
-              _buildMenuItem(
-                'feedback',
-                Icons.star_outline_rounded,
-                l10n.parentSessionFeedbackMenu,
-              ),
-            _buildMenuItem(
-              'report',
-              Icons.flag_outlined,
-              AppLocalizations.of(context)!.parentLabelUnavailable(
-                AppLocalizations.of(context)!.parentReportQuestion,
-              ),
-              enabled: false,
+    return BlocBuilder<ParentSessionActionsCubit, ParentSessionActionsState>(
+      bloc: _actions,
+      builder: (context, actions) => Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.parentSessionDetailTitle),
+          actions: [
+            IconButton(
+              key: const Key('session_share'),
+              tooltip: l10n.parentSessionShareMenu,
+              icon: const Icon(Icons.ios_share_rounded),
+              onPressed: _share,
             ),
           ],
         ),
-        const SizedBox(width: 4),
-      ],
-      bottom: TabBar(
-        controller: _tabController,
-        labelColor: cs.primary,
-        unselectedLabelColor: cs.slate500,
-        indicatorColor: cs.primary,
-        indicatorWeight: 3,
-        indicatorSize: TabBarIndicatorSize.tab,
-        labelStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-        unselectedLabelStyle: tt.labelLarge?.copyWith(
-          fontWeight: FontWeight.w500,
-        ),
-        tabs: [
-          Tab(text: l10n.tabOverview),
-          Tab(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.parentSessionResultsTab),
-                if (isDone) ...[
-                  const SizedBox(width: 6),
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF2563EB),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  PopupMenuItem<String> _buildMenuItem(
-    String value,
-    IconData icon,
-    String text, {
-    bool enabled = true,
-  }) {
-    return PopupMenuItem(
-      value: value,
-      enabled: enabled,
-      child: Row(
-        children: [
-          Icon(icon, size: 18),
-          const SizedBox(width: 8),
-          Flexible(child: Text(text, overflow: TextOverflow.ellipsis)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOverviewTab(ColorScheme cs) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SessionChildIdentityCard(detail: _detail),
-          const SizedBox(height: 12),
-          if (_detail.hasRescheduleInfo) ...[
-            SessionRescheduleBanner(detail: _detail),
-            const SizedBox(height: 12),
-          ],
-          SessionHeroCard(
-            detail: _detail,
-            onTeacherChatTap: () => _openTeacherChatSheet(context),
-          ),
-          const SizedBox(height: 16),
-          if (_detail.isCompleted) ...[
-            SessionPreparationSection(
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          children: [
+            _Header(detail: _detail, request: actions.absenceRequest),
+            _InfoRows(
               detail: _detail,
-              onDownloadMaterial: _handleDownloadMaterial,
+              request: actions.absenceRequest,
+              onTeacherTap: actions.instructorId == null
+                  ? null
+                  : () => _messageTeacher(actions.instructorId!),
             ),
-            const SizedBox(height: 16),
-            SessionRecordingVideoSection(detail: _detail),
-            const SizedBox(height: 16),
-          ] else ...[
-            SessionPreparationSection(
-              detail: _detail,
-              onDownloadMaterial: _handleDownloadMaterial,
-            ),
-            const SizedBox(height: 16),
-            SessionParentGuidanceCard(detail: _detail),
-            const SizedBox(height: 16),
+            ..._results(context),
+            ..._content(context),
           ],
-        ],
+        ),
+        bottomNavigationBar: _footer(context, actions),
       ),
     );
   }
 
-  Widget _buildAnalysisTab(ColorScheme cs) {
-    final tt = Theme.of(context).textTheme;
-    if (!_detail.isCompleted) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: AppSpacing.paddingLg,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFEFF6FF),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.access_time_rounded,
-                  size: 36,
-                  color: cs.primary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                AppLocalizations.of(context)!.parentSessionNotStartedTitle,
-                style: tt.titleMedium?.copyWith(
-                  color: cs.slate900,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context)!.parentSessionNotStartedBody,
-                textAlign: TextAlign.center,
-                style: tt.bodyMedium?.copyWith(color: cs.slate500, height: 1.4),
-              ),
-            ],
-          ),
-        ),
-      );
+  // Buổi đã học: nhận xét giáo viên (chỉ khi có dữ liệu thật)
+  List<Widget> _results(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final comment = _detail.completedAnalysis?.teacherComment;
+    if (!_detail.isCompleted || comment == null || comment.trim().isEmpty) {
+      return const [];
     }
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Quiz chỉ hiện khi có data; sheet đáp án là mẫu → chỉ preview
-          if ((_detail.completedAnalysis?.quizTotalQuestions ?? 0) > 0) ...[
-            SessionQuizResultCard(
-              detail: _detail,
-              onViewDetailsTap: _detail.isPreview
-                  ? () => showQuizAnswersSheet(context)
-                  : null,
-            ),
-            const SizedBox(height: 14),
-          ],
-          SessionTeacherFeedbackCard(detail: _detail),
-          const SizedBox(height: 14),
-          SessionHomeworkNextStepCard(
-            detail: _detail,
-            onInsightsTap: _handleInsightsTap,
-          ),
-        ],
+    return [
+      _SectionTitle(l10n.parentSessionCommentTitle),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        child: Text(comment, style: Theme.of(context).textTheme.bodyMedium),
       ),
-    );
+    ];
   }
 
-  // =========================================================================
-  // ACTIONS
-  // =========================================================================
-
-  void _handleMenuAction(BuildContext context, String action) {
-    switch (action) {
-      case 'share':
-        showShareSessionSheet(
-          context,
-          childName: _detail.session.childName,
-          subjectName: _detail.session.subjectName,
-          timeRangeText: _detail.session.timeRangeText,
-          startTime: _detail.session.startTime,
-          roomOrPlatform: _detail.session.roomOrPlatform,
-          instructorName: _detail.session.instructorName,
-        );
-      case 'feedback':
-        _openFeedbackSheet(context);
-    }
+  // Nội dung: tài liệu có link thật + việc cần chuẩn bị + lưu ý giáo viên
+  List<Widget> _content(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final materials = _detail.materials
+        .where((m) => Uri.tryParse(m.downloadUrl ?? '')?.hasScheme ?? false)
+        .toList();
+    final guidance = _detail.hasGuidance ? _detail.parentGuidance : null;
+    final rows = <Widget>[
+      for (final item in _detail.checklist) AppListRow(title: item.title),
+      for (final m in materials)
+        AppListRow(
+          title: m.fileName,
+          subtitle: m.fileSize,
+          trailing: const Icon(Icons.download_rounded),
+          onTap: () => _openMaterial(m),
+        ),
+    ];
+    if (rows.isEmpty && guidance == null) return const [];
+    return [
+      _SectionTitle(l10n.parentSessionContentTitle),
+      if (rows.isNotEmpty) AppRowGroup(surface: false, children: rows),
+      if (guidance != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          child: Text(guidance, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+    ];
   }
 
-  Future<void> _handleDownloadMaterial(SessionMaterial mat) async {
+  Future<void> _openMaterial(SessionMaterial m) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final uri = mat.downloadUrl == null ? null : Uri.tryParse(mat.downloadUrl!);
-    // Chỉ mở khi có link thật, không báo "đang tải" giả
+    final uri = Uri.tryParse(m.downloadUrl ?? '');
     var opened = false;
     if (uri != null && uri.hasScheme) {
       try {
@@ -443,97 +250,280 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
     }
     if (!opened) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.parentMaterialNoLink(mat.fileName)),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text(l10n.parentMaterialNoLink(m.fileName))),
       );
     }
   }
 
-  void _handleInsightsTap() {
-    openParentInsights(
-      context,
-      initialTab: ParentInsightsTab.scores,
-      childId: _detail.session.childId,
-      childName: _detail.session.childName,
-    );
-  }
-
-  // Mở form tạo đơn thật, chọn sẵn buổi này
-  Future<void> _openAbsenceForm(BuildContext context) async {
-    final repo = _absenceRepository;
-    if (repo == null || _openingAbsence) return;
-    _openingAbsence = true;
-    final messenger = ScaffoldMessenger.of(context);
+  Widget? _footer(BuildContext context, ParentSessionActionsState actions) {
     final l10n = AppLocalizations.of(context)!;
-    try {
-      final created = await Navigator.of(context).push<AbsenceRequest>(
-        MaterialPageRoute<AbsenceRequest>(
-          builder: (_) => ChildAbsenceFormScreen(
-            childId: widget.session.childId,
-            repository: repo,
-            initialSessionId: widget.session.id,
-          ),
+    final instructorId = actions.instructorId;
+    final teacher = _session.instructorName.trim();
+    final chatLabel = teacher.isEmpty
+        ? l10n.parentSessionMessageTeacher
+        : l10n.parentSessionMessageNamed(teacher);
+    final Widget? primary;
+    if (actions.absenceRequest != null) {
+      primary = AppButton(
+        key: const Key('session_view_request'),
+        label: l10n.parentSessionViewRequest,
+        variant: AppButtonVariant.secondary,
+        onPressed: _openRequests,
+      );
+    } else if (actions.canRequestAbsence) {
+      primary = AppButton(
+        key: const Key('session_request_leave'),
+        label: l10n.parentSessionRequestLeave,
+        onPressed: _openAbsenceForm,
+      );
+    } else {
+      primary = null;
+    }
+    if (primary == null) {
+      if (instructorId == null) return null;
+      return ChildRecordsFooter(
+        child: AppButton(
+          key: const Key('session_message_teacher'),
+          label: chatLabel,
+          variant: AppButtonVariant.secondary,
+          icon: Icons.chat_bubble_outline_rounded,
+          onPressed: () => _messageTeacher(instructorId),
         ),
       );
-      if (created == null || !mounted) return;
-      // Chỉ khoá nút khi đơn vừa gửi là của buổi này
-      if (created.sessionId == widget.session.id) _actions.absenceCreated();
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.parentP2AbsenceCreatedNotice)),
-      );
-    } finally {
-      _openingAbsence = false;
     }
+    return ChildRecordsFooter(
+      child: Row(
+        children: [
+          if (instructorId != null) ...[
+            IconButton.outlined(
+              key: const Key('session_message_teacher'),
+              tooltip: chatLabel,
+              constraints: const BoxConstraints.tightFor(
+                width: AppButton.height,
+                height: AppButton.height,
+              ),
+              icon: const Icon(Icons.chat_bubble_outline_rounded),
+              onPressed: () => _messageTeacher(instructorId),
+            ),
+            AppSpacing.hGap12,
+          ],
+          Expanded(child: primary),
+        ],
+      ),
+    );
   }
+}
 
-  void _openTeacherChatSheet(BuildContext context) {
-    final instructorId = _actions.state.instructorId;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => TeacherChatBottomSheet(
-        teacher:
-            _detail.teacherInfo ??
-            TeacherDetailInfo(fullName: _detail.session.instructorName),
-        onMessage: instructorId == null
-            ? null
-            : () {
-                Navigator.of(sheetContext).pop();
-                (widget.onMessageTeacher ?? openParentTeacherChat)(
-                  context,
-                  instructorId,
-                );
-              },
+/// Lớp (mờ) · tiêu đề to · trạng thái chấm màu.
+class _Header extends StatelessWidget {
+  const _Header({required this.detail, required this.request});
+
+  final ParentSessionDetail detail;
+  final AbsenceRequest? request;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final s = detail.session;
+    final title = s.lessonTopic.trim().isNotEmpty
+        ? s.lessonTopic
+        : s.subjectName;
+    final eyebrow = detail.className ?? s.subjectName;
+    final (label, tone) = _status(l10n, s.status, request);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (eyebrow != title)
+            Text(
+              eyebrow,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          Text(title, style: tt.headlineSmall),
+          AppSpacing.vGap8,
+          ChildRecordsStatus(label: label, tone: tone),
+        ],
       ),
     );
   }
 
-  void _openFeedbackSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => SessionFeedbackBottomSheet(
-        subjectName: _detail.session.subjectName,
-        instructorName: _detail.session.instructorName,
+  static (String, ChildRecordsTone) _status(
+    AppLocalizations l10n,
+    ParentSessionStatus status,
+    AbsenceRequest? request,
+  ) {
+    if (request != null) {
+      return request.status == AbsenceRequestStatus.approved
+          ? (l10n.parentSessionLeaveApproved, ChildRecordsTone.success)
+          : (l10n.parentSessionLeavePending, ChildRecordsTone.warning);
+    }
+    return switch (status) {
+      ParentSessionStatus.upcoming => (
+        l10n.parentSessionStatusUpcoming,
+        ChildRecordsTone.info,
+      ),
+      ParentSessionStatus.inProgress => (
+        l10n.parentSessionStatusLive,
+        ChildRecordsTone.success,
+      ),
+      ParentSessionStatus.completed => (
+        l10n.parentSessionStatusEnded,
+        ChildRecordsTone.neutral,
+      ),
+      ParentSessionStatus.rescheduled => (
+        l10n.parentSessionStatusRescheduled,
+        ChildRecordsTone.warning,
+      ),
+      ParentSessionStatus.cancelled => (
+        l10n.parentSessionStatusCancelled,
+        ChildRecordsTone.danger,
+      ),
+    };
+  }
+}
+
+class _InfoRows extends StatelessWidget {
+  const _InfoRows({
+    required this.detail,
+    required this.request,
+    required this.onTeacherTap,
+  });
+
+  final ParentSessionDetail detail;
+  final AbsenceRequest? request;
+  final VoidCallback? onTeacherTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final s = detail.session;
+    final start = s.startTime;
+    final end = s.endTime;
+    final hm = DateFormat.Hm();
+    final day = parentWeekdayShort(l10n, start.weekday);
+    final time =
+        '$day ${formatChildShortDay(start)}'
+        ' · ${hm.format(start)}–${hm.format(end)}';
+    final teacher = s.instructorName.trim();
+    final note = detail.rescheduleReason?.trim();
+    final quiz = detail.completedAnalysis;
+    final quizScore = quiz?.quizScore;
+    return Column(
+      children: [
+        _Kv(label: l10n.parentSessionKvTime, value: time),
+        _Kv(
+          label: l10n.parentSessionKvRoom,
+          value: s.roomOrPlatform ?? l10n.parentOnline,
+        ),
+        if (teacher.isNotEmpty)
+          _Kv(
+            label: l10n.parentSessionKvTeacher,
+            value: teacher,
+            onTap: onTeacherTap,
+          ),
+        if (s.childName.trim().isNotEmpty)
+          _Kv(label: l10n.parentSessionKvChild, value: s.childName),
+        if (request != null)
+          _Kv(label: l10n.parentP2FormReasonLabel, value: request!.reason),
+        if (note != null &&
+            note.isNotEmpty &&
+            (s.status == ParentSessionStatus.rescheduled ||
+                s.status == ParentSessionStatus.cancelled))
+          _Kv(label: l10n.parentSessionKvNote, value: note),
+        if (detail.isCompleted && quizScore != null)
+          _Kv(
+            label: l10n.parentSessionKvQuiz,
+            value: '${_trim(quizScore)} / ${_trim(quiz!.maxQuizScore)}',
+          ),
+      ],
+    );
+  }
+
+  static String _trim(double v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+}
+
+/// Cặp nhãn–giá trị phẳng; [onTap] biến giá trị thành link.
+class _Kv extends StatelessWidget {
+  const _Kv({required this.label, required this.value, this.onTap});
+
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm + 2,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 112,
+            child: Text(
+              label,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: tt.bodyMedium?.copyWith(
+                color: onTap == null ? null : cs.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
-  }
-
-  void _showReminderActionSheet(BuildContext context) {
-    showReminderActionSheet(
-      context,
-      childName: _detail.session.childName,
-      homeworkTitle: _detail.completedAnalysis?.homeworkTitle,
+    final content = Column(
+      children: [
+        row,
+        Divider(
+          height: 1,
+          indent: AppSpacing.lg,
+          endIndent: AppSpacing.lg,
+          color: cs.outlineVariant,
+        ),
+      ],
     );
+    if (onTap == null) return content;
+    return InkWell(onTap: onTap, child: content);
   }
+}
 
-  String _formatDayOfWeekAndDate(AppLocalizations l10n, DateTime date) {
-    final wd = parentWeekdayName(l10n, date.weekday);
-    final d = date.day.toString().padLeft(2, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    return '$wd, $d/$m';
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xs,
+      ),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+      ),
+    );
   }
 }

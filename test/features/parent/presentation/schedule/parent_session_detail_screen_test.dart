@@ -20,14 +20,8 @@ const _session = '22222222-2222-4222-8222-222222222222';
 const _class = '33333333-3333-4333-8333-333333333333';
 const _teacher = '44444444-4444-4444-8444-444444444444';
 
-// *.icon tạo subclass riêng → match theo ButtonStyleButton
-Finder _button(String label) => find.ancestor(
-  of: find.text(label),
-  matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-);
-
-ButtonStyleButton _buttonWidget(WidgetTester tester, String label) =>
-    tester.widget<ButtonStyleButton>(_button(label));
+const _leaveKey = Key('session_request_leave');
+const _chatKey = Key('session_message_teacher');
 
 Widget _app(Widget home) => MaterialApp(
   locale: const Locale('vi'),
@@ -75,15 +69,12 @@ ParentClassDetailModel _classDetail() => const ParentClassDetailModel(
 
 void main() {
   group('ParentSessionDetailScreen', () {
-    testWidgets('should disable menu actions that have no backend', (
+    testWidgets('should not show unavailable placeholder actions', (
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('vi'),
-          supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
-          home: ParentSessionDetailScreen(
+        _app(
+          ParentSessionDetailScreen(
             session: ParentScheduleSession(
               id: 's1',
               childId: 'c1',
@@ -102,30 +93,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.more_vert_rounded));
-      await tester.pumpAndSettle();
-
-      for (final label in [
-        'Thêm vào lịch (Chưa khả dụng)',
-        'Chi tiết giáo trình (Chưa khả dụng)',
-        'Báo cáo thắc mắc (Chưa khả dụng)',
-      ]) {
-        final item = tester.widget<PopupMenuItem<String>>(
-          find.ancestor(
-            of: find.text(label),
-            matching: find.byType(PopupMenuItem<String>),
-          ),
-        );
-        expect(item.enabled, isFalse);
-      }
-
-      await tester.tap(
-        find.text('Báo cáo thắc mắc (Chưa khả dụng)'),
-        warnIfMissed: false,
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Đã gửi'), findsNothing);
-      expect(find.textContaining('Đã thêm ca học'), findsNothing);
+      expect(find.text('Phương trình'), findsOneWidget);
+      expect(find.text('Sắp học'), findsOneWidget);
+      expect(find.byType(PopupMenuButton<String>), findsNothing);
+      expect(find.textContaining('Chưa khả dụng'), findsNothing);
     });
 
     testWidgets('should not show demo results for real child named Minh', (
@@ -215,12 +186,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final absenceButton = _button('Xin vắng / Muộn');
-        expect(
-          tester.widget<ButtonStyleButton>(absenceButton).onPressed,
-          isNotNull,
-        );
-        await tester.tap(absenceButton);
+        expect(find.text('Xin nghỉ buổi này'), findsOneWidget);
+        await tester.tap(find.byKey(_leaveKey));
         await tester.pumpAndSettle();
 
         expect(find.byType(ChildAbsenceFormScreen), findsOneWidget);
@@ -228,7 +195,14 @@ void main() {
           find.byType(ChildAbsenceFormScreen),
         );
         expect(form.initialSessionId, _session);
-        expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
+        // Buổi chọn sẵn hiện trong ô "Buổi nghỉ"
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('absence_session_field')),
+            matching: find.textContaining('Toán'),
+          ),
+          findsOneWidget,
+        );
       });
 
       testWidgets('should message teacher by instructor id of the class', (
@@ -249,9 +223,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(_button('Nhắn tin giáo viên'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Trò chuyện'));
+        await tester.tap(find.byKey(_chatKey));
         await tester.pumpAndSettle();
 
         expect(messaged, _teacher);
@@ -274,10 +246,53 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final absenceButton = _buttonWidget(tester, 'Xin vắng / Muộn');
-        expect(absenceButton.onPressed, isNull);
-        final chat = _buttonWidget(tester, 'Nhắn tin giáo viên');
-        expect(chat.onPressed, isNotNull);
+        expect(find.byKey(_leaveKey), findsNothing);
+        expect(find.text('Nhắn Cô Lan'), findsOneWidget);
+      });
+
+      testWidgets('should show pending leave and view request button', (
+        tester,
+      ) async {
+        when(
+          () => absence.getRequests(
+            _child,
+            pageSize: 50,
+            status: AbsenceRequestStatus.pending,
+          ),
+        ).thenAnswer(
+          (_) async => Result.success(
+            AbsenceRequestPage(
+              items: const [
+                AbsenceRequest(
+                  id: 'r1',
+                  sessionId: _session,
+                  status: AbsenceRequestStatus.pending,
+                  reason: 'Ốm',
+                ),
+              ],
+              total: 1,
+              page: 1,
+              pageSize: 50,
+            ),
+          ),
+        );
+        await tester.pumpWidget(
+          _app(
+            ParentSessionDetailScreen(
+              session: _realSession(
+                start: DateTime.now().add(const Duration(days: 2)),
+              ),
+              learningRepository: learning,
+              absenceRepository: absence,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Chờ duyệt nghỉ'), findsOneWidget);
+        expect(find.text('Ốm'), findsOneWidget);
+        expect(find.byKey(_leaveKey), findsNothing);
+        expect(find.text('Xem đơn'), findsOneWidget);
       });
 
       testWidgets('should disable both actions without real ids', (
@@ -306,8 +321,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(_buttonWidget(tester, 'Xin vắng / Muộn').onPressed, isNull);
-        expect(_buttonWidget(tester, 'Nhắn tin giáo viên').onPressed, isNull);
+        expect(find.byKey(_leaveKey), findsNothing);
+        expect(find.byKey(_chatKey), findsNothing);
       });
     });
   });

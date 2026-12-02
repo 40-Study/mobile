@@ -15,6 +15,7 @@ class ParentSessionActionsState extends Equatable {
     this.status = ParentSessionActionsStatus.initial,
     this.instructorId,
     this.canRequestAbsence = false,
+    this.absenceRequest,
   });
 
   final ParentSessionActionsStatus status;
@@ -25,20 +26,32 @@ class ParentSessionActionsState extends Equatable {
   /// Buổi chưa diễn ra và chưa có đơn pending/approved.
   final bool canRequestAbsence;
 
+  /// Đơn pending/approved của buổi này (nếu có) → "Xem đơn".
+  final AbsenceRequest? absenceRequest;
+
   bool get canMessageTeacher => instructorId != null;
 
   ParentSessionActionsState copyWith({
     ParentSessionActionsStatus? status,
     String? Function()? instructorId,
     bool? canRequestAbsence,
+    AbsenceRequest? Function()? absenceRequest,
   }) => ParentSessionActionsState(
     status: status ?? this.status,
     instructorId: instructorId != null ? instructorId() : this.instructorId,
     canRequestAbsence: canRequestAbsence ?? this.canRequestAbsence,
+    absenceRequest: absenceRequest != null
+        ? absenceRequest()
+        : this.absenceRequest,
   );
 
   @override
-  List<Object?> get props => [status, instructorId, canRequestAbsence];
+  List<Object?> get props => [
+    status,
+    instructorId,
+    canRequestAbsence,
+    absenceRequest,
+  ];
 }
 
 class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
@@ -73,22 +86,29 @@ class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
     emit(state.copyWith(status: ParentSessionActionsStatus.loading));
     final results = await Future.wait<Object?>([
       _resolveInstructor(),
-      _resolveCanRequestAbsence(),
+      _resolveAbsence(),
     ]);
     if (isClosed) return;
+    final (canRequest, request) = results[1]! as (bool, AbsenceRequest?);
     emit(
       ParentSessionActionsState(
         status: ParentSessionActionsStatus.ready,
         instructorId: results[0] as String?,
-        canRequestAbsence: results[1]! as bool,
+        canRequestAbsence: canRequest,
+        absenceRequest: request,
       ),
     );
   }
 
-  /// Gửi đơn xong → khoá nút xin vắng.
-  void absenceCreated() {
+  /// Gửi đơn xong → khoá nút xin vắng; đơn của buổi này thì giữ để "Xem đơn".
+  void absenceCreated(AbsenceRequest created) {
     if (isClosed) return;
-    emit(state.copyWith(canRequestAbsence: false));
+    emit(
+      state.copyWith(
+        canRequestAbsence: false,
+        absenceRequest: created.sessionId == sessionId ? () => created : null,
+      ),
+    );
   }
 
   // Giáo viên chính lấy từ /classes/:classId; lỗi/preview → null
@@ -107,15 +127,12 @@ class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
   }
 
   // Lỗi tải đơn → vẫn cho mở form (form + backend 409 chặn trùng)
-  Future<bool> _resolveCanRequestAbsence() async {
+  Future<(bool, AbsenceRequest?)> _resolveAbsence() async {
     final repo = _absence;
-    if (repo == null ||
-        !isUpcoming ||
-        !sessionStart.isAfter(_clock()) ||
-        !isUuid(childId) ||
-        !isUuid(sessionId)) {
-      return false;
+    if (repo == null || !isUuid(childId) || !isUuid(sessionId)) {
+      return (false, null);
     }
+    final canRequest = isUpcoming && sessionStart.isAfter(_clock());
     try {
       // API chỉ lọc theo status (không theo buổi) → đọc trang đầu 50 đơn;
       // đơn cũ hơn bị sót thì form + server 409 vẫn chặn trùng.
@@ -126,12 +143,12 @@ class ParentSessionActionsCubit extends Cubit<ParentSessionActionsState> {
         ])
           repo.getRequests(childId, pageSize: 50, status: status),
       ]);
-      return !results.any(
-        (r) =>
-            r.valueOrNull?.items.any((i) => i.sessionId == sessionId) ?? false,
-      );
+      final existing = [
+        for (final r in results) ...?r.valueOrNull?.items,
+      ].where((i) => i.sessionId == sessionId).firstOrNull;
+      return (canRequest && existing == null, existing);
     } catch (_) {
-      return true;
+      return (canRequest, null);
     }
   }
 }
