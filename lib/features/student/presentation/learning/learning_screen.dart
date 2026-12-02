@@ -1,22 +1,24 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/course/data/models/enrollment_model.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_event.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
+import 'package:study/features/student/presentation/bookmark/bookmark_screen.dart';
 import 'package:study/features/student/presentation/learning/all_courses_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/explore_courses_screen.dart';
-import 'package:study/features/student/presentation/learning/widgets/widgets.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_list_parts.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_tab_widgets.dart';
 import 'package:study/features/student/presentation/search/search_screen.dart';
-import 'package:study/features/student/presentation/widgets/widgets.dart';
+import 'package:study/features/student/presentation/widgets/student_tab_header.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/widgets/empty_state.dart';
-import 'package:study/widgets/section_header.dart';
+import 'package:study/ui/components/components.dart';
 
 class LearningScreen extends StatefulWidget {
   const LearningScreen({super.key});
@@ -36,380 +38,331 @@ class _LearningScreenState extends State<LearningScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider(
-          create: (_) => diContainer<CourseDetailBloc>()
-            ..add(CourseDetailStarted(enrollmentId)),
+          create: (_) =>
+              diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(enrollmentId)),
           child: const CourseDetailScreen(),
         ),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
-
-    return Scaffold(
-      backgroundColor: context.surfaceBg,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            StudentAppHeader(
-              categoryLabel: l10n.studentLearningCategory,
-              title: l10n.studentLearningTitle,
-              icon: Icons.school_rounded,
-              showNotification: false,
-              showAvatar: false,
-              trailing: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SearchScreen(),
-                    ),
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: cs.surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: cs.outlineVariant.withValues(alpha: 0.35),
-                        width: 0.8,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: cs.shadow.withValues(alpha: 0.025),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.search_rounded,
-                      color: cs.slate700,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: BlocConsumer<LearningBloc, LearningState>(
-                // Refresh lỗi vẫn giữ list cũ, chỉ báo lỗi qua SnackBar
-                listenWhen: (prev, curr) =>
-                    curr is LearningSuccess &&
-                    curr.refreshFailed &&
-                    !(prev is LearningSuccess && prev.refreshFailed),
-                listener: (context, state) {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(content: Text(l10n.studentLearningRefreshFailed)),
-                    );
-                },
-                builder: (context, state) {
-                  return switch (state) {
-                    LearningInitial() ||
-                    LearningInProgress() =>
-                      _buildLoading(context),
-                    LearningFailure(:final message) =>
-                      _buildError(context, message),
-                    LearningSuccess() => _buildContent(context, state),
-                  };
-                },
-              ),
-            ),
-          ],
+  // Gợi ý mở chi tiết theo course id (giống RecommendationCard cũ)
+  void _navigateToRecommended(CourseModel course) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) =>
+              diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(course.id, isEnrollment: false)),
+          child: const CourseDetailScreen(),
         ),
       ),
     );
   }
 
-  Widget _buildLoading(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenPadding),
-      children: [
-        // Continue learning skeleton
-        Container(
-          height: 140,
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
+  void _openAllCourses() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: context.read<LearningBloc>(),
+          child: const AllCoursesScreen(),
         ),
-        AppSpacing.vGap24,
-        // My courses skeleton
-        SizedBox(
-          height: 220,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: 3,
-            separatorBuilder: (_, _) => AppSpacing.hGap12,
-            itemBuilder: (_, _) => Container(
-              width: 172,
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+    );
+  }
+
+  void _openExplore() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider.value(
+          value: context.read<LearningBloc>(),
+          child: const ExploreCoursesScreen(),
+        ),
+      ),
+    );
+  }
+
+  // Lối vào mới: giống drawer của shell đang mở
+  void _openBookmarks() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const BookmarkScreen()),
+    );
+  }
+
+  void _openSearch() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Scaffold(
+      backgroundColor: context.surfaceBg,
+      body: BlocConsumer<LearningBloc, LearningState>(
+        // Refresh lỗi vẫn giữ list cũ, chỉ báo lỗi qua SnackBar
+        listenWhen: (prev, curr) =>
+            curr is LearningSuccess &&
+            curr.refreshFailed &&
+            !(prev is LearningSuccess && prev.refreshFailed),
+        listener: (context, state) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text(l10n.studentLearningRefreshFailed)),
+            );
+        },
+        builder: (context, state) {
+          final header = SliverToBoxAdapter(
+            child: StudentTabHeader(
+              title: l10n.studentNavLearning,
+              bottom: state is LearningSuccess && state.enrollments.isNotEmpty
+                  ? _statPills(l10n, state.enrollments)
+                  : null,
+            ),
+          );
+          return switch (state) {
+            LearningInitial() || LearningInProgress() => CustomScrollView(
+              slivers: [
+                header,
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: AppSpacing.lg),
+                    child: LearningRowsSkeleton(count: 6),
+                  ),
+                ),
+              ],
+            ),
+            LearningFailure() => CustomScrollView(
+              slivers: [
+                header,
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AppStateView(
+                    icon: Icons.sync_problem_rounded,
+                    isError: true,
+                    title: l10n.studentLearningLoadError,
+                    actionLabel: l10n.tryAgainButton,
+                    onAction: () => context.read<LearningBloc>().add(
+                      const LearningStarted(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            LearningSuccess() => RefreshIndicator(
+              onRefresh: () async {
+                context.read<LearningBloc>().add(const LearningRefreshed());
+                await Future<void>.delayed(const Duration(milliseconds: 600));
+              },
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [header, ..._contentSlivers(context, state)],
               ),
             ),
-          ),
+          };
+        },
+      ),
+    );
+  }
+
+  Widget _statPills(AppLocalizations l10n, List<EnrollmentModel> all) {
+    final completed = all.where((e) => e.progressPercentage >= 100).length;
+    final lessons = all.fold<int>(0, (sum, e) => sum + e.completedLessons);
+    return StatPills(
+      items: [
+        StatPillItem(
+          value: '${all.length - completed}',
+          label: l10n.studentLearningStatInProgress,
+        ),
+        StatPillItem(
+          value: '$completed',
+          label: l10n.studentLearningStatCompleted,
+        ),
+        StatPillItem(
+          value: '$lessons',
+          label: l10n.studentLearningStatLessonsDone,
         ),
       ],
     );
   }
 
-  Widget _buildError(BuildContext context, String message) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
+  List<Widget> _contentSlivers(BuildContext context, LearningSuccess state) {
     final l10n = AppLocalizations.of(context)!;
+    const hPad = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
 
-    return Center(
-      child: Padding(
-        padding: AppSpacing.paddingScreenAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.sync_problem, color: cs.onErrorContainer),
-            ),
-            AppSpacing.vGap16,
-            Text(
-              l10n.studentLearningLoadError,
-              style: tt.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap4,
-            Text(
-              message,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap16,
-            FilledButton.icon(
-              onPressed: () =>
-                  context.read<LearningBloc>().add(const LearningStarted()),
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.tryAgainButton),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildContent(BuildContext context, LearningSuccess state) {
     if (state.enrollments.isEmpty) {
-      return _buildEmptyState(context);
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: AppStateView(
+            icon: Icons.school_outlined,
+            title: l10n.studentLearningEmptyTitle,
+            message: l10n.studentLearningEmptyMessage,
+            actionLabel: l10n.studentLearningExploreCourses,
+            onAction: _openAllCourses,
+          ),
+        ),
+      ];
     }
 
     final continueLearning = _getContinueLearning(state);
-    final l10n = AppLocalizations.of(context)!;
+    final mine = state.filteredEnrollments.take(5).toList();
+    final recommended = state.recommendedCourses.take(6).toList();
+    final recHeight = 84 + MediaQuery.textScalerOf(context).scale(64);
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        context.read<LearningBloc>().add(const LearningRefreshed());
-        await Future<void>.delayed(const Duration(milliseconds: 600));
-      },
-      child: CustomScrollView(
-        slivers: [
-          // Continue Learning
-          if (continueLearning != null) ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenPadding,
-                  AppSpacing.md,
-                  AppSpacing.screenPadding,
-                  0,
-                ),
-                child: ContinueLearningCard(
-                  enrollment: continueLearning,
-                  onContinue: () =>
-                      _navigateToCourseDetail(continueLearning.id),
-                ),
-              ),
-            ),
-          ],
-
-          // My Courses
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenPadding,
-                AppSpacing.lg,
-                AppSpacing.screenPadding,
-                AppSpacing.md,
-              ),
-              child: SectionHeader(
-                title: l10n.studentLearningMyCourses,
-                actionLabel: l10n.viewAll,
-                onActionTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => BlocProvider.value(
-                      value: context.read<LearningBloc>(),
-                      child: const AllCoursesScreen(),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 236,
-              child: Builder(
-                builder: (context) {
-                  // Sort: in-progress first, completed last
-                  final sorted = List.of(state.enrollments)
-                    ..sort((a, b) {
-                      final aCompleted = a.progressPercentage >= 100;
-                      final bCompleted = b.progressPercentage >= 100;
-                      if (aCompleted != bCompleted) {
-                        return aCompleted ? 1 : -1;
-                      }
-                      return 0;
-                    });
-                  return ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPadding,
-                    ),
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: sorted.length,
-                    separatorBuilder: (_, _) => AppSpacing.hGap12,
-                    itemBuilder: (context, index) {
-                      final enrollment = sorted[index];
-                      return MyCourseCard(
-                        key: Key('my_course_${enrollment.id}'),
-                        enrollment: enrollment,
-                        onTap: () => _navigateToCourseDetail(enrollment.id),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ),
-
-          // Lower Task Tray: Curved Surface Tray
-          const SliverToBoxAdapter(
-            child: AppSpacing.vGap24,
-          ),
-          SliverToBoxAdapter(
-            child: CurvedSurfaceTray(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Filter Chips
-                  FilterChipsRow(
-                    selectedFilter: state.filter,
-                    onFilterChanged: (filter) {
-                      context
-                          .read<LearningBloc>()
-                          .add(LearningFilterChanged(filter));
-                    },
-                  ),
-                  AppSpacing.vGap16,
-
-                  // Recent Learning Header
-                  SectionHeader(title: l10n.studentLearningRecent),
-                  AppSpacing.vGap12,
-
-                  if (state.filteredEnrollments.isEmpty)
-                    EmptyState(
-                      style: EmptyStateStyle.compactCard,
-                      icon: Icons.school_outlined,
-                      message: _emptyFilterMessage(l10n, state.filter),
-                    )
-                  else
-                    ...state.filteredEnrollments.take(5).map(
-                          (enrollment) => RecentLearningItem(
-                            enrollment: enrollment,
-                            onTap: () => _navigateToCourseDetail(enrollment.id),
-                          ),
-                        ),
-
-                  // Recommendations
-                  if (state.recommendedCourses.isNotEmpty) ...[
-                    AppSpacing.vGap24,
-                    SectionHeader(
-                      title: l10n.studentLearningRecommended,
-                      actionLabel: l10n.viewAll,
-                      onActionTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => BlocProvider.value(
-                            value: context.read<LearningBloc>(),
-                            child: const ExploreCoursesScreen(),
-                          ),
-                        ),
-                      ),
-                    ),
-                    AppSpacing.vGap12,
-                    SizedBox(
-                      height: 180,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: state.recommendedCourses.length > 6
-                            ? 6
-                            : state.recommendedCourses.length,
-                        separatorBuilder: (_, _) => AppSpacing.hGap12,
-                        itemBuilder: (context, index) {
-                          return RecommendationCard(
-                            course: state.recommendedCourses[index],
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 80),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Center(
-      child: Padding(
-        padding: AppSpacing.paddingScreenAll,
-        child: EmptyState(
-          style: EmptyStateStyle.fullPage,
-          icon: Icons.school_outlined,
-          title: l10n.studentLearningEmptyTitle,
-          message: l10n.studentLearningEmptyMessage,
-          actionLabel: l10n.studentLearningExploreCourses,
-          onAction: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => BlocProvider.value(
-                value: context.read<LearningBloc>(),
-                child: const AllCoursesScreen(),
-              ),
-            ),
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md + 2,
+          AppSpacing.md + 2,
+          AppSpacing.md + 2,
+          0,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: LearningShortcutStrip(
+            onExplore: _openExplore,
+            onBookmarks: _openBookmarks,
+            onSearch: _openSearch,
           ),
         ),
       ),
-    );
+
+      if (continueLearning != null) ...[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: AppSectionTitle(l10n.studentLearningRecent),
+          ),
+        ),
+        SliverPadding(
+          padding: hPad,
+          sliver: SliverToBoxAdapter(
+            child: LearningRecentCard(
+              enrollment: continueLearning,
+              onContinue: () => _navigateToCourseDetail(continueLearning.id),
+            ),
+          ),
+        ),
+      ],
+
+      // Khoá của tôi: chip lọc ở đầu, dòng phẳng
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          0,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: AppSectionTitle(
+            l10n.studentLearningMyCourses,
+            actionLabel: l10n.viewAll,
+            onAction: _openAllCourses,
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: LearningFilterPillRow(
+          children: [
+            for (final (filter, label) in [
+              (EnrollmentFilter.all, l10n.all),
+              (EnrollmentFilter.inProgress, l10n.studying),
+              (EnrollmentFilter.upcoming, l10n.studentCourseHeroNotStarted),
+              (EnrollmentFilter.completed, l10n.completed),
+            ])
+              LearningFilterPill(
+                label: label,
+                selected: state.filter == filter,
+                onTap: () => context.read<LearningBloc>().add(
+                  LearningFilterChanged(filter),
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (mine.isEmpty)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              _emptyFilterMessage(l10n, state.filter),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        )
+      else
+        SliverList.separated(
+          itemCount: mine.length,
+          separatorBuilder: (_, _) => const LearningRowDivider(indent: 80),
+          itemBuilder: (context, index) {
+            final enrollment = mine[index];
+            return LearningCourseRow(
+              key: Key('my_course_${enrollment.id}'),
+              enrollment: enrollment,
+              onTap: () => _navigateToCourseDetail(enrollment.id),
+            );
+          },
+        ),
+
+      // Gợi ý cho bạn: cuộn ngang
+      if (recommended.isNotEmpty)
+        // Title + list chung 1 sliver để luôn build cùng nhau
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                ),
+                child: AppSectionTitle(
+                  l10n.studentLearningRecommended,
+                  actionLabel: l10n.studentLearningShortcutExplore,
+                  onAction: _openExplore,
+                ),
+              ),
+              SizedBox(
+                height: recHeight,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: hPad,
+                  itemCount: recommended.length,
+                  separatorBuilder: (_, _) => AppSpacing.hGap12,
+                  itemBuilder: (context, index) => LearningRecommendationTile(
+                    course: recommended[index],
+                    onTap: () => _navigateToRecommended(recommended[index]),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.hero)),
+    ];
   }
 
   EnrollmentModel? _getContinueLearning(LearningSuccess state) {
@@ -425,10 +378,7 @@ class _LearningScreenState extends State<LearningScreen> {
     });
   }
 
-  String _emptyFilterMessage(
-    AppLocalizations l10n,
-    EnrollmentFilter filter,
-  ) {
+  String _emptyFilterMessage(AppLocalizations l10n, EnrollmentFilter filter) {
     return switch (filter) {
       EnrollmentFilter.all => l10n.studentLearningEmptyAll,
       EnrollmentFilter.inProgress => l10n.studentLearningEmptyInProgress,
