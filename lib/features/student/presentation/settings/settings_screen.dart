@@ -6,13 +6,14 @@ import 'package:study/bloc/theme/app_theme.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/presentation/profile/widgets/settings_section.dart';
 import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart';
 import 'package:study/features/student/data/notification_settings/notification_settings_models.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/utils/network_failure_text.dart';
-import 'package:study/widgets/app_header_bar.dart';
 
 // Chỉ giữ mục có tác dụng thật; autoplay/Wi-Fi chưa có nơi đọc giá trị nên ẩn.
 // Thông báo: chỉ push_* (backend áp dụng khi gửi); email_* chưa gửi nên ẩn.
@@ -23,29 +24,28 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppHeaderBar(
-        title: l10n.settingsTitle,
-        showBackButton: true,
-        showNotification: false,
+      backgroundColor: cs.surface,
+      appBar: AppBar(
+        title: Text(l10n.settingsTitle),
+        centerTitle: false,
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenPadding,
-          AppSpacing.sm,
-          AppSpacing.screenPadding,
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
           AppSpacing.xxl,
         ),
         children: [
           _SectionTitle(title: l10n.settingsAppearance),
-          _SettingsCard(
-            children: [
-              const _ThemeToggle(),
-              const Divider(height: 1),
-              const _LanguageTile(),
-            ],
+          const _SettingsCard(
+            children: [_ThemeToggle(), _RowDivider(), _LanguageTile()],
           ),
-          AppSpacing.vGap24,
 
           if (diContainer.isRegistered<NotificationSettingsCubit>())
             BlocProvider(
@@ -69,11 +69,10 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          AppSpacing.vGap24,
 
           _SectionTitle(title: l10n.settingsOther),
           const _SettingsCard(children: [_VersionTile()]),
-          AppSpacing.vGap32,
+          AppSpacing.vGap24,
         ],
       ),
     );
@@ -85,23 +84,10 @@ class _SectionTitle extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.sm),
-      child: Text(
-        title,
-        style: tt.labelLarge?.copyWith(
-          color: cs.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SettingsGroupTitle(title);
 }
 
+/// Nhóm dòng trên bề mặt chung, viền mảnh.
 class _SettingsCard extends StatelessWidget {
   const _SettingsCard({required this.children});
   final List<Widget> children;
@@ -109,20 +95,50 @@ class _SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(AppRadius.lg);
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: cs.outline),
+        borderRadius: radius,
+        border: Border.all(color: cs.outlineVariant),
       ),
-      // Material trong suốt để ink splash của ListTile không bị nền che
+      // Material để ink splash của ListTile không bị nền che
       child: Material(
-        type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        color: cs.surfaceContainerLowest,
+        borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       ),
+    );
+  }
+}
+
+/// Kẻ mảnh giữa các dòng, thụt theo icon.
+class _RowDivider extends StatelessWidget {
+  const _RowDivider();
+
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    indent: AppSpacing.lg + 36 + AppSpacing.lg,
+    color: Theme.of(context).colorScheme.outlineVariant,
+  );
+}
+
+/// Icon dòng cài đặt trong ô nhạt trung tính.
+class _LeadIcon extends StatelessWidget {
+  const _LeadIcon(this.icon);
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return AppIconBadge(
+      icon,
+      size: 36,
+      color: cs.onSurfaceVariant,
+      background: cs.surfaceContainerHighest,
     );
   }
 }
@@ -147,8 +163,9 @@ class _SettingsTile extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     return ListTile(
-      leading: Icon(icon, color: cs.onSurfaceVariant, size: 22),
-      title: Text(title, style: tt.bodyMedium),
+      minTileHeight: 56,
+      leading: _LeadIcon(icon),
+      title: Text(title, style: tt.titleSmall),
       // Giới hạn trailing để ListTile không assert khi text scale lớn
       trailing: ConstrainedBox(
         constraints: BoxConstraints(
@@ -222,10 +239,11 @@ class _NotificationSection extends StatelessWidget {
             children: [
               ListTile(
                 key: const Key('settings_notif_error'),
-                leading: Icon(
+                leading: AppIconBadge(
                   Icons.error_outline,
-                  color: cs.onSurfaceVariant,
-                  size: 22,
+                  size: 36,
+                  color: cs.onErrorContainer,
+                  background: cs.errorContainer,
                 ),
                 title: Text(
                   l10n.settingsNotifLoadFailed(
@@ -269,11 +287,12 @@ class _NotificationSection extends StatelessWidget {
           body = _SettingsCard(
             children: [
               for (final s in NotificationPushSetting.values) ...[
-                if (s.index > 0) const Divider(height: 1),
+                if (s.index > 0) const _RowDivider(),
                 ListTile(
                   key: Key('settings_notif_${s.apiKey}'),
-                  leading: Icon(_icon(s), color: cs.onSurfaceVariant, size: 22),
-                  title: Text(_label(l10n, s), style: tt.bodyMedium),
+                  minTileHeight: 56,
+                  leading: _LeadIcon(_icon(s)),
+                  title: Text(_label(l10n, s), style: tt.titleSmall),
                   trailing: Switch.adaptive(
                     value: settings[s],
                     onChanged: (v) => cubit.toggle(s, v),
@@ -291,13 +310,17 @@ class _NotificationSection extends StatelessWidget {
             _SectionTitle(title: l10n.settingsNotifications),
             body,
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, AppSpacing.sm, 4, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xs,
+                AppSpacing.sm,
+                AppSpacing.xs,
+                0,
+              ),
               child: Text(
                 l10n.settingsNotifNote,
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ),
-            AppSpacing.vGap24,
           ],
         );
       },
@@ -417,19 +440,15 @@ class _ThemeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final themeCubit = context.watch<ThemeCubit>();
     final isDark = themeCubit.state.themeMode == ThemeMode.dark;
 
     return ListTile(
-      leading: Icon(
-        isDark ? Icons.dark_mode : Icons.light_mode,
-        color: cs.onSurfaceVariant,
-        size: 22,
-      ),
-      title: Text(l10n.settingsDarkTheme, style: tt.bodyMedium),
+      minTileHeight: 56,
+      leading: _LeadIcon(isDark ? Icons.dark_mode : Icons.light_mode),
+      title: Text(l10n.settingsDarkTheme, style: tt.titleSmall),
       trailing: Switch.adaptive(
         value: isDark,
         onChanged: (v) =>
