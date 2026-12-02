@@ -1,38 +1,99 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/app_spacing.dart';
 
-// Buổi scheduled đã qua giờ kết thúc mà chưa cập nhật trạng thái
-bool teacherSessionIsOverdue(TeacherOccurrence session, {DateTime? now}) {
-  final clock = now ?? DateTime.now();
-  final endParts = session.end.split(':');
-  final end = DateTime(
-    session.date.year,
-    session.date.month,
-    session.date.day,
-    int.tryParse(endParts.first) ?? 0,
-    int.tryParse(endParts.last) ?? 0,
-  );
-  return session.status == 'scheduled' && end.isBefore(clock);
-}
+/// Trạng thái buổi theo góc nhìn giáo viên.
+enum TeacherSessionPhase { projected, upcoming, inProgress, done, cancelled }
 
-String teacherSessionStateLabel(
-  TeacherOccurrence session,
-  AppLocalizations l10n, {
+TeacherSessionPhase teacherSessionPhase({
+  required String status,
+  required bool projected,
+  required DateTime start,
+  required DateTime end,
   DateTime? now,
 }) {
-  if (teacherSessionIsOverdue(session, now: now)) {
-    return l10n.teacherSessionOverdue;
+  if (status == 'cancelled') return TeacherSessionPhase.cancelled;
+  if (projected) return TeacherSessionPhase.projected;
+  if (status == 'completed') return TeacherSessionPhase.done;
+  final clock = now ?? DateTime.now();
+  if (!clock.isBefore(end)) return TeacherSessionPhase.done;
+  if (status == 'in_progress' || !clock.isBefore(start)) {
+    return TeacherSessionPhase.inProgress;
   }
-  return session.projected
-      ? l10n.teacherSessionProjected
-      : teacherStatus(session.status, l10n: l10n);
+  return TeacherSessionPhase.upcoming;
 }
 
+TeacherSessionPhase teacherOccurrencePhase(
+  TeacherOccurrence s, {
+  DateTime? now,
+}) => teacherSessionPhase(
+  status: s.status,
+  projected: s.projected,
+  start: teacherOccurrenceStart(s),
+  end: teacherOccurrenceEnd(s),
+  now: now,
+);
+
+extension TeacherSessionPhaseX on TeacherSessionPhase {
+  String label(AppLocalizations l10n) => switch (this) {
+    TeacherSessionPhase.projected => l10n.teacherSchedProjected,
+    TeacherSessionPhase.upcoming => l10n.teacherSchedUpcoming,
+    TeacherSessionPhase.inProgress => l10n.teacherSchedInProgress,
+    TeacherSessionPhase.done => l10n.teacherSchedDone,
+    TeacherSessionPhase.cancelled => l10n.teacherSchedCancelled,
+  };
+
+  TeacherTone get tone => switch (this) {
+    TeacherSessionPhase.upcoming => TeacherTone.primary,
+    TeacherSessionPhase.inProgress ||
+    TeacherSessionPhase.done => TeacherTone.success,
+    _ => TeacherTone.neutral,
+  };
+}
+
+/// Các buổi trùng giờ nhau trong cùng ngày (bỏ buổi đã huỷ).
+Set<TeacherOccurrence> teacherSessionConflicts(List<TeacherOccurrence> rows) {
+  final live = rows.where((s) => s.status != 'cancelled').toList();
+  final out = <TeacherOccurrence>{};
+  for (var i = 0; i < live.length; i++) {
+    for (var j = i + 1; j < live.length; j++) {
+      final a = live[i], b = live[j];
+      if (teacherDate(a.date) != teacherDate(b.date)) continue;
+      if (teacherOccurrenceStart(a).isBefore(teacherOccurrenceEnd(b)) &&
+          teacherOccurrenceStart(b).isBefore(teacherOccurrenceEnd(a))) {
+        out
+          ..add(a)
+          ..add(b);
+      }
+    }
+  }
+  return out;
+}
+
+/// Dòng phụ ngắn: "Buổi 13 · Phòng 203" hoặc chủ đề.
+String teacherSessionSubtitle(
+  Map<String, dynamic> json,
+  AppLocalizations l10n,
+) {
+  final number = (json['session_number'] as num?)?.toInt();
+  final room = '${json['room'] ?? ''}'.trim();
+  final topic = '${json['topic'] ?? ''}'.trim();
+  return [
+    if (number != null && number > 0)
+      l10n.teacherSchedSessionNo(number)
+    else if (topic.isNotEmpty)
+      topic,
+    if (room.isNotEmpty) l10n.teacherSchedRoomValue(room),
+  ].join(' · ');
+}
+
+/// Dòng giờ học phẳng: giờ bắt đầu/kết thúc · lớp · trạng thái chữ màu.
 class TeacherSessionRow extends StatelessWidget {
   const TeacherSessionRow({
     super.key,
@@ -40,166 +101,106 @@ class TeacherSessionRow extends StatelessWidget {
     required this.api,
     required this.workplaceLabel,
     this.compact = false,
+    this.conflict = false,
     this.onChanged,
   });
   final TeacherOccurrence session;
   final TeacherApi api;
   final String workplaceLabel;
   final bool compact;
+  final bool conflict;
   final VoidCallback? onChanged;
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final label = teacherSessionStateLabel(
-      session,
-      AppLocalizations.of(context)!,
-    );
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          session.classData.name,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        if (!compact && session.topic.isNotEmpty) ...[
-          AppSpacing.vGap4,
-          Text(
-            session.topic,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-            ),
-          ),
-        ],
-        AppSpacing.vGap8,
-        TeacherSessionStatusLabel(
-          label: label,
-          status: session.status,
-          overdue: teacherSessionIsOverdue(session),
-        ),
-      ],
-    );
-    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Material(
-        color: cs.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: cs.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () async {
-            await teacherPush<Object?>(
-              context,
-              TeacherSessionScreen(
-                api: api,
-                classId: session.classId,
-                sessionId: session.sessionId,
-                occurrence: session,
-                workplaceLabel: workplaceLabel,
-              ),
-            );
-            onChanged?.call();
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: largeText
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${session.start}–${session.end}',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: cs.primary,
-                        ),
-                      ),
-                      AppSpacing.vGap8,
-                      content,
-                    ],
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 62,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              session.start,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: cs.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (!compact)
-                              Text(
-                                session.end,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        width: 2,
-                        height: compact ? 44 : 64,
-                        margin: const EdgeInsets.only(right: AppSpacing.md),
-                        color: cs.primaryContainer,
-                      ),
-                      Expanded(child: content),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 20,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
-/// One consistent textual status for agenda rows and the session detail.
-class TeacherSessionStatusLabel extends StatelessWidget {
-  const TeacherSessionStatusLabel({
-    super.key,
-    required this.label,
-    required this.status,
-    this.overdue = false,
-  });
-  final String label;
-  final String status;
-  final bool overdue;
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final (background, foreground) = switch (status) {
-      'in_progress' => (cs.primaryContainer, cs.onPrimaryContainer),
-      'completed' => (cs.secondaryContainer, cs.onSecondaryContainer),
-      'cancelled' => (cs.errorContainer, cs.onErrorContainer),
-      _ when overdue => (cs.tertiaryContainer, cs.onTertiaryContainer),
-      _ => (cs.surfaceContainerHigh, cs.onSurfaceVariant),
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: foreground),
+    final phase = teacherOccurrencePhase(session);
+    final cancelled = phase == TeacherSessionPhase.cancelled;
+    final muted = cs.onSurfaceVariant;
+    // Chỉ hiện trạng thái khi cần chú ý; buổi sắp tới để trống cho đỡ rối
+    final Widget? status = cancelled
+        ? TeacherStatus(phase.label(l10n))
+        : conflict
+        ? TeacherStatus(l10n.teacherSchedConflict, tone: TeacherTone.warning)
+        : phase == TeacherSessionPhase.upcoming
+        ? null
+        : TeacherStatus(phase.label(l10n), tone: phase.tone);
+    final subtitle = teacherSessionSubtitle(session.json, l10n);
+    return InkWell(
+      onTap: () async {
+        await teacherPush<Object?>(
+          context,
+          TeacherSessionScreen(
+            api: api,
+            classId: session.classId,
+            sessionId: session.sessionId,
+            occurrence: session,
+            workplaceLabel: workplaceLabel,
+          ),
+        );
+        onChanged?.call();
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 52,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      session.start,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: cancelled ? muted : null,
+                      ),
+                    ),
+                    if (!compact)
+                      Text(
+                        session.end,
+                        style: tt.bodySmall?.copyWith(color: muted),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      session.classData.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: cancelled ? muted : null,
+                        decoration: cancelled
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    if (subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodySmall?.copyWith(color: muted),
+                      ),
+                  ],
+                ),
+              ),
+              if (status != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(child: status),
+              ],
+            ],
+          ),
         ),
       ),
     );

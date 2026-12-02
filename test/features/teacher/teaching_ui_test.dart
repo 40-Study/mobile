@@ -83,7 +83,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(tester.widget<TabBar>(find.byType(TabBar)).tabs.length, 5);
+    expect(tester.widget<TabBar>(find.byType(TabBar)).tabs.length, 4);
     await tester.ensureVisible(find.widgetWithText(Tab, 'Bài tập'));
     await tester.tap(find.widgetWithText(Tab, 'Bài tập'));
     await tester.pumpAndSettle();
@@ -108,11 +108,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      // Cột điểm mở từ menu ⋯ của sổ điểm (thiết kế mới, bỏ dropdown chọn cột)
+      await tester.tap(find.byTooltip('Thêm'));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Điểm A').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Quản lý cột điểm'));
+      await tester.tap(find.text('Quản lý cột điểm'));
       await tester.pumpAndSettle();
       expect(find.byType(TeacherGradeColumnsScreen), findsOneWidget);
       await tester.tap(find.byTooltip('Thao tác cột Điểm A'));
@@ -130,14 +129,9 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(
-        tester
-            .widget<DropdownButtonFormField<String>>(
-              find.byType(DropdownButtonFormField<String>),
-            )
-            .initialValue,
-        isNull,
-      );
+      // Sổ điểm tải lại sau khi xoá cột: cột A không còn
+      expect(find.text('Điểm A'), findsNothing);
+      expect(find.text('Điểm B'), findsOneWidget);
     },
   );
   testWidgets('bulk present asks before overwriting existing absent status', (
@@ -158,16 +152,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Đánh dấu tất cả có mặt'));
+    expect(find.text('Vắng'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('attendance_more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('attendance_all_present')));
     await tester.pumpAndSettle();
     expect(find.text('Ghi đè điểm danh đã chọn?'), findsOneWidget);
     await tester.tap(find.text('Hủy'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Chưa lưu'), findsNothing);
+    expect(find.text('Vắng'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-    'teaching schedule switches month and keeps reminders in its own menu',
+    'teaching schedule switches month with class chips and live shortcut',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -185,12 +182,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Tất cả lớp'), findsOneWidget);
+      expect(find.text('Buổi live'), findsOneWidget);
       await tester.tap(find.text('Tháng'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Tùy chọn lịch dạy'));
-      await tester.pumpAndSettle();
-      expect(find.text('Nhắc lịch'), findsOneWidget);
     },
   );
 }
