@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/home/parent_home_event.dart';
@@ -7,6 +8,7 @@ import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/bloc/parent_load_error.dart';
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
+import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/widgets.dart';
@@ -19,14 +21,19 @@ import 'package:study/features/parent/presentation/schedule/parent_session_detai
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_sheet.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Trang chủ phụ huynh (v6): thẻ tổng quan · Buổi tiếp theo · Cần xử lý.
+/// Trang chủ phụ huynh (v7): vùng đầu teal 3 số · tấm trắng (Buổi tiếp
+/// theo · Cần xử lý · Nhận xét mới).
 ///
-/// Header (lời chào + chọn con) do ParentTopBar của shell vẽ.
+/// Thanh trên (lời chào + chọn con) do hero vẽ từ cấu hình shell.
 class ParentHomeScreen extends StatefulWidget {
   const ParentHomeScreen({super.key, this.onNavigateToSchedule});
 
@@ -57,96 +64,143 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: BlocBuilder<ParentHomeBloc, ParentHomeState>(
-          builder: (context, state) => switch (state) {
-            ParentHomeInitial() || ParentHomeLoading() => const _HomeLoading(),
-            ParentHomeFailure(:final error) => AppStateView(
-              icon: Icons.cloud_off_rounded,
-              title: AppLocalizations.of(context)!.parentHomeLoadFailedTitle,
-              message: _loadErrorText(context, error),
-              actionLabel: AppLocalizations.of(context)!.tryAgainButton,
-              isError: true,
-              onAction: () => context.read<ParentHomeBloc>().add(
-                const ParentHomeRefreshed(),
-              ),
-            ),
-            final ParentHomeSuccess s => RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-                children: _successChildren(context, s),
-              ),
-            ),
-          },
+    return BlocBuilder<ParentHomeBloc, ParentHomeState>(
+      builder: (context, state) => switch (state) {
+        ParentHomeInitial() || ParentHomeLoading() => const Scaffold(
+          body: ParentTabScaffold(
+            hero: ParentTabHero(),
+            sheetChildren: [_HomeLoading()],
+          ),
         ),
-      ),
+        ParentHomeFailure(:final error) => Scaffold(
+          body: AppStateView(
+            icon: Icons.cloud_off_rounded,
+            title: AppLocalizations.of(context)!.parentHomeLoadFailedTitle,
+            message: _loadErrorText(context, error),
+            actionLabel: AppLocalizations.of(context)!.tryAgainButton,
+            isError: true,
+            onAction: () =>
+                context.read<ParentHomeBloc>().add(const ParentHomeRefreshed()),
+          ),
+        ),
+        final ParentHomeSuccess s when s.children.isEmpty => Scaffold(
+          body: RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              children: [
+                ?_syncError(context, s),
+                ParentNoChildView(
+                  onLinkChild: () => openManageChildren(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+        final ParentHomeSuccess s => Scaffold(
+          body: ParentTabScaffold(
+            hero: _hero(context, s),
+            onRefresh: _refresh,
+            sheetChildren: _sheetChildren(context, s),
+          ),
+        ),
+      },
     );
   }
 
-  List<Widget> _successChildren(BuildContext context, ParentHomeSuccess s) {
+  Widget? _syncError(BuildContext context, ParentHomeSuccess s) =>
+      s.childrenSyncFailure == null
+      ? null
+      : HomeInlineError(
+          message: AppLocalizations.of(context)!.parentHomeChildrenSyncFailed,
+          padding: const EdgeInsets.fromLTRB(
+            kParentSectionHPadding,
+            AppSpacing.xs,
+            AppSpacing.sm,
+            0,
+          ),
+          onRetry: () =>
+              context.read<ParentHomeBloc>().add(const ParentHomeRefreshed()),
+        );
+
+  static bool _allChildren(ParentHomeSuccess s) =>
+      s.selectedChildId == null && s.children.length > 1;
+
+  // Vùng đầu teal: 3 số (một con); "Cả nhà" chỉ có thanh trên
+  Widget _hero(BuildContext context, ParentHomeSuccess s) {
+    if (_allChildren(s)) return const ParentTabHero();
     final l10n = AppLocalizations.of(context)!;
-    final syncError = s.childrenSyncFailure == null
-        ? null
-        : HomeInlineError(
-            message: l10n.parentHomeChildrenSyncFailed,
-            padding: const EdgeInsets.fromLTRB(
-              kParentSectionHPadding,
-              AppSpacing.xs,
-              AppSpacing.sm,
-              0,
-            ),
-            onRetry: () =>
-                context.read<ParentHomeBloc>().add(const ParentHomeRefreshed()),
-          );
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final scoreFormat = NumberFormat.decimalPattern(locale)
+      ..minimumFractionDigits = 0
+      ..maximumFractionDigits = 1;
+    final rate = s.attendanceRate;
+    final avg = s.analyticsStatus == HomeSectionStatus.success
+        ? s.analytics?.averageScore
+        : null;
+    final overdue = s.alertsStatus == HomeSectionStatus.success
+        ? s.alerts.where(_isOverdue).length
+        : null;
+    final partial = s.alerts.any((a) => a.partialNotice != null);
+    final childId = s.selectedChildId ?? s.children.firstOrNull?.id;
+    void push(WidgetBuilder builder) =>
+        Navigator.of(context).push<void>(parentScopedRoute(context, builder));
+    return ParentTabHero(
+      key: const Key('home_overview_card'),
+      stats: [
+        ParentHeroStat(
+          key: const Key('home_stat_attendance'),
+          value: rate == null ? null : '${rate.round()}%',
+          label: l10n.parentInsightsAttendanceRate,
+          onTap: () => push((_) => ChildAttendanceScreen(childId: childId)),
+        ),
+        ParentHeroStat(
+          key: const Key('home_stat_score'),
+          value: avg == null ? null : scoreFormat.format(avg),
+          label: l10n.parentInsightsAverageScore,
+          onTap: () =>
+              openParentInsights(context, initialTab: ParentInsightsTab.scores),
+        ),
+        ParentHeroStat(
+          key: const Key('home_stat_overdue'),
+          value: overdue == null ? null : '$overdue${partial ? '+' : ''}',
+          label: l10n.parentInsightsOverdue,
+          // Đỏ chỉ khi có bài quá hạn
+          tone: (overdue ?? 0) > 0 ? ParentTone.danger : ParentTone.neutral,
+          onTap: () =>
+              push((_) => ParentHomeworkScreen(initialChildId: childId)),
+        ),
+      ],
+    );
+  }
 
-    if (s.children.isEmpty) {
-      return [
-        ?syncError,
-        ParentNoChildView(onLinkChild: () => openManageChildren(context)),
-      ];
-    }
-
-    final allChildren = s.selectedChildId == null && s.children.length > 1;
+  List<Widget> _sheetChildren(BuildContext context, ParentHomeSuccess s) {
+    final l10n = AppLocalizations.of(context)!;
+    final allChildren = _allChildren(s);
     final now = DateTime.now();
     final next = s.schedulesStatus == HomeSectionStatus.success
         ? HomeNextSession.pick(s.schedules, now)
         : null;
     final analytics = s.analytics;
+    final comment = allChildren ? null : analytics?.insightText?.trim();
     return [
-      ?syncError,
-      // "Cả nhà" không có thẻ tổng quan
-      if (!allChildren) ...[
-        HomeOverviewCard(
-          attendanceRate: s.attendanceRate,
-          averageScore: s.analyticsStatus == HomeSectionStatus.success
-              ? analytics?.averageScore
-              : null,
-          overdueCount: s.alertsStatus == HomeSectionStatus.success
-              ? s.alerts.where(_isOverdue).length
-              : null,
-          overduePartial: s.alerts.any((a) => a.partialNotice != null),
-          onTap: () =>
-              openParentInsights(context, initialTab: ParentInsightsTab.scores),
-        ),
-        // Dữ liệu demo phải gắn nhãn
-        if (analytics != null && analytics.isPreview)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              kParentSectionHPadding,
-              AppSpacing.xs,
-              kParentSectionHPadding,
-              0,
-            ),
-            child: Text(
-              l10n.parentDemoDataBadge,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.tertiary,
-              ),
+      ?_syncError(context, s),
+      // Dữ liệu demo phải gắn nhãn
+      if (!allChildren && analytics != null && analytics.isPreview)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            kParentSectionHPadding,
+            AppSpacing.xs,
+            kParentSectionHPadding,
+            0,
+          ),
+          child: Text(
+            l10n.parentDemoDataBadge,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: Theme.of(context).colorScheme.tertiary,
             ),
           ),
-      ],
+        ),
       if (s.schedulesStatus == HomeSectionStatus.failure)
         HomeInlineError(
           message:
@@ -173,7 +227,25 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
         errorMessage: _sectionErrorText(context, s.alertsErrorMessage),
         onRetry: () => _retry(ParentHomeSection.alerts),
       ),
-      const SizedBox(height: AppSpacing.lg),
+      // Nhận xét mới: chỉ khi nguồn có nội dung
+      if (comment != null && comment.isNotEmpty) ...[
+        ParentSectionHeader(
+          l10n.parentHomeLatestComment,
+          actionLabel: l10n.parentInsightsTabReport,
+          onAction: () => openParentInsights(context),
+        ),
+        ParentStatusRow(
+          key: const Key('home_latest_comment'),
+          title: analytics?.insightHighlight?.trim().isNotEmpty ?? false
+              ? analytics!.insightHighlight!.trim()
+              : comment,
+          subtitle: analytics?.insightHighlight?.trim().isNotEmpty ?? false
+              ? comment
+              : null,
+          tone: ParentTone.info,
+          onTap: () => openParentInsights(context),
+        ),
+      ],
     ];
   }
 
@@ -258,7 +330,7 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
                 ? l10n.parentPaySectionPending
                 : holdLabel(l10n, o.expiresAt!.toLocal(), now, compact: true),
           ),
-          tone: HomeTodoTone.neutral,
+          tone: HomeTodoTone.info,
           onTap: () => Navigator.of(context).push<void>(
             parentScopedRoute(
               context,
@@ -400,9 +472,7 @@ class _HomeLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+    return Column(
       children: [
         for (var i = 0; i < 6; i++)
           const HomeSkeletonRow(horizontalPadding: kParentSectionHPadding),

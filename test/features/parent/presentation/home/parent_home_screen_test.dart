@@ -14,6 +14,7 @@ import 'package:study/features/parent/data/attendance/child_attendance_models.da
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
@@ -318,7 +319,7 @@ void main() {
       expect(detail.childId, 'c1');
     });
 
-    testWidgets('should count overdue alerts in red on overview', (
+    testWidgets('should count overdue alerts in danger tone on hero', (
       tester,
     ) async {
       when(() => repo.getChildren()).thenAnswer((_) async => [_an]);
@@ -327,10 +328,11 @@ void main() {
       );
       await pump(tester, selectChild: 'c1');
 
+      // Trên vùng đầu teal, số cảnh báo dùng màu đỏ nhạt của hero
       final count = tester.widget<Text>(find.text('2'));
       expect(
         count.style?.color,
-        Theme.of(tester.element(find.text('2'))).colorScheme.error,
+        ParentHeroColors.of(tester.element(find.text('2'))).danger,
       );
     });
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:study/features/parent/bloc/home/parent_home_state.dart';
 import 'package:study/features/parent/presentation/home/widgets/home_section.dart';
 import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -60,18 +62,35 @@ class HomeTodoSection extends StatelessWidget {
     if (!loading && !failed && items.isEmpty) return const SizedBox.shrink();
 
     final more = items.length > maxRows;
-    return ParentSection(
-      title: l10n.parentHomeTodoTitle,
-      actionLabel: more ? l10n.parentHomeViewAllCount('${items.length}') : null,
-      onAction: more ? () => showHomeTodoSheet(context, items) : null,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (loading) ...const [HomeSkeletonRow(), HomeSkeletonRow()],
+        ParentSectionHeader(
+          l10n.parentHomeTodoTitle,
+          actionLabel: more
+              ? l10n.parentHomeViewAllCount('${items.length}')
+              : null,
+          onAction: more ? () => showHomeTodoSheet(context, items) : null,
+        ),
+        if (loading) ...const [
+          HomeSkeletonRow(horizontalPadding: kParentSectionHPadding),
+          HomeSkeletonRow(horizontalPadding: kParentSectionHPadding),
+        ],
         if (failed)
           HomeInlineError(
             message: errorMessage ?? l10n.parentHomeActionLoadFailed,
+            padding: const EdgeInsetsDirectional.only(
+              start: kParentSectionHPadding,
+              end: AppSpacing.sm,
+            ),
             onRetry: onRetry,
           ),
-        for (final item in items.take(maxRows)) HomeTodoRow(item: item),
+        ParentStatusRows(
+          children: [
+            for (final item in items.take(maxRows)) HomeTodoRow(item: item),
+          ],
+        ),
       ],
     );
   }
@@ -91,13 +110,18 @@ Future<void> showHomeTodoSheet(BuildContext context, List<HomeTodoItem> items) {
             maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8,
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            padding: const EdgeInsets.only(bottom: 18),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.fromLTRB(
+                    kParentSectionHPadding,
+                    0,
+                    kParentSectionHPadding,
+                    6,
+                  ),
                   child: Semantics(
                     header: true,
                     child: Text(
@@ -112,22 +136,23 @@ Future<void> showHomeTodoSheet(BuildContext context, List<HomeTodoItem> items) {
                   ),
                 ),
                 Flexible(
-                  child: ListView(
+                  child: SingleChildScrollView(
                     key: const Key('home_todo_sheet'),
-                    shrinkWrap: true,
-                    children: [
-                      for (final item in items)
-                        HomeTodoRow(
-                          item: item,
-                          // Đóng sheet rồi mới mở màn đích
-                          onTap: item.onTap == null
-                              ? null
-                              : () {
-                                  Navigator.pop(sheetContext);
-                                  item.onTap!();
-                                },
-                        ),
-                    ],
+                    child: ParentStatusRows(
+                      children: [
+                        for (final item in items)
+                          HomeTodoRow(
+                            item: item,
+                            // Đóng sheet rồi mới mở màn đích
+                            onTap: item.onTap == null
+                                ? null
+                                : () {
+                                    Navigator.pop(sheetContext);
+                                    item.onTap!();
+                                  },
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -139,8 +164,7 @@ Future<void> showHomeTodoSheet(BuildContext context, List<HomeTodoItem> items) {
   );
 }
 
-/// Dòng phẳng: padding 10/0, min 52, viền dưới 1dp; tiêu đề 13/700,
-/// dòng phụ 11.5 onSurfaceVariant, trạng thái chấm + chữ bên phải.
+/// Dòng việc cần xử lý = [ParentStatusRow] (vạch màu theo mức).
 class HomeTodoRow extends StatelessWidget {
   HomeTodoRow({required this.item, VoidCallback? onTap})
     : _onTap = onTap ?? item.onTap,
@@ -151,74 +175,19 @@ class HomeTodoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final tokens = context.tokens;
-    final (text, dot) = switch (item.tone) {
-      HomeTodoTone.danger => (cs.error, cs.error),
-      HomeTodoTone.warning => (tokens.warningText, tokens.warning),
-      HomeTodoTone.info => (cs.primary, cs.primary),
-      HomeTodoTone.neutral => (cs.onSurfaceVariant, cs.onSurfaceVariant),
-    };
     final subtitle = item.subtitle;
     final status = item.status;
-
-    final row = DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      item.title,
-                      style: tt.bodyMedium?.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        height: 1.3,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                    if (subtitle != null && subtitle.isNotEmpty)
-                      Text(
-                        subtitle,
-                        style: tt.bodySmall?.copyWith(
-                          fontSize: 11.5,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 11),
-              if (status != null && status.isNotEmpty)
-                Flexible(
-                  child: HomeStatusLabel(
-                    label: status,
-                    color: text,
-                    dotColor: dot,
-                  ),
-                )
-              else if (_onTap != null)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: cs.onSurfaceVariant,
-                ),
-            ],
-          ),
-        ),
-      ),
+    return ParentStatusRow(
+      title: item.title,
+      subtitle: subtitle == null || subtitle.isEmpty ? null : subtitle,
+      tone: switch (item.tone) {
+        HomeTodoTone.danger => ParentTone.danger,
+        HomeTodoTone.warning => ParentTone.warning,
+        HomeTodoTone.info => ParentTone.info,
+        HomeTodoTone.neutral => ParentTone.neutral,
+      },
+      trailingLabel: status == null || status.isEmpty ? null : status,
+      onTap: _onTap,
     );
-    if (_onTap == null) return row;
-    return InkWell(onTap: _onTap, child: row);
   }
 }

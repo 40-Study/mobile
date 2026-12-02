@@ -72,7 +72,7 @@ class HomeNextSession extends StatelessWidget {
     ].where((s) => s.isNotEmpty).join(' · ');
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Material(
         color: cs.primaryContainer,
         borderRadius: BorderRadius.circular(16),
