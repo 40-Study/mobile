@@ -4,7 +4,7 @@ import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/quiz/quiz_bloc.dart';
 import 'package:study/features/student/bloc/quiz/quiz_event.dart';
 
-import 'widgets/quiz/quiz_view.dart';
+import 'quiz_focus/quiz_focus_view.dart';
 
 /// Entry point cho quiz, cung cấp BlocProvider
 class QuizScreen extends StatelessWidget {
@@ -23,7 +23,7 @@ class QuizScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => diContainer<QuizBloc>()..add(QuizStarted(quizId)),
-      child: QuizView(quizId: quizId, title: title, duration: duration),
+      child: QuizFocusView(quizId: quizId, title: title, duration: duration),
     );
   }
 }
