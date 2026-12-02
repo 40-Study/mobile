@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/ui/components/app_list_row.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
@@ -175,8 +176,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text('Thông tin và giá'), 250);
       await tester.pumpAndSettle();
-      final tile = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, 'Thông tin và giá'),
+      final tile = tester.widget<AppListRow>(
+        find.widgetWithText(AppListRow, 'Thông tin và giá'),
       );
       expect(tile.onTap, isNull);
       await tester.scrollUntilVisible(find.text('Rút yêu cầu duyệt'), 250);

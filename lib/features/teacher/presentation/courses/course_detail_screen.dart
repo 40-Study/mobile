@@ -3,9 +3,8 @@ import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
-import 'package:study/theme/theme.dart';
+import '../widgets/teacher_ui.dart';
 
-import 'course_form_widgets.dart';
 import 'course_metadata_editor.dart';
 import 'course_outline_screen.dart';
 import 'widgets/course_detail_header.dart';
@@ -30,6 +29,7 @@ class TeacherCourseDetailScreen extends StatefulWidget {
 class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
   int _generation = 0;
   bool _busy = false;
+  bool _moneyHidden = true;
   Object? _error;
   void _reload() => setState(() => _generation++);
   Future<void> _review(Map<String, dynamic> course) async {
@@ -109,10 +109,16 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
     }
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
-    if (!await courseConfirm(
+    if (!await teacherConfirmSheet(
       context,
-      pending ? l10n.teacherCourseWithdrawTitle : l10n.teacherCourseSubmitTitle,
-      pending ? l10n.teacherCourseWithdrawBody : l10n.teacherCourseSubmitBody,
+      title: pending
+          ? l10n.teacherCourseWithdrawTitle
+          : l10n.teacherCourseSubmitTitle,
+      message: pending
+          ? l10n.teacherCourseWithdrawBody
+          : l10n.teacherCourseSubmitBody,
+      confirmLabel: l10n.confirm,
+      cancelLabel: l10n.cancel,
     )) {
       return;
     }
@@ -148,6 +154,17 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
       title: Text(AppLocalizations.of(context)!.teacherCourseDetailTitle),
       actions: [
         IconButton(
+          tooltip: _moneyHidden
+              ? AppLocalizations.of(context)!.teacherMoneyShow
+              : AppLocalizations.of(context)!.teacherMoneyHide,
+          onPressed: () => setState(() => _moneyHidden = !_moneyHidden),
+          icon: Icon(
+            _moneyHidden
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
+          ),
+        ),
+        IconButton(
           onPressed: _reload,
           tooltip: AppLocalizations.of(context)!.reload,
           icon: const Icon(Icons.refresh),
@@ -165,36 +182,64 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
           TeacherCourseOutlineScreen(
             api: widget.api,
             courseId: widget.courseId,
-            writable: writable,
+            writable: writable && status != 'published',
           ),
         );
-        return ListView(
-          padding: AppSpacing.paddingScreenAll,
+        final l10n = AppLocalizations.of(context)!;
+        return Column(
           children: [
-            CourseDetailHeader(course: course),
-            AppSpacing.vGap24,
-            CourseOutlineAction(writable: writable, onOpen: openOutline),
-            AppSpacing.vGap24,
-            CourseManagementActions(
-              writable: writable,
-              onEdit: () =>
-                  _open(CourseMetadataEditor(api: widget.api, course: course)),
-              onEnrollments: () => _open(
-                CourseEnrollments(api: widget.api, courseId: widget.courseId),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  CourseDetailHeader(course: course, moneyHidden: _moneyHidden),
+                  if (status == 'rejected' &&
+                      '${course['rejection_reason'] ?? ''}'.isNotEmpty)
+                    TeacherNote(
+                      text: '${course['rejection_reason']}',
+                      tone: TeacherTone.danger,
+                    ),
+                  const Divider(height: 1),
+                  CourseOutlineAction(
+                    writable: writable && status != 'published',
+                    onOpen: openOutline,
+                    api: widget.api,
+                    courseId: widget.courseId,
+                  ),
+                  const Divider(height: 1),
+                  CourseManagementActions(
+                    writable: writable,
+                    onEdit: () => _open(
+                      CourseMetadataEditor(api: widget.api, course: course),
+                    ),
+                    onEnrollments: () => _open(
+                      CourseEnrollments(
+                        api: widget.api,
+                        courseId: widget.courseId,
+                      ),
+                    ),
+                  ),
+                  if (status == 'pending_review')
+                    TeacherSection(
+                      children: [Text(l10n.teacherReviewPendingHint)],
+                    ),
+                  if (status == 'archived')
+                    TeacherSection(
+                      children: [Text(l10n.teacherReviewArchivedHint)],
+                    ),
+                ],
               ),
             ),
-            if (course['rejection_reason'] != null ||
-                !writable ||
-                ['draft', 'rejected', 'pending_review'].contains(status)) ...[
-              AppSpacing.vGap24,
-              CourseReviewSection(
+            SafeArea(
+              top: false,
+              child: CourseReviewSection(
                 course: course,
                 busy: _busy,
                 error: _error,
                 onReview: () => _review(course),
                 onRetry: _reload,
               ),
-            ],
+            ),
           ],
         );
       },
