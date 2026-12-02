@@ -9,15 +9,26 @@ class CourseManagementActions extends StatelessWidget {
     required this.writable,
     required this.onEdit,
     required this.onEnrollments,
+    this.onReviews,
+    this.onDiscussions,
   });
   final bool writable;
   final VoidCallback onEdit;
   final VoidCallback onEnrollments;
+  final VoidCallback? onReviews;
+  final VoidCallback? onDiscussions;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
       children: teacherDivided(context, [
+        if (onDiscussions != null)
+          AppListRow(
+            title: l10n.teacherAdvancedDiscussionsTitle,
+            onTap: onDiscussions,
+          ),
+        if (onReviews != null)
+          AppListRow(title: l10n.teacherCourseReviews, onTap: onReviews),
         AppListRow(
           title: l10n.teacherCourseInfoAndPrice,
           onTap: writable ? onEdit : null,

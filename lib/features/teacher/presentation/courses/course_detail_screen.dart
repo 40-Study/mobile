@@ -11,7 +11,9 @@ import 'widgets/course_detail_header.dart';
 import 'widgets/course_outline_action.dart';
 import 'widgets/course_management_actions.dart';
 import 'widgets/course_review_section.dart';
-import 'widgets/course_enrollments.dart';
+import 'teacher_course_members_screen.dart';
+import 'teacher_course_reviews_screen.dart';
+import '../advanced/teacher_discussions_screen.dart';
 
 class TeacherCourseDetailScreen extends StatefulWidget {
   const TeacherCourseDetailScreen({
@@ -212,8 +214,21 @@ class _TeacherCourseDetailScreenState extends State<TeacherCourseDetailScreen> {
                     onEdit: () => _open(
                       CourseMetadataEditor(api: widget.api, course: course),
                     ),
+                    onDiscussions: () => _open(
+                      TeacherDiscussionsScreen(
+                        api: widget.api,
+                        courseId: widget.courseId,
+                        teacherId: course['instructor_id']?.toString(),
+                      ),
+                    ),
+                    onReviews: () => _open(
+                      TeacherCourseReviewsScreen(
+                        api: widget.api,
+                        courseId: widget.courseId,
+                      ),
+                    ),
                     onEnrollments: () => _open(
-                      CourseEnrollments(
+                      TeacherCourseMembersScreen(
                         api: widget.api,
                         courseId: widget.courseId,
                       ),
