@@ -81,7 +81,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
         if (idle()) break;
         await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
       }
       await tester.pumpAndSettle();
