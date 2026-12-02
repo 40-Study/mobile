@@ -119,6 +119,7 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
       drawer: ParentDrawer(
         onOpenTuition: () => _onNavTap(ParentTab.payment.index),
         onOpenNotifications: () => _openNotifications(context),
+        onOpenLearning: () => _onNavTap(ParentTab.learning.index),
       ),
       body: Column(
         children: [

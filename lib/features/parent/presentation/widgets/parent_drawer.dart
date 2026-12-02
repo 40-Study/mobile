@@ -30,13 +30,21 @@ import 'package:study/widgets/cached_avatar.dart';
 /// Các màn một con lấy con đang xem từ [ParentChildScopeCubit] và được push
 /// bằng [parentScopedRoute] để đọc tiếp được cubit.
 class ParentDrawer extends StatelessWidget {
-  const ParentDrawer({super.key, this.onOpenTuition, this.onOpenNotifications});
+  const ParentDrawer({
+    super.key,
+    this.onOpenTuition,
+    this.onOpenNotifications,
+    this.onOpenLearning,
+  });
 
   /// Mục "Đơn & học phí"; shell truyền hàm chuyển sang tab Học phí.
   final VoidCallback? onOpenTuition;
 
   /// Mục "Thông báo"; shell truyền hàm mở + refresh badge.
   final VoidCallback? onOpenNotifications;
+
+  /// Quản lý con → Chi tiết con → "Học tập": chuyển sang tab Học tập.
+  final VoidCallback? onOpenLearning;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +64,7 @@ class ParentDrawer extends StatelessWidget {
           final child = parentSingleChildOf(host);
           // Chưa có con → mở Quản lý con để liên kết trước
           if (child == null) {
-            openManageChildren(host);
+            openManageChildren(host, onOpenLearning: onOpenLearning);
             return;
           }
           Navigator.of(
@@ -117,7 +125,10 @@ class ParentDrawer extends StatelessWidget {
                     label: l10n.parentDrawerInsights,
                     onTap: () => run(
                       (host) => parentSingleChildOf(host) == null
-                          ? openManageChildren(host)
+                          ? openManageChildren(
+                              host,
+                              onOpenLearning: onOpenLearning,
+                            )
                           : openParentInsights(host),
                     ),
                   ),
@@ -162,7 +173,12 @@ class ParentDrawer extends StatelessWidget {
                     key: const Key('parent_drawer_children'),
                     icon: Icons.family_restroom_rounded,
                     label: l10n.parentManageChildren,
-                    onTap: () => run(openManageChildren),
+                    onTap: () => run(
+                      (host) => openManageChildren(
+                        host,
+                        onOpenLearning: onOpenLearning,
+                      ),
+                    ),
                   ),
                   _Item(
                     key: const Key('parent_drawer_settings'),

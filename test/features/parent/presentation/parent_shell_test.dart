@@ -223,6 +223,43 @@ void main() {
       });
     });
 
+    testWidgets(
+      'should switch to learning tab from drawer manage children detail',
+      (tester) async {
+        await GetIt.instance.reset();
+        await setUpScreenFixtures(itemCount: 1);
+        await mockNetworkImagesFor(() async {
+          stubUnread(0);
+          await pumpScreenFixture(tester, const ParentShell());
+
+          await tester.tap(find.byKey(const Key('parent_top_bar_menu')));
+          await _settle(tester);
+          await tester.tap(find.byKey(const Key('parent_drawer_children')));
+          await _settle(tester);
+          await tester.tap(find.byKey(const Key('child_card_child-0')));
+          await _settle(tester);
+          final learning = find.byKey(const Key('child_detail_learning'));
+          await tester.scrollUntilVisible(
+            learning,
+            200,
+            scrollable: find.byType(Scrollable).last,
+          );
+          await tester.tap(learning);
+          await _settle(tester);
+
+          // Về shell, tab Học tập đang chọn (không mở Phân tích)
+          expect(find.byType(ParentShell), findsOneWidget);
+          expect(
+            tester
+                .widget<NavigationBar>(find.byType(NavigationBar))
+                .selectedIndex,
+            ParentTab.learning.index,
+          );
+          await disposeScreenFixture(tester);
+        });
+      },
+    );
+
     testWidgets('should share picked child between home and schedule blocs', (
       tester,
     ) async {
