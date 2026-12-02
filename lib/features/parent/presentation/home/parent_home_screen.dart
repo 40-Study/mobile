@@ -151,12 +151,9 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
     final childId = alert.childId ?? s.selectedChildId;
     void push(WidgetBuilder builder) =>
         Navigator.of(context).push<void>(parentScopedRoute(context, builder));
-    void openOverdueList() => push(
-      (_) => ParentHomeworkScreen(
-        initialChildId: childId,
-        initialFilter: ParentHomeworkFilter.overdue,
-      ),
-    );
+    // Chưa preset bộ lọc: API filter của màn Bài tập đang đổi
+    void openOverdueList() =>
+        push((_) => ParentHomeworkScreen(initialChildId: childId));
 
     // List chưa tải đủ → mở danh sách bài quá hạn
     if (alert.partialNotice != null) return openOverdueList;
