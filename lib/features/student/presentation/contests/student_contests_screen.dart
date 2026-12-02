@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/contests/contest_list_cubit.dart';
 import 'package:study/features/student/data/contests/contest_models.dart';
 import 'package:study/features/student/data/contests/contest_repository.dart';
+import 'package:study/features/student/presentation/achievement/widgets/tone_chip.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -92,9 +93,17 @@ class StudentContestsScreen extends StatelessWidget {
     final list = RefreshIndicator(
       onRefresh: cubit.load,
       child: ListView.separated(
-        padding: AppSpacing.paddingLg,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.xs,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
         itemCount: state.items.length + (showMore ? 1 : 0),
-        separatorBuilder: (_, _) => AppSpacing.vGap12,
+        separatorBuilder: (context, _) => Divider(
+          height: 1,
+          color: Theme.of(context).colorScheme.outlineVariant,
+        ),
         itemBuilder: (context, i) {
           if (i == state.items.length) return _LoadMore(state: state);
           return ContestCard(
@@ -130,26 +139,31 @@ class _LoadMore extends StatelessWidget {
     if (state.loadingMore) {
       return const Center(child: CircularProgressIndicator());
     }
-    return Column(
-      children: [
-        if (failure != null)
-          Text(
-            ContestFormat.failure(l10n, failure),
-            textAlign: TextAlign.center,
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Column(
+        children: [
+          if (failure != null)
+            Text(
+              ContestFormat.failure(l10n, failure),
+              textAlign: TextAlign.center,
+            ),
+          OutlinedButton(
+            key: const Key('contest_load_more'),
+            onPressed: context.read<ContestListCubit>().loadMore,
+            child: Text(
+              failure != null
+                  ? l10n.tryAgainButton
+                  : l10n.studentContestLoadMore,
+            ),
           ),
-        TextButton(
-          key: const Key('contest_load_more'),
-          onPressed: context.read<ContestListCubit>().loadMore,
-          child: Text(
-            failure != null ? l10n.tryAgainButton : l10n.studentContestLoadMore,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-/// Thẻ cuộc thi trong danh sách.
+/// Cuộc thi trong danh sách: dòng phẳng (chip trạng thái + loại, thời gian).
 class ContestCard extends StatelessWidget {
   const ContestCard({super.key, required this.contest, required this.onTap});
 
@@ -161,59 +175,81 @@ class ContestCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: AppSpacing.paddingLg,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
+    final muted = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final (icon, tone) = contest.type == ContestType.coding
+        ? (Icons.computer_rounded, AchTone.neutral)
+        : switch (contest.phase) {
+            ContestPhase.active => (
+              Icons.emoji_events_rounded,
+              AchTone.warning,
+            ),
+            ContestPhase.upcoming => (Icons.event_rounded, AchTone.primary),
+            ContestPhase.finalized => (
+              Icons.emoji_events_rounded,
+              AchTone.warning,
+            ),
+            _ => (Icons.emoji_events_outlined, AchTone.neutral),
+          };
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ToneIcon(icon, tone: tone),
+            AppSpacing.hGap12,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ContestChip(
-                    label: ContestFormat.phase(l10n, contest.phase),
-                    highlight: contest.phase == ContestPhase.active,
+                  Text(
+                    contest.title,
+                    style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                   ),
-                  ContestChip(label: ContestFormat.type(l10n, contest.type)),
+                  AppSpacing.vGap4,
+                  Text(
+                    l10n.studentContestStartsAt(
+                      ContestFormat.dateTime(l10n, contest.startTime),
+                    ),
+                    style: muted,
+                  ),
+                  Text(
+                    l10n.studentContestEndsAt(
+                      ContestFormat.dateTime(l10n, contest.endTime),
+                    ),
+                    style: muted,
+                  ),
+                  Text(
+                    [
+                      if (contest.durationMinutes > 0)
+                        l10n.studentContestDuration(contest.durationMinutes),
+                      if (contest.type == ContestType.quiz &&
+                          contest.questionCount > 0)
+                        l10n.studentContestQuestionCount(contest.questionCount),
+                      _participants(l10n, contest),
+                    ].join(' · '),
+                    style: muted,
+                  ),
+                  AppSpacing.vGap8,
+                  Wrap(
+                    spacing: AppSpacing.xs + 2,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      ContestChip(
+                        label: ContestFormat.phase(l10n, contest.phase),
+                        highlight: contest.phase == ContestPhase.active,
+                      ),
+                      ContestChip(
+                        label: ContestFormat.type(l10n, contest.type),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-              AppSpacing.vGap8,
-              Text(
-                contest.title,
-                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              AppSpacing.vGap4,
-              Text(
-                l10n.studentContestStartsAt(
-                  ContestFormat.dateTime(l10n, contest.startTime),
-                ),
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-              Text(
-                l10n.studentContestEndsAt(
-                  ContestFormat.dateTime(l10n, contest.endTime),
-                ),
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-              AppSpacing.vGap4,
-              Text(
-                [
-                  if (contest.durationMinutes > 0)
-                    l10n.studentContestDuration(contest.durationMinutes),
-                  if (contest.type == ContestType.quiz &&
-                      contest.questionCount > 0)
-                    l10n.studentContestQuestionCount(contest.questionCount),
-                  _participants(l10n, contest),
-                ].join(' · '),
-                style: tt.bodySmall,
-              ),
-            ],
-          ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+          ],
         ),
       ),
     );

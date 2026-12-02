@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 import 'contest_format.dart';
 
@@ -24,33 +25,38 @@ class ContestErrorView extends StatelessWidget {
     final f = failure;
     final canRetry =
         onRetry != null && (f == null || !ContestFormat.isTerminal(f));
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
         padding: AppSpacing.paddingXl,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 48,
-              color: Theme.of(context).colorScheme.error,
+            ContestStateIcon(
+              icon: Icons.error_outline_rounded,
+              background: cs.errorContainer,
+              color: cs.onErrorContainer,
             ),
-            AppSpacing.vGap12,
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            AppSpacing.vGap16,
+            Text(title, textAlign: TextAlign.center, style: tt.titleLarge),
             if (f != null) ...[
               AppSpacing.vGap8,
-              Text(ContestFormat.failure(l10n, f), textAlign: TextAlign.center),
+              Text(
+                ContestFormat.failure(l10n, f),
+                textAlign: TextAlign.center,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
             ],
             if (canRetry) ...[
-              AppSpacing.vGap16,
-              FilledButton(
+              AppSpacing.vGap24,
+              AppButton(
                 key: const Key('contest_retry'),
+                label: l10n.tryAgainButton,
+                icon: Icons.refresh_rounded,
                 onPressed: onRetry,
-                child: Text(l10n.tryAgainButton),
+                expand: false,
+                variant: AppButtonVariant.secondary,
               ),
             ],
           ],
@@ -116,19 +122,66 @@ class ContestMessageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final lines = message.split('\n\n');
     return Center(
       child: SingleChildScrollView(
         padding: AppSpacing.paddingXl,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: cs.onSurfaceVariant),
-            AppSpacing.vGap12,
-            Text(message, textAlign: TextAlign.center),
-            if (action != null) ...[AppSpacing.vGap16, action!],
+            ContestStateIcon(
+              icon: icon,
+              background: cs.primaryContainer,
+              color: cs.onPrimaryContainer,
+            ),
+            AppSpacing.vGap16,
+            // Dòng đầu là tiêu đề, phần sau là mô tả
+            Text(
+              lines.first,
+              textAlign: TextAlign.center,
+              style: tt.titleLarge,
+            ),
+            for (final line in lines.skip(1)) ...[
+              AppSpacing.vGap8,
+              Text(
+                line,
+                textAlign: TextAlign.center,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ],
+            if (action != null) ...[AppSpacing.vGap24, action!],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Ô icon lớn cho trạng thái trống/lỗi.
+class ContestStateIcon extends StatelessWidget {
+  const ContestStateIcon({
+    super.key,
+    required this.icon,
+    required this.background,
+    required this.color,
+  });
+
+  final IconData icon;
+  final Color background;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 72,
+      height: 72,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      child: Icon(icon, size: 36, color: color),
     );
   }
 }
@@ -149,13 +202,18 @@ class ContestChip extends StatelessWidget {
         vertical: AppSpacing.xs / 2,
       ),
       decoration: BoxDecoration(
-        color: highlight ? cs.primaryContainer : cs.surfaceContainerHighest,
+        color: highlight
+            ? context.tokens.successContainer
+            : cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: highlight ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+          color: highlight
+              ? context.tokens.onSuccessContainer
+              : cs.onSurfaceVariant,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
