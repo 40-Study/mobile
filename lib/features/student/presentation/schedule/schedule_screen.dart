@@ -150,73 +150,36 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   Widget _buildHeader(BuildContext context, ScheduleState state) {
-    final l10n = AppLocalizations.of(context)!;
     return StudentTabHeader(
-      title: l10n.studentScheduleTitle,
-      bottom: state is ScheduleSuccess
-          ? _HeaderStrip(
-              stats: [
-                AppStat(
-                  value:
-                      '${state.currentMonth.month}/${state.currentMonth.year}',
-                  label: l10n.studentScheduleStripMonth,
-                ),
-                AppStat(
-                  value: '${state.eventDates.length}',
-                  label: l10n.studentScheduleStripEventDays,
-                ),
-                AppStat(
-                  value: '${state.selectedDateItems.length}',
-                  label: l10n.studentScheduleStripDayActivities,
-                ),
-              ],
-            )
-          : null,
+      title: AppLocalizations.of(context)!.studentScheduleTitle,
     );
   }
 
+  // Lối tắt dạng chip viền mảnh: Điểm / Chuyên cần / Hôm nay
   Widget _buildQuickLinks(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       children: [
-        Expanded(
-          child: AppButton(
-            label: l10n.studentGradesTitle,
-            icon: Icons.school_outlined,
-            variant: AppButtonVariant.secondary,
-            onPressed: () => _openGrades(context),
-          ),
+        _QuickChip(
+          icon: Icons.school_outlined,
+          label: l10n.studentGradesTitle,
+          onPressed: () => _openGrades(context),
         ),
-        AppSpacing.hGap8,
-        Expanded(
-          child: AppButton(
-            label: l10n.studentAttendanceTitle,
-            icon: Icons.fact_check_outlined,
-            variant: AppButtonVariant.secondary,
-            onPressed: () => _openAttendance(context),
-          ),
+        _QuickChip(
+          icon: Icons.fact_check_outlined,
+          label: l10n.studentAttendanceTitle,
+          onPressed: () => _openAttendance(context),
         ),
-        AppSpacing.hGap8,
-        SizedBox.square(
-          dimension: AppButton.height,
-          child: IconButton.filledTonal(
-            tooltip: l10n.studentScheduleTodayBadge,
-            style: IconButton.styleFrom(
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.button),
-              ),
-            ),
-            onPressed: () {
-              context.read<ScheduleBloc>().add(
-                ScheduleDateSelected(DateTime.now()),
-              );
-            },
-            icon: const Icon(Icons.today_rounded),
-          ),
+        _QuickChip(
+          icon: Icons.today_rounded,
+          label: l10n.studentScheduleTodayBadge,
+          onPressed: () {
+            context.read<ScheduleBloc>().add(
+              ScheduleDateSelected(DateTime.now()),
+            );
+          },
         ),
       ],
     );
@@ -393,34 +356,30 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 }
 
-/// Dải số liệu trong dải màu header: chữ/vạch theo màu trên dải.
-/// Không cuộn ngang để màn chỉ có một Scrollable.
-class _HeaderStrip extends StatelessWidget {
-  const _HeaderStrip({required this.stats});
+class _QuickChip extends StatelessWidget {
+  const _QuickChip({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
 
-  final List<AppStat> stats;
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final onBand = context.tokens.onRoleBand(AppRole.student, scheme);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Theme(
-        data: theme.copyWith(
-          colorScheme: scheme.copyWith(
-            onSurfaceVariant: onBand.withValues(alpha: 0.8),
-            outlineVariant: onBand.withValues(alpha: 0.24),
-          ),
-        ),
-        child: AppStatStrip(
-          stats: [
-            for (final stat in stats)
-              AppStat(value: stat.value, label: stat.label, color: onBand),
-          ],
-        ),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return ActionChip(
+      avatar: Icon(icon, size: AppIconSize.sm, color: cs.primary),
+      label: Text(label),
+      labelStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(color: cs.onSurface),
+      backgroundColor: cs.surfaceContainerLowest,
+      side: BorderSide(color: cs.outlineVariant),
+      shape: const StadiumBorder(),
+      onPressed: onPressed,
     );
   }
 }
