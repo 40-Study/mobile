@@ -1,15 +1,24 @@
 // IT: Retrofit thật + repository + bloc/cubit + màn Lịch; backend giả ở tầng HTTP.
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
+import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
+import 'package:study/features/parent/bloc/schedule/parent_timetable_cubit.dart';
+import 'package:study/features/parent/data/attendance/parent_attendance_api_client.dart';
+import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/data/parent_timetable_api_client.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekly_timetable_section.dart';
+import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
+import 'package:study/features/parent/repository/attendance/child_attendance_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
 import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
 import 'package:study/features/parent/repository/parent_schedule_timetable_repository_impl.dart';
@@ -70,14 +79,11 @@ void main() {
 
   tearDown(diContainer.reset);
 
-  Future<ParentScheduleBloc> pumpScreen(
+  Future<ParentScheduleBloc> pumpSchedule(
     WidgetTester tester, {
     Size size = const Size(390, 2400),
-    double textScale = 1,
-    Locale locale = const Locale('vi'),
-    ThemeMode themeMode = ThemeMode.light,
   }) async {
-    setViewport(tester, size, textScale: textScale);
+    setViewport(tester, size);
     final bloc = ParentScheduleBloc(
       ParentScheduleRepositoryImpl(
         apiClient: ParentHomeApiClient(fakeDio(backend)),
@@ -96,15 +102,138 @@ void main() {
           ],
           child: const ParentScheduleScreen(),
         ),
-        locale: locale,
-        themeMode: themeMode,
       ),
     );
     await tester.pumpAndSettle();
     return bloc;
   }
 
-  group('ParentScheduleScreen timetable IT', () {
+  // v6: thời khoá biểu chuyển sang Chi tiết lớp → test section độc lập
+  // (Retrofit thật + repository + cubit + widget).
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    Size size = const Size(390, 2400),
+    double textScale = 1,
+    Locale locale = const Locale('vi'),
+    ThemeMode themeMode = ThemeMode.light,
+  }) async {
+    setViewport(tester, size, textScale: textScale);
+    final children = [
+      FamilyScopeChild.sample(id: 'c1', name: 'An'),
+      FamilyScopeChild.sample(id: 'c2', name: 'Bình'),
+    ];
+    final cubit = ParentTimetableCubit(
+      diContainer<ParentScheduleTimetableRepository>(),
+    );
+    addTearDown(cubit.close);
+    unawaited(cubit.load(['c1', 'c2']));
+    await tester.pumpWidget(
+      studentApp(
+        BlocProvider.value(
+          value: cubit,
+          child: SingleChildScrollView(
+            child: ParentWeeklyTimetableSection(children: children),
+          ),
+        ),
+        locale: locale,
+        themeMode: themeMode,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  group('ParentWeeklyTimetableSection IT', () {
+    testWidgets('schedule tab should not show the fixed timetable (v6)', (
+      tester,
+    ) async {
+      await pumpSchedule(tester);
+
+      expect(find.text('Thời khoá biểu hằng tuần'), findsNothing);
+      expect(backend.callsTo('GET', _timetablePath), isEmpty);
+      expectNoRenderErrors(tester);
+    });
+
+    for (final width in [360.0, 390.0]) {
+      testWidgets(
+        'schedule tab should mark attendance and room once at ${width.toInt()}',
+        (tester) async {
+          final now = DateTime.now();
+          final day =
+              '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+              '${now.day.toString().padLeft(2, '0')}';
+          backend
+            ..reply(
+              'GET',
+              '/api/parent/children/:id/schedule',
+              200,
+              ok({
+                'weekly_schedule': <Object>[],
+                'upcoming_sessions': [
+                  {
+                    'id': 's-today',
+                    'class_name': 'Toán 9A',
+                    'date': '${day}T00:00:00Z',
+                    'start_time': '23:00:00',
+                    'end_time': '23:30:00',
+                    'room': 'Phòng 203',
+                  },
+                ],
+              }),
+            )
+            ..reply(
+              'GET',
+              '/api/parent/children/:id/attendance',
+              200,
+              ok({
+                'records': [
+                  {
+                    'id': 'a1',
+                    'class_id': 'k1',
+                    'class_name': 'Toán 9A',
+                    'session_number': 3,
+                    'date': '${day}T00:00:00Z',
+                    'status': 'absent',
+                    'late_minutes': 0,
+                  },
+                ],
+                'stats': {
+                  'total_sessions': 6,
+                  'present_count': 5,
+                  'absent_count': 1,
+                  'late_count': 0,
+                  'excused_count': 0,
+                  'attendance_rate': 83.33,
+                },
+                'total': 1,
+                'page': 1,
+                'page_size': 20,
+              }),
+            );
+          diContainer.registerLazySingleton<ChildAttendanceRepository>(
+            () => ChildAttendanceRepositoryImpl(
+              ParentAttendanceApiClient(fakeDio(backend)),
+            ),
+          );
+          final bloc = await pumpSchedule(tester, size: Size(width, 1600));
+          bloc.add(const ParentScheduleChildChanged('c1'));
+          await tester.pumpAndSettle();
+
+          // "Phòng 203" một lần chữ Phòng; không còn khối thời khoá biểu
+          expect(find.text('Phòng 203'), findsOneWidget);
+          expect(find.textContaining('Phòng Phòng'), findsNothing);
+          expect(find.text('Thời khoá biểu hằng tuần'), findsNothing);
+          // Dải tuần chấm theo điểm danh + chú thích
+          expect(find.text('Sắp học'), findsOneWidget);
+          expect(find.bySemanticsLabel(RegExp(r'Vắng$')), findsOneWidget);
+          expect(
+            find.textContaining('83%', findRichText: true),
+            findsOneWidget,
+          );
+          expectNoRenderErrors(tester);
+        },
+      );
+    }
+
     testWidgets('should show weekly timetable per child from /timetable', (
       tester,
     ) async {

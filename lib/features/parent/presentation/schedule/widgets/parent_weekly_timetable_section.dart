@@ -1,15 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
 import 'package:study/features/parent/bloc/schedule/parent_timetable_cubit.dart';
 import 'package:study/features/parent/bloc/schedule/parent_timetable_state.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/features/parent/data/models/parent_timetable_entry.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_room_label.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
+
+/// Con cần tải thời khoá biểu; bỏ con mẫu (dev) vì không có API thật.
+@visibleForTesting
+List<String> timetableChildIds(ParentScheduleState state) {
+  const sampleIds = {
+    ParentScheduleRepositoryImpl.studentMinhId,
+    ParentScheduleRepositoryImpl.studentLanId,
+  };
+  // List mẫu (dev) có cả Tùng => loại luôn, chỉ dùng TKB của con thật
+  final isSampleList = state.children.any((c) => sampleIds.contains(c.id));
+  final excluded = {
+    ...sampleIds,
+    if (isSampleList) ParentScheduleRepositoryImpl.studentTungId,
+  };
+  final ids = state.selectedChildId != null
+      ? [state.selectedChildId!]
+      : state.children.map((c) => c.id).toList();
+  return ids.where((id) => !excluded.contains(id)).toList();
+}
 
 /// "Thời khoá biểu hằng tuần": mỗi lớp một dòng phẳng `T2, T4 · 19:00–20:30`.
 class ParentWeeklyTimetableSection extends StatelessWidget {
@@ -24,21 +47,7 @@ class ParentWeeklyTimetableSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.xs,
-          ),
-          child: Semantics(
-            header: true,
-            child: Text(
-              l10n.parentP1TimetableTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-        ),
+        ParentSectionHeader(l10n.parentP1TimetableTitle),
         BlocBuilder<ParentTimetableCubit, ParentTimetableState>(
           builder: (context, state) => switch (state.status) {
             ParentTimetableStatus.initial ||
@@ -255,7 +264,7 @@ class _ClassRow extends StatelessWidget {
     final from = first.effectiveFrom;
     final until = first.effectiveUntil;
     final meta = [
-      if (first.room case final room?) l10n.parentP1TimetableRoom(room),
+      ?parentRoomLabel(l10n, first.room),
       ?first.teacherName,
       if (from != null && from.isAfter(today))
         l10n.parentP1TimetableFrom(dateFormat.format(from)),

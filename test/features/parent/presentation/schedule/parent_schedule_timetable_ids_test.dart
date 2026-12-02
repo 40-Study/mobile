@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
-import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekly_timetable_section.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
 
 void main() {
