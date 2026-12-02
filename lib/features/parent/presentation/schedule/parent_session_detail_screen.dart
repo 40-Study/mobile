@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/bloc/schedule/parent_session_actions_cubit.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
@@ -11,9 +12,11 @@ import 'package:study/features/parent/presentation/absence/child_absence_form_sc
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_room_label.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/session_detail_dialogs.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -194,10 +197,14 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
       return const [];
     }
     return [
-      _SectionTitle(l10n.parentSessionCommentTitle),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        child: Text(comment, style: Theme.of(context).textTheme.bodyMedium),
+      ParentSection(
+        title: l10n.parentSessionCommentTitle,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(comment, style: _bodyStyle(context)),
+          ),
+        ],
       ),
     ];
   }
@@ -221,20 +228,25 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
     ];
     if (rows.isEmpty && guidance == null) return const [];
     return [
-      _SectionTitle(l10n.parentSessionContentTitle),
+      ParentSectionHeader(l10n.parentSessionContentTitle),
       if (rows.isNotEmpty) AppRowGroup(surface: false, children: rows),
       if (guidance != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
+            kParentSectionHPadding,
+            6,
+            kParentSectionHPadding,
             0,
           ),
-          child: Text(guidance, style: Theme.of(context).textTheme.bodyMedium),
+          child: Text(guidance, style: _bodyStyle(context)),
         ),
     ];
   }
+
+  // .body: 13 / 1.55
+  static TextStyle? _bodyStyle(BuildContext context) => Theme.of(
+    context,
+  ).textTheme.bodyMedium?.copyWith(fontSize: 13, height: 1.55);
 
   Future<void> _openMaterial(SessionMaterial m) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -332,12 +344,13 @@ class _Header extends StatelessWidget {
         : s.subjectName;
     final eyebrow = detail.className ?? s.subjectName;
     final (label, tone) = _status(l10n, s.status, request);
+    // hd6: padding 14/18/6; lớp 12 mờ; tiêu đề Nunito 900 20/1.25
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
+        kParentSectionHPadding,
+        14,
+        kParentSectionHPadding,
+        6,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,10 +358,19 @@ class _Header extends StatelessWidget {
           if (eyebrow != title)
             Text(
               eyebrow,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
-          Text(title, style: tt.headlineSmall),
-          AppSpacing.vGap8,
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 6),
+            child: Text(
+              title,
+              style: tt.titleLarge?.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                height: 1.25,
+              ),
+            ),
+          ),
           ChildRecordsStatus(label: label, tone: tone),
         ],
       ),
@@ -416,34 +438,59 @@ class _InfoRows extends StatelessWidget {
     final note = detail.rescheduleReason?.trim();
     final quiz = detail.completedAnalysis;
     final quizScore = quiz?.quizScore;
-    return Column(
-      children: [
-        _Kv(label: l10n.parentSessionKvTime, value: time),
+    final room = s.roomOrPlatform?.trim() ?? '';
+    // Đang xem một con (thanh chọn con đã ghi tên) → bỏ dòng "Con"
+    final scope = context.read<ParentChildScopeCubit?>()?.state;
+    final showChild =
+        s.childName.trim().isNotEmpty && (scope == null || scope.isAllChildren);
+    final rows = <Widget>[
+      _Kv(label: l10n.parentSessionKvTime, value: time),
+      _Kv(
+        label: l10n.parentSessionKvRoom,
+        // "Phòng" đã ở nhãn → chỉ ghi mã phòng
+        value: room.isEmpty ? l10n.parentOnline : parentRoomValue(room),
+      ),
+      if (teacher.isNotEmpty)
         _Kv(
-          label: l10n.parentSessionKvRoom,
-          value: s.roomOrPlatform ?? l10n.parentOnline,
+          label: l10n.parentSessionKvTeacher,
+          value: teacher,
+          onTap: onTeacherTap,
         ),
-        if (teacher.isNotEmpty)
-          _Kv(
-            label: l10n.parentSessionKvTeacher,
-            value: teacher,
-            onTap: onTeacherTap,
-          ),
-        if (s.childName.trim().isNotEmpty)
-          _Kv(label: l10n.parentSessionKvChild, value: s.childName),
-        if (request != null)
-          _Kv(label: l10n.parentP2FormReasonLabel, value: request!.reason),
-        if (note != null &&
-            note.isNotEmpty &&
-            (s.status == ParentSessionStatus.rescheduled ||
-                s.status == ParentSessionStatus.cancelled))
-          _Kv(label: l10n.parentSessionKvNote, value: note),
-        if (detail.isCompleted && quizScore != null)
-          _Kv(
-            label: l10n.parentSessionKvQuiz,
-            value: '${_trim(quizScore)} / ${_trim(quiz!.maxQuizScore)}',
-          ),
-      ],
+      if (showChild) _Kv(label: l10n.parentSessionKvChild, value: s.childName),
+      if (request != null)
+        _Kv(label: l10n.parentP2FormReasonLabel, value: request!.reason),
+      if (note != null &&
+          note.isNotEmpty &&
+          (s.status == ParentSessionStatus.rescheduled ||
+              s.status == ParentSessionStatus.cancelled))
+        _Kv(label: l10n.parentSessionKvNote, value: note),
+      if (detail.isCompleted && quizScore != null)
+        _Kv(
+          label: l10n.parentSessionKvQuiz,
+          value: '${_trim(quizScore)} / ${_trim(quiz!.maxQuizScore)}',
+        ),
+    ];
+    // psec 10/18/4; kẻ giữa các dòng, dòng cuối không kẻ
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        kParentSectionHPadding,
+        10,
+        kParentSectionHPadding,
+        4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, row) in rows.indexed) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            row,
+          ],
+        ],
+      ),
     );
   }
 
@@ -451,7 +498,8 @@ class _InfoRows extends StatelessWidget {
       v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 }
 
-/// Cặp nhãn–giá trị phẳng; [onTap] biến giá trị thành link.
+/// Cặp nhãn–giá trị (kv): padding dọc 9, chữ 12.5; nhãn mờ trái, giá trị
+/// 700 căn phải; [onTap] biến giá trị thành link.
 class _Kv extends StatelessWidget {
   const _Kv({required this.label, required this.value, this.onTap});
 
@@ -463,67 +511,28 @@ class _Kv extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final base = tt.bodyMedium?.copyWith(fontSize: 12.5);
     final row = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm + 2,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 112,
-            child: Text(
-              label,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ),
+          Text(label, style: base?.copyWith(color: cs.onSurfaceVariant)),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               value,
-              style: tt.bodyMedium?.copyWith(
+              textAlign: TextAlign.end,
+              style: base?.copyWith(
                 color: onTap == null ? null : cs.primary,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ],
       ),
     );
-    final content = Column(
-      children: [
-        row,
-        Divider(
-          height: 1,
-          indent: AppSpacing.lg,
-          endIndent: AppSpacing.lg,
-          color: cs.outlineVariant,
-        ),
-      ],
-    );
-    if (onTap == null) return content;
-    return InkWell(onTap: onTap, child: content);
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.xs,
-      ),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-      ),
-    );
+    if (onTap == null) return row;
+    return InkWell(onTap: onTap, child: row);
   }
 }
