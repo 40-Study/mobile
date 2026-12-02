@@ -74,13 +74,13 @@ void main() {
         ),
       );
 
-      expect(find.text('Python cơ bản · An'), findsOneWidget);
+      expect(find.text('Python cơ bản'), findsOneWidget);
       expect(find.text('Cô Hoa'), findsOneWidget);
       expect(find.text('100%'), findsOneWidget);
       // Chưa có điểm => không hiện 0.0 như điểm thật
       expect(find.text('—'), findsOneWidget);
-      expect(find.textContaining('Đi muộn'), findsOneWidget);
-      expect(find.text('Đã học'), findsOneWidget);
+      // Buổi đã điểm danh → hiện điểm danh của con thay trạng thái buổi
+      expect(find.text('Đi muộn'), findsOneWidget);
       // Có instructor_id => nút nhắn giáo viên bật (mở chat 1-1)
       final message = find.widgetWithText(TextButton, 'Nhắn tin');
       expect(tester.widget<TextButton>(message).onPressed, isNotNull);

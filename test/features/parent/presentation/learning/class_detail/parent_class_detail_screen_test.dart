@@ -35,20 +35,18 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('should disable share and info actions', (tester) async {
+    testWidgets('should drop unavailable share and rules actions', (
+      tester,
+    ) async {
       await pump(tester);
 
-      for (final icon in [Icons.share_outlined, Icons.info_outline_rounded]) {
-        final button = find.widgetWithIcon(IconButton, icon);
-        expect(tester.widget<IconButton>(button).onPressed, isNull);
-        await tester.tap(button, warnIfMissed: false);
-      }
-      await tester.pumpAndSettle();
-
+      // Thiết kế mới bỏ hẳn "Chia sẻ lớp" / "Quy chế lớp" (chưa khả dụng)
+      expect(find.byIcon(Icons.share_outlined), findsNothing);
+      expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('should disable message teacher and lesson link', (
+    testWidgets('should disable message teacher for preview data', (
       tester,
     ) async {
       await pump(tester);
@@ -59,14 +57,9 @@ void main() {
       );
       expect(tester.widget<TextButton>(message).onPressed, isNull);
       await tester.tap(message, warnIfMissed: false);
-
-      final lessonLinks = find.text('Xem bài học (Chưa khả dụng)');
-      expect(lessonLinks, findsWidgets);
-      await tester.tap(lessonLinks.first, warnIfMissed: false);
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Mở hội thoại'), findsNothing);
-      expect(find.textContaining('Mở chi tiết'), findsNothing);
       expect(find.byType(SnackBar), findsNothing);
     });
   });
