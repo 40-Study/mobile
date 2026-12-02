@@ -43,7 +43,7 @@ Color insightToneColor(BuildContext context, InsightTone tone) {
   final cs = Theme.of(context).colorScheme;
   return switch (tone) {
     InsightTone.good => context.tokens.success,
-    InsightTone.warn => context.tokens.streak,
+    InsightTone.warn => context.tokens.warningText,
     InsightTone.bad => cs.error,
     InsightTone.neutral => cs.onSurface,
   };

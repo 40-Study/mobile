@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/schedule/parent_timetable_cubit.dart';
+import 'package:study/features/parent/bloc/schedule/parent_timetable_state.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
+import 'package:study/features/parent/data/models/parent_session_time.dart';
+import 'package:study/features/parent/data/models/parent_timetable_entry.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
@@ -10,6 +15,7 @@ import 'package:study/features/parent/presentation/widgets/parent_api_error_mess
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -23,6 +29,7 @@ class ParentClassDetailScreen extends StatefulWidget {
     this.childId,
     this.childName = 'Minh',
     this.repository,
+    this.timetableRepository,
   });
 
   // Rỗng = con chưa có lớp nào
@@ -30,6 +37,9 @@ class ParentClassDetailScreen extends StatefulWidget {
   final String? childId;
   final String childName;
   final ParentLearningRepository? repository;
+
+  /// Thời khoá biểu cố định của con, lọc theo lớp này
+  final ParentScheduleTimetableRepository? timetableRepository;
 
   @override
   State<ParentClassDetailScreen> createState() =>
@@ -40,11 +50,35 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
   ParentClassDetailModel? _detail;
   bool _isLoading = true;
   Object? _error;
+  ParentTimetableCubit? _timetable;
 
   @override
   void initState() {
     super.initState();
+    final repo =
+        widget.timetableRepository ??
+        (diContainer.isRegistered<ParentScheduleTimetableRepository>()
+            ? diContainer<ParentScheduleTimetableRepository>()
+            : null);
+    // Chưa đăng ký DI (test cũ) => chỉ dùng lịch tóm tắt của lớp
+    if (repo != null) _timetable = ParentTimetableCubit(repo);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _timetable?.close();
+    super.dispose();
+  }
+
+  void _loadTimetable(ParentClassDetailModel? detail) {
+    final cubit = _timetable;
+    final childId = (detail?.childId.isNotEmpty ?? false)
+        ? detail!.childId
+        : widget.childId;
+    if (cubit == null || detail == null || detail.isPreview) return;
+    if (childId == null || childId.isEmpty) return;
+    cubit.load([childId]);
   }
 
   Future<void> _load() async {
@@ -71,6 +105,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
         _detail = detail;
         _isLoading = false;
       });
+      _loadTimetable(detail);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -121,7 +156,7 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
         children: [
           if (detail.isPreview)
             LearningMutedLine(l10n.parentPreviewDataDefault),
-          _Header(detail: detail),
+          _header(detail),
           _TeacherRow(detail: detail),
           LearningSectionHeader(
             title: l10n.parentLearnSectionSessions,
@@ -138,6 +173,37 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
         ],
       ),
     );
+  }
+
+  Widget _header(ParentClassDetailModel detail) {
+    final cubit = _timetable;
+    if (cubit == null) return _Header(detail: detail);
+    return BlocBuilder<ParentTimetableCubit, ParentTimetableState>(
+      bloc: cubit,
+      builder: (context, state) => _Header(
+        detail: detail,
+        entries: state.status == ParentTimetableStatus.success
+            ? _classEntries(state, detail.className)
+            : const [],
+      ),
+    );
+  }
+
+  // Lọc TKB của con theo tên lớp (API timetable chưa trả classId)
+  static List<ParentTimetableEntry> _classEntries(
+    ParentTimetableState state,
+    String className,
+  ) {
+    final name = className.trim().toLowerCase();
+    if (name.isEmpty) return const [];
+    final today = ParentSessionTime.vnToday();
+    return [
+      for (final tt in state.timetables)
+        if (!tt.denied)
+          for (final e in tt.entries)
+            if (e.className.trim().toLowerCase() == name && e.isActiveOn(today))
+              e,
+    ];
   }
 
   void _openAttendance(BuildContext context, ParentClassDetailModel detail) {
@@ -159,16 +225,21 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
 
 /// Tên lớp to + lịch + 1 dải số liệu (buổi · chuyên cần · điểm TB).
 class _Header extends StatelessWidget {
-  const _Header({required this.detail});
+  const _Header({required this.detail, this.entries = const []});
 
   final ParentClassDetailModel detail;
+
+  /// Lịch cố định của lớp từ thời khoá biểu; rỗng → dùng tóm tắt của lớp
+  final List<ParentTimetableEntry> entries;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final schedule = detail.scheduleFixed.isNotEmpty
+    final schedule = entries.isNotEmpty
+        ? _timetableText(l10n, entries)
+        : detail.scheduleFixed.isNotEmpty
         ? localizeScheduleSummary(l10n, detail.scheduleFixed)
         : detail.semester;
     final average = detail.averageGrade;
@@ -218,6 +289,31 @@ class _Header extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // Cùng giờ gộp thành `T2, T4 · 19:00–20:30`, mỗi khung giờ 1 dòng + phòng
+  static String _timetableText(
+    AppLocalizations l10n,
+    List<ParentTimetableEntry> entries,
+  ) {
+    final slots = <String, List<int>>{};
+    final sorted = [...entries]..sort((a, b) => a.weekday - b.weekday);
+    for (final e in sorted) {
+      slots.putIfAbsent('${e.startTime}–${e.endTime}', () => []).add(e.weekday);
+    }
+    final room = entries
+        .map((e) => e.room?.trim() ?? '')
+        .firstWhere((r) => r.isNotEmpty, orElse: () => '');
+    return [
+      for (final s in slots.entries)
+        [
+          s.value.map((d) => parentWeekdayShort(l10n, d)).join(', '),
+          s.key,
+        ].join(' · '),
+      // BE có thể trả sẵn "Phòng 301" => không lặp chữ
+      if (room.isNotEmpty)
+        RegExp(r'^\d').hasMatch(room) ? l10n.parentP1TimetableRoom(room) : room,
+    ].join('\n');
   }
 
   static String _formatScore(double v) =>
@@ -315,9 +411,10 @@ class _LessonRow extends StatelessWidget {
           l10n.parentClassAttendancePresent,
           LearningTone.success,
         ),
+        // Vắng/muộn cam; đỏ chỉ cho quá hạn/lỗi
         ClassAttendanceStatus.absent => (
           l10n.parentClassAttendanceAbsent,
-          LearningTone.error,
+          LearningTone.warning,
         ),
         ClassAttendanceStatus.late => (
           l10n.parentClassAttendanceLate,
@@ -325,7 +422,7 @@ class _LessonRow extends StatelessWidget {
         ),
         ClassAttendanceStatus.excused => (
           l10n.parentClassAttendanceExcused,
-          LearningTone.warning,
+          LearningTone.info,
         ),
       };
     }
@@ -349,7 +446,7 @@ class _LessonRow extends StatelessWidget {
       ),
       ClassLessonStatus.cancelled => (
         label ?? l10n.parentClassSessionCancelled,
-        LearningTone.error,
+        LearningTone.neutral,
       ),
     };
   }

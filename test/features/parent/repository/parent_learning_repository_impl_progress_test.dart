@@ -390,8 +390,11 @@ void main() {
         expect(hub.activeClassCount, 1);
         expect(hub.activeClassNames, ['Lớp A']);
         expect(hub.classes.single.instructorId, 'gv-1');
-        expect(hub.pendingHomeworkCount, 3);
+        // Chưa nộp = not_started + overdue; in_progress tách sang chờ chấm
+        expect(hub.pendingHomeworkCount, 5);
         expect(hub.overdueHomeworkCount, 4);
+        expect(hub.awaitingReviewHomeworkCount, 2);
+        expect(hub.courses.map((c) => c.progress), [0.3, 0.7]);
         // TB progress_percent (30+70)/2, không phải completed/enrolled
         expect(hub.courseProgressPercent, closeTo(0.5, 1e-9));
         verifyNever(() => api.getOverview(any()));

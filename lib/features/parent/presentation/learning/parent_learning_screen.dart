@@ -12,8 +12,8 @@ import 'package:study/features/parent/presentation/learning/homework/parent_home
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
-import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -95,30 +95,55 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
     );
   }
 
+  // Dòng trong ParentSection: lề ngang do khối lo
+  static const _rowPadding = EdgeInsets.symmetric(vertical: AppSpacing.md);
+
   List<Widget> _sections(BuildContext context, ParentLearningHubData data) {
     final l10n = AppLocalizations.of(context)!;
     final hasClass = data.activeClassCount > 0 || data.classes.isNotEmpty;
-    final progress = data.courseProgressPercent;
+    final hasCourses = data.courses.isNotEmpty;
+    final hasReview = data.awaitingReviewHomeworkCount > 0;
+    // Mục không có dữ liệu → ẩn cả tiêu đề
+    final hasInsights = data.newInsightsCount > 0 || hasClass || hasCourses;
+    final topic = data.recommendedTopic?.trim();
     return [
       if (hasClass) ...[
-        LearningSectionHeader(title: l10n.parentLearnSectionClasses),
-        ..._classRows(context, data),
-        LearningSectionHeader(title: l10n.parentLearnSectionHomework),
-        _HomeworkRow(data: data, onTap: () => _openHomework(context, data)),
-        LearningSectionHeader(title: l10n.parentLearnSectionCourses),
-        AppListRow(
-          key: const Key('parent_learning_courses'),
-          title: l10n.parentCourseProgressLabel,
-          subtitle: progress == null
-              ? l10n.parentLearningNoCourseProgress
-              : null,
-          trailing: progress == null
-              ? null
-              : SizedBox(
-                  width: 140,
-                  child: LearningProgressLine(value: progress),
+        ParentSection(
+          title: l10n.parentLearnSectionClasses,
+          children: _classRows(context, data),
+        ),
+        ParentSection(
+          title: l10n.parentLearnSectionHomework,
+          children: [
+            _HomeworkRow(
+              key: const Key('parent_learning_homework'),
+              title: data.pendingHomeworkCount > 0
+                  ? l10n.parentLearnHomeworkNotSubmitted(
+                      data.pendingHomeworkCount,
+                    )
+                  : l10n.parentLearningNoPendingHomework,
+              status: data.overdueHomeworkCount > 0
+                  ? LearningStatusText(
+                      label: l10n.parentLearnHomeworkOverdue(
+                        data.overdueHomeworkCount,
+                      ),
+                      tone: LearningTone.error,
+                    )
+                  : null,
+              onTap: () => _openHomework(context, data),
+            ),
+            if (hasReview) ...[
+              const Divider(height: 1, thickness: 0.5),
+              _HomeworkRow(
+                key: const Key('parent_learning_homework_review'),
+                title: l10n.parentLearnHomeworkAwaitingReview(
+                  data.awaitingReviewHomeworkCount,
                 ),
-          onTap: () => _openProgress(context, data),
+                subtitle: l10n.parentLearnHomeworkAwaitingReviewHint,
+                onTap: () => _openHomework(context, data),
+              ),
+            ],
+          ],
         ),
       ] else
         Padding(
@@ -130,30 +155,53 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
             onAction: () => _openRecommended(context, data),
           ),
         ),
-      LearningSectionHeader(title: l10n.parentLearnSectionInsights),
-      AppListRow(
-        key: const Key('parent_learning_insights'),
-        title: l10n.parentDrawerInsights,
-        subtitle: data.newInsightsCount > 0
-            ? l10n.parentLearningNewInsights(data.newInsightsCount)
-            : null,
-        onTap: () => openParentInsights(context),
-      ),
-      _InsightShortcuts(
-        onOpen: (tab) => openParentInsights(context, initialTab: tab),
-      ),
-      if (hasClass) ...[
-        LearningSectionHeader(
+      // Tiến độ theo từng khoá, không thanh gộp
+      if (hasCourses)
+        ParentSection(
+          title: l10n.parentLearnSectionCourses,
+          children: [
+            for (final (i, c) in data.courses.indexed) ...[
+              if (i > 0) const Divider(height: 1, thickness: 0.5),
+              _CourseRow(
+                key: Key('parent_learning_course_${c.id}'),
+                course: c,
+                onTap: () => _openProgress(context, data),
+              ),
+            ],
+          ],
+        ),
+      if (hasInsights)
+        ParentSection(
+          title: l10n.parentLearnSectionInsights,
+          children: [
+            AppListRow(
+              key: const Key('parent_learning_insights'),
+              padding: _rowPadding,
+              title: l10n.parentDrawerInsights,
+              subtitle: data.newInsightsCount > 0
+                  ? l10n.parentLearningNewInsights(data.newInsightsCount)
+                  : null,
+              onTap: () => openParentInsights(context),
+            ),
+            _InsightShortcuts(
+              onOpen: (tab) => openParentInsights(context, initialTab: tab),
+            ),
+          ],
+        ),
+      if (hasClass && topic != null && topic.isNotEmpty)
+        ParentSection(
           title: l10n.parentLearnSectionSuggestions,
           actionLabel: l10n.parentLearnSeeMore,
           onAction: () => _openRecommended(context, data),
+          children: [
+            AppListRow(
+              key: const Key('parent_learning_suggestion'),
+              padding: _rowPadding,
+              title: topic,
+              onTap: () => _openRecommended(context, data),
+            ),
+          ],
         ),
-        AppListRow(
-          key: const Key('parent_learning_suggestion'),
-          title: data.recommendedTopic ?? l10n.parentLearningNoSuggestedTopic,
-          onTap: () => _openRecommended(context, data),
-        ),
-      ],
     ];
   }
 
@@ -163,6 +211,7 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
       // Hub chưa có list lớp chi tiết → 1 dòng tên lớp gộp
       return [
         AppListRow(
+          padding: _rowPadding,
           title: data.activeClassNames.isEmpty
               ? l10n.parentLearningClassCount(data.activeClassCount)
               : data.activeClassNames.join(', '),
@@ -172,14 +221,12 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
     }
     return [
       for (final (i, c) in data.classes.indexed) ...[
-        if (i > 0) const LearningRowDivider(),
+        if (i > 0) const Divider(height: 1, thickness: 0.5),
         AppListRow(
+          padding: _rowPadding,
           title: c.name.isEmpty ? l10n.parentClassDefaultName : c.name,
-          subtitle: [
-            if ((c.teacherName ?? '').isNotEmpty) c.teacherName!,
-            if ((c.scheduleSummary ?? '').isNotEmpty)
-              localizeScheduleSummary(l10n, c.scheduleSummary!),
-          ].join(' · '),
+          // Lịch cố định nằm ở Chi tiết lớp; dòng này chỉ giữ giáo viên
+          subtitle: c.teacherName,
           onTap: () => _openClass(context, data, c.id),
         ),
       ],
@@ -225,52 +272,84 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
       );
 }
 
-/// Một dòng tóm tắt bài tập: số bài cần nộp + số bài sắp/đã quá hạn.
+/// Dòng bài tập: tiêu đề đậm + dòng phụ (trạng thái chấm màu hoặc chữ mờ).
 class _HomeworkRow extends StatelessWidget {
-  const _HomeworkRow({required this.data, required this.onTap});
+  const _HomeworkRow({
+    super.key,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.status,
+  });
 
-  final ParentLearningHubData data;
+  final String title;
+  final String? subtitle;
+  final Widget? status;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final pending = data.pendingHomeworkCount;
-    final overdue = data.overdueHomeworkCount;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return InkWell(
-      key: const Key('parent_learning_homework'),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: tt.titleSmall),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    if (status != null) ...[const SizedBox(height: 2), status!],
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Một khoá: tên + thanh tiến độ mảnh của riêng khoá đó.
+class _CourseRow extends StatelessWidget {
+  const _CourseRow({super.key, required this.course, required this.onTap});
+
+  final ParentLearningHubCourse course;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    pending > 0
-                        ? l10n.parentLearnHomeworkToSubmit(pending)
-                        : l10n.parentLearningNoPendingHomework,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  if (overdue > 0) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    LearningStatusText(
-                      label: l10n.parentLearnHomeworkOverdue(overdue),
-                      tone: LearningTone.error,
-                    ),
-                  ],
-                ],
-              ),
+            Text(
+              course.name,
+              style: Theme.of(context).textTheme.titleSmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+            const SizedBox(height: AppSpacing.sm),
+            LearningProgressLine(value: course.progress),
           ],
         ),
       ),
@@ -293,8 +372,9 @@ class _InsightShortcuts extends StatelessWidget {
       (ParentInsightsTab.scores, l10n.parentLearnTabScores),
       (ParentInsightsTab.time, l10n.parentLearnTabTime),
     ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+    // Bù padding của TextButton để chữ thẳng mép khối
+    return Transform.translate(
+      offset: const Offset(-AppSpacing.sm, 0),
       child: Wrap(
         children: [
           for (final (tab, label) in items)

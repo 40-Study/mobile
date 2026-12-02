@@ -272,14 +272,14 @@ class _CourseHeader extends StatelessWidget {
                 Icon(
                   Icons.schedule_rounded,
                   size: 18,
-                  color: context.tokens.streak,
+                  color: context.tokens.warningText,
                 ),
                 AppSpacing.hGap8,
                 Expanded(
                   child: Text(
                     l10n.parentCoursePendingOrder(childName),
                     style: tt.bodyMedium?.copyWith(
-                      color: context.tokens.streak,
+                      color: context.tokens.warningText,
                     ),
                   ),
                 ),

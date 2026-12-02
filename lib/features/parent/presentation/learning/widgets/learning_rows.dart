@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/theme/theme.dart';
 
 /// Tông màu chữ trạng thái (chỉ tô chữ + chấm, không tô nền).
+/// warning = cam (chờ/vắng/muộn), error = đỏ chỉ cho quá hạn/lỗi.
 enum LearningTone { success, warning, info, neutral, error }
 
 Color learningToneColor(BuildContext context, LearningTone tone) {
@@ -9,14 +11,14 @@ Color learningToneColor(BuildContext context, LearningTone tone) {
   final tokens = context.tokens;
   return switch (tone) {
     LearningTone.success => tokens.success,
-    LearningTone.warning => tokens.streak,
+    LearningTone.warning => tokens.warningText,
     LearningTone.info => cs.primary,
     LearningTone.neutral => cs.onSurfaceVariant,
     LearningTone.error => cs.error,
   };
 }
 
-/// Tiêu đề section phẳng kèm action phụ bên phải.
+/// Tiêu đề section phẳng kèm action phụ bên phải (theo [ParentSectionHeader]).
 class LearningSectionHeader extends StatelessWidget {
   const LearningSectionHeader({
     super.key,
@@ -30,34 +32,8 @@ class LearningSectionHeader extends StatelessWidget {
   final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-          if (actionLabel != null && onAction != null)
-            Flexible(
-              child: TextButton(onPressed: onAction, child: Text(actionLabel!)),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ParentSectionHeader(title, actionLabel: actionLabel, onAction: onAction);
 }
 
 /// Vạch mảnh giữa các dòng phẳng.
@@ -89,6 +65,8 @@ class LearningStatusText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = learningToneColor(context, tone);
+    // Chấm cam dùng tokens.warning, chữ dùng warningText
+    final dot = tone == LearningTone.warning ? context.tokens.warning : color;
     final base = style ?? Theme.of(context).textTheme.labelMedium;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -97,7 +75,7 @@ class LearningStatusText extends StatelessWidget {
           child: Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
           ),
         ),
         const SizedBox(width: AppSpacing.xs + 2),

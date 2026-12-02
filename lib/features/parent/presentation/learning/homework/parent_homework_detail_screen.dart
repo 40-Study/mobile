@@ -242,8 +242,9 @@ class _ParentHomeworkDetailScreenState
   }
 
   static LearningTone _tone(ParentHomeworkStatus status) => switch (status) {
-    ParentHomeworkStatus.overdue ||
-    ParentHomeworkStatus.urgent => LearningTone.error,
+    // Đỏ chỉ quá hạn; sắp hạn cam
+    ParentHomeworkStatus.overdue => LearningTone.error,
+    ParentHomeworkStatus.urgent => LearningTone.warning,
     ParentHomeworkStatus.completed ||
     ParentHomeworkStatus.graded => LearningTone.success,
     ParentHomeworkStatus.inProgress ||
