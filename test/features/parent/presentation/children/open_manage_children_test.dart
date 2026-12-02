@@ -185,6 +185,9 @@ void main() {
       // Server sau unlink chỉ còn Bình
       when(() => auth.getChildren()).thenAnswer((_) async => [_binh]);
       serverChildren = [FamilyScopeChild.fromUserModel(_binh)];
+      // Huỷ liên kết nằm ở Chi tiết con
+      await tester.tap(find.byKey(const Key('child_card_c1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('unlink_child_c1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('unlink_child_confirm')));
@@ -250,15 +253,18 @@ void main() {
       when(() => api.unlinkChild('c1')).thenAnswer((_) => pending.future);
       await pumpHost(tester);
 
+      // Huỷ liên kết nằm ở Chi tiết con
+      await tester.tap(find.byKey(const Key('child_card_c1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('unlink_child_c1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('unlink_child_confirm')));
       await tester.pump();
 
-      // Back khi DELETE đang chờ → route vẫn mở
+      // Back khi DELETE đang chờ → Chi tiết con vẫn mở
       await tester.tap(find.byType(BackButton));
       await tester.pump();
-      expect(find.text('Quản lý con'), findsOneWidget);
+      expect(find.byKey(const Key('unlink_child_c1')), findsOneWidget);
 
       when(() => auth.getChildren()).thenAnswer((_) async => [_binh]);
       serverChildren = [FamilyScopeChild.fromUserModel(_binh)];
@@ -328,6 +334,9 @@ void main() {
 
       when(() => auth.getChildren()).thenAnswer((_) async => [_binh]);
       serverChildren = [FamilyScopeChild.fromUserModel(_binh)];
+      // Huỷ liên kết nằm ở Chi tiết con
+      await tester.tap(find.byKey(const Key('child_card_c1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('unlink_child_c1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('unlink_child_confirm')));
@@ -342,7 +351,8 @@ void main() {
           childId: 'c2',
           date: any(named: 'date'),
         ),
-      ).called(1);
+        // Lịch tải cả ngày chọn lẫn phần còn lại của tuần
+      ).called(greaterThanOrEqualTo(1));
       expect(learning.state.children.map((c) => c.id), ['c2']);
       expect(learning.state.selectedChildId, 'c2');
       expect(learning.state.hubData?.childId, 'c2');

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/parent/bloc/parent_invitations/parent_invitations_cubit.dart';
 import 'package:study/features/parent/data/models/parent_invitation_model.dart';
+import 'package:study/features/parent/presentation/children/widgets/parent_flat_section.dart';
 import 'package:study/features/student/presentation/family/family_link_failure_message.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/widgets/cached_avatar.dart';
 
 /// Lời mời con gửi phụ huynh (chấp nhận / từ chối); rỗng → ẩn.
 /// Cần [ParentInvitationsCubit] ở trên cây.
@@ -54,45 +54,27 @@ class PendingInvitationsSection extends StatelessWidget {
           );
         }
         if (state.invitations.isEmpty) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.parentP5InvitationsTitle,
-                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
+        return ParentFlatSection(
+          title: l10n.parentP5InvitationsTitle,
+          children: [
+            for (final inv in state.invitations)
+              _InvitationRow(
+                invitation: inv,
+                now: (now ?? DateTime.now)(),
+                respondingAccept: state.respondingId == inv.id
+                    ? state.respondingAccept
+                    : null,
+                enabled: !state.isBusy,
               ),
-              AppSpacing.vGap12,
-              for (final inv in state.invitations) ...[
-                _InvitationCard(
-                  invitation: inv,
-                  now: (now ?? DateTime.now)(),
-                  respondingAccept: state.respondingId == inv.id
-                      ? state.respondingAccept
-                      : null,
-                  enabled: !state.isBusy,
-                ),
-                AppSpacing.vGap12,
-              ],
-            ],
-          ),
+          ],
         );
       },
     );
   }
 }
 
-class _InvitationCard extends StatelessWidget {
-  const _InvitationCard({
+class _InvitationRow extends StatelessWidget {
+  const _InvitationRow({
     required this.invitation,
     required this.now,
     required this.respondingAccept,
@@ -115,13 +97,11 @@ class _InvitationCard extends StatelessWidget {
     final expiry = _expiryText(l10n);
     final message = invitation.message;
 
-    return Container(
+    return Padding(
       key: Key('parent_invitation_${invitation.id}'),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: AppRadius.borderLg,
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,23 +109,13 @@ class _InvitationCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CachedAvatar(
-                url: invitation.studentAvatarUrl,
-                radius: 24,
-                backgroundColor: cs.primaryContainer,
-                name: name,
-              ),
+              ParentRowAvatar(name: name, url: invitation.studentAvatarUrl),
               AppSpacing.hGap12,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      name,
-                      style: tt.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(name, style: tt.titleSmall),
                     Text(
                       l10n.parentP5InvitationInvitesYou(
                         familyLinkRelationshipText(
@@ -156,43 +126,33 @@ class _InvitationCard extends StatelessWidget {
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     if (expiry != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          expiry.text,
-                          style: tt.labelSmall?.copyWith(
-                            color: expiry.urgent
-                                ? cs.error
-                                : cs.onSurfaceVariant,
-                          ),
+                      Text(
+                        expiry.text,
+                        style: tt.labelSmall?.copyWith(
+                          color: expiry.urgent ? cs.error : cs.onSurfaceVariant,
                         ),
                       ),
+                    if (message != null) ...[
+                      AppSpacing.vGap4,
+                      Text(
+                        '"$message"',
+                        style: tt.bodySmall?.copyWith(
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
             ],
           ),
-          if (message != null) ...[
-            AppSpacing.vGap12,
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: AppRadius.borderMd,
-              ),
-              child: Text(
-                '"$message"',
-                style: tt.bodySmall?.copyWith(fontStyle: FontStyle.italic),
-              ),
-            ),
-          ],
-          AppSpacing.vGap12,
+          AppSpacing.vGap8,
           Wrap(
-            spacing: AppSpacing.md,
+            spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             alignment: WrapAlignment.end,
             children: [
-              OutlinedButton(
+              TextButton(
                 key: Key('parent_invitation_reject_${invitation.id}'),
                 onPressed: enabled ? () => _confirmReject(context, name) : null,
                 child: respondingAccept == false

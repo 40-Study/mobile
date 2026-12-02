@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
@@ -59,10 +60,16 @@ void main() {
     late FakeBackend backend;
     late _Auth auth;
     late ParentInvitationRepository invitations;
+    late _LinkRepo linkRepo;
 
     setUp(() {
       backend = FakeBackend();
       auth = _Auth();
+      // Quản lý con tải thêm yêu cầu đã gửi (mục Đang chờ)
+      linkRepo = _LinkRepo();
+      when(
+        linkRepo.getSentRequests,
+      ).thenAnswer((_) async => const Result.success([]));
       invitations = ParentInvitationRepositoryImpl(
         ParentInvitationApiClient(fakeDio(backend)),
       );
@@ -82,7 +89,7 @@ void main() {
       value: auth,
       child: studentApp(
         ManageChildrenScreen(
-          linkRepository: _LinkRepo(),
+          linkRepository: linkRepo,
           invitationRepository: invitations,
         ),
         locale: locale,

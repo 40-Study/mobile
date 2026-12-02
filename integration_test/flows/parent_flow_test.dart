@@ -90,7 +90,7 @@ Future<FlowApp> _login(WidgetTester tester) async {
 
 Future<void> _openChildren(FlowApp app) async {
   await app.tapKey('parent_nav_profile');
-  await app.scrollTap(find.text(vi.parentManageChildren));
+  await app.scrollTap(app.key('parent_account_manage_children'));
   await app.waitFor(find.byType(ManageChildrenScreen));
 }
 
@@ -115,7 +115,7 @@ void main() {
       await _openChildren(app);
       await app.tapKey('child_card_c1');
       await app.waitFor(find.byType(ChildDetailScreen));
-      await app.scrollTap(find.text(vi.parentP2AbsenceTitle));
+      await app.scrollTap(app.key('child_detail_absence'));
       await app.waitFor(find.byType(ChildAbsenceScreen));
       await app.tapKey('absence_create');
       await app.waitFor(find.byType(ChildAbsenceFormScreen));
@@ -184,13 +184,16 @@ void main() {
       final app = await _login(tester);
       app.backend.reply('DELETE', '/api/family/children/:id', 200, ok(null));
       await _openChildren(app);
-      await app.tapKey('unlink_child_c1');
+      // Huỷ liên kết nằm ở Chi tiết con
+      await app.tapKey('child_card_c1');
+      await app.waitFor(find.byType(ChildDetailScreen));
+      await app.scrollTap(app.key('unlink_child_c1'));
       await app.tap(find.text(vi.parentNo));
       expect(
         app.backend.callsTo('DELETE', '/api/family/children/:id'),
         isEmpty,
       );
-      await app.tapKey('unlink_child_c1');
+      await app.scrollTap(app.key('unlink_child_c1'));
       await app.tapKey('unlink_child_confirm');
       expect(
         app.backend
