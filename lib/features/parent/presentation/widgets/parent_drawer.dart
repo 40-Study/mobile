@@ -7,7 +7,7 @@ import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
-import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/payment/history/payment_history_screen.dart';
@@ -115,9 +115,10 @@ class ParentDrawer extends StatelessWidget {
                     key: const Key('parent_drawer_insights'),
                     icon: Icons.insights_outlined,
                     label: l10n.parentDrawerInsights,
-                    // Đợt 2 đổi sang ParentInsightsScreen
-                    onTap: () => openChildScreen(
-                      (c) => FamilyInsightsInboxScreen(initialChildId: c.id),
+                    onTap: () => run(
+                      (host) => parentSingleChildOf(host) == null
+                          ? openManageChildren(host)
+                          : openParentInsights(host),
                     ),
                   ),
                   _GroupTitle(l10n.parentDrawerGroupContact),

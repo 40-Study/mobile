@@ -47,10 +47,9 @@ import 'package:study/features/parent/presentation/children/add_child_screen.dar
 import 'package:study/features/parent/presentation/children/child_detail_screen.dart';
 import 'package:study/features/parent/presentation/children/manage_children_screen.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
-import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 import 'package:study/features/parent/presentation/learning/parent_learning_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/parent_shell.dart';
@@ -528,11 +527,9 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ParentProfileScreen(),
   const ParentClassDetailScreen(),
   const ParentCourseDetailScreen(courseId: 'course', childName: 'Minh'),
-  const ParentLearningInsightsScreen(childId: 'child', childName: 'Minh'),
   const ParentRecommendedCoursesScreen(childId: 'child', childName: 'Minh'),
   const ParentSearchScreen(),
   ParentSessionDetailScreen(session: _parentSession),
-  const FamilyInsightsInboxScreen(),
   const ManageChildrenScreen(),
   const AddChildScreen(),
   const ChildDetailScreen(child: _user),
@@ -798,6 +795,16 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
   when(
     () => parentLearning.getLearningInsights(any()),
   ).thenAnswer((_) async => null);
+  when(
+    () => parentLearning.getChildInsights(any(), period: any(named: 'period')),
+  ).thenAnswer(
+    (_) async => const ParentChildInsightsModel(
+      childId: 'child',
+      period: 'week',
+      submittedCount: 3,
+      notes: ['Có 1 bài quá hạn.'],
+    ),
+  );
   when(parentLearning.getChildren).thenAnswer((_) async => []);
   when(parentLearning.getAllLearningHubData).thenAnswer((_) async => {});
   when(
@@ -837,6 +844,7 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     ..registerSingleton<FamilyInsightsRepository>(familyInsights)
     ..registerSingleton<ParentHomeRepository>(parentHome)
     ..registerSingleton<ParentScheduleRepository>(parentSchedule);
+  registerParentRecordsCubits(di);
   final wishlist = _FakeWishlistRepository();
   di
     ..registerSingleton<WishlistRepository>(wishlist)
@@ -1065,9 +1073,8 @@ const variableDataScreens = <String>{
   'ManageChildrenScreen',
   'ParentClassDetailScreen',
   'ParentCourseDetailScreen',
-  'ParentLearningInsightsScreen',
+  'ParentInsightsScreen',
   'ParentRecommendedCoursesScreen',
-  'FamilyInsightsInboxScreen',
   'SecurityScreen',
   'StudentShell',
   'HomeScreen',

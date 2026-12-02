@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/features/parent/presentation/insights/tabs/insights_scores_tab.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 
@@ -128,7 +128,7 @@ void main() {
     });
   });
 
-  group('ParentLearningInsightsScreen', () {
+  group('InsightsScoresTab', () {
     testWidgets('should render real metrics and reload on period change', (
       tester,
     ) async {
@@ -146,16 +146,14 @@ void main() {
 
       await _pump(
         tester,
-        ParentLearningInsightsScreen(
-          childId: _child,
-          childName: 'An',
-          repository: repo(),
+        Scaffold(
+          body: InsightsScoresTab(childId: _child, repository: repo()),
         ),
       );
 
       expect(adapter.requests.single.path, '$_base/insights');
       expect(adapter.requests.single.queryParameters['period'], 'week');
-      expect(find.text('72.5%'), findsOneWidget);
+      expect(find.text('72,5%'), findsOneWidget);
       expect(find.text('Kỳ trước: 85%'), findsOneWidget);
       expect(
         find.text('Có 2 bài tập đã quá hạn mà con chưa nộp.'),
@@ -163,6 +161,9 @@ void main() {
       );
       expect(find.textContaining('Chưa có'), findsNothing);
       expect(find.textContaining('DỮ LIỆU DEMO'), findsNothing);
+      // Không có nút chia sẻ/PDF/đặt lịch giả
+      expect(find.textContaining('Chưa khả dụng'), findsNothing);
+      expect(find.byIcon(Icons.share_outlined), findsNothing);
 
       await tester.tap(find.text('4 tuần gần nhất'));
       await tester.pumpAndSettle();
@@ -206,6 +207,9 @@ void main() {
       expect(find.textContaining('10 bài học'), findsOneWidget);
       expect(find.textContaining('Phù hợp'), findsNothing);
       expect(find.textContaining('DỮ LIỆU DEMO'), findsNothing);
+      // Không có nút chia sẻ/PDF/đặt lịch giả
+      expect(find.textContaining('Chưa khả dụng'), findsNothing);
+      expect(find.byIcon(Icons.share_outlined), findsNothing);
     });
   });
 

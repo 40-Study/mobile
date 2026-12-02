@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
-import 'package:study/features/parent/presentation/ai_report/open_child_ai_report.dart';
-import 'package:study/features/parent/presentation/analytics/open_child_analytics.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/children/widgets/widgets.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -74,9 +73,8 @@ class ChildDetailScreen extends StatelessWidget {
 
   void _navigateToEdit(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.parentEditComingSoon)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.parentEditComingSoon)));
   }
 }
 
@@ -120,15 +118,22 @@ List<ChildDetailEntry> childDetailEntries(
       icon: Icons.insights_outlined,
       title: l10n.parentP3AnalyticsTitle,
       subtitle: l10n.parentP3AnalyticsEntrySubtitle,
-      onTap: () =>
-          openChildAnalytics(context, child.id, childName: child.fullName),
+      onTap: () => openParentInsights(
+        context,
+        initialTab: ParentInsightsTab.time,
+        childId: child.id,
+        childName: child.fullName,
+      ),
     ),
     ChildDetailEntry(
       icon: Icons.summarize_outlined,
       title: l10n.parentP3AiReportTitle,
       subtitle: l10n.parentP3AiReportEntrySubtitle,
-      onTap: () =>
-          openChildAiReport(context, child.id, childName: child.fullName),
+      onTap: () => openParentInsights(
+        context,
+        childId: child.id,
+        childName: child.fullName,
+      ),
     ),
     ChildDetailEntry(
       icon: Icons.chat_bubble_outline,

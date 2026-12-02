@@ -12,8 +12,9 @@ import 'package:study/features/parent/bloc/insights_inbox/family_insights_inbox_
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/models/models.dart';
-import 'package:study/features/parent/presentation/insights_inbox/widgets/insight_card_item.dart';
-import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
+import 'package:study/features/parent/presentation/insights/parent_insights_screen.dart';
+import 'package:study/features/parent/presentation/insights/tabs/insights_weekly_tab.dart';
 import 'package:study/features/parent/repository/family_insights_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 
@@ -74,7 +75,7 @@ const _realInsight = FamilyInsightItem(
 );
 
 void main() {
-  group('FamilyInsightsInboxScreen', () {
+  group('InsightsWeeklyTab', () {
     late _InsightsRepo insightsRepo;
     late _HomeRepo homeRepo;
 
@@ -118,7 +119,10 @@ void main() {
             ).copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
-          home: const FamilyInsightsInboxScreen(),
+          home: const ParentInsightsScreen(
+            initialTab: ParentInsightsTab.weekly,
+            childId: 'c1',
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -136,7 +140,7 @@ void main() {
             textScale: scale,
           );
           expect(tester.takeException(), isNull);
-          expect(find.text('Bài quá hạn'), findsOneWidget);
+          expect(find.textContaining('Bài quá hạn'), findsOneWidget);
         });
       }
     }
@@ -147,10 +151,7 @@ void main() {
       await pump(tester, _insight(), locale: const Locale('en'));
 
       expect(find.text('Breakthrough progress'), findsOneWidget);
-      expect(
-        find.text('Weekly learning trends for each child'),
-        findsOneWidget,
-      );
+      expect(find.text('Weekly'), findsOneWidget);
       expect(find.text('Tiến bộ vượt bậc'), findsNothing);
     });
 
@@ -207,14 +208,14 @@ void main() {
         ),
       );
 
-      expect(find.text('An • 6A'), findsOneWidget);
-      expect(find.text('Điểm TB'), findsOneWidget);
-      expect(find.text('Bài đã nộp'), findsOneWidget);
-      expect(find.text('Bài quá hạn'), findsOneWidget);
-      expect(find.text('Chuyên cần'), findsOneWidget);
+      // Chỉ nhận xét của con đang chọn → không lặp tên con/lớp
+      expect(find.text('An • 6A'), findsNothing);
+      expect(find.textContaining('Điểm TB'), findsOneWidget);
+      expect(find.textContaining('Bài đã nộp'), findsOneWidget);
+      expect(find.textContaining('Bài quá hạn'), findsOneWidget);
+      expect(find.textContaining('Chuyên cần'), findsOneWidget);
       expect(find.text('Có 1 bài tập đã quá hạn.'), findsOneWidget);
-      // Không còn badge "chưa đọc" vì không có trạng thái đọc trên server
-      expect(find.text('1'), findsOneWidget);
+      expect(find.text('7 ngày gần nhất'), findsOneWidget);
     });
 
     testWidgets('should show load fallback for unavailable inbox', (
@@ -228,7 +229,10 @@ void main() {
           locale: Locale('vi'),
           supportedLocales: appSupportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
-          home: FamilyInsightsInboxScreen(),
+          home: ParentInsightsScreen(
+            initialTab: ParentInsightsTab.weekly,
+            childId: 'c1',
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -248,7 +252,10 @@ void main() {
           locale: Locale('vi'),
           supportedLocales: appSupportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
-          home: FamilyInsightsInboxScreen(),
+          home: ParentInsightsScreen(
+            initialTab: ParentInsightsTab.weekly,
+            childId: 'c1',
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -285,13 +292,59 @@ void main() {
       );
     });
 
-    testWidgets('should not fake opening insight action link', (tester) async {
+    // Chưa có màn đích → ẩn link, không hiện placeholder "Chưa khả dụng"
+    testWidgets('should hide insight action link without destination', (
+      tester,
+    ) async {
       await pump(tester, _insight());
 
-      await tester.tap(find.text('Xem chi tiết (Chưa khả dụng)'));
+      expect(find.textContaining('Xem chi tiết'), findsNothing);
+      expect(find.textContaining('Chưa khả dụng'), findsNothing);
+    });
+
+    testWidgets('should show only insights of the selected child', (
+      tester,
+    ) async {
+      when(homeRepo.getChildren).thenAnswer(
+        (_) async => [
+          FamilyScopeChild.sample(id: 'c1', name: 'An', className: '6A'),
+          FamilyScopeChild.sample(id: 'c2', name: 'Bình', className: '8B'),
+        ],
+      );
+      when(
+        () => insightsRepo.getInsights(childId: any(named: 'childId')),
+      ).thenAnswer(
+        (_) async => ApiResult.success([
+          _insight(isPreview: false),
+          const FamilyInsightItem(
+            id: 'i2',
+            childId: 'c2',
+            childName: 'Bình',
+            className: '8B',
+            subjectOrSkill: 'Văn',
+            category: FamilyInsightCategory.attention,
+            timeAgoText: 'Hôm qua',
+            title: 'Cần chú ý',
+            description: 'Của con khác',
+          ),
+        ]),
+      );
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('vi'),
+          supportedLocales: appSupportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: ParentInsightsScreen(
+            initialTab: ParentInsightsTab.weekly,
+            childId: 'c1',
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Mô tả'), findsOneWidget);
+      expect(find.text('Của con khác'), findsNothing);
+      expect(find.byType(InsightWeeklyEntry), findsOneWidget);
     });
   });
 

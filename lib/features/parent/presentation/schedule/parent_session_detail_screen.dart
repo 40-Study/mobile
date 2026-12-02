@@ -7,7 +7,7 @@ import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
-import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/widgets.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
@@ -452,14 +452,11 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen>
   }
 
   void _handleInsightsTap() {
-    // Điều hướng thật sang màn Insights của con
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => ParentLearningInsightsScreen(
-          childId: _detail.session.childId,
-          childName: _detail.session.childName,
-        ),
-      ),
+    openParentInsights(
+      context,
+      initialTab: ParentInsightsTab.scores,
+      childId: _detail.session.childId,
+      childName: _detail.session.childName,
     );
   }
 
