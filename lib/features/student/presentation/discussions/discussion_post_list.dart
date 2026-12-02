@@ -68,8 +68,7 @@ class DiscussionPostList extends StatelessWidget {
     final loadMoreFailure = state.loadMoreFailure;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      // Chừa chỗ cho FAB "Tạo bài viết"
-      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: 88),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         // Làm mới lỗi nhưng còn data cũ
         if (failure != null)
@@ -89,7 +88,7 @@ class DiscussionPostList extends StatelessWidget {
             ),
           ),
         for (final (i, post) in state.posts.indexed) ...[
-          if (i > 0) const CommunityRowDivider(),
+          if (i > 0) const CommunityRowDivider(indent: 0),
           DiscussionPostCard(
             key: ValueKey('discussion-${post.id}'),
             post: post,
