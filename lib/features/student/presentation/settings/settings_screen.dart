@@ -12,6 +12,8 @@ import 'package:study/features/parent/presentation/profile/widgets/settings_sect
 import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart';
 import 'package:study/features/student/data/notification_settings/notification_settings_models.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/profile/teacher_reminders_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -25,6 +27,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final teacher = _isTeacher(context);
 
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
@@ -52,41 +55,67 @@ class SettingsScreen extends StatelessWidget {
           if (diContainer.isRegistered<NotificationSettingsCubit>())
             BlocProvider(
               create: (_) => diContainer<NotificationSettingsCubit>()..load(),
-              child: const _NotificationSection(),
+              child: _NotificationSection(teacher: teacher),
             ),
 
           // Gia đình: học sinh liên kết phụ huynh, phụ huynh quản lý con
-          _SectionTitle(title: l10n.settingsFamily),
+          if (!teacher) ...[
+            _SectionTitle(title: l10n.settingsFamily),
+            _SettingsCard(
+              children: [
+                if (_isParent(context))
+                  _SettingsTile(
+                    key: const Key('settings_link_children'),
+                    icon: Icons.family_restroom_rounded,
+                    title: l10n.settingsLinkChildren,
+                    onTap: () => openManageChildren(context),
+                  )
+                else
+                  _SettingsTile(
+                    icon: Icons.family_restroom_rounded,
+                    title: l10n.settingsFamilyLink,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const FamilyLinkScreen(),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+
+          _SectionTitle(title: l10n.settingsOther),
           _SettingsCard(
             children: [
-              if (_isParent(context))
+              // Giáo viên: nhắc lịch dạy cấu hình ở màn riêng
+              if (teacher) ...[
                 _SettingsTile(
-                  key: const Key('settings_link_children'),
-                  icon: Icons.family_restroom_rounded,
-                  title: l10n.settingsLinkChildren,
-                  onTap: () => openManageChildren(context),
-                )
-              else
-                _SettingsTile(
-                  icon: Icons.family_restroom_rounded,
-                  title: l10n.settingsFamilyLink,
+                  key: const Key('settings_teacher_reminders'),
+                  icon: Icons.alarm_rounded,
+                  title: l10n.teacherRemindersTitle,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (_) => const FamilyLinkScreen(),
+                      builder: (_) => TeacherRemindersScreen(api: TeacherApi()),
                     ),
                   ),
                 ),
+                const _RowDivider(),
+              ],
+              const _VersionTile(),
             ],
           ),
-
-          _SectionTitle(title: l10n.settingsOther),
-          const _SettingsCard(children: [_VersionTile()]),
           AppSpacing.vGap24,
         ],
       ),
     );
   }
+}
+
+bool _isTeacher(BuildContext context) {
+  final state = context.read<AuthBloc?>()?.state;
+  return state is AuthAuthenticated && state.isTeacher;
 }
 
 // FamilyLinkScreen là màn của học sinh; phụ huynh dùng Quản lý con
@@ -213,7 +242,10 @@ class _SettingsTile extends StatelessWidget {
 
 // Công tắc push_* theo server; lỗi lưu → cubit đã hoàn tác, báo snackbar
 class _NotificationSection extends StatelessWidget {
-  const _NotificationSection();
+  const _NotificationSection({this.teacher = false});
+
+  // Giáo viên chỉ nhận loại course_update (kết quả duyệt khoá)
+  final bool teacher;
 
   static String _label(
     AppLocalizations l10n,
@@ -302,13 +334,22 @@ class _NotificationSection extends StatelessWidget {
           final cubit = context.read<NotificationSettingsCubit>();
           body = _SettingsCard(
             children: [
-              for (final s in NotificationPushSetting.values) ...[
-                if (s.index > 0) const _RowDivider(),
+              for (final (i, s)
+                  in (teacher
+                          ? const [NotificationPushSetting.courseUpdates]
+                          : NotificationPushSetting.values)
+                      .indexed) ...[
+                if (i > 0) const _RowDivider(),
                 ListTile(
                   key: Key('settings_notif_${s.apiKey}'),
                   minTileHeight: 56,
                   leading: _LeadIcon(_icon(s)),
-                  title: Text(_label(l10n, s), style: tt.titleSmall),
+                  title: Text(
+                    teacher
+                        ? l10n.teacherSettingsCourseReview
+                        : _label(l10n, s),
+                    style: tt.titleSmall,
+                  ),
                   trailing: Switch.adaptive(
                     value: settings[s],
                     onChanged: (v) => cubit.toggle(s, v),
