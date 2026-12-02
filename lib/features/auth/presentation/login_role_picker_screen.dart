@@ -283,6 +283,7 @@ class _LoginRolePickerScreenState extends State<LoginRolePickerScreen>
           width: double.infinity,
           height: 54,
           child: FilledButton(
+            key: const Key('login_role_continue'),
             onPressed: () => _onRoleSelected(currentRole),
             style: FilledButton.styleFrom(
               backgroundColor: cs.brandBlue,

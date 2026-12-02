@@ -181,6 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                             AuthTextField(
+                              key: const Key('login_email'),
                               controller: _emailCtrl,
                               focusNode: _emailFocus,
                               label: l10n.emailLabel,
@@ -193,6 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 AuthTextField(
+                                  key: const Key('login_password'),
                                   controller: _passwordCtrl,
                                   focusNode: _passwordFocus,
                                   label: l10n.passwordLabel,
@@ -206,6 +208,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       AuthValidators.password(l10n, v),
                                 ),
                                 TextButton(
+                                  key: const Key('login_forgot_password'),
                                   onPressed: () => navigator.navigateTo(
                                     Routes.forgotPassword,
                                   ),
@@ -226,6 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                             AuthAnimatedSubmitButton<LoginBloc, LoginState>(
+                              key: const Key('login_submit'),
                               label: l10n.loginButton,
                               isLoading: (state) => state is LoginInProgress,
                               onPressed: _onSubmit,
@@ -242,6 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 GestureDetector(
+                                  key: const Key('login_register'),
                                   onTap: () =>
                                       navigator.navigateTo(Routes.selectRole),
                                   child: Text(

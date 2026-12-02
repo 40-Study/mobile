@@ -61,6 +61,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       opacity: _currentPage < _pageCount - 1 ? 1.0 : 0.0,
                       duration: AppDurations.fadeIn,
                       child: TextButton(
+                        key: const Key('onboarding_skip'),
                         onPressed: _currentPage < _pageCount - 1
                             ? () => _pageController.animateToPage(
                                 _pageCount - 1,
@@ -104,6 +105,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(height: 24),
                     _OnboardingCtaButton(
+                      key: const Key('onboarding_next'),
                       label:
                           pages[_currentPage].buttonLabel ?? l10n.authContinue,
                       onPressed: () {
@@ -129,7 +131,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _OnboardingCtaButton extends StatelessWidget {
-  const _OnboardingCtaButton({required this.label, required this.onPressed});
+  const _OnboardingCtaButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
 
   final String label;
   final VoidCallback onPressed;

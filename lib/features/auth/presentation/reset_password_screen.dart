@@ -159,6 +159,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               ],
                             ),
                             AuthTextField(
+                              key: const Key('reset_password'),
                               controller: _passwordCtrl,
                               focusNode: _passwordFocus,
                               label: l10n.newPasswordLabel,
@@ -173,6 +174,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                   AuthValidators.password(l10n, v),
                             ),
                             AuthTextField(
+                              key: const Key('reset_confirm'),
                               controller: _confirmCtrl,
                               focusNode: _confirmFocus,
                               label: l10n.confirmPasswordLabel,
@@ -193,6 +195,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                               ForgotPasswordBloc,
                               ForgotPasswordState
                             >(
+                              key: const Key('reset_submit'),
                               label: l10n.resetPasswordButton,
                               isLoading: (state) =>
                                   state is ForgotPasswordInProgress,

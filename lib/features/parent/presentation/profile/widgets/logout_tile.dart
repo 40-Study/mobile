@@ -17,6 +17,7 @@ class LogoutTile extends StatelessWidget {
     final errorColor = cs.onErrorContainer;
 
     return InkWell(
+      key: const Key('logout_tile'),
       onTap: onTap,
       borderRadius: AppRadius.borderLg,
       child: Container(
@@ -108,6 +109,7 @@ void showLogoutConfirmation(BuildContext context) {
             children: [
               Expanded(
                 child: OutlinedButton(
+                  key: const Key('logout_cancel'),
                   onPressed: () => Navigator.pop(ctx),
                   child: Text(l10n.cancel),
                 ),
@@ -115,6 +117,7 @@ void showLogoutConfirmation(BuildContext context) {
               AppSpacing.hGap12,
               Expanded(
                 child: FilledButton(
+                  key: const Key('logout_confirm'),
                   onPressed: () {
                     Navigator.pop(ctx);
                     context.read<AuthBloc>().add(AuthLoggedOut());

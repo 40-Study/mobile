@@ -242,6 +242,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                 const SizedBox(height: 24),
                 if (!projected && !cancelled && detail.canManage)
                   FilledButton.icon(
+                    key: const Key('teacher_open_attendance'),
                     icon: const Icon(Icons.fact_check_outlined),
                     onPressed: _saving
                         ? null

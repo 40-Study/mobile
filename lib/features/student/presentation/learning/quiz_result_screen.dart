@@ -394,6 +394,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton.icon(
+                      key: const Key('quiz_result_back_to_lesson'),
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.arrow_back_rounded, size: 17),
                       label: Text(

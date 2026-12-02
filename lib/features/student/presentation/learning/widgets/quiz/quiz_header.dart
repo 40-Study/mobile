@@ -103,6 +103,7 @@ class _QuizHeaderState extends State<QuizHeader> {
           Row(
             children: [
               IconButton(
+                key: const Key('quiz_close'),
                 onPressed: () => _showExitDialog(context),
                 icon: const Icon(Icons.close_rounded, size: 22),
                 tooltip: AppLocalizations.of(context)!.quizExit,
@@ -224,10 +225,12 @@ class _QuizHeaderState extends State<QuizHeader> {
         ),
         actions: [
           TextButton(
+            key: const Key('quiz_exit_stay'),
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(l10n.quizContinue),
           ),
           FilledButton(
+            key: const Key('quiz_exit_confirm'),
             onPressed: () {
               Navigator.of(ctx).pop();
               Navigator.of(context).pop();

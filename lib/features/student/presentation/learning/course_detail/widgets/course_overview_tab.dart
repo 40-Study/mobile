@@ -139,6 +139,7 @@ class CourseOverviewTab extends StatelessWidget {
                 index > 0 &&
                 allLessons[index - 1].progress?.status != 'completed';
             return LessonPreviewItem(
+              key: Key('lesson_preview_${lesson.id}'),
               index: index,
               lesson: lesson,
               isLocked: isLocked,

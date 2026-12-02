@@ -158,6 +158,7 @@ class _RegisterOtpScreenState extends State<RegisterOtpScreen>
                           ),
                           AppSpacing.vGap4,
                           AuthAnimatedSubmitButton<RegisterBloc, RegisterState>(
+                            key: const Key('register_otp_submit'),
                             label: l10n.verifyButton,
                             isLoading: (state) => state is RegisterInProgress,
                             onPressed: () {

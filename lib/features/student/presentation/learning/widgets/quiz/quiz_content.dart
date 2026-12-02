@@ -131,6 +131,7 @@ class _QuizContentState extends State<QuizContent> {
                       );
 
                       return AnswerOption(
+                        key: Key('quiz_answer_${qIndex}_$optIndex'),
                         index: optIndex,
                         text: option,
                         isSelected: isSelected,

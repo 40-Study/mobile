@@ -105,7 +105,10 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
                   ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                   tabs: [
                     Tab(text: l10n.tabOverview),
-                    Tab(text: l10n.teacherClassTabSessions),
+                    Tab(
+                      key: const Key('teacher_class_tab_sessions'),
+                      text: l10n.teacherClassTabSessions,
+                    ),
                     Tab(text: l10n.teacherClassTabStudents),
                     Tab(text: l10n.teacherClassTabAssignments),
                     Tab(text: l10n.teacherClassTabGradebook),

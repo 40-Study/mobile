@@ -469,6 +469,7 @@ class LessonExerciseSection extends StatelessWidget {
                   ),
                 ] else ...[
                   FilledButton.icon(
+                    key: Key('quiz_start_${quiz.id}'),
                     onPressed: () async {
                       await Navigator.of(context).push(
                         MaterialPageRoute<void>(

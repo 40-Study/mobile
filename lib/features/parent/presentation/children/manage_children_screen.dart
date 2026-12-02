@@ -202,6 +202,7 @@ class _ManageChildrenContent extends StatelessWidget {
               title: Text(AppLocalizations.of(context)!.parentManageChildren),
               actions: [
                 IconButton(
+                  key: const Key('manage_children_add'),
                   icon: const Icon(Icons.add_rounded),
                   onPressed: () => _navigateToAddChild(context),
                   tooltip: AppLocalizations.of(context)!.parentLinkChild,
@@ -321,6 +322,7 @@ class _ChildrenList extends StatelessWidget {
                   bottom: index < children.length - 1 ? AppSpacing.md : 0,
                 ),
                 child: ChildCard(
+                  key: Key('child_card_${child.id}'),
                   child: child,
                   onTap: () => onChildTap(child),
                   onUnlink: () => _confirmUnlink(context, child),

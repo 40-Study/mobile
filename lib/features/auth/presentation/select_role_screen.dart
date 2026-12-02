@@ -260,6 +260,7 @@ class _SelectRoleScreenState extends State<SelectRoleScreen>
           width: double.infinity,
           height: 54,
           child: FilledButton(
+            key: const Key('select_role_continue'),
             onPressed: () {
               navigator.navigateTo(Routes.registerForm, {'role': currentRole});
             },

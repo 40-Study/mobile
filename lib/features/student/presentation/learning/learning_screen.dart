@@ -294,6 +294,7 @@ class _LearningScreenState extends State<LearningScreen> {
                     itemBuilder: (context, index) {
                       final enrollment = sorted[index];
                       return MyCourseCard(
+                        key: Key('my_course_${enrollment.id}'),
                         enrollment: enrollment,
                         onTap: () => _navigateToCourseDetail(enrollment.id),
                       );

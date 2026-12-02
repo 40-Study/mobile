@@ -106,6 +106,7 @@ class SessionDetailBottomBar extends StatelessWidget {
           child: SizedBox(
             height: 46,
             child: OutlinedButton.icon(
+              key: const Key('session_absence_request'),
               onPressed: onAbsenceRequest,
               icon: Icon(
                 Icons.warning_amber_rounded,

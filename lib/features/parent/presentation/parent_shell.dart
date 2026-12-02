@@ -131,26 +131,31 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
           onDestinationSelected: _onNavTap,
           destinations: [
             NavigationDestination(
+              key: const Key('parent_nav_home'),
               icon: const Icon(Icons.home_outlined),
               selectedIcon: const Icon(Icons.home_rounded),
               label: l10n.parentHome,
             ),
             NavigationDestination(
+              key: const Key('parent_nav_schedule'),
               icon: const Icon(Icons.calendar_today_outlined),
               selectedIcon: const Icon(Icons.calendar_today_rounded),
               label: l10n.parentNavSchedule,
             ),
             NavigationDestination(
+              key: const Key('parent_nav_learning'),
               icon: const Icon(Icons.school_outlined),
               selectedIcon: const Icon(Icons.school_rounded),
               label: l10n.parentLearning,
             ),
             NavigationDestination(
+              key: const Key('parent_nav_payment'),
               icon: const Icon(Icons.credit_card_outlined),
               selectedIcon: const Icon(Icons.credit_card_rounded),
               label: l10n.parentP4HeaderTitle,
             ),
             NavigationDestination(
+              key: const Key('parent_nav_profile'),
               icon: const Icon(Icons.person_outline),
               selectedIcon: const Icon(Icons.person_rounded),
               label: l10n.profileTitle,

@@ -146,10 +146,12 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           content: Text(l10n.teacherAttendanceUnsavedMessage),
           actions: [
             TextButton(
+              key: const Key('attendance_unsaved_stay'),
               onPressed: () => Navigator.pop(context, 'stay'),
               child: Text(l10n.teacherScheduleKeepEditing),
             ),
             OutlinedButton(
+              key: const Key('attendance_unsaved_discard'),
               onPressed: () => Navigator.pop(context, 'discard'),
               child: Text(l10n.teacherScheduleDiscard),
             ),
@@ -337,6 +339,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                         ),
                       ),
                       TextButton(
+                        key: const Key('attendance_mark_all'),
                         onPressed: _saving || students.isEmpty
                             ? null
                             : () => _markAll(students),
@@ -424,6 +427,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                                     children: [
                                       for (final entry in labels.entries)
                                         ChoiceChip(
+                                          key: Key(
+                                            'attendance_${id}_${entry.key}',
+                                          ),
                                           selectedColor: entry.key == 'absent'
                                               ? Theme.of(
                                                   context,
@@ -492,6 +498,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                     child: SizedBox(
                       width: double.infinity,
                       child: FilledButton(
+                        key: const Key('attendance_save'),
                         onPressed: !_dirty || _saving
                             ? null
                             : () => _save(students),

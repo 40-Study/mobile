@@ -387,6 +387,7 @@ class _ScheduleContent extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: ParentScheduleCard(
+                key: Key('parent_session_${session.id}'),
                 session: session,
                 onTap: () =>
                     _showSessionDetails(context, session, child: child),
@@ -440,6 +441,7 @@ class _ScheduleContent extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ParentScheduleCard(
+                        key: Key('parent_session_${session.id}'),
                         session: session,
                         onTap: () =>
                             _showSessionDetails(context, session, child: child),

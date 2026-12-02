@@ -52,6 +52,7 @@ class TeacherClassSessionsPanel extends StatelessWidget {
                       final session = sessions[index];
                       return TeacherClassPanel(
                         ListTile(
+                          key: Key("teacher_session_${session['id']}"),
                           contentPadding: const EdgeInsets.all(AppSpacing.lg),
                           leading: Container(
                             padding: const EdgeInsets.all(AppSpacing.sm),

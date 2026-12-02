@@ -215,6 +215,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                               ],
                             ),
                             AuthTextField(
+                              key: const Key('register_email'),
                               controller: _emailCtrl,
                               label: l10n.emailLabel,
                               hint: l10n.emailHint,
@@ -223,6 +224,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                               validator: (v) => AuthValidators.email(l10n, v),
                             ),
                             AuthTextField(
+                              key: const Key('register_username'),
                               controller: _userNameCtrl,
                               label: l10n.usernameLabel,
                               textInputAction: TextInputAction.next,
@@ -230,11 +232,13 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                                   AuthValidators.username(l10n, v),
                             ),
                             AuthTextField(
+                              key: const Key('register_full_name'),
                               controller: _fullNameCtrl,
                               label: l10n.fullNameLabel,
                               textInputAction: TextInputAction.next,
                             ),
                             AuthTextField(
+                              key: const Key('register_password'),
                               controller: _passwordCtrl,
                               focusNode: _passwordFocus,
                               label: l10n.passwordLabel,
@@ -250,6 +254,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                                   AuthValidators.password(l10n, v),
                             ),
                             AuthTextField(
+                              key: const Key('register_confirm'),
                               controller: _confirmCtrl,
                               focusNode: _confirmFocus,
                               label: l10n.confirmPasswordLabel,
@@ -269,6 +274,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                             BlocBuilder<RegisterBloc, RegisterState>(
                               builder: (context, state) {
                                 return AuthButton(
+                                  key: const Key('register_submit'),
                                   label: l10n.registerButton,
                                   isLoading: state is RegisterInProgress,
                                   onPressed: _onSubmit,
@@ -286,6 +292,7 @@ class _RegisterFormScreenState extends State<RegisterFormScreen> {
                                   ),
                                 ),
                                 GestureDetector(
+                                  key: const Key('register_login'),
                                   onTap: () =>
                                       navigator.pushAndRemoveAll(Routes.login),
                                   child: Text(

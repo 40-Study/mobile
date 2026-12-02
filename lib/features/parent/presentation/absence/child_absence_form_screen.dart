@@ -151,6 +151,7 @@ class _FormViewState extends State<_FormView> {
                     ],
                     AppSpacing.vGap16,
                     FilledButton.icon(
+                      key: const Key('absence_submit'),
                       onPressed:
                           state.isSubmitting ||
                               state.status != ChildAbsenceFormStatus.ready ||
@@ -209,6 +210,7 @@ class _FormViewState extends State<_FormView> {
         return [
           for (final session in state.sessions) ...[
             _SessionOptionTile(
+              key: Key('absence_session_${session.id}'),
               option: session,
               selected: session.id == state.selectedSessionId,
               requested: state.requestedSessionIds.contains(session.id),
@@ -241,6 +243,7 @@ class _SectionLabel extends StatelessWidget {
 
 class _SessionOptionTile extends StatelessWidget {
   const _SessionOptionTile({
+    super.key,
     required this.option,
     required this.selected,
     required this.requested,

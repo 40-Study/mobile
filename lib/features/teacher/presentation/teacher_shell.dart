@@ -390,6 +390,7 @@ class _TeacherShellState extends State<TeacherShell> {
                     destinations: List.generate(
                       5,
                       (i) => NavigationDestination(
+                        key: Key('teacher_nav_$i'),
                         icon: Icon(_icons[i]),
                         selectedIcon: Icon(_selectedIcons[i]),
                         label: labels[i],

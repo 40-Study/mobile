@@ -216,6 +216,7 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen> {
                         itemBuilder: (context, index) {
                           final row = classes[index];
                           return TeacherClassCard(
+                            key: Key('teacher_class_${row.id}'),
                             classData: row,
                             workplaceLabel: widget.workplaceLabel,
                             onTap: () => teacherPush<Object?>(

@@ -483,6 +483,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                 text: AppLocalizations.of(context)!.studentLessonTabDocuments,
               ),
               Tab(
+                key: const Key('lesson_tab_exercises'),
                 icon: const Icon(Icons.edit_outlined, size: 20),
                 text: AppLocalizations.of(context)!.studentLessonTabExercises,
               ),

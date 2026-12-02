@@ -192,6 +192,7 @@ class SectionCard extends StatelessWidget {
                       allLessons[globalIndex - 1].progress?.status !=
                           'completed';
                   return SectionLessonItem(
+                    key: Key('lesson_item_${lesson.id}'),
                     lessonIndex: lessonIndex,
                     lesson: lesson,
                     isLast: lessonIndex == lessons.length - 1,

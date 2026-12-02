@@ -141,6 +141,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ],
                             ),
                             AuthTextField(
+                              key: const Key('forgot_email'),
                               controller: _emailCtrl,
                               focusNode: _emailFocus,
                               label: l10n.emailLabel,
@@ -156,6 +157,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             >(
                               builder: (context, state) {
                                 return AuthButton(
+                                  key: const Key('forgot_submit'),
                                   label: l10n.sendResetCode,
                                   isLoading: state is ForgotPasswordInProgress,
                                   onPressed: _onSubmit,

@@ -140,6 +140,7 @@ class _ChildAbsenceViewState extends State<_ChildAbsenceView> {
         ),
         floatingActionButton: Builder(
           builder: (context) => FloatingActionButton.extended(
+            key: const Key('absence_create'),
             onPressed: () => _openForm(context),
             icon: const Icon(Icons.edit_calendar_outlined),
             label: Text(l10n.parentP2AbsenceCreate),

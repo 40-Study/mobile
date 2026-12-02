@@ -163,6 +163,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen>
                           BlocBuilder<ForgotPasswordBloc, ForgotPasswordState>(
                             builder: (context, state) {
                               return AuthButton(
+                                key: const Key('forgot_otp_submit'),
                                 label: l10n.verifyButton,
                                 isLoading: state is ForgotPasswordInProgress,
                                 onPressed: () => _onVerify(email),

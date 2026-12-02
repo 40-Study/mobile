@@ -179,6 +179,7 @@ class OtpBoxesState extends State<OtpBoxes> with TickerProviderStateMixin {
                       child: AnimatedContainer(
                         duration: AuthAnimConst.focusDuration,
                         child: TextField(
+                          key: Key('otp_box_$i'),
                           controller: _controllers[i],
                           focusNode: _focusNodes[i],
                           textAlign: TextAlign.center,
