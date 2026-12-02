@@ -12449,4 +12449,213 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parentHomeWeekNoSession => 'No session';
+
+  @override
+  String get teacherCreateShort => 'Create';
+
+  @override
+  String get teacherMoneyShow => 'Show amounts';
+
+  @override
+  String get teacherMoneyHide => 'Hide amounts';
+
+  @override
+  String get teacherRequestPending => 'Pending';
+
+  @override
+  String get teacherRequestApproved => 'Approved';
+
+  @override
+  String get teacherRequestRejected => 'Rejected';
+
+  @override
+  String get teacherRequestCancelled => 'Cancelled';
+
+  @override
+  String get teacherAbsenceTitle => 'Absence requests';
+
+  @override
+  String get teacherAbsenceTabPending => 'Pending';
+
+  @override
+  String get teacherAbsenceTabDone => 'Processed';
+
+  @override
+  String get teacherAbsenceAllClasses => 'All classes';
+
+  @override
+  String get teacherAbsenceEmptyPending => 'No pending requests';
+
+  @override
+  String get teacherAbsenceEmptyDone => 'No processed requests yet';
+
+  @override
+  String get teacherAbsenceApproveTitle => 'Approve request?';
+
+  @override
+  String teacherAbsenceApproveMessage(String name, String date) {
+    return '$name will be marked excused for $date.';
+  }
+
+  @override
+  String get teacherAbsenceRejectTitle => 'Reject request?';
+
+  @override
+  String get teacherAbsenceRejectMessage => 'The parent will see your reason.';
+
+  @override
+  String get teacherAbsenceApprove => 'Approve';
+
+  @override
+  String get teacherAbsenceReject => 'Reject';
+
+  @override
+  String get teacherAbsenceNoteOptional => 'Note (optional)';
+
+  @override
+  String get teacherAbsenceRejectReason => 'Rejection reason';
+
+  @override
+  String get teacherAbsenceApproved => 'Request approved';
+
+  @override
+  String get teacherAbsenceRejected => 'Request rejected';
+
+  @override
+  String get teacherAbsenceSession => 'Session';
+
+  @override
+  String get teacherAbsenceParent => 'Parent';
+
+  @override
+  String get teacherAbsenceSentAt => 'Sent';
+
+  @override
+  String get teacherAbsenceReason => 'Reason';
+
+  @override
+  String get teacherAbsenceYourNote => 'Your note';
+
+  @override
+  String teacherClassSessionLabel(String className, String number) {
+    return '$className · Session $number';
+  }
+
+  @override
+  String get teacherStudentsTitle => 'Students';
+
+  @override
+  String get teacherStudentsEmpty => 'No students yet';
+
+  @override
+  String get teacherStudentsSearch => 'Search students';
+
+  @override
+  String get teacherStudentsNoMatch => 'No matching students';
+
+  @override
+  String get teacherFilterAll => 'All';
+
+  @override
+  String get teacherStudentActive => 'Studying';
+
+  @override
+  String get teacherStudentGraduated => 'Completed';
+
+  @override
+  String get teacherStudentClasses => 'Classes';
+
+  @override
+  String get teacherStudentParent => 'Parent contact';
+
+  @override
+  String get teacherStudentMessage => 'Message student';
+
+  @override
+  String get teacherAssignmentsTitle => 'Assignments';
+
+  @override
+  String get teacherAssignmentsPickClass => 'Choose a class';
+
+  @override
+  String get teacherAssignmentsOpen => 'Open';
+
+  @override
+  String get teacherAssignmentsClosed => 'Closed';
+
+  @override
+  String teacherAssignmentsDue(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String get teacherDrawerTeaching => 'Teaching';
+
+  @override
+  String get teacherDrawerStudents => 'Students';
+
+  @override
+  String get teacherDrawerReports => 'Reports';
+
+  @override
+  String get teacherDrawerAssignments => 'Assignments';
+
+  @override
+  String get teacherDrawerLive => 'Online classes';
+
+  @override
+  String get teacherDrawerContests => 'Contests';
+
+  @override
+  String get teacherDrawerManageStudents => 'Manage students';
+
+  @override
+  String get teacherDrawerAbsence => 'Absence requests';
+
+  @override
+  String get teacherDrawerStats => 'Statistics';
+
+  @override
+  String teacherDrawerRole(String place) {
+    return 'Teacher · $place';
+  }
+
+  @override
+  String get teacherHomeTodo => 'Needs attention';
+
+  @override
+  String teacherHomeAbsenceCount(int count) {
+    return '$count absence requests';
+  }
+
+  @override
+  String teacherHomeAttendanceFor(String name) {
+    return 'Take attendance: $name';
+  }
+
+  @override
+  String teacherHomeSessionEnded(String time) {
+    return '$time session is over';
+  }
+
+  @override
+  String get teacherHomeUnmarked => 'Not marked';
+
+  @override
+  String get teacherHomeNoSessionToday => 'No sessions today.';
+
+  @override
+  String get teacherHomeSessionsWord => 'sessions';
+
+  @override
+  String get teacherHomeDoneWord => 'done';
+
+  @override
+  String get teacherHomeOverlap => 'Overlaps';
+
+  @override
+  String get teacherHomeTeachingNow => 'Teaching now';
+
+  @override
+  String get teacherHomeTakeAttendance => 'Take attendance';
 }

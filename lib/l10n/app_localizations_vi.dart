@@ -8291,13 +8291,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherNavToday => 'Hôm nay';
 
   @override
-  String get teacherNavSchedule => 'Lịch dạy';
+  String get teacherNavSchedule => 'Lịch';
 
   @override
-  String get teacherNavClasses => 'Lớp học';
+  String get teacherNavClasses => 'Lớp';
 
   @override
-  String get teacherNavCourses => 'Khóa học';
+  String get teacherNavCourses => 'Khoá học';
 
   @override
   String get teacherNavAccount => 'Tài khoản';
@@ -11944,4 +11944,213 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentHomeWeekNoSession => 'Không có buổi';
+
+  @override
+  String get teacherCreateShort => 'Tạo';
+
+  @override
+  String get teacherMoneyShow => 'Hiện số tiền';
+
+  @override
+  String get teacherMoneyHide => 'Ẩn số tiền';
+
+  @override
+  String get teacherRequestPending => 'Chờ duyệt';
+
+  @override
+  String get teacherRequestApproved => 'Đã duyệt';
+
+  @override
+  String get teacherRequestRejected => 'Từ chối';
+
+  @override
+  String get teacherRequestCancelled => 'Đã huỷ';
+
+  @override
+  String get teacherAbsenceTitle => 'Đơn xin vắng';
+
+  @override
+  String get teacherAbsenceTabPending => 'Chờ duyệt';
+
+  @override
+  String get teacherAbsenceTabDone => 'Đã xử lý';
+
+  @override
+  String get teacherAbsenceAllClasses => 'Tất cả lớp';
+
+  @override
+  String get teacherAbsenceEmptyPending => 'Không có đơn chờ duyệt';
+
+  @override
+  String get teacherAbsenceEmptyDone => 'Chưa có đơn đã xử lý';
+
+  @override
+  String get teacherAbsenceApproveTitle => 'Duyệt đơn?';
+
+  @override
+  String teacherAbsenceApproveMessage(String name, String date) {
+    return '$name được tính vắng có phép buổi $date.';
+  }
+
+  @override
+  String get teacherAbsenceRejectTitle => 'Từ chối đơn?';
+
+  @override
+  String get teacherAbsenceRejectMessage => 'Phụ huynh sẽ thấy lý do.';
+
+  @override
+  String get teacherAbsenceApprove => 'Duyệt';
+
+  @override
+  String get teacherAbsenceReject => 'Từ chối';
+
+  @override
+  String get teacherAbsenceNoteOptional => 'Ghi chú (tuỳ chọn)';
+
+  @override
+  String get teacherAbsenceRejectReason => 'Lý do từ chối';
+
+  @override
+  String get teacherAbsenceApproved => 'Đã duyệt đơn';
+
+  @override
+  String get teacherAbsenceRejected => 'Đã từ chối đơn';
+
+  @override
+  String get teacherAbsenceSession => 'Buổi';
+
+  @override
+  String get teacherAbsenceParent => 'Phụ huynh';
+
+  @override
+  String get teacherAbsenceSentAt => 'Gửi lúc';
+
+  @override
+  String get teacherAbsenceReason => 'Lý do';
+
+  @override
+  String get teacherAbsenceYourNote => 'Ghi chú của bạn';
+
+  @override
+  String teacherClassSessionLabel(String className, String number) {
+    return '$className · Buổi $number';
+  }
+
+  @override
+  String get teacherStudentsTitle => 'Học viên';
+
+  @override
+  String get teacherStudentsEmpty => 'Chưa có học viên';
+
+  @override
+  String get teacherStudentsSearch => 'Tìm học viên';
+
+  @override
+  String get teacherStudentsNoMatch => 'Không tìm thấy học viên';
+
+  @override
+  String get teacherFilterAll => 'Tất cả';
+
+  @override
+  String get teacherStudentActive => 'Đang học';
+
+  @override
+  String get teacherStudentGraduated => 'Hoàn thành';
+
+  @override
+  String get teacherStudentClasses => 'Lớp học';
+
+  @override
+  String get teacherStudentParent => 'Phụ huynh liên hệ';
+
+  @override
+  String get teacherStudentMessage => 'Nhắn học viên';
+
+  @override
+  String get teacherAssignmentsTitle => 'Bài tập';
+
+  @override
+  String get teacherAssignmentsPickClass => 'Chọn lớp';
+
+  @override
+  String get teacherAssignmentsOpen => 'Đang mở';
+
+  @override
+  String get teacherAssignmentsClosed => 'Đã đóng';
+
+  @override
+  String teacherAssignmentsDue(String date) {
+    return 'hạn $date';
+  }
+
+  @override
+  String get teacherDrawerTeaching => 'Giảng dạy';
+
+  @override
+  String get teacherDrawerStudents => 'Học viên';
+
+  @override
+  String get teacherDrawerReports => 'Báo cáo';
+
+  @override
+  String get teacherDrawerAssignments => 'Bài tập';
+
+  @override
+  String get teacherDrawerLive => 'Học trực tuyến';
+
+  @override
+  String get teacherDrawerContests => 'Cuộc thi';
+
+  @override
+  String get teacherDrawerManageStudents => 'Quản lý học viên';
+
+  @override
+  String get teacherDrawerAbsence => 'Đơn xin vắng';
+
+  @override
+  String get teacherDrawerStats => 'Thống kê';
+
+  @override
+  String teacherDrawerRole(String place) {
+    return 'Giáo viên · $place';
+  }
+
+  @override
+  String get teacherHomeTodo => 'Cần xử lý';
+
+  @override
+  String teacherHomeAbsenceCount(int count) {
+    return '$count đơn xin vắng';
+  }
+
+  @override
+  String teacherHomeAttendanceFor(String name) {
+    return 'Điểm danh $name';
+  }
+
+  @override
+  String teacherHomeSessionEnded(String time) {
+    return 'Buổi $time đã xong';
+  }
+
+  @override
+  String get teacherHomeUnmarked => 'Chưa điểm';
+
+  @override
+  String get teacherHomeNoSessionToday => 'Hôm nay không có buổi nào.';
+
+  @override
+  String get teacherHomeSessionsWord => 'buổi';
+
+  @override
+  String get teacherHomeDoneWord => 'đã xong';
+
+  @override
+  String get teacherHomeOverlap => 'Trùng giờ';
+
+  @override
+  String get teacherHomeTeachingNow => 'Đang dạy';
+
+  @override
+  String get teacherHomeTakeAttendance => 'Điểm danh';
 }

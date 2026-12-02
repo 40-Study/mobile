@@ -21094,6 +21094,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No session'**
   String get parentHomeWeekNoSession;
+
+  /// No description provided for @teacherCreateShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get teacherCreateShort;
+
+  /// No description provided for @teacherMoneyShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get teacherMoneyShow;
+
+  /// No description provided for @teacherMoneyHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get teacherMoneyHide;
+
+  /// No description provided for @teacherRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get teacherRequestPending;
+
+  /// No description provided for @teacherRequestApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get teacherRequestApproved;
+
+  /// No description provided for @teacherRequestRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get teacherRequestRejected;
+
+  /// No description provided for @teacherRequestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get teacherRequestCancelled;
+
+  /// No description provided for @teacherAbsenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence requests'**
+  String get teacherAbsenceTitle;
+
+  /// No description provided for @teacherAbsenceTabPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get teacherAbsenceTabPending;
+
+  /// No description provided for @teacherAbsenceTabDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed'**
+  String get teacherAbsenceTabDone;
+
+  /// No description provided for @teacherAbsenceAllClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get teacherAbsenceAllClasses;
+
+  /// No description provided for @teacherAbsenceEmptyPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending requests'**
+  String get teacherAbsenceEmptyPending;
+
+  /// No description provided for @teacherAbsenceEmptyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'No processed requests yet'**
+  String get teacherAbsenceEmptyDone;
+
+  /// No description provided for @teacherAbsenceApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve request?'**
+  String get teacherAbsenceApproveTitle;
+
+  /// No description provided for @teacherAbsenceApproveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be marked excused for {date}.'**
+  String teacherAbsenceApproveMessage(String name, String date);
+
+  /// No description provided for @teacherAbsenceRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject request?'**
+  String get teacherAbsenceRejectTitle;
+
+  /// No description provided for @teacherAbsenceRejectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The parent will see your reason.'**
+  String get teacherAbsenceRejectMessage;
+
+  /// No description provided for @teacherAbsenceApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get teacherAbsenceApprove;
+
+  /// No description provided for @teacherAbsenceReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get teacherAbsenceReject;
+
+  /// No description provided for @teacherAbsenceNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get teacherAbsenceNoteOptional;
+
+  /// No description provided for @teacherAbsenceRejectReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection reason'**
+  String get teacherAbsenceRejectReason;
+
+  /// No description provided for @teacherAbsenceApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Request approved'**
+  String get teacherAbsenceApproved;
+
+  /// No description provided for @teacherAbsenceRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get teacherAbsenceRejected;
+
+  /// No description provided for @teacherAbsenceSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get teacherAbsenceSession;
+
+  /// No description provided for @teacherAbsenceParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get teacherAbsenceParent;
+
+  /// No description provided for @teacherAbsenceSentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get teacherAbsenceSentAt;
+
+  /// No description provided for @teacherAbsenceReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get teacherAbsenceReason;
+
+  /// No description provided for @teacherAbsenceYourNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note'**
+  String get teacherAbsenceYourNote;
+
+  /// No description provided for @teacherClassSessionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{className} · Session {number}'**
+  String teacherClassSessionLabel(String className, String number);
+
+  /// No description provided for @teacherStudentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get teacherStudentsTitle;
+
+  /// No description provided for @teacherStudentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No students yet'**
+  String get teacherStudentsEmpty;
+
+  /// No description provided for @teacherStudentsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search students'**
+  String get teacherStudentsSearch;
+
+  /// No description provided for @teacherStudentsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching students'**
+  String get teacherStudentsNoMatch;
+
+  /// No description provided for @teacherFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get teacherFilterAll;
+
+  /// No description provided for @teacherStudentActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Studying'**
+  String get teacherStudentActive;
+
+  /// No description provided for @teacherStudentGraduated.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get teacherStudentGraduated;
+
+  /// No description provided for @teacherStudentClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes'**
+  String get teacherStudentClasses;
+
+  /// No description provided for @teacherStudentParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent contact'**
+  String get teacherStudentParent;
+
+  /// No description provided for @teacherStudentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message student'**
+  String get teacherStudentMessage;
+
+  /// No description provided for @teacherAssignmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  String get teacherAssignmentsTitle;
+
+  /// No description provided for @teacherAssignmentsPickClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a class'**
+  String get teacherAssignmentsPickClass;
+
+  /// No description provided for @teacherAssignmentsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get teacherAssignmentsOpen;
+
+  /// No description provided for @teacherAssignmentsClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get teacherAssignmentsClosed;
+
+  /// No description provided for @teacherAssignmentsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String teacherAssignmentsDue(String date);
+
+  /// No description provided for @teacherDrawerTeaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching'**
+  String get teacherDrawerTeaching;
+
+  /// No description provided for @teacherDrawerStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get teacherDrawerStudents;
+
+  /// No description provided for @teacherDrawerReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get teacherDrawerReports;
+
+  /// No description provided for @teacherDrawerAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  String get teacherDrawerAssignments;
+
+  /// No description provided for @teacherDrawerLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Online classes'**
+  String get teacherDrawerLive;
+
+  /// No description provided for @teacherDrawerContests.
+  ///
+  /// In en, this message translates to:
+  /// **'Contests'**
+  String get teacherDrawerContests;
+
+  /// No description provided for @teacherDrawerManageStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage students'**
+  String get teacherDrawerManageStudents;
+
+  /// No description provided for @teacherDrawerAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence requests'**
+  String get teacherDrawerAbsence;
+
+  /// No description provided for @teacherDrawerStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get teacherDrawerStats;
+
+  /// No description provided for @teacherDrawerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher · {place}'**
+  String teacherDrawerRole(String place);
+
+  /// No description provided for @teacherHomeTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get teacherHomeTodo;
+
+  /// No description provided for @teacherHomeAbsenceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} absence requests'**
+  String teacherHomeAbsenceCount(int count);
+
+  /// No description provided for @teacherHomeAttendanceFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Take attendance: {name}'**
+  String teacherHomeAttendanceFor(String name);
+
+  /// No description provided for @teacherHomeSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} session is over'**
+  String teacherHomeSessionEnded(String time);
+
+  /// No description provided for @teacherHomeUnmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get teacherHomeUnmarked;
+
+  /// No description provided for @teacherHomeNoSessionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions today.'**
+  String get teacherHomeNoSessionToday;
+
+  /// No description provided for @teacherHomeSessionsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'sessions'**
+  String get teacherHomeSessionsWord;
+
+  /// No description provided for @teacherHomeDoneWord.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get teacherHomeDoneWord;
+
+  /// No description provided for @teacherHomeOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlaps'**
+  String get teacherHomeOverlap;
+
+  /// No description provided for @teacherHomeTeachingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching now'**
+  String get teacherHomeTeachingNow;
+
+  /// No description provided for @teacherHomeTakeAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Take attendance'**
+  String get teacherHomeTakeAttendance;
 }
 
 class _AppLocalizationsDelegate

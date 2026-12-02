@@ -1,7 +1,6 @@
 {
   "@@locale": "vi",
   "appTitle": "ForteX",
-
   "selectRoleTitle": "Chọn vai trò",
   "selectRoleSubtitle": "Vuốt để khám phá",
   "continueWithRole": "Tiếp tục với {role}",
@@ -14,12 +13,10 @@
   "alreadyHaveAccount": "Đã có tài khoản?",
   "login": "Đăng nhập",
   "register": "Đăng ký",
-
   "roleStudent": "Học sinh",
   "roleTeacher": "Giáo viên",
   "roleParent": "Phụ huynh",
   "roleOrganization": "Tổ chức",
-
   "loginTitle": "Đăng nhập",
   "loginSubtitle": "Chào mừng bạn quay lại",
   "emailLabel": "Email",
@@ -30,7 +27,6 @@
   "loginButton": "Đăng nhập",
   "orContinueWith": "Hoặc tiếp tục với",
   "dontHaveAccount": "Chưa có tài khoản?",
-
   "registerTitle": "Tạo tài khoản",
   "registerSubtitle": "Bắt đầu hành trình học tập",
   "fullNameLabel": "Họ và tên",
@@ -44,7 +40,6 @@
   "termsOfService": "Điều khoản dịch vụ",
   "and": "và",
   "privacyPolicy": "Chính sách bảo mật",
-
   "otpTitle": "Xác thực OTP",
   "otpSubtitle": "Nhập mã OTP đã gửi đến {email}",
   "@otpSubtitle": {
@@ -60,7 +55,6 @@
     }
   },
   "verifyButton": "Xác nhận",
-
   "forgotPasswordTitle": "Quên mật khẩu",
   "forgotPasswordSubtitle": "Nhập email để nhận mã khôi phục",
   "sendResetCode": "Gửi mã khôi phục",
@@ -68,29 +62,24 @@
   "newPasswordLabel": "Mật khẩu mới",
   "newPasswordHint": "Nhập mật khẩu mới",
   "resetPasswordButton": "Đặt lại mật khẩu",
-
   "profileTitle": "Hồ sơ",
   "editProfile": "Chỉnh sửa hồ sơ",
   "phoneLabel": "Số điện thoại",
   "dateOfBirthLabel": "Ngày sinh",
   "bioLabel": "Giới thiệu",
   "saveChanges": "Lưu thay đổi",
-
   "changePasswordTitle": "Đổi mật khẩu",
   "currentPasswordLabel": "Mật khẩu hiện tại",
   "changePasswordButton": "Đổi mật khẩu",
-
   "securityTitle": "Bảo mật",
   "linkedAccounts": "Tài khoản liên kết",
   "devices": "Thiết bị đăng nhập",
   "logoutAllDevices": "Đăng xuất tất cả thiết bị",
   "deleteAccount": "Xóa tài khoản",
-
   "logout": "Đăng xuất",
   "logoutConfirm": "Bạn có chắc muốn đăng xuất?",
   "cancel": "Hủy",
   "confirm": "Xác nhận",
-
   "errorRequired": "Trường này là bắt buộc",
   "errorInvalidEmail": "Email không hợp lệ",
   "errorPasswordTooShort": "Mật khẩu phải có ít nhất 8 ký tự",
@@ -100,9 +89,7 @@
   "errorNetworkTimeout": "Kết nối quá chậm, vui lòng thử lại",
   "errorNetworkBadCertificate": "Chứng chỉ kết nối không hợp lệ",
   "errorUnknown": "Đã có lỗi xảy ra",
-
   "tryAgainButton": "Thử lại",
-
   "students": "Học viên",
   "courses": "Khóa học",
   "rating": "Đánh giá",
@@ -135,7 +122,6 @@
   "children": "Con em",
   "notifications": "Thông báo",
   "classes": "Lớp học",
-
   "passwordAndSecurity": "Mật khẩu & Bảo mật",
   "loginSection": "Đăng nhập",
   "changePassword": "Đổi mật khẩu",
@@ -200,7 +186,6 @@
       "provider": {}
     }
   },
-
   "settingsTitle": "Cài đặt",
   "appearanceTitle": "Giao diện",
   "darkThemeSettingsItemTitle": "Chế độ tối",
@@ -211,14 +196,12 @@
   "aboutSettingsItem": "Thông tin",
   "error": "Lỗi",
   "emptyList": "Danh sách trống",
-
   "loginWithThisProfile": "Đăng nhập với profile này",
   "swipeToChangeProfile": "Lướt để đổi profile",
   "organizationProfile": "Profile tổ chức",
   "systemProfile": "Profile hệ thống",
   "chooseProfileTitle": "Chọn profile",
   "chooseProfileSubtitle": "Bạn có nhiều profile. Chọn một để tiếp tục.",
-
   "achievementTitle": "Thành tích",
   "allBadges": "Tất cả huy hiệu",
   "badgesEarned": "{earned} / {total} huy hiệu đã đạt được",
@@ -242,7 +225,6 @@
   "apply": "Áp dụng",
   "close": "Đóng",
   "newBadge": "MỚI",
-
   "certificate": "Chứng chỉ",
   "yourCertificates": "Chứng chỉ của bạn",
   "certificatesEarned": "{count} chứng chỉ đã đạt được",
@@ -259,7 +241,6 @@
   "business": "Kinh doanh",
   "language": "Ngôn ngữ",
   "lessons": "bài học",
-
   "certificateDetail": "Chi tiết chứng chỉ",
   "certificateConfirm": "Chứng chỉ xác nhận bạn đã hoàn thành khóa học và nắm vững các kiến thức nền tảng.",
   "download": "Tải xuống",
@@ -280,7 +261,6 @@
   "reportIssue": "Báo cáo vấn đề",
   "viewCertificate": "Xem chứng chỉ",
   "continueLearning": "Tiếp tục học",
-
   "recentBadges": "Huy hiệu gần đây",
   "learningActivity": "Hoạt động học tập",
   "daysLearned": "{count} ngày học",
@@ -297,7 +277,6 @@
   "studyHours": "Giờ học",
   "completedLessons": "Bài học hoàn thành",
   "badges": "Huy hiệu",
-
   "goodMorning": "Chào buổi sáng",
   "goodAfternoon": "Chào buổi chiều",
   "goodEvening": "Chào buổi tối",
@@ -326,7 +305,6 @@
   "changePhoto": "Đổi ảnh",
   "bioHint": "Giới thiệu về bản thân...",
   "verified": "Đã xác minh",
-
   "portfolio": "Portfolio",
   "myPortfolio": "Portfolio của tôi",
   "editPortfolio": "Chỉnh sửa",
@@ -352,7 +330,6 @@
   "saved": "Đã lưu",
   "saving": "Đang lưu...",
   "viewPortfolio": "Xem Portfolio",
-
   "projectName": "Tên dự án",
   "projectNameHint": "VD: EduFlow",
   "shortDescription": "Mô tả ngắn",
@@ -393,7 +370,6 @@
   "copyPortfolioLink": "Sao chép liên kết portfolio",
   "downloadPortfolioPdf": "Tải portfolio dạng PDF",
   "addItem": "Thêm mục",
-
   "courseLoadError": "Không thể tải khóa học",
   "lessonUnlockError": "Bạn cần hoàn thành bài học trước để mở khoá bài này",
   "certificateIssueError": "Lỗi cấp chứng chỉ: {error}",
@@ -439,14 +415,12 @@
     }
   },
   "messageInstructor": "Nhắn tin cho cô",
-
   "lessonCompleted": "Hoàn thành",
   "lessonInProgress": "Đang học",
   "lessonLocked": "Chưa mở khóa",
   "lessonNotStarted": "Chưa học",
   "lessonWatched": "Đã xem",
   "lessonProgress": "Tiến độ bài học",
-
   "settingsAppearance": "Giao diện",
   "settingsNotifications": "Thông báo",
   "settingsLearning": "Học tập",
@@ -463,7 +437,6 @@
   "settingsCacheCleared": "Đã xóa bộ nhớ đệm",
   "settingsVersion": "Phiên bản",
   "settingsDarkTheme": "Giao diện tối",
-
   "helpCenterTitle": "Trung tâm hỗ trợ",
   "helpCenterQuestion": "Chúng tôi có thể giúp gì cho bạn?",
   "helpContactSupport": "Liên hệ hỗ trợ",
@@ -480,7 +453,6 @@
   "helpFaqViewCertificateAnswer": "Vào tab Thành tích để xem tất cả chứng chỉ bạn đã đạt được.",
   "helpFaqRefund": "Tôi muốn hoàn tiền khóa học?",
   "helpFaqRefundAnswer": "Liên hệ với chúng tôi qua email hoặc hotline trong vòng 7 ngày kể từ ngày mua để được hỗ trợ hoàn tiền.",
-
   "scheduleErrorLoadData": "Không thể tải dữ liệu",
   "scheduleOpenItem": "Mở: {title}",
   "@scheduleOpenItem": {
@@ -490,7 +462,6 @@
   },
   "scheduleCourseNotFound": "Không tìm thấy khóa học",
   "scheduleNotEnrolled": "Bạn chưa đăng ký khóa học này",
-
   "quizExitTitle": "Thoát bài kiểm tra?",
   "quizExitContent": "Tiến độ làm bài của bạn sẽ không được lưu.",
   "quizContinue": "Tiếp tục làm",
@@ -500,7 +471,6 @@
   "quizSubmit": "Nộp bài",
   "quizBackToLesson": "Quay lại bài học",
   "quizRetry": "Làm lại",
-
   "exerciseMinutes": "{duration} phút",
   "@exerciseMinutes": {
     "placeholders": {
@@ -524,7 +494,6 @@
   "exerciseDoExercise": "Làm bài",
   "exerciseUnlimited": "Không giới hạn",
   "exerciseSubmit": "Nộp bài",
-
   "errorGeneric": "Lỗi: {message}",
   "@errorGeneric": {
     "placeholders": {
@@ -533,7 +502,6 @@
   },
   "videoLoadError": "Không thể tải video",
   "removeFromSaved": "Đã xóa khỏi danh sách lưu",
-
   "openMenu": "Mở menu",
   "accountLabel": "Tài khoản",
   "notificationLabel": "Thông báo",
@@ -542,7 +510,6 @@
   "notificationMarkReadFailed": "Không thể đánh dấu đã đọc",
   "notificationMarkAllReadFailed": "Không thể đánh dấu tất cả đã đọc",
   "notificationDeleteFailed": "Không thể xóa thông báo",
-
   "featureDeveloping": "Tính năng đang phát triển",
   "goBack": "Quay lại",
   "contactSupport": "Liên hệ hỗ trợ",
@@ -564,13 +531,11 @@
     }
   },
   "pleaseSelectRole": "Vui lòng quay lại chọn vai trò",
-
   "parentLinkChild": "Liên kết hồ sơ con",
   "parentManageChildren": "Quản lý con",
   "parentLearning": "Học tập",
   "parentHome": "Trang chủ",
   "addButton": "Thêm",
-
   "authOrgRoleUnsupported": "Vai trò tổ chức chưa được hỗ trợ trên ứng dụng di động. Vui lòng dùng phiên bản web hoặc đăng nhập lại để chọn vai trò khác.",
   "authRoleSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để chọn vai trò.",
   "authRoleLoadFailed": "Không tải được danh sách vai trò",
@@ -595,7 +560,6 @@
   "teacherWalletFilterAll": "Tất cả",
   "teacherWalletFilterIncome": "Thu nhập",
   "teacherWalletRefund": "Hoàn tiền",
-
   "studentSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   "studentQuizNoQuestions": "Không có câu hỏi",
   "studentQuizMaxAttempts": "Bạn đã hết lượt làm bài kiểm tra này",
@@ -700,7 +664,6 @@
   "studentFamilyErrorRequestNotFound": "Không tìm thấy yêu cầu liên kết.",
   "studentFamilyErrorRequestNotPending": "Yêu cầu này đã được xử lý trước đó.",
   "studentFamilyErrorLinkNotFound": "Không tìm thấy liên kết đang hoạt động.",
-
   "parentLinkLoadSentFailed": "Không tải được yêu cầu đã gửi.",
   "parentLinkSendFailed": "Không gửi được yêu cầu, vui lòng thử lại.",
   "parentLinkSendRateLimited": "Bạn đã gửi quá nhiều yêu cầu liên kết. Vui lòng thử lại sau.",
@@ -714,7 +677,11 @@
   "parentLinkRelationshipRequired": "Vui lòng chọn mối quan hệ với con.",
   "parentLinkMessageTooLong": "Lời nhắn tối đa {max} ký tự.",
   "@parentLinkMessageTooLong": {
-    "placeholders": { "max": {"type": "int"} }
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   },
   "parentLinkSendTitle": "Gửi yêu cầu liên kết",
   "parentLinkEmailLabel": "Email của con",
@@ -726,13 +693,21 @@
   "parentLinkCancelRequestTitle": "Huỷ yêu cầu liên kết?",
   "parentLinkCancelRequestContent": "Yêu cầu gửi tới {email} sẽ bị huỷ.",
   "@parentLinkCancelRequestContent": {
-    "placeholders": { "email": {"type": "String"} }
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   },
   "parentNo": "Không",
   "parentUnlinkChildTitle": "Huỷ liên kết với con?",
   "parentUnlinkChildContent": "Bạn sẽ không còn theo dõi lịch học, tiến độ và học phí của {name}. Muốn liên kết lại cần gửi yêu cầu mới và con xác nhận.",
   "@parentUnlinkChildContent": {
-    "placeholders": { "name": {"type": "String"} }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "parentUnlinkChild": "Huỷ liên kết",
   "parentLearningLoadFailed": "Không thể tải dữ liệu học tập. Vui lòng thử lại.",
@@ -750,14 +725,22 @@
   "parentInsightReward": "Khen thưởng",
   "parentLabelUnavailable": "{label} (Chưa khả dụng)",
   "@parentLabelUnavailable": {
-    "placeholders": { "label": {"type": "String"} }
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   },
   "parentMessageTeacher": "Nhắn tin",
   "parentCourseLoadFailed": "Không thể tải thông tin khóa học. Vui lòng thử lại.",
   "parentInsightsNoDataMessage": "Hệ thống chưa cung cấp báo cáo tuần, xu hướng và nhận xét chuyên sâu cho phụ huynh. Xem điểm và tiến độ khóa học ở các mục khác.",
   "parentRecommendedEmptyTitle": "Chưa có gợi ý khóa học cho {name}",
   "@parentRecommendedEmptyTitle": {
-    "placeholders": { "name": {"type": "String"} }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "parentRecommendedEmptyMessage": "Hệ thống chưa có dữ liệu gợi ý khóa học theo từng con.",
   "parentHomeworkUntitled": "Bài tập chưa có tiêu đề",
@@ -774,38 +757,73 @@
   "parentHomeworkTagExpired": "ĐÃ HẾT HẠN",
   "parentHomeworkTagDueOn": "HẠN {date}",
   "@parentHomeworkTagDueOn": {
-    "placeholders": { "date": {"type": "String"} }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "parentHomeworkNoDueDate": "Chưa có hạn nộp",
   "parentHomeworkDueAt": "Hạn {date}",
   "@parentHomeworkDueAt": {
-    "placeholders": { "date": {"type": "String"} }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "parentHomeworkExpiredAt": "Hết hạn {date}",
   "@parentHomeworkExpiredAt": {
-    "placeholders": { "date": {"type": "String"} }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "parentHomeworkOverdueDays": "Quá hạn {count} ngày",
   "@parentHomeworkOverdueDays": {
-    "placeholders": { "count": {"type": "int"} }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "parentHomeworkOverdueUnderOneDay": "Quá hạn dưới 1 ngày",
   "parentHomeworkUnderOneHourLeft": "Còn dưới 1 giờ",
   "parentHomeworkHoursLeft": "Còn {count} giờ",
   "@parentHomeworkHoursLeft": {
-    "placeholders": { "count": {"type": "int"} }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "parentHomeworkDaysLeft": "Còn {count} ngày",
   "@parentHomeworkDaysLeft": {
-    "placeholders": { "count": {"type": "int"} }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "parentHomeworkLastSubmitted": "Nộp lần cuối {date}",
   "@parentHomeworkLastSubmitted": {
-    "placeholders": { "date": {"type": "String"} }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "parentHomeworkTestCasesPassed": "{passed}/{total} test case đạt",
   "@parentHomeworkTestCasesPassed": {
-    "placeholders": { "passed": {"type": "int"}, "total": {"type": "int"} }
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "parentHomeworkDetailTitle": "Chi tiết bài tập",
   "parentHomeworkDetailLoadFailed": "Không tải được thông tin bài tập",
@@ -814,7 +832,11 @@
   "parentHomeworkNoRequirements": "Chưa có dữ liệu đề bài cho phụ huynh.",
   "parentHomeworkSubmissionCount": "Số lần nộp: {count}",
   "@parentHomeworkSubmissionCount": {
-    "placeholders": { "count": {"type": "int"} }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "parentHomeworkFilterAll": "Tất cả",
   "parentHomeworkFilterSubmitted": "Đã nộp",
@@ -826,21 +848,40 @@
   "parentHomeworkEmptyFilterTitle": "Không có bài tập trong mục này",
   "parentHomeworkEmptyAllMessage": "{name} hiện chưa có bài tập về nhà nào cần hoàn thành.",
   "@parentHomeworkEmptyAllMessage": {
-    "placeholders": { "name": {"type": "String"} }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "parentHomeworkEmptyOverdueMessage": "Danh sách chưa tải đủ nên có thể vẫn còn bài quá hạn chưa hiển thị.",
   "parentHomeworkEmptyFilterMessage": "Hiện không có bài tập nào phù hợp với bộ lọc đã chọn.",
   "parentHomeworkShowingOf": "Đang hiển thị {loaded}/{total} bài tập.",
   "@parentHomeworkShowingOf": {
-    "placeholders": { "loaded": {"type": "int"}, "total": {"type": "int"} }
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "parentHomeworkShowingFirst": "Đang hiển thị {count} bài tập đầu tiên.",
   "@parentHomeworkShowingFirst": {
-    "placeholders": { "count": {"type": "int"} }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "parentHomeworkPartialNotice": "{scope} Danh sách chưa tải đủ, số liệu bộ lọc chỉ tính trên bài đã tải.",
   "@parentHomeworkPartialNotice": {
-    "placeholders": { "scope": {"type": "String"} }
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
   },
   "parentHomeworkListLoadFailed": "Không tải được danh sách bài tập",
   "parentHomeworkListLoadFailedMessage": "Vui lòng kiểm tra kết nối hoặc quyền xem của phụ huynh rồi thử lại.",
@@ -855,28 +896,75 @@
   "parentProgressNoDataMessage": "Hệ thống chưa có dữ liệu tiến độ cho con.",
   "parentProgressShowingCourses": "Đang hiển thị {loaded}/{total} khóa học.",
   "@parentProgressShowingCourses": {
-    "placeholders": { "loaded": {"type": "int"}, "total": {"type": "int"} }
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "parentProgressLoadedScope": "Trong {loaded}/{total} khóa đã tải: ",
   "@parentProgressLoadedScope": {
-    "placeholders": { "loaded": {"type": "int"}, "total": {"type": "int"} }
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "parentProgressStudyingCompleted": "{studying} đang học · {completed} hoàn thành",
   "@parentProgressStudyingCompleted": {
-    "placeholders": { "studying": {"type": "int"}, "completed": {"type": "int"} }
+    "placeholders": {
+      "studying": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      }
+    }
   },
   "parentCourseProgressLabel": "Tiến độ khóa học",
   "parentPreviewDataDefault": "DỮ LIỆU DEMO — số liệu chỉ để xem thử, không phải kết quả học tập thật.",
   "parentPaymentLoadFailed": "Không tải được dữ liệu học phí.",
   "parentReminderMessage": "{name} ơi, con nhớ hoàn thành {homework} nhé!",
   "@parentReminderMessage": {
-    "placeholders": { "name": {"type": "String"}, "homework": {"type": "String"} }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "homework": {
+        "type": "String"
+      }
+    }
   },
   "parentReminderCopied": "Đã sao chép lời nhắn! Phụ huynh có thể dán vào Zalo/SMS để gửi cho con.",
   "parentReminderCopyFailed": "Không sao chép được lời nhắn, vui lòng thử lại.",
   "parentSessionShareSummary": "Lịch học của {name}:\n• Môn: {subject}\n• Giờ: {time} ngày {date}\n• Phòng: {room}\n• Giáo viên: {teacher}",
   "@parentSessionShareSummary": {
-    "placeholders": { "name": {"type": "String"}, "subject": {"type": "String"}, "time": {"type": "String"}, "date": {"type": "String"}, "room": {"type": "String"}, "teacher": {"type": "String"} }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      },
+      "teacher": {
+        "type": "String"
+      }
+    }
   },
   "parentShareSessionTitle": "CHIA SẺ THÔNG TIN CA HỌC",
   "parentCopySummary": "Sao chép tóm tắt",
@@ -885,19 +973,31 @@
   "parentSummaryCopyFailed": "Không sao chép được tóm tắt, vui lòng thử lại.",
   "parentMaterialNoLink": "Tài liệu {name} chưa có link tải (Chưa khả dụng).",
   "@parentMaterialNoLink": {
-    "placeholders": { "name": {"type": "String"} }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "parentCourseDefaultName": "Khóa học",
   "parentCourseStudying": "Đang học",
   "parentClassDefaultName": "Lớp học",
   "parentAlertPartialFirst": "{count} bài đầu tiên",
   "@parentAlertPartialFirst": {
-    "placeholders": { "count": {"type": "int"} }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "parentAlertHomework": "Bài tập",
   "parentAlertPartialDetail": "Chỉ kiểm tra được {scope} bài tập, có thể còn bài quá hạn chưa hiển thị",
   "@parentAlertPartialDetail": {
-    "placeholders": { "scope": {"type": "String"} }
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
   },
   "parentAlertPartialTag": "Chưa đủ dữ liệu",
   "studentAttachmentsEmpty": "Chưa có tài liệu",
@@ -2536,9 +2636,9 @@
   "commonNoData": "Không có dữ liệu",
   "commonDefaultUserName": "Bạn",
   "teacherNavToday": "Hôm nay",
-  "teacherNavSchedule": "Lịch dạy",
-  "teacherNavClasses": "Lớp học",
-  "teacherNavCourses": "Khóa học",
+  "teacherNavSchedule": "Lịch",
+  "teacherNavClasses": "Lớp",
+  "teacherNavCourses": "Khoá học",
   "teacherNavAccount": "Tài khoản",
   "teacherWorkplaceTitle": "Nơi làm việc",
   "teacherWorkplaceScopeHint": "Lớp và lịch dạy theo nơi làm việc. Khóa học và thu nhập luôn thuộc cá nhân.",
@@ -3603,5 +3703,70 @@
   "parentHomeThisWeek": "Tuần này",
   "parentHomeWeekSessions": "{done}/{total} buổi",
   "parentHomeWeekUpcoming": "Sắp học",
-  "parentHomeWeekNoSession": "Không có buổi"
+  "parentHomeWeekNoSession": "Không có buổi",
+  "teacherCreateShort": "Tạo",
+  "teacherMoneyShow": "Hiện số tiền",
+  "teacherMoneyHide": "Ẩn số tiền",
+  "teacherRequestPending": "Chờ duyệt",
+  "teacherRequestApproved": "Đã duyệt",
+  "teacherRequestRejected": "Từ chối",
+  "teacherRequestCancelled": "Đã huỷ",
+  "teacherAbsenceTitle": "Đơn xin vắng",
+  "teacherAbsenceTabPending": "Chờ duyệt",
+  "teacherAbsenceTabDone": "Đã xử lý",
+  "teacherAbsenceAllClasses": "Tất cả lớp",
+  "teacherAbsenceEmptyPending": "Không có đơn chờ duyệt",
+  "teacherAbsenceEmptyDone": "Chưa có đơn đã xử lý",
+  "teacherAbsenceApproveTitle": "Duyệt đơn?",
+  "teacherAbsenceApproveMessage": "{name} được tính vắng có phép buổi {date}.",
+  "teacherAbsenceRejectTitle": "Từ chối đơn?",
+  "teacherAbsenceRejectMessage": "Phụ huynh sẽ thấy lý do.",
+  "teacherAbsenceApprove": "Duyệt",
+  "teacherAbsenceReject": "Từ chối",
+  "teacherAbsenceNoteOptional": "Ghi chú (tuỳ chọn)",
+  "teacherAbsenceRejectReason": "Lý do từ chối",
+  "teacherAbsenceApproved": "Đã duyệt đơn",
+  "teacherAbsenceRejected": "Đã từ chối đơn",
+  "teacherAbsenceSession": "Buổi",
+  "teacherAbsenceParent": "Phụ huynh",
+  "teacherAbsenceSentAt": "Gửi lúc",
+  "teacherAbsenceReason": "Lý do",
+  "teacherAbsenceYourNote": "Ghi chú của bạn",
+  "teacherClassSessionLabel": "{className} · Buổi {number}",
+  "teacherStudentsTitle": "Học viên",
+  "teacherStudentsEmpty": "Chưa có học viên",
+  "teacherStudentsSearch": "Tìm học viên",
+  "teacherStudentsNoMatch": "Không tìm thấy học viên",
+  "teacherFilterAll": "Tất cả",
+  "teacherStudentActive": "Đang học",
+  "teacherStudentGraduated": "Hoàn thành",
+  "teacherStudentClasses": "Lớp học",
+  "teacherStudentParent": "Phụ huynh liên hệ",
+  "teacherStudentMessage": "Nhắn học viên",
+  "teacherAssignmentsTitle": "Bài tập",
+  "teacherAssignmentsPickClass": "Chọn lớp",
+  "teacherAssignmentsOpen": "Đang mở",
+  "teacherAssignmentsClosed": "Đã đóng",
+  "teacherAssignmentsDue": "hạn {date}",
+  "teacherDrawerTeaching": "Giảng dạy",
+  "teacherDrawerStudents": "Học viên",
+  "teacherDrawerReports": "Báo cáo",
+  "teacherDrawerAssignments": "Bài tập",
+  "teacherDrawerLive": "Học trực tuyến",
+  "teacherDrawerContests": "Cuộc thi",
+  "teacherDrawerManageStudents": "Quản lý học viên",
+  "teacherDrawerAbsence": "Đơn xin vắng",
+  "teacherDrawerStats": "Thống kê",
+  "teacherDrawerRole": "Giáo viên · {place}",
+  "teacherHomeTodo": "Cần xử lý",
+  "teacherHomeAbsenceCount": "{count} đơn xin vắng",
+  "teacherHomeAttendanceFor": "Điểm danh {name}",
+  "teacherHomeSessionEnded": "Buổi {time} đã xong",
+  "teacherHomeUnmarked": "Chưa điểm",
+  "teacherHomeNoSessionToday": "Hôm nay không có buổi nào.",
+  "teacherHomeSessionsWord": "buổi",
+  "teacherHomeDoneWord": "đã xong",
+  "teacherHomeOverlap": "Trùng giờ",
+  "teacherHomeTeachingNow": "Đang dạy",
+  "teacherHomeTakeAttendance": "Điểm danh"
 }
