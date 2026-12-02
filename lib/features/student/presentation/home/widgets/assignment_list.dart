@@ -3,7 +3,9 @@ import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/home/widgets/assignment_item.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
+/// Danh sách bài tập ở Home: dòng phẳng kẻ mảnh, không bọc card.
 class AssignmentList extends StatelessWidget {
   const AssignmentList({
     super.key,
@@ -20,113 +22,37 @@ class AssignmentList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final l10n = AppLocalizations.of(context)!;
     final current = now ?? DateTime.now();
+    final success = context.tokens.success;
 
     if (assignments.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xl,
+      return AppListRow(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        leading: AppIconBadge(
+          Icons.task_alt_rounded,
+          color: success,
+          background: success.withValues(alpha: 0.12),
         ),
-        decoration: BoxDecoration(
-          color: isLight ? Colors.white : cs.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(
-            color: cs.outlineVariant.withValues(alpha: 0.6),
-            width: 0.8,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: cs.shadow.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFFECFDF5),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.task_alt_rounded,
-                size: 26,
-                color: Color(0xFF059669),
-              ),
-            ),
-            AppSpacing.vGap12,
-            Text(
-              l10n.studentAssignmentsEmptyHomeTitle,
-              style: tt.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: cs.slate900,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.studentAssignmentsEmptyHomeMessage,
-              style: tt.bodySmall?.copyWith(color: cs.slate500),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+        title: l10n.studentAssignmentsEmptyHomeTitle,
+        subtitle: l10n.studentAssignmentsEmptyHomeMessage,
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isLight ? Colors.white : cs.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.6),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      // ListTile cần Material ancestor để ink splash không bị nền che
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          itemCount: assignments.length,
-          separatorBuilder: (_, _) => Divider(
-            height: 1,
-            indent: 52,
-            color: cs.outlineVariant.withValues(alpha: 0.5),
-          ),
-          itemBuilder: (context, index) {
-            final assignment = assignments[index];
-            return AssignmentItem(
+    // Material cho ink splash của dòng
+    return Material(
+      type: MaterialType.transparency,
+      child: AppRowGroup(
+        surface: false,
+        indent: 0,
+        children: [
+          for (final assignment in assignments)
+            AssignmentItem(
               assignment: assignment,
               now: current,
               onTap: () => onItemTap?.call(assignment),
-            );
-          },
-        ),
+            ),
+        ],
       ),
     );
   }
