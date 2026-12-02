@@ -17,6 +17,8 @@ import 'package:study/features/parent/presentation/schedule/widgets/parent_weekd
 import 'package:study/features/parent/presentation/schedule/widgets/session_detail_dialogs.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -326,7 +328,7 @@ class _ParentSessionDetailScreenState extends State<ParentSessionDetailScreen> {
   }
 }
 
-/// Lớp (mờ) · tiêu đề to · trạng thái chấm màu.
+/// Khối tóm tắt v7: tên buổi + trạng thái + giờ / phòng.
 class _Header extends StatelessWidget {
   const _Header({required this.detail, required this.request});
 
@@ -336,44 +338,31 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final s = detail.session;
     final title = s.lessonTopic.trim().isNotEmpty
         ? s.lessonTopic
         : s.subjectName;
-    final eyebrow = detail.className ?? s.subjectName;
-    final (label, tone) = _status(l10n, s.status, request);
-    // hd6: padding 14/18/6; lớp 12 mờ; tiêu đề Nunito 900 20/1.25
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        kParentSectionHPadding,
-        14,
-        kParentSectionHPadding,
-        6,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (eyebrow != title)
-            Text(
-              eyebrow,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 6),
-            child: Text(
-              title,
-              style: tt.titleLarge?.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                height: 1.25,
-              ),
-            ),
-          ),
-          ChildRecordsStatus(label: label, tone: tone),
-        ],
-      ),
+    final (label, _) = _status(l10n, s.status, request);
+    final hm = DateFormat.Hm();
+    final start = s.startTime;
+    final room = s.roomOrPlatform?.trim() ?? '';
+    // Khối tóm tắt: tên buổi + trạng thái + giờ / phòng
+    return ParentSummaryBlock(
+      title: title,
+      subtitle: label,
+      stats: [
+        ParentSummaryStat(
+          value: '${hm.format(start)}–${hm.format(s.endTime)}',
+          label:
+              '${parentWeekdayShort(l10n, start.weekday)} '
+              '${formatChildShortDay(start)}',
+        ),
+        ParentSummaryStat(
+          // "Phòng" đã ở nhãn → chỉ ghi mã phòng
+          value: room.isEmpty ? l10n.parentOnline : parentRoomValue(room),
+          label: l10n.parentSessionKvRoom,
+        ),
+      ],
     );
   }
 
@@ -427,29 +416,21 @@ class _InfoRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final s = detail.session;
-    final start = s.startTime;
-    final end = s.endTime;
-    final hm = DateFormat.Hm();
-    final day = parentWeekdayShort(l10n, start.weekday);
-    final time =
-        '$day ${formatChildShortDay(start)}'
-        ' · ${hm.format(start)}–${hm.format(end)}';
     final teacher = s.instructorName.trim();
     final note = detail.rescheduleReason?.trim();
     final quiz = detail.completedAnalysis;
     final quizScore = quiz?.quizScore;
-    final room = s.roomOrPlatform?.trim() ?? '';
     // Đang xem một con (thanh chọn con đã ghi tên) → bỏ dòng "Con"
     final scope = context.read<ParentChildScopeCubit?>()?.state;
     final showChild =
         s.childName.trim().isNotEmpty && (scope == null || scope.isAllChildren);
+    final className = detail.className?.trim() ?? '';
     final rows = <Widget>[
-      _Kv(label: l10n.parentSessionKvTime, value: time),
-      _Kv(
-        label: l10n.parentSessionKvRoom,
-        // "Phòng" đã ở nhãn → chỉ ghi mã phòng
-        value: room.isEmpty ? l10n.parentOnline : parentRoomValue(room),
-      ),
+      // Lớp khi tên buổi là chủ đề bài (khác lớp/môn)
+      if (className.isNotEmpty &&
+          className != s.lessonTopic.trim() &&
+          className != s.subjectName)
+        _Kv(label: l10n.parentSessionKvClass, value: className),
       if (teacher.isNotEmpty)
         _Kv(
           label: l10n.parentSessionKvTeacher,
