@@ -50,17 +50,26 @@ const _course = CourseModel(
   ],
 );
 
-ParentChildOrder _order({String course = 'Luyện thi vào 10 – Toán'}) =>
-    ParentChildOrder(
-      id: 'o1',
-      orderNumber: 'ORD-1',
-      childId: 'kid',
-      status: ParentOrderStatus.pending,
-      paymentState: ParentPaymentState.pending,
-      totalAmount: 1200000,
-      createdAt: DateTime(2026, 12),
-      items: [ParentOrderItem(id: 'i1', courseName: course, finalPrice: 1)],
-    );
+ParentChildOrder _order({
+  String course = 'Luyện thi vào 10 – Toán',
+  String courseId = 'c1',
+}) => ParentChildOrder(
+  id: 'o1',
+  orderNumber: 'ORD-1',
+  childId: 'kid',
+  status: ParentOrderStatus.pending,
+  paymentState: ParentPaymentState.pending,
+  totalAmount: 1200000,
+  createdAt: DateTime(2026, 12),
+  items: [
+    ParentOrderItem(
+      id: 'i1',
+      courseId: courseId,
+      courseName: course,
+      finalPrice: 1,
+    ),
+  ],
+);
 
 ParentCourseProgressItem _progress(double percent) => ParentCourseProgressItem(
   courseId: 'c1',
@@ -175,7 +184,7 @@ void main() {
         (_) async => Result.success(
           ParentOrderPage(
             orders: [
-              _order(course: 'Khoá khác'),
+              _order(course: 'Khoá khác', courseId: 'c9'),
               _order(),
             ],
           ),
@@ -187,6 +196,25 @@ void main() {
       expect(
         find.byKey(const Key('parent_course_pay_on_behalf')),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('should not match pending order by course name only', (
+      tester,
+    ) async {
+      when(
+        () => payment.getChildOrders(any(), childName: any(named: 'childName')),
+      ).thenAnswer(
+        (_) async => Result.success(
+          // Cùng tên khoá nhưng khác course_id
+          ParentOrderPage(orders: [_order(courseId: 'c9')]),
+        ),
+      );
+      await pump(tester);
+
+      expect(
+        find.byKey(const Key('parent_course_pay_on_behalf')),
+        findsNothing,
       );
     });
 

@@ -63,6 +63,7 @@ class ParentOrderItem extends Equatable {
     this.price = 0,
     this.discountAmount = 0,
     this.className,
+    this.courseId,
   });
 
   static ParentOrderItem? tryParse(Object? raw) {
@@ -76,10 +77,14 @@ class ParentOrderItem extends Equatable {
       discountAmount: _money(raw['discount_amount']),
       finalPrice: _money(raw['final_price']),
       className: _text(raw['class_name']),
+      courseId: _text(raw['course_id']),
     );
   }
 
   final String id;
+
+  /// Khớp đơn chờ với khoá đang xem (thay cho so tên).
+  final String? courseId;
   final String courseName;
   final double price;
   final double discountAmount;
@@ -94,6 +99,7 @@ class ParentOrderItem extends Equatable {
     discountAmount,
     finalPrice,
     className,
+    courseId,
   ];
 }
 

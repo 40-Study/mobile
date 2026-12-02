@@ -52,7 +52,7 @@ class ParentCourseDetailCubit extends Cubit<ParentCourseDetailState> {
       success: (course) async {
         final (progress, order) = await (
           _progressOfChild(),
-          _pendingOrderFor(course.title),
+          _pendingOrder(),
         ).wait;
         if (isClosed || id != _requestId) return;
         emit(
@@ -89,23 +89,18 @@ class ParentCourseDetailCubit extends Cubit<ParentCourseDetailState> {
     return null;
   }
 
-  // Đơn không có course_id → khớp theo tên khoá trong đơn
-  Future<ParentChildOrder?> _pendingOrderFor(String title) async {
+  // Khớp theo course_id của mục trong đơn
+  Future<ParentChildOrder?> _pendingOrder() async {
     final childId = _childId;
     final repo = _payment;
-    final name = title.trim().toLowerCase();
-    if (childId == null || childId.isEmpty || repo == null || name.isEmpty) {
-      return null;
-    }
+    if (childId == null || childId.isEmpty || repo == null) return null;
     try {
       final result = await repo.getChildOrders(childId, childName: _childName);
       final now = _clock();
       return await result.when(
         success: (page) async {
           for (final o in page.orders) {
-            final match = o.items.any(
-              (i) => i.courseName.trim().toLowerCase() == name,
-            );
+            final match = o.items.any((i) => i.courseId == _courseId);
             if (match && o.isPayable(now)) return o;
           }
           return null;
