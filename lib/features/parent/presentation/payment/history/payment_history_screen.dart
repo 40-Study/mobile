@@ -4,6 +4,7 @@ import 'package:study/features/parent/bloc/payment/parent_order_history_cubit.da
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -11,7 +12,8 @@ import 'package:study/ui/components/components.dart';
 
 import '../widgets/parent_order_row.dart';
 
-/// Lịch sử giao dịch: chip năm, nhóm theo tháng, ô ngày bên trái.
+/// Lịch sử giao dịch: chip năm, nhóm theo tháng (tiêu đề mục 17), dòng
+/// vạch màu theo trạng thái với ô ngày bên trái.
 class PaymentHistoryScreen extends StatelessWidget {
   const PaymentHistoryScreen({
     super.key,
@@ -97,9 +99,9 @@ class _HistoryViewState extends State<_HistoryView> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
+            kParentSectionHPadding,
             AppSpacing.sm,
-            AppSpacing.lg,
+            kParentSectionHPadding,
             AppSpacing.xs,
           ),
           child: Row(
@@ -132,7 +134,7 @@ class _HistoryViewState extends State<_HistoryView> {
       for (final o in orders) {
         if (o.createdAt.month != month) {
           month = o.createdAt.month;
-          children.add(_MonthHeader(label: l10n.parentPayMonth(month)));
+          children.add(PaymentSectionHeader(title: l10n.parentPayMonth(month)));
         } else {
           children.add(const PaymentRowDivider());
         }
@@ -189,35 +191,6 @@ class _HistoryViewState extends State<_HistoryView> {
       if (o.status == ParentOrderStatus.refunded) l10n.parentPayRefundedSuffix,
     ];
     return parts.isEmpty ? null : parts.join(' · ');
-  }
-}
-
-class _MonthHeader extends StatelessWidget {
-  const _MonthHeader({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.xs,
-      ),
-      child: Semantics(
-        header: true,
-        child: Text(
-          label,
-          style: tt.titleSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
   }
 }
 
