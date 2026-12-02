@@ -12153,4 +12153,820 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherHomeTakeAttendance => 'Điểm danh';
+
+  @override
+  String get teacherSchedNewLive => 'Buổi live';
+
+  @override
+  String get teacherSchedConflict => 'Trùng giờ';
+
+  @override
+  String get teacherSchedEmpty => 'Không có buổi';
+
+  @override
+  String teacherSchedSessionNo(int n) {
+    return 'Buổi $n';
+  }
+
+  @override
+  String get teacherSchedOnline => 'Trực tuyến';
+
+  @override
+  String teacherSchedRoomValue(String room) {
+    return 'Phòng $room';
+  }
+
+  @override
+  String get teacherSchedUpcoming => 'Sắp diễn ra';
+
+  @override
+  String get teacherSchedInProgress => 'Đang diễn ra';
+
+  @override
+  String get teacherSchedDone => 'Đã xong';
+
+  @override
+  String get teacherSchedCancelled => 'Đã huỷ';
+
+  @override
+  String get teacherSchedProjected => 'Dự kiến';
+
+  @override
+  String get teacherSchedTitle => 'Buổi học';
+
+  @override
+  String get teacherSchedTime => 'Thời gian';
+
+  @override
+  String get teacherSchedRoom => 'Phòng';
+
+  @override
+  String get teacherSchedClass => 'Lớp';
+
+  @override
+  String get teacherSchedHeadcount => 'Sĩ số';
+
+  @override
+  String get teacherSchedAttendance => 'Điểm danh';
+
+  @override
+  String get teacherSchedReason => 'Lý do';
+
+  @override
+  String get teacherSchedContent => 'Nội dung';
+
+  @override
+  String get teacherSchedAbsence => 'Xin vắng';
+
+  @override
+  String get teacherSchedLiveOfClass => 'Buổi live của lớp';
+
+  @override
+  String get teacherSchedLiveNotStarted => 'Chưa bắt đầu';
+
+  @override
+  String get teacherSchedLiveBtn => 'Live';
+
+  @override
+  String get teacherSchedEditAttendance => 'Sửa điểm danh';
+
+  @override
+  String get teacherSchedEditSession => 'Sửa buổi';
+
+  @override
+  String get teacherSchedRequestLeave => 'Xin nghỉ buổi này';
+
+  @override
+  String get teacherSchedCancelSession => 'Huỷ buổi';
+
+  @override
+  String get teacherSchedCancelTitle => 'Huỷ buổi học này?';
+
+  @override
+  String get teacherSchedCancelMessage =>
+      'Học sinh và phụ huynh sẽ thấy buổi đã huỷ.';
+
+  @override
+  String get teacherSchedKeepSession => 'Giữ buổi';
+
+  @override
+  String get teacherSchedMore => 'Thêm';
+
+  @override
+  String get teacherSchedCreateLive => 'Lên lịch buổi live';
+
+  @override
+  String get teacherSchedClassLives => 'Các buổi live của lớp';
+
+  @override
+  String get teacherSchedOpenLive => 'Mở buổi live';
+
+  @override
+  String teacherAttCountPresent(int count) {
+    return '$count có mặt';
+  }
+
+  @override
+  String teacherAttCountLate(int count) {
+    return '$count muộn';
+  }
+
+  @override
+  String teacherAttCountAbsent(int count) {
+    return '$count vắng';
+  }
+
+  @override
+  String teacherAttCountExcused(int count) {
+    return '$count phép';
+  }
+
+  @override
+  String get teacherAttLate => 'Muộn';
+
+  @override
+  String get teacherAttUnmarked => 'Chưa điểm';
+
+  @override
+  String get teacherAttSearch => 'Tìm học sinh';
+
+  @override
+  String teacherAttAll(int count) {
+    return 'Tất cả $count';
+  }
+
+  @override
+  String teacherAttExceptions(int count) {
+    return 'Ngoại lệ $count';
+  }
+
+  @override
+  String get teacherAttAllPresent => 'Cả lớp có mặt';
+
+  @override
+  String get teacherAttAllPresentHint =>
+      'Sau đó chạm học sinh vắng, muộn để đổi.';
+
+  @override
+  String teacherAttAllPresentDone(int count) {
+    return 'Đã đặt $count học sinh: Có mặt';
+  }
+
+  @override
+  String teacherAttRemaining(int count) {
+    return 'Còn $count học sinh chưa điểm';
+  }
+
+  @override
+  String get teacherAttSetAll => 'Đặt cả lớp';
+
+  @override
+  String teacherAttSetAllMessage(int count) {
+    return 'Áp dụng cho cả $count học sinh. Chỉ ghi khi bạn bấm Lưu.';
+  }
+
+  @override
+  String get teacherAttNoteOptional => 'Ghi chú (tuỳ chọn)';
+
+  @override
+  String teacherAttRowHint(String name, String status) {
+    return '$name: $status. Chạm để đổi';
+  }
+
+  @override
+  String get teacherAttExcusedByRequest => 'Đơn xin vắng đã duyệt';
+
+  @override
+  String get teacherAttOfflineBanner =>
+      'Đang ngoại tuyến · vẫn chọn được, lưu trên máy';
+
+  @override
+  String get teacherAttSaveWhenOnline => 'Lưu khi có mạng';
+
+  @override
+  String get teacherAttPendingBanner =>
+      'Đã lưu tạm trên máy · tự gửi khi có mạng';
+
+  @override
+  String get teacherAttPendingButton => 'Chờ gửi…';
+
+  @override
+  String get teacherAttLocalSaved => 'Đã lưu tạm trên máy';
+
+  @override
+  String get teacherAttFailedBanner =>
+      'Gửi không được · dữ liệu vẫn giữ trên máy';
+
+  @override
+  String get teacherAttRetry => 'Thử gửi lại';
+
+  @override
+  String get teacherAttConflictTitle => 'Buổi đã được điểm danh';
+
+  @override
+  String get teacherAttConflictMessage =>
+      'Người khác vừa lưu buổi này. Tải bản mới nhất rồi sửa những em cần đổi.';
+
+  @override
+  String get teacherAttConflictLoad => 'Tải bản mới nhất';
+
+  @override
+  String teacherAttNotStarted(String time) {
+    return 'Chưa đến giờ điểm danh · buổi bắt đầu $time';
+  }
+
+  @override
+  String get teacherAttNoStudents => 'Lớp chưa có học sinh';
+
+  @override
+  String get teacherAttStay => 'Ở lại';
+
+  @override
+  String get teacherLeaveTitle => 'Đơn xin nghỉ';
+
+  @override
+  String get teacherLeaveNew => 'Xin nghỉ';
+
+  @override
+  String get teacherLeaveAll => 'Tất cả';
+
+  @override
+  String get teacherLeavePending => 'Chờ duyệt';
+
+  @override
+  String get teacherLeaveApproved => 'Đã duyệt';
+
+  @override
+  String get teacherLeaveRejected => 'Từ chối';
+
+  @override
+  String get teacherLeaveCancelledStatus => 'Đã huỷ';
+
+  @override
+  String get teacherLeaveEmpty => 'Chưa có đơn';
+
+  @override
+  String teacherLeaveSubstituteSub(String reason, String name) {
+    return '$reason · dạy thay: $name';
+  }
+
+  @override
+  String get teacherLeaveCancel => 'Huỷ đơn';
+
+  @override
+  String get teacherLeaveCancelTitle => 'Huỷ đơn xin nghỉ này?';
+
+  @override
+  String get teacherLeaveKeep => 'Giữ đơn';
+
+  @override
+  String get teacherLeaveCancelDone => 'Đã huỷ đơn';
+
+  @override
+  String get teacherLeaveSession => 'Buổi';
+
+  @override
+  String get teacherLeaveSessionHint => 'Chỉ chọn được buổi sắp tới của bạn';
+
+  @override
+  String get teacherLeavePickSession => 'Chọn buổi';
+
+  @override
+  String get teacherLeaveNoSessions => 'Không có buổi sắp tới';
+
+  @override
+  String get teacherLeaveReason => 'Lý do';
+
+  @override
+  String get teacherLeaveReasonRequired => 'Nhập lý do';
+
+  @override
+  String get teacherLeaveSubstitute => 'Người dạy thay (tuỳ chọn)';
+
+  @override
+  String get teacherLeaveNoSubstitute => 'Không có';
+
+  @override
+  String get teacherLeaveSubmit => 'Gửi đơn';
+
+  @override
+  String get teacherLeaveSent => 'Đã gửi đơn xin nghỉ';
+
+  @override
+  String get teacherSchedLiveNewTitle => 'Buổi live mới';
+
+  @override
+  String get teacherSchedLiveTitleField => 'Tiêu đề';
+
+  @override
+  String get teacherSchedDate => 'Ngày';
+
+  @override
+  String get teacherSchedStartTime => 'Giờ';
+
+  @override
+  String get teacherSchedEndTime => 'Kết thúc';
+
+  @override
+  String get teacherSchedLocation => 'Địa điểm (tuỳ chọn)';
+
+  @override
+  String get teacherSchedStartNow => 'Bắt đầu ngay';
+
+  @override
+  String get teacherSchedSchedule => 'Lên lịch';
+
+  @override
+  String get teacherSchedLiveScheduled => 'Đã lên lịch buổi live';
+
+  @override
+  String get teacherSchedTitleInvalid => 'Nhập ít nhất 3 ký tự';
+
+  @override
+  String get teacherSchedEndAfterStart => 'Giờ kết thúc phải sau giờ bắt đầu.';
+
+  @override
+  String get teacherSchedFutureOnly => 'Chọn thời điểm trong tương lai.';
+
+  @override
+  String get teacherSchedPickClass => 'Chọn lớp';
+
+  @override
+  String get teacherSchedRepeatWeekly => 'Lặp hằng tuần';
+
+  @override
+  String get teacherSchedDeleteRecurring => 'Xoá lịch cố định';
+
+  @override
+  String get teacherSchedDeleteTitle => 'Xoá lịch cố định này?';
+
+  @override
+  String get teacherSchedDeleteMessage =>
+      'Các buổi mới sẽ không còn được tạo từ lịch này.';
+
+  @override
+  String get teacherSchedDelete => 'Xoá';
+
+  @override
+  String get teacherSchedSaved => 'Đã lưu lịch';
+
+  @override
+  String get teacherSchedSave => 'Lưu';
+
+  @override
+  String teacherClassStudentsCount(int count) {
+    return '$count học sinh';
+  }
+
+  @override
+  String teacherClassPendingRequests(int count) {
+    return '$count đơn';
+  }
+
+  @override
+  String get teacherClassesEmptyNewTitle => 'Chưa có lớp';
+
+  @override
+  String get teacherClassesEmptyNewText =>
+      'Tạo lớp cá nhân để tự dạy, hoặc chờ nơi làm việc phân công.';
+
+  @override
+  String get teacherClassesEmptyAssignedTitle => 'Chưa được phân công lớp';
+
+  @override
+  String get teacherClassTitle => 'Lớp';
+
+  @override
+  String get teacherClassTabSessionsShort => 'Buổi';
+
+  @override
+  String get teacherClassTabStudentsShort => 'Học sinh';
+
+  @override
+  String get teacherClassStatStudents => 'học sinh';
+
+  @override
+  String get teacherClassStatTaught => 'buổi đã dạy';
+
+  @override
+  String get teacherClassStatAssignments => 'bài tập';
+
+  @override
+  String get teacherClassTodo => 'Cần làm';
+
+  @override
+  String teacherClassAbsencePending(int count) {
+    return '$count chờ duyệt';
+  }
+
+  @override
+  String get teacherClassNew => 'Mới';
+
+  @override
+  String get teacherClassNextSession => 'Buổi tới';
+
+  @override
+  String get teacherClassTrack => 'Theo dõi';
+
+  @override
+  String get teacherClassGradebookRow => 'Sổ điểm';
+
+  @override
+  String teacherClassGradebookSub(int count) {
+    return '$count cột';
+  }
+
+  @override
+  String get teacherClassAttendanceRow => 'Chuyên cần cả kỳ';
+
+  @override
+  String get teacherClassAddTeacher => 'Thêm giáo viên';
+
+  @override
+  String get teacherClassAddStudent => 'Thêm học sinh';
+
+  @override
+  String teacherClassYou(String role) {
+    return '$role · bạn';
+  }
+
+  @override
+  String get teacherClassUpcoming => 'Sắp tới';
+
+  @override
+  String get teacherClassPast => 'Đã học';
+
+  @override
+  String get teacherClassFixedSchedule => 'Lịch cố định';
+
+  @override
+  String get teacherClassAdd => 'Thêm';
+
+  @override
+  String get teacherClassAddSession => '+ Buổi học';
+
+  @override
+  String teacherClassSessionTitle(String number) {
+    return 'Buổi $number';
+  }
+
+  @override
+  String get teacherClassToday => 'Hôm nay';
+
+  @override
+  String teacherClassJoinedOn(String date) {
+    return 'vào lớp $date';
+  }
+
+  @override
+  String get teacherClassMoreActions => 'Thao tác khác';
+
+  @override
+  String teacherClassRemoveTitle(String name) {
+    return 'Xoá $name khỏi lớp?';
+  }
+
+  @override
+  String get teacherClassRemoveMessage => 'Bạn có thể thêm lại sau.';
+
+  @override
+  String get teacherClassSearchPeople => 'Tìm theo tên';
+
+  @override
+  String get teacherClassAdded => 'Đã thêm vào lớp';
+
+  @override
+  String get teacherClassRemoved => 'Đã xoá khỏi lớp';
+
+  @override
+  String get teacherClassArchivedReadOnly => 'Lớp đã lưu trữ, chỉ xem.';
+
+  @override
+  String teacherClassAssignmentDue(String date) {
+    return 'Hạn $date';
+  }
+
+  @override
+  String get teacherClassDateInvalid =>
+      'Ngày kết thúc không được trước ngày bắt đầu.';
+
+  @override
+  String get teacherClassSaved => 'Đã lưu lớp';
+
+  @override
+  String get teacherClassEditShort => 'Sửa lớp';
+
+  @override
+  String teacherClassAttTitle(String name) {
+    return 'Chuyên cần · $name';
+  }
+
+  @override
+  String get teacherClassAttTitleShort => 'Chuyên cần';
+
+  @override
+  String get teacherClassAttPresent => 'có mặt';
+
+  @override
+  String get teacherClassAttSessions => 'buổi';
+
+  @override
+  String get teacherClassAttAttention => 'học sinh cần chú ý';
+
+  @override
+  String get teacherClassAttByStudent => 'Theo học sinh';
+
+  @override
+  String get teacherClassAttBySession => 'Theo buổi';
+
+  @override
+  String teacherClassAttAttentionChip(int count) {
+    return 'Cần chú ý $count';
+  }
+
+  @override
+  String teacherClassAttAbsent(int count) {
+    return 'Vắng $count';
+  }
+
+  @override
+  String teacherClassAttLate(int count) {
+    return 'Muộn $count';
+  }
+
+  @override
+  String teacherClassAttExcused(int count) {
+    return 'Có phép $count';
+  }
+
+  @override
+  String get teacherClassAttFull => 'Đủ buổi';
+
+  @override
+  String get teacherClassAttNoData => 'Chưa điểm danh';
+
+  @override
+  String teacherClassAttSessionSummary(String present, int total) {
+    return '$present/$total có mặt';
+  }
+
+  @override
+  String teacherClassAttAbsentLower(int count) {
+    return '$count vắng';
+  }
+
+  @override
+  String teacherClassAttLateLower(int count) {
+    return '$count muộn';
+  }
+
+  @override
+  String teacherClassAttExcusedLower(int count) {
+    return '$count phép';
+  }
+
+  @override
+  String teacherClassAttMissing(int count) {
+    return 'Thiếu $count';
+  }
+
+  @override
+  String teacherClassAttStudentSummary(String absent, int total) {
+    return 'vắng $absent/$total buổi';
+  }
+
+  @override
+  String get teacherClassAttEmpty => 'Chưa có buổi nào đã học';
+
+  @override
+  String get teacherClassAttNoAttention => 'Mọi học sinh đều từ 90% trở lên';
+
+  @override
+  String get teacherGradebookShort => 'Sổ điểm';
+
+  @override
+  String get teacherGradeClassAvg => 'TB lớp';
+
+  @override
+  String get teacherGradeIncomplete => 'cột chưa nhập';
+
+  @override
+  String get teacherGradeByColumn => 'Theo cột';
+
+  @override
+  String get teacherGradeByStudent => 'Theo học sinh';
+
+  @override
+  String teacherGradeColumnSub(String type, String weight) {
+    return '$type · hệ số $weight';
+  }
+
+  @override
+  String get teacherGradeNotEntered => 'Chưa nhập';
+
+  @override
+  String get teacherGradeMore => 'Thêm';
+
+  @override
+  String get teacherGradeFinalizeAction => 'Tính và chốt tổng kết';
+
+  @override
+  String get teacherGradeFinalizeTitle => 'Tính và chốt tổng kết?';
+
+  @override
+  String get teacherGradeFinalizeMessage =>
+      'Điểm tổng kết được tính lại từ điểm đã lưu. Sau khi chốt vẫn sửa hoặc tính lại được.';
+
+  @override
+  String teacherGradeFinalizeIncomplete(int count) {
+    return '$count cột chưa nhập đủ điểm.';
+  }
+
+  @override
+  String get teacherGradeFinalizeConfirm => 'Tính và chốt';
+
+  @override
+  String get teacherGradeFinalized => 'Đã chốt';
+
+  @override
+  String get teacherGradeFinalizedDone => 'Đã chốt tổng kết';
+
+  @override
+  String get teacherGradeNoColumns => 'Chưa có cột điểm';
+
+  @override
+  String get teacherGradeAddColumn => 'Thêm cột';
+
+  @override
+  String get teacherGradeStudentCol => 'Học sinh';
+
+  @override
+  String get teacherGradeAvg => 'TB';
+
+  @override
+  String teacherGradeWeightShort(String weight) {
+    return 'hệ số $weight';
+  }
+
+  @override
+  String get teacherGradeTableHint => 'Chạm cột để nhập · \"–\" là chưa nhập';
+
+  @override
+  String get teacherGradeEntryWeight => 'Hệ số';
+
+  @override
+  String get teacherGradeEntryScale => 'Thang';
+
+  @override
+  String get teacherGradeEntryEntered => 'đã nhập';
+
+  @override
+  String teacherGradeMax(String max) {
+    return 'Tối đa $max';
+  }
+
+  @override
+  String get teacherGradeSave => 'Lưu điểm';
+
+  @override
+  String teacherGradeSaveErrors(int count) {
+    return 'Lưu điểm ($count lỗi)';
+  }
+
+  @override
+  String get teacherGradeSaved => 'Đã lưu điểm';
+
+  @override
+  String get teacherGradeLeaveTitle => 'Điểm chưa lưu';
+
+  @override
+  String get teacherGradeSummary => 'Tổng kết';
+
+  @override
+  String get teacherGradeFinalRow => 'Điểm tổng kết';
+
+  @override
+  String get teacherGradeFinalRowSub => 'Tự tính theo hệ số';
+
+  @override
+  String get teacherGradeEntryReadOnly => 'Chỉ xem';
+
+  @override
+  String get teacherAssignmentLate => 'Nộp muộn';
+
+  @override
+  String teacherAssignmentLateValue(String percent) {
+    return 'Cho phép · trừ $percent%/ngày';
+  }
+
+  @override
+  String get teacherAssignmentLanguage => 'Ngôn ngữ';
+
+  @override
+  String get teacherAssignmentStatement => 'Đề bài';
+
+  @override
+  String get teacherAssignmentSubmitted => 'đã nộp';
+
+  @override
+  String get teacherAssignmentAvgScore => 'điểm TB';
+
+  @override
+  String teacherAssignmentViewSubmissions(int count) {
+    return 'Xem bài nộp ($count)';
+  }
+
+  @override
+  String get teacherAssignmentUnpublishAction => 'Thu hồi công bố';
+
+  @override
+  String get teacherAssignmentUnpublishMessage =>
+      'Học sinh sẽ không thấy bài này nữa. Bài đã nộp vẫn được giữ.';
+
+  @override
+  String get teacherAssignmentPublishedToast => 'Đã công bố bài tập';
+
+  @override
+  String get teacherAssignmentStartDate => 'Ngày bắt đầu';
+
+  @override
+  String get teacherAssignmentTime => 'Giờ';
+
+  @override
+  String teacherAssignmentLateSummary(String percent, String days) {
+    return 'Trừ $percent%/ngày · tối đa $days ngày';
+  }
+
+  @override
+  String get teacherAssignmentSaveDraft => 'Lưu nháp';
+
+  @override
+  String get teacherAssignmentSaved => 'Đã lưu';
+
+  @override
+  String get teacherAssignmentPickDate => 'Chọn ngày';
+
+  @override
+  String get teacherSubmissionLate => 'Muộn';
+
+  @override
+  String get teacherSubmissionUngraded => 'Chưa chấm';
+
+  @override
+  String get teacherSubmissionPerAttempt => 'Mỗi dòng là một lần nộp.';
+
+  @override
+  String teacherSubmissionAttempt(int count) {
+    return 'lần $count';
+  }
+
+  @override
+  String get teacherSubmissionGrading => 'Đang chấm';
+
+  @override
+  String teacherSubmissionHeader(int count, String date, String language) {
+    return 'Lần $count · $date · $language';
+  }
+
+  @override
+  String get teacherSubmissionScoreUnit => '/100 điểm';
+
+  @override
+  String get teacherSubmissionCode => 'Code';
+
+  @override
+  String get teacherSubmissionHiddenTest => '(ẩn)';
+
+  @override
+  String get teacherSubmissionTestPassed => 'Đúng';
+
+  @override
+  String get teacherSubmissionTestFailed => 'Sai';
+
+  @override
+  String get teacherSubmissionTestError => 'Lỗi chạy';
+
+  @override
+  String get teacherSubmissionTestTimeout => 'Quá thời gian';
+
+  @override
+  String get teacherSubmissionTestRunning => 'Đang chạy';
+
+  @override
+  String get teacherSubmissionTestSkipped => 'Chưa chạy';
+
+  @override
+  String get teacherSubmissionGraded => 'Đã chấm';
+
+  @override
+  String get teacherSubmissionRunning => 'Đang chạy testcase';
+
+  @override
+  String get teacherSubmissionNoTests => 'Chưa có kết quả testcase.';
+
+  @override
+  String get teacherSubmissionCompile => 'Lỗi biên dịch';
+
+  @override
+  String get teacherSubmissionLateBy => 'muộn';
 }

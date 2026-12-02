@@ -21484,6 +21484,1440 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take attendance'**
   String get teacherHomeTakeAttendance;
+
+  /// No description provided for @teacherSchedNewLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live session'**
+  String get teacherSchedNewLive;
+
+  /// No description provided for @teacherSchedConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlap'**
+  String get teacherSchedConflict;
+
+  /// No description provided for @teacherSchedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions'**
+  String get teacherSchedEmpty;
+
+  /// No description provided for @teacherSchedSessionNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {n}'**
+  String teacherSchedSessionNo(int n);
+
+  /// No description provided for @teacherSchedOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get teacherSchedOnline;
+
+  /// No description provided for @teacherSchedRoomValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Room {room}'**
+  String teacherSchedRoomValue(String room);
+
+  /// No description provided for @teacherSchedUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get teacherSchedUpcoming;
+
+  /// No description provided for @teacherSchedInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get teacherSchedInProgress;
+
+  /// No description provided for @teacherSchedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get teacherSchedDone;
+
+  /// No description provided for @teacherSchedCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get teacherSchedCancelled;
+
+  /// No description provided for @teacherSchedProjected.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get teacherSchedProjected;
+
+  /// No description provided for @teacherSchedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get teacherSchedTitle;
+
+  /// No description provided for @teacherSchedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get teacherSchedTime;
+
+  /// No description provided for @teacherSchedRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get teacherSchedRoom;
+
+  /// No description provided for @teacherSchedClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get teacherSchedClass;
+
+  /// No description provided for @teacherSchedHeadcount.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get teacherSchedHeadcount;
+
+  /// No description provided for @teacherSchedAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get teacherSchedAttendance;
+
+  /// No description provided for @teacherSchedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get teacherSchedReason;
+
+  /// No description provided for @teacherSchedContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get teacherSchedContent;
+
+  /// No description provided for @teacherSchedAbsence.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence requests'**
+  String get teacherSchedAbsence;
+
+  /// No description provided for @teacherSchedLiveOfClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class live session'**
+  String get teacherSchedLiveOfClass;
+
+  /// No description provided for @teacherSchedLiveNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get teacherSchedLiveNotStarted;
+
+  /// No description provided for @teacherSchedLiveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get teacherSchedLiveBtn;
+
+  /// No description provided for @teacherSchedEditAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit attendance'**
+  String get teacherSchedEditAttendance;
+
+  /// No description provided for @teacherSchedEditSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit session'**
+  String get teacherSchedEditSession;
+
+  /// No description provided for @teacherSchedRequestLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Request leave for this session'**
+  String get teacherSchedRequestLeave;
+
+  /// No description provided for @teacherSchedCancelSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel session'**
+  String get teacherSchedCancelSession;
+
+  /// No description provided for @teacherSchedCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this session?'**
+  String get teacherSchedCancelTitle;
+
+  /// No description provided for @teacherSchedCancelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Students and parents will see the session as cancelled.'**
+  String get teacherSchedCancelMessage;
+
+  /// No description provided for @teacherSchedKeepSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep session'**
+  String get teacherSchedKeepSession;
+
+  /// No description provided for @teacherSchedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get teacherSchedMore;
+
+  /// No description provided for @teacherSchedCreateLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a live session'**
+  String get teacherSchedCreateLive;
+
+  /// No description provided for @teacherSchedClassLives.
+  ///
+  /// In en, this message translates to:
+  /// **'Class live sessions'**
+  String get teacherSchedClassLives;
+
+  /// No description provided for @teacherSchedOpenLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Open live session'**
+  String get teacherSchedOpenLive;
+
+  /// No description provided for @teacherAttCountPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} present'**
+  String teacherAttCountPresent(int count);
+
+  /// No description provided for @teacherAttCountLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} late'**
+  String teacherAttCountLate(int count);
+
+  /// No description provided for @teacherAttCountAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} absent'**
+  String teacherAttCountAbsent(int count);
+
+  /// No description provided for @teacherAttCountExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} excused'**
+  String teacherAttCountExcused(int count);
+
+  /// No description provided for @teacherAttLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get teacherAttLate;
+
+  /// No description provided for @teacherAttUnmarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get teacherAttUnmarked;
+
+  /// No description provided for @teacherAttSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search students'**
+  String get teacherAttSearch;
+
+  /// No description provided for @teacherAttAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String teacherAttAll(int count);
+
+  /// No description provided for @teacherAttExceptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Exceptions {count}'**
+  String teacherAttExceptions(int count);
+
+  /// No description provided for @teacherAttAllPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole class present'**
+  String get teacherAttAllPresent;
+
+  /// No description provided for @teacherAttAllPresentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Then tap absent or late students to change them.'**
+  String get teacherAttAllPresentHint;
+
+  /// No description provided for @teacherAttAllPresentDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {count} students: Present'**
+  String teacherAttAllPresentDone(int count);
+
+  /// No description provided for @teacherAttRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students not marked'**
+  String teacherAttRemaining(int count);
+
+  /// No description provided for @teacherAttSetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Set whole class'**
+  String get teacherAttSetAll;
+
+  /// No description provided for @teacherAttSetAllMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to all {count} students. Saved only when you tap Save.'**
+  String teacherAttSetAllMessage(int count);
+
+  /// No description provided for @teacherAttNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get teacherAttNoteOptional;
+
+  /// No description provided for @teacherAttRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {status}. Tap to change'**
+  String teacherAttRowHint(String name, String status);
+
+  /// No description provided for @teacherAttExcusedByRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved absence request'**
+  String get teacherAttExcusedByRequest;
+
+  /// No description provided for @teacherAttOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · you can keep marking, saved on this device'**
+  String get teacherAttOfflineBanner;
+
+  /// No description provided for @teacherAttSaveWhenOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Save when online'**
+  String get teacherAttSaveWhenOnline;
+
+  /// No description provided for @teacherAttPendingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device · sends automatically when online'**
+  String get teacherAttPendingBanner;
+
+  /// No description provided for @teacherAttPendingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send…'**
+  String get teacherAttPendingButton;
+
+  /// No description provided for @teacherAttLocalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device'**
+  String get teacherAttLocalSaved;
+
+  /// No description provided for @teacherAttFailedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send · data is kept on this device'**
+  String get teacherAttFailedBanner;
+
+  /// No description provided for @teacherAttRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry sending'**
+  String get teacherAttRetry;
+
+  /// No description provided for @teacherAttConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance already saved'**
+  String get teacherAttConflictTitle;
+
+  /// No description provided for @teacherAttConflictMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else just saved this session. Load the latest, then change only the students you need.'**
+  String get teacherAttConflictMessage;
+
+  /// No description provided for @teacherAttConflictLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load latest'**
+  String get teacherAttConflictLoad;
+
+  /// No description provided for @teacherAttNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance opens when the session starts ({time})'**
+  String teacherAttNotStarted(String time);
+
+  /// No description provided for @teacherAttNoStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'This class has no students yet'**
+  String get teacherAttNoStudents;
+
+  /// No description provided for @teacherAttStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get teacherAttStay;
+
+  /// No description provided for @teacherLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave requests'**
+  String get teacherLeaveTitle;
+
+  /// No description provided for @teacherLeaveNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Request leave'**
+  String get teacherLeaveNew;
+
+  /// No description provided for @teacherLeaveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get teacherLeaveAll;
+
+  /// No description provided for @teacherLeavePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get teacherLeavePending;
+
+  /// No description provided for @teacherLeaveApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get teacherLeaveApproved;
+
+  /// No description provided for @teacherLeaveRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get teacherLeaveRejected;
+
+  /// No description provided for @teacherLeaveCancelledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get teacherLeaveCancelledStatus;
+
+  /// No description provided for @teacherLeaveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get teacherLeaveEmpty;
+
+  /// No description provided for @teacherLeaveSubstituteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason} · substitute: {name}'**
+  String teacherLeaveSubstituteSub(String reason, String name);
+
+  /// No description provided for @teacherLeaveCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get teacherLeaveCancel;
+
+  /// No description provided for @teacherLeaveCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this leave request?'**
+  String get teacherLeaveCancelTitle;
+
+  /// No description provided for @teacherLeaveKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request'**
+  String get teacherLeaveKeep;
+
+  /// No description provided for @teacherLeaveCancelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled'**
+  String get teacherLeaveCancelDone;
+
+  /// No description provided for @teacherLeaveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get teacherLeaveSession;
+
+  /// No description provided for @teacherLeaveSessionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your upcoming sessions can be chosen'**
+  String get teacherLeaveSessionHint;
+
+  /// No description provided for @teacherLeavePickSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a session'**
+  String get teacherLeavePickSession;
+
+  /// No description provided for @teacherLeaveNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming sessions'**
+  String get teacherLeaveNoSessions;
+
+  /// No description provided for @teacherLeaveReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get teacherLeaveReason;
+
+  /// No description provided for @teacherLeaveReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason'**
+  String get teacherLeaveReasonRequired;
+
+  /// No description provided for @teacherLeaveSubstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute teacher (optional)'**
+  String get teacherLeaveSubstitute;
+
+  /// No description provided for @teacherLeaveNoSubstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get teacherLeaveNoSubstitute;
+
+  /// No description provided for @teacherLeaveSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get teacherLeaveSubmit;
+
+  /// No description provided for @teacherLeaveSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave request sent'**
+  String get teacherLeaveSent;
+
+  /// No description provided for @teacherSchedLiveNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New live session'**
+  String get teacherSchedLiveNewTitle;
+
+  /// No description provided for @teacherSchedLiveTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get teacherSchedLiveTitleField;
+
+  /// No description provided for @teacherSchedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get teacherSchedDate;
+
+  /// No description provided for @teacherSchedStartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get teacherSchedStartTime;
+
+  /// No description provided for @teacherSchedEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get teacherSchedEndTime;
+
+  /// No description provided for @teacherSchedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (optional)'**
+  String get teacherSchedLocation;
+
+  /// No description provided for @teacherSchedStartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get teacherSchedStartNow;
+
+  /// No description provided for @teacherSchedSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get teacherSchedSchedule;
+
+  /// No description provided for @teacherSchedLiveScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Live session scheduled'**
+  String get teacherSchedLiveScheduled;
+
+  /// No description provided for @teacherSchedTitleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 3 characters'**
+  String get teacherSchedTitleInvalid;
+
+  /// No description provided for @teacherSchedEndAfterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after the start time.'**
+  String get teacherSchedEndAfterStart;
+
+  /// No description provided for @teacherSchedFutureOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time in the future.'**
+  String get teacherSchedFutureOnly;
+
+  /// No description provided for @teacherSchedPickClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a class'**
+  String get teacherSchedPickClass;
+
+  /// No description provided for @teacherSchedRepeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats weekly'**
+  String get teacherSchedRepeatWeekly;
+
+  /// No description provided for @teacherSchedDeleteRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recurring schedule'**
+  String get teacherSchedDeleteRecurring;
+
+  /// No description provided for @teacherSchedDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this recurring schedule?'**
+  String get teacherSchedDeleteTitle;
+
+  /// No description provided for @teacherSchedDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New sessions won\'t be created from this schedule any more.'**
+  String get teacherSchedDeleteMessage;
+
+  /// No description provided for @teacherSchedDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get teacherSchedDelete;
+
+  /// No description provided for @teacherSchedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule saved'**
+  String get teacherSchedSaved;
+
+  /// No description provided for @teacherSchedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get teacherSchedSave;
+
+  /// No description provided for @teacherClassStudentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students'**
+  String teacherClassStudentsCount(int count);
+
+  /// No description provided for @teacherClassPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} requests'**
+  String teacherClassPendingRequests(int count);
+
+  /// No description provided for @teacherClassesEmptyNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes yet'**
+  String get teacherClassesEmptyNewTitle;
+
+  /// No description provided for @teacherClassesEmptyNewText.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a personal class to teach on your own, or wait for your workplace to assign you.'**
+  String get teacherClassesEmptyNewText;
+
+  /// No description provided for @teacherClassesEmptyAssignedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes assigned'**
+  String get teacherClassesEmptyAssignedTitle;
+
+  /// No description provided for @teacherClassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get teacherClassTitle;
+
+  /// No description provided for @teacherClassTabSessionsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get teacherClassTabSessionsShort;
+
+  /// No description provided for @teacherClassTabStudentsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get teacherClassTabStudentsShort;
+
+  /// No description provided for @teacherClassStatStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'students'**
+  String get teacherClassStatStudents;
+
+  /// No description provided for @teacherClassStatTaught.
+  ///
+  /// In en, this message translates to:
+  /// **'sessions taught'**
+  String get teacherClassStatTaught;
+
+  /// No description provided for @teacherClassStatAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'assignments'**
+  String get teacherClassStatAssignments;
+
+  /// No description provided for @teacherClassTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get teacherClassTodo;
+
+  /// No description provided for @teacherClassAbsencePending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String teacherClassAbsencePending(int count);
+
+  /// No description provided for @teacherClassNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get teacherClassNew;
+
+  /// No description provided for @teacherClassNextSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Next session'**
+  String get teacherClassNextSession;
+
+  /// No description provided for @teacherClassTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking'**
+  String get teacherClassTrack;
+
+  /// No description provided for @teacherClassGradebookRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradebook'**
+  String get teacherClassGradebookRow;
+
+  /// No description provided for @teacherClassGradebookSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} columns'**
+  String teacherClassGradebookSub(int count);
+
+  /// No description provided for @teacherClassAttendanceRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Term attendance'**
+  String get teacherClassAttendanceRow;
+
+  /// No description provided for @teacherClassAddTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Add teacher'**
+  String get teacherClassAddTeacher;
+
+  /// No description provided for @teacherClassAddStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add student'**
+  String get teacherClassAddStudent;
+
+  /// No description provided for @teacherClassYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} · you'**
+  String teacherClassYou(String role);
+
+  /// No description provided for @teacherClassUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get teacherClassUpcoming;
+
+  /// No description provided for @teacherClassPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get teacherClassPast;
+
+  /// No description provided for @teacherClassFixedSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed schedule'**
+  String get teacherClassFixedSchedule;
+
+  /// No description provided for @teacherClassAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get teacherClassAdd;
+
+  /// No description provided for @teacherClassAddSession.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Session'**
+  String get teacherClassAddSession;
+
+  /// No description provided for @teacherClassSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {number}'**
+  String teacherClassSessionTitle(String number);
+
+  /// No description provided for @teacherClassToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get teacherClassToday;
+
+  /// No description provided for @teacherClassJoinedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'joined {date}'**
+  String teacherClassJoinedOn(String date);
+
+  /// No description provided for @teacherClassMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get teacherClassMoreActions;
+
+  /// No description provided for @teacherClassRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the class?'**
+  String teacherClassRemoveTitle(String name);
+
+  /// No description provided for @teacherClassRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add them again later.'**
+  String get teacherClassRemoveMessage;
+
+  /// No description provided for @teacherClassSearchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get teacherClassSearchPeople;
+
+  /// No description provided for @teacherClassAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to class'**
+  String get teacherClassAdded;
+
+  /// No description provided for @teacherClassRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from class'**
+  String get teacherClassRemoved;
+
+  /// No description provided for @teacherClassArchivedReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Class archived, view only.'**
+  String get teacherClassArchivedReadOnly;
+
+  /// No description provided for @teacherClassAssignmentDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String teacherClassAssignmentDue(String date);
+
+  /// No description provided for @teacherClassDateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'End date must not be before the start date.'**
+  String get teacherClassDateInvalid;
+
+  /// No description provided for @teacherClassSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Class saved'**
+  String get teacherClassSaved;
+
+  /// No description provided for @teacherClassEditShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit class'**
+  String get teacherClassEditShort;
+
+  /// No description provided for @teacherClassAttTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance · {name}'**
+  String teacherClassAttTitle(String name);
+
+  /// No description provided for @teacherClassAttTitleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get teacherClassAttTitleShort;
+
+  /// No description provided for @teacherClassAttPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'present'**
+  String get teacherClassAttPresent;
+
+  /// No description provided for @teacherClassAttSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'sessions'**
+  String get teacherClassAttSessions;
+
+  /// No description provided for @teacherClassAttAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'need attention'**
+  String get teacherClassAttAttention;
+
+  /// No description provided for @teacherClassAttByStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'By student'**
+  String get teacherClassAttByStudent;
+
+  /// No description provided for @teacherClassAttBySession.
+  ///
+  /// In en, this message translates to:
+  /// **'By session'**
+  String get teacherClassAttBySession;
+
+  /// No description provided for @teacherClassAttAttentionChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention {count}'**
+  String teacherClassAttAttentionChip(int count);
+
+  /// No description provided for @teacherClassAttAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent {count}'**
+  String teacherClassAttAbsent(int count);
+
+  /// No description provided for @teacherClassAttLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late {count}'**
+  String teacherClassAttLate(int count);
+
+  /// No description provided for @teacherClassAttExcused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused {count}'**
+  String teacherClassAttExcused(int count);
+
+  /// No description provided for @teacherClassAttFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full attendance'**
+  String get teacherClassAttFull;
+
+  /// No description provided for @teacherClassAttNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked yet'**
+  String get teacherClassAttNoData;
+
+  /// No description provided for @teacherClassAttSessionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{present}/{total} present'**
+  String teacherClassAttSessionSummary(String present, int total);
+
+  /// No description provided for @teacherClassAttAbsentLower.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} absent'**
+  String teacherClassAttAbsentLower(int count);
+
+  /// No description provided for @teacherClassAttLateLower.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} late'**
+  String teacherClassAttLateLower(int count);
+
+  /// No description provided for @teacherClassAttExcusedLower.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} excused'**
+  String teacherClassAttExcusedLower(int count);
+
+  /// No description provided for @teacherClassAttMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing {count}'**
+  String teacherClassAttMissing(int count);
+
+  /// No description provided for @teacherClassAttStudentSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'absent {absent}/{total} sessions'**
+  String teacherClassAttStudentSummary(String absent, int total);
+
+  /// No description provided for @teacherClassAttEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions held yet'**
+  String get teacherClassAttEmpty;
+
+  /// No description provided for @teacherClassAttNoAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is above 90%'**
+  String get teacherClassAttNoAttention;
+
+  /// No description provided for @teacherGradebookShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradebook'**
+  String get teacherGradebookShort;
+
+  /// No description provided for @teacherGradeClassAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'class avg'**
+  String get teacherGradeClassAvg;
+
+  /// No description provided for @teacherGradeIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'columns not entered'**
+  String get teacherGradeIncomplete;
+
+  /// No description provided for @teacherGradeByColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'By column'**
+  String get teacherGradeByColumn;
+
+  /// No description provided for @teacherGradeByStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'By student'**
+  String get teacherGradeByStudent;
+
+  /// No description provided for @teacherGradeColumnSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · weight {weight}'**
+  String teacherGradeColumnSub(String type, String weight);
+
+  /// No description provided for @teacherGradeNotEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not entered'**
+  String get teacherGradeNotEntered;
+
+  /// No description provided for @teacherGradeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get teacherGradeMore;
+
+  /// No description provided for @teacherGradeFinalizeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate and finalize'**
+  String get teacherGradeFinalizeAction;
+
+  /// No description provided for @teacherGradeFinalizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate and finalize final grades?'**
+  String get teacherGradeFinalizeTitle;
+
+  /// No description provided for @teacherGradeFinalizeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Final grades are recalculated from saved scores. You can still edit or recalculate them afterwards.'**
+  String get teacherGradeFinalizeMessage;
+
+  /// No description provided for @teacherGradeFinalizeIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} columns are not fully entered.'**
+  String teacherGradeFinalizeIncomplete(int count);
+
+  /// No description provided for @teacherGradeFinalizeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate and finalize'**
+  String get teacherGradeFinalizeConfirm;
+
+  /// No description provided for @teacherGradeFinalized.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalized'**
+  String get teacherGradeFinalized;
+
+  /// No description provided for @teacherGradeFinalizedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Final grades finalized'**
+  String get teacherGradeFinalizedDone;
+
+  /// No description provided for @teacherGradeNoColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'No grade columns yet'**
+  String get teacherGradeNoColumns;
+
+  /// No description provided for @teacherGradeAddColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add column'**
+  String get teacherGradeAddColumn;
+
+  /// No description provided for @teacherGradeStudentCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get teacherGradeStudentCol;
+
+  /// No description provided for @teacherGradeAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg'**
+  String get teacherGradeAvg;
+
+  /// No description provided for @teacherGradeWeightShort.
+  ///
+  /// In en, this message translates to:
+  /// **'weight {weight}'**
+  String teacherGradeWeightShort(String weight);
+
+  /// No description provided for @teacherGradeTableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a column to enter · \"–\" not entered'**
+  String get teacherGradeTableHint;
+
+  /// No description provided for @teacherGradeEntryWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get teacherGradeEntryWeight;
+
+  /// No description provided for @teacherGradeEntryScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get teacherGradeEntryScale;
+
+  /// No description provided for @teacherGradeEntryEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'entered'**
+  String get teacherGradeEntryEntered;
+
+  /// No description provided for @teacherGradeMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max {max}'**
+  String teacherGradeMax(String max);
+
+  /// No description provided for @teacherGradeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save grades'**
+  String get teacherGradeSave;
+
+  /// No description provided for @teacherGradeSaveErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Save grades ({count} errors)'**
+  String teacherGradeSaveErrors(int count);
+
+  /// No description provided for @teacherGradeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades saved'**
+  String get teacherGradeSaved;
+
+  /// No description provided for @teacherGradeLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades not saved'**
+  String get teacherGradeLeaveTitle;
+
+  /// No description provided for @teacherGradeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get teacherGradeSummary;
+
+  /// No description provided for @teacherGradeFinalRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Final grades'**
+  String get teacherGradeFinalRow;
+
+  /// No description provided for @teacherGradeFinalRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated from weights'**
+  String get teacherGradeFinalRowSub;
+
+  /// No description provided for @teacherGradeEntryReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get teacherGradeEntryReadOnly;
+
+  /// No description provided for @teacherAssignmentLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late submission'**
+  String get teacherAssignmentLate;
+
+  /// No description provided for @teacherAssignmentLateValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed · −{percent}%/day'**
+  String teacherAssignmentLateValue(String percent);
+
+  /// No description provided for @teacherAssignmentLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get teacherAssignmentLanguage;
+
+  /// No description provided for @teacherAssignmentStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get teacherAssignmentStatement;
+
+  /// No description provided for @teacherAssignmentSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'submitted'**
+  String get teacherAssignmentSubmitted;
+
+  /// No description provided for @teacherAssignmentAvgScore.
+  ///
+  /// In en, this message translates to:
+  /// **'avg score'**
+  String get teacherAssignmentAvgScore;
+
+  /// No description provided for @teacherAssignmentViewSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'View submissions ({count})'**
+  String teacherAssignmentViewSubmissions(int count);
+
+  /// No description provided for @teacherAssignmentUnpublishAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpublish'**
+  String get teacherAssignmentUnpublishAction;
+
+  /// No description provided for @teacherAssignmentUnpublishMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Students will no longer see this assignment. Submissions are kept.'**
+  String get teacherAssignmentUnpublishMessage;
+
+  /// No description provided for @teacherAssignmentPublishedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment published'**
+  String get teacherAssignmentPublishedToast;
+
+  /// No description provided for @teacherAssignmentStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get teacherAssignmentStartDate;
+
+  /// No description provided for @teacherAssignmentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get teacherAssignmentTime;
+
+  /// No description provided for @teacherAssignmentLateSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'−{percent}%/day · max {days} days'**
+  String teacherAssignmentLateSummary(String percent, String days);
+
+  /// No description provided for @teacherAssignmentSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get teacherAssignmentSaveDraft;
+
+  /// No description provided for @teacherAssignmentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get teacherAssignmentSaved;
+
+  /// No description provided for @teacherAssignmentPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date'**
+  String get teacherAssignmentPickDate;
+
+  /// No description provided for @teacherSubmissionLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get teacherSubmissionLate;
+
+  /// No description provided for @teacherSubmissionUngraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ungraded'**
+  String get teacherSubmissionUngraded;
+
+  /// No description provided for @teacherSubmissionPerAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Each row is one attempt.'**
+  String get teacherSubmissionPerAttempt;
+
+  /// No description provided for @teacherSubmissionAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'attempt {count}'**
+  String teacherSubmissionAttempt(int count);
+
+  /// No description provided for @teacherSubmissionGrading.
+  ///
+  /// In en, this message translates to:
+  /// **'Grading'**
+  String get teacherSubmissionGrading;
+
+  /// No description provided for @teacherSubmissionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {count} · {date} · {language}'**
+  String teacherSubmissionHeader(int count, String date, String language);
+
+  /// No description provided for @teacherSubmissionScoreUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'/100 points'**
+  String get teacherSubmissionScoreUnit;
+
+  /// No description provided for @teacherSubmissionCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get teacherSubmissionCode;
+
+  /// No description provided for @teacherSubmissionHiddenTest.
+  ///
+  /// In en, this message translates to:
+  /// **'(hidden)'**
+  String get teacherSubmissionHiddenTest;
+
+  /// No description provided for @teacherSubmissionTestPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get teacherSubmissionTestPassed;
+
+  /// No description provided for @teacherSubmissionTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong'**
+  String get teacherSubmissionTestFailed;
+
+  /// No description provided for @teacherSubmissionTestError.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime error'**
+  String get teacherSubmissionTestError;
+
+  /// No description provided for @teacherSubmissionTestTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit'**
+  String get teacherSubmissionTestTimeout;
+
+  /// No description provided for @teacherSubmissionTestRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get teacherSubmissionTestRunning;
+
+  /// No description provided for @teacherSubmissionTestSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not run'**
+  String get teacherSubmissionTestSkipped;
+
+  /// No description provided for @teacherSubmissionGraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Graded'**
+  String get teacherSubmissionGraded;
+
+  /// No description provided for @teacherSubmissionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running testcases'**
+  String get teacherSubmissionRunning;
+
+  /// No description provided for @teacherSubmissionNoTests.
+  ///
+  /// In en, this message translates to:
+  /// **'No testcase results yet.'**
+  String get teacherSubmissionNoTests;
+
+  /// No description provided for @teacherSubmissionCompile.
+  ///
+  /// In en, this message translates to:
+  /// **'Compile error'**
+  String get teacherSubmissionCompile;
+
+  /// No description provided for @teacherSubmissionLateBy.
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get teacherSubmissionLateBy;
 }
 
 class _AppLocalizationsDelegate

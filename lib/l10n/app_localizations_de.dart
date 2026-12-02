@@ -12658,4 +12658,824 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get teacherHomeTakeAttendance => 'Take attendance';
+
+  @override
+  String get teacherSchedNewLive => 'Live session';
+
+  @override
+  String get teacherSchedConflict => 'Overlap';
+
+  @override
+  String get teacherSchedEmpty => 'No sessions';
+
+  @override
+  String teacherSchedSessionNo(int n) {
+    return 'Session $n';
+  }
+
+  @override
+  String get teacherSchedOnline => 'Online';
+
+  @override
+  String teacherSchedRoomValue(String room) {
+    return 'Room $room';
+  }
+
+  @override
+  String get teacherSchedUpcoming => 'Upcoming';
+
+  @override
+  String get teacherSchedInProgress => 'In progress';
+
+  @override
+  String get teacherSchedDone => 'Done';
+
+  @override
+  String get teacherSchedCancelled => 'Cancelled';
+
+  @override
+  String get teacherSchedProjected => 'Planned';
+
+  @override
+  String get teacherSchedTitle => 'Session';
+
+  @override
+  String get teacherSchedTime => 'Time';
+
+  @override
+  String get teacherSchedRoom => 'Room';
+
+  @override
+  String get teacherSchedClass => 'Class';
+
+  @override
+  String get teacherSchedHeadcount => 'Students';
+
+  @override
+  String get teacherSchedAttendance => 'Attendance';
+
+  @override
+  String get teacherSchedReason => 'Reason';
+
+  @override
+  String get teacherSchedContent => 'Content';
+
+  @override
+  String get teacherSchedAbsence => 'Absence requests';
+
+  @override
+  String get teacherSchedLiveOfClass => 'Class live session';
+
+  @override
+  String get teacherSchedLiveNotStarted => 'Not started';
+
+  @override
+  String get teacherSchedLiveBtn => 'Live';
+
+  @override
+  String get teacherSchedEditAttendance => 'Edit attendance';
+
+  @override
+  String get teacherSchedEditSession => 'Edit session';
+
+  @override
+  String get teacherSchedRequestLeave => 'Request leave for this session';
+
+  @override
+  String get teacherSchedCancelSession => 'Cancel session';
+
+  @override
+  String get teacherSchedCancelTitle => 'Cancel this session?';
+
+  @override
+  String get teacherSchedCancelMessage =>
+      'Students and parents will see the session as cancelled.';
+
+  @override
+  String get teacherSchedKeepSession => 'Keep session';
+
+  @override
+  String get teacherSchedMore => 'More';
+
+  @override
+  String get teacherSchedCreateLive => 'Schedule a live session';
+
+  @override
+  String get teacherSchedClassLives => 'Class live sessions';
+
+  @override
+  String get teacherSchedOpenLive => 'Open live session';
+
+  @override
+  String teacherAttCountPresent(int count) {
+    return '$count present';
+  }
+
+  @override
+  String teacherAttCountLate(int count) {
+    return '$count late';
+  }
+
+  @override
+  String teacherAttCountAbsent(int count) {
+    return '$count absent';
+  }
+
+  @override
+  String teacherAttCountExcused(int count) {
+    return '$count excused';
+  }
+
+  @override
+  String get teacherAttLate => 'Late';
+
+  @override
+  String get teacherAttUnmarked => 'Not marked';
+
+  @override
+  String get teacherAttSearch => 'Search students';
+
+  @override
+  String teacherAttAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String teacherAttExceptions(int count) {
+    return 'Exceptions $count';
+  }
+
+  @override
+  String get teacherAttAllPresent => 'Whole class present';
+
+  @override
+  String get teacherAttAllPresentHint =>
+      'Then tap absent or late students to change them.';
+
+  @override
+  String teacherAttAllPresentDone(int count) {
+    return 'Marked $count students: Present';
+  }
+
+  @override
+  String teacherAttRemaining(int count) {
+    return '$count students not marked';
+  }
+
+  @override
+  String get teacherAttSetAll => 'Set whole class';
+
+  @override
+  String teacherAttSetAllMessage(int count) {
+    return 'Applies to all $count students. Saved only when you tap Save.';
+  }
+
+  @override
+  String get teacherAttNoteOptional => 'Note (optional)';
+
+  @override
+  String teacherAttRowHint(String name, String status) {
+    return '$name: $status. Tap to change';
+  }
+
+  @override
+  String get teacherAttExcusedByRequest => 'Approved absence request';
+
+  @override
+  String get teacherAttOfflineBanner =>
+      'Offline · you can keep marking, saved on this device';
+
+  @override
+  String get teacherAttSaveWhenOnline => 'Save when online';
+
+  @override
+  String get teacherAttPendingBanner =>
+      'Saved on this device · sends automatically when online';
+
+  @override
+  String get teacherAttPendingButton => 'Waiting to send…';
+
+  @override
+  String get teacherAttLocalSaved => 'Saved on this device';
+
+  @override
+  String get teacherAttFailedBanner =>
+      'Couldn\'t send · data is kept on this device';
+
+  @override
+  String get teacherAttRetry => 'Retry sending';
+
+  @override
+  String get teacherAttConflictTitle => 'Attendance already saved';
+
+  @override
+  String get teacherAttConflictMessage =>
+      'Someone else just saved this session. Load the latest, then change only the students you need.';
+
+  @override
+  String get teacherAttConflictLoad => 'Load latest';
+
+  @override
+  String teacherAttNotStarted(String time) {
+    return 'Attendance opens when the session starts ($time)';
+  }
+
+  @override
+  String get teacherAttNoStudents => 'This class has no students yet';
+
+  @override
+  String get teacherAttStay => 'Keep editing';
+
+  @override
+  String get teacherLeaveTitle => 'Leave requests';
+
+  @override
+  String get teacherLeaveNew => 'Request leave';
+
+  @override
+  String get teacherLeaveAll => 'All';
+
+  @override
+  String get teacherLeavePending => 'Pending';
+
+  @override
+  String get teacherLeaveApproved => 'Approved';
+
+  @override
+  String get teacherLeaveRejected => 'Rejected';
+
+  @override
+  String get teacherLeaveCancelledStatus => 'Cancelled';
+
+  @override
+  String get teacherLeaveEmpty => 'No requests yet';
+
+  @override
+  String teacherLeaveSubstituteSub(String reason, String name) {
+    return '$reason · substitute: $name';
+  }
+
+  @override
+  String get teacherLeaveCancel => 'Cancel request';
+
+  @override
+  String get teacherLeaveCancelTitle => 'Cancel this leave request?';
+
+  @override
+  String get teacherLeaveKeep => 'Keep request';
+
+  @override
+  String get teacherLeaveCancelDone => 'Request cancelled';
+
+  @override
+  String get teacherLeaveSession => 'Session';
+
+  @override
+  String get teacherLeaveSessionHint =>
+      'Only your upcoming sessions can be chosen';
+
+  @override
+  String get teacherLeavePickSession => 'Choose a session';
+
+  @override
+  String get teacherLeaveNoSessions => 'No upcoming sessions';
+
+  @override
+  String get teacherLeaveReason => 'Reason';
+
+  @override
+  String get teacherLeaveReasonRequired => 'Enter a reason';
+
+  @override
+  String get teacherLeaveSubstitute => 'Substitute teacher (optional)';
+
+  @override
+  String get teacherLeaveNoSubstitute => 'None';
+
+  @override
+  String get teacherLeaveSubmit => 'Send request';
+
+  @override
+  String get teacherLeaveSent => 'Leave request sent';
+
+  @override
+  String get teacherSchedLiveNewTitle => 'New live session';
+
+  @override
+  String get teacherSchedLiveTitleField => 'Title';
+
+  @override
+  String get teacherSchedDate => 'Date';
+
+  @override
+  String get teacherSchedStartTime => 'Time';
+
+  @override
+  String get teacherSchedEndTime => 'End';
+
+  @override
+  String get teacherSchedLocation => 'Location (optional)';
+
+  @override
+  String get teacherSchedStartNow => 'Start now';
+
+  @override
+  String get teacherSchedSchedule => 'Schedule';
+
+  @override
+  String get teacherSchedLiveScheduled => 'Live session scheduled';
+
+  @override
+  String get teacherSchedTitleInvalid => 'Enter at least 3 characters';
+
+  @override
+  String get teacherSchedEndAfterStart =>
+      'End time must be after the start time.';
+
+  @override
+  String get teacherSchedFutureOnly => 'Pick a time in the future.';
+
+  @override
+  String get teacherSchedPickClass => 'Choose a class';
+
+  @override
+  String get teacherSchedRepeatWeekly => 'Repeats weekly';
+
+  @override
+  String get teacherSchedDeleteRecurring => 'Delete recurring schedule';
+
+  @override
+  String get teacherSchedDeleteTitle => 'Delete this recurring schedule?';
+
+  @override
+  String get teacherSchedDeleteMessage =>
+      'New sessions won\'t be created from this schedule any more.';
+
+  @override
+  String get teacherSchedDelete => 'Delete';
+
+  @override
+  String get teacherSchedSaved => 'Schedule saved';
+
+  @override
+  String get teacherSchedSave => 'Save';
+
+  @override
+  String teacherClassStudentsCount(int count) {
+    return '$count students';
+  }
+
+  @override
+  String teacherClassPendingRequests(int count) {
+    return '$count requests';
+  }
+
+  @override
+  String get teacherClassesEmptyNewTitle => 'No classes yet';
+
+  @override
+  String get teacherClassesEmptyNewText =>
+      'Create a personal class to teach on your own, or wait for your workplace to assign you.';
+
+  @override
+  String get teacherClassesEmptyAssignedTitle => 'No classes assigned';
+
+  @override
+  String get teacherClassTitle => 'Class';
+
+  @override
+  String get teacherClassTabSessionsShort => 'Sessions';
+
+  @override
+  String get teacherClassTabStudentsShort => 'Students';
+
+  @override
+  String get teacherClassStatStudents => 'students';
+
+  @override
+  String get teacherClassStatTaught => 'sessions taught';
+
+  @override
+  String get teacherClassStatAssignments => 'assignments';
+
+  @override
+  String get teacherClassTodo => 'To do';
+
+  @override
+  String teacherClassAbsencePending(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String get teacherClassNew => 'New';
+
+  @override
+  String get teacherClassNextSession => 'Next session';
+
+  @override
+  String get teacherClassTrack => 'Tracking';
+
+  @override
+  String get teacherClassGradebookRow => 'Gradebook';
+
+  @override
+  String teacherClassGradebookSub(int count) {
+    return '$count columns';
+  }
+
+  @override
+  String get teacherClassAttendanceRow => 'Term attendance';
+
+  @override
+  String get teacherClassAddTeacher => 'Add teacher';
+
+  @override
+  String get teacherClassAddStudent => 'Add student';
+
+  @override
+  String teacherClassYou(String role) {
+    return '$role · you';
+  }
+
+  @override
+  String get teacherClassUpcoming => 'Upcoming';
+
+  @override
+  String get teacherClassPast => 'Held';
+
+  @override
+  String get teacherClassFixedSchedule => 'Fixed schedule';
+
+  @override
+  String get teacherClassAdd => 'Add';
+
+  @override
+  String get teacherClassAddSession => '+ Session';
+
+  @override
+  String teacherClassSessionTitle(String number) {
+    return 'Session $number';
+  }
+
+  @override
+  String get teacherClassToday => 'Today';
+
+  @override
+  String teacherClassJoinedOn(String date) {
+    return 'joined $date';
+  }
+
+  @override
+  String get teacherClassMoreActions => 'More actions';
+
+  @override
+  String teacherClassRemoveTitle(String name) {
+    return 'Remove $name from the class?';
+  }
+
+  @override
+  String get teacherClassRemoveMessage => 'You can add them again later.';
+
+  @override
+  String get teacherClassSearchPeople => 'Search by name';
+
+  @override
+  String get teacherClassAdded => 'Added to class';
+
+  @override
+  String get teacherClassRemoved => 'Removed from class';
+
+  @override
+  String get teacherClassArchivedReadOnly => 'Class archived, view only.';
+
+  @override
+  String teacherClassAssignmentDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get teacherClassDateInvalid =>
+      'End date must not be before the start date.';
+
+  @override
+  String get teacherClassSaved => 'Class saved';
+
+  @override
+  String get teacherClassEditShort => 'Edit class';
+
+  @override
+  String teacherClassAttTitle(String name) {
+    return 'Attendance · $name';
+  }
+
+  @override
+  String get teacherClassAttTitleShort => 'Attendance';
+
+  @override
+  String get teacherClassAttPresent => 'present';
+
+  @override
+  String get teacherClassAttSessions => 'sessions';
+
+  @override
+  String get teacherClassAttAttention => 'need attention';
+
+  @override
+  String get teacherClassAttByStudent => 'By student';
+
+  @override
+  String get teacherClassAttBySession => 'By session';
+
+  @override
+  String teacherClassAttAttentionChip(int count) {
+    return 'Needs attention $count';
+  }
+
+  @override
+  String teacherClassAttAbsent(int count) {
+    return 'Absent $count';
+  }
+
+  @override
+  String teacherClassAttLate(int count) {
+    return 'Late $count';
+  }
+
+  @override
+  String teacherClassAttExcused(int count) {
+    return 'Excused $count';
+  }
+
+  @override
+  String get teacherClassAttFull => 'Full attendance';
+
+  @override
+  String get teacherClassAttNoData => 'Not marked yet';
+
+  @override
+  String teacherClassAttSessionSummary(String present, int total) {
+    return '$present/$total present';
+  }
+
+  @override
+  String teacherClassAttAbsentLower(int count) {
+    return '$count absent';
+  }
+
+  @override
+  String teacherClassAttLateLower(int count) {
+    return '$count late';
+  }
+
+  @override
+  String teacherClassAttExcusedLower(int count) {
+    return '$count excused';
+  }
+
+  @override
+  String teacherClassAttMissing(int count) {
+    return 'Missing $count';
+  }
+
+  @override
+  String teacherClassAttStudentSummary(String absent, int total) {
+    return 'absent $absent/$total sessions';
+  }
+
+  @override
+  String get teacherClassAttEmpty => 'No sessions held yet';
+
+  @override
+  String get teacherClassAttNoAttention => 'Everyone is above 90%';
+
+  @override
+  String get teacherGradebookShort => 'Gradebook';
+
+  @override
+  String get teacherGradeClassAvg => 'class avg';
+
+  @override
+  String get teacherGradeIncomplete => 'columns not entered';
+
+  @override
+  String get teacherGradeByColumn => 'By column';
+
+  @override
+  String get teacherGradeByStudent => 'By student';
+
+  @override
+  String teacherGradeColumnSub(String type, String weight) {
+    return '$type · weight $weight';
+  }
+
+  @override
+  String get teacherGradeNotEntered => 'Not entered';
+
+  @override
+  String get teacherGradeMore => 'More';
+
+  @override
+  String get teacherGradeFinalizeAction => 'Calculate and finalize';
+
+  @override
+  String get teacherGradeFinalizeTitle =>
+      'Calculate and finalize final grades?';
+
+  @override
+  String get teacherGradeFinalizeMessage =>
+      'Final grades are recalculated from saved scores. You can still edit or recalculate them afterwards.';
+
+  @override
+  String teacherGradeFinalizeIncomplete(int count) {
+    return '$count columns are not fully entered.';
+  }
+
+  @override
+  String get teacherGradeFinalizeConfirm => 'Calculate and finalize';
+
+  @override
+  String get teacherGradeFinalized => 'Finalized';
+
+  @override
+  String get teacherGradeFinalizedDone => 'Final grades finalized';
+
+  @override
+  String get teacherGradeNoColumns => 'No grade columns yet';
+
+  @override
+  String get teacherGradeAddColumn => 'Add column';
+
+  @override
+  String get teacherGradeStudentCol => 'Student';
+
+  @override
+  String get teacherGradeAvg => 'Avg';
+
+  @override
+  String teacherGradeWeightShort(String weight) {
+    return 'weight $weight';
+  }
+
+  @override
+  String get teacherGradeTableHint =>
+      'Tap a column to enter · \"–\" not entered';
+
+  @override
+  String get teacherGradeEntryWeight => 'Weight';
+
+  @override
+  String get teacherGradeEntryScale => 'Scale';
+
+  @override
+  String get teacherGradeEntryEntered => 'entered';
+
+  @override
+  String teacherGradeMax(String max) {
+    return 'Max $max';
+  }
+
+  @override
+  String get teacherGradeSave => 'Save grades';
+
+  @override
+  String teacherGradeSaveErrors(int count) {
+    return 'Save grades ($count errors)';
+  }
+
+  @override
+  String get teacherGradeSaved => 'Grades saved';
+
+  @override
+  String get teacherGradeLeaveTitle => 'Grades not saved';
+
+  @override
+  String get teacherGradeSummary => 'Summary';
+
+  @override
+  String get teacherGradeFinalRow => 'Final grades';
+
+  @override
+  String get teacherGradeFinalRowSub => 'Calculated from weights';
+
+  @override
+  String get teacherGradeEntryReadOnly => 'View only';
+
+  @override
+  String get teacherAssignmentLate => 'Late submission';
+
+  @override
+  String teacherAssignmentLateValue(String percent) {
+    return 'Allowed · −$percent%/day';
+  }
+
+  @override
+  String get teacherAssignmentLanguage => 'Languages';
+
+  @override
+  String get teacherAssignmentStatement => 'Problem';
+
+  @override
+  String get teacherAssignmentSubmitted => 'submitted';
+
+  @override
+  String get teacherAssignmentAvgScore => 'avg score';
+
+  @override
+  String teacherAssignmentViewSubmissions(int count) {
+    return 'View submissions ($count)';
+  }
+
+  @override
+  String get teacherAssignmentUnpublishAction => 'Unpublish';
+
+  @override
+  String get teacherAssignmentUnpublishMessage =>
+      'Students will no longer see this assignment. Submissions are kept.';
+
+  @override
+  String get teacherAssignmentPublishedToast => 'Assignment published';
+
+  @override
+  String get teacherAssignmentStartDate => 'Start date';
+
+  @override
+  String get teacherAssignmentTime => 'Time';
+
+  @override
+  String teacherAssignmentLateSummary(String percent, String days) {
+    return '−$percent%/day · max $days days';
+  }
+
+  @override
+  String get teacherAssignmentSaveDraft => 'Save draft';
+
+  @override
+  String get teacherAssignmentSaved => 'Saved';
+
+  @override
+  String get teacherAssignmentPickDate => 'Pick date';
+
+  @override
+  String get teacherSubmissionLate => 'Late';
+
+  @override
+  String get teacherSubmissionUngraded => 'Ungraded';
+
+  @override
+  String get teacherSubmissionPerAttempt => 'Each row is one attempt.';
+
+  @override
+  String teacherSubmissionAttempt(int count) {
+    return 'attempt $count';
+  }
+
+  @override
+  String get teacherSubmissionGrading => 'Grading';
+
+  @override
+  String teacherSubmissionHeader(int count, String date, String language) {
+    return 'Attempt $count · $date · $language';
+  }
+
+  @override
+  String get teacherSubmissionScoreUnit => '/100 points';
+
+  @override
+  String get teacherSubmissionCode => 'Code';
+
+  @override
+  String get teacherSubmissionHiddenTest => '(hidden)';
+
+  @override
+  String get teacherSubmissionTestPassed => 'Passed';
+
+  @override
+  String get teacherSubmissionTestFailed => 'Wrong';
+
+  @override
+  String get teacherSubmissionTestError => 'Runtime error';
+
+  @override
+  String get teacherSubmissionTestTimeout => 'Time limit';
+
+  @override
+  String get teacherSubmissionTestRunning => 'Running';
+
+  @override
+  String get teacherSubmissionTestSkipped => 'Not run';
+
+  @override
+  String get teacherSubmissionGraded => 'Graded';
+
+  @override
+  String get teacherSubmissionRunning => 'Running testcases';
+
+  @override
+  String get teacherSubmissionNoTests => 'No testcase results yet.';
+
+  @override
+  String get teacherSubmissionCompile => 'Compile error';
+
+  @override
+  String get teacherSubmissionLateBy => 'late';
 }

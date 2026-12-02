@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
-import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 
 class _Api extends TeacherApi {
@@ -26,56 +26,60 @@ class _Api extends TeacherApi {
 }
 
 void main() {
-  testWidgets('refresh keeps the message composer focused and draft intact', (
-    tester,
-  ) async {
-    var revision = 0, calls = 0;
-    late StateSetter update;
-    final pending = Completer<String>(), input = TextEditingController();
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('vi'),
-        supportedLocales: appSupportedLocales,
-        localizationsDelegates: appLocalizationsDelegates,
+  group('Teacher course UI', () {
+    testWidgets(
+      'refresh should keep the message composer focused and draft intact',
+      (tester) async {
+        var revision = 0, calls = 0;
+        late StateSetter update;
+        final pending = Completer<String>(), input = TextEditingController();
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('vi'),
+            supportedLocales: appSupportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
 
-        home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) {
-              update = setState;
-              return TeacherAsyncView<String>(
-                refreshToken: revision,
-                load: () {
-                  calls++;
-                  return calls == 1 ? Future.value('Đã tải') : pending.future;
+            home: Scaffold(
+              body: StatefulBuilder(
+                builder: (context, setState) {
+                  update = setState;
+                  return TeacherAsyncView<String>(
+                    refreshToken: revision,
+                    load: () {
+                      calls++;
+                      return calls == 1
+                          ? Future.value('Đã tải')
+                          : pending.future;
+                    },
+                    builder: (_, value) => Column(
+                      children: [
+                        Text(value),
+                        TextField(controller: input),
+                      ],
+                    ),
+                  );
                 },
-                builder: (_, value) => Column(
-                  children: [
-                    Text(value),
-                    TextField(controller: input),
-                  ],
-                ),
-              );
-            },
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Bản nháp đang viết');
+        update(() => revision++);
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(find.text('Bản nháp đang viết'), findsOneWidget);
+        pending.complete('Có tin nhắn mới');
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(input.text, 'Bản nháp đang viết');
+        await tester.pumpWidget(const SizedBox.shrink());
+        input.dispose();
+      },
     );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Bản nháp đang viết');
-    update(() => revision++);
-    await tester.pump();
-    expect(tester.testTextInput.isVisible, isTrue);
-    expect(find.text('Bản nháp đang viết'), findsOneWidget);
-    pending.complete('Có tin nhắn mới');
-    await tester.pumpAndSettle();
-    expect(tester.testTextInput.isVisible, isTrue);
-    expect(input.text, 'Bản nháp đang viết');
-    await tester.pumpWidget(const SizedBox.shrink());
-    input.dispose();
-  });
-  testWidgets(
-    'empty course collection and filtered empty have different recovery',
-    (tester) async {
+    testWidgets('empty course collection should differ from filtered empty', (
+      tester,
+    ) async {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(
@@ -94,11 +98,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Khóa học đầu tiên của bạn'), findsOneWidget);
       expect(tester.takeException(), isNull);
-    },
-  );
-  testWidgets(
-    'earnings remain reachable after removing Teacher account tools',
-    (tester) async {
+    });
+    testWidgets('courses should open video uploads from quick actions', (
+      tester,
+    ) async {
       final api = _Api();
       await tester.pumpWidget(
         MaterialApp(
@@ -109,57 +112,56 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Thu nhập cá nhân'));
+      expect(find.text('Thu nhập cá nhân'), findsNothing);
+      await tester.tap(find.text('Video'));
       await tester.pumpAndSettle();
-      expect(find.byType(TeacherEarningsScreen), findsOneWidget);
-      expect(api.requests, contains('/wallet/teacher/me'));
-      expect(find.text('1.500.000 ₫'), findsOneWidget);
+      expect(find.byType(TeacherVideoUploadScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
-    },
-  );
-  testWidgets(
-    'explicit refresh retains content and does not request on rebuild',
-    (tester) async {
-      var revision = 0, calls = 0;
-      late StateSetter update;
-      final pending = Completer<String>();
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('vi'),
-          supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
+    });
+    testWidgets(
+      'explicit refresh should retain content without requests on rebuild',
+      (tester) async {
+        var revision = 0, calls = 0;
+        late StateSetter update;
+        final pending = Completer<String>();
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('vi'),
+            supportedLocales: appSupportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
 
-          home: Scaffold(
-            body: StatefulBuilder(
-              builder: (context, setState) {
-                update = setState;
-                return TeacherAsyncView<String>(
-                  refreshToken: revision,
-                  load: () {
-                    calls++;
-                    return calls == 1
-                        ? Future.value('Nội dung cũ')
-                        : pending.future;
-                  },
-                  builder: (_, value) => ListView(children: [Text(value)]),
-                );
-              },
+            home: Scaffold(
+              body: StatefulBuilder(
+                builder: (context, setState) {
+                  update = setState;
+                  return TeacherAsyncView<String>(
+                    refreshToken: revision,
+                    load: () {
+                      calls++;
+                      return calls == 1
+                          ? Future.value('Nội dung cũ')
+                          : pending.future;
+                    },
+                    builder: (_, value) => ListView(children: [Text(value)]),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      update(() {});
-      await tester.pump();
-      expect(calls, 1);
-      update(() => revision++);
-      await tester.pump();
-      expect(find.text('Nội dung cũ'), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      pending.complete('Nội dung mới');
-      await tester.pumpAndSettle();
-      expect(find.text('Nội dung mới'), findsOneWidget);
-      expect(calls, 2);
-    },
-  );
+        );
+        await tester.pumpAndSettle();
+        update(() {});
+        await tester.pump();
+        expect(calls, 1);
+        update(() => revision++);
+        await tester.pump();
+        expect(find.text('Nội dung cũ'), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        pending.complete('Nội dung mới');
+        await tester.pumpAndSettle();
+        expect(find.text('Nội dung mới'), findsOneWidget);
+        expect(calls, 2);
+      },
+    );
+  });
 }
