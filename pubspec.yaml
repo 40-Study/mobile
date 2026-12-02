@@ -106,6 +106,13 @@ flutter:
           weight: 600
         - asset: google_fonts/BeVietnamPro-Bold.ttf
           weight: 700
+    # Serif cho giấy chứng chỉ (OFL, variable font trục wght 400-900;
+    # đậm/nghiêng qua AppFonts.serifStyle)
+    - family: PlayfairDisplay
+      fonts:
+        - asset: google_fonts/PlayfairDisplay-Variable.ttf
+        - asset: google_fonts/PlayfairDisplay-Italic-Variable.ttf
+          style: italic
 
 flutter_gen:
   output: lib/generated/ # Optional (default: lib/gen/)
