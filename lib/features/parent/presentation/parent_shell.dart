@@ -25,6 +25,7 @@ import 'package:study/features/parent/presentation/schedule/parent_schedule_scre
 import 'package:study/features/parent/presentation/search/parent_search_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_drawer.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/presentation/widgets/parent_top_bar.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
@@ -99,16 +100,18 @@ class _ParentShellState extends State<ParentShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     // Badge tin nhắn cho mục Tin nhắn trong menu
-    return ParentMessagesScope(
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: _badgeCubit),
-          BlocProvider.value(value: _scopeCubit),
-          BlocProvider(create: (_) => diContainer<ParentHomeBloc>()),
-          BlocProvider(create: (_) => diContainer<ParentScheduleBloc>()),
-          BlocProvider(create: (_) => diContainer<ParentLearningBloc>()),
-        ],
-        child: _ParentChildScopeSync(child: Builder(builder: _buildScaffold)),
+    return ParentTheme(
+      child: ParentMessagesScope(
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: _badgeCubit),
+            BlocProvider.value(value: _scopeCubit),
+            BlocProvider(create: (_) => diContainer<ParentHomeBloc>()),
+            BlocProvider(create: (_) => diContainer<ParentScheduleBloc>()),
+            BlocProvider(create: (_) => diContainer<ParentLearningBloc>()),
+          ],
+          child: _ParentChildScopeSync(child: Builder(builder: _buildScaffold)),
+        ),
       ),
     );
   }

@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:study/theme/theme.dart';
+
+/// Khoảng cách ngang chuẩn của khối mục phụ huynh.
+const double kParentSectionHPadding = 18;
+
+/// Tiêu đề mục phụ huynh: Nunito 900 16 onSurface (không viết hoa), padding
+/// trên 14 dưới 4; link phải 13/700 màu primary.
+///
+/// [padding] mặc định đã gồm lề ngang 18; đặt trong [ParentSection] thì
+/// lề ngang do khối lo.
+class ParentSectionHeader extends StatelessWidget {
+  const ParentSectionHeader(
+    this.title, {
+    super.key,
+    this.actionLabel,
+    this.onAction,
+    this.padding = const EdgeInsets.fromLTRB(
+      kParentSectionHPadding,
+      14,
+      kParentSectionHPadding,
+      4,
+    ),
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: padding,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: tt.titleMedium?.copyWith(
+                  color: cs.onSurface,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          if (actionLabel != null && onAction != null)
+            Flexible(
+              child: TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: cs.primary,
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.sm,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: tt.labelLarge?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                child: Text(
+                  actionLabel!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Khối mục (psec): padding 10/18/4, [ParentSectionHeader] + các dòng phẳng.
+/// [title] null → chỉ có thân.
+class ParentSection extends StatelessWidget {
+  const ParentSection({
+    super.key,
+    this.title,
+    required this.children,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String? title;
+  final List<Widget> children;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        kParentSectionHPadding,
+        10,
+        kParentSectionHPadding,
+        4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (title != null)
+            ParentSectionHeader(
+              title!,
+              actionLabel: actionLabel,
+              onAction: onAction,
+              padding: const EdgeInsets.only(top: 14, bottom: 4),
+            ),
+          ...children,
+        ],
+      ),
+    );
+  }
+}

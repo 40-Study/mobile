@@ -7,8 +7,8 @@ import 'package:study/features/student/presentation/notification/notification_sc
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Thanh trên tab chính phụ huynh: ☰ · (eyebrow) tiêu đề · Tìm kiếm · chuông;
-/// dưới là [ParentChildBar] trong cùng dải màu vai trò.
+/// Thanh trên tab chính phụ huynh: ☰ · (eyebrow) tiêu đề + chip con ·
+/// Tìm kiếm · chuông. Nền surface, viền dưới 1dp, không khối màu.
 ///
 /// Tự lo status bar; đặt trên cùng thân Scaffold (không trong SafeArea top).
 /// ```dart
@@ -16,7 +16,7 @@ import 'package:study/theme/theme.dart';
 /// ParentTopBar(title: greeting, eyebrow: today, allowAllChildren: true) // Trang chủ
 /// ParentTopBar(title: l10n.parentNavAccount, showChildBar: false)    // Tài khoản
 /// ```
-/// Chấm chuông đọc [NotificationBadgeCubit] nếu có trên cây.
+/// Chip tự ẩn khi ≤1 con. Chấm chuông đọc [NotificationBadgeCubit] nếu có.
 class ParentTopBar extends StatelessWidget {
   const ParentTopBar({
     super.key,
@@ -34,7 +34,7 @@ class ParentTopBar extends StatelessWidget {
   /// Dòng nhỏ trên tiêu đề (vd thứ + ngày ở Trang chủ).
   final String? eyebrow;
 
-  /// Hiện dòng chọn con (tự ẩn khi chưa có con).
+  /// Hiện chip chọn con cạnh tiêu đề (tự ẩn khi ≤1 con).
   final bool showChildBar;
 
   /// Sheet chọn con có "Cả N con" (chỉ Trang chủ).
@@ -43,7 +43,7 @@ class ParentTopBar extends StatelessWidget {
   /// Mặc định mở drawer của Scaffold gần nhất; không có drawer → ẩn ☰.
   final VoidCallback? onMenuTap;
 
-  /// null → ẩn nút Tìm kiếm (chưa có màn tìm kiếm phạm vi phụ huynh).
+  /// null → ẩn nút Tìm kiếm.
   final VoidCallback? onSearchTap;
 
   /// Mặc định push [NotificationScreen] rồi refresh badge.
@@ -69,107 +69,94 @@ class ParentTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context)!;
-    final band = tokens.roleBand(AppRole.parent, cs);
-    final onBand = tokens.onRoleBand(AppRole.parent, cs);
     final menu = _menuAction(context);
     final overlay =
-        ThemeData.estimateBrightnessForColor(band) == Brightness.dark
+        ThemeData.estimateBrightnessForColor(cs.surface) == Brightness.dark
         ? SystemUiOverlayStyle.light
         : SystemUiOverlayStyle.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Material(
-        color: band,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(AppRadius.lg),
-        ),
+        color: cs.surface,
+        shape: Border(bottom: BorderSide(color: cs.outlineVariant)),
         child: Padding(
-          padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top + AppSpacing.xs,
-            bottom: AppSpacing.md,
+          padding: EdgeInsets.fromLTRB(
+            14,
+            MediaQuery.paddingOf(context).top + 2,
+            14,
+            6,
           ),
           child: IconTheme.merge(
-            data: IconThemeData(color: onBand, size: AppIconSize.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            data: IconThemeData(color: cs.onSurface, size: AppIconSize.md),
+            child: Row(
               children: [
-                Padding(
-                  padding: AppSpacing.paddingHorizontalSm,
-                  child: Row(
+                if (menu != null) ...[
+                  _BarButton(
+                    key: const Key('parent_top_bar_menu'),
+                    width: 40,
+                    onPressed: menu,
+                    tooltip: l10n.openMenu,
+                    icon: Icons.menu_rounded,
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (menu != null)
-                        IconButton(
-                          key: const Key('parent_top_bar_menu'),
-                          onPressed: menu,
-                          tooltip: l10n.openMenu,
-                          color: onBand,
-                          icon: const Icon(Icons.menu_rounded),
-                        )
-                      else
-                        AppSpacing.hGap8,
-                      AppSpacing.hGap4,
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (eyebrow != null)
-                              Text(
-                                eyebrow!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: tt.labelSmall?.copyWith(
-                                  color: onBand.withValues(alpha: 0.8),
-                                ),
-                              ),
-                            Semantics(
+                      if (eyebrow != null)
+                        Text(
+                          eyebrow!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Semantics(
                               header: true,
                               child: Text(
                                 title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: tt.titleLarge?.copyWith(
-                                  color: onBand,
+                                  color: cs.onSurface,
+                                  fontSize: 19,
                                   fontWeight: FontWeight.w900,
+                                  height: 1.2,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      if (onSearchTap != null)
-                        IconButton(
-                          key: const Key('parent_top_bar_search'),
-                          onPressed: onSearchTap,
-                          tooltip: l10n.drawerSearch,
-                          color: onBand,
-                          icon: const Icon(Icons.search_rounded),
-                        ),
-                      _BellButton(
-                        color: onBand,
-                        onPressed: () => _openNotifications(context),
+                          ),
+                          if (showChildBar)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: AppSpacing.sm,
+                              ),
+                              child: ParentChildChip(
+                                allowAllChildren: allowAllChildren,
+                                showLinkChild: true,
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                if (showChildBar)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.sm,
-                      AppSpacing.md,
-                      0,
-                    ),
-                    child: ParentChildBar(
-                      tone: ParentChildBarTone.band,
-                      allowAllChildren: allowAllChildren,
-                      showLinkChild: true,
-                    ),
+                if (onSearchTap != null)
+                  _BarButton(
+                    key: const Key('parent_top_bar_search'),
+                    onPressed: onSearchTap!,
+                    tooltip: l10n.drawerSearch,
+                    icon: Icons.search_rounded,
                   ),
+                _BellButton(onPressed: () => _openNotifications(context)),
               ],
             ),
           ),
@@ -179,11 +166,44 @@ class ParentTopBar extends StatelessWidget {
   }
 }
 
-/// Chuông có chấm khi có thông báo chưa đọc ([NotificationBadgeCubit] nếu có).
-class _BellButton extends StatelessWidget {
-  const _BellButton({required this.color, required this.onPressed});
+/// Nút icon không nền: mặc định 38×40, icon 20.
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    super.key,
+    required this.onPressed,
+    required this.tooltip,
+    required this.icon,
+    this.width = 38,
+  });
 
-  final Color color;
+  final VoidCallback onPressed;
+  final String tooltip;
+  final IconData icon;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = Size(width, 40);
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      icon: Icon(icon),
+      iconSize: AppIconSize.md,
+      color: Theme.of(context).colorScheme.onSurface,
+      style: IconButton.styleFrom(
+        minimumSize: size,
+        fixedSize: size,
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+    );
+  }
+}
+
+/// Chuông có chấm 9dp khi có thông báo chưa đọc ([NotificationBadgeCubit]).
+class _BellButton extends StatelessWidget {
+  const _BellButton({required this.onPressed});
+
   final VoidCallback onPressed;
 
   @override
@@ -203,14 +223,14 @@ class _BellButton extends StatelessWidget {
       child: Badge(
         key: const Key('parent_top_bar_bell_badge'),
         isLabelVisible: unread > 0,
-        smallSize: 8,
-        offset: const Offset(-10, 10),
-        child: IconButton(
+        smallSize: 9,
+        // Chấm cách mép trên 10, mép phải 9 trong nút 38×40
+        alignment: const Alignment(11 / 29, -0.5),
+        child: _BarButton(
           key: const Key('parent_top_bar_notifications'),
           onPressed: onPressed,
-          color: color,
           tooltip: l10n.notifications,
-          icon: const Icon(Icons.notifications_outlined),
+          icon: Icons.notifications_outlined,
         ),
       ),
     );

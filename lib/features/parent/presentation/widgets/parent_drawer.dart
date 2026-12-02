@@ -208,14 +208,15 @@ class ParentDrawer extends StatelessWidget {
         host.read<ParentChildScopeCubit?>()?.state.children ??
         const <FamilyScopeChild>[];
     Navigator.of(host).push(
-      MaterialPageRoute<void>(
-        builder: (ctx) => PaymentHistoryScreen(
+      parentScopedRoute<void>(
+        host,
+        (ctx) => PaymentHistoryScreen(
           repository: repo,
           children: children,
           onOpenOrder: (order) => Navigator.of(ctx).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  ParentOrderDetailScreen(order: order, repository: repo),
+            parentScopedRoute<void>(
+              ctx,
+              (_) => ParentOrderDetailScreen(order: order, repository: repo),
             ),
           ),
         ),

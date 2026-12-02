@@ -3,17 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/presentation/children/add_child_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Nền của [ParentChildBar]: dải màu tab chính, hoặc dưới AppBar màn con.
-enum ParentChildBarTone { band, surface }
-
-/// Dòng "con đang xem" (avatar · tên · lớp · ▾); chạm mở sheet chọn con.
+/// Màn chỉ xem một con: một dòng mảnh (padding 8×18) chứa [ParentChildChip],
+/// viền dưới 1dp. Chỉ có ≤1 con / không có scope → ẩn hẳn (cao 0).
 ///
-/// Đọc/ghi [ParentChildScopeCubit] trên cây; không có cubit/chưa có con → ẩn.
-///
-/// Màn chỉ xem một con (Chuyên cần, Bài tập…), dính dưới AppBar:
+/// Dính dưới AppBar:
 /// ```dart
 /// AppBar(title: Text(title), bottom: const ParentChildBar())
 /// // load theo con:
@@ -22,28 +19,69 @@ enum ParentChildBarTone { band, surface }
 ///   listener: (context, s) => cubit.load(s.singleChildId!),
 /// )
 /// ```
-/// Màn push từ shell phải mở bằng [parentScopedRoute] để đọc được cubit.
+/// Màn push từ shell phải mở bằng [parentScopedRoute]: route đó cho biết số
+/// con để [preferredSize] = 0 khi ẩn (preferredSize không có context).
 class ParentChildBar extends StatelessWidget implements PreferredSizeWidget {
-  const ParentChildBar({
+  const ParentChildBar({super.key, this.showLinkChild = false});
+
+  /// Có "Liên kết thêm con" cuối sheet.
+  final bool showLinkChild;
+
+  // 8 + chip 22 + 8; chip chữ lớn vẫn vừa nhờ clamp text scale
+  static const double _rowHeight = 38;
+
+  // Scope của route phụ huynh gần nhất, set trong [parentScopedRoute]
+  static ParentChildScopeCubit? _routeScope;
+
+  static bool get _visible => (_routeScope?.state.children.length ?? 0) > 1;
+
+  @override
+  Size get preferredSize => Size.fromHeight(_visible ? _rowHeight + 1 : 0);
+
+  @override
+  Widget build(BuildContext context) {
+    final height = preferredSize.height;
+    if (height == 0) return const SizedBox.shrink();
+    return SizedBox(
+      height: height,
+      child: Column(
+        children: [
+          SizedBox(
+            height: _rowHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: ParentChildChip(showLinkChild: showLinkChild),
+                ),
+              ),
+            ),
+          ),
+          const Divider(height: 1, thickness: 1),
+        ],
+      ),
+    );
+  }
+}
+
+/// Chip "Minh Anh ▾" (pill nền primaryContainer); chạm mở sheet chọn con.
+///
+/// Đọc [ParentChildScopeCubit] trên cây; không có cubit hoặc ≤1 con → ẩn.
+/// Dùng cạnh tiêu đề `ParentTopBar` và trong [ParentChildBar].
+class ParentChildChip extends StatelessWidget {
+  const ParentChildChip({
     super.key,
-    this.tone = ParentChildBarTone.surface,
     this.allowAllChildren = false,
     this.showLinkChild = false,
   });
 
-  final ParentChildBarTone tone;
-
-  /// Có dòng "Cả N con" (chỉ Trang chủ).
+  /// Có "Cả N con" (chỉ Trang chủ).
   final bool allowAllChildren;
 
-  /// Có "Liên kết thêm con" cuối sheet (chỉ tab chính).
+  /// Có "Liên kết thêm con" cuối sheet (tab chính).
   final bool showLinkChild;
-
-  static const double _rowHeight = 48;
-
-  @override
-  Size get preferredSize =>
-      const Size.fromHeight(_rowHeight + AppSpacing.sm + 1);
 
   @override
   Widget build(BuildContext context) {
@@ -52,129 +90,65 @@ class ParentChildBar extends StatelessWidget implements PreferredSizeWidget {
     return BlocBuilder<ParentChildScopeCubit, ParentChildScopeState>(
       bloc: cubit,
       builder: (context, state) {
-        if (!state.hasChildren) return const SizedBox.shrink();
-        final row = _ChildRow(
-          state: state,
-          tone: tone,
-          allowAllChildren: allowAllChildren,
-          onTap: () => showParentChildPicker(
-            context,
-            allowAllChildren: allowAllChildren,
-            showLinkChild: showLinkChild,
-          ),
-        );
-        if (tone == ParentChildBarTone.band) return row;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                0,
-                AppSpacing.lg,
-                AppSpacing.sm,
+        if (state.children.length < 2) return const SizedBox.shrink();
+        final l10n = AppLocalizations.of(context)!;
+        final cs = Theme.of(context).colorScheme;
+        final tt = Theme.of(context).textTheme;
+        final showAll = allowAllChildren && state.isAllChildren;
+        final label = showAll
+            ? l10n.parentChildAll(state.children.length)
+            : parentChildShortName(state.singleChild!.name);
+        return Semantics(
+          button: true,
+          hint: l10n.parentChildBarHint,
+          child: Material(
+            color: cs.primaryContainer,
+            shape: const StadiumBorder(),
+            child: InkWell(
+              key: const Key('parent_child_bar'),
+              customBorder: const StadiumBorder(),
+              onTap: () => showParentChildPicker(
+                context,
+                allowAllChildren: allowAllChildren,
+                showLinkChild: showLinkChild,
               ),
-              child: row,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(10, 3, 6, 3),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.labelMedium?.copyWith(
+                          color: cs.onPrimaryContainer,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    AppSpacing.hGap4,
+                    Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: AppIconSize.sm,
+                      color: cs.onPrimaryContainer,
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const Divider(height: 1, thickness: 1),
-          ],
+          ),
         );
       },
     );
   }
 }
 
-class _ChildRow extends StatelessWidget {
-  const _ChildRow({
-    required this.state,
-    required this.tone,
-    required this.allowAllChildren,
-    required this.onTap,
-  });
-
-  final ParentChildScopeState state;
-  final ParentChildBarTone tone;
-  final bool allowAllChildren;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context)!;
-    final tokens = context.tokens;
-    final fg = tone == ParentChildBarTone.band
-        ? tokens.onRoleBand(AppRole.parent, cs)
-        : cs.onSurface;
-    final showAll = allowAllChildren && state.isAllChildren;
-    final child = showAll ? null : state.singleChild;
-    final name = showAll
-        ? l10n.parentChildAll(state.children.length)
-        : child!.name;
-    final sub = showAll ? null : child!.className;
-
-    return Semantics(
-      button: true,
-      hint: l10n.parentChildBarHint,
-      child: Material(
-        color: fg.withValues(alpha: 0.12),
-        borderRadius: AppRadius.borderMd,
-        child: InkWell(
-          key: const Key('parent_child_bar'),
-          onTap: onTap,
-          borderRadius: AppRadius.borderMd,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ParentChildBar._rowHeight,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: Row(
-                children: [
-                  _ChildAvatar(
-                    label: showAll
-                        ? '${state.children.length}'
-                        : child!.initialLetter,
-                  ),
-                  AppSpacing.hGap8,
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tt.titleSmall?.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  if (sub != null && sub.isNotEmpty) ...[
-                    AppSpacing.hGap8,
-                    Expanded(
-                      child: Text(
-                        sub,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tt.bodySmall?.copyWith(
-                          color: fg.withValues(alpha: 0.8),
-                        ),
-                      ),
-                    ),
-                  ] else
-                    const Spacer(),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: fg,
-                    size: AppIconSize.md,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+/// Tên gọn cho chip: "Trần Minh Anh" → "Minh Anh" (≥3 chữ lấy 2 chữ cuối).
+String parentChildShortName(String name) {
+  final parts = name.trim().split(RegExp(r'\s+'));
+  return parts.length >= 3 ? parts.sublist(parts.length - 2).join(' ') : name;
 }
 
 class _ChildAvatar extends StatelessWidget {
@@ -185,14 +159,13 @@ class _ChildAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
     return CircleAvatar(
       radius: AppIconSize.lg / 2,
-      backgroundColor: cs.surfaceContainerLowest,
+      backgroundColor: cs.primaryContainer,
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: tokens.roleColor(AppRole.parent, cs),
+          color: cs.onPrimaryContainer,
           fontWeight: FontWeight.w900,
         ),
       ),
@@ -225,7 +198,7 @@ Future<void> showParentChildPicker(
         Navigator.pop(sheetContext);
         Navigator.of(
           context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const AddChildScreen()));
+        ).push(parentScopedRoute<void>(context, (_) => const AddChildScreen()));
       },
     ),
   );
@@ -336,17 +309,21 @@ class _ChildPickerSheet extends StatelessWidget {
   }
 }
 
-/// Route mang theo [ParentChildScopeCubit] của shell; màn đích đọc
-/// `context.read<ParentChildScopeCubit>()` và dùng được [ParentChildBar].
+/// Route màn phụ huynh: mang [ParentChildScopeCubit] của shell + [ParentTheme]
+/// (teal); màn đích đọc `context.read<ParentChildScopeCubit>()` và dùng được
+/// [ParentChildBar].
 Route<T> parentScopedRoute<T>(BuildContext context, WidgetBuilder builder) {
   final cubit = context.read<ParentChildScopeCubit?>();
+  ParentChildBar._routeScope = cubit;
   return MaterialPageRoute<T>(
-    builder: (routeContext) => cubit == null
-        ? builder(routeContext)
-        : BlocProvider.value(
-            value: cubit,
-            child: Builder(builder: builder),
-          ),
+    builder: (routeContext) => ParentTheme(
+      child: cubit == null
+          ? Builder(builder: builder)
+          : BlocProvider.value(
+              value: cubit,
+              child: Builder(builder: builder),
+            ),
+    ),
   );
 }
 
