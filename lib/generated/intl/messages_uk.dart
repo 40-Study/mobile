@@ -20,7 +20,7 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'uk';
 
-  static String m11(blockNumber) => "Блок ${blockNumber}";
+  static String m20(blockNumber) => "Блок ${blockNumber}";
 
   static String m0(days) => "Через ${days} днів";
 
@@ -36,11 +36,11 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(mission) => "Місія: ${mission}";
 
-  static String m19(count) => "${count} місій";
+  static String m38(count) => "${count} місій";
 
-  static String m20(query) => "Ядра за запитом \"${query}\" не знайдено";
+  static String m39(query) => "Ядра за запитом \"${query}\" не знайдено";
 
-  static String m23(count) => "${count} повторів";
+  static String m183(count) => "${count} повторів";
 
   static String m7(rocketName, rocketType) =>
       "Ракета: ${rocketName} (${rocketType})";
@@ -58,7 +58,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Всі цілі досягнуті",
     ),
     "apoapsis": MessageLookupByLibrary.simpleMessage("Апоцентр"),
-    "appTitle": MessageLookupByLibrary.simpleMessage("40Study"),
+    "appTitle": MessageLookupByLibrary.simpleMessage("ForteX"),
     "appearanceSettingsItem": MessageLookupByLibrary.simpleMessage(
       "Зовнішній вигляд",
     ),
@@ -67,7 +67,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appearanceTitle": MessageLookupByLibrary.simpleMessage("Зовнішній вигляд"),
     "article": MessageLookupByLibrary.simpleMessage("Стаття"),
-    "blockLabel": m11,
+    "blockLabel": m20,
     "borderRadiusButtonTitle": MessageLookupByLibrary.simpleMessage(
       "Радіус кордону",
     ),
@@ -193,11 +193,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "missionSuccessful": MessageLookupByLibrary.simpleMessage("Місія успішна"),
     "missionTimeline": MessageLookupByLibrary.simpleMessage("Хронологія місії"),
     "missionTitle": m6,
-    "missions": m19,
+    "missions": m38,
     "na": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "nationality": MessageLookupByLibrary.simpleMessage("Національність"),
     "newsScreen": MessageLookupByLibrary.simpleMessage("Новини"),
-    "noCoresFound": m20,
+    "noCoresFound": m39,
     "noDetails": MessageLookupByLibrary.simpleMessage("Деталі відсутні"),
     "notAvailable": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "numberLabel": MessageLookupByLibrary.simpleMessage("Кількість"),
@@ -231,7 +231,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Повторити"),
     "reused": MessageLookupByLibrary.simpleMessage("Повторне використання"),
-    "reuses": m23,
+    "reuses": m183,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster Ілона Маска",
     ),

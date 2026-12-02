@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// The title of the application
   ///
   /// In en, this message translates to:
-  /// **'40Study'**
+  /// **'ForteX'**
   String get appTitle;
 
   /// The title of the sample items
@@ -21884,6 +21884,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recording {time}'**
   String studentLiveRecordingItem(String time);
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevating education'**
+  String get splashTagline;
+
+  /// No description provided for @onboardingAiEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Engine'**
+  String get onboardingAiEngine;
+
+  /// No description provided for @onboardingAiEngineActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get onboardingAiEngineActive;
+
+  /// No description provided for @onboardingMentorsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expert mentors'**
+  String get onboardingMentorsLabel;
+
+  /// No description provided for @onboardingLearnersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active learners'**
+  String get onboardingLearnersLabel;
+
+  /// No description provided for @authSelectRoleListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How will you use ForteX?'**
+  String get authSelectRoleListSubtitle;
 }
 
 class _AppLocalizationsDelegate

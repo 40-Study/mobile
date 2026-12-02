@@ -20,7 +20,7 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'pt';
 
-  static String m11(blockNumber) => "Bloco ${blockNumber}";
+  static String m20(blockNumber) => "Bloco ${blockNumber}";
 
   static String m0(days) => "Em ${days} dias";
 
@@ -36,11 +36,11 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(mission) => "Missão: ${mission}";
 
-  static String m19(count) => "${count} missões";
+  static String m38(count) => "${count} missões";
 
-  static String m20(query) => "Nenhum núcleo encontrado para \"${query}\"";
+  static String m39(query) => "Nenhum núcleo encontrado para \"${query}\"";
 
-  static String m23(count) => "${count} reutilizações";
+  static String m183(count) => "${count} reutilizações";
 
   static String m7(rocketName, rocketType) =>
       "Foguete: ${rocketName} (${rocketType})";
@@ -58,7 +58,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Todos os objetivos concluídos",
     ),
     "apoapsis": MessageLookupByLibrary.simpleMessage("Apoápse"),
-    "appTitle": MessageLookupByLibrary.simpleMessage("40Study"),
+    "appTitle": MessageLookupByLibrary.simpleMessage("ForteX"),
     "appearanceSettingsItem": MessageLookupByLibrary.simpleMessage(
       "Appearance",
     ),
@@ -67,7 +67,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appearanceTitle": MessageLookupByLibrary.simpleMessage("Aparência"),
     "article": MessageLookupByLibrary.simpleMessage("Artigo"),
-    "blockLabel": m11,
+    "blockLabel": m20,
     "borderRadiusButtonTitle": MessageLookupByLibrary.simpleMessage(
       "Raio da Borda",
     ),
@@ -204,11 +204,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Cronograma da Missão",
     ),
     "missionTitle": m6,
-    "missions": m19,
+    "missions": m38,
     "na": MessageLookupByLibrary.simpleMessage("N/D"),
     "nationality": MessageLookupByLibrary.simpleMessage("Nacionalidade"),
     "newsScreen": MessageLookupByLibrary.simpleMessage("Notícias"),
-    "noCoresFound": m20,
+    "noCoresFound": m39,
     "noDetails": MessageLookupByLibrary.simpleMessage(
       "Nenhum detalhe disponível",
     ),
@@ -242,7 +242,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "retiredStatus": MessageLookupByLibrary.simpleMessage("Aposentada"),
     "retry": MessageLookupByLibrary.simpleMessage("Tentar novamente"),
     "reused": MessageLookupByLibrary.simpleMessage("Reutilizado"),
-    "reuses": m23,
+    "reuses": m183,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster de Elon Musk",
     ),

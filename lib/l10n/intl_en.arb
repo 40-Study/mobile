@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "40Study",
+  "appTitle": "ForteX",
   "@appTitle": {
     "description": "The title of the application"
   },
@@ -6883,5 +6883,11 @@
   "studentLiveRecordingUnavailable": "This recording can't be played right now.",
   "@studentLiveRecordingUnavailable": {"description": "Recording no longer playable"},
   "studentLiveRecordingItem": "Recording {time}",
-  "@studentLiveRecordingItem": {"description": "Recording list item title", "placeholders": {"time": {"type": "String"}}}
+  "@studentLiveRecordingItem": {"description": "Recording list item title", "placeholders": {"time": {"type": "String"}}},
+  "splashTagline": "Elevating education",
+  "onboardingAiEngine": "AI Engine",
+  "onboardingAiEngineActive": "Active",
+  "onboardingMentorsLabel": "Expert mentors",
+  "onboardingLearnersLabel": "Active learners",
+  "authSelectRoleListSubtitle": "How will you use ForteX?"
 }

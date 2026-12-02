@@ -9,7 +9,7 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String get appTitle => '40Study';
+  String get appTitle => 'ForteX';
 
   @override
   String get itemsTitle => 'Приклади елементів';
@@ -12779,4 +12779,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String studentLiveRecordingItem(String time) {
     return 'Recording $time';
   }
+
+  @override
+  String get splashTagline => 'Elevating education';
+
+  @override
+  String get onboardingAiEngine => 'AI Engine';
+
+  @override
+  String get onboardingAiEngineActive => 'Active';
+
+  @override
+  String get onboardingMentorsLabel => 'Expert mentors';
+
+  @override
+  String get onboardingLearnersLabel => 'Active learners';
+
+  @override
+  String get authSelectRoleListSubtitle => 'How will you use ForteX?';
 }

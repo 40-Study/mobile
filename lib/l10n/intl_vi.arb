@@ -1,6 +1,6 @@
 {
   "@@locale": "vi",
-  "appTitle": "40Study",
+  "appTitle": "ForteX",
 
   "selectRoleTitle": "Chọn vai trò",
   "selectRoleSubtitle": "Vuốt để khám phá",
@@ -3796,5 +3796,11 @@
   "studentLiveRecordingProcessing": "Đang xử lý bản ghi",
   "studentLiveRecordingFailed": "Bản ghi bị lỗi",
   "studentLiveRecordingUnavailable": "Bản ghi này hiện không phát được.",
-  "studentLiveRecordingItem": "Bản ghi {time}"
+  "studentLiveRecordingItem": "Bản ghi {time}",
+  "splashTagline": "Nâng tầm giáo dục",
+  "onboardingAiEngine": "AI Engine",
+  "onboardingAiEngineActive": "Đang chạy",
+  "onboardingMentorsLabel": "Giảng viên tận tâm",
+  "onboardingLearnersLabel": "Người học tích cực",
+  "authSelectRoleListSubtitle": "Bạn sẽ dùng ForteX với vai trò nào?"
 }

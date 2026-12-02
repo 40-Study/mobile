@@ -9,7 +9,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appTitle => '40Study';
+  String get appTitle => 'ForteX';
 
   @override
   String get itemsTitle => 'Sample Items';
@@ -12464,4 +12464,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String studentLiveRecordingItem(String time) {
     return 'Bản ghi $time';
   }
+
+  @override
+  String get splashTagline => 'Nâng tầm giáo dục';
+
+  @override
+  String get onboardingAiEngine => 'AI Engine';
+
+  @override
+  String get onboardingAiEngineActive => 'Đang chạy';
+
+  @override
+  String get onboardingMentorsLabel => 'Giảng viên tận tâm';
+
+  @override
+  String get onboardingLearnersLabel => 'Người học tích cực';
+
+  @override
+  String get authSelectRoleListSubtitle =>
+      'Bạn sẽ dùng ForteX với vai trò nào?';
 }
