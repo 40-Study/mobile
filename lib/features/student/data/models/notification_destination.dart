@@ -54,17 +54,36 @@ final class NotificationParentAttendanceDestination
   int get hashCode => Object.hash('attendance', childId);
 }
 
-/// Phụ huynh: danh sách đơn xin phép (ref chỉ có id đơn, không có id con).
+/// Phụ huynh: danh sách đơn xin phép của con [childId]; null = con đang xem
+/// (thông báo cũ không kèm `data.child_id`).
 final class NotificationParentAbsenceDestination
     extends NotificationDestination {
-  const NotificationParentAbsenceDestination();
+  const NotificationParentAbsenceDestination([this.childId]);
+
+  final String? childId;
 
   @override
   bool operator ==(Object other) =>
-      other is NotificationParentAbsenceDestination;
+      other is NotificationParentAbsenceDestination && other.childId == childId;
 
   @override
-  int get hashCode => 2;
+  int get hashCode => Object.hash('absence', childId);
+}
+
+/// Phụ huynh: tiến độ học của con [childId] (child_achievement).
+final class NotificationParentProgressDestination
+    extends NotificationDestination {
+  const NotificationParentProgressDestination(this.childId);
+
+  final String childId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentProgressDestination &&
+      other.childId == childId;
+
+  @override
+  int get hashCode => Object.hash('progress', childId);
 }
 
 final _uuidPattern = RegExp(
@@ -126,14 +145,42 @@ NotificationDestination? resolveNotificationDestination(
 }
 
 // Phụ huynh: backend gửi child_absent/child_late/child_achievement (ref "user"
-// = id con) và absence_request_approved/rejected (ref "absence_request").
-// Enum mobile chưa có các type này (→ unknown) nên chọn theo reference_type.
+// = id con) và absence_request_approved/rejected (ref "absence_request");
+// cả hai kèm data.child_id. Id con lấy từ data, thiếu thì từ ref "user".
 NotificationDestination? _parentDestination(NotificationModel n) {
-  final refId = n.referenceId;
-  if (refId == null || !_uuidPattern.hasMatch(refId)) return null;
-  return switch (n.referenceType) {
-    'user' => NotificationParentAttendanceDestination(refId),
-    'absence_request' => const NotificationParentAbsenceDestination(),
-    _ => null,
-  };
+  final childId = _childIdOf(n);
+  switch (n.type) {
+    case NotificationType.childAbsent || NotificationType.childLate:
+      return childId == null
+          ? null
+          : NotificationParentAttendanceDestination(childId);
+    case NotificationType.childAchievement:
+      return childId == null
+          ? null
+          : NotificationParentProgressDestination(childId);
+    case NotificationType.absenceRequestApproved ||
+        NotificationType.absenceRequestRejected:
+      return NotificationParentAbsenceDestination(childId);
+    case NotificationType.unknown:
+      // Type mới chưa có trong enum: suy theo reference_type như trước
+      return switch (n.referenceType) {
+        'user' when childId != null => NotificationParentAttendanceDestination(
+          childId,
+        ),
+        'absence_request' when _isUuid(n.referenceId) =>
+          NotificationParentAbsenceDestination(childId),
+        _ => null,
+      };
+    default:
+      return null;
+  }
 }
+
+String? _childIdOf(NotificationModel n) {
+  final fromData = n.data?.childId;
+  if (_isUuid(fromData)) return fromData;
+  final refId = n.referenceId;
+  return n.referenceType == 'user' && _isUuid(refId) ? refId : null;
+}
+
+bool _isUuid(String? id) => id != null && _uuidPattern.hasMatch(id);

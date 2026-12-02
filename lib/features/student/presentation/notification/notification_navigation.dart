@@ -5,6 +5,7 @@ import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
+import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
@@ -30,8 +31,9 @@ NotificationDestination? notificationDestinationOf(
     notification,
     role: currentNotificationRole(context),
   );
-  // Đơn xin phép cần con đang xem; chưa có scope/con → chỉ đọc nội dung
+  // Đơn xin phép không rõ con cần con đang xem; không có → chỉ đọc nội dung
   if (destination is NotificationParentAbsenceDestination &&
+      destination.childId == null &&
       parentSingleChildOf(context) == null) {
     return null;
   }
@@ -62,7 +64,12 @@ Future<void> openNotificationDestination(
     NotificationFamilyLinkDestination() => const FamilyLinkScreen(),
     NotificationParentAttendanceDestination(:final childId) =>
       _parentAttendancePage(context, childId),
-    NotificationParentAbsenceDestination() => _parentAbsencePage(context),
+    NotificationParentAbsenceDestination(:final childId) => _parentAbsencePage(
+      context,
+      childId,
+    ),
+    NotificationParentProgressDestination(:final childId) =>
+      _parentProgressPage(context, childId),
   };
   // Mang scope con đang xem theo route (nếu mở từ shell phụ huynh)
   return Navigator.of(
@@ -70,18 +77,34 @@ Future<void> openNotificationDestination(
   ).push(parentScopedRoute<void>(context, (_) => page));
 }
 
-// Thông báo về con khác → đổi con đang xem rồi mở chuyên cần của con đó
+// Thông báo về con khác → đổi con đang xem (bỏ qua nếu không thuộc list) rồi
+// mở màn của con đó; màn đọc scope nên phải chọn con TRƯỚC khi push.
+ParentChildScopeCubit? _selectChild(BuildContext context, String childId) =>
+    context.read<ParentChildScopeCubit?>()?..childSelected(childId);
+
 Widget _parentAttendancePage(BuildContext context, String childId) {
-  final scope = context.read<ParentChildScopeCubit?>()?..childSelected(childId);
+  final scope = _selectChild(context, childId);
   return ChildAttendanceScreen(
     childId: childId,
     childName: scope?.state.childById(childId)?.name,
   );
 }
 
-Widget _parentAbsencePage(BuildContext context) {
-  final child = parentSingleChildOf(context)!;
-  return ChildAbsenceScreen(childId: child.id, childName: child.name);
+Widget _parentAbsencePage(BuildContext context, String? childId) {
+  if (childId == null) {
+    final child = parentSingleChildOf(context)!;
+    return ChildAbsenceScreen(childId: child.id, childName: child.name);
+  }
+  final scope = _selectChild(context, childId);
+  return ChildAbsenceScreen(
+    childId: childId,
+    childName: scope?.state.childById(childId)?.name,
+  );
+}
+
+Widget _parentProgressPage(BuildContext context, String childId) {
+  _selectChild(context, childId);
+  return ParentProgressScreen(initialChildId: childId);
 }
 
 // Thông báo không có đích: mở sheet đọc đủ nội dung

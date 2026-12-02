@@ -43,6 +43,20 @@ enum NotificationType {
   parentInvitationAccepted,
   @JsonValue('parent_invitation_rejected')
   parentInvitationRejected,
+  // Đơn xin phép vắng: created → giảng viên; approved/rejected → phụ huynh
+  @JsonValue('absence_request_created')
+  absenceRequestCreated,
+  @JsonValue('absence_request_approved')
+  absenceRequestApproved,
+  @JsonValue('absence_request_rejected')
+  absenceRequestRejected,
+  // Phụ huynh: con vắng / đi muộn / nhận huy hiệu (kèm `data`)
+  @JsonValue('child_absent')
+  childAbsent,
+  @JsonValue('child_late')
+  childLate,
+  @JsonValue('child_achievement')
+  childAchievement,
   unknown, // Fallback cho type mới từ backend
 }
 
@@ -62,8 +76,37 @@ abstract class NotificationModel with _$NotificationModel {
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'reference_type') String? referenceType,
     @JsonKey(name: 'reference_id') String? referenceId,
+    // Dữ liệu kèm (child_*, absence_request_*); vắng với loại cũ
+    @JsonKey(fromJson: _notificationDataFromJson) NotificationData? data,
   }) = _NotificationModel;
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) =>
       _$NotificationModelFromJson(json);
+}
+
+/// Payload `data` của thông báo (backend childNoticeData / absenceNoticeData).
+@freezed
+abstract class NotificationData with _$NotificationData {
+  const factory NotificationData({
+    @JsonKey(name: 'child_id') String? childId,
+    @JsonKey(name: 'child_name') String? childName,
+    @JsonKey(name: 'session_id') String? sessionId,
+    @JsonKey(name: 'request_id') String? requestId,
+    @JsonKey(name: 'late_minutes') int? lateMinutes,
+    @JsonKey(name: 'achievement_id') String? achievementId,
+    @JsonKey(name: 'achievement_name') String? achievementName,
+  }) = _NotificationData;
+
+  factory NotificationData.fromJson(Map<String, dynamic> json) =>
+      _$NotificationDataFromJson(json);
+}
+
+// `data` sai kiểu không được làm hỏng cả thông báo → bỏ qua
+NotificationData? _notificationDataFromJson(Object? json) {
+  if (json is! Map<String, dynamic>) return null;
+  try {
+    return NotificationData.fromJson(json);
+  } catch (_) {
+    return null;
+  }
 }
