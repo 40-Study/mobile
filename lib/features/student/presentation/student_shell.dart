@@ -25,6 +25,7 @@ import 'package:study/features/student/presentation/learning/learning_screen.dar
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/features/student/presentation/profile/profile_screen.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
+import 'package:study/features/student/presentation/widgets/student_shell_scope.dart';
 import 'package:study/features/student/presentation/search/search_screen.dart';
 import 'package:study/features/student/presentation/settings/help_center_screen.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
@@ -90,12 +91,16 @@ class _StudentShellState extends State<StudentShell>
   List<AppDrawerEntry> _extraDrawerEntries(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     AppDrawerEntry entry(
+      AppDrawerGroup group,
       IconData icon,
       String label,
-      Future<void> Function(BuildContext) open,
-    ) => AppDrawerEntry(
+      Future<void> Function(BuildContext) open, {
+      Widget? trailing,
+    }) => AppDrawerEntry(
+      group: group,
       icon: icon,
       label: label,
+      trailing: trailing,
       onTap: () {
         Navigator.pop(context);
         open(context);
@@ -103,9 +108,16 @@ class _StudentShellState extends State<StudentShell>
     );
     final auth = context.read<AuthBloc>().state;
     return [
-      entry(Icons.chat_bubble_outline, l10n.studentMsgTitle, openMessages),
+      entry(
+        AppDrawerGroup.community,
+        Icons.chat_bubble_outline,
+        l10n.studentMsgTitle,
+        openMessages,
+        trailing: const _MessagesUnreadCount(),
+      ),
       if (friendsAvailableFor(auth))
         AppDrawerEntry(
+          group: AppDrawerGroup.community,
           icon: Icons.people_outline,
           label: l10n.studentFriendsTitle,
           // Badge số lời mời kết bạn đến
@@ -121,29 +133,44 @@ class _StudentShellState extends State<StudentShell>
           },
         ),
       if (groupsAvailableFor(auth))
-        entry(Icons.groups_outlined, l10n.studentGroupsTitle, openGroups),
+        entry(
+          AppDrawerGroup.community,
+          Icons.groups_outlined,
+          l10n.studentGroupsTitle,
+          openGroups,
+        ),
       entry(
+        AppDrawerGroup.community,
         Icons.forum_outlined,
         l10n.studentDiscussionForumTitle,
         openDiscussionForum,
       ),
       entry(
+        AppDrawerGroup.compete,
         Icons.leaderboard_outlined,
         l10n.studentLeaderboardTitle,
         openLeaderboard,
       ),
       entry(
+        AppDrawerGroup.compete,
         Icons.emoji_events_outlined,
         l10n.studentContestsTitle,
         openContests,
       ),
-      entry(Icons.toll_outlined, l10n.studentCoinsTitle, openCoins),
       entry(
+        AppDrawerGroup.wallet,
+        Icons.toll_outlined,
+        l10n.studentCoinsTitle,
+        openCoins,
+      ),
+      entry(
+        AppDrawerGroup.wallet,
         Icons.local_offer_outlined,
         l10n.studentVoucherTitle,
         openMyVouchers,
       ),
       entry(
+        AppDrawerGroup.other,
         Icons.verified_outlined,
         l10n.studentCertVerifyTitle,
         (ctx) => openCertificateVerify(ctx),
@@ -154,6 +181,7 @@ class _StudentShellState extends State<StudentShell>
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     // Select chỉ user data cần cho drawer, tránh rebuild khi AuthBloc emit state khác
     final fallbackName = AppLocalizations.of(context)!.studentDefaultUserName;
     final userData = context
@@ -182,10 +210,8 @@ class _StudentShellState extends State<StudentShell>
               userName: userData.name,
               userEmail: userData.email,
               userAvatar: userData.avatar,
+              userRoleLabel: AppLocalizations.of(context)!.roleStudent,
               notificationCount: notifCount,
-              extraSectionTitle: AppLocalizations.of(
-                context,
-              )!.drawerStudyCommunitySection,
               extraEntries: _extraDrawerEntries(context),
               onNotificationsTap: () {
                 Navigator.pop(context);
@@ -232,77 +258,95 @@ class _StudentShellState extends State<StudentShell>
             );
           },
         ),
-        body: MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => diContainer<HomeBloc>()),
-            BlocProvider(create: (_) => diContainer<LearningBloc>()),
-            BlocProvider(create: (_) => diContainer<ScheduleBloc>()),
-            BlocProvider(create: (_) => diContainer<AchievementBloc>()),
-          ],
-          child: PageView(
-            controller: _controller,
-            onPageChanged: (index) {
-              setState(() {
-                _currentTab = StudentTab.values[index];
-              });
-            },
-            children: List.generate(
-              StudentTab.values.length,
-              (index) => _buildTab(context, index, userData.name),
+        // Header các tab mở drawer/thông báo qua scope, không đổi chữ ký tab
+        body: StudentShellScope(
+          openDrawer: () => _scaffoldKey.currentState?.openDrawer(),
+          openNotifications: () => _openNotifications(context),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => diContainer<HomeBloc>()),
+              BlocProvider(create: (_) => diContainer<LearningBloc>()),
+              BlocProvider(create: (_) => diContainer<ScheduleBloc>()),
+              BlocProvider(create: (_) => diContainer<AchievementBloc>()),
+            ],
+            child: PageView(
+              controller: _controller,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentTab = StudentTab.values[index];
+                });
+              },
+              children: List.generate(
+                StudentTab.values.length,
+                (index) => _buildTab(context, index, userData.name),
+              ),
             ),
           ),
         ),
+        // Thanh tab kiểu .nv: nền surface, viền trên mảnh, pill chọn
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: cs.outlineVariant.withValues(alpha: 0.5),
-                width: 0.5,
+            border: Border(top: BorderSide(color: cs.outlineVariant)),
+          ),
+          child: NavigationBarTheme(
+            data: NavigationBarTheme.of(context).copyWith(
+              backgroundColor: cs.surfaceContainerLowest,
+              indicatorColor: cs.primaryContainer,
+              iconTheme: WidgetStateProperty.resolveWith(
+                (states) => IconThemeData(
+                  size: AppIconSize.md + 2,
+                  color: states.contains(WidgetState.selected)
+                      ? cs.onPrimaryContainer
+                      : cs.onSurfaceVariant,
+                ),
+              ),
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (states) => tt.labelSmall?.copyWith(
+                  color: states.contains(WidgetState.selected)
+                      ? cs.onSurface
+                      : cs.onSurfaceVariant,
+                  fontWeight: states.contains(WidgetState.selected)
+                      ? FontWeight.w700
+                      : FontWeight.w600,
+                ),
               ),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: cs.shadow.withValues(alpha: 0.04),
-                blurRadius: 16,
-                offset: const Offset(0, -3),
-              ),
-            ],
-          ),
-          child: NavigationBar(
-            selectedIndex: _currentTab.index,
-            onDestinationSelected: _selectTab,
-            destinations: [
-              NavigationDestination(
-                key: const Key('student_nav_home'),
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home_rounded),
-                label: AppLocalizations.of(context)!.studentNavHome,
-              ),
-              NavigationDestination(
-                key: const Key('student_nav_learning'),
-                icon: const Icon(Icons.menu_book_outlined),
-                selectedIcon: const Icon(Icons.menu_book_rounded),
-                label: AppLocalizations.of(context)!.studentNavLearning,
-              ),
-              NavigationDestination(
-                key: const Key('student_nav_schedule'),
-                icon: const Icon(Icons.calendar_today_outlined),
-                selectedIcon: const Icon(Icons.calendar_month_rounded),
-                label: AppLocalizations.of(context)!.studentNavSchedule,
-              ),
-              NavigationDestination(
-                key: const Key('student_nav_achievements'),
-                icon: const Icon(Icons.emoji_events_outlined),
-                selectedIcon: const Icon(Icons.emoji_events_rounded),
-                label: AppLocalizations.of(context)!.studentNavAchievements,
-              ),
-              NavigationDestination(
-                key: const Key('student_nav_account'),
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person_rounded),
-                label: AppLocalizations.of(context)!.studentNavAccount,
-              ),
-            ],
+            child: NavigationBar(
+              selectedIndex: _currentTab.index,
+              onDestinationSelected: _selectTab,
+              destinations: [
+                NavigationDestination(
+                  key: const Key('student_nav_home'),
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: AppLocalizations.of(context)!.studentNavHome,
+                ),
+                NavigationDestination(
+                  key: const Key('student_nav_learning'),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  selectedIcon: const Icon(Icons.menu_book_rounded),
+                  label: AppLocalizations.of(context)!.studentNavLearning,
+                ),
+                NavigationDestination(
+                  key: const Key('student_nav_schedule'),
+                  icon: const Icon(Icons.calendar_today_outlined),
+                  selectedIcon: const Icon(Icons.calendar_month_rounded),
+                  label: AppLocalizations.of(context)!.studentNavSchedule,
+                ),
+                NavigationDestination(
+                  key: const Key('student_nav_achievements'),
+                  icon: const Icon(Icons.emoji_events_outlined),
+                  selectedIcon: const Icon(Icons.emoji_events_rounded),
+                  label: AppLocalizations.of(context)!.studentNavAchievements,
+                ),
+                NavigationDestination(
+                  key: const Key('student_nav_account'),
+                  icon: const Icon(Icons.person_outline),
+                  selectedIcon: const Icon(Icons.person_rounded),
+                  label: AppLocalizations.of(context)!.studentNavAccount,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -339,5 +383,22 @@ class _StudentShellState extends State<StudentShell>
       StudentTab.achievement => const AchievementScreen(),
       StudentTab.profile => const ProfileScreen(),
     };
+  }
+}
+
+/// Số tin nhắn chưa đọc cuối dòng drawer; không có cubit thì ẩn.
+class _MessagesUnreadCount extends StatelessWidget {
+  const _MessagesUnreadCount();
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<MessagesUnreadCubit?>();
+    if (cubit == null) return const SizedBox.shrink();
+    return BlocSelector<MessagesUnreadCubit, MessagesUnreadState, int>(
+      bloc: cubit,
+      selector: (s) => s.total,
+      builder: (context, total) =>
+          total > 0 ? AppDrawerBadge(count: total) : const SizedBox.shrink(),
+    );
   }
 }
