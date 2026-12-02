@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:study/ui/components/app_list_row.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/video_upload_controller.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -64,10 +67,58 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
       animation: controller,
       builder: (context, _) => Scaffold(
         appBar: AppBar(title: Text(l10n.teacherVideoTitle)),
+        bottomNavigationBar: controller.result != null
+            ? widget.onUploaded != null
+                  ? null
+                  : SafeArea(
+                      child: Padding(
+                        padding: AppSpacing.paddingScreenAll,
+                        child: FilledButton.icon(
+                          icon: const Icon(Icons.upload),
+                          label: Text(l10n.teacherVideoPick),
+                          onPressed: () async {
+                            await pick();
+                            if (mounted && file != null)
+                              setState(() {
+                                controller.result = null;
+                                controller.session = null;
+                                resumeId = null;
+                              });
+                          },
+                        ),
+                      ),
+                    )
+            : SafeArea(
+                child: Padding(
+                  padding: AppSpacing.paddingScreenAll,
+                  child: FilledButton(
+                    onPressed:
+                        controller.busy ||
+                            file?.path == null ||
+                            courseId == null
+                        ? null
+                        : () async {
+                            await controller.upload(
+                              file: File(file!.path!),
+                              fileName: file!.name,
+                              resourceId: courseId!,
+                              resumeId:
+                                  resumeId ??
+                                  controller.session?['upload_id']?.toString(),
+                            );
+                            if (mounted) setState(() => revision++);
+                          },
+                    child: Text(
+                      resumeId != null || controller.session != null
+                          ? l10n.teacherVideoResume
+                          : l10n.teacherVideoStart,
+                    ),
+                  ),
+                ),
+              ),
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: AppSpacing.paddingScreenAll,
           children: [
-            Text(l10n.teacherVideoIntro),
             if (widget.courseId == null)
               TeacherAsyncView<List<Map<String, dynamic>>>(
                 load: () async => teacherList(
@@ -94,10 +145,10 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                 ),
               ),
             const SizedBox(height: 20),
-            OutlinedButton.icon(
-              onPressed: controller.busy ? null : pick,
-              icon: const Icon(Icons.video_file_outlined),
-              label: Text(file?.name ?? l10n.teacherVideoPick),
+            AppListRow(
+              leading: const Icon(Icons.play_circle_outline, size: 20),
+              title: file?.name ?? l10n.teacherVideoPick,
+              onTap: controller.busy ? null : pick,
             ),
             if (controller.busy || controller.session != null) ...[
               const SizedBox(height: 16),
@@ -118,7 +169,7 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
               ),
             if (controller.result != null) ...[
               const SizedBox(height: 16),
-              Text(switch (controller.result!['status']) {
+              TeacherStatus(switch (controller.result!['status']) {
                 'ready' => l10n.teacherVideoReady,
                 'failed' => l10n.teacherVideoFailed,
                 _ => l10n.teacherVideoProcessing,
@@ -185,28 +236,7 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                   },
                   child: Text(l10n.teacherVideoReprocess),
                 ),
-            ] else
-              FilledButton(
-                onPressed:
-                    controller.busy || file?.path == null || courseId == null
-                    ? null
-                    : () async {
-                        await controller.upload(
-                          file: File(file!.path!),
-                          fileName: file!.name,
-                          resourceId: courseId!,
-                          resumeId:
-                              resumeId ??
-                              controller.session?['upload_id']?.toString(),
-                        );
-                        if (mounted) setState(() => revision++);
-                      },
-                child: Text(
-                  resumeId != null || controller.session != null
-                      ? l10n.teacherVideoResume
-                      : l10n.teacherVideoStart,
-                ),
-              ),
+            ],
             if (controller.busy)
               TextButton(
                 onPressed: controller.pause,
@@ -241,33 +271,52 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                 children: [
                   if (items.isEmpty) Text(l10n.teacherVideoNoIncomplete),
                   ...items.map(
-                    (e) => ListTile(
-                      title: Text(
-                        '${e['original_file_name'] ?? e['file_name'] ?? 'Video'}',
-                      ),
-                      subtitle: Text('${e['status'] ?? ''}'),
-                      trailing: const Icon(Icons.restore),
-                      onTap: controller.busy
-                          ? null
-                          : () {
-                              if ([
-                                'uploaded',
-                                'processing',
-                                'ready',
-                                'failed',
-                              ].contains(e['status'])) {
-                                setState(() {
-                                  controller.result = e;
-                                  resumeId = null;
-                                });
-                              } else {
-                                setState(() {
-                                  resumeId = '${e['upload_id']}';
-                                  controller.result = null;
-                                });
-                                pick();
-                              }
-                            },
+                    (e) => Column(
+                      children: [
+                        AppListRow(
+                          leading: const Icon(
+                            Icons.play_circle_outline,
+                            size: 20,
+                          ),
+                          title:
+                              '${e['original_file_name'] ?? e['file_name'] ?? l10n.teacherVideoTitle}',
+                          trailing: SizedBox(
+                            width: 104,
+                            child: TeacherStatus(
+                              switch (e['status']) {
+                                'ready' => l10n.teacherVideoReady,
+                                'failed' => l10n.teacherVideoFailed,
+                                _ => l10n.teacherVideoProcessing,
+                              },
+                              tone: e['status'] == 'failed'
+                                  ? TeacherTone.danger
+                                  : TeacherTone.neutral,
+                            ),
+                          ),
+                          onTap: controller.busy
+                              ? null
+                              : () {
+                                  if ([
+                                    'uploaded',
+                                    'processing',
+                                    'ready',
+                                    'failed',
+                                  ].contains(e['status'])) {
+                                    setState(() {
+                                      controller.result = e;
+                                      resumeId = null;
+                                    });
+                                  } else {
+                                    setState(() {
+                                      resumeId = '${e['upload_id']}';
+                                      controller.result = null;
+                                    });
+                                    pick();
+                                  }
+                                },
+                        ),
+                        const Divider(height: 1),
+                      ],
                     ),
                   ),
                 ],
