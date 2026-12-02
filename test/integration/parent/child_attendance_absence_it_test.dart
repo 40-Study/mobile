@@ -502,26 +502,26 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // Mục Theo dõi gộp theo thiết kế đợt 2
       for (final title in [
-        'Điểm danh',
-        'Xin phép vắng',
-        'Phân tích học tập',
-        'Báo cáo nhận xét',
-        'Nhắn giáo viên',
+        'Chuyên cần',
+        'Xin phép nghỉ',
+        'Học tập',
+        'Giáo viên của con',
       ]) {
         await tester.scrollUntilVisible(find.text(title), 200);
         expect(find.text(title), findsOneWidget);
       }
-      await tester.scrollUntilVisible(find.text('Điểm danh'), -200);
-      await tester.tap(find.text('Điểm danh'));
+      await tester.scrollUntilVisible(find.text('Chuyên cần'), -200);
+      await tester.tap(find.text('Chuyên cần'));
       await tester.pumpAndSettle();
-      expect(find.text('Điểm danh · Minh'), findsOneWidget);
+      expect(find.byType(ChildAttendanceScreen), findsOneWidget);
       expect(backend.callsTo('GET', '$_base/attendance'), hasLength(1));
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xin phép vắng'));
+      await tester.tap(find.text('Xin phép nghỉ'));
       await tester.pumpAndSettle();
-      expect(find.text('Xin phép vắng · Minh'), findsOneWidget);
+      expect(find.byType(ChildAbsenceScreen), findsOneWidget);
     });
   });
 
