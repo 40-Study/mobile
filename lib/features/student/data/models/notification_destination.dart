@@ -38,6 +38,35 @@ final class NotificationFamilyLinkDestination extends NotificationDestination {
   int get hashCode => 1;
 }
 
+/// Phụ huynh: chuyên cần của con [childId] (child_absent / child_late).
+final class NotificationParentAttendanceDestination
+    extends NotificationDestination {
+  const NotificationParentAttendanceDestination(this.childId);
+
+  final String childId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentAttendanceDestination &&
+      other.childId == childId;
+
+  @override
+  int get hashCode => Object.hash('attendance', childId);
+}
+
+/// Phụ huynh: danh sách đơn xin phép (ref chỉ có id đơn, không có id con).
+final class NotificationParentAbsenceDestination
+    extends NotificationDestination {
+  const NotificationParentAbsenceDestination();
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentAbsenceDestination;
+
+  @override
+  int get hashCode => 2;
+}
+
 final _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
@@ -63,8 +92,10 @@ NotificationDestination? resolveNotificationDestination(
   NotificationModel n, {
   required String? role,
 }) {
-  // Màn đích hiện chỉ có ở shell học viên; parent/teacher chưa có màn tương ứng
-  if (role?.toUpperCase() != 'STUDENT') return null;
+  final upperRole = role?.toUpperCase();
+  if (upperRole == 'PARENT') return _parentDestination(n);
+  // Teacher chưa có màn đích tương ứng
+  if (upperRole != 'STUDENT') return null;
 
   final refType = n.referenceType;
   final refId = n.referenceId;
@@ -92,4 +123,17 @@ NotificationDestination? resolveNotificationDestination(
     return NotificationCourseDestination(refId);
   }
   return null;
+}
+
+// Phụ huynh: backend gửi child_absent/child_late/child_achievement (ref "user"
+// = id con) và absence_request_approved/rejected (ref "absence_request").
+// Enum mobile chưa có các type này (→ unknown) nên chọn theo reference_type.
+NotificationDestination? _parentDestination(NotificationModel n) {
+  final refId = n.referenceId;
+  if (refId == null || !_uuidPattern.hasMatch(refId)) return null;
+  return switch (n.referenceType) {
+    'user' => NotificationParentAttendanceDestination(refId),
+    'absence_request' => const NotificationParentAbsenceDestination(),
+    _ => null,
+  };
 }
