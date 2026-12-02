@@ -90,6 +90,22 @@ flutter:
       fonts:
         - asset: google_fonts/Roboto-Medium.ttf
           weight: 500
+    # Display font cho tiêu đề, con số (OFL)
+    - family: Nunito
+      fonts:
+        - asset: google_fonts/Nunito-ExtraBold.ttf
+          weight: 800
+        - asset: google_fonts/Nunito-Black.ttf
+          weight: 900
+    # Body font, hỗ trợ đầy đủ dấu tiếng Việt (OFL)
+    - family: BeVietnamPro
+      fonts:
+        - asset: google_fonts/BeVietnamPro-Regular.ttf
+          weight: 400
+        - asset: google_fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: google_fonts/BeVietnamPro-Bold.ttf
+          weight: 700
 
 flutter_gen:
   output: lib/generated/ # Optional (default: lib/gen/)

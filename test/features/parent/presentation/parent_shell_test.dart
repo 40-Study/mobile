@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -16,6 +15,7 @@ import 'package:study/features/student/data/models/notification_model.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 
 import '../../../support/screen_fixtures.dart';
+import '../../../support/app_fonts.dart';
 
 Badge _homeBell(WidgetTester tester) => tester.widget<Badge>(
   find.descendant(
@@ -27,11 +27,7 @@ Badge _homeBell(WidgetTester tester) => tester.widget<Badge>(
 void main() {
   group('ParentShell', () {
     // Font thật như all_screens_test, tránh overflow giả của Ahem
-    setUpAll(() async {
-      final font = FontLoader('Roboto')
-        ..addFont(rootBundle.load('google_fonts/Roboto-Medium.ttf'));
-      await font.load();
-    });
+    setUpAll(loadAppFonts);
     setUp(setUpScreenFixtures);
     tearDown(() async => GetIt.instance.reset());
 

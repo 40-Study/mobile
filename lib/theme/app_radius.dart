@@ -13,11 +13,11 @@ abstract class AppRadius {
   static const double full = 999;
 
   // Semantic radius
-  static const double button = xs;
-  static const double input = xs;
-  static const double card = sm;
+  static const double button = md;
+  static const double input = md;
+  static const double card = lg;
   static const double dialog = md;
-  static const double sheet = lg;
+  static const double sheet = xl;
   static const double avatar = full;
 
   // BorderRadius helpers
@@ -39,15 +39,23 @@ abstract class AppRadius {
   static final borderAvatar = BorderRadius.circular(avatar);
 
   // Top only
-  static final borderTopMd = const BorderRadius.vertical(top: Radius.circular(md));
-  static final borderTopLg = const BorderRadius.vertical(top: Radius.circular(lg));
-  static final borderTopXl = const BorderRadius.vertical(top: Radius.circular(xl));
+  static final borderTopMd = const BorderRadius.vertical(
+    top: Radius.circular(md),
+  );
+  static final borderTopLg = const BorderRadius.vertical(
+    top: Radius.circular(lg),
+  );
+  static final borderTopXl = const BorderRadius.vertical(
+    top: Radius.circular(xl),
+  );
 
   // Bottom only
-  static final borderBottomMd =
-      const BorderRadius.vertical(bottom: Radius.circular(md));
-  static final borderBottomLg =
-      const BorderRadius.vertical(bottom: Radius.circular(lg));
+  static final borderBottomMd = const BorderRadius.vertical(
+    bottom: Radius.circular(md),
+  );
+  static final borderBottomLg = const BorderRadius.vertical(
+    bottom: Radius.circular(lg),
+  );
 
   // Dialog corner radius (legacy compatibility: 25)
   static const double dialogCorner = 25;

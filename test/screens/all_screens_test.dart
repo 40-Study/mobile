@@ -13,6 +13,7 @@ import 'package:study/features/student/presentation/learning/instructor_courses_
 
 import '../support/screen_fixtures.dart';
 import '../support/teacher_screen_fixtures.dart';
+import '../support/app_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,11 +29,7 @@ void main() {
       instructorName: 'Nguyễn Thu',
     ),
   ];
-  setUpAll(() async {
-    final font = FontLoader('Roboto')
-      ..addFont(rootBundle.load('google_fonts/Roboto-Medium.ttf'));
-    await font.load();
-  });
+  setUpAll(loadAppFonts);
   setUp(setUpScreenFixtures);
   tearDown(() async => GetIt.instance.reset());
 

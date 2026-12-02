@@ -1,4 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
+import 'app_radius.dart';
+import 'app_tokens.dart';
 
 /// The visual foundation for 40Study.
 ///
@@ -37,7 +41,7 @@ class MaterialTheme {
       onErrorContainer: Color(0xFF93000A),
       surface: Color(0xFFF8F9FC),
       onSurface: Color(0xFF24262E),
-      onSurfaceVariant: Color(0xFF707480),
+      onSurfaceVariant: Color(0xFF676B77),
       outline: Color(0xFFE7E9EF),
       outlineVariant: Color(0xFFF0F1F5),
       shadow: Color(0xFF111318),
@@ -129,10 +133,31 @@ class MaterialTheme {
     );
     final border = BorderSide(color: colors.outline);
     final softBorder = BorderSide(color: colors.outlineVariant);
+    // Viền ô nhập đậm hơn outline để nhận ra vùng nhập
+    final fieldBorder = BorderSide(
+      color: Color.alphaBlend(
+        colors.onSurfaceVariant.withValues(alpha: 0.32),
+        colors.surfaceContainerLowest,
+      ),
+      width: 1.5,
+    );
+    final controlShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+    );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppFonts.body,
       brightness: colors.brightness,
+      extensions: [
+        colors.brightness == Brightness.dark ? AppTokens.dark : AppTokens.light,
+      ],
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       colorScheme: colors,
       textTheme: resolvedTextTheme,
       scaffoldBackgroundColor: colors.surface,
@@ -160,14 +185,16 @@ class MaterialTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           side: softBorder,
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         titleTextStyle: resolvedTextTheme.titleLarge?.copyWith(
           color: colors.onSurface,
           fontWeight: FontWeight.w600,
@@ -178,7 +205,9 @@ class MaterialTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -190,20 +219,24 @@ class MaterialTheme {
         prefixIconColor: colors.onSurfaceVariant,
         suffixIconColor: colors.onSurfaceVariant,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: border,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: fieldBorder,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: border,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: fieldBorder,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: colors.primary, width: 1.5),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: colors.primary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: colors.error),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: colors.error, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderSide: BorderSide(color: colors.error, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -214,7 +247,7 @@ class MaterialTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: controlShape,
           textStyle: resolvedTextTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -226,14 +259,14 @@ class MaterialTheme {
           elevation: 0,
           backgroundColor: colors.primary,
           foregroundColor: colors.onPrimary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: controlShape,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
           side: border,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: controlShape,
           textStyle: resolvedTextTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -241,8 +274,8 @@ class MaterialTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(44, 44),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          minimumSize: const Size(48, 48),
+          shape: controlShape,
           textStyle: resolvedTextTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -250,8 +283,8 @@ class MaterialTheme {
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
-          minimumSize: const Size.square(44),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          minimumSize: const Size.square(48),
+          shape: controlShape,
         ),
       ),
       chipTheme: ChipThemeData(
@@ -259,7 +292,7 @@ class MaterialTheme {
         selectedColor: colors.primaryContainer,
         side: border,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: const StadiumBorder(),
         labelStyle: resolvedTextTheme.labelMedium,
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -267,9 +300,7 @@ class MaterialTheme {
         elevation: 0,
         backgroundColor: colors.surfaceContainerLowest,
         indicatorColor: colors.primaryContainer,
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        indicatorShape: const StadiumBorder(),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           return IconThemeData(
             size: 22,
@@ -299,13 +330,13 @@ class MaterialTheme {
           color: colors.onInverseSurface,
         ),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: controlShape,
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         minTileHeight: 56,
         iconColor: colors.onSurfaceVariant,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: controlShape,
       ),
       dividerTheme: DividerThemeData(
         color: colors.outlineVariant,

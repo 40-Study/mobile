@@ -21,6 +21,7 @@ import 'package:study/theme/util.dart';
 
 import '../../support/screen_fixtures.dart';
 import '../../support/teacher_screen_fixtures.dart';
+import '../../support/app_fonts.dart';
 
 class _VisualBinding extends AutomatedTestWidgetsFlutterBinding {
   @override
@@ -30,9 +31,7 @@ class _VisualBinding extends AutomatedTestWidgetsFlutterBinding {
 void main() {
   _VisualBinding();
   setUpAll(() async {
-    await (FontLoader(
-      'Roboto',
-    )..addFont(rootBundle.load('google_fonts/Roboto-Medium.ttf'))).load();
+    await loadAppFonts();
     await (FontLoader(
       'MaterialIcons',
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();

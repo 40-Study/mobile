@@ -204,21 +204,30 @@ class _ParentHomeworkDetailScreenState
                         ),
                       ),
                     ),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.schedule,
-                          size: 14,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.parentHomeworkDetailTime(detail),
-                          style: textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF64748B),
+                    const SizedBox(width: 8),
+                    // Flexible: font rộng hơn ở 360px không tràn
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.schedule,
+                            size: 14,
+                            color: Color(0xFF64748B),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              l10n.parentHomeworkDetailTime(detail),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
