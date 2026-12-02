@@ -22178,6 +22178,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See what others see'**
   String get studentViewPublicProfileHint;
+
+  /// Inline level stat on a public profile
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String studentPublicProfileStatLevel(int level);
+
+  /// Inline points stat; points is pre-formatted
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points'**
+  String studentPublicProfileStatPoints(String points);
+
+  /// Inline daily streak stat
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day streak'**
+  String studentPublicProfileStatStreak(int days);
+
+  /// Inline completed courses stat
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
+  String studentPublicProfileStatCourses(int count);
+
+  /// Caption next to the level progress bar
+  ///
+  /// In en, this message translates to:
+  /// **'{progress}% to level {next}'**
+  String studentPublicProfileLevelNext(int progress, int next);
+
+  /// Public profile tab: achievements
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get studentPublicProfileTabAchievements;
+
+  /// Public profile tab: completed courses
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get studentPublicProfileTabCourses;
+
+  /// Public profile tab: activity
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get studentPublicProfileTabActivity;
+
+  /// Caption of the daily activity grid on a public profile
+  ///
+  /// In en, this message translates to:
+  /// **'Daily activity'**
+  String get studentPublicProfileDailyActivity;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/student/bloc/public_profile/public_profile_cubit.dart';
@@ -13,7 +14,6 @@ import 'package:study/features/student/presentation/public_profile/weekly_study_
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
-import 'package:study/widgets/cached_avatar.dart';
 
 class PublicProfileScreen extends StatelessWidget {
   const PublicProfileScreen({super.key, required this.userId});
@@ -36,23 +36,31 @@ class PublicProfileScreen extends StatelessWidget {
           body: switch (state.status) {
             PublicLookupStatus.initial ||
             PublicLookupStatus.loading => const _ProfileSkeleton(),
-            PublicLookupStatus.failure => Center(
-              child: SingleChildScrollView(
-                child: PublicLookupError(
-                  message:
-                      state.failure is ServerFailure &&
-                          (state.failure as ServerFailure).statusCode == 404
-                      ? l10n.studentPublicProfileNotFound
-                      : publicLookupFailureText(l10n, state.failure),
-                  onRetry: () =>
+            PublicLookupStatus.failure => _ScrollableState(
+              child: switch (state.failure) {
+                ServerFailure(statusCode: 404) => AppStateView(
+                  icon: Icons.person_off_outlined,
+                  title: l10n.studentPublicProfileNotFound,
+                  actionLabel: l10n.tryAgainButton,
+                  onAction: () =>
                       context.read<PublicProfileCubit>().load(userId),
                 ),
-              ),
+                final failure => AppStateView(
+                  icon: Icons.cloud_off_rounded,
+                  title: publicLookupFailureText(l10n, failure),
+                  actionLabel: l10n.tryAgainButton,
+                  onAction: () =>
+                      context.read<PublicProfileCubit>().load(userId),
+                  isError: true,
+                ),
+              },
             ),
             PublicLookupStatus.success => _ProfileContent(profile: state.data!),
-            PublicLookupStatus.invalidInput => AppStateView(
-              icon: Icons.person_off_outlined,
-              title: l10n.studentPublicProfileNotFound,
+            PublicLookupStatus.invalidInput => _ScrollableState(
+              child: AppStateView(
+                icon: Icons.person_off_outlined,
+                title: l10n.studentPublicProfileNotFound,
+              ),
             ),
           },
           bottomNavigationBar: profile == null
@@ -91,6 +99,17 @@ class _FriendFoot extends StatelessWidget {
   }
 }
 
+/// Trạng thái lỗi / không tìm thấy vẫn cuộn được khi chữ to, màn thấp.
+class _ScrollableState extends StatelessWidget {
+  const _ScrollableState({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Center(child: SingleChildScrollView(child: child));
+}
+
 class _ProfileSkeleton extends StatelessWidget {
   const _ProfileSkeleton();
 
@@ -99,23 +118,36 @@ class _ProfileSkeleton extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.all(AppSpacing.lg),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppSkeleton(width: 80, height: 80, radius: AppRadius.full),
-          SizedBox(height: AppSpacing.md),
-          AppSkeleton(width: 180, height: 20),
-          SizedBox(height: AppSpacing.sm),
-          AppSkeleton(width: 120, height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeleton(width: 180, height: 24),
+                    SizedBox(height: AppSpacing.sm),
+                    AppSkeleton(width: 120, height: 12),
+                  ],
+                ),
+              ),
+              AppSkeleton(width: 64, height: 64, radius: AppRadius.full),
+            ],
+          ),
+          SizedBox(height: AppSpacing.lg),
+          AppSkeleton(width: 240, height: 14),
+          SizedBox(height: AppSpacing.lg),
+          AppSkeleton(height: 4),
           SizedBox(height: AppSpacing.xl),
-          AppSkeleton(height: 56),
-          SizedBox(height: AppSpacing.xl),
+          AppSkeleton(height: 40),
+          SizedBox(height: AppSpacing.lg),
           AppSkeleton(height: 120),
         ],
       ),
     );
   }
 }
-
-enum _Section { achievements, courses, activity }
 
 class _ProfileContent extends StatefulWidget {
   const _ProfileContent({required this.profile});
@@ -126,12 +158,20 @@ class _ProfileContent extends StatefulWidget {
   State<_ProfileContent> createState() => _ProfileContentState();
 }
 
-class _ProfileContentState extends State<_ProfileContent> {
-  final _jump = SectionJumpController();
+class _ProfileContentState extends State<_ProfileContent>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 3, vsync: this)
+    ..addListener(_onTab);
+
+  void _onTab() {
+    if (!_tabs.indexIsChanging) setState(() {});
+  }
 
   @override
   void dispose() {
-    _jump.dispose();
+    _tabs
+      ..removeListener(_onTab)
+      ..dispose();
     super.dispose();
   }
 
@@ -143,270 +183,331 @@ class _ProfileContentState extends State<_ProfileContent> {
     final profile = widget.profile;
     final stats = profile.stats;
 
-    final hero = Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
-        0,
-      ),
-      child: Column(
-        children: [
-          CachedAvatar(name: profile.name, radius: 40),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            profile.name,
-            style: tt.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-          if (!profile.isPrivate)
-            if (profile.joinedAt case final date?)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(
-                  l10n.studentPublicProfileJoined(
-                    publicProfileDate(context, date),
-                  ),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-        ],
-      ),
-    );
+    final header = _ProfileHeader(profile: profile);
 
     if (profile.isPrivate) {
       return ListView(
         children: [
-          hero,
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: CommunityNoteBox(
-              icon: Icons.lock_outline_rounded,
-              text: l10n.studentPublicProfilePrivate,
-            ),
+          header,
+          AppStateView(
+            icon: Icons.lock_outline_rounded,
+            title: l10n.studentPublicProfilePrivate,
           ),
         ],
       );
     }
 
-    final sections = <_Section, String>{
-      _Section.achievements: l10n.studentPublicProfileAchievements,
-      _Section.courses: l10n.studentPublicProfileCourses,
-      if (profile.activity.isNotEmpty)
-        _Section.activity: l10n.studentPublicProfileActivity,
-    };
-
-    return CustomScrollView(
-      controller: _jump.scroll,
-      slivers: [
-        SliverToBoxAdapter(child: hero),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              0,
-            ),
-            child: stats == null
-                ? Text(
-                    l10n.studentPublicProfileEmpty,
-                    textAlign: TextAlign.center,
-                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                  )
-                : _StatGrid(
-                    stats: [
-                      if (stats.level case final value?)
-                        (
-                          l10n.studentPublicProfileLevel,
-                          switch (stats.levelProgress) {
-                            final progress? =>
-                              l10n.studentPublicProfileLevelValue(
-                                value,
-                                progress,
-                              ),
-                            null => '$value',
-                          },
-                        ),
-                      if (stats.points case final value?)
-                        (l10n.studentPublicProfilePoints, '$value'),
-                      if (stats.streak case final value?)
-                        (l10n.studentPublicProfileStreak, '$value'),
-                      if (stats.courses case final value?)
-                        (l10n.studentPublicProfileCourseCount, '$value'),
-                    ],
-                  ),
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      children: [
+        header,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
           ),
+          child: stats == null
+              ? Text(
+                  l10n.studentPublicProfileEmpty,
+                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                )
+              : _StatLine(stats: stats),
         ),
-        // Hồ sơ rút gọn trả [] → ẩn biểu đồ
-        if (stats != null && stats.weeklyStudyMinutes.isNotEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: WeeklyStudyMinutesChart(minutes: stats.weeklyStudyMinutes),
-            ),
-          ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
-        // Tab dính chỉ cuộn tới mục, các mục vẫn xếp chồng
-        SectionJumpHeader(
-          controller: _jump,
-          ids: sections.keys.toList(),
-          labels: sections.values.toList(),
+        if (stats?.level case final level?)
+          if (stats?.levelProgress case final progress?)
+            _LevelBar(level: level, progress: progress),
+        const SizedBox(height: AppSpacing.md),
+        TabBar(
+          controller: _tabs,
+          labelColor: cs.onSurface,
+          unselectedLabelColor: cs.onSurfaceVariant,
+          indicatorColor: cs.onSurface,
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: cs.outlineVariant,
+          labelStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+          unselectedLabelStyle: tt.labelLarge,
+          tabs: [
+            Tab(text: l10n.studentPublicProfileTabAchievements),
+            Tab(text: l10n.studentPublicProfileTabCourses),
+            Tab(text: l10n.studentPublicProfileTabActivity),
+          ],
         ),
-        SliverToBoxAdapter(
-          child: KeyedSubtree(
-            key: _jump.keyOf(_Section.achievements),
-            child: _Entries(
-              title: l10n.studentPublicProfileAchievements,
-              entries: profile.achievements,
-              icon: Icons.emoji_events_outlined,
-              warm: true,
+        switch (_tabs.index) {
+          0 => _Entries(
+            entries: profile.achievements,
+            leading: Icon(
+              Icons.military_tech_outlined,
+              color: context.tokens.streak,
             ),
           ),
-        ),
-        SliverToBoxAdapter(
-          child: KeyedSubtree(
-            key: _jump.keyOf(_Section.courses),
-            child: _Entries(
-              title: l10n.studentPublicProfileCourses,
-              entries: profile.courses,
-              icon: Icons.school_outlined,
-            ),
+          1 => _Entries(
+            entries: profile.courses,
+            leading: Icon(Icons.menu_book_outlined, color: cs.primary),
           ),
-        ),
-        if (profile.activity.isNotEmpty)
-          SliverToBoxAdapter(
-            child: KeyedSubtree(
-              key: _jump.keyOf(_Section.activity),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CommunitySectionTitle(l10n.studentPublicProfileActivity),
-                  for (final (i, item) in profile.activity.indexed) ...[
-                    if (i > 0) const CommunityRowDivider(indent: 68),
-                    AppListRow(
-                      leading: AppIconBadge(
-                        Icons.calendar_today_outlined,
-                        color: cs.onSurfaceVariant,
-                        background: cs.surfaceContainerHigh,
-                      ),
-                      title: publicProfileDate(context, item.date),
-                      subtitle: l10n.studentPublicProfileActivityCount(
-                        item.count,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+          _ => _ActivityTab(
+            minutes: stats?.weeklyStudyMinutes ?? const [],
+            activity: profile.activity,
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+        },
       ],
     );
   }
 }
 
-/// Lưới 2 cột số liệu; giữ nguyên chuỗi "Nhãn: giá trị", giá trị in đậm.
-class _StatGrid extends StatelessWidget {
-  const _StatGrid({required this.stats});
+/// Tên to bên trái, avatar chữ cái đầu bên phải (kiểu trang hồ sơ Threads).
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.profile});
 
-  final List<(String, String)> stats;
+  final StudentPublicProfile profile;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    Widget cell((String, String) stat) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: '${stat.$1}: ',
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+    final name = profile.name.trim();
+    final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  profile.name,
+                  style: tt.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                if (!profile.isPrivate)
+                  if (profile.joinedAt case final date?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Text(
+                        l10n.studentPublicProfileJoined(
+                          publicProfileDate(context, date),
+                        ),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+              ],
             ),
-            TextSpan(text: stat.$2, style: tt.titleMedium),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          ExcludeSemantics(
+            child: CircleAvatar(
+              radius: 32,
+              backgroundColor: cs.primaryContainer,
+              foregroundColor: cs.onPrimaryContainer,
+              child: Text(
+                initial,
+                style: tt.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: cs.onPrimaryContainer,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
-    final rows = <Widget>[];
-    for (var i = 0; i < stats.length; i += 2) {
-      if (i > 0) rows.add(Divider(height: 1, color: cs.outlineVariant));
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+  }
+}
+
+/// Một dòng chữ: Cấp · điểm · chuỗi ngày · số khoá; số đậm, nhãn màu phụ.
+class _StatLine extends StatelessWidget {
+  const _StatLine({required this.stats});
+
+  final PublicProfileStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final items = <(String, String)>[
+      if (stats.level case final value?)
+        (l10n.studentPublicProfileStatLevel(value), '$value'),
+      if (stats.points case final value?)
+        () {
+          final formatted = NumberFormat.decimalPattern(locale).format(value);
+          return (l10n.studentPublicProfileStatPoints(formatted), formatted);
+        }(),
+      if (stats.streak case final value?)
+        (l10n.studentPublicProfileStatStreak(value), '$value'),
+      if (stats.courses case final value?)
+        (l10n.studentPublicProfileStatCourses(value), '$value'),
+    ];
+    return Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (final (text, number) in items) _boldNumber(context, text, number),
+      ],
+    );
+  }
+}
+
+/// In đậm phần số trong chuỗi đã dịch, phần còn lại màu phụ.
+Widget _boldNumber(BuildContext context, String text, String number) {
+  final tt = Theme.of(context).textTheme;
+  final cs = Theme.of(context).colorScheme;
+  final base = tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant);
+  final strong = tt.bodyMedium?.copyWith(
+    color: cs.onSurface,
+    fontWeight: FontWeight.w800,
+  );
+  final at = text.indexOf(number);
+  if (at < 0) return Text(text, style: base);
+  return Text.rich(
+    TextSpan(
+      style: base,
+      children: [
+        if (at > 0) TextSpan(text: text.substring(0, at)),
+        TextSpan(text: number, style: strong),
+        if (at + number.length < text.length)
+          TextSpan(text: text.substring(at + number.length)),
+      ],
+    ),
+  );
+}
+
+class _LevelBar extends StatelessWidget {
+  const _LevelBar({required this.level, required this.progress});
+
+  final int level;
+  final int progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final small = tt.labelSmall?.copyWith(color: cs.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Expanded(child: cell(stats[i])),
-              VerticalDivider(
-                width: AppSpacing.lg + 1,
-                color: cs.outlineVariant,
-              ),
               Expanded(
-                child: i + 1 < stats.length
-                    ? cell(stats[i + 1])
-                    : const SizedBox.shrink(),
+                child: Text(
+                  l10n.studentPublicProfileStatLevel(level),
+                  style: small?.copyWith(
+                    color: cs.onSurface,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                l10n.studentPublicProfileLevelNext(progress, level + 1),
+                style: small,
               ),
             ],
           ),
-        ),
-      );
-    }
-    return Column(children: rows);
+          const SizedBox(height: AppSpacing.xs),
+          AppProgressBar(
+            key: const ValueKey('public_profile_level_progress'),
+            value: progress / 100,
+            height: 4,
+            color: cs.primary,
+            semanticLabel: l10n.studentPublicProfileLevel,
+          ),
+        ],
+      ),
+    );
   }
 }
 
+class _EmptyTab extends StatelessWidget {
+  const _EmptyTab();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.xl),
+    child: Text(
+      AppLocalizations.of(context)!.studentPublicProfileEmpty,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    ),
+  );
+}
+
 class _Entries extends StatelessWidget {
-  const _Entries({
-    required this.title,
-    required this.entries,
-    required this.icon,
-    this.warm = false,
-  });
-  final String title;
+  const _Entries({required this.entries, required this.leading});
+
   final List<PublicProfileEntry> entries;
-  final IconData icon;
-  final bool warm;
+  final Widget leading;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
+    if (entries.isEmpty) return const _EmptyTab();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CommunitySectionTitle(title),
-        if (entries.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
+        for (final (i, entry) in entries.indexed) ...[
+          if (i > 0)
+            const CommunityRowDivider(
+              indent: AppSpacing.lg + 24 + AppSpacing.md,
             ),
-            child: Text(
-              AppLocalizations.of(context)!.studentPublicProfileEmpty,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          )
-        else
-          for (final (i, entry) in entries.indexed) ...[
-            if (i > 0) const CommunityRowDivider(indent: 68),
-            AppListRow(
-              leading: AppIconBadge(
-                icon,
-                color: warm ? tokens.streak : null,
-                background: warm ? tokens.streakContainer : null,
-              ),
-              title: entry.title,
-              subtitle: entry.date == null
-                  ? null
-                  : publicProfileDate(context, entry.date!),
-            ),
-          ],
+          AppListRow(
+            leading: leading,
+            title: entry.title,
+            subtitle: entry.date == null
+                ? null
+                : publicProfileDate(context, entry.date!),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+class _ActivityTab extends StatelessWidget {
+  const _ActivityTab({required this.minutes, required this.activity});
+
+  final List<int> minutes;
+  final List<PublicProfileActivity> activity;
+
+  @override
+  Widget build(BuildContext context) {
+    // Hồ sơ rút gọn trả [] → ẩn biểu đồ
+    if (minutes.isEmpty && activity.isEmpty) return const _EmptyTab();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (minutes.isNotEmpty) WeeklyStudyMinutesChart(minutes: minutes),
+          if (minutes.isNotEmpty && activity.isNotEmpty)
+            const SizedBox(height: AppSpacing.xl),
+          if (activity.isNotEmpty) ActivityHeatmap(activity: activity),
+        ],
+      ),
     );
   }
 }

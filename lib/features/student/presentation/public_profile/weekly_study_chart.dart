@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Ngày "hôm nay" theo giờ Việt Nam (UTC+7), khớp cách backend gom
 /// `weekly_study_minutes`.
@@ -59,13 +60,28 @@ class WeeklyStudyMinutesChart extends StatelessWidget {
       key: const ValueKey('public_profile_weekly_minutes'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 20),
-        Text(l10n.studentPublicProfileWeeklyMinutes, style: tt.titleMedium),
-        Text(
-          l10n.studentPublicProfileWeeklyMinutesTotal(total),
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
+                l10n.studentPublicProfileWeeklyMinutes.toUpperCase(),
+                style: tt.labelSmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              l10n.studentPublicProfileWeeklyMinutesTotal(total),
+              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -117,10 +133,11 @@ class _Bar extends StatelessWidget {
       message: description,
       triggerMode: TooltipTriggerMode.tap,
       child: Semantics(
+        container: true,
         label: description,
         excludeSemantics: true,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -133,13 +150,13 @@ class _Bar extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: value == 0 ? cs.outlineVariant : cs.primary,
                       borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(4),
+                        top: Radius.circular(AppRadius.xs),
                       ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 shortLabel,
                 maxLines: 1,

@@ -12630,4 +12630,41 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentViewPublicProfileHint => 'Xem người khác thấy gì về bạn';
+
+  @override
+  String studentPublicProfileStatLevel(int level) {
+    return 'Cấp $level';
+  }
+
+  @override
+  String studentPublicProfileStatPoints(String points) {
+    return '$points điểm';
+  }
+
+  @override
+  String studentPublicProfileStatStreak(int days) {
+    return '$days ngày liên tiếp';
+  }
+
+  @override
+  String studentPublicProfileStatCourses(int count) {
+    return '$count khoá học';
+  }
+
+  @override
+  String studentPublicProfileLevelNext(int progress, int next) {
+    return '$progress% tới cấp $next';
+  }
+
+  @override
+  String get studentPublicProfileTabAchievements => 'Thành tích';
+
+  @override
+  String get studentPublicProfileTabCourses => 'Khoá học';
+
+  @override
+  String get studentPublicProfileTabActivity => 'Hoạt động';
+
+  @override
+  String get studentPublicProfileDailyActivity => 'Hoạt động theo ngày';
 }

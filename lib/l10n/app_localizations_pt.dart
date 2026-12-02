@@ -12948,4 +12948,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get studentViewPublicProfileHint => 'See what others see';
+
+  @override
+  String studentPublicProfileStatLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String studentPublicProfileStatPoints(String points) {
+    return '$points points';
+  }
+
+  @override
+  String studentPublicProfileStatStreak(int days) {
+    return '$days-day streak';
+  }
+
+  @override
+  String studentPublicProfileStatCourses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentPublicProfileLevelNext(int progress, int next) {
+    return '$progress% to level $next';
+  }
+
+  @override
+  String get studentPublicProfileTabAchievements => 'Achievements';
+
+  @override
+  String get studentPublicProfileTabCourses => 'Courses';
+
+  @override
+  String get studentPublicProfileTabActivity => 'Activity';
+
+  @override
+  String get studentPublicProfileDailyActivity => 'Daily activity';
 }

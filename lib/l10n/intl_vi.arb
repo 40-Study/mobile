@@ -3845,5 +3845,14 @@
   "studentAttendanceClassCount": "{count} buổi",
   "studentGradesLatest": "Mới nhất",
   "studentViewPublicProfile": "Xem hồ sơ công khai",
-  "studentViewPublicProfileHint": "Xem người khác thấy gì về bạn"
+  "studentViewPublicProfileHint": "Xem người khác thấy gì về bạn",
+  "studentPublicProfileStatLevel": "Cấp {level}",
+  "studentPublicProfileStatPoints": "{points} điểm",
+  "studentPublicProfileStatStreak": "{days} ngày liên tiếp",
+  "studentPublicProfileStatCourses": "{count} khoá học",
+  "studentPublicProfileLevelNext": "{progress}% tới cấp {next}",
+  "studentPublicProfileTabAchievements": "Thành tích",
+  "studentPublicProfileTabCourses": "Khoá học",
+  "studentPublicProfileTabActivity": "Hoạt động",
+  "studentPublicProfileDailyActivity": "Hoạt động theo ngày"
 }
