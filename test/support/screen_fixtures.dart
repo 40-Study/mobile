@@ -577,6 +577,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   StudentContestCertificateScreen(contest: _contest),
   const StudentGradesScreen(),
   const StudentAttendanceScreen(),
+  const StudentAttendanceClassScreen(className: 'Lớp T2'),
   const StudentAssignmentDetailScreen(
     assignment: StudentAssignment(id: 'assignment', title: 'Bài tập lớp'),
   ),

@@ -17,7 +17,7 @@ class StudentAttendanceScreen extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: cubit,
-          child: _AttendanceClassScreen(className: className),
+          child: StudentAttendanceClassScreen(className: className),
         ),
       ),
     );
@@ -213,8 +213,9 @@ class _ClassSummaryRow extends StatelessWidget {
 }
 
 /// Các buổi của một lớp, mới nhất trước; dùng chung cubit với màn tổng.
-class _AttendanceClassScreen extends StatelessWidget {
-  const _AttendanceClassScreen({required this.className});
+/// Các buổi của một lớp, dùng chung cubit với màn tổng.
+class StudentAttendanceClassScreen extends StatelessWidget {
+  const StudentAttendanceClassScreen({super.key, required this.className});
   final String? className;
 
   @override
