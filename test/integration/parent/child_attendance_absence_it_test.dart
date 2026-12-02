@@ -123,6 +123,20 @@ Map<String, Object?> _timetable() => ok({
   ],
 });
 
+// Mở sheet chọn buổi của form
+Future<void> _openSessions(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('absence_session_field')));
+  await tester.pumpAndSettle();
+}
+
+// Chạm dòng đơn → sheet chi tiết → "Huỷ đơn"
+Future<void> _openCancel(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('absence_request_r1')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('absence_cancel')));
+  await tester.pumpAndSettle();
+}
+
 // Form dài hơn viewport test → cuộn tới rồi mới tap
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
@@ -168,9 +182,14 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('83%'), findsOneWidget);
+        expect(find.textContaining('83%', findRichText: true), findsOneWidget);
+        // Có mặt + trễ / tổng buổi
+        expect(find.textContaining('5/6', findRichText: true), findsOneWidget);
+        // Chạm ô buổi trễ → chi tiết ngay dưới dải ô
+        await tester.tap(find.byKey(const Key('attendance_cell_r0')));
+        await tester.pumpAndSettle();
         expect(
-          find.text(locale == 'vi' ? 'Trễ 12 phút' : '12 min late'),
+          find.textContaining(locale == 'vi' ? 'Trễ 12 phút' : '12 min late'),
           findsOneWidget,
         );
         final more = find.text(locale == 'vi' ? 'Xem thêm' : 'Load more');
@@ -182,21 +201,20 @@ void main() {
           backend.requests.last.queryParameters,
           containsPair('page_size', 20),
         );
-        await tester.scrollUntilVisible(
-          find.text(
-            locale == 'vi'
-                ? 'Đang hiện 21/21 buổi'
-                : 'Showing 21 of 21 sessions',
+        // 21 buổi đã tải đều có ô trong dải
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(
+                  'attendance_cell_',
+                ),
           ),
-          300,
+          findsNWidgets(21),
         );
         expect(
-          find.text(
-            locale == 'vi'
-                ? 'Đang hiện 21/21 buổi'
-                : 'Showing 21 of 21 sessions',
-          ),
-          findsOneWidget,
+          find.text(locale == 'vi' ? 'Xem thêm' : 'Load more'),
+          findsNothing,
         );
         expectNoRenderErrors(tester);
       });
@@ -267,6 +285,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chưa có dữ liệu'), findsOneWidget);
       expect(find.text('Chưa có dữ liệu điểm danh.'), findsOneWidget);
+      expect(find.byKey(const Key('absence_create')), findsNothing);
       expect(find.text('0%'), findsNothing);
     });
   });
@@ -314,22 +333,26 @@ void main() {
       await pump(tester);
       expect(find.text('Chưa có đơn xin phép nào.'), findsOneWidget);
 
-      await tester.tap(find.text('Tạo đơn'));
+      await tester.tap(find.byKey(const Key('absence_create')));
       await tester.pumpAndSettle();
-      // Buổi đã bắt đầu bị ẩn
-      // Buổi đã bắt đầu / buổi trong tuần vẫn hiện, gắn nhãn "Đã diễn ra"; buổi huỷ bị bỏ
-      expect(find.text('Văn 6A · Buổi 1'), findsOneWidget);
-      expect(find.text('Anh 6A'), findsOneWidget);
-      expect(find.text('Đã diễn ra'), findsNWidgets(2));
-      expect(find.text('Sử 6A'), findsNothing);
-      expect(find.text('Toán 6A · Buổi 4'), findsOneWidget);
       // Gửi khi chưa chọn buổi / chưa nhập lý do → báo lỗi, không gọi API
       await _tapVisible(tester, find.text('Gửi đơn'));
       await tester.pumpAndSettle();
       expect(find.text('Vui lòng chọn buổi học.'), findsOneWidget);
       expect(find.text('Vui lòng nhập lý do.'), findsOneWidget);
 
+      await _openSessions(tester);
+      // Buổi đã bắt đầu / buổi trong tuần vẫn hiện, gắn nhãn "Đã diễn ra"; buổi huỷ bị bỏ
+      expect(find.text('Văn 6A · Buổi 1'), findsOneWidget);
+      expect(find.text('Anh 6A'), findsOneWidget);
+      expect(find.textContaining('Đã diễn ra'), findsNWidgets(2));
+      expect(find.text('Sử 6A'), findsNothing);
+      // Buổi đã diễn ra không chọn được (sheet vẫn mở)
+      await tester.tap(find.text('Văn 6A · Buổi 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Văn 6A · Buổi 1'), findsOneWidget);
       await tester.tap(find.text('Toán 6A · Buổi 4'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '  Con bị sốt  ');
       await _tapVisible(tester, find.text('Gửi đơn'));
       await tester.pumpAndSettle();
@@ -342,7 +365,7 @@ void main() {
       });
       expect(find.text('Đã gửi đơn xin phép.'), findsOneWidget);
       expect(find.text('Chờ duyệt'), findsWidgets);
-      expect(find.text('Lý do: Con bị sốt'), findsOneWidget);
+      expect(find.text('Con bị sốt'), findsOneWidget);
     });
 
     testWidgets('should lock session that already has a pending request', (
@@ -361,14 +384,19 @@ void main() {
         );
       });
       await pump(tester);
-      final fab = find.byType(FloatingActionButton);
+      final create = find.byKey(const Key('absence_create'));
       // Bấm nhanh 2 lần chỉ mở 1 form
-      await tester.tap(fab);
-      await tester.tap(fab, warnIfMissed: false);
+      await tester.tap(create);
+      await tester.tap(create, warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.text('Tạo đơn xin phép'), findsOneWidget);
-      expect(find.text('Đã có đơn cho buổi này'), findsOneWidget);
+      expect(find.byKey(const Key('absence_submit')), findsOneWidget);
+      await _openSessions(tester);
+      expect(find.textContaining('Đã có đơn cho buổi này'), findsOneWidget);
       await tester.tap(find.text('Toán 6A · Buổi 4'));
+      await tester.pumpAndSettle();
+      // Buổi bị khoá → sheet không đóng; đóng tay
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Ốm');
       await _tapVisible(tester, find.text('Gửi đơn'));
       await tester.pumpAndSettle();
@@ -376,7 +404,7 @@ void main() {
       expect(backend.callsTo('POST', '$_base/absence-requests'), isEmpty);
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
-      expect(find.text('Tạo đơn xin phép'), findsNothing);
+      expect(find.byKey(const Key('absence_submit')), findsNothing);
     });
 
     testWidgets('should show l10n message for duplicate request', (
@@ -396,9 +424,11 @@ void main() {
           err('ERR_ABSENCE_REQUEST_DUPLICATE', 'raw'),
         );
       await pump(tester, locale: const Locale('en'));
-      await tester.tap(find.text('New request'));
+      await tester.tap(find.byKey(const Key('absence_create')));
       await tester.pumpAndSettle();
+      await _openSessions(tester);
       await tester.tap(find.text('Toán 6A · Session 4'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Sick');
       await _tapVisible(tester, find.text('Send request'));
       await tester.pumpAndSettle();
@@ -406,7 +436,8 @@ void main() {
         find.text('A pending request already exists for this session.'),
         findsOneWidget,
       );
-      expect(find.text('New absence request'), findsOneWidget);
+      // Vẫn ở form để sửa
+      expect(find.byKey(const Key('absence_submit')), findsOneWidget);
     });
 
     testWidgets('should cancel pending request after confirmation', (
@@ -431,8 +462,16 @@ void main() {
           ok(_request('r1', 'cancelled')),
         );
       await pump(tester);
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Huỷ đơn'));
-      await tester.pumpAndSettle();
+      final row = find.byKey(const Key('absence_request_r1'));
+      expect(
+        find.descendant(of: row, matching: find.text('Chờ duyệt')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Con bị sốt')),
+        findsOneWidget,
+      );
+      await _openCancel(tester);
       // Bấm "Giữ lại" → không gọi API
       await tester.tap(find.text('Giữ lại'));
       await tester.pumpAndSettle();
@@ -440,16 +479,18 @@ void main() {
         backend.callsTo('POST', '$_base/absence-requests/:rid/cancel'),
         isEmpty,
       );
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Huỷ đơn'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Huỷ đơn'));
+      await _openCancel(tester);
+      await tester.tap(find.byKey(const Key('absence_cancel_confirm')));
       await tester.pumpAndSettle();
       expect(
         backend.callsTo('POST', '$_base/absence-requests/:rid/cancel'),
         hasLength(1),
       );
       expect(find.text('Đã huỷ đơn xin phép.'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Huỷ đơn'), findsNothing);
+      // Đơn đã huỷ → sheet không còn nút huỷ
+      await tester.tap(find.byKey(const Key('absence_request_r1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('absence_cancel')), findsNothing);
     });
 
     testWidgets('should send status filter to backend', (tester) async {
@@ -586,6 +627,9 @@ void main() {
                 ),
               );
               await tester.pumpAndSettle();
+              // Chạm ô vắng → chi tiết ngay dưới dải ô
+              await tester.tap(find.byKey(const Key('attendance_cell_c')));
+              await tester.pumpAndSettle();
               expectNoRenderErrors(tester);
               await tester.pumpWidget(
                 studentApp(
@@ -602,7 +646,7 @@ void main() {
               );
               await tester.pumpAndSettle();
               expectNoRenderErrors(tester);
-              await tester.tap(find.byType(FloatingActionButton));
+              await tester.tap(find.byKey(const Key('absence_create')));
               await tester.pumpAndSettle();
               expectNoRenderErrors(tester);
               tester.state<NavigatorState>(find.byType(Navigator).last).pop();
