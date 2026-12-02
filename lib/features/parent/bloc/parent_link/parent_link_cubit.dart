@@ -48,6 +48,7 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
     required String studentEmail,
     required String relationship,
     String? message,
+    bool reloadSentRequests = true,
   }) async {
     // Prevent duplicate request khi đang gửi/hủy
     if (state.isBusy) return;
@@ -98,7 +99,7 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
       ),
     );
     // Reload từ server, không tự chèn item local
-    await loadSentRequests();
+    if (reloadSentRequests) await loadSentRequests();
   }
 
   Future<void> cancelRequest(String requestId) async {
