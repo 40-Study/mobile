@@ -69,8 +69,8 @@ Stream<SseMessage> decodeSse(Stream<List<int>> bytes) =>
         .transform(const LineSplitter())
         .transform(const SseLineDecoder());
 
-/// Map một event SSE của backend (`{"chunk","is_final","session_id"}` hoặc
-/// `{"error"}`) sang [AiStreamEvent].
+/// Map một event SSE của backend (`{"chunk","is_final","session_id",
+/// "actions"}` hoặc `{"error"}`) sang [AiStreamEvent].
 List<AiStreamEvent> mapAiSseMessage(SseMessage msg) {
   final data = msg.data.trim();
   if (data == '[DONE]') return const [AiStreamDone()];
@@ -97,7 +97,10 @@ List<AiStreamEvent> mapAiSseMessage(SseMessage msg) {
   if (json['is_final'] == true || event == 'done' || event == 'end') {
     final session = json['session_id'];
     out.add(
-      AiStreamDone(session is String && session.isNotEmpty ? session : null),
+      AiStreamDone(
+        session is String && session.isNotEmpty ? session : null,
+        AiChatAction.parseList(json['actions']),
+      ),
     );
   }
   return out;

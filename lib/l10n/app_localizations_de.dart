@@ -16714,4 +16714,45 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get studentCoinGiftUncertain =>
       'Not sure the gift went through. Check your balance before sending again.';
+
+  @override
+  String studentAiActionSentTo(String name) {
+    return 'Messaged $name';
+  }
+
+  @override
+  String get studentAiActionSent => 'Message sent';
+
+  @override
+  String get studentAiActionSentToast => 'Message sent';
+
+  @override
+  String get studentAiActionSendFailed => 'Couldn\'t send. Try again.';
+
+  @override
+  String get studentAiActionDraftHint =>
+      'Drafted by the assistant. You can edit it before sending.';
+
+  @override
+  String get studentAiActionMessageLabel => 'Message';
+
+  @override
+  String get studentAiActionSendVia =>
+      'Sent as a direct message to the teacher';
+
+  @override
+  String get studentAiActionSend => 'Send';
+
+  @override
+  String get studentAiActionSending => 'Sending';
+
+  @override
+  String get studentAiActionOpenDenied => 'You don\'t have access to this yet';
+
+  @override
+  String get studentAiActionOpenNotFound =>
+      'This content is no longer available';
+
+  @override
+  String get studentAiActionOpenFailed => 'Couldn\'t open it. Try again.';
 }

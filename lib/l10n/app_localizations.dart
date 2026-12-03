@@ -28677,6 +28677,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not sure the gift went through. Check your balance before sending again.'**
   String get studentCoinGiftUncertain;
+
+  /// studentAiActionSentTo
+  ///
+  /// In en, this message translates to:
+  /// **'Messaged {name}'**
+  String studentAiActionSentTo(String name);
+
+  /// studentAiActionSent
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get studentAiActionSent;
+
+  /// studentAiActionSentToast
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get studentAiActionSentToast;
+
+  /// studentAiActionSendFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Try again.'**
+  String get studentAiActionSendFailed;
+
+  /// studentAiActionDraftHint
+  ///
+  /// In en, this message translates to:
+  /// **'Drafted by the assistant. You can edit it before sending.'**
+  String get studentAiActionDraftHint;
+
+  /// studentAiActionMessageLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get studentAiActionMessageLabel;
+
+  /// studentAiActionSendVia
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as a direct message to the teacher'**
+  String get studentAiActionSendVia;
+
+  /// studentAiActionSend
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get studentAiActionSend;
+
+  /// studentAiActionSending
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get studentAiActionSending;
+
+  /// studentAiActionOpenDenied
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to this yet'**
+  String get studentAiActionOpenDenied;
+
+  /// studentAiActionOpenNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This content is no longer available'**
+  String get studentAiActionOpenNotFound;
+
+  /// studentAiActionOpenFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open it. Try again.'**
+  String get studentAiActionOpenFailed;
 }
 
 class _AppLocalizationsDelegate

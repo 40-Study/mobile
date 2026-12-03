@@ -181,6 +181,98 @@ void main() {
       expect((await r.health()).valueOrNull, const AiHealth(healthy: false));
     });
 
+    test('should send page + attachments and parse actions on final event only', () async {
+      final r = repo(
+        (_) => _body(
+          // Event giữa có actions (sai contract) → bỏ; chỉ lấy ở event cuối
+          'data: {"chunk":"Xem bài 9","is_final":false,"actions":[{"kind":"open_course","target_id":"c0","label":"X"}]}\n\n'
+          'data: {"chunk":"","is_final":true,"session_id":"s1","actions":['
+          '{"kind":"open_lesson","target_id":"l9","label":"Mở bài học Vòng lặp while","href":"/learn/py/l9"},'
+          '{"kind":"open_course","target_id":"c1","label":"Xem khoá học Python","href":"/courses/py"},'
+          '{"kind":"message_teacher","target_id":"t1","label":"Gửi tin nhắn cho giảng viên Hà","href":"/messages","text":"Em chào cô","recipient_user_id":"t1"},'
+          '{"kind":"message_child","target_id":"k1","label":"Gửi tin nhắn cho Bé","text":"Hi","recipient_user_id":"k1"},'
+          '{"kind":"teleport","target_id":"x","label":"?"},'
+          '{"kind":"message_teacher","target_id":"t2","label":"Thiếu text","recipient_user_id":"t2"}'
+          ']}\n\n',
+          200,
+          headers: {
+            'content-type': ['text/event-stream'],
+          },
+        ),
+      );
+      final result = await r.openChatStream(
+        AiChatRequest(
+          message: 'hi',
+          page: AiChatPage.lesson('l9'),
+          attachments: [
+            for (var i = 0; i < 7; i++)
+              AiChatAttachment(kind: 'lesson', id: 'l$i'),
+          ],
+        ),
+      );
+      final events = await result.valueOrNull!.events.toList();
+      expect(events.first, const AiStreamChunk('Xem bài 9'));
+      final done = events.last as AiStreamDone;
+      expect(done.sessionId, 's1');
+      expect(done.actions, const [
+        AiChatAction(
+          kind: AiChatActionKind.openLesson,
+          targetId: 'l9',
+          label: 'Mở bài học Vòng lặp while',
+        ),
+        AiChatAction(
+          kind: AiChatActionKind.openCourse,
+          targetId: 'c1',
+          label: 'Xem khoá học Python',
+        ),
+        AiChatAction(
+          kind: AiChatActionKind.messageTeacher,
+          targetId: 't1',
+          label: 'Gửi tin nhắn cho giảng viên Hà',
+          text: 'Em chào cô',
+          recipientUserId: 't1',
+        ),
+      ]);
+      final body = adapter.lastBody! as Map;
+      expect(body['page'], {
+        'kind': 'lesson',
+        'id': 'l9',
+        'path': '/lessons/l9',
+      });
+      // Backend nhận tối đa 5 đính kèm
+      expect(body['attachments'], hasLength(aiChatMaxAttachments));
+      expect((body['attachments'] as List).first, {
+        'kind': 'lesson',
+        'id': 'l0',
+      });
+    });
+
+    test('should parse actions from chat reply', () async {
+      final r = repo(
+        (_) => _body(
+          '{"message":"success","data":{"session_id":"s2","response":"Ok","tokens_used":3,'
+          '"actions":[{"kind":"open_course","target_id":"c1","label":"Xem khoá học A"},'
+          '{"kind":"open_course","target_id":"c1","label":"Trùng"}]}}',
+          200,
+          headers: {
+            'content-type': ['application/json'],
+          },
+        ),
+      );
+      final reply = (await r.chat(
+        const AiChatRequest(message: 'hi'),
+      )).valueOrNull!;
+      expect(reply.actions, const [
+        AiChatAction(
+          kind: AiChatActionKind.openCourse,
+          targetId: 'c1',
+          label: 'Xem khoá học A',
+        ),
+      ]);
+      // Không có page/attachments thì không gửi field
+      expect(adapter.lastBody, {'message': 'hi'});
+    });
+
     test('should map 400 validation to invalid request', () async {
       final r = repo(
         (_) => _body(

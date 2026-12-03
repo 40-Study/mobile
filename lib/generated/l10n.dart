@@ -46660,6 +46660,126 @@ class S {
       args: [],
     );
   }
+
+  /// `Messaged {name}`
+  String studentAiActionSentTo(String name) {
+    return Intl.message(
+      'Messaged $name',
+      name: 'studentAiActionSentTo',
+      desc: 'studentAiActionSentTo',
+      args: [name],
+    );
+  }
+
+  /// `Message sent`
+  String get studentAiActionSent {
+    return Intl.message(
+      'Message sent',
+      name: 'studentAiActionSent',
+      desc: 'studentAiActionSent',
+      args: [],
+    );
+  }
+
+  /// `Message sent`
+  String get studentAiActionSentToast {
+    return Intl.message(
+      'Message sent',
+      name: 'studentAiActionSentToast',
+      desc: 'studentAiActionSentToast',
+      args: [],
+    );
+  }
+
+  /// `Couldn't send. Try again.`
+  String get studentAiActionSendFailed {
+    return Intl.message(
+      'Couldn\'t send. Try again.',
+      name: 'studentAiActionSendFailed',
+      desc: 'studentAiActionSendFailed',
+      args: [],
+    );
+  }
+
+  /// `Drafted by the assistant. You can edit it before sending.`
+  String get studentAiActionDraftHint {
+    return Intl.message(
+      'Drafted by the assistant. You can edit it before sending.',
+      name: 'studentAiActionDraftHint',
+      desc: 'studentAiActionDraftHint',
+      args: [],
+    );
+  }
+
+  /// `Message`
+  String get studentAiActionMessageLabel {
+    return Intl.message(
+      'Message',
+      name: 'studentAiActionMessageLabel',
+      desc: 'studentAiActionMessageLabel',
+      args: [],
+    );
+  }
+
+  /// `Sent as a direct message to the teacher`
+  String get studentAiActionSendVia {
+    return Intl.message(
+      'Sent as a direct message to the teacher',
+      name: 'studentAiActionSendVia',
+      desc: 'studentAiActionSendVia',
+      args: [],
+    );
+  }
+
+  /// `Send`
+  String get studentAiActionSend {
+    return Intl.message(
+      'Send',
+      name: 'studentAiActionSend',
+      desc: 'studentAiActionSend',
+      args: [],
+    );
+  }
+
+  /// `Sending`
+  String get studentAiActionSending {
+    return Intl.message(
+      'Sending',
+      name: 'studentAiActionSending',
+      desc: 'studentAiActionSending',
+      args: [],
+    );
+  }
+
+  /// `You don't have access to this yet`
+  String get studentAiActionOpenDenied {
+    return Intl.message(
+      'You don\'t have access to this yet',
+      name: 'studentAiActionOpenDenied',
+      desc: 'studentAiActionOpenDenied',
+      args: [],
+    );
+  }
+
+  /// `This content is no longer available`
+  String get studentAiActionOpenNotFound {
+    return Intl.message(
+      'This content is no longer available',
+      name: 'studentAiActionOpenNotFound',
+      desc: 'studentAiActionOpenNotFound',
+      args: [],
+    );
+  }
+
+  /// `Couldn't open it. Try again.`
+  String get studentAiActionOpenFailed {
+    return Intl.message(
+      'Couldn\'t open it. Try again.',
+      name: 'studentAiActionOpenFailed',
+      desc: 'studentAiActionOpenFailed',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

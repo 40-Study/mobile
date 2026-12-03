@@ -18,6 +18,8 @@ class AiChatMessage extends Equatable {
     required this.text,
     this.status = AiMessageStatus.done,
     this.failure,
+    this.actions = const [],
+    this.sentActions = const {},
   });
 
   final int id;
@@ -26,22 +28,44 @@ class AiChatMessage extends Equatable {
   final AiMessageStatus status;
   final Failure? failure;
 
+  /// Thẻ hành động của câu trả lời (chỉ gắn khi đã xong).
+  final List<AiChatAction> actions;
+
+  /// [AiChatAction.key] đã nhắn xong trong phiên, không cho gửi lại.
+  final Set<String> sentActions;
+
   bool get isUser => role == AiMessageRole.user;
+
+  /// Thẻ chỉ hiện khi câu trả lời đã xong (không lúc đang stream).
+  List<AiChatAction> get visibleActions =>
+      status == AiMessageStatus.done ? actions : const [];
 
   AiChatMessage copyWith({
     String? text,
     AiMessageStatus? status,
     Failure? failure,
+    List<AiChatAction>? actions,
+    Set<String>? sentActions,
   }) => AiChatMessage(
     id: id,
     role: role,
     text: text ?? this.text,
     status: status ?? this.status,
     failure: failure,
+    actions: actions ?? this.actions,
+    sentActions: sentActions ?? this.sentActions,
   );
 
   @override
-  List<Object?> get props => [id, role, text, status, failure];
+  List<Object?> get props => [
+    id,
+    role,
+    text,
+    status,
+    failure,
+    actions,
+    sentActions,
+  ];
 
   @override
   String toString() => 'AiChatMessage($id, $role, $status)';
@@ -70,6 +94,16 @@ class AiLessonContext extends Equatable {
     if (runes.length <= aiContextMaxRunes) return out;
     return String.fromCharCodes(runes.take(aiContextMaxRunes));
   }
+
+  bool get _hasId => lessonId != null && lessonId!.trim().isNotEmpty;
+
+  /// `page` gửi backend: đang ở trang bài học này.
+  AiChatPage? get page => _hasId ? AiChatPage.lesson(lessonId!.trim()) : null;
+
+  /// `attachments` gửi backend: gắn chính bài học (chip trên ô nhập).
+  List<AiChatAttachment> get attachments => _hasId
+      ? [AiChatAttachment(kind: 'lesson', id: lessonId!.trim())]
+      : const [];
 
   @override
   List<Object?> get props => [lessonId, title, summary];

@@ -16181,4 +16181,43 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get studentCoinGiftUncertain =>
       'Không chắc đã tặng, kiểm tra số dư trước khi gửi lại.';
+
+  @override
+  String studentAiActionSentTo(String name) {
+    return 'Đã nhắn $name';
+  }
+
+  @override
+  String get studentAiActionSent => 'Đã nhắn';
+
+  @override
+  String get studentAiActionSentToast => 'Đã gửi tin nhắn';
+
+  @override
+  String get studentAiActionSendFailed => 'Chưa gửi được. Thử lại nhé.';
+
+  @override
+  String get studentAiActionDraftHint =>
+      'Trợ lý soạn sẵn, bạn sửa được trước khi gửi.';
+
+  @override
+  String get studentAiActionMessageLabel => 'Tin nhắn';
+
+  @override
+  String get studentAiActionSendVia => 'Gửi qua tin nhắn với giáo viên';
+
+  @override
+  String get studentAiActionSend => 'Gửi';
+
+  @override
+  String get studentAiActionSending => 'Đang gửi';
+
+  @override
+  String get studentAiActionOpenDenied => 'Bạn chưa có quyền xem nội dung này';
+
+  @override
+  String get studentAiActionOpenNotFound => 'Nội dung này không còn nữa';
+
+  @override
+  String get studentAiActionOpenFailed => 'Chưa mở được. Thử lại nhé.';
 }
