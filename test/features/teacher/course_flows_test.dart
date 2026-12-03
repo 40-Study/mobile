@@ -138,32 +138,13 @@ void main() {
       isFalse,
     );
   });
-  testWidgets('review readiness prevents submission of empty lessons', (
-    tester,
-  ) async {
-    final api = _Api()..emptyLesson = true;
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('vi'),
-        supportedLocales: appSupportedLocales,
-        localizationsDelegates: appLocalizationsDelegates,
-
-        home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Kiểm tra và gửi duyệt'), 300);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Kiểm tra và gửi duyệt'));
-    await tester.pumpAndSettle();
-    expect(find.text('Giáo trình chưa sẵn sàng'), findsOneWidget);
-    expect(find.textContaining('Bài chưa soạn'), findsOneWidget);
-    expect(api.calls.where((c) => c.verb == 'POST'), isEmpty);
-  });
-  testWidgets(
-    'pending review disables information editor but allows withdrawal',
-    (tester) async {
-      final api = _Api()..status = 'pending_review';
+  // Thay 2 test cũ (gửi/rút duyệt, sửa "Thông tin và giá" từ chi tiết khoá):
+  // mobile giờ chỉ xem khoá học, mọi lối soạn/sửa chuyển sang web.
+  for (final status in ['draft', 'pending_review']) {
+    testWidgets('course detail is view-only on mobile ($status)', (
+      tester,
+    ) async {
+      final api = _Api()..status = status;
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('vi'),
@@ -174,30 +155,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Thông tin và giá'), 250);
-      await tester.pumpAndSettle();
-      final tile = tester.widget<AppListRow>(
-        find.widgetWithText(AppListRow, 'Thông tin và giá'),
-      );
-      expect(tile.onTap, isNull);
-      await tester.scrollUntilVisible(find.text('Rút yêu cầu duyệt'), 250);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rút yêu cầu duyệt'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
-      await tester.pumpAndSettle();
       expect(
-        api.calls.any(
-          (c) =>
-              c.verb == 'POST' && c.path == '/courses/course/withdraw-review',
-        ),
-        isTrue,
+        find.byKey(const Key('teacher_course_edit_on_web')),
+        findsOneWidget,
       );
-      await tester.scrollUntilVisible(find.text('Nháp'), -300);
-      await tester.pumpAndSettle();
-      expect(find.text('Nháp'), findsOneWidget);
-    },
-  );
+      expect(find.text('Thông tin và giá'), findsNothing);
+      expect(find.text('Kiểm tra và gửi duyệt'), findsNothing);
+      expect(find.text('Rút yêu cầu duyệt'), findsNothing);
+      expect(api.calls.where((c) => c.verb != 'GET'), isEmpty);
+    });
+  }
   testWidgets(
     'clearing discount sends null and preserves personal course scope',
     (tester) async {

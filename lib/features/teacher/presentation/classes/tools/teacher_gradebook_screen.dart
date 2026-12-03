@@ -248,7 +248,8 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                     l10n.teacherGradeClassAvg,
                   ),
                   (
-                    '$graded/${book.students.length}',
+                    // Mẫu số chỉ tính học sinh đang học
+                    '$graded/${teacherActiveGradebookStudents(book.students).length}',
                     l10n.teacherGradeGradedStudents,
                   ),
                   if (book.finalizedAt != null)
@@ -373,7 +374,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
 
   Widget _byColumn(BuildContext context, _Book book) {
     final l10n = AppLocalizations.of(context)!;
-    final total = book.students.length;
+    final total = teacherActiveGradebookStudents(book.students).length;
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
       children: [
@@ -448,13 +449,17 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                 builder: (context) {
                   final avg = teacherStudentAverage(s, book.columns);
                   final name = '${s['student_name'] ?? ''}';
+                  final left = !teacherGradebookActive(s);
                   return AppListRow(
+                    key: Key('teacher_grade_student_${s['student_id']}'),
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.sm,
                     ),
                     leading: TeacherClassAvatar(name),
                     title: name,
+                    // Đã rời lớp: chỉ xem điểm cũ, BE chặn ghi
                     subtitle: [
+                      if (left) l10n.teacherGradeLeftClass,
                       for (final c in book.columns)
                         _cell(teacherGradeFor(s, c)),
                     ].join(' · '),
@@ -538,7 +543,10 @@ class _GradeTable extends StatelessWidget {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            '${s['student_name'] ?? ''}',
+                            teacherGradebookActive(s)
+                                ? '${s['student_name'] ?? ''}'
+                                : '${s['student_name'] ?? ''} · '
+                                      '${l10n.teacherGradeLeftClass}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: tt.titleSmall,

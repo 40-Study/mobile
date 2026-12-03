@@ -4,7 +4,6 @@ import 'package:study/features/teacher/presentation/advanced/teacher_contests_sc
 import 'package:study/features/teacher/presentation/advanced/teacher_discussions_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
-import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -75,15 +74,7 @@ class TeacherAdvancedScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                TeacherActionTile(
-                  icon: Icons.upload_file_outlined,
-                  title: l10n.teacherAdvancedVideoTitle,
-                  subtitle: l10n.teacherAdvancedVideoSubtitle,
-                  onTap: () => teacherPush<void>(
-                    context,
-                    TeacherVideoUploadScreen(api: api),
-                  ),
-                ),
+                // Upload video bài học làm trên web (mobile chỉ xem khoá)
                 TeacherActionTile(
                   icon: Icons.emoji_events_outlined,
                   title: l10n.teacherAdvancedContestsTitle,

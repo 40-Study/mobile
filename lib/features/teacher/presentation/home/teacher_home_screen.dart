@@ -3,6 +3,7 @@ import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_session_row.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -40,6 +41,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   void _reload() => setState(() => _revision++);
 
   Future<void> _session(TeacherOccurrence session) async {
+    if (teacherSessionLockedTap(context, session)) return;
     await teacherPush<Object?>(
       context,
       TeacherSessionScreen(
@@ -56,6 +58,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   Future<void> _attendance(TeacherOccurrence session) async {
     // Buổi chưa sinh session_id → mở chi tiết buổi để tạo trước
     if (session.sessionId == null) return _session(session);
+    if (teacherSessionLockedTap(context, session)) return;
     await teacherPush<Object?>(
       context,
       TeacherAttendanceScreen(

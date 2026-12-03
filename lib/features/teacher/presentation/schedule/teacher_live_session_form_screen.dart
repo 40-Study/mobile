@@ -42,8 +42,8 @@ class _TeacherLiveSessionFormScreenState
   void initState() {
     super.initState();
     _classId = widget.classId;
-    final now = DateTime.now();
-    _date = DateTime(now.year, now.month, now.day);
+    // Ngày/giờ nhập là giờ VN như lịch BE, không theo múi máy
+    _date = teacherVnToday();
   }
 
   Future<List<TeacherClassData>> _loadClasses() async {
@@ -63,8 +63,8 @@ class _TeacherLiveSessionFormScreenState
   String _hhmm(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-  DateTime _at(TimeOfDay t) =>
-      DateTime(_date.year, _date.month, _date.day, t.hour, t.minute);
+  /// Mốc UTC của giờ VN đã chọn (như teacherAt).
+  DateTime _at(TimeOfDay t) => teacherAt(_date, _hhmm(t));
 
   Future<void> _submit({required bool startNow}) async {
     final l10n = AppLocalizations.of(context)!;
@@ -124,12 +124,12 @@ class _TeacherLiveSessionFormScreenState
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final today = teacherVnToday();
     final date = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: DateTime(now.year + 2),
+      initialDate: _date.isBefore(today) ? today : _date,
+      firstDate: today,
+      lastDate: DateTime(today.year + 2),
     );
     if (date != null && mounted) setState(() => _date = date);
   }

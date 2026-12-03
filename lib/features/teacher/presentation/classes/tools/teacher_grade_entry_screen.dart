@@ -20,6 +20,9 @@ class _EntryRow {
   final FocusNode focus = FocusNode();
   final String initial;
   String get id => '${student['student_id']}';
+
+  /// Đã rời lớp: chỉ xem, BE trả STUDENT_NOT_IN_CLASS nếu ghi
+  bool get left => !teacherGradebookActive(student);
   String get value => controller.text.trim().replaceAll(',', '.');
   bool get changed => controller.text.trim() != initial;
   void dispose() {
@@ -61,7 +64,7 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
   // Sổ đã chốt thì khoá nhập dù màn mở từ đâu
   bool _locked = false;
   bool get _canWrite => widget.canWrite && !_locked;
-  bool get _dirty => _rows.any((r) => r.changed);
+  bool get _dirty => _rows.any((r) => !r.left && r.changed);
 
   @override
   void dispose() {
@@ -115,7 +118,7 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
   }
 
   String? _errorOf(_EntryRow r) {
-    if (r.value.isEmpty || !r.changed) return null;
+    if (r.left || r.value.isEmpty || !r.changed) return null;
     final l10n = AppLocalizations.of(context)!;
     final v = num.tryParse(r.value);
     final max = num.tryParse('${_column['max_score']}');
@@ -132,11 +135,12 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
     if (_rows.any((r) => _errorOf(r) != null)) return;
     final fresh = {
       for (final r in _rows)
-        if (r.grade == null && r.changed && r.value.isNotEmpty) r.id: r.value,
+        if (!r.left && r.grade == null && r.changed && r.value.isNotEmpty)
+          r.id: r.value,
     };
     final edited = [
       for (final r in _rows)
-        if (r.grade != null && r.changed && r.value.isNotEmpty) r,
+        if (!r.left && r.grade != null && r.changed && r.value.isNotEmpty) r,
     ];
     if (fresh.isEmpty && edited.isEmpty) return;
     setState(() {
@@ -222,7 +226,9 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
           refreshToken: _revision,
           load: _load,
           builder: (context, _) {
-            final filled = _rows
+            // Đếm "đã nhập" chỉ trên học sinh đang học
+            final active = _rows.where((r) => !r.left).toList();
+            final filled = active
                 .where((r) => r.controller.text.trim().isNotEmpty)
                 .length;
             return ListView(
@@ -243,7 +249,7 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
                       ),
                       (teacherScore(max), l10n.teacherGradeEntryScale),
                       (
-                        '$filled/${_rows.length}',
+                        '$filled/${active.length}',
                         l10n.teacherGradeEntryEntered,
                       ),
                     ],
@@ -317,7 +323,15 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
                     '${r.student['student_name'] ?? ''}',
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  if (error != null)
+                  if (r.left)
+                    Text(
+                      l10n.teacherGradeLeftClass,
+                      key: Key('teacher_grade_left_${r.id}'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    )
+                  else if (error != null)
                     Text(
                       error,
                       style: Theme.of(
@@ -366,7 +380,7 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
     key: Key('teacher_grade_input_${r.id}'),
     controller: r.controller,
     focusNode: r.focus,
-    enabled: _canWrite && !_busy && !_uncertain,
+    enabled: _canWrite && !_busy && !_uncertain && !r.left,
     textAlign: TextAlign.end,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],

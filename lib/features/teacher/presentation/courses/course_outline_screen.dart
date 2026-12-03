@@ -197,7 +197,7 @@ class _TeacherCourseOutlineScreenState
           children: [
             if (!widget.writable) ...[
               TeacherNote(
-                text: l10n.teacherOutlineReadOnlyBody,
+                text: l10n.teacherCoursesEditOnWeb,
                 icon: Icons.lock_outline,
               ),
               AppSpacing.vGap24,

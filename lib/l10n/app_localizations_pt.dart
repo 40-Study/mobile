@@ -2186,6 +2186,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Couldn\'t send the request, please try again.';
 
   @override
+  String parentLinkCooldownUntil(String time) {
+    return 'Your child recently declined or removed the link. You can send a new request after $time.';
+  }
+
+  @override
   String get parentLinkSendRateLimited =>
       'You\'ve sent too many link requests. Please try again later.';
 
@@ -6504,6 +6509,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get parentP2ErrorLoad => 'Couldn\'t load data. Please try again.';
+
+  @override
+  String get parentP2ErrorClassArchived =>
+      'This class is archived, absence requests are closed.';
 
   @override
   String get parentP2ErrorSessionCancelled =>
@@ -11887,6 +11896,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get parentPayDownloadReceipt => 'Download receipt';
 
   @override
+  String get parentPayReceiptNotAvailable =>
+      'The receipt is available once the order is fully paid.';
+
+  @override
   String get parentPayReceiptFailed => 'Couldn\'t download the receipt.';
 
   @override
@@ -14716,10 +14729,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountDeletePasswordLabel => 'Enter your password to confirm';
 
   @override
-  String get accountDeleteOauthHint =>
-      'Signed up with Google or Facebook and have no password? Sign out and use “Forgot password” to set one first.';
-
-  @override
   String get accountDeleteSubmit => 'Delete permanently';
 
   @override
@@ -16225,6 +16234,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'The previous order is still being created. Please wait a moment.';
 
   @override
+  String get parentBuyErrorIdempotencyMismatch =>
+      'This request conflicts with an earlier one. Reload and place the order again.';
+
+  @override
   String get parentBuyErrorVerifying =>
       'A payment is being verified with the bank. Please check again in a few minutes.';
 
@@ -16755,4 +16768,109 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get studentAiActionOpenFailed => 'Couldn\'t open it. Try again.';
+
+  @override
+  String get teacherGradeLeftClass => 'Left class';
+
+  @override
+  String get teacherRemindersSystemNote =>
+      'The system currently reminds you 15 minutes before via in-app notifications. This can\'t be changed yet.';
+
+  @override
+  String get teacherCoursesEditOnWeb => 'Create and edit courses on the web.';
+
+  @override
+  String get studentLessonPreviewFailed =>
+      'Couldn\'t load the preview content.';
+
+  @override
+  String get studentCheckoutVoucherMinNotMet =>
+      'The order is below this code\'s minimum';
+
+  @override
+  String get studentCheckoutVoucherPaymentMethod =>
+      'This code can\'t be used with this payment method';
+
+  @override
+  String get studentCheckoutVoucherUserLimit => 'You\'ve used up this code';
+
+  @override
+  String get studentCheckoutVoucherNotApplicable =>
+      'This code doesn\'t apply to this order';
+
+  @override
+  String get studentCheckoutVoucherInvalid => 'Invalid discount code';
+
+  @override
+  String get studentCoinGiftSelf => 'You can\'t gift coins to yourself';
+
+  @override
+  String get studentCoinGiftInvalidAmount =>
+      'The gift amount must be greater than 0';
+
+  @override
+  String get studentCoinGiftNotEnough => 'Not enough coins to gift';
+
+  @override
+  String get studentCoinGiftReceiverNotFound =>
+      'Recipient not found or the account is locked';
+
+  @override
+  String studentQuizAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts left',
+      one: '1 attempt left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentQuizAttemptsUnlimited => 'Unlimited attempts';
+
+  @override
+  String get accountDeleteOtpHint =>
+      'This Google/Facebook account has no password. Send a confirmation code to your email, then enter the 6 digits.';
+
+  @override
+  String get accountDeleteOtpSend => 'Send code';
+
+  @override
+  String get accountDeleteOtpResend => 'Resend code';
+
+  @override
+  String accountDeleteOtpSent(int minutes) {
+    return 'Code sent to your email, valid for $minutes min.';
+  }
+
+  @override
+  String get accountDeleteOtpLabel => '6-digit code';
+
+  @override
+  String get accountDeleteOtpInvalid => 'Incorrect code';
+
+  @override
+  String get accountDeleteOtpExpired =>
+      'The code expired or was not sent. Get a new code.';
+
+  @override
+  String get accountDeleteOtpTooManyAttempts =>
+      'Too many wrong tries. Get a new code.';
+
+  @override
+  String get accountDeleteOtpRateLimited =>
+      'You requested too many codes. Try again in a few minutes.';
+
+  @override
+  String get accountDeleteOtpUnavailable =>
+      'Couldn\'t send the code. Please try again later.';
+
+  @override
+  String get accountDeleteUsePassword =>
+      'This account has a password: confirm with your password.';
+
+  @override
+  String get accountDeleteUseOtp =>
+      'This account has no password: confirm with the code sent to your email.';
 }
