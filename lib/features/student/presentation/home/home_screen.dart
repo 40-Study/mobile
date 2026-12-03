@@ -22,6 +22,7 @@ import 'package:study/features/student/presentation/learning/lesson_detail_scree
 import 'package:study/features/student/presentation/widgets/widgets.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
+import 'package:study/features/student/presentation/streak/streak_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -297,6 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
             stats: achievementState.stats,
             earnedBadgeCount: achievementState.earnedBadges.length,
             onTap: openAchievements,
+            onStreakTap: () => openStreakSheet(context),
           ),
           AchievementFailure() => AppListRow(
             padding: AppSpacing.paddingVerticalMd,

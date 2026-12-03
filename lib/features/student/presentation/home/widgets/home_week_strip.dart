@@ -10,11 +10,15 @@ class HomeWeekStrip extends StatelessWidget {
     required this.stats,
     required this.earnedBadgeCount,
     this.onTap,
+    this.onStreakTap,
   });
 
   final StudentStatsModel stats;
   final int earnedBadgeCount;
   final VoidCallback? onTap;
+
+  /// Bấm riêng số chuỗi để mở sheet streak.
+  final VoidCallback? onStreakTap;
 
   @override
   Widget build(BuildContext context) {
@@ -55,9 +59,30 @@ class HomeWeekStrip extends StatelessWidget {
               child: Wrap(
                 spacing: AppSpacing.lg,
                 runSpacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  for (final (icon, color, label) in items)
-                    _StatItem(icon: icon, color: color, label: label),
+                  for (final (i, (icon, color, label)) in items.indexed)
+                    if (i == 0 && onStreakTap != null)
+                      Semantics(
+                        button: true,
+                        label: l10n.studentStreakOpen,
+                        child: InkWell(
+                          onTap: onStreakTap,
+                          borderRadius: AppRadius.borderMd,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: AppSpacing.xxxl,
+                            ),
+                            child: _StatItem(
+                              icon: icon,
+                              color: color,
+                              label: label,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      _StatItem(icon: icon, color: color, label: label),
                 ],
               ),
             ),
