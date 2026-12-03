@@ -64,4 +64,33 @@ void main() {
     );
     expect(button.onPressed, isNull);
   });
+
+  testWidgets('withdraw and bank forms should open as bottom sheets', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: TeacherEarningsScreen(api: _WalletApi()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Rút tiền'), 300);
+    await tester.tap(find.text('Rút tiền'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('teacher_earnings_bank')),
+      300,
+    );
+    await tester.tap(find.byKey(const Key('teacher_earnings_bank')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 }

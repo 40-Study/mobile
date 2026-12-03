@@ -35,6 +35,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
     final l10n = AppLocalizations.of(context)!;
     await teacherToolForm(
       context,
+      sheet: true,
       title: l10n.teacherWithdrawTitle,
       action: l10n.teacherWithdrawReviewSend,
       fields: {l10n.teacherWithdrawAmountLabel: ''},
@@ -99,6 +100,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
     final holderLabel = l10n.teacherWalletAccountHolder;
     final saved = await teacherToolForm(
       context,
+      sheet: true,
       title: l10n.teacherWalletBankTitle,
       fields: {
         bankLabel: '${wallet['bank_name'] ?? ''}',
