@@ -4967,5 +4967,12 @@
   "studentPortfolioAssistantLimited": "Hết lượt",
   "studentPortfolioAssistantLimitedUntil": "Dùng tiếp lúc {time}",
   "studentPortfolioAssistantUnavailable": "Trợ lý AI tạm không khả dụng",
-  "studentPortfolioAssistantFailed": "Không gửi được, thử lại"
+  "studentPortfolioAssistantFailed": "Không gửi được, thử lại",
+  "studentCodeErrRateLimitedWait": "Chạm giới hạn chạy, thử lại sau {seconds} giây.",
+  "studentCodeReplaceTitle": "Thay code đang làm?",
+  "studentCodeReplaceMessage": "Code trong editor sẽ được thay bằng code của lần nộp này.",
+  "studentCodeReplaceConfirm": "Thay",
+  "studentCodeLanguageUnavailable": "Bài này không còn cho ngôn ngữ {language}.",
+  "studentPayRecheckIn": "Kiểm tra lại sau {time}",
+  "studentCoinGiftUncertain": "Không chắc đã tặng, kiểm tra số dư trước khi gửi lại."
 }

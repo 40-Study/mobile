@@ -69,6 +69,36 @@ void main() {
       },
     );
 
+    test('should keep request id after JUDGE_BUSY and timeout', () async {
+      final repo = FakeCodeSubmissionRepository(
+        submitFailures: const [
+          ServerFailure(code: 'JUDGE_BUSY', statusCode: 409),
+          NetworkFailure.timeout(),
+        ],
+      );
+      var n = 0;
+      final cubit = CodeEditorCubit(
+        repo,
+        target: const LessonCodeTarget(lessonId: 'l', exerciseId: 'e'),
+        problem: sampleProblem,
+        newRequestId: () => 'id-${++n}',
+      );
+      await cubit.load();
+      await cubit.submit('print(1)');
+      await cubit.submit('print(1)');
+      await cubit.submit('print(1)');
+      // Thành công rồi → lần nộp sau dùng id mới
+      await cubit.submit('print(1)');
+      expect(repo.submitted.map((s) => s.requestId), [
+        'id-1',
+        'id-1',
+        'id-1',
+        'id-2',
+      ]);
+      expect(cubit.state.submitSeq, 2);
+      await cubit.close();
+    });
+
     blocTest<CodeEditorCubit, CodeEditorState>(
       'should ignore blank submissions',
       build: () => CodeEditorCubit(

@@ -16392,5 +16392,30 @@
   "studentPortfolioAssistantUnavailable": "AI assistant is unavailable right now",
   "@studentPortfolioAssistantUnavailable": {"description": "AI unavailable"},
   "studentPortfolioAssistantFailed": "Couldn't send, try again",
-  "@studentPortfolioAssistantFailed": {"description": "Chat failed"}
+  "@studentPortfolioAssistantFailed": {"description": "Chat failed"},
+  "studentCodeErrRateLimitedWait": "Run limit reached. Try again in {seconds} s.",
+  "@studentCodeErrRateLimitedWait": {
+    "description": "Student code editor",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "studentCodeReplaceTitle": "Replace current code?",
+  "studentCodeReplaceMessage": "The code in the editor will be replaced by this submission.",
+  "studentCodeReplaceConfirm": "Replace",
+  "studentCodeLanguageUnavailable": "This exercise no longer allows {language}.",
+  "@studentCodeLanguageUnavailable": {
+    "description": "Student code editor",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "studentPayRecheckIn": "Check again in {time}",
+  "@studentPayRecheckIn": {"description": "studentPayRecheckIn", "placeholders": {"time": {"type": "String"}}},
+  "studentCoinGiftUncertain": "Not sure the gift went through. Check your balance before sending again.",
+  "@studentCoinGiftUncertain": {"description": "studentCoinGiftUncertain"}
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/data/submissions/code_draft_storage.dart';
 import 'package:study/features/student/data/submissions/code_submission_models.dart';
 import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
 import 'package:study/features/student/presentation/code_editor/code_editor_screen.dart';
@@ -27,9 +29,13 @@ void _phone(WidgetTester tester) {
 
 void main() {
   group('CodeEditorScreen', () {
-    Future<FakeCodeSubmissionRepository> pump(WidgetTester tester) async {
+    Future<FakeCodeSubmissionRepository> pump(
+      WidgetTester tester, {
+      FakeCodeSubmissionRepository? fake,
+      CodeJudgeResult? initial,
+    }) async {
       _phone(tester);
-      final repo = FakeCodeSubmissionRepository();
+      final repo = fake ?? FakeCodeSubmissionRepository();
       await tester.pumpWidget(
         _app(
           Builder(
@@ -43,6 +49,7 @@ void main() {
                         title: 'Bài 3',
                         problem: sampleProblem,
                         repository: repo,
+                        initialSubmission: initial,
                       ),
                     ),
                   ),
@@ -83,7 +90,7 @@ void main() {
         find.byKey(const Key('code_editor_field')),
         'print(42)',
       );
-      await tester.pump();
+      // Back ngay, chưa qua debounce lưu nháp
       final nav = tester.state<NavigatorState>(find.byType(Navigator));
       await nav.maybePop();
       await tester.pumpAndSettle();
@@ -91,6 +98,85 @@ void main() {
       await tester.tap(find.byKey(const Key('code_confirm_ok')));
       await tester.pumpAndSettle();
       expect(find.byType(CodeEditorScreen), findsNothing);
+    });
+
+    testWidgets('should leave directly when nothing changed', (tester) async {
+      await pump(tester);
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      await nav.maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('code_confirm_ok')), findsNothing);
+      expect(find.byType(CodeEditorScreen), findsNothing);
+    });
+
+    testWidgets('should show the same submit error every time', (tester) async {
+      await pump(
+        tester,
+        fake: FakeCodeSubmissionRepository(
+          submitFailure: const ServerFailure(
+            code: 'JUDGE_BUSY',
+            statusCode: 409,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('code_tab_1')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('code_editor_field')),
+        'print(42)',
+      );
+      const msg = 'Bài trước đang được chấm, chờ chút rồi gửi lại.';
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byKey(const Key('code_submit')));
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(msg), findsOneWidget, reason: 'lần ${i + 1}');
+        ScaffoldMessenger.of(
+          tester.element(find.byType(CodeEditorScreen)),
+        ).removeCurrentSnackBar();
+        await tester.pumpAndSettle();
+        expect(find.text(msg), findsNothing);
+      }
+    });
+
+    testWidgets('should ask before replacing a draft with an old submission', (
+      tester,
+    ) async {
+      final fake = FakeCodeSubmissionRepository()
+        ..draft = CodeDraft(
+          language: 'python',
+          code: 'draft()',
+          savedAt: DateTime(2026),
+        );
+      await pump(tester, fake: fake, initial: sampleJudgeResult);
+      expect(find.byKey(const Key('code_confirm_cancel')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('code_confirm_cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('code_tab_1')));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('code_editor_field')),
+      );
+      expect(field.controller!.text, 'draft()');
+    });
+
+    testWidgets('should refuse an old submission in a removed language', (
+      tester,
+    ) async {
+      final old = CodeJudgeResult(
+        verdict: CodeVerdict.accepted,
+        language: 'java',
+        code: 'class Main {}',
+        createdAt: DateTime(2026),
+      );
+      await pump(tester, initial: old);
+      expect(find.text('Bài này không còn cho ngôn ngữ Java.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('code_tab_1')));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('code_editor_field')),
+      );
+      expect(field.controller!.text, sampleProblem.starterCode);
     });
 
     testWidgets('should open the result screen after submit', (tester) async {

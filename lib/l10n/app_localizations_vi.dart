@@ -16152,4 +16152,33 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentPortfolioAssistantFailed => 'Không gửi được, thử lại';
+
+  @override
+  String studentCodeErrRateLimitedWait(int seconds) {
+    return 'Chạm giới hạn chạy, thử lại sau $seconds giây.';
+  }
+
+  @override
+  String get studentCodeReplaceTitle => 'Thay code đang làm?';
+
+  @override
+  String get studentCodeReplaceMessage =>
+      'Code trong editor sẽ được thay bằng code của lần nộp này.';
+
+  @override
+  String get studentCodeReplaceConfirm => 'Thay';
+
+  @override
+  String studentCodeLanguageUnavailable(String language) {
+    return 'Bài này không còn cho ngôn ngữ $language.';
+  }
+
+  @override
+  String studentPayRecheckIn(String time) {
+    return 'Kiểm tra lại sau $time';
+  }
+
+  @override
+  String get studentCoinGiftUncertain =>
+      'Không chắc đã tặng, kiểm tra số dư trước khi gửi lại.';
 }

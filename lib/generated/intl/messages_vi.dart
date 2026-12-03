@@ -429,866 +429,873 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m214(time) => "Hạn ${time}";
 
-  static String m215(time) => "Lần nộp ${time}";
+  static String m215(seconds) =>
+      "Chạm giới hạn chạy, thử lại sau ${seconds} giây.";
 
-  static String m216(percent) => "trễ −${percent}%";
+  static String m216(time) => "Lần nộp ${time}";
 
-  static String m217(passed, total) => "${passed}/${total} test";
+  static String m217(percent) => "trễ −${percent}%";
 
-  static String m218(key) => "Chèn ${key}";
+  static String m218(passed, total) => "${passed}/${total} test";
 
-  static String m219(percent) => "Nộp trễ −${percent}%";
+  static String m219(key) => "Chèn ${key}";
 
-  static String m220(time, memory) => "Giới hạn ${time} giây · ${memory} MB";
+  static String m220(language) => "Bài này không còn cho ngôn ngữ ${language}.";
 
-  static String m221(ms) => "${ms} ms";
+  static String m221(percent) => "Nộp trễ −${percent}%";
 
-  static String m222(score) => "${score} điểm";
+  static String m222(time, memory) => "Giới hạn ${time} giây · ${memory} MB";
 
-  static String m223(language, time) => "${language} · nộp lúc ${time}";
+  static String m223(ms) => "${ms} ms";
 
-  static String m224(time, count) =>
+  static String m224(score) => "${score} điểm";
+
+  static String m225(language, time) => "${language} · nộp lúc ${time}";
+
+  static String m226(time, count) =>
       "Còn ${time} và ${count} đề chưa nộp. Sau khi kết thúc không nộp thêm được.";
 
-  static String m225(time) =>
+  static String m227(time) =>
       "Còn ${time}. Sau khi kết thúc không nộp thêm được.";
 
-  static String m226(difficulty, points, time, memory) =>
+  static String m228(difficulty, points, time, memory) =>
       "${difficulty} · ${points} điểm · ${time} s · ${memory} MB";
 
-  static String m227(n) => "Mẫu ${n}";
+  static String m229(n) => "Mẫu ${n}";
 
-  static String m228(passed, total) => "Chạy thử · ${passed}/${total} mẫu đúng";
+  static String m230(passed, total) => "Chạy thử · ${passed}/${total} mẫu đúng";
 
-  static String m229(n) => "Test ${n}";
+  static String m231(n) => "Test ${n}";
 
-  static String m230(amount) => "+${amount} xu thưởng";
+  static String m232(amount) => "+${amount} xu thưởng";
 
-  static String m231(percent) => "−${percent}%";
+  static String m233(percent) => "−${percent}%";
 
-  static String m232(amount, name) => "Tặng ${amount} xu cho ${name}?";
+  static String m234(amount, name) => "Tặng ${amount} xu cho ${name}?";
 
-  static String m233(name) => "${name} đã nhận được xu.";
+  static String m235(name) => "${name} đã nhận được xu.";
 
-  static String m234(amount) => "Đã tặng ${amount} xu";
+  static String m236(amount) => "Đã tặng ${amount} xu";
 
-  static String m235(balance) => "Không đủ xu, số dư ${balance} xu";
+  static String m237(balance) => "Không đủ xu, số dư ${balance} xu";
 
-  static String m236(balance, left) =>
+  static String m238(balance, left) =>
       "Số dư ${balance} xu · còn lại sau khi tặng ${left} xu";
 
-  static String m237(amount) => "Tặng ${amount} xu";
+  static String m239(amount) => "Tặng ${amount} xu";
 
-  static String m238(coins, bonus) => "${coins} + ${bonus} xu";
+  static String m240(coins, bonus) => "${coins} + ${bonus} xu";
 
-  static String m239(amount) => "Số dư: ${amount} xu";
+  static String m241(amount) => "Số dư: ${amount} xu";
 
-  static String m240(title, amount) => "Đổi ${title} với ${amount} xu?";
+  static String m242(title, amount) => "Đổi ${title} với ${amount} xu?";
 
-  static String m241(amount) => "${amount} xu";
+  static String m243(amount) => "${amount} xu";
 
-  static String m242(date) => "Hôm nay · ${date}";
+  static String m244(date) => "Hôm nay · ${date}";
 
-  static String m243(answered, total) => "Đã trả lời ${answered}/${total} câu";
+  static String m245(answered, total) => "Đã trả lời ${answered}/${total} câu";
 
-  static String m244(time) => "Đáp án công bố lúc ${time}.";
+  static String m246(time) => "Đáp án công bố lúc ${time}.";
 
-  static String m245(number) => "Chứng nhận số ${number}";
+  static String m247(number) => "Chứng nhận số ${number}";
 
-  static String m246(code) => "Mã: ${code}";
+  static String m248(code) => "Mã: ${code}";
 
-  static String m247(date) => "Ngày cấp: ${date}";
+  static String m249(date) => "Ngày cấp: ${date}";
 
-  static String m248(percent) => "Chứng nhận cho bài đạt từ ${percent}";
+  static String m250(percent) => "Chứng nhận cho bài đạt từ ${percent}";
 
-  static String m249(number) => "Số chứng nhận: ${number}";
+  static String m251(number) => "Số chứng nhận: ${number}";
 
-  static String m250(rank) => "Đạt hạng ${rank}";
+  static String m252(rank) => "Đạt hạng ${rank}";
 
-  static String m251(title) => "Khoá học: ${title}";
+  static String m253(title) => "Khoá học: ${title}";
 
-  static String m252(minutes) => "${minutes} phút";
+  static String m254(minutes) => "${minutes} phút";
 
-  static String m253(time) => "Kết thúc: ${time}";
+  static String m255(time) => "Kết thúc: ${time}";
 
-  static String m254(reason) => "Không đăng ký được: ${reason}";
+  static String m256(reason) => "Không đăng ký được: ${reason}";
 
-  static String m255(name) => "Xem hồ sơ của ${name}";
+  static String m257(name) => "Xem hồ sơ của ${name}";
 
-  static String m256(count) => "${count} người tham gia";
+  static String m258(count) => "${count} người tham gia";
 
-  static String m257(count, max) => "${count}/${max} người tham gia";
+  static String m259(count, max) => "${count}/${max} người tham gia";
 
-  static String m258(points) => "${points} điểm";
+  static String m260(points) => "${points} điểm";
 
-  static String m259(rank) => "Hạng ${rank}";
+  static String m261(rank) => "Hạng ${rank}";
 
-  static String m260(from, to) => "Hạng ${from}–${to}";
+  static String m262(from, to) => "Hạng ${from}–${to}";
 
-  static String m261(name) => "Phiếu giảm giá: ${name}";
+  static String m263(name) => "Phiếu giảm giá: ${name}";
 
-  static String m262(count) => "${count} câu hỏi";
+  static String m264(count) => "${count} câu hỏi";
 
-  static String m263(index) => "Câu ${index}";
+  static String m265(index) => "Câu ${index}";
 
-  static String m264(time) => "Bạn đã đăng ký. Cuộc thi bắt đầu lúc ${time}.";
+  static String m266(time) => "Bạn đã đăng ký. Cuộc thi bắt đầu lúc ${time}.";
 
-  static String m265(answers) => "Đáp án chấp nhận: ${answers}";
+  static String m267(answers) => "Đáp án chấp nhận: ${answers}";
 
-  static String m266(text) => "Giải thích: ${text}";
+  static String m268(text) => "Giải thích: ${text}";
 
-  static String m267(answer) => "Bạn trả lời: ${answer}";
+  static String m269(answer) => "Bạn trả lời: ${answer}";
 
-  static String m268(score, total) => "Điểm máy chủ chấm: ${score}/${total}";
+  static String m270(score, total) => "Điểm máy chủ chấm: ${score}/${total}";
 
-  static String m269(time) => "Bắt đầu: ${time}";
+  static String m271(time) => "Bắt đầu: ${time}";
 
-  static String m270(answered, total) =>
+  static String m272(answered, total) =>
       "Bạn đã trả lời ${answered}/${total} câu. Sau khi nộp không thể sửa.";
 
-  static String m271(reason) =>
+  static String m273(reason) =>
       "Nộp bài chưa thành công, đáp án vẫn được giữ. ${reason}";
 
-  static String m272(time) => "Nộp lúc ${time}";
+  static String m274(time) => "Nộp lúc ${time}";
 
-  static String m273(date) => "đến ${date}";
+  static String m275(date) => "đến ${date}";
 
-  static String m274(category, instructor) => "${category} • ${instructor}";
+  static String m276(category, instructor) => "${category} • ${instructor}";
 
-  static String m275(lessons, sections) =>
+  static String m277(lessons, sections) =>
       "${sections} buổi • ${lessons} bài học";
 
-  static String m276(count, label) =>
+  static String m278(count, label) =>
       "${Intl.plural(count, other: '${label} học viên')}";
 
-  static String m277(count) => "Bình luận (${count})";
+  static String m279(count) => "Bình luận (${count})";
 
-  static String m278(count) => "${count} bình luận";
+  static String m280(count) => "${count} bình luận";
 
-  static String m279(max) => "Tiêu đề tối đa ${max} ký tự";
+  static String m281(max) => "Tiêu đề tối đa ${max} ký tự";
 
-  static String m280(min) => "Tiêu đề cần ít nhất ${min} ký tự";
+  static String m282(min) => "Tiêu đề cần ít nhất ${min} ký tự";
 
-  static String m281(late, early) => "${late} phút / ${early} phút";
+  static String m283(late, early) => "${late} phút / ${early} phút";
 
-  static String m282(count) => "${count} phút";
+  static String m284(count) => "${count} phút";
 
-  static String m283(active, total) => "${active}/${total} phút";
+  static String m285(active, total) => "${active}/${total} phút";
 
-  static String m284(index) => "BÀI ${index}";
+  static String m286(index) => "BÀI ${index}";
 
-  static String m285(count) => "Danh sách bài tập (${count})";
+  static String m287(count) => "Danh sách bài tập (${count})";
 
-  static String m286(completed, total) => "${completed}/${total} bài đã đạt";
+  static String m288(completed, total) => "${completed}/${total} bài đã đạt";
 
-  static String m287(points) => "${points}đ";
+  static String m289(points) => "${points}đ";
 
-  static String m288(minutes) => "${minutes}p";
+  static String m290(minutes) => "${minutes}p";
 
-  static String m289(name) =>
+  static String m291(name) =>
       "Bạn có chắc muốn hủy liên kết với ${name}? Phụ huynh sẽ không thể theo dõi tiến độ học tập của bạn nữa.";
 
-  static String m290(name) =>
+  static String m292(name) =>
       "${name} sẽ bị xoá khỏi danh sách bạn bè, không thể gửi lời mời cho bạn và không xuất hiện khi bạn tìm kiếm.";
 
-  static String m291(count) => "${count} ngày";
+  static String m293(count) => "${count} ngày";
 
-  static String m292(count) => "${count} giờ";
+  static String m294(count) => "${count} giờ";
 
-  static String m293(count) => "${count} phút";
+  static String m295(count) => "${count} phút";
 
-  static String m294(count) => "${count} giây";
+  static String m296(count) => "${count} giây";
 
-  static String m295(time) =>
+  static String m297(time) =>
       "Chưa thể gửi lời mời cho người này lúc này, vui lòng thử lại sau ${time}";
 
-  static String m296(count) => "${count} lời mời kết bạn";
+  static String m298(count) => "${count} lời mời kết bạn";
 
-  static String m297(count) => "Nhập ít nhất ${count} ký tự để tìm học viên";
+  static String m299(count) => "Nhập ít nhất ${count} ký tự để tìm học viên";
 
-  static String m298(name) => "Bạn và ${name} sẽ không còn là bạn bè.";
+  static String m300(name) => "Bạn và ${name} sẽ không còn là bạn bè.";
 
-  static String m299(count) => "Bạn bè (${count})";
+  static String m301(count) => "Bạn bè (${count})";
 
-  static String m300(count) => "Lời mời (${count})";
+  static String m302(count) => "Lời mời (${count})";
 
-  static String m301(done, total) => "Hoàn thành ${done}/${total}";
+  static String m303(done, total) => "Hoàn thành ${done}/${total}";
 
-  static String m302(day, month) => "Mục tiêu ngày ${day}/${month}";
+  static String m304(day, month) => "Mục tiêu ngày ${day}/${month}";
 
-  static String m303(done, total) => "Đã xong ${done}/${total}";
+  static String m305(done, total) => "Đã xong ${done}/${total}";
 
-  static String m304(name) => "Chấm bởi ${name}";
+  static String m306(name) => "Chấm bởi ${name}";
 
-  static String m305(score, maxScore) => "${score}/${maxScore}";
+  static String m307(score, maxScore) => "${score}/${maxScore}";
 
-  static String m306(name) => "${name} sẽ trở thành thành viên của nhóm.";
+  static String m308(name) => "${name} sẽ trở thành thành viên của nhóm.";
 
-  static String m307(name) =>
+  static String m309(name) =>
       "${name} sẽ bị xoá khỏi nhóm và không thể tham gia lại.";
 
-  static String m308(name) =>
+  static String m310(name) =>
       "Yêu cầu tham gia nhóm \"${name}\" sẽ được rút lại. Bạn có thể gửi lại sau.";
 
-  static String m309(name) => "Nhập \"${name}\" để xoá";
+  static String m311(name) => "Nhập \"${name}\" để xoá";
 
-  static String m310(max) => "Tối đa ${max} người mỗi lần";
+  static String m312(max) => "Tối đa ${max} người mỗi lần";
 
-  static String m311(name, reason) => "${name}: ${reason}";
+  static String m313(name, reason) => "${name}: ${reason}";
 
-  static String m312(count) => "Mời (${count})";
+  static String m314(count) => "Mời (${count})";
 
-  static String m313(count) => "Đã thêm ${count} người vào nhóm";
+  static String m315(count) => "Đã thêm ${count} người vào nhóm";
 
-  static String m314(name) =>
+  static String m316(name) =>
       "Bạn sẽ không còn thấy tin nhắn và hoạt động của nhóm \"${name}\".";
 
-  static String m315(count) =>
+  static String m317(count) =>
       "Nhóm đang có ${count} thành viên, không được nhỏ hơn";
 
-  static String m316(min, max) => "Sĩ số cần từ ${min} đến ${max}";
+  static String m318(min, max) => "Sĩ số cần từ ${min} đến ${max}";
 
-  static String m317(count) => "${count} thành viên";
+  static String m319(count) => "${count} thành viên";
 
-  static String m318(count, max) => "${count}/${max} thành viên";
+  static String m320(count, max) => "${count}/${max} thành viên";
 
-  static String m319(min, max) => "Tên nhóm cần từ ${min} đến ${max} ký tự";
+  static String m321(min, max) => "Tên nhóm cần từ ${min} đến ${max} ký tự";
 
-  static String m320(privacy) => "Quyền riêng tư: ${privacy}";
+  static String m322(privacy) => "Quyền riêng tư: ${privacy}";
 
-  static String m321(name) => "Yêu cầu của ${name} sẽ bị từ chối.";
+  static String m323(name) => "Yêu cầu của ${name} sẽ bị từ chối.";
 
-  static String m322(name) => "${name} sẽ bị xoá khỏi nhóm và hội thoại nhóm.";
+  static String m324(name) => "${name} sẽ bị xoá khỏi nhóm và hội thoại nhóm.";
 
-  static String m323(name) => "${name} sẽ có thể tham gia lại nhóm.";
+  static String m325(name) => "${name} sẽ có thể tham gia lại nhóm.";
 
-  static String m324(role) => "Vai trò của bạn: ${role}";
+  static String m326(role) => "Vai trò của bạn: ${role}";
 
-  static String m325(count) => "Thông báo, ${count} chưa đọc";
+  static String m327(count) => "Thông báo, ${count} chưa đọc";
 
-  static String m326(email) =>
+  static String m328(email) =>
       "Không mở được ứng dụng email. Vui lòng gửi thư tới ${email}.";
 
-  static String m327(count) => "Còn ${count} mục tiêu hôm nay";
+  static String m329(count) => "Còn ${count} mục tiêu hôm nay";
 
-  static String m328(name) => "${name} ơi, học tiếp nhé!";
+  static String m330(name) => "${name} ơi, học tiếp nhé!";
 
-  static String m329(lesson) =>
+  static String m331(lesson) =>
       "Tiếp tục bài ${lesson} trong khóa học đang theo dõi.";
 
-  static String m330(time) => "Buổi học kế tiếp · ${time}";
+  static String m332(time) => "Buổi học kế tiếp · ${time}";
 
-  static String m331(count) => "${count} bài cần làm";
+  static String m333(count) => "${count} bài cần làm";
 
-  static String m332(count) => "${count} ca học hôm nay";
+  static String m334(count) => "${count} ca học hôm nay";
 
-  static String m333(count) => "${count} khoá học";
+  static String m335(count) => "${count} khoá học";
 
-  static String m334(name) => "Khoá học của ${name}";
+  static String m336(name) => "Khoá học của ${name}";
 
-  static String m335(hours, minutes) => "${hours} giờ ${minutes} phút";
+  static String m337(hours, minutes) => "${hours} giờ ${minutes} phút";
 
-  static String m336(minutes) => "${minutes} phút";
+  static String m338(minutes) => "${minutes} phút";
 
-  static String m337(count) => "${count} năm kinh nghiệm";
+  static String m339(count) => "${count} năm kinh nghiệm";
 
-  static String m338(date) => "Tham gia từ ${date}";
+  static String m340(date) => "Tham gia từ ${date}";
 
-  static String m339(count) => "${count} bài";
+  static String m341(count) => "${count} bài";
 
-  static String m340(amount) => "${amount} ₫";
+  static String m342(amount) => "${amount} ₫";
 
-  static String m341(count) => "(${count} đánh giá)";
+  static String m343(count) => "(${count} đánh giá)";
 
-  static String m342(course) => "Khoá học: ${course}";
+  static String m344(course) => "Khoá học: ${course}";
 
-  static String m343(count) => "${count} học viên";
+  static String m345(count) => "${count} học viên";
 
-  static String m344(points) => "${points} điểm";
+  static String m346(points) => "${points} điểm";
 
-  static String m345(points) => "${points} điểm";
+  static String m347(points) => "${points} điểm";
 
-  static String m346(rank) => "Hạng ${rank}";
+  static String m348(rank) => "Hạng ${rank}";
 
-  static String m347(count) => "${count} phần học";
+  static String m349(count) => "${count} phần học";
 
-  static String m348(percent) => "Tiến độ bài học: ${percent}%";
+  static String m350(percent) => "Tiến độ bài học: ${percent}%";
 
-  static String m349(section, lesson) => "Buổi ${section} • Bài ${lesson}";
+  static String m351(section, lesson) => "Buổi ${section} • Bài ${lesson}";
 
-  static String m350(duration) => "Tổng thời lượng: ${duration}";
+  static String m352(duration) => "Tổng thời lượng: ${duration}";
 
-  static String m351(count) => "${count} bài học";
+  static String m353(count) => "${count} bài học";
 
-  static String m352(count) => "${count} bài";
+  static String m354(count) => "${count} bài";
 
-  static String m353(index, title) => "Bài ${index}. ${title}";
+  static String m355(index, title) => "Bài ${index}. ${title}";
 
-  static String m354(count) =>
+  static String m356(count) =>
       "Bạn còn ${count} bài tập chưa hoàn thành.\n\nBạn có chắc chắn muốn chuyển sang bài tiếp theo?";
 
-  static String m355(count) => "${count} bài học nhỏ";
+  static String m357(count) => "${count} bài học nhỏ";
 
-  static String m356(done, total) => "${done}/${total} bài";
+  static String m358(done, total) => "${done}/${total} bài";
 
-  static String m357(max) => "Tin nhắn tối đa ${max} ký tự.";
+  static String m359(max) => "Tin nhắn tối đa ${max} ký tự.";
 
-  static String m358(count) => "${count} người khác trong phòng";
+  static String m360(count) => "${count} người khác trong phòng";
 
-  static String m359(name) => "${name} (Bạn)";
+  static String m361(name) => "${name} (Bạn)";
 
-  static String m360(count) => "${count} người trong phòng";
+  static String m362(count) => "${count} người trong phòng";
 
-  static String m361(time) => "Bản ghi ${time}";
+  static String m363(time) => "Bản ghi ${time}";
 
-  static String m362(name) => "${name} · Màn hình";
+  static String m364(name) => "${name} · Màn hình";
 
-  static String m363(count) => "${count} phút";
+  static String m365(count) => "${count} phút";
 
-  static String m364(name) => "Bỏ tệp ${name}";
+  static String m366(name) => "Bỏ tệp ${name}";
 
-  static String m365(count) => "${count} thành viên";
+  static String m367(count) => "${count} thành viên";
 
-  static String m366(name) => "${name} đang nhập…";
+  static String m368(name) => "${name} đang nhập…";
 
-  static String m367(count) => "Tin nhắn, ${count} chưa đọc";
+  static String m369(count) => "Tin nhắn, ${count} chưa đọc";
 
-  static String m368(text) => "Bạn: ${text}";
+  static String m370(text) => "Bạn: ${text}";
 
-  static String m369(time) => "Tại ${time}";
+  static String m371(time) => "Tại ${time}";
 
-  static String m370(count, max) => "${count}/${max}";
+  static String m372(count, max) => "${count}/${max}";
 
-  static String m371(count) => "${count} ngày trước";
+  static String m373(count) => "${count} ngày trước";
 
-  static String m372(count) => "Ghi chú của bạn (${count})";
+  static String m374(count) => "Ghi chú của bạn (${count})";
 
-  static String m373(count) => "${count} giờ trước";
+  static String m375(count) => "${count} giờ trước";
 
-  static String m374(count) => "${count} phút trước";
+  static String m376(count) => "${count} phút trước";
 
-  static String m375(max) => "Ghi chú tối đa ${max} ký tự.";
+  static String m377(max) => "Ghi chú tối đa ${max} ký tự.";
 
-  static String m376(count) => "${count} ngày";
+  static String m378(count) => "${count} ngày";
 
-  static String m377(count) => "${count} giờ";
+  static String m379(count) => "${count} giờ";
 
-  static String m378(count) => "${count} phút";
+  static String m380(count) => "${count} phút";
 
-  static String m379(first, count) => "${first} + ${count} khoá";
+  static String m381(first, count) => "${first} + ${count} khoá";
 
-  static String m380(code) => "Huỷ đơn ${code}?";
+  static String m382(code) => "Huỷ đơn ${code}?";
 
-  static String m381(coins) => "Mua ${coins} xu";
+  static String m383(coins) => "Mua ${coins} xu";
 
-  static String m382(count) => "${count} khoá";
+  static String m384(count) => "${count} khoá";
 
-  static String m383(code) => "Đơn ${code}";
+  static String m385(code) => "Đơn ${code}";
 
-  static String m384(coins) => "Đã cộng ${coins} xu vào ví.";
+  static String m386(time) => "Kiểm tra lại sau ${time}";
 
-  static String m385(time) => "Dùng tiếp lúc ${time}";
+  static String m387(coins) => "Đã cộng ${coins} xu vào ví.";
 
-  static String m386(remaining, limit) => "Còn ${remaining}/${limit} lượt";
+  static String m388(time) => "Dùng tiếp lúc ${time}";
 
-  static String m387(time) => "Làm mới lúc ${time}";
+  static String m389(remaining, limit) => "Còn ${remaining}/${limit} lượt";
 
-  static String m388(max) => "Tối đa ${max} ký tự";
+  static String m390(time) => "Làm mới lúc ${time}";
 
-  static String m389(section) => "Ẩn mục ${section}";
+  static String m391(max) => "Tối đa ${max} ký tự";
 
-  static String m390(max) => "Đã đủ ${max} mục";
+  static String m392(section) => "Ẩn mục ${section}";
 
-  static String m391(name) => "Xoá ${name}";
+  static String m393(max) => "Đã đủ ${max} mục";
 
-  static String m392(section) => "Hiện mục ${section}";
+  static String m394(name) => "Xoá ${name}";
 
-  static String m393(date) => "Cập nhật ${date}";
+  static String m395(section) => "Hiện mục ${section}";
 
-  static String m394(count) => "${count} hoạt động";
+  static String m396(date) => "Cập nhật ${date}";
 
-  static String m395(date) => "Ngày tham gia: ${date}";
+  static String m397(count) => "${count} hoạt động";
 
-  static String m396(progress, next) => "${progress}% tới cấp ${next}";
+  static String m398(date) => "Ngày tham gia: ${date}";
 
-  static String m397(level, progress) => "${level} (${progress}%)";
+  static String m399(progress, next) => "${progress}% tới cấp ${next}";
 
-  static String m398(count) => "${count} khoá học";
+  static String m400(level, progress) => "${level} (${progress}%)";
 
-  static String m399(level) => "Cấp ${level}";
+  static String m401(count) => "${count} khoá học";
 
-  static String m400(points) => "${points} điểm";
+  static String m402(level) => "Cấp ${level}";
 
-  static String m401(days) => "${days} ngày liên tiếp";
+  static String m403(points) => "${points} điểm";
 
-  static String m402(day, minutes) => "${day}: ${minutes} phút";
+  static String m404(days) => "${days} ngày liên tiếp";
 
-  static String m403(minutes) => "Tổng ${minutes} phút";
+  static String m405(day, minutes) => "${day}: ${minutes} phút";
 
-  static String m404(percent) => "+${percent}% vượt chuẩn";
+  static String m406(minutes) => "Tổng ${minutes} phút";
 
-  static String m405(percent) => "${percent}% còn thiếu";
+  static String m407(percent) => "+${percent}% vượt chuẩn";
 
-  static String m406(percent) => "Đạt yêu cầu (≥${percent}%)";
+  static String m408(percent) => "${percent}% còn thiếu";
 
-  static String m407(flagged) =>
+  static String m409(percent) => "Đạt yêu cầu (≥${percent}%)";
+
+  static String m410(flagged) =>
       "Bạn đang có ${flagged} câu đánh dấu xem lại.\n\nBạn có chắc chắn muốn nộp bài thi ngay bây giờ?";
 
-  static String m408(count) =>
+  static String m411(count) =>
       "Bạn còn ${count} câu chưa trả lời.\n\nBạn có chắc chắn muốn nộp bài thi ngay bây giờ?";
 
-  static String m409(count, flagged) =>
+  static String m412(count, flagged) =>
       "Bạn còn ${count} câu chưa trả lời và ${flagged} câu đang đánh dấu xem lại.\n\nBạn có chắc chắn muốn nộp bài thi ngay bây giờ?";
 
-  static String m410(current, total, answered) =>
+  static String m413(current, total, answered) =>
       "Câu ${current}/${total} • Đã làm ${answered}/${total}";
 
-  static String m411(count) => "Đã ghim (${count})";
+  static String m414(count) => "Đã ghim (${count})";
 
-  static String m412(percent) => "Đúng ${percent}%";
+  static String m415(percent) => "Đúng ${percent}%";
 
-  static String m413(days) => "🔥 Chuỗi ${days} ngày";
+  static String m416(days) => "🔥 Chuỗi ${days} ngày";
 
-  static String m414(minutes) => "${minutes}p tối đa";
+  static String m417(minutes) => "${minutes}p tối đa";
 
-  static String m415(count) =>
+  static String m418(count) =>
       "Bạn còn ${count} lượt làm lại • Ôn lại bài giảng và thử lại để mở khóa";
 
-  static String m416(seconds) => "${seconds}s/câu";
+  static String m419(seconds) => "${seconds}s/câu";
 
-  static String m417(answered, total) =>
+  static String m420(answered, total) =>
       "MA TRẬN CÂU HỎI (${answered}/${total})";
 
-  static String m418(percent) => "Tỉ lệ đạt: ${percent}%";
+  static String m421(percent) => "Tỉ lệ đạt: ${percent}%";
 
-  static String m419(answered, total) => "TIẾN ĐỘ: ${answered}/${total} CÂU";
+  static String m422(answered, total) => "TIẾN ĐỘ: ${answered}/${total} CÂU";
 
-  static String m420(count) => "${count} câu";
+  static String m423(count) => "${count} câu";
 
-  static String m421(index) => "Câu ${index}";
+  static String m424(index) => "Câu ${index}";
 
-  static String m422(current, total) => "Câu ${current} / ${total}";
+  static String m425(current, total) => "Câu ${current} / ${total}";
 
-  static String m423(percent) => "Điểm: ${percent}%";
+  static String m426(percent) => "Điểm: ${percent}%";
 
-  static String m424(percent) => "Điểm: ${percent}% • chưa đồng bộ";
+  static String m427(percent) => "Điểm: ${percent}% • chưa đồng bộ";
 
-  static String m425(count) => "Nộp bài (Còn ${count} câu chưa làm)";
+  static String m428(count) => "Nộp bài (Còn ${count} câu chưa làm)";
 
-  static String m426(date) => "Xử lý ngày ${date}";
+  static String m429(date) => "Xử lý ngày ${date}";
 
-  static String m427(type, date) => "${type} · gửi ${date}";
+  static String m430(type, date) => "${type} · gửi ${date}";
 
-  static String m428(count) => "${count} đánh giá";
+  static String m431(count) => "${count} đánh giá";
 
-  static String m429(count) => "Hữu ích (${count})";
+  static String m432(count) => "Hữu ích (${count})";
 
-  static String m430(count) => "${count} sao";
+  static String m433(count) => "${count} sao";
 
-  static String m431(count) => "${count} hoạt động";
+  static String m434(count) => "${count} hoạt động";
 
-  static String m432(count) => "${count} ngày có lịch học";
+  static String m435(count) => "${count} ngày có lịch học";
 
-  static String m433(month, year) => "Tháng ${month}/${year}";
+  static String m436(month, year) => "Tháng ${month}/${year}";
 
-  static String m434(name) => "GV: ${name}";
+  static String m437(name) => "GV: ${name}";
 
-  static String m435(query) =>
+  static String m438(query) =>
       "Không có kết quả cho \"${query}\". Thử từ khóa khác.";
 
-  static String m436(course) => "Thuộc ${course}";
+  static String m439(course) => "Thuộc ${course}";
 
-  static String m437(count) => "${count} bài";
+  static String m440(count) => "${count} bài";
 
-  static String m438(course) => "Mở bài học chứa quiz · ${course}";
+  static String m441(course) => "Mở bài học chứa quiz · ${course}";
 
-  static String m439(rating) => "Học viên đánh giá: ${rating}";
+  static String m442(rating) => "Học viên đánh giá: ${rating}";
 
-  static String m440(count) => "${count} kết quả";
+  static String m443(count) => "${count} kết quả";
 
-  static String m441(count) => "Xem tất cả ${count} bài học";
+  static String m444(count) => "Xem tất cả ${count} bài học";
 
-  static String m442(count) => "Xem tất cả ${count} bài trắc nghiệm";
+  static String m445(count) => "Xem tất cả ${count} bài trắc nghiệm";
 
-  static String m443(lessons, minutes) => "${lessons} bài • ${minutes} phút";
+  static String m446(lessons, minutes) => "${lessons} bài • ${minutes} phút";
 
-  static String m444(index, title) => "Buổi ${index}: ${title}";
+  static String m447(index, title) => "Buổi ${index}: ${title}";
 
-  static String m445(number) => "Buổi ${number}";
+  static String m448(number) => "Buổi ${number}";
 
-  static String m446(price) => "Mua 1 lượt · ${price}";
+  static String m449(price) => "Mua 1 lượt · ${price}";
 
-  static String m447(days) => "Chuỗi hiện tại · dài nhất ${days} ngày";
+  static String m450(days) => "Chuỗi hiện tại · dài nhất ${days} ngày";
 
-  static String m448(amount) => "Giảm ${amount}";
+  static String m451(amount) => "Giảm ${amount}";
 
-  static String m449(date) => "Hạn dùng: ${date}";
+  static String m452(date) => "Hạn dùng: ${date}";
 
-  static String m450(date) => "Hết hạn ${date}";
+  static String m453(date) => "Hết hạn ${date}";
 
-  static String m451(count) => "Còn ${count} lượt";
+  static String m454(count) => "Còn ${count} lượt";
 
-  static String m452(amount) => "tối đa ${amount}";
+  static String m455(amount) => "tối đa ${amount}";
 
-  static String m453(amount) => "Đơn từ ${amount}";
+  static String m456(amount) => "Đơn từ ${amount}";
 
-  static String m454(count) => "Đã lưu (${count})";
+  static String m457(count) => "Đã lưu (${count})";
 
-  static String m455(amount) => "${amount} điểm";
+  static String m458(amount) => "${amount} điểm";
 
-  static String m456(alt) => "[Hình ảnh: ${alt}]";
+  static String m459(alt) => "[Hình ảnh: ${alt}]";
 
-  static String m457(lesson, minutes) => "Bài ${lesson} · ${minutes} phút";
+  static String m460(lesson, minutes) => "Bài ${lesson} · ${minutes} phút";
 
-  static String m458(index, title) => "Bài ${index}. ${title}";
+  static String m461(index, title) => "Bài ${index}. ${title}";
 
-  static String m459(version, build) => "${version} (${build})";
+  static String m462(version, build) => "${version} (${build})";
 
-  static String m460(earned, total) => "Đã mở khóa ${earned}/${total} huy hiệu";
+  static String m463(earned, total) => "Đã mở khóa ${earned}/${total} huy hiệu";
 
-  static String m461(percent) => "${percent}% hoàn thành";
+  static String m464(percent) => "${percent}% hoàn thành";
 
-  static String m462(name, date) =>
+  static String m465(name, date) =>
       "${name} được tính vắng có phép buổi ${date}.";
 
-  static String m463(info) => "Chứng chỉ: ${info}";
+  static String m466(info) => "Chứng chỉ: ${info}";
 
-  static String m464(reason) => "Lý do: ${reason}";
+  static String m467(reason) => "Lý do: ${reason}";
 
-  static String m465(count, max) => "Đã nộp lại ${count}/${max} lần";
+  static String m468(count, max) => "Đã nộp lại ${count}/${max} lần";
 
-  static String m466(n) => "${n} năm";
+  static String m469(n) => "${n} năm";
 
-  static String m467(date) => "Hạn nộp ${date}";
+  static String m470(date) => "Hạn nộp ${date}";
 
-  static String m468(languages) => "Ngôn ngữ: ${languages}";
+  static String m471(languages) => "Ngôn ngữ: ${languages}";
 
-  static String m469(percent, days) =>
+  static String m472(percent, days) =>
       "Trừ ${percent}%/ngày · tối đa ${days} ngày";
 
-  static String m470(percent) => "Cho phép · trừ ${percent}%/ngày";
+  static String m473(percent) => "Cho phép · trừ ${percent}%/ngày";
 
-  static String m471(count) => "Xem bài nộp (${count})";
+  static String m474(count) => "Xem bài nộp (${count})";
 
-  static String m472(date) => "hạn ${date}";
+  static String m475(date) => "hạn ${date}";
 
-  static String m473(count) => "Tất cả ${count}";
+  static String m476(count) => "Tất cả ${count}";
 
-  static String m474(count) => "Đã đặt ${count} học sinh: Có mặt";
+  static String m477(count) => "Đã đặt ${count} học sinh: Có mặt";
 
-  static String m475(count) => "${count} vắng";
+  static String m478(count) => "${count} vắng";
 
-  static String m476(count) => "${count} phép";
+  static String m479(count) => "${count} phép";
 
-  static String m477(count) => "${count} muộn";
+  static String m480(count) => "${count} muộn";
 
-  static String m478(count) => "${count} có mặt";
+  static String m481(count) => "${count} có mặt";
 
-  static String m479(count) => "Ngoại lệ ${count}";
+  static String m482(count) => "Ngoại lệ ${count}";
 
-  static String m480(time) => "Chưa đến giờ điểm danh · buổi bắt đầu ${time}";
+  static String m483(time) => "Chưa đến giờ điểm danh · buổi bắt đầu ${time}";
 
-  static String m481(count) => "Còn ${count} học sinh chưa điểm";
+  static String m484(count) => "Còn ${count} học sinh chưa điểm";
 
-  static String m482(name, status) => "${name}: ${status}. Chạm để đổi";
+  static String m485(name, status) => "${name}: ${status}. Chạm để đổi";
 
-  static String m483(count) =>
+  static String m486(count) =>
       "Áp dụng cho cả ${count} học sinh. Chỉ ghi khi bạn bấm Lưu.";
 
-  static String m484(name) => "\"${name}\" sẽ bị gỡ khỏi bài học.";
+  static String m487(name) => "\"${name}\" sẽ bị gỡ khỏi bài học.";
 
-  static String m485(count) => "Tài liệu (${count})";
+  static String m488(count) => "Tài liệu (${count})";
 
-  static String m486(name) => "Ghi chú · ${name}";
+  static String m489(name) => "Ghi chú · ${name}";
 
-  static String m487(error) =>
+  static String m490(error) =>
       "Chưa xác nhận lưu được. Bản sửa vẫn được giữ.\n${error}";
 
-  static String m488(students, marked) =>
+  static String m491(students, marked) =>
       "${students} học viên · ${marked} đã có trạng thái";
 
-  static String m489(count) => "${count} chờ duyệt";
+  static String m492(count) => "${count} chờ duyệt";
 
-  static String m490(date) => "Hạn ${date}";
+  static String m493(date) => "Hạn ${date}";
 
-  static String m491(count) => "Vắng ${count}";
+  static String m494(count) => "Vắng ${count}";
 
-  static String m492(count) => "${count} vắng";
+  static String m495(count) => "${count} vắng";
 
-  static String m493(count) => "Cần chú ý ${count}";
+  static String m496(count) => "Cần chú ý ${count}";
 
-  static String m494(count) => "Có phép ${count}";
+  static String m497(count) => "Có phép ${count}";
 
-  static String m495(count) => "${count} phép";
+  static String m498(count) => "${count} phép";
 
-  static String m496(count) => "Muộn ${count}";
+  static String m499(count) => "Muộn ${count}";
 
-  static String m497(count) => "${count} muộn";
+  static String m500(count) => "${count} muộn";
 
-  static String m498(count) => "Thiếu ${count}";
+  static String m501(count) => "Thiếu ${count}";
 
-  static String m499(present, total) => "${present}/${total} có mặt";
+  static String m502(present, total) => "${present}/${total} có mặt";
 
-  static String m500(absent, total) => "vắng ${absent}/${total} buổi";
+  static String m503(absent, total) => "vắng ${absent}/${total} buổi";
 
-  static String m501(name) => "Chuyên cần · ${name}";
+  static String m504(name) => "Chuyên cần · ${name}";
 
-  static String m502(count) => "${count} học viên";
+  static String m505(count) => "${count} học viên";
 
-  static String m503(date) => "Ngày ghi danh: ${date}";
+  static String m506(date) => "Ngày ghi danh: ${date}";
 
-  static String m504(status) => "Trạng thái ghi danh: ${status}";
+  static String m507(status) => "Trạng thái ghi danh: ${status}";
 
-  static String m505(count) => "${count} cột";
+  static String m508(count) => "${count} cột";
 
-  static String m506(date) => "vào lớp ${date}";
+  static String m509(date) => "vào lớp ${date}";
 
-  static String m507(month) => "Th${month}";
+  static String m510(month) => "Th${month}";
 
-  static String m508(time) => "Mở lúc ${time}";
+  static String m511(time) => "Mở lúc ${time}";
 
-  static String m509(count) => "${count} đơn";
+  static String m512(count) => "${count} đơn";
 
-  static String m510(name) => "Xoá ${name} khỏi lớp?";
+  static String m513(name) => "Xoá ${name} khỏi lớp?";
 
-  static String m511(className, number) => "${className} · Buổi ${number}";
+  static String m514(className, number) => "${className} · Buổi ${number}";
 
-  static String m512(number) => "Buổi ${number}";
+  static String m515(number) => "Buổi ${number}";
 
-  static String m513(date) => "Tham gia ${date}";
+  static String m516(date) => "Tham gia ${date}";
 
-  static String m514(count) => "${count} học sinh";
+  static String m517(count) => "${count} học sinh";
 
-  static String m515(role) => "${role} · bạn";
+  static String m518(role) => "${role} · bạn";
 
-  static String m516(workplace) =>
+  static String m519(workplace) =>
       "Bạn chưa có lớp có quyền truy cập tại ${workplace}.";
 
-  static String m517(workplace) =>
+  static String m520(workplace) =>
       "Bạn chưa có lớp được phân công tại ${workplace}.";
 
-  static String m518(name) => "Phụ huynh · ${name}";
+  static String m521(name) => "Phụ huynh · ${name}";
 
-  static String m519(type) => "Thêm ${type}";
+  static String m522(type) => "Thêm ${type}";
 
-  static String m520(type) => "Sửa ${type}";
+  static String m523(type) => "Sửa ${type}";
 
-  static String m521(time) => "Kết thúc: ${time}";
+  static String m524(time) => "Kết thúc: ${time}";
 
-  static String m522(questions, minutes) =>
+  static String m525(questions, minutes) =>
       "${questions} câu · ${minutes} phút";
 
-  static String m523(title, count) => "${title} (${count} câu)";
+  static String m526(title, count) => "${title} (${count} câu)";
 
-  static String m524(reason) => "Lý do cần sửa: ${reason}";
+  static String m527(reason) => "Lý do cần sửa: ${reason}";
 
-  static String m525(score) => "${score} điểm";
+  static String m528(score) => "${score} điểm";
 
-  static String m526(time) => "Bắt đầu: ${time}";
+  static String m529(time) => "Bắt đầu: ${time}";
 
-  static String m527(status, count) => "${status} · ${count} thí sinh";
+  static String m530(status, count) => "${status} · ${count} thí sinh";
 
-  static String m528(lessons) => "Các bài chưa có nội dung:\n${lessons}";
+  static String m531(lessons) => "Các bài chưa có nội dung:\n${lessons}";
 
-  static String m529(count) => "${count} bài học";
+  static String m532(count) => "${count} bài học";
 
-  static String m530(count) => "${count} học viên";
+  static String m533(count) => "${count} học viên";
 
-  static String m531(page, total) => "Trang ${page} · ${total} khóa";
+  static String m534(page, total) => "Trang ${page} · ${total} khóa";
 
-  static String m532(count) => "${count} khóa học · Cá nhân";
+  static String m535(count) => "${count} khóa học · Cá nhân";
 
-  static String m533(error) => "Không xóa được: ${error}";
+  static String m536(error) => "Không xóa được: ${error}";
 
-  static String m534(author, count) => "${author} · ${count} trả lời";
+  static String m537(author, count) => "${author} · ${count} trả lời";
 
-  static String m535(place) => "Giáo viên · ${place}";
+  static String m538(place) => "Giáo viên · ${place}";
 
-  static String m536(amount) => "Tối thiểu rút ${amount}";
+  static String m539(amount) => "Tối thiểu rút ${amount}";
 
-  static String m537(amount) => "Mức rút tối thiểu: ${amount}";
+  static String m540(amount) => "Mức rút tối thiểu: ${amount}";
 
-  static String m538(date) => "Gửi ${date}";
+  static String m541(date) => "Gửi ${date}";
 
-  static String m539(amount) => "Rút ${amount}";
+  static String m542(amount) => "Rút ${amount}";
 
-  static String m540(page, total) => "Trang ${page} · ${total} học viên";
+  static String m543(page, total) => "Trang ${page} · ${total} học viên";
 
-  static String m541(progress, date) =>
+  static String m544(progress, date) =>
       "Tiến độ ${progress}%\nĐăng ký: ${date}";
 
   static String m9(field) =>
       "Trường \"${field}\" chưa hợp lệ. Vui lòng kiểm tra rồi thử lại.";
 
-  static String m542(count) => "Đã báo ${count} phụ huynh";
+  static String m545(count) => "Đã báo ${count} phụ huynh";
 
-  static String m543(score) => "${score} điểm";
+  static String m546(score) => "${score} điểm";
 
-  static String m544(count) => "Xem tất cả ${count}";
+  static String m547(count) => "Xem tất cả ${count}";
 
-  static String m545(index) => "Xóa testcase ${index}";
+  static String m548(index) => "Xóa testcase ${index}";
 
-  static String m546(languages, seconds, memory) =>
+  static String m549(languages, seconds, memory) =>
       "${languages} · ${seconds} giây/testcase · ${memory} MB";
 
   static String m10(min, max) => "Nhập số nguyên từ ${min} đến ${max} MB";
 
-  static String m547(index, visibility) => "Testcase ${index} · ${visibility}";
+  static String m550(index, visibility) => "Testcase ${index} · ${visibility}";
 
   static String m11(min, max) => "Nhập số nguyên từ ${min} đến ${max} giây";
 
-  static String m548(field) => "${field} không hợp lệ.";
+  static String m551(field) => "${field} không hợp lệ.";
 
-  static String m549(date) => "Đã chốt: ${date}";
+  static String m552(date) => "Đã chốt: ${date}";
 
-  static String m550(rank) => "Hạng ${rank}";
+  static String m553(rank) => "Hạng ${rank}";
 
-  static String m551(field) => "Vui lòng nhập ${field}";
+  static String m554(field) => "Vui lòng nhập ${field}";
 
-  static String m552(name) => "Thao tác cột ${name}";
+  static String m555(name) => "Thao tác cột ${name}";
 
-  static String m553(name) =>
+  static String m556(name) =>
       "Xóa cấu hình cột “${name}”? Điểm đã lưu của học viên vẫn được giữ. Thao tác này không xóa các điểm hoặc tính lại tổng kết.";
 
-  static String m554(name, max, weight) =>
+  static String m557(name, max, weight) =>
       "${name} · /${max} · trọng số ${weight}";
 
-  static String m555(type, weight) => "${type} · hệ số ${weight}";
+  static String m558(type, weight) => "${type} · hệ số ${weight}";
 
-  static String m556(max, weight) => "Thang điểm ${max} · Trọng số ${weight}";
+  static String m559(max, weight) => "Thang điểm ${max} · Trọng số ${weight}";
 
-  static String m557(count) => "${count} cột chưa nhập đủ điểm.";
+  static String m560(count) => "${count} cột chưa nhập đủ điểm.";
 
-  static String m558(name, max) => "${name} · tối đa ${max}";
+  static String m561(name, max) => "${name} · tối đa ${max}";
 
-  static String m559(feedback, weight, gradedBy, gradedAt) =>
+  static String m562(feedback, weight, gradedBy, gradedAt) =>
       "${feedback}\nTrọng số ${weight} · ${gradedBy} · ${gradedAt}";
 
-  static String m560(time) => "${time} · không sửa được";
+  static String m563(time) => "${time} · không sửa được";
 
-  static String m561(max) => "Tối đa ${max}";
+  static String m564(max) => "Tối đa ${max}";
 
-  static String m562(count) => "Lưu điểm (${count} lỗi)";
+  static String m565(count) => "Lưu điểm (${count} lỗi)";
 
-  static String m563(count) => "Lưu ${count} điểm mới";
+  static String m566(count) => "Lưu ${count} điểm mới";
 
-  static String m564(count) => "${count} điểm đã lưu";
+  static String m567(count) => "${count} điểm đã lưu";
 
-  static String m565(id, error) => "Học viên ${id}: ${error}";
+  static String m568(id, error) => "Học viên ${id}: ${error}";
 
-  static String m566(types) => "Loại hợp lệ: ${types}";
+  static String m569(types) => "Loại hợp lệ: ${types}";
 
-  static String m567(weight) => "hệ số ${weight}";
+  static String m570(weight) => "hệ số ${weight}";
 
-  static String m568(count) => "${count} đơn xin vắng";
+  static String m571(count) => "${count} đơn xin vắng";
 
-  static String m569(name) => "Điểm danh ${name}";
+  static String m572(name) => "Điểm danh ${name}";
 
-  static String m570(count) => "${count} đã hoàn thành";
+  static String m573(count) => "${count} đã hoàn thành";
 
-  static String m571(name) => "Chào ${name}";
+  static String m574(name) => "Chào ${name}";
 
-  static String m572(count) => "${count} buổi dạy";
+  static String m575(count) => "${count} buổi dạy";
 
-  static String m573(time) => "Buổi ${time} đã xong";
+  static String m576(time) => "Buổi ${time} đã xong";
 
-  static String m574(month) => "Th${month}";
+  static String m577(month) => "Th${month}";
 
   static String m12(note) => "Phản hồi: ${note}";
 
-  static String m575(reason, name) => "${reason} · dạy thay: ${name}";
+  static String m578(reason, name) => "${reason} · dạy thay: ${name}";
 
-  static String m576(minutes) => "${minutes} phút";
+  static String m579(minutes) => "${minutes} phút";
 
-  static String m577(error) =>
+  static String m580(error) =>
       "Không bật được thiết bị. Kiểm tra quyền camera/micro. ${error}";
 
-  static String m578(name) => "Live · ${name}";
+  static String m581(name) => "Live · ${name}";
 
-  static String m579(time) => "Đang ghi hình · ${time}";
+  static String m582(time) => "Đang ghi hình · ${time}";
 
-  static String m580(name) => "\"${name}\" sẽ bị gỡ khỏi buổi học.";
+  static String m583(name) => "\"${name}\" sẽ bị gỡ khỏi buổi học.";
 
-  static String m581(n) => "Phần ${n}";
+  static String m584(n) => "Phần ${n}";
 
-  static String m582(time) => "Lịch hẹn: ${time}";
+  static String m585(time) => "Lịch hẹn: ${time}";
 
-  static String m583(name) =>
+  static String m586(name) =>
       "Xóa “${name}” cùng toàn bộ nội dung bên trong. Thao tác không thể hoàn tác.";
 
-  static String m584(name) =>
+  static String m587(name) =>
       "Xóa “${name}” cùng toàn bộ bài học và nội dung bên trong. Thao tác không thể hoàn tác.";
 
-  static String m585(sections, lessons) =>
+  static String m588(sections, lessons) =>
       "${sections} chương · ${lessons} bài học";
 
-  static String m586(page) => "Trang ${page}";
+  static String m589(page) => "Trang ${page}";
 
-  static String m587(page) => "Trang ${page}";
+  static String m590(page) => "Trang ${page}";
 
-  static String m588(page, total) => "Trang ${page} / ${total}";
+  static String m591(page, total) => "Trang ${page} / ${total}";
 
-  static String m589(rating, count) => "${rating} ★ · ${count} học viên";
+  static String m592(rating, count) => "${rating} ★ · ${count} học viên";
 
-  static String m590(n) => "${n} năm kinh nghiệm";
+  static String m593(n) => "${n} năm kinh nghiệm";
 
-  static String m591(index) => "Đáp án ${index}";
+  static String m594(index) => "Đáp án ${index}";
 
-  static String m592(index) => "Xóa đáp án ${index}";
+  static String m595(index) => "Xóa đáp án ${index}";
 
-  static String m593(text) => "Giải thích: ${text}";
+  static String m596(text) => "Giải thích: ${text}";
 
-  static String m594(points, type) => "${points} điểm · ${type}";
+  static String m597(points, type) => "${points} điểm · ${type}";
 
-  static String m595(pass, attempts) =>
+  static String m598(pass, attempts) =>
       "Đạt: ${pass}% · Tối đa ${attempts} lượt";
 
-  static String m596(minutes) => "Trước ${minutes} phút";
+  static String m599(minutes) => "Trước ${minutes} phút";
 
-  static String m597(count) => "${count} câu hỏi";
+  static String m600(count) => "${count} câu hỏi";
 
-  static String m598(reason) => "Lý do từ chối: ${reason}";
+  static String m601(reason) => "Lý do từ chối: ${reason}";
 
-  static String m599(message) => "${message} · Thử lại";
+  static String m602(message) => "${message} · Thử lại";
 
-  static String m600(error) => "Chưa lưu được. ${error}";
+  static String m603(error) => "Chưa lưu được. ${error}";
 
-  static String m601(room) => "Phòng ${room}";
+  static String m604(room) => "Phòng ${room}";
 
-  static String m602(n) => "Buổi ${n}";
+  static String m605(n) => "Buổi ${n}";
 
-  static String m603(count, date) => "${count} buổi dạy · ${date}";
+  static String m606(count, date) => "${count} buổi dạy · ${date}";
 
-  static String m604(error) => "Chưa lưu được. ${error}";
+  static String m607(error) => "Chưa lưu được. ${error}";
 
-  static String m605(count) => "${count} buổi";
+  static String m608(count) => "${count} buổi";
 
-  static String m606(max) => "Điểm phải từ 0 đến ${max}.";
+  static String m609(max) => "Điểm phải từ 0 đến ${max}.";
 
-  static String m607(reason) => "Lý do hủy: ${reason}";
+  static String m610(reason) => "Lý do hủy: ${reason}";
 
-  static String m608(room) => "Phòng: ${room}";
+  static String m611(room) => "Phòng: ${room}";
 
-  static String m609(error) => "Chưa cập nhật được: ${error}";
+  static String m612(error) => "Chưa cập nhật được: ${error}";
 
-  static String m610(pct) => "${pct}% đúng lần đầu";
+  static String m613(pct) => "${pct}% đúng lần đầu";
 
-  static String m611(n) => "${n} lượt trả lời";
+  static String m614(n) => "${n} lượt trả lời";
 
-  static String m612(n) => "Câu ${n}";
+  static String m615(n) => "Câu ${n}";
 
-  static String m613(pct) => "${pct}% sai";
+  static String m616(pct) => "${pct}% sai";
 
-  static String m614(count) => "lần ${count}";
+  static String m617(count) => "lần ${count}";
 
   static String m13(count) => "${count} lần nộp";
 
   static String m14(score) => "cao nhất ${score}";
 
-  static String m615(verdict, score, time, memory) =>
+  static String m618(verdict, score, time, memory) =>
       "Kết quả: ${verdict}\nĐiểm: ${score}\nThời gian: ${time} · Bộ nhớ: ${memory}";
 
-  static String m616(count, date, language) =>
+  static String m619(count, date, language) =>
       "Lần ${count} · ${date} · ${language}";
 
   static String m15(count) =>
@@ -1297,72 +1304,72 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m16(submitted, total) =>
       "Mỗi dòng là một học sinh, hiện lần nộp mới nhất. ${submitted}/${total} học sinh đã nộp.";
 
-  static String m617(language, passed, total, createdAt) =>
+  static String m620(language, passed, total, createdAt) =>
       "${language} · ${passed}/${total} testcase\n${createdAt}";
 
-  static String m618(count) => "Đã chọn ${count} tag";
+  static String m621(count) => "Đã chọn ${count} tag";
 
-  static String m619(input, output) => "Input: ${input}\nOutput: ${output}";
+  static String m622(input, output) => "Input: ${input}\nOutput: ${output}";
 
-  static String m620(number) => "Testcase ${number}";
+  static String m623(number) => "Testcase ${number}";
 
-  static String m621(percent) => "${percent}% đã tải";
+  static String m624(percent) => "${percent}% đã tải";
 
   static String m17(percent) => "Tải dở ${percent}%";
 
-  static String m622(amount) => "Huỷ yêu cầu rút ${amount}?";
+  static String m625(amount) => "Huỷ yêu cầu rút ${amount}?";
 
-  static String m623(error) => "Không huỷ được: ${error}";
+  static String m626(error) => "Không huỷ được: ${error}";
 
-  static String m624(digits) => "Số tài khoản: ••••${digits}";
+  static String m627(digits) => "Số tài khoản: ••••${digits}";
 
-  static String m625(value) => "Số tiền: ${value}";
+  static String m628(value) => "Số tiền: ${value}";
 
-  static String m626(value) => "Ngân hàng: ${value}";
+  static String m629(value) => "Ngân hàng: ${value}";
 
-  static String m627(value) => "Người mua: ${value}";
+  static String m630(value) => "Người mua: ${value}";
 
-  static String m628(value) => "Khóa học: ${value}";
+  static String m631(value) => "Khóa học: ${value}";
 
-  static String m629(value) => "Chủ tài khoản: ${value}";
+  static String m632(value) => "Chủ tài khoản: ${value}";
 
-  static String m630(value) => "Đơn hàng: ${value}";
+  static String m633(value) => "Đơn hàng: ${value}";
 
-  static String m631(value) => "Lý do từ chối: ${value}";
+  static String m634(value) => "Lý do từ chối: ${value}";
 
-  static String m632(value) => "Trạng thái: ${value}";
+  static String m635(value) => "Trạng thái: ${value}";
 
-  static String m633(value) => "Thời gian: ${value}";
+  static String m636(value) => "Thời gian: ${value}";
 
-  static String m634(value) => "Mã chuyển khoản: ${value}";
+  static String m637(value) => "Mã chuyển khoản: ${value}";
 
-  static String m635(amount) => "trả phí ${amount}";
+  static String m638(amount) => "trả phí ${amount}";
 
-  static String m636(amount) => "phí ${amount}";
+  static String m639(amount) => "phí ${amount}";
 
-  static String m637(order, date) => "Đơn ${order} · ${date}";
+  static String m640(order, date) => "Đơn ${order} · ${date}";
 
-  static String m638(count) => "Đơn chờ (${count})";
+  static String m641(count) => "Đơn chờ (${count})";
 
-  static String m639(bank) => "Rút về ${bank}";
+  static String m642(bank) => "Rút về ${bank}";
 
-  static String m640(number) => "Thứ ${number}";
+  static String m643(number) => "Thứ ${number}";
 
-  static String m641(amount, bank, account, holder) =>
+  static String m644(amount, bank, account, holder) =>
       "Rút ${amount} về ${bank} · ${account}\nChủ tài khoản: ${holder}?";
 
-  static String m642(error) => "Chưa chuyển được nơi làm việc. ${error}";
+  static String m645(error) => "Chưa chuyển được nơi làm việc. ${error}";
 
-  static String m643(label) => "Nơi làm việc · ${label}";
+  static String m646(label) => "Nơi làm việc · ${label}";
 
-  static String m644(provider) => "Hủy liên kết ${provider}";
+  static String m647(provider) => "Hủy liên kết ${provider}";
 
-  static String m645(provider) =>
+  static String m648(provider) =>
       "Bạn sẽ không thể đăng nhập bằng ${provider} sau khi hủy liên kết. Bạn có chắc chắn?";
 
-  static String m646(provider) => "Đã hủy liên kết ${provider}";
+  static String m649(provider) => "Đã hủy liên kết ${provider}";
 
-  static String m647(version) => "Phiên bản ${version}";
+  static String m650(version) => "Phiên bản ${version}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -4484,6 +4491,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCodeErrRateLimited": MessageLookupByLibrary.simpleMessage(
       "Thao tác quá nhanh, chờ một lát.",
     ),
+    "studentCodeErrRateLimitedWait": m215,
     "studentCodeErrSession": MessageLookupByLibrary.simpleMessage(
       "Phiên đăng nhập hết hạn.",
     ),
@@ -4500,14 +4508,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCodeHistoryEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa nộp lần nào",
     ),
-    "studentCodeHistoryItemTitle": m215,
-    "studentCodeHistoryLate": m216,
-    "studentCodeHistoryTests": m217,
+    "studentCodeHistoryItemTitle": m216,
+    "studentCodeHistoryLate": m217,
+    "studentCodeHistoryTests": m218,
     "studentCodeHistoryTitle": MessageLookupByLibrary.simpleMessage(
       "Lịch sử nộp",
     ),
     "studentCodeInput": MessageLookupByLibrary.simpleMessage("Input"),
-    "studentCodeInsertKey": m218,
+    "studentCodeInsertKey": m219,
     "studentCodeJudgeUnavailableNote": MessageLookupByLibrary.simpleMessage(
       "Máy chấm lỗi, bài chưa được tính. Nộp lại sau.",
     ),
@@ -4519,10 +4527,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Chưa có kết quả. Xem lại trong lịch sử nộp sau ít phút.",
     ),
     "studentCodeLanguage": MessageLookupByLibrary.simpleMessage("Ngôn ngữ"),
+    "studentCodeLanguageUnavailable": m220,
     "studentCodeLastResult": MessageLookupByLibrary.simpleMessage(
       "Xem lần nộp gần nhất",
     ),
-    "studentCodeLatePenalty": m219,
+    "studentCodeLatePenalty": m221,
     "studentCodeLeaveExit": MessageLookupByLibrary.simpleMessage("Thoát"),
     "studentCodeLeaveMessage": MessageLookupByLibrary.simpleMessage(
       "Code được lưu trên máy này, chưa được chấm.",
@@ -4537,12 +4546,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCodeLessonPassed": MessageLookupByLibrary.simpleMessage(
       "Đạt yêu cầu",
     ),
-    "studentCodeLimits": m220,
+    "studentCodeLimits": m222,
     "studentCodeLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được đề bài",
     ),
     "studentCodeMemory": MessageLookupByLibrary.simpleMessage("Bộ nhớ"),
-    "studentCodeMs": m221,
+    "studentCodeMs": m223,
     "studentCodeNoLanguage": MessageLookupByLibrary.simpleMessage(
       "Bài này không có ngôn ngữ chấm tự động.",
     ),
@@ -4560,9 +4569,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "(không có output)",
     ),
     "studentCodeOutputExpand": MessageLookupByLibrary.simpleMessage("Mở rộng"),
-    "studentCodePoints": m222,
+    "studentCodePoints": m224,
     "studentCodeQuickKeys": MessageLookupByLibrary.simpleMessage("Ký tự nhanh"),
-    "studentCodeResultSubtitle": m223,
+    "studentCodeReplaceConfirm": MessageLookupByLibrary.simpleMessage("Thay"),
+    "studentCodeReplaceMessage": MessageLookupByLibrary.simpleMessage(
+      "Code trong editor sẽ được thay bằng code của lần nộp này.",
+    ),
+    "studentCodeReplaceTitle": MessageLookupByLibrary.simpleMessage(
+      "Thay code đang làm?",
+    ),
+    "studentCodeResultSubtitle": m225,
     "studentCodeResultTitle": MessageLookupByLibrary.simpleMessage(
       "Kết quả nộp",
     ),
@@ -4579,8 +4595,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCodeRoomFinishConfirm": MessageLookupByLibrary.simpleMessage(
       "Kết thúc",
     ),
-    "studentCodeRoomFinishMessage": m224,
-    "studentCodeRoomFinishMessageAll": m225,
+    "studentCodeRoomFinishMessage": m226,
+    "studentCodeRoomFinishMessageAll": m227,
     "studentCodeRoomFinishTitle": MessageLookupByLibrary.simpleMessage(
       "Kết thúc bài thi?",
     ),
@@ -4597,7 +4613,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCodeRoomProblemList": MessageLookupByLibrary.simpleMessage(
       "Đề thi",
     ),
-    "studentCodeRoomProblemMeta": m226,
+    "studentCodeRoomProblemMeta": m228,
     "studentCodeRoomProblems": MessageLookupByLibrary.simpleMessage("Đề"),
     "studentCodeRoomRule1": MessageLookupByLibrary.simpleMessage(
       "Đồng hồ chạy từ lúc bấm Bắt đầu, không tạm dừng.",
@@ -4623,8 +4639,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCodeRunCustom": MessageLookupByLibrary.simpleMessage("Chạy"),
     "studentCodeRunSamples": MessageLookupByLibrary.simpleMessage("Chạy thử"),
     "studentCodeRunning": MessageLookupByLibrary.simpleMessage("Đang chạy"),
-    "studentCodeSampleLabel": m227,
-    "studentCodeSampleSummary": m228,
+    "studentCodeSampleLabel": m229,
+    "studentCodeSampleSummary": m230,
     "studentCodeStartWork": MessageLookupByLibrary.simpleMessage("Làm bài"),
     "studentCodeStatPassed": MessageLookupByLibrary.simpleMessage("Test đạt"),
     "studentCodeStatScore": MessageLookupByLibrary.simpleMessage("Điểm"),
@@ -4642,7 +4658,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCodeTestPassed": MessageLookupByLibrary.simpleMessage("Đạt"),
     "studentCodeTestRuntime": MessageLookupByLibrary.simpleMessage("Lỗi chạy"),
     "studentCodeTestTimeout": MessageLookupByLibrary.simpleMessage("Quá giờ"),
-    "studentCodeTestTitle": m229,
+    "studentCodeTestTitle": m231,
     "studentCodeTestcases": MessageLookupByLibrary.simpleMessage("Testcase"),
     "studentCodeTime": MessageLookupByLibrary.simpleMessage("Thời gian"),
     "studentCodeVerdictAccepted": MessageLookupByLibrary.simpleMessage(
@@ -4681,12 +4697,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCoinBalanceLabel": MessageLookupByLibrary.simpleMessage(
       "Số dư hiện tại",
     ),
-    "studentCoinBonus": m230,
+    "studentCoinBonus": m232,
     "studentCoinBuyHistory": MessageLookupByLibrary.simpleMessage(
       "Lịch sử mua xu",
     ),
     "studentCoinBuyTitle": MessageLookupByLibrary.simpleMessage("Mua xu"),
-    "studentCoinDiscount": m231,
+    "studentCoinDiscount": m233,
     "studentCoinFeatured": MessageLookupByLibrary.simpleMessage("Phổ biến"),
     "studentCoinGiftAmount": MessageLookupByLibrary.simpleMessage("Số xu"),
     "studentCoinGiftChange": MessageLookupByLibrary.simpleMessage("Đổi"),
@@ -4694,9 +4710,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCoinGiftConfirmText": MessageLookupByLibrary.simpleMessage(
       "Không hoàn lại được sau khi tặng.",
     ),
-    "studentCoinGiftConfirmTitle": m232,
-    "studentCoinGiftDoneText": m233,
-    "studentCoinGiftDoneTitle": m234,
+    "studentCoinGiftConfirmTitle": m234,
+    "studentCoinGiftDoneText": m235,
+    "studentCoinGiftDoneTitle": m236,
     "studentCoinGiftFailed": MessageLookupByLibrary.simpleMessage(
       "Chưa tặng được xu",
     ),
@@ -4707,7 +4723,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCoinGiftFriendsFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được danh sách bạn bè",
     ),
-    "studentCoinGiftInsufficient": m235,
+    "studentCoinGiftInsufficient": m237,
     "studentCoinGiftMessage": MessageLookupByLibrary.simpleMessage("Lời nhắn"),
     "studentCoinGiftNewBalance": MessageLookupByLibrary.simpleMessage(
       "Số dư mới",
@@ -4718,16 +4734,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCoinGiftReceiver": MessageLookupByLibrary.simpleMessage(
       "Người nhận",
     ),
-    "studentCoinGiftRemaining": m236,
-    "studentCoinGiftSubmit": m237,
+    "studentCoinGiftRemaining": m238,
+    "studentCoinGiftSubmit": m239,
     "studentCoinGiftTitle": MessageLookupByLibrary.simpleMessage("Tặng xu"),
+    "studentCoinGiftUncertain": MessageLookupByLibrary.simpleMessage(
+      "Không chắc đã tặng, kiểm tra số dư trước khi gửi lại.",
+    ),
     "studentCoinHistoryEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa mua xu lần nào",
     ),
     "studentCoinHistoryFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được lịch sử mua xu",
     ),
-    "studentCoinHistoryTotal": m238,
+    "studentCoinHistoryTotal": m240,
     "studentCoinPackagesEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có gói xu",
     ),
@@ -4742,10 +4761,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCoinStatusCredited": MessageLookupByLibrary.simpleMessage(
       "Đã cộng",
     ),
-    "studentCoinsBalance": m239,
+    "studentCoinsBalance": m241,
     "studentCoinsCancel": MessageLookupByLibrary.simpleMessage("Huỷ"),
-    "studentCoinsConfirm": m240,
-    "studentCoinsCost": m241,
+    "studentCoinsConfirm": m242,
+    "studentCoinsCost": m243,
     "studentCoinsEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có giao dịch",
     ),
@@ -4778,29 +4797,29 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCoinsUnavailable": MessageLookupByLibrary.simpleMessage(
       "Quà hiện chưa đổi được",
     ),
-    "studentContestAgendaToday": m242,
+    "studentContestAgendaToday": m244,
     "studentContestAlreadySubmittedBody": MessageLookupByLibrary.simpleMessage(
       "Mỗi thí sinh chỉ nộp một lần.",
     ),
     "studentContestAnswerPlaceholder": MessageLookupByLibrary.simpleMessage(
       "Nhập câu trả lời…",
     ),
-    "studentContestAnswered": m243,
-    "studentContestAnswersAt": m244,
+    "studentContestAnswered": m245,
+    "studentContestAnswersAt": m246,
     "studentContestAnswersPending": MessageLookupByLibrary.simpleMessage(
       "Đáp án công bố sau khi cuộc thi kết thúc.",
     ),
     "studentContestAutoSubmittedTitle": MessageLookupByLibrary.simpleMessage(
       "Hết giờ, hệ thống đã tự nộp bài",
     ),
-    "studentContestAwardCertificate": m245,
+    "studentContestAwardCertificate": m247,
     "studentContestAwardPending": MessageLookupByLibrary.simpleMessage(
       "Hạng và giải thưởng có sau khi chốt kết quả.",
     ),
     "studentContestAwardTitle": MessageLookupByLibrary.simpleMessage(
       "Giải thưởng của bạn",
     ),
-    "studentContestAwardVoucherCode": m246,
+    "studentContestAwardVoucherCode": m248,
     "studentContestBackToContest": MessageLookupByLibrary.simpleMessage(
       "Về trang cuộc thi",
     ),
@@ -4828,16 +4847,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestCertificateAwarded": MessageLookupByLibrary.simpleMessage(
       "được trao chứng nhận tại cuộc thi",
     ),
-    "studentContestCertificateIssued": m247,
+    "studentContestCertificateIssued": m249,
     "studentContestCertificateLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được chứng nhận",
     ),
-    "studentContestCertificateMin": m248,
+    "studentContestCertificateMin": m250,
     "studentContestCertificateNone": MessageLookupByLibrary.simpleMessage(
       "Bạn không có chứng nhận cho cuộc thi này.",
     ),
-    "studentContestCertificateNumber": m249,
-    "studentContestCertificateRank": m250,
+    "studentContestCertificateNumber": m251,
+    "studentContestCertificateRank": m252,
     "studentContestCertificateTitle": MessageLookupByLibrary.simpleMessage(
       "Chứng nhận cuộc thi",
     ),
@@ -4847,12 +4866,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestContinue": MessageLookupByLibrary.simpleMessage(
       "Tiếp tục làm bài",
     ),
-    "studentContestCourse": m251,
+    "studentContestCourse": m253,
     "studentContestDescription": MessageLookupByLibrary.simpleMessage("Mô tả"),
     "studentContestDetailTitle": MessageLookupByLibrary.simpleMessage(
       "Cuộc thi",
     ),
-    "studentContestDuration": m252,
+    "studentContestDuration": m254,
     "studentContestEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có cuộc thi nào",
     ),
@@ -4862,7 +4881,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestEmptyMine": MessageLookupByLibrary.simpleMessage(
       "Bạn chưa đăng ký cuộc thi nào",
     ),
-    "studentContestEndsAt": m253,
+    "studentContestEndsAt": m255,
     "studentContestEnter": MessageLookupByLibrary.simpleMessage("Vào thi"),
     "studentContestErrorAlreadySubmitted": MessageLookupByLibrary.simpleMessage(
       "Bạn đã nộp bài.",
@@ -4903,7 +4922,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestJoin": MessageLookupByLibrary.simpleMessage(
       "Đăng ký tham gia",
     ),
-    "studentContestJoinFailed": m254,
+    "studentContestJoinFailed": m256,
     "studentContestKeepWorking": MessageLookupByLibrary.simpleMessage(
       "Làm tiếp",
     ),
@@ -4922,7 +4941,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestLeaderboardLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được bảng xếp hạng",
     ),
-    "studentContestLeaderboardOpenProfile": m255,
+    "studentContestLeaderboardOpenProfile": m257,
     "studentContestLeaderboardTitle": MessageLookupByLibrary.simpleMessage(
       "Bảng xếp hạng",
     ),
@@ -4950,8 +4969,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Không tìm thấy cuộc thi.",
     ),
     "studentContestNowMarker": MessageLookupByLibrary.simpleMessage("BÂY GIỜ"),
-    "studentContestParticipants": m256,
-    "studentContestParticipantsMax": m257,
+    "studentContestParticipants": m258,
+    "studentContestParticipantsMax": m259,
     "studentContestPhaseActive": MessageLookupByLibrary.simpleMessage(
       "Đang diễn ra",
     ),
@@ -4967,19 +4986,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestPhaseUpcoming": MessageLookupByLibrary.simpleMessage(
       "Sắp diễn ra",
     ),
-    "studentContestPoints": m258,
+    "studentContestPoints": m260,
     "studentContestPreparing": MessageLookupByLibrary.simpleMessage(
       "Đang chuẩn bị đề thi…",
     ),
     "studentContestPrizeCertificate": MessageLookupByLibrary.simpleMessage(
       "Chứng nhận",
     ),
-    "studentContestPrizeRank": m259,
-    "studentContestPrizeRankRange": m260,
-    "studentContestPrizeVoucher": m261,
+    "studentContestPrizeRank": m261,
+    "studentContestPrizeRankRange": m262,
+    "studentContestPrizeVoucher": m263,
     "studentContestPrizes": MessageLookupByLibrary.simpleMessage("Giải thưởng"),
-    "studentContestQuestionCount": m262,
-    "studentContestQuestionLabel": m263,
+    "studentContestQuestionCount": m264,
+    "studentContestQuestionLabel": m265,
     "studentContestRankPending": MessageLookupByLibrary.simpleMessage(
       "Chưa chốt",
     ),
@@ -4992,7 +5011,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestRegisteredMissed": MessageLookupByLibrary.simpleMessage(
       "Bạn đã đăng ký nhưng không làm bài trong thời gian thi.",
     ),
-    "studentContestRegisteredUpcoming": m264,
+    "studentContestRegisteredUpcoming": m266,
     "studentContestResultLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được kết quả",
     ),
@@ -5010,12 +5029,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestRetrySubmit": MessageLookupByLibrary.simpleMessage(
       "Nộp lại",
     ),
-    "studentContestReviewAccepted": m265,
+    "studentContestReviewAccepted": m267,
     "studentContestReviewCorrect": MessageLookupByLibrary.simpleMessage("Đúng"),
     "studentContestReviewCorrectOption": MessageLookupByLibrary.simpleMessage(
       "Đáp án đúng",
     ),
-    "studentContestReviewExplanation": m266,
+    "studentContestReviewExplanation": m268,
     "studentContestReviewNoAnswer": MessageLookupByLibrary.simpleMessage(
       "Không trả lời",
     ),
@@ -5023,26 +5042,26 @@ class MessageLookup extends MessageLookupByLibrary {
       "Đáp án và giải thích",
     ),
     "studentContestReviewWrong": MessageLookupByLibrary.simpleMessage("Sai"),
-    "studentContestReviewYourAnswer": m267,
+    "studentContestReviewYourAnswer": m269,
     "studentContestReviewYourOption": MessageLookupByLibrary.simpleMessage(
       "Bạn chọn",
     ),
     "studentContestSchedule": MessageLookupByLibrary.simpleMessage("Thời gian"),
-    "studentContestServerScore": m268,
+    "studentContestServerScore": m270,
     "studentContestStart": MessageLookupByLibrary.simpleMessage(
       "Bắt đầu làm bài",
     ),
     "studentContestStartFailed": MessageLookupByLibrary.simpleMessage(
       "Không thể bắt đầu làm bài",
     ),
-    "studentContestStartsAt": m269,
+    "studentContestStartsAt": m271,
     "studentContestSubmit": MessageLookupByLibrary.simpleMessage("Nộp bài"),
-    "studentContestSubmitConfirmBody": m270,
+    "studentContestSubmitConfirmBody": m272,
     "studentContestSubmitConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "Nộp bài thi?",
     ),
-    "studentContestSubmitFailed": m271,
-    "studentContestSubmittedAt": m272,
+    "studentContestSubmitFailed": m273,
+    "studentContestSubmittedAt": m274,
     "studentContestSubmittedTitle": MessageLookupByLibrary.simpleMessage(
       "Đã nộp bài",
     ),
@@ -5080,7 +5099,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentContestTypeQuiz": MessageLookupByLibrary.simpleMessage(
       "Trắc nghiệm",
     ),
-    "studentContestUntil": m273,
+    "studentContestUntil": m275,
     "studentContestViewCertificate": MessageLookupByLibrary.simpleMessage(
       "Xem chứng nhận",
     ),
@@ -5099,7 +5118,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCourseBuyOnWeb": MessageLookupByLibrary.simpleMessage(
       "Mua trên web",
     ),
-    "studentCourseCategoryInstructor": m274,
+    "studentCourseCategoryInstructor": m276,
     "studentCourseCertificateDesc": MessageLookupByLibrary.simpleMessage(
       "Bạn đã hoàn thành trọn vẹn toàn bộ bài học và đủ điều kiện nhận chứng chỉ tốt nghiệp.",
     ),
@@ -5112,7 +5131,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCourseCompletedBadge": MessageLookupByLibrary.simpleMessage(
       "HOÀN THÀNH XUẤT SẮC",
     ),
-    "studentCourseContentSummary": m275,
+    "studentCourseContentSummary": m277,
     "studentCourseContentTitle": MessageLookupByLibrary.simpleMessage(
       "Nội dung khóa học",
     ),
@@ -5126,7 +5145,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentCourseHeroNotStarted": MessageLookupByLibrary.simpleMessage(
       "Chưa bắt đầu",
     ),
-    "studentCourseHeroStudents": m276,
+    "studentCourseHeroStudents": m278,
     "studentCourseIntroFallback": MessageLookupByLibrary.simpleMessage(
       "Khóa học giúp bạn nắm vững kiến thức và kỹ năng cần thiết.",
     ),
@@ -5225,7 +5244,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentDiscussionCommentsEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có bình luận nào.",
     ),
-    "studentDiscussionCommentsTitle": m277,
+    "studentDiscussionCommentsTitle": m279,
     "studentDiscussionContentLabel": MessageLookupByLibrary.simpleMessage(
       "Nội dung",
     ),
@@ -5291,7 +5310,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentDiscussionRemoveUpvote": MessageLookupByLibrary.simpleMessage(
       "Bỏ đánh dấu hữu ích",
     ),
-    "studentDiscussionReplyCount": m278,
+    "studentDiscussionReplyCount": m280,
     "studentDiscussionSubmit": MessageLookupByLibrary.simpleMessage("Đăng"),
     "studentDiscussionSubmitFailed": MessageLookupByLibrary.simpleMessage(
       "Chưa đăng được. Vui lòng thử lại.",
@@ -5299,8 +5318,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentDiscussionTitleLabel": MessageLookupByLibrary.simpleMessage(
       "Tiêu đề",
     ),
-    "studentDiscussionTitleTooLong": m279,
-    "studentDiscussionTitleTooShort": m280,
+    "studentDiscussionTitleTooLong": m281,
+    "studentDiscussionTitleTooShort": m282,
     "studentDiscussionUpvote": MessageLookupByLibrary.simpleMessage(
       "Đánh dấu hữu ích",
     ),
@@ -5351,10 +5370,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentEvalLateEarly": MessageLookupByLibrary.simpleMessage(
       "Vào trễ / ra sớm",
     ),
-    "studentEvalLateEarlyValue": m281,
+    "studentEvalLateEarlyValue": m283,
     "studentEvalMetrics": MessageLookupByLibrary.simpleMessage("Chỉ số"),
-    "studentEvalMinutes": m282,
-    "studentEvalMinutesOf": m283,
+    "studentEvalMinutes": m284,
+    "studentEvalMinutesOf": m285,
     "studentEvalNoScore": MessageLookupByLibrary.simpleMessage("Chưa có"),
     "studentEvalNotFound": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy đánh giá",
@@ -5375,8 +5394,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentExerciseEmptyTitle": MessageLookupByLibrary.simpleMessage(
       "Chưa có bài tập",
     ),
-    "studentExerciseIndexLabel": m284,
-    "studentExerciseListTitle": m285,
+    "studentExerciseIndexLabel": m286,
+    "studentExerciseListTitle": m287,
     "studentExerciseLoadFailedSubtitle": MessageLookupByLibrary.simpleMessage(
       "Kiểm tra kết nối rồi mở lại bài học",
     ),
@@ -5389,12 +5408,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentExercisePassHint": MessageLookupByLibrary.simpleMessage(
       "Tối thiểu 70% để đạt",
     ),
-    "studentExercisePassedCount": m286,
-    "studentExercisePointsShort": m287,
+    "studentExercisePassedCount": m288,
+    "studentExercisePointsShort": m289,
     "studentExerciseProgress": MessageLookupByLibrary.simpleMessage(
       "Tiến độ làm bài tập",
     ),
-    "studentExerciseTimeLimitShort": m288,
+    "studentExerciseTimeLimitShort": m290,
     "studentExploreFeaturedBadge": MessageLookupByLibrary.simpleMessage(
       "KHÓA HỌC NỔI BẬT",
     ),
@@ -5533,7 +5552,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentFamilyTitle": MessageLookupByLibrary.simpleMessage(
       "Liên kết gia đình",
     ),
-    "studentFamilyUnlinkConfirmMessage": m289,
+    "studentFamilyUnlinkConfirmMessage": m291,
     "studentFamilyUnlinkConfirmTitle": MessageLookupByLibrary.simpleMessage(
       "Hủy liên kết?",
     ),
@@ -5549,7 +5568,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentFriendAccept": MessageLookupByLibrary.simpleMessage("Chấp nhận"),
     "studentFriendAdd": MessageLookupByLibrary.simpleMessage("Kết bạn"),
     "studentFriendBlock": MessageLookupByLibrary.simpleMessage("Chặn"),
-    "studentFriendBlockMessage": m290,
+    "studentFriendBlockMessage": m292,
     "studentFriendBlockTitle": MessageLookupByLibrary.simpleMessage(
       "Chặn người dùng này?",
     ),
@@ -5561,10 +5580,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Đã gửi · Huỷ",
     ),
     "studentFriendDecline": MessageLookupByLibrary.simpleMessage("Từ chối"),
-    "studentFriendDurationDays": m291,
-    "studentFriendDurationHours": m292,
-    "studentFriendDurationMinutes": m293,
-    "studentFriendDurationSeconds": m294,
+    "studentFriendDurationDays": m293,
+    "studentFriendDurationHours": m294,
+    "studentFriendDurationMinutes": m295,
+    "studentFriendDurationSeconds": m296,
     "studentFriendEmpty": MessageLookupByLibrary.simpleMessage(
       "Bạn chưa có bạn bè nào. Hãy tìm và kết bạn với các bạn học.",
     ),
@@ -5577,7 +5596,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentFriendErrorCooldown": MessageLookupByLibrary.simpleMessage(
       "Chưa thể gửi lời mời cho người này lúc này, vui lòng thử lại sau",
     ),
-    "studentFriendErrorCooldownAfter": m295,
+    "studentFriendErrorCooldownAfter": m297,
     "studentFriendErrorDailyLimit": MessageLookupByLibrary.simpleMessage(
       "Bạn đã gửi quá nhiều lời mời trong 24 giờ qua",
     ),
@@ -5627,7 +5646,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentFriendRefreshFailed": MessageLookupByLibrary.simpleMessage(
       "Không làm mới được.",
     ),
-    "studentFriendRequestsBadge": m296,
+    "studentFriendRequestsBadge": m298,
     "studentFriendRequestsIncoming": MessageLookupByLibrary.simpleMessage(
       "Đã nhận",
     ),
@@ -5649,7 +5668,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentFriendSearchHint": MessageLookupByLibrary.simpleMessage(
       "Tìm theo tên học viên",
     ),
-    "studentFriendSearchMinChars": m297,
+    "studentFriendSearchMinChars": m299,
     "studentFriendThisPerson": MessageLookupByLibrary.simpleMessage(
       "người này",
     ),
@@ -5657,17 +5676,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentFriendUnfriend": MessageLookupByLibrary.simpleMessage(
       "Huỷ kết bạn",
     ),
-    "studentFriendUnfriendMessage": m298,
+    "studentFriendUnfriendMessage": m300,
     "studentFriendUnfriendTitle": MessageLookupByLibrary.simpleMessage(
       "Huỷ kết bạn?",
     ),
     "studentFriendsTabBlocked": MessageLookupByLibrary.simpleMessage("Đã chặn"),
     "studentFriendsTabFriends": MessageLookupByLibrary.simpleMessage("Bạn bè"),
-    "studentFriendsTabFriendsCount": m299,
+    "studentFriendsTabFriendsCount": m301,
     "studentFriendsTabRequests": MessageLookupByLibrary.simpleMessage(
       "Lời mời",
     ),
-    "studentFriendsTabRequestsCount": m300,
+    "studentFriendsTabRequestsCount": m302,
     "studentFriendsTabSearch": MessageLookupByLibrary.simpleMessage(
       "Tìm người",
     ),
@@ -5703,12 +5722,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGoalsCategoryPrompt": MessageLookupByLibrary.simpleMessage(
       "Phân loại:",
     ),
-    "studentGoalsCompletedCount": m301,
+    "studentGoalsCompletedCount": m303,
     "studentGoalsCustomCategoryHint": MessageLookupByLibrary.simpleMessage(
       "Nhập tên phân loại riêng (VD: Đọc sách, Dự án...)",
     ),
-    "studentGoalsDayTitle": m302,
-    "studentGoalsDoneBadge": m303,
+    "studentGoalsDayTitle": m304,
+    "studentGoalsDoneBadge": m305,
     "studentGoalsEmptyDaySubtitle": MessageLookupByLibrary.simpleMessage(
       "Đặt mục tiêu giúp bạn tập trung và học tập hiệu quả hơn!",
     ),
@@ -5758,12 +5777,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGradesEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có điểm. Điểm sẽ hiện sau khi giảng viên chấm bài.",
     ),
-    "studentGradesGradedBy": m304,
+    "studentGradesGradedBy": m306,
     "studentGradesLatest": MessageLookupByLibrary.simpleMessage("Mới nhất"),
     "studentGradesNoData": MessageLookupByLibrary.simpleMessage(
       "Chưa có dữ liệu",
     ),
-    "studentGradesScore": m305,
+    "studentGradesScore": m307,
     "studentGradesTitle": MessageLookupByLibrary.simpleMessage("Điểm của tôi"),
     "studentGradesViewClass": MessageLookupByLibrary.simpleMessage("Xem lớp"),
     "studentGroupAbout": MessageLookupByLibrary.simpleMessage("Giới thiệu"),
@@ -5774,7 +5793,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Học viên",
     ),
     "studentGroupApprove": MessageLookupByLibrary.simpleMessage("Duyệt"),
-    "studentGroupApproveMessage": m306,
+    "studentGroupApproveMessage": m308,
     "studentGroupApproveTitle": MessageLookupByLibrary.simpleMessage(
       "Duyệt yêu cầu?",
     ),
@@ -5782,7 +5801,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Đã duyệt yêu cầu",
     ),
     "studentGroupBan": MessageLookupByLibrary.simpleMessage("Cấm khỏi nhóm"),
-    "studentGroupBanMessage": m307,
+    "studentGroupBanMessage": m309,
     "studentGroupBanTitle": MessageLookupByLibrary.simpleMessage(
       "Cấm thành viên?",
     ),
@@ -5798,7 +5817,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupCancelRequest": MessageLookupByLibrary.simpleMessage(
       "Huỷ yêu cầu",
     ),
-    "studentGroupCancelRequestMessage": m308,
+    "studentGroupCancelRequestMessage": m310,
     "studentGroupCancelRequestTitle": MessageLookupByLibrary.simpleMessage(
       "Huỷ yêu cầu tham gia?",
     ),
@@ -5827,7 +5846,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Xoá nhóm?",
     ),
-    "studentGroupDeleteTypeName": m309,
+    "studentGroupDeleteTypeName": m311,
     "studentGroupDeletedToast": MessageLookupByLibrary.simpleMessage(
       "Đã xoá nhóm",
     ),
@@ -5915,22 +5934,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupInviteEmptyFiltered": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy bạn phù hợp",
     ),
-    "studentGroupInviteLimit": m310,
-    "studentGroupInviteRejectedLine": m311,
+    "studentGroupInviteLimit": m312,
+    "studentGroupInviteRejectedLine": m313,
     "studentGroupInviteResultTitle": MessageLookupByLibrary.simpleMessage(
       "Kết quả mời",
     ),
     "studentGroupInviteSearchHint": MessageLookupByLibrary.simpleMessage(
       "Tìm trong danh sách bạn bè",
     ),
-    "studentGroupInviteSend": m312,
-    "studentGroupInvitedCount": m313,
+    "studentGroupInviteSend": m314,
+    "studentGroupInvitedCount": m315,
     "studentGroupJoin": MessageLookupByLibrary.simpleMessage("Tham gia"),
     "studentGroupJoinedToast": MessageLookupByLibrary.simpleMessage(
       "Đã tham gia nhóm",
     ),
     "studentGroupLeave": MessageLookupByLibrary.simpleMessage("Rời nhóm"),
-    "studentGroupLeaveMessage": m314,
+    "studentGroupLeaveMessage": m316,
     "studentGroupLeaveTitle": MessageLookupByLibrary.simpleMessage("Rời nhóm?"),
     "studentGroupLeftToast": MessageLookupByLibrary.simpleMessage(
       "Đã rời nhóm",
@@ -5939,13 +5958,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupLoadMoreFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải thêm được.",
     ),
-    "studentGroupMaxMembersBelowCount": m315,
-    "studentGroupMaxMembersError": m316,
+    "studentGroupMaxMembersBelowCount": m317,
+    "studentGroupMaxMembersError": m318,
     "studentGroupMemberActions": MessageLookupByLibrary.simpleMessage(
       "Thao tác thành viên",
     ),
-    "studentGroupMemberCount": m317,
-    "studentGroupMemberCountMax": m318,
+    "studentGroupMemberCount": m319,
+    "studentGroupMemberCountMax": m320,
     "studentGroupMembers": MessageLookupByLibrary.simpleMessage("Thành viên"),
     "studentGroupMembersEmpty": MessageLookupByLibrary.simpleMessage(
       "Nhóm chưa có thành viên",
@@ -5957,7 +5976,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Đã tham gia",
     ),
     "studentGroupMineOwned": MessageLookupByLibrary.simpleMessage("Tôi tạo"),
-    "studentGroupNameError": m319,
+    "studentGroupNameError": m321,
     "studentGroupNoDescription": MessageLookupByLibrary.simpleMessage(
       "Nhóm chưa có mô tả.",
     ),
@@ -5967,7 +5986,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupOwnerNote": MessageLookupByLibrary.simpleMessage(
       "Bạn là trưởng nhóm. Trưởng nhóm không thể rời nhóm.",
     ),
-    "studentGroupPrivacyLabel": m320,
+    "studentGroupPrivacyLabel": m322,
     "studentGroupPrivacyPrivate": MessageLookupByLibrary.simpleMessage(
       "Riêng tư",
     ),
@@ -5997,7 +6016,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupRejectFull": MessageLookupByLibrary.simpleMessage(
       "nhóm đã đủ thành viên",
     ),
-    "studentGroupRejectMessage": m321,
+    "studentGroupRejectMessage": m323,
     "studentGroupRejectNotAllowed": MessageLookupByLibrary.simpleMessage(
       "chưa có quan hệ hợp lệ để mời",
     ),
@@ -6016,7 +6035,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupRemove": MessageLookupByLibrary.simpleMessage(
       "Mời ra khỏi nhóm",
     ),
-    "studentGroupRemoveMessage": m322,
+    "studentGroupRemoveMessage": m324,
     "studentGroupRemoveTitle": MessageLookupByLibrary.simpleMessage(
       "Mời thành viên ra khỏi nhóm?",
     ),
@@ -6083,7 +6102,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nhóm học tập",
     ),
     "studentGroupUnban": MessageLookupByLibrary.simpleMessage("Bỏ cấm"),
-    "studentGroupUnbanMessage": m323,
+    "studentGroupUnbanMessage": m325,
     "studentGroupUnbanTitle": MessageLookupByLibrary.simpleMessage(
       "Bỏ cấm thành viên?",
     ),
@@ -6096,13 +6115,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentGroupViewMembers": MessageLookupByLibrary.simpleMessage(
       "Xem thành viên",
     ),
-    "studentGroupYourRole": m324,
+    "studentGroupYourRole": m326,
     "studentGroupsTitle": MessageLookupByLibrary.simpleMessage("Nhóm học tập"),
-    "studentHeaderNotificationsUnread": m325,
+    "studentHeaderNotificationsUnread": m327,
     "studentHelpEmailAddress": MessageLookupByLibrary.simpleMessage(
       "support@fortex.edu.vn",
     ),
-    "studentHelpEmailOpenFailed": m326,
+    "studentHelpEmailOpenFailed": m328,
     "studentHelpUnavailable": MessageLookupByLibrary.simpleMessage(
       "Trò chuyện trực tiếp (Chưa khả dụng)",
     ),
@@ -6130,7 +6149,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentHomeGoalsDoneFallback": MessageLookupByLibrary.simpleMessage(
       "Tuyệt vời! Bạn đã hoàn thành.",
     ),
-    "studentHomeGoalsRemaining": m327,
+    "studentHomeGoalsRemaining": m329,
     "studentHomeGoalsSetSubtitle": MessageLookupByLibrary.simpleMessage(
       "Tạo 1-2 thói quen học tập để bứt phá",
     ),
@@ -6140,12 +6159,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentHomeGreetingFallbackName": MessageLookupByLibrary.simpleMessage(
       "bạn",
     ),
-    "studentHomeGreetingTitle": m328,
-    "studentHomeNextLessonGoalDesc": m329,
+    "studentHomeGreetingTitle": m330,
+    "studentHomeNextLessonGoalDesc": m331,
     "studentHomeNextLessonGoalTitle": MessageLookupByLibrary.simpleMessage(
       "Hoàn thành bài học tiếp theo",
     ),
-    "studentHomeNextSessionEyebrow": m330,
+    "studentHomeNextSessionEyebrow": m332,
     "studentHomeNoSessionSubtitle": MessageLookupByLibrary.simpleMessage(
       "Bạn có thể tự ôn tập hoặc nghỉ ngơi để nạp năng lượng!",
     ),
@@ -6161,37 +6180,37 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentHomeSessionDetails": MessageLookupByLibrary.simpleMessage(
       "Xem chi tiết buổi học",
     ),
-    "studentHomeTodayAssignments": m331,
-    "studentHomeTodaySessions": m332,
+    "studentHomeTodayAssignments": m333,
+    "studentHomeTodaySessions": m334,
     "studentHomeWeeklyAchievementsTitle": MessageLookupByLibrary.simpleMessage(
       "Thành tựu tuần này",
     ),
     "studentInstructorAbout": MessageLookupByLibrary.simpleMessage(
       "Giới thiệu",
     ),
-    "studentInstructorCourseCount": m333,
-    "studentInstructorCoursesOf": m334,
+    "studentInstructorCourseCount": m335,
+    "studentInstructorCoursesOf": m336,
     "studentInstructorCoursesTitle": MessageLookupByLibrary.simpleMessage(
       "Khoá học của giảng viên",
     ),
     "studentInstructorDepartment": MessageLookupByLibrary.simpleMessage(
       "Đơn vị",
     ),
-    "studentInstructorDurationHoursMinutes": m335,
-    "studentInstructorDurationMinutes": m336,
+    "studentInstructorDurationHoursMinutes": m337,
+    "studentInstructorDurationMinutes": m338,
     "studentInstructorEducation": MessageLookupByLibrary.simpleMessage(
       "Học vấn",
     ),
     "studentInstructorExperience": MessageLookupByLibrary.simpleMessage(
       "Kinh nghiệm",
     ),
-    "studentInstructorExperienceYears": m337,
+    "studentInstructorExperienceYears": m339,
     "studentInstructorFallbackName": MessageLookupByLibrary.simpleMessage(
       "Giảng viên",
     ),
     "studentInstructorFree": MessageLookupByLibrary.simpleMessage("Miễn phí"),
-    "studentInstructorJoinedSince": m338,
-    "studentInstructorLessons": m339,
+    "studentInstructorJoinedSince": m340,
+    "studentInstructorLessons": m341,
     "studentInstructorLevelAdvanced": MessageLookupByLibrary.simpleMessage(
       "Nâng cao",
     ),
@@ -6213,15 +6232,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentInstructorNotFound": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy giảng viên này.",
     ),
-    "studentInstructorPrice": m340,
+    "studentInstructorPrice": m342,
     "studentInstructorProfileHidden": MessageLookupByLibrary.simpleMessage(
       "Giảng viên đã ẩn thông tin cá nhân. Bạn vẫn có thể xem các khoá học của họ.",
     ),
     "studentInstructorProfileTitle": MessageLookupByLibrary.simpleMessage(
       "Hồ sơ giảng viên",
     ),
-    "studentInstructorReviewCount": m341,
-    "studentInstructorReviewCourse": m342,
+    "studentInstructorReviewCount": m343,
+    "studentInstructorReviewCourse": m344,
     "studentInstructorReviewsEmpty": MessageLookupByLibrary.simpleMessage(
       "Giảng viên chưa có đánh giá nào.",
     ),
@@ -6255,7 +6274,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentInstructorStatStudents": MessageLookupByLibrary.simpleMessage(
       "Học viên",
     ),
-    "studentInstructorStudentCount": m343,
+    "studentInstructorStudentCount": m345,
     "studentInstructorVerified": MessageLookupByLibrary.simpleMessage(
       "Đã xác minh",
     ),
@@ -6287,9 +6306,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLeaderboardMyRankError": MessageLookupByLibrary.simpleMessage(
       "Không tải được hạng của bạn.",
     ),
-    "studentLeaderboardPoints": m344,
-    "studentLeaderboardPointsCount": m345,
-    "studentLeaderboardRank": m346,
+    "studentLeaderboardPoints": m346,
+    "studentLeaderboardPointsCount": m347,
+    "studentLeaderboardRank": m348,
     "studentLeaderboardRankShort": MessageLookupByLibrary.simpleMessage("Hạng"),
     "studentLeaderboardScope": MessageLookupByLibrary.simpleMessage("Phạm vi"),
     "studentLeaderboardTitle": MessageLookupByLibrary.simpleMessage(
@@ -6372,15 +6391,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLessonContentOutlineTitle": MessageLookupByLibrary.simpleMessage(
       "Lộ trình chi tiết",
     ),
-    "studentLessonContentPartCount": m347,
-    "studentLessonContentProgressLabel": m348,
-    "studentLessonContentSectionLessonBadge": m349,
+    "studentLessonContentPartCount": m349,
+    "studentLessonContentProgressLabel": m350,
+    "studentLessonContentSectionLessonBadge": m351,
     "studentLessonContentStatusCompleted": MessageLookupByLibrary.simpleMessage(
       "Đã hoàn thành",
     ),
     "studentLessonContentStatusInProgress":
         MessageLookupByLibrary.simpleMessage("Đang học"),
-    "studentLessonContentTotalDuration": m350,
+    "studentLessonContentTotalDuration": m352,
     "studentLessonContentTypeArticle": MessageLookupByLibrary.simpleMessage(
       "Bài viết",
     ),
@@ -6402,8 +6421,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLessonContentViewed": MessageLookupByLibrary.simpleMessage(
       "Đã xem",
     ),
-    "studentLessonCount": m351,
-    "studentLessonCountShort": m352,
+    "studentLessonCount": m353,
+    "studentLessonCountShort": m354,
     "studentLessonCounterLabel": MessageLookupByLibrary.simpleMessage(
       "Bài học",
     ),
@@ -6432,7 +6451,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Dữ liệu mẫu (demo) – không có tệp thật, chưa hỗ trợ tải.",
     ),
     "studentLessonFinish": MessageLookupByLibrary.simpleMessage("Hoàn thành"),
-    "studentLessonIndexedTitle": m353,
+    "studentLessonIndexedTitle": m355,
     "studentLessonItemCurrent": MessageLookupByLibrary.simpleMessage(
       "Đang học",
     ),
@@ -6461,12 +6480,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLessonPreviousLesson": MessageLookupByLibrary.simpleMessage(
       "Bài học trước",
     ),
-    "studentLessonQuizIncompleteMessage": m354,
+    "studentLessonQuizIncompleteMessage": m356,
     "studentLessonQuizIncompleteTitle": MessageLookupByLibrary.simpleMessage(
       "Chưa hoàn thành bài tập",
     ),
     "studentLessonSkip": MessageLookupByLibrary.simpleMessage("Bỏ qua"),
-    "studentLessonSubContents": m355,
+    "studentLessonSubContents": m357,
     "studentLessonTabContent": MessageLookupByLibrary.simpleMessage("Nội dung"),
     "studentLessonTabDocuments": MessageLookupByLibrary.simpleMessage(
       "Tài liệu",
@@ -6482,7 +6501,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLessonVideoUnwatchedTitle": MessageLookupByLibrary.simpleMessage(
       "Chưa xem hết video",
     ),
-    "studentLessonsProgressShort": m356,
+    "studentLessonsProgressShort": m358,
     "studentLiveAudioActive": MessageLookupByLibrary.simpleMessage(
       "Đang phát âm thanh của giáo viên",
     ),
@@ -6513,7 +6532,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "studentLiveChatSend": MessageLookupByLibrary.simpleMessage("Gửi"),
     "studentLiveChatSending": MessageLookupByLibrary.simpleMessage("Đang gửi…"),
-    "studentLiveChatTooLong": m357,
+    "studentLiveChatTooLong": m359,
     "studentLiveChatUnknownSender": MessageLookupByLibrary.simpleMessage(
       "Thành viên lớp",
     ),
@@ -6587,13 +6606,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLiveOpenChat": MessageLookupByLibrary.simpleMessage(
       "Mở trò chuyện",
     ),
-    "studentLiveParticipantCount": m358,
-    "studentLiveParticipantYou": m359,
+    "studentLiveParticipantCount": m360,
+    "studentLiveParticipantYou": m361,
     "studentLiveParticipantsRolesUnavailable":
         MessageLookupByLibrary.simpleMessage(
           "Không tải được vai trò, chỉ hiển thị tên.",
         ),
-    "studentLiveParticipantsTitle": m360,
+    "studentLiveParticipantsTitle": m362,
     "studentLivePublishFailed": MessageLookupByLibrary.simpleMessage(
       "Không bật được thiết bị. Vui lòng thử lại.",
     ),
@@ -6615,7 +6634,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLiveRecordingFailed": MessageLookupByLibrary.simpleMessage(
       "Bản ghi bị lỗi",
     ),
-    "studentLiveRecordingItem": m361,
+    "studentLiveRecordingItem": m363,
     "studentLiveRecordingProcessing": MessageLookupByLibrary.simpleMessage(
       "Đang xử lý bản ghi",
     ),
@@ -6638,7 +6657,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLiveRoomTitle": MessageLookupByLibrary.simpleMessage(
       "Lớp học trực tiếp",
     ),
-    "studentLiveScreenShareLabel": m362,
+    "studentLiveScreenShareLabel": m364,
     "studentLiveSelfPreview": MessageLookupByLibrary.simpleMessage("Bạn"),
     "studentLiveSessionsError": MessageLookupByLibrary.simpleMessage(
       "Không tải được buổi học trực tiếp.",
@@ -6679,7 +6698,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentLiveWhiteboardViewOnly": MessageLookupByLibrary.simpleMessage(
       "Chỉ xem · Chụm hai ngón để phóng to",
     ),
-    "studentMinutes": m363,
+    "studentMinutes": m365,
     "studentMonthApril": MessageLookupByLibrary.simpleMessage("Tháng Tư"),
     "studentMonthAugust": MessageLookupByLibrary.simpleMessage("Tháng Tám"),
     "studentMonthDecember": MessageLookupByLibrary.simpleMessage("Tháng 12"),
@@ -6704,7 +6723,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentMsgAttachOpenFailed": MessageLookupByLibrary.simpleMessage(
       "Không mở được tệp. Vui lòng thử lại.",
     ),
-    "studentMsgAttachRemove": m364,
+    "studentMsgAttachRemove": m366,
     "studentMsgAttachTooLarge": MessageLookupByLibrary.simpleMessage(
       "Tệp vượt quá 4 MB.",
     ),
@@ -6758,7 +6777,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Chưa có cuộc trò chuyện",
     ),
     "studentMsgGroup": MessageLookupByLibrary.simpleMessage("Nhóm"),
-    "studentMsgMembers": m365,
+    "studentMsgMembers": m367,
     "studentMsgMore": MessageLookupByLibrary.simpleMessage("Tuỳ chọn khác"),
     "studentMsgMute": MessageLookupByLibrary.simpleMessage("Tắt thông báo"),
     "studentMsgMuted": MessageLookupByLibrary.simpleMessage("Đã tắt thông báo"),
@@ -6815,16 +6834,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentMsgTypingMany": MessageLookupByLibrary.simpleMessage(
       "Nhiều người đang nhập…",
     ),
-    "studentMsgTypingOne": m366,
+    "studentMsgTypingOne": m368,
     "studentMsgTypingSomeone": MessageLookupByLibrary.simpleMessage(
       "Có người đang nhập…",
     ),
     "studentMsgUnknownUser": MessageLookupByLibrary.simpleMessage("Người dùng"),
     "studentMsgUnmute": MessageLookupByLibrary.simpleMessage("Bật thông báo"),
     "studentMsgUnpin": MessageLookupByLibrary.simpleMessage("Bỏ ghim"),
-    "studentMsgUnreadBadge": m367,
+    "studentMsgUnreadBadge": m369,
     "studentMsgYesterday": MessageLookupByLibrary.simpleMessage("Hôm qua"),
-    "studentMsgYou": m368,
+    "studentMsgYou": m370,
     "studentMyReportsEmpty": MessageLookupByLibrary.simpleMessage(
       "Bạn chưa gửi báo cáo nào",
     ),
@@ -6841,8 +6860,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentNavHome": MessageLookupByLibrary.simpleMessage("Trang chủ"),
     "studentNavLearning": MessageLookupByLibrary.simpleMessage("Học tập"),
     "studentNavSchedule": MessageLookupByLibrary.simpleMessage("Lịch học"),
-    "studentNotesAtTimestamp": m369,
-    "studentNotesCharCount": m370,
+    "studentNotesAtTimestamp": m371,
+    "studentNotesCharCount": m372,
     "studentNotesComposerHint": MessageLookupByLibrary.simpleMessage(
       "Ghi lại điều bạn vừa học...",
     ),
@@ -6855,7 +6874,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentNotesCreated": MessageLookupByLibrary.simpleMessage(
       "Đã lưu ghi chú",
     ),
-    "studentNotesDaysAgo": m371,
+    "studentNotesDaysAgo": m373,
     "studentNotesDeleteButton": MessageLookupByLibrary.simpleMessage("Xoá"),
     "studentNotesDeleteConfirmMessage": MessageLookupByLibrary.simpleMessage(
       "Ghi chú này sẽ bị xoá vĩnh viễn.",
@@ -6884,13 +6903,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentNotesForbidden": MessageLookupByLibrary.simpleMessage(
       "Bạn cần ghi danh khoá học để dùng ghi chú.",
     ),
-    "studentNotesHeader": m372,
-    "studentNotesHoursAgo": m373,
+    "studentNotesHeader": m374,
+    "studentNotesHoursAgo": m375,
     "studentNotesJustNow": MessageLookupByLibrary.simpleMessage("Vừa xong"),
     "studentNotesLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được ghi chú.",
     ),
-    "studentNotesMinutesAgo": m374,
+    "studentNotesMinutesAgo": m376,
     "studentNotesSaveButton": MessageLookupByLibrary.simpleMessage(
       "Lưu ghi chú",
     ),
@@ -6901,14 +6920,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentNotesSyncedBadge": MessageLookupByLibrary.simpleMessage(
       "Đồng bộ với web",
     ),
-    "studentNotesTooLong": m375,
+    "studentNotesTooLong": m377,
     "studentNotesUpdated": MessageLookupByLibrary.simpleMessage(
       "Đã cập nhật ghi chú",
     ),
     "studentNotesVideoDemoBadge": MessageLookupByLibrary.simpleMessage(
       "VIDEO MẪU (DEMO)",
     ),
-    "studentNotifDaysAgo": m376,
+    "studentNotifDaysAgo": m378,
     "studentNotifEarlier": MessageLookupByLibrary.simpleMessage("Trước đó"),
     "studentNotifEmptySubtitle": MessageLookupByLibrary.simpleMessage(
       "Bạn sẽ nhận được thông báo khi có cập nhật mới về khóa học, bài tập hoặc sự kiện.",
@@ -6916,14 +6935,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentNotifEmptyTitle": MessageLookupByLibrary.simpleMessage(
       "Không có thông báo",
     ),
-    "studentNotifHoursAgo": m377,
+    "studentNotifHoursAgo": m379,
     "studentNotifLoadError": MessageLookupByLibrary.simpleMessage(
       "Không thể tải thông báo",
     ),
     "studentNotifMarkAllRead": MessageLookupByLibrary.simpleMessage(
       "Đọc tất cả",
     ),
-    "studentNotifMinutesAgo": m378,
+    "studentNotifMinutesAgo": m380,
     "studentOrderCancelDone": MessageLookupByLibrary.simpleMessage(
       "Đã huỷ đơn",
     ),
@@ -6987,7 +7006,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentOrdersHint": MessageLookupByLibrary.simpleMessage(
       "Đơn mua khoá và trạng thái thanh toán",
     ),
-    "studentOrdersItemsMore": m379,
+    "studentOrdersItemsMore": m381,
     "studentOrdersLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được đơn hàng",
     ),
@@ -7001,8 +7020,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPayCancelText": MessageLookupByLibrary.simpleMessage(
       "Đã chuyển tiền thì đừng huỷ, hãy bấm \"Tôi đã chuyển khoản\".",
     ),
-    "studentPayCancelTitle": m380,
-    "studentPayCoinLabel": m381,
+    "studentPayCancelTitle": m382,
+    "studentPayCoinLabel": m383,
     "studentPayKeepOrder": MessageLookupByLibrary.simpleMessage("Giữ đơn"),
     "studentPayManualNote": MessageLookupByLibrary.simpleMessage(
       "Ghi đúng nội dung để hệ thống tự đối soát.",
@@ -7011,18 +7030,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPayNotForSale": MessageLookupByLibrary.simpleMessage(
       "Khoá học đã ngừng bán.",
     ),
-    "studentPayOrderCourses": m382,
-    "studentPayOrderLabel": m383,
+    "studentPayOrderCourses": m384,
+    "studentPayOrderLabel": m385,
     "studentPayParentOrder": MessageLookupByLibrary.simpleMessage(
       "Đơn do phụ huynh tạo, phụ huynh mới huỷ được.",
     ),
+    "studentPayRecheckIn": m386,
     "studentPayResultCancelledText": MessageLookupByLibrary.simpleMessage(
       "Bạn có thể đặt lại khoá học bất cứ lúc nào.",
     ),
     "studentPayResultCancelledTitle": MessageLookupByLibrary.simpleMessage(
       "Đơn đã huỷ",
     ),
-    "studentPayResultCoinsText": m384,
+    "studentPayResultCoinsText": m387,
     "studentPayResultExpiredText": MessageLookupByLibrary.simpleMessage(
       "Đã chuyển tiền thì đừng chuyển lại, hãy mở đơn để kiểm tra.",
     ),
@@ -7100,7 +7120,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPortfolioAssistantLimited": MessageLookupByLibrary.simpleMessage(
       "Hết lượt",
     ),
-    "studentPortfolioAssistantLimitedUntil": m385,
+    "studentPortfolioAssistantLimitedUntil": m388,
     "studentPortfolioAssistantOpen": MessageLookupByLibrary.simpleMessage(
       "Trợ lý AI",
     ),
@@ -7110,8 +7130,8 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("Mô tả dự án của mình"),
     "studentPortfolioAssistantPromptSkills":
         MessageLookupByLibrary.simpleMessage("Gợi ý kỹ năng"),
-    "studentPortfolioAssistantQuota": m386,
-    "studentPortfolioAssistantResetAt": m387,
+    "studentPortfolioAssistantQuota": m389,
+    "studentPortfolioAssistantResetAt": m390,
     "studentPortfolioAssistantSend": MessageLookupByLibrary.simpleMessage(
       "Gửi",
     ),
@@ -7184,17 +7204,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPortfolioFieldSummary": MessageLookupByLibrary.simpleMessage(
       "Giới thiệu",
     ),
-    "studentPortfolioFieldTooLong": m388,
+    "studentPortfolioFieldTooLong": m391,
     "studentPortfolioFixErrors": MessageLookupByLibrary.simpleMessage(
       "Điền đủ tiêu đề, giới thiệu và họ tên",
     ),
-    "studentPortfolioHideSection": m389,
+    "studentPortfolioHideSection": m392,
     "studentPortfolioItemDelete": MessageLookupByLibrary.simpleMessage("Xoá"),
     "studentPortfolioItemEdit": MessageLookupByLibrary.simpleMessage("Sửa"),
     "studentPortfolioKeepEditing": MessageLookupByLibrary.simpleMessage(
       "Ở lại",
     ),
-    "studentPortfolioLimitReached": m390,
+    "studentPortfolioLimitReached": m393,
     "studentPortfolioLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được portfolio",
     ),
@@ -7216,7 +7236,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPortfolioProjectTitle": MessageLookupByLibrary.simpleMessage(
       "Tên dự án",
     ),
-    "studentPortfolioRemoveItem": m391,
+    "studentPortfolioRemoveItem": m394,
     "studentPortfolioSaveFailed": MessageLookupByLibrary.simpleMessage(
       "Không lưu được portfolio",
     ),
@@ -7244,7 +7264,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPortfolioSectionSummary": MessageLookupByLibrary.simpleMessage(
       "Giới thiệu",
     ),
-    "studentPortfolioShowSection": m392,
+    "studentPortfolioShowSection": m395,
     "studentPortfolioSkillHint": MessageLookupByLibrary.simpleMessage(
       "Ví dụ: SQL",
     ),
@@ -7257,14 +7277,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPortfolioUnavailable": MessageLookupByLibrary.simpleMessage(
       "Portfolio chưa khả dụng",
     ),
-    "studentPortfolioUpdatedAt": m393,
+    "studentPortfolioUpdatedAt": m396,
     "studentPublicProfileAchievements": MessageLookupByLibrary.simpleMessage(
       "Thành tích nổi bật",
     ),
     "studentPublicProfileActivity": MessageLookupByLibrary.simpleMessage(
       "Hoạt động học tập",
     ),
-    "studentPublicProfileActivityCount": m394,
+    "studentPublicProfileActivityCount": m397,
     "studentPublicProfileCourseCount": MessageLookupByLibrary.simpleMessage(
       "Số khoá hoàn thành",
     ),
@@ -7277,10 +7297,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPublicProfileEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có dữ liệu.",
     ),
-    "studentPublicProfileJoined": m395,
+    "studentPublicProfileJoined": m398,
     "studentPublicProfileLevel": MessageLookupByLibrary.simpleMessage("Cấp độ"),
-    "studentPublicProfileLevelNext": m396,
-    "studentPublicProfileLevelValue": m397,
+    "studentPublicProfileLevelNext": m399,
+    "studentPublicProfileLevelValue": m400,
     "studentPublicProfileNotFound": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy hồ sơ.",
     ),
@@ -7288,10 +7308,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPublicProfilePrivate": MessageLookupByLibrary.simpleMessage(
       "Hồ sơ này ở chế độ riêng tư.",
     ),
-    "studentPublicProfileStatCourses": m398,
-    "studentPublicProfileStatLevel": m399,
-    "studentPublicProfileStatPoints": m400,
-    "studentPublicProfileStatStreak": m401,
+    "studentPublicProfileStatCourses": m401,
+    "studentPublicProfileStatLevel": m402,
+    "studentPublicProfileStatPoints": m403,
+    "studentPublicProfileStatStreak": m404,
     "studentPublicProfileStreak": MessageLookupByLibrary.simpleMessage(
       "Chuỗi ngày học",
     ),
@@ -7313,23 +7333,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentPublicProfileWeeklyMinutes": MessageLookupByLibrary.simpleMessage(
       "Phút học 7 ngày",
     ),
-    "studentPublicProfileWeeklyMinutesBar": m402,
-    "studentPublicProfileWeeklyMinutesTotal": m403,
+    "studentPublicProfileWeeklyMinutesBar": m405,
+    "studentPublicProfileWeeklyMinutesTotal": m406,
     "studentQuizAttemptLimitNote": MessageLookupByLibrary.simpleMessage(
       "Mỗi bài kiểm tra giới hạn 5 lượt",
     ),
-    "studentQuizBenchmarkAbove": m404,
-    "studentQuizBenchmarkBelow": m405,
-    "studentQuizBenchmarkLabel": m406,
+    "studentQuizBenchmarkAbove": m407,
+    "studentQuizBenchmarkBelow": m408,
+    "studentQuizBenchmarkLabel": m409,
     "studentQuizCannotLoad": MessageLookupByLibrary.simpleMessage(
       "Không thể tải bài kiểm tra",
     ),
-    "studentQuizConfirmFlagged": m407,
+    "studentQuizConfirmFlagged": m410,
     "studentQuizConfirmSubmitTitle": MessageLookupByLibrary.simpleMessage(
       "Xác nhận nộp bài",
     ),
-    "studentQuizConfirmUnanswered": m408,
-    "studentQuizConfirmUnansweredFlagged": m409,
+    "studentQuizConfirmUnanswered": m411,
+    "studentQuizConfirmUnansweredFlagged": m412,
     "studentQuizContinue": MessageLookupByLibrary.simpleMessage("Tiếp tục"),
     "studentQuizDifficultyAdvanced": MessageLookupByLibrary.simpleMessage(
       "Nâng cao",
@@ -7377,13 +7397,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentQuizForbidden": MessageLookupByLibrary.simpleMessage(
       "Bạn chưa ghi danh hoặc bài kiểm tra đang bị khóa.",
     ),
-    "studentQuizHeaderProgress": m410,
+    "studentQuizHeaderProgress": m413,
     "studentQuizKeepWorking": MessageLookupByLibrary.simpleMessage("Làm tiếp"),
     "studentQuizLegendAnswered": MessageLookupByLibrary.simpleMessage("Đã làm"),
     "studentQuizLegendCurrent": MessageLookupByLibrary.simpleMessage(
       "Đang làm",
     ),
-    "studentQuizLegendFlagged": m411,
+    "studentQuizLegendFlagged": m414,
     "studentQuizLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không thể tải bài kiểm tra. Vui lòng thử lại.",
     ),
@@ -7397,14 +7417,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentQuizMetricAccuracy": MessageLookupByLibrary.simpleMessage(
       "CHÍNH XÁC",
     ),
-    "studentQuizMetricCorrectPercent": m412,
+    "studentQuizMetricCorrectPercent": m415,
     "studentQuizMetricReward": MessageLookupByLibrary.simpleMessage(
       "PHẦN THƯỞNG",
     ),
     "studentQuizMetricSpeed": MessageLookupByLibrary.simpleMessage("TỐC ĐỘ"),
-    "studentQuizMetricStreak": m413,
+    "studentQuizMetricStreak": m416,
     "studentQuizMetricTime": MessageLookupByLibrary.simpleMessage("THỜI GIAN"),
-    "studentQuizMetricTimeLimit": m414,
+    "studentQuizMetricTimeLimit": m417,
     "studentQuizModeContest": MessageLookupByLibrary.simpleMessage("Cuộc thi"),
     "studentQuizModeOfficial": MessageLookupByLibrary.simpleMessage(
       "Chính thức",
@@ -7428,7 +7448,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentQuizNextLocked": MessageLookupByLibrary.simpleMessage(
       "BÀI HỌC KẾ TIẾP TẠM KHÓA (CẦN ĐẠT ≥ 70%)",
     ),
-    "studentQuizNextLockedDesc": m415,
+    "studentQuizNextLockedDesc": m418,
     "studentQuizNextUnlocked": MessageLookupByLibrary.simpleMessage(
       "BÀI HỌC KẾ TIẾP ĐÃ ĐƯỢC MỞ KHÓA",
     ),
@@ -7449,17 +7469,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentQuizPaceDefault": MessageLookupByLibrary.simpleMessage("~20s/câu"),
     "studentQuizPaceFast": MessageLookupByLibrary.simpleMessage("Tốc độ nhanh"),
     "studentQuizPaceOk": MessageLookupByLibrary.simpleMessage("Nhịp độ ổn"),
-    "studentQuizPacePerQuestion": m416,
+    "studentQuizPacePerQuestion": m419,
     "studentQuizPaceStandard": MessageLookupByLibrary.simpleMessage(
       "Nhịp độ chuẩn",
     ),
     "studentQuizPaletteButton": MessageLookupByLibrary.simpleMessage("Ma trận"),
-    "studentQuizPaletteTitle": m417,
-    "studentQuizPassRate": m418,
-    "studentQuizProgressLabel": m419,
-    "studentQuizQuestionCount": m420,
-    "studentQuizQuestionIndex": m421,
-    "studentQuizQuestionOf": m422,
+    "studentQuizPaletteTitle": m420,
+    "studentQuizPassRate": m421,
+    "studentQuizProgressLabel": m422,
+    "studentQuizQuestionCount": m423,
+    "studentQuizQuestionIndex": m424,
+    "studentQuizQuestionOf": m425,
     "studentQuizQuestionPalette": MessageLookupByLibrary.simpleMessage(
       "Ma trận câu hỏi",
     ),
@@ -7517,9 +7537,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentQuizReviewYouChoseCorrect": MessageLookupByLibrary.simpleMessage(
       "Bạn đã chọn đúng",
     ),
-    "studentQuizScore": m423,
+    "studentQuizScore": m426,
     "studentQuizScoreLabel": MessageLookupByLibrary.simpleMessage("Điểm số"),
-    "studentQuizScoreUnsynced": m424,
+    "studentQuizScoreUnsynced": m427,
     "studentQuizSkip": MessageLookupByLibrary.simpleMessage("Bỏ qua"),
     "studentQuizStampMastery": MessageLookupByLibrary.simpleMessage(
       "★ CHỨNG NHẬN XUẤT SẮC ★",
@@ -7553,7 +7573,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentQuizSubmitQuizNow": MessageLookupByLibrary.simpleMessage(
       "Nộp bài kiểm tra ngay",
     ),
-    "studentQuizSubmitWithUnanswered": m425,
+    "studentQuizSubmitWithUnanswered": m428,
     "studentQuizSyncWarning": MessageLookupByLibrary.simpleMessage(
       "Không tải được kết quả từ máy chủ. Điểm hiển thị (nếu có) là bản lưu trên máy, chưa được tính hoàn thành.",
     ),
@@ -7577,7 +7597,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentReportFailed": MessageLookupByLibrary.simpleMessage(
       "Không gửi được báo cáo",
     ),
-    "studentReportHandledOn": m426,
+    "studentReportHandledOn": m429,
     "studentReportReasonCopyright": MessageLookupByLibrary.simpleMessage(
       "Vi phạm bản quyền",
     ),
@@ -7595,7 +7615,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Spam hoặc quảng cáo",
     ),
     "studentReportSent": MessageLookupByLibrary.simpleMessage("Đã gửi báo cáo"),
-    "studentReportSentOn": m427,
+    "studentReportSentOn": m430,
     "studentReportStatusDismissed": MessageLookupByLibrary.simpleMessage(
       "Bỏ qua",
     ),
@@ -7647,7 +7667,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentReviewCommentHint": MessageLookupByLibrary.simpleMessage(
       "Chia sẻ cảm nhận của bạn về khoá học (không bắt buộc)",
     ),
-    "studentReviewCount": m428,
+    "studentReviewCount": m431,
     "studentReviewCreated": MessageLookupByLibrary.simpleMessage(
       "Đã gửi đánh giá. Cảm ơn bạn!",
     ),
@@ -7671,7 +7691,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentReviewEnrollToWrite": MessageLookupByLibrary.simpleMessage(
       "Ghi danh khoá học để viết đánh giá.",
     ),
-    "studentReviewHelpful": m429,
+    "studentReviewHelpful": m432,
     "studentReviewLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được đánh giá.",
     ),
@@ -7693,7 +7713,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentReviewRatingRequired": MessageLookupByLibrary.simpleMessage(
       "Chọn số sao để gửi đánh giá.",
     ),
-    "studentReviewStarLabel": m430,
+    "studentReviewStarLabel": m433,
     "studentReviewSubmit": MessageLookupByLibrary.simpleMessage("Gửi đánh giá"),
     "studentReviewUpdate": MessageLookupByLibrary.simpleMessage(
       "Cập nhật đánh giá",
@@ -7707,7 +7727,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentReviewYourReview": MessageLookupByLibrary.simpleMessage(
       "Đánh giá của bạn",
     ),
-    "studentScheduleActivityCount": m431,
+    "studentScheduleActivityCount": m434,
     "studentScheduleCategoryLabel": MessageLookupByLibrary.simpleMessage(
       "THỜI KHÓA BIỂU",
     ),
@@ -7730,8 +7750,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentScheduleLoadError": MessageLookupByLibrary.simpleMessage(
       "Không thể tải lịch học",
     ),
-    "studentScheduleMonthEventDays": m432,
-    "studentScheduleMonthYear": m433,
+    "studentScheduleMonthEventDays": m435,
+    "studentScheduleMonthYear": m436,
     "studentScheduleSelfStudyOnline": MessageLookupByLibrary.simpleMessage(
       "Tự học trực tuyến",
     ),
@@ -7742,7 +7762,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ngày có lịch học",
     ),
     "studentScheduleStripMonth": MessageLookupByLibrary.simpleMessage("Tháng"),
-    "studentScheduleTeacherShort": m434,
+    "studentScheduleTeacherShort": m437,
     "studentScheduleTitle": MessageLookupByLibrary.simpleMessage("Lịch học"),
     "studentScheduleTodayBadge": MessageLookupByLibrary.simpleMessage(
       "Hôm nay",
@@ -7761,14 +7781,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentSearchDiscoverReason": MessageLookupByLibrary.simpleMessage(
       "Khám phá khóa học này",
     ),
-    "studentSearchEmptyQuery": m435,
+    "studentSearchEmptyQuery": m438,
     "studentSearchHint": MessageLookupByLibrary.simpleMessage(
       "Tìm kiếm khóa học, bài học...",
     ),
     "studentSearchHistoryReason": MessageLookupByLibrary.simpleMessage(
       "Liên quan đến tìm kiếm của bạn",
     ),
-    "studentSearchInCourse": m436,
+    "studentSearchInCourse": m439,
     "studentSearchKeywordInvalid": MessageLookupByLibrary.simpleMessage(
       "Từ khoá phải dài từ 1 đến 100 ký tự.",
     ),
@@ -7776,7 +7796,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Liên quan đến khóa học đang học",
     ),
     "studentSearchLesson": MessageLookupByLibrary.simpleMessage("Bài học"),
-    "studentSearchLessons": m437,
+    "studentSearchLessons": m440,
     "studentSearchLoadMore": MessageLookupByLibrary.simpleMessage(
       "Xem thêm kết quả",
     ),
@@ -7793,31 +7813,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Cá nhân hóa",
     ),
     "studentSearchQuiz": MessageLookupByLibrary.simpleMessage("Trắc nghiệm"),
-    "studentSearchQuizInLesson": m438,
-    "studentSearchRatingReason": m439,
+    "studentSearchQuizInLesson": m441,
+    "studentSearchRatingReason": m442,
     "studentSearchRecent": MessageLookupByLibrary.simpleMessage(
       "Tìm kiếm gần đây",
     ),
     "studentSearchRecommended": MessageLookupByLibrary.simpleMessage(
       "Gợi ý riêng cho bạn",
     ),
-    "studentSearchResultCount": m440,
-    "studentSearchSeeAllLessons": m441,
-    "studentSearchSeeAllQuizzes": m442,
+    "studentSearchResultCount": m443,
+    "studentSearchSeeAllLessons": m444,
+    "studentSearchSeeAllQuizzes": m445,
     "studentSearchTrendingTitle": MessageLookupByLibrary.simpleMessage(
       "Xu hướng tìm kiếm",
     ),
-    "studentSectionSummary": m443,
-    "studentSectionTitle": m444,
+    "studentSectionSummary": m446,
+    "studentSectionTitle": m447,
     "studentSessionExpired": MessageLookupByLibrary.simpleMessage(
       "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
     ),
-    "studentSessionNumber": m445,
+    "studentSessionNumber": m448,
     "studentStreakBalance": MessageLookupByLibrary.simpleMessage("Số dư"),
     "studentStreakBought": MessageLookupByLibrary.simpleMessage(
       "Đã mua 1 lượt đóng băng",
     ),
-    "studentStreakBuy": m446,
+    "studentStreakBuy": m449,
     "studentStreakDaysUnit": MessageLookupByLibrary.simpleMessage("ngày"),
     "studentStreakFreezeHint": MessageLookupByLibrary.simpleMessage(
       "Lượt đóng băng giữ chuỗi khi bạn nghỉ một ngày.",
@@ -7825,7 +7845,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentStreakFreezes": MessageLookupByLibrary.simpleMessage(
       "Lượt đóng băng",
     ),
-    "studentStreakLongest": m447,
+    "studentStreakLongest": m450,
     "studentStreakOpen": MessageLookupByLibrary.simpleMessage(
       "Mở chuỗi ngày học",
     ),
@@ -7853,28 +7873,28 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentVoucherCopyFailed": MessageLookupByLibrary.simpleMessage(
       "Chưa sao chép được. Hãy chọn mã để sao chép thủ công.",
     ),
-    "studentVoucherDiscount": m448,
+    "studentVoucherDiscount": m451,
     "studentVoucherEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có voucher",
     ),
     "studentVoucherExpired": MessageLookupByLibrary.simpleMessage("Hết hạn"),
-    "studentVoucherExpiry": m449,
+    "studentVoucherExpiry": m452,
     "studentVoucherHubActionFailed": MessageLookupByLibrary.simpleMessage(
       "Chưa cập nhật được voucher. Thử lại nhé.",
     ),
     "studentVoucherHubAnyOrder": MessageLookupByLibrary.simpleMessage(
       "Mọi đơn",
     ),
-    "studentVoucherHubEnds": m450,
+    "studentVoucherHubEnds": m453,
     "studentVoucherHubFirstOrder": MessageLookupByLibrary.simpleMessage(
       "Đơn đầu tiên",
     ),
-    "studentVoucherHubLeft": m451,
+    "studentVoucherHubLeft": m454,
     "studentVoucherHubLoadError": MessageLookupByLibrary.simpleMessage(
       "Không tải được voucher",
     ),
-    "studentVoucherHubMax": m452,
-    "studentVoucherHubMinOrder": m453,
+    "studentVoucherHubMax": m455,
+    "studentVoucherHubMinOrder": m456,
     "studentVoucherHubNotRemovable": MessageLookupByLibrary.simpleMessage(
       "Voucher được cấp riêng cho bạn nên không bỏ lưu được.",
     ),
@@ -7894,7 +7914,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentVoucherHubSavedChip": MessageLookupByLibrary.simpleMessage(
       "Đã lưu",
     ),
-    "studentVoucherHubSavedCount": m454,
+    "studentVoucherHubSavedCount": m457,
     "studentVoucherHubSavedDone": MessageLookupByLibrary.simpleMessage(
       "Đã lưu voucher",
     ),
@@ -7921,7 +7941,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentVoucherNoExpiry": MessageLookupByLibrary.simpleMessage(
       "Không có hạn dùng",
     ),
-    "studentVoucherPoints": m455,
+    "studentVoucherPoints": m458,
     "studentVoucherTitle": MessageLookupByLibrary.simpleMessage(
       "Voucher của tôi",
     ),
@@ -7935,15 +7955,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "Dùng khi mua khoá học trên web.",
     ),
     "studentW1ArticleImage": MessageLookupByLibrary.simpleMessage("[Hình ảnh]"),
-    "studentW1ArticleImageAlt": m456,
+    "studentW1ArticleImageAlt": m459,
     "studentW1ContinueCourseCompleted": MessageLookupByLibrary.simpleMessage(
       "Đã hoàn thành khóa học",
     ),
-    "studentW1ContinueLessonMeta": m457,
+    "studentW1ContinueLessonMeta": m460,
     "studentW1LessonBookmarkCourse": MessageLookupByLibrary.simpleMessage(
       "Lưu khóa học",
     ),
-    "studentW1LessonHeaderTitle": m458,
+    "studentW1LessonHeaderTitle": m461,
     "studentW1LessonUnbookmarkCourse": MessageLookupByLibrary.simpleMessage(
       "Bỏ lưu khóa học",
     ),
@@ -7998,7 +8018,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentW2AchievementLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không thể tải thành tích",
     ),
-    "studentW2AppVersion": m459,
+    "studentW2AppVersion": m462,
     "studentW2BadgeCategoryEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có huy hiệu nào trong danh mục này",
     ),
@@ -8016,7 +8036,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentW2BadgePillLearning": MessageLookupByLibrary.simpleMessage(
       "📚 Học tập",
     ),
-    "studentW2BadgesUnlocked": m460,
+    "studentW2BadgesUnlocked": m463,
     "studentW2CertificateCodeCopied": MessageLookupByLibrary.simpleMessage(
       "Đã sao chép mã chứng chỉ",
     ),
@@ -8042,7 +8062,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "studentW2LevelRoadmapTitle": MessageLookupByLibrary.simpleMessage(
       "Bản Đồ Tiến Hóa Cấp Bậc",
     ),
-    "studentW2PercentComplete": m461,
+    "studentW2PercentComplete": m464,
     "studentW2RecentBadgesEmptyHint": MessageLookupByLibrary.simpleMessage(
       "Hoàn thành bài học để rinh về huy hiệu đầu tiên!",
     ),
@@ -8091,7 +8111,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tất cả lớp",
     ),
     "teacherAbsenceApprove": MessageLookupByLibrary.simpleMessage("Duyệt"),
-    "teacherAbsenceApproveMessage": m462,
+    "teacherAbsenceApproveMessage": m465,
     "teacherAbsenceApproveTitle": MessageLookupByLibrary.simpleMessage(
       "Duyệt đơn?",
     ),
@@ -8191,7 +8211,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherApplicantApprovedMessage": MessageLookupByLibrary.simpleMessage(
       "Hồ sơ đã được duyệt. Cập nhật phiên đăng nhập để bắt đầu giảng dạy.",
     ),
-    "teacherApplicantCertificate": m463,
+    "teacherApplicantCertificate": m466,
     "teacherApplicantCertificateLabel": MessageLookupByLibrary.simpleMessage(
       "Chứng chỉ",
     ),
@@ -8225,8 +8245,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherApplicantRejectedNoResubmit": MessageLookupByLibrary.simpleMessage(
       "Hồ sơ đã hết lượt nộp lại. Bạn vẫn có thể xem thông tin và sử dụng vai trò khác.",
     ),
-    "teacherApplicantRejectionReason": m464,
-    "teacherApplicantResubmissionCount": m465,
+    "teacherApplicantRejectionReason": m467,
+    "teacherApplicantResubmissionCount": m468,
     "teacherApplicantResubmit": MessageLookupByLibrary.simpleMessage(
       "Nộp lại hồ sơ",
     ),
@@ -8248,7 +8268,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherApplicantUpdating": MessageLookupByLibrary.simpleMessage(
       "Đang cập nhật…",
     ),
-    "teacherApplicantYears": m466,
+    "teacherApplicantYears": m469,
     "teacherArticleBold": MessageLookupByLibrary.simpleMessage("Đậm"),
     "teacherArticleBullets": MessageLookupByLibrary.simpleMessage("Danh sách"),
     "teacherArticleCode": MessageLookupByLibrary.simpleMessage("Khối code"),
@@ -8290,7 +8310,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAssignmentCreateInvalidTitle": MessageLookupByLibrary.simpleMessage(
       "Nhập tiêu đề ít nhất 3 ký tự và nội dung đề.",
     ),
-    "teacherAssignmentDeadline": m467,
+    "teacherAssignmentDeadline": m470,
     "teacherAssignmentDeadlineAfterStart": MessageLookupByLibrary.simpleMessage(
       "Hạn nộp phải sau thời điểm bắt đầu.",
     ),
@@ -8359,10 +8379,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAssignmentLanguageRequired": MessageLookupByLibrary.simpleMessage(
       "Chọn ít nhất một ngôn ngữ.",
     ),
-    "teacherAssignmentLanguages": m468,
+    "teacherAssignmentLanguages": m471,
     "teacherAssignmentLate": MessageLookupByLibrary.simpleMessage("Nộp muộn"),
-    "teacherAssignmentLateSummary": m469,
-    "teacherAssignmentLateValue": m470,
+    "teacherAssignmentLateSummary": m472,
+    "teacherAssignmentLateValue": m473,
     "teacherAssignmentListTitle": MessageLookupByLibrary.simpleMessage(
       "Bài tập lập trình",
     ),
@@ -8435,19 +8455,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAssignmentUnpublishMessage": MessageLookupByLibrary.simpleMessage(
       "Học sinh sẽ không thấy bài này nữa. Bài đã nộp vẫn được giữ.",
     ),
-    "teacherAssignmentViewSubmissions": m471,
+    "teacherAssignmentViewSubmissions": m474,
     "teacherAssignmentsClosed": MessageLookupByLibrary.simpleMessage("Đã đóng"),
-    "teacherAssignmentsDue": m472,
+    "teacherAssignmentsDue": m475,
     "teacherAssignmentsOpen": MessageLookupByLibrary.simpleMessage("Đang mở"),
     "teacherAssignmentsPickClass": MessageLookupByLibrary.simpleMessage(
       "Chọn lớp",
     ),
     "teacherAssignmentsTitle": MessageLookupByLibrary.simpleMessage("Bài tập"),
-    "teacherAttAll": m473,
+    "teacherAttAll": m476,
     "teacherAttAllPresent": MessageLookupByLibrary.simpleMessage(
       "Cả lớp có mặt",
     ),
-    "teacherAttAllPresentDone": m474,
+    "teacherAttAllPresentDone": m477,
     "teacherAttAllPresentHint": MessageLookupByLibrary.simpleMessage(
       "Sau đó chạm học sinh vắng, muộn để đổi.",
     ),
@@ -8460,11 +8480,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAttConflictTitle": MessageLookupByLibrary.simpleMessage(
       "Buổi đã được điểm danh",
     ),
-    "teacherAttCountAbsent": m475,
-    "teacherAttCountExcused": m476,
-    "teacherAttCountLate": m477,
-    "teacherAttCountPresent": m478,
-    "teacherAttExceptions": m479,
+    "teacherAttCountAbsent": m478,
+    "teacherAttCountExcused": m479,
+    "teacherAttCountLate": m480,
+    "teacherAttCountPresent": m481,
+    "teacherAttExceptions": m482,
     "teacherAttExcusedByRequest": MessageLookupByLibrary.simpleMessage(
       "Đơn xin vắng đã duyệt",
     ),
@@ -8481,7 +8501,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAttNoStudents": MessageLookupByLibrary.simpleMessage(
       "Lớp chưa có học sinh",
     ),
-    "teacherAttNotStarted": m480,
+    "teacherAttNotStarted": m483,
     "teacherAttNoteOptional": MessageLookupByLibrary.simpleMessage(
       "Ghi chú (tuỳ chọn)",
     ),
@@ -8492,21 +8512,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "Đã lưu tạm trên máy · tự gửi khi có mạng",
     ),
     "teacherAttPendingButton": MessageLookupByLibrary.simpleMessage("Chờ gửi…"),
-    "teacherAttRemaining": m481,
+    "teacherAttRemaining": m484,
     "teacherAttRetry": MessageLookupByLibrary.simpleMessage("Thử gửi lại"),
-    "teacherAttRowHint": m482,
+    "teacherAttRowHint": m485,
     "teacherAttSaveWhenOnline": MessageLookupByLibrary.simpleMessage(
       "Lưu khi có mạng",
     ),
     "teacherAttSearch": MessageLookupByLibrary.simpleMessage("Tìm học sinh"),
     "teacherAttSetAll": MessageLookupByLibrary.simpleMessage("Đặt cả lớp"),
-    "teacherAttSetAllMessage": m483,
+    "teacherAttSetAllMessage": m486,
     "teacherAttStay": MessageLookupByLibrary.simpleMessage("Ở lại"),
     "teacherAttUnmarked": MessageLookupByLibrary.simpleMessage("Chưa điểm"),
     "teacherAttachActions": MessageLookupByLibrary.simpleMessage(
       "Thao tác tài liệu",
     ),
-    "teacherAttachDeleteBody": m484,
+    "teacherAttachDeleteBody": m487,
     "teacherAttachDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Xoá tài liệu?",
     ),
@@ -8528,7 +8548,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tệp lớn hơn 4 MB",
     ),
     "teacherAttachTitle": MessageLookupByLibrary.simpleMessage("Tài liệu"),
-    "teacherAttachTitleCount": m485,
+    "teacherAttachTitleCount": m488,
     "teacherAttachTypeError": MessageLookupByLibrary.simpleMessage(
       "Chỉ nhận PDF, docx, xlsx, pptx, zip, txt, png, jpg",
     ),
@@ -8560,7 +8580,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAttendanceNoteLabel": MessageLookupByLibrary.simpleMessage(
       "Ghi chú điểm danh",
     ),
-    "teacherAttendanceNoteTitle": m486,
+    "teacherAttendanceNoteTitle": m489,
     "teacherAttendanceOverwriteMessage": MessageLookupByLibrary.simpleMessage(
       "Các trạng thái đã đánh dấu sẽ chuyển thành Có mặt. Thay đổi chỉ được ghi nhận khi bạn bấm Lưu.",
     ),
@@ -8574,7 +8594,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAttendanceSaveAndBack": MessageLookupByLibrary.simpleMessage(
       "Lưu và quay lại",
     ),
-    "teacherAttendanceSaveUncertain": m487,
+    "teacherAttendanceSaveUncertain": m490,
     "teacherAttendanceSaved": MessageLookupByLibrary.simpleMessage(
       "Đã lưu điểm danh.",
     ),
@@ -8584,7 +8604,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherAttendanceSelectStatusFirst": MessageLookupByLibrary.simpleMessage(
       "Chọn trạng thái trước khi thêm ghi chú.",
     ),
-    "teacherAttendanceSummary": m488,
+    "teacherAttendanceSummary": m491,
     "teacherAttendanceUnsavedMessage": MessageLookupByLibrary.simpleMessage(
       "Lưu điểm danh trước khi rời buổi học?",
     ),
@@ -8617,7 +8637,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherCategoryLabel": MessageLookupByLibrary.simpleMessage(
       "GIÁO VIÊN 40STUDY",
     ),
-    "teacherClassAbsencePending": m489,
+    "teacherClassAbsencePending": m492,
     "teacherClassAdd": MessageLookupByLibrary.simpleMessage("Thêm"),
     "teacherClassAddSchedule": MessageLookupByLibrary.simpleMessage(
       "Thêm lịch",
@@ -8646,13 +8666,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassAssignedTeachers": MessageLookupByLibrary.simpleMessage(
       "Giáo viên được phân công",
     ),
-    "teacherClassAssignmentDue": m490,
-    "teacherClassAttAbsent": m491,
-    "teacherClassAttAbsentLower": m492,
+    "teacherClassAssignmentDue": m493,
+    "teacherClassAttAbsent": m494,
+    "teacherClassAttAbsentLower": m495,
     "teacherClassAttAttention": MessageLookupByLibrary.simpleMessage(
       "học sinh cần chú ý",
     ),
-    "teacherClassAttAttentionChip": m493,
+    "teacherClassAttAttentionChip": m496,
     "teacherClassAttBySession": MessageLookupByLibrary.simpleMessage(
       "Theo buổi",
     ),
@@ -8662,12 +8682,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassAttEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có buổi nào đã học",
     ),
-    "teacherClassAttExcused": m494,
-    "teacherClassAttExcusedLower": m495,
+    "teacherClassAttExcused": m497,
+    "teacherClassAttExcusedLower": m498,
     "teacherClassAttFull": MessageLookupByLibrary.simpleMessage("Đủ buổi"),
-    "teacherClassAttLate": m496,
-    "teacherClassAttLateLower": m497,
-    "teacherClassAttMissing": m498,
+    "teacherClassAttLate": m499,
+    "teacherClassAttLateLower": m500,
+    "teacherClassAttMissing": m501,
     "teacherClassAttNoAttention": MessageLookupByLibrary.simpleMessage(
       "Mọi học sinh đều từ 90% trở lên",
     ),
@@ -8675,17 +8695,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "Chưa điểm danh",
     ),
     "teacherClassAttPresent": MessageLookupByLibrary.simpleMessage("có mặt"),
-    "teacherClassAttSessionSummary": m499,
+    "teacherClassAttSessionSummary": m502,
     "teacherClassAttSessions": MessageLookupByLibrary.simpleMessage("buổi"),
-    "teacherClassAttStudentSummary": m500,
-    "teacherClassAttTitle": m501,
+    "teacherClassAttStudentSummary": m503,
+    "teacherClassAttTitle": m504,
     "teacherClassAttTitleShort": MessageLookupByLibrary.simpleMessage(
       "Chuyên cần",
     ),
     "teacherClassAttendanceRow": MessageLookupByLibrary.simpleMessage(
       "Chuyên cần cả kỳ",
     ),
-    "teacherClassCardStudentCount": m502,
+    "teacherClassCardStudentCount": m505,
     "teacherClassCardView": MessageLookupByLibrary.simpleMessage("Xem lớp"),
     "teacherClassCreatePersonal": MessageLookupByLibrary.simpleMessage(
       "Tạo lớp cá nhân",
@@ -8722,8 +8742,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Thông tin lớp chưa lưu",
     ),
     "teacherClassEnd": MessageLookupByLibrary.simpleMessage("Kết thúc"),
-    "teacherClassEnrolledDate": m503,
-    "teacherClassEnrollmentStatus": m504,
+    "teacherClassEnrolledDate": m506,
+    "teacherClassEnrollmentStatus": m507,
     "teacherClassFallbackName": MessageLookupByLibrary.simpleMessage("Lớp học"),
     "teacherClassFieldDescription": MessageLookupByLibrary.simpleMessage(
       "Mô tả",
@@ -8748,12 +8768,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sinh buổi học từ lịch lặp",
     ),
     "teacherClassGradebookRow": MessageLookupByLibrary.simpleMessage("Sổ điểm"),
-    "teacherClassGradebookSub": m505,
-    "teacherClassJoinedOn": m506,
+    "teacherClassGradebookSub": m508,
+    "teacherClassJoinedOn": m509,
     "teacherClassManageStudents": MessageLookupByLibrary.simpleMessage(
       "Quản lý học viên",
     ),
-    "teacherClassMonthShort": m507,
+    "teacherClassMonthShort": m510,
     "teacherClassMoreActions": MessageLookupByLibrary.simpleMessage(
       "Thao tác khác",
     ),
@@ -8774,9 +8794,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassNoTeachers": MessageLookupByLibrary.simpleMessage(
       "Lớp chưa phân công giáo viên.",
     ),
-    "teacherClassOpensAt": m508,
+    "teacherClassOpensAt": m511,
     "teacherClassPast": MessageLookupByLibrary.simpleMessage("Đã học"),
-    "teacherClassPendingRequests": m509,
+    "teacherClassPendingRequests": m512,
     "teacherClassReadOnly": MessageLookupByLibrary.simpleMessage("Chỉ xem"),
     "teacherClassRecurringSchedules": MessageLookupByLibrary.simpleMessage(
       "Lịch dạy định kỳ",
@@ -8784,7 +8804,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassRemoveMessage": MessageLookupByLibrary.simpleMessage(
       "Bạn có thể thêm lại sau.",
     ),
-    "teacherClassRemoveTitle": m510,
+    "teacherClassRemoveTitle": m513,
     "teacherClassRemoved": MessageLookupByLibrary.simpleMessage(
       "Đã xoá khỏi lớp",
     ),
@@ -8805,8 +8825,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassSessionFallback": MessageLookupByLibrary.simpleMessage(
       "Buổi học",
     ),
-    "teacherClassSessionLabel": m511,
-    "teacherClassSessionTitle": m512,
+    "teacherClassSessionLabel": m514,
+    "teacherClassSessionTitle": m515,
     "teacherClassStart": MessageLookupByLibrary.simpleMessage("Bắt đầu"),
     "teacherClassStatAssignments": MessageLookupByLibrary.simpleMessage(
       "bài tập",
@@ -8820,8 +8840,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassStudentActive": MessageLookupByLibrary.simpleMessage(
       "Đang học",
     ),
-    "teacherClassStudentJoined": m513,
-    "teacherClassStudentsCount": m514,
+    "teacherClassStudentJoined": m516,
+    "teacherClassStudentsCount": m517,
     "teacherClassStudentsInClass": MessageLookupByLibrary.simpleMessage(
       "Học viên trong lớp",
     ),
@@ -8871,7 +8891,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassViewGradebook": MessageLookupByLibrary.simpleMessage(
       "Xem bảng điểm của lớp",
     ),
-    "teacherClassYou": m515,
+    "teacherClassYou": m518,
     "teacherClassesAccessible": MessageLookupByLibrary.simpleMessage(
       "Có quyền truy cập",
     ),
@@ -8881,8 +8901,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherClassesClearFilters": MessageLookupByLibrary.simpleMessage(
       "Xóa bộ lọc",
     ),
-    "teacherClassesEmptyAccessible": m516,
-    "teacherClassesEmptyAssigned": m517,
+    "teacherClassesEmptyAccessible": m519,
+    "teacherClassesEmptyAssigned": m520,
     "teacherClassesEmptyAssignedTitle": MessageLookupByLibrary.simpleMessage(
       "Chưa được phân công lớp",
     ),
@@ -8929,14 +8949,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherContactEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có học viên để liên hệ.",
     ),
-    "teacherContactParentOf": m518,
+    "teacherContactParentOf": m521,
     "teacherContactSearch": MessageLookupByLibrary.simpleMessage(
       "Tên học sinh, phụ huynh",
     ),
     "teacherContactTitle": MessageLookupByLibrary.simpleMessage(
       "Nhắn tin cho học viên",
     ),
-    "teacherContentAddTitle": m519,
+    "teacherContentAddTitle": m522,
     "teacherContentArticle": MessageLookupByLibrary.simpleMessage("Bài viết"),
     "teacherContentArticleHelper": MessageLookupByLibrary.simpleMessage(
       "Hỗ trợ HTML; ví dụ <h2>Tiêu đề</h2><p>Nội dung</p>",
@@ -8965,7 +8985,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherContentEditSelected": MessageLookupByLibrary.simpleMessage(
       "Chỉnh sửa nội dung đã chọn",
     ),
-    "teacherContentEditTitle": m520,
+    "teacherContentEditTitle": m523,
     "teacherContentExercise": MessageLookupByLibrary.simpleMessage(
       "Bài lập trình",
     ),
@@ -9064,7 +9084,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherContestEditorTimeInvalid": MessageLookupByLibrary.simpleMessage(
       "Chọn bộ câu hỏi và khung thời gian đủ cho thời lượng làm bài.",
     ),
-    "teacherContestEnd": m521,
+    "teacherContestEnd": m524,
     "teacherContestNameLabel": MessageLookupByLibrary.simpleMessage(
       "Tên cuộc thi",
     ),
@@ -9092,17 +9112,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherContestPublic": MessageLookupByLibrary.simpleMessage(
       "Hiển thị công khai",
     ),
-    "teacherContestQuestionsDuration": m522,
+    "teacherContestQuestionsDuration": m525,
     "teacherContestQuizLabel": MessageLookupByLibrary.simpleMessage(
       "Bộ câu hỏi của bạn",
     ),
-    "teacherContestQuizOption": m523,
-    "teacherContestRejectReason": m524,
+    "teacherContestQuizOption": m526,
+    "teacherContestRejectReason": m527,
     "teacherContestSaveDraft": MessageLookupByLibrary.simpleMessage(
       "Lưu bản nháp",
     ),
-    "teacherContestScore": m525,
-    "teacherContestStart": m526,
+    "teacherContestScore": m528,
+    "teacherContestStart": m529,
     "teacherContestStatusCancelled": MessageLookupByLibrary.simpleMessage(
       "Đã hủy",
     ),
@@ -9131,7 +9151,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherContestsEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có cuộc thi. Tạo từ một bộ câu hỏi của bạn.",
     ),
-    "teacherContestsSubtitle": m527,
+    "teacherContestsSubtitle": m530,
     "teacherConversationAttachment": MessageLookupByLibrary.simpleMessage(
       "[Tệp đính kèm]",
     ),
@@ -9174,7 +9194,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherCourseEditTitle": MessageLookupByLibrary.simpleMessage(
       "Sửa thông tin khóa học",
     ),
-    "teacherCourseEmptyLessons": m528,
+    "teacherCourseEmptyLessons": m531,
     "teacherCourseEnrolledSubtitle": MessageLookupByLibrary.simpleMessage(
       "Theo dõi học viên và tiến độ học tập",
     ),
@@ -9247,7 +9267,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Mã ngôn ngữ từ 1 đến 10 ký tự",
     ),
     "teacherCourseLearning": MessageLookupByLibrary.simpleMessage("Đang học"),
-    "teacherCourseLessonCount": m529,
+    "teacherCourseLessonCount": m532,
     "teacherCourseLevelAdvanced": MessageLookupByLibrary.simpleMessage(
       "Nâng cao",
     ),
@@ -9350,7 +9370,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherCourseStatusRejected": MessageLookupByLibrary.simpleMessage(
       "Bị từ chối",
     ),
-    "teacherCourseStudentCount": m530,
+    "teacherCourseStudentCount": m533,
     "teacherCourseSubmitBody": MessageLookupByLibrary.simpleMessage(
       "Giáo trình đã có nội dung. Hệ thống sẽ kiểm tra lại trước khi tiếp nhận. Bạn không thể chỉnh sửa khi đang chờ duyệt.",
     ),
@@ -9408,7 +9428,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherCoursesMyContests": MessageLookupByLibrary.simpleMessage(
       "Cuộc thi của tôi",
     ),
-    "teacherCoursesPageSummary": m531,
+    "teacherCoursesPageSummary": m534,
     "teacherCoursesSearchLabel": MessageLookupByLibrary.simpleMessage(
       "Tìm khóa học của tôi",
     ),
@@ -9418,13 +9438,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherCoursesTitle": MessageLookupByLibrary.simpleMessage(
       "Khóa học cá nhân",
     ),
-    "teacherCoursesTotalPersonal": m532,
+    "teacherCoursesTotalPersonal": m535,
     "teacherCoursesVideoUploads": MessageLookupByLibrary.simpleMessage(
       "Phiên tải video",
     ),
     "teacherCreateShort": MessageLookupByLibrary.simpleMessage("Tạo"),
     "teacherDelete": MessageLookupByLibrary.simpleMessage("Xóa"),
-    "teacherDeleteFailed": m533,
+    "teacherDeleteFailed": m536,
     "teacherDifficultyEasy": MessageLookupByLibrary.simpleMessage("Dễ"),
     "teacherDifficultyHard": MessageLookupByLibrary.simpleMessage("Khó"),
     "teacherDifficultyMedium": MessageLookupByLibrary.simpleMessage(
@@ -9461,7 +9481,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherDiscussionPosting": MessageLookupByLibrary.simpleMessage(
       "Đang đăng…",
     ),
-    "teacherDiscussionReplies": m534,
+    "teacherDiscussionReplies": m537,
     "teacherDiscussionRepliesSection": MessageLookupByLibrary.simpleMessage(
       "Trả lời",
     ),
@@ -9484,7 +9504,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Quản lý học viên",
     ),
     "teacherDrawerReports": MessageLookupByLibrary.simpleMessage("Báo cáo"),
-    "teacherDrawerRole": m535,
+    "teacherDrawerRole": m538,
     "teacherDrawerStats": MessageLookupByLibrary.simpleMessage("Thống kê"),
     "teacherDrawerStudents": MessageLookupByLibrary.simpleMessage("Học viên"),
     "teacherDrawerTeaching": MessageLookupByLibrary.simpleMessage("Giảng dạy"),
@@ -9498,8 +9518,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherEarningsIntro": MessageLookupByLibrary.simpleMessage(
       "Doanh thu khóa học của bạn, luôn thuộc tài khoản cá nhân.",
     ),
-    "teacherEarningsMinShort": m536,
-    "teacherEarningsMinWithdrawal": m537,
+    "teacherEarningsMinShort": m539,
+    "teacherEarningsMinWithdrawal": m540,
     "teacherEarningsOpenRequest": MessageLookupByLibrary.simpleMessage(
       "Có yêu cầu đang xử lý",
     ),
@@ -9519,13 +9539,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Làm mới số dư",
     ),
     "teacherEarningsSending": MessageLookupByLibrary.simpleMessage("Đang gửi…"),
-    "teacherEarningsSentOn": m538,
+    "teacherEarningsSentOn": m541,
     "teacherEarningsTitle": MessageLookupByLibrary.simpleMessage(
       "Thu nhập cá nhân",
     ),
     "teacherEarningsTotalIn": MessageLookupByLibrary.simpleMessage("tổng thu"),
     "teacherEarningsWithdraw": MessageLookupByLibrary.simpleMessage("Rút tiền"),
-    "teacherEarningsWithdrawRow": m539,
+    "teacherEarningsWithdrawRow": m542,
     "teacherEarningsWithdrawSubtitle": MessageLookupByLibrary.simpleMessage(
       "Trạng thái và lịch sử yêu cầu",
     ),
@@ -9537,8 +9557,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherEnrollmentsEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có học viên đăng ký khóa này.",
     ),
-    "teacherEnrollmentsPageSummary": m540,
-    "teacherEnrollmentsSubtitle": m541,
+    "teacherEnrollmentsPageSummary": m543,
+    "teacherEnrollmentsSubtitle": m544,
     "teacherEnrollmentsTitle": MessageLookupByLibrary.simpleMessage(
       "Học viên khóa học",
     ),
@@ -9613,7 +9633,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Buổi học chưa kết thúc",
     ),
     "teacherEvalNotified": MessageLookupByLibrary.simpleMessage("PH đã báo"),
-    "teacherEvalParentsNotified": m542,
+    "teacherEvalParentsNotified": m545,
     "teacherEvalRiskHigh": MessageLookupByLibrary.simpleMessage("Rủi ro cao"),
     "teacherEvalRiskLow": MessageLookupByLibrary.simpleMessage("Thấp"),
     "teacherEvalRiskMedium": MessageLookupByLibrary.simpleMessage("Trung bình"),
@@ -9624,8 +9644,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherEvalRunningHint": MessageLookupByLibrary.simpleMessage(
       "Có thể mất khoảng một phút.",
     ),
-    "teacherEvalScore": m543,
-    "teacherEvalSeeAll": m544,
+    "teacherEvalScore": m546,
+    "teacherEvalSeeAll": m547,
     "teacherEvalStrengths": MessageLookupByLibrary.simpleMessage("Điểm mạnh"),
     "teacherEvalStudents": MessageLookupByLibrary.simpleMessage("Học viên"),
     "teacherEvalTitle": MessageLookupByLibrary.simpleMessage("Đánh giá AI"),
@@ -9638,7 +9658,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherExerciseDeleteTestcaseTitle": MessageLookupByLibrary.simpleMessage(
       "Xóa testcase?",
     ),
-    "teacherExerciseDeleteTestcaseTooltip": m545,
+    "teacherExerciseDeleteTestcaseTooltip": m548,
     "teacherExerciseEditSettings": MessageLookupByLibrary.simpleMessage(
       "Sửa đề và cấu hình",
     ),
@@ -9673,7 +9693,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherExerciseLanguagesHelper": MessageLookupByLibrary.simpleMessage(
       "Mã ngôn ngữ phân cách bằng dấu phẩy: python, go, javascript",
     ),
-    "teacherExerciseLimits": m546,
+    "teacherExerciseLimits": m549,
     "teacherExerciseMemoryLimitRange": m10,
     "teacherExerciseNoTestcases": MessageLookupByLibrary.simpleMessage(
       "Chưa có testcase; chưa thể chấm tự động bài lập trình.",
@@ -9685,7 +9705,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherExerciseSettingsTitle": MessageLookupByLibrary.simpleMessage(
       "Đề bài lập trình",
     ),
-    "teacherExerciseTestcaseTitle": m547,
+    "teacherExerciseTestcaseTitle": m550,
     "teacherExerciseTimeLimitRange": m11,
     "teacherFieldCertificateInfo": MessageLookupByLibrary.simpleMessage(
       "Thông tin chứng chỉ",
@@ -9698,7 +9718,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherFieldExperienceYears": MessageLookupByLibrary.simpleMessage(
       "Số năm kinh nghiệm",
     ),
-    "teacherFieldInvalid": m548,
+    "teacherFieldInvalid": m551,
     "teacherFieldSpecialization": MessageLookupByLibrary.simpleMessage(
       "Chuyên môn",
     ),
@@ -9722,7 +9742,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherFinalFinalizeConfirm": MessageLookupByLibrary.simpleMessage(
       "Chốt kết quả tổng kết của cả lớp? Hãy xem lại từng học viên trước khi xác nhận.",
     ),
-    "teacherFinalFinalizedAt": m549,
+    "teacherFinalFinalizedAt": m552,
     "teacherFinalNeedColumns": MessageLookupByLibrary.simpleMessage(
       "Sổ điểm chưa có cột điểm nào. Hãy thêm cột và nhập điểm trước khi tính tổng kết.",
     ),
@@ -9732,7 +9752,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherFinalNoteTitle": MessageLookupByLibrary.simpleMessage(
       "Nhận xét tổng kết",
     ),
-    "teacherFinalRank": m550,
+    "teacherFinalRank": m553,
     "teacherFinalRecalculateConfirm": MessageLookupByLibrary.simpleMessage(
       "Tính lại điểm tổng kết từ các điểm đã lưu?",
     ),
@@ -9746,7 +9766,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherFormDiscardTitle": MessageLookupByLibrary.simpleMessage(
       "Bỏ thay đổi?",
     ),
-    "teacherFormFieldRequired": m551,
+    "teacherFormFieldRequired": m554,
     "teacherFormSaving": MessageLookupByLibrary.simpleMessage("Đang lưu…"),
     "teacherFormUnsaved": MessageLookupByLibrary.simpleMessage(
       "Có thay đổi chưa lưu",
@@ -9759,7 +9779,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Theo học sinh",
     ),
     "teacherGradeClassAvg": MessageLookupByLibrary.simpleMessage("TB lớp"),
-    "teacherGradeColumnActions": m552,
+    "teacherGradeColumnActions": m555,
     "teacherGradeColumnAdd": MessageLookupByLibrary.simpleMessage(
       "Thêm cột điểm",
     ),
@@ -9769,7 +9789,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherGradeColumnDelete": MessageLookupByLibrary.simpleMessage(
       "Xóa cấu hình cột",
     ),
-    "teacherGradeColumnDeleteConfirm": m553,
+    "teacherGradeColumnDeleteConfirm": m556,
     "teacherGradeColumnEdit": MessageLookupByLibrary.simpleMessage("Sửa cột"),
     "teacherGradeColumnEditTitle": MessageLookupByLibrary.simpleMessage(
       "Sửa cột điểm",
@@ -9786,9 +9806,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherGradeColumnNameInvalid": MessageLookupByLibrary.simpleMessage(
       "Tên cột phải có 1–100 ký tự.",
     ),
-    "teacherGradeColumnOption": m554,
-    "teacherGradeColumnSub": m555,
-    "teacherGradeColumnSubtitle": m556,
+    "teacherGradeColumnOption": m557,
+    "teacherGradeColumnSub": m558,
+    "teacherGradeColumnSubtitle": m559,
     "teacherGradeColumnUpdated": MessageLookupByLibrary.simpleMessage(
       "Đã cập nhật cột điểm.",
     ),
@@ -9841,7 +9861,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherGradeFinalizeConfirm": MessageLookupByLibrary.simpleMessage(
       "Tính và chốt",
     ),
-    "teacherGradeFinalizeIncomplete": m557,
+    "teacherGradeFinalizeIncomplete": m560,
     "teacherGradeFinalizeMessage": MessageLookupByLibrary.simpleMessage(
       "Điểm tổng kết được tính lại từ điểm đã lưu. Sau khi chốt vẫn sửa hoặc tính lại được.",
     ),
@@ -9864,12 +9884,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherGradeInputHelper": MessageLookupByLibrary.simpleMessage(
       "Để trống nếu chưa chấm",
     ),
-    "teacherGradeInputLabel": m558,
-    "teacherGradeItemSubtitle": m559,
+    "teacherGradeInputLabel": m561,
+    "teacherGradeItemSubtitle": m562,
     "teacherGradeLeaveTitle": MessageLookupByLibrary.simpleMessage(
       "Điểm chưa lưu",
     ),
-    "teacherGradeLockedAt": m560,
+    "teacherGradeLockedAt": m563,
     "teacherGradeLockedError": MessageLookupByLibrary.simpleMessage(
       "Sổ điểm đã chốt, không sửa được",
     ),
@@ -9882,7 +9902,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherGradeManageColumns": MessageLookupByLibrary.simpleMessage(
       "Quản lý cột điểm",
     ),
-    "teacherGradeMax": m561,
+    "teacherGradeMax": m564,
     "teacherGradeMore": MessageLookupByLibrary.simpleMessage("Thêm"),
     "teacherGradeNoColumns": MessageLookupByLibrary.simpleMessage(
       "Chưa có cột điểm",
@@ -9892,15 +9912,15 @@ class MessageLookup extends MessageLookupByLibrary {
       "Đã lưu điểm mới nhưng một số điểm sửa chưa lưu được. Đã tải lại sổ điểm, bản nháp còn lại được giữ — hãy lưu lại.",
     ),
     "teacherGradeSave": MessageLookupByLibrary.simpleMessage("Lưu điểm"),
-    "teacherGradeSaveErrors": m562,
-    "teacherGradeSaveNew": m563,
+    "teacherGradeSaveErrors": m565,
+    "teacherGradeSaveNew": m566,
     "teacherGradeSaved": MessageLookupByLibrary.simpleMessage("Đã lưu điểm"),
-    "teacherGradeSavedCount": m564,
+    "teacherGradeSavedCount": m567,
     "teacherGradeScaleInvalid": MessageLookupByLibrary.simpleMessage(
       "Thang điểm phải lớn hơn 0; trọng số trong (0, 1].",
     ),
     "teacherGradeStudentCol": MessageLookupByLibrary.simpleMessage("Học sinh"),
-    "teacherGradeStudentError": m565,
+    "teacherGradeStudentError": m568,
     "teacherGradeSummary": MessageLookupByLibrary.simpleMessage("Tổng kết"),
     "teacherGradeTableHint": MessageLookupByLibrary.simpleMessage(
       "Chạm cột để nhập · \"–\" là chưa nhập",
@@ -9912,7 +9932,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Chuyên cần",
     ),
     "teacherGradeTypeFinal": MessageLookupByLibrary.simpleMessage("Cuối kỳ"),
-    "teacherGradeTypeInvalid": m566,
+    "teacherGradeTypeInvalid": m569,
     "teacherGradeTypeMidterm": MessageLookupByLibrary.simpleMessage("Giữa kỳ"),
     "teacherGradeTypeOther": MessageLookupByLibrary.simpleMessage("Khác"),
     "teacherGradeTypeParticipation": MessageLookupByLibrary.simpleMessage(
@@ -9925,7 +9945,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherGradeUncertainSave": MessageLookupByLibrary.simpleMessage(
       "Chưa xác định lô điểm đã lưu hay chưa. Bản nháp được giữ. Hãy quay lại kiểm tra bảng điểm trước khi nhập tiếp; không gửi lặp.",
     ),
-    "teacherGradeWeightShort": m567,
+    "teacherGradeWeightShort": m570,
     "teacherGradebookEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có học viên trong bảng điểm.",
     ),
@@ -9933,15 +9953,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherGradebookTitle": MessageLookupByLibrary.simpleMessage(
       "Bảng điểm lớp",
     ),
-    "teacherHomeAbsenceCount": m568,
-    "teacherHomeAttendanceFor": m569,
+    "teacherHomeAbsenceCount": m571,
+    "teacherHomeAttendanceFor": m572,
     "teacherHomeAuthorCourses": MessageLookupByLibrary.simpleMessage(
       "Soạn khóa học",
     ),
     "teacherHomeAuthorCoursesSubtitle": MessageLookupByLibrary.simpleMessage(
       "Nội dung của bạn",
     ),
-    "teacherHomeCompletedCount": m570,
+    "teacherHomeCompletedCount": m573,
     "teacherHomeDoneWord": MessageLookupByLibrary.simpleMessage("đã xong"),
     "teacherHomeEmptyAction": MessageLookupByLibrary.simpleMessage(
       "Xem lịch dạy",
@@ -9952,7 +9972,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherHomeEmptyTitle": MessageLookupByLibrary.simpleMessage(
       "Hôm nay bạn không có buổi dạy.",
     ),
-    "teacherHomeGreetingName": m571,
+    "teacherHomeGreetingName": m574,
     "teacherHomeInbox": MessageLookupByLibrary.simpleMessage("Hộp thư"),
     "teacherHomeMyClasses": MessageLookupByLibrary.simpleMessage("Lớp của tôi"),
     "teacherHomeMyClassesSubtitle": MessageLookupByLibrary.simpleMessage(
@@ -9974,8 +9994,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherHomeProjectedSession": MessageLookupByLibrary.simpleMessage(
       "Dự kiến · chưa tạo buổi học",
     ),
-    "teacherHomeSessionCount": m572,
-    "teacherHomeSessionEnded": m573,
+    "teacherHomeSessionCount": m575,
+    "teacherHomeSessionEnded": m576,
     "teacherHomeSessionsWord": MessageLookupByLibrary.simpleMessage("buổi"),
     "teacherHomeTakeAttendance": MessageLookupByLibrary.simpleMessage(
       "Điểm danh",
@@ -10016,7 +10036,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "teacherLeaveEmpty": MessageLookupByLibrary.simpleMessage("Chưa có đơn"),
     "teacherLeaveKeep": MessageLookupByLibrary.simpleMessage("Giữ đơn"),
-    "teacherLeaveMonthShort": m574,
+    "teacherLeaveMonthShort": m577,
     "teacherLeaveNew": MessageLookupByLibrary.simpleMessage("Xin nghỉ"),
     "teacherLeaveNoSessions": MessageLookupByLibrary.simpleMessage(
       "Không có buổi sắp tới",
@@ -10045,7 +10065,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherLeaveSubstitute": MessageLookupByLibrary.simpleMessage(
       "Người dạy thay (tuỳ chọn)",
     ),
-    "teacherLeaveSubstituteSub": m575,
+    "teacherLeaveSubstituteSub": m578,
     "teacherLeaveTitle": MessageLookupByLibrary.simpleMessage("Đơn xin nghỉ"),
     "teacherLessonAddContent": MessageLookupByLibrary.simpleMessage(
       "Thêm nội dung",
@@ -10077,7 +10097,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherLessonFieldPreview": MessageLookupByLibrary.simpleMessage(
       "Cho phép xem trước",
     ),
-    "teacherLessonMinutes": m576,
+    "teacherLessonMinutes": m579,
     "teacherLessonMinutesError": MessageLookupByLibrary.simpleMessage(
       "Nhập số phút không âm",
     ),
@@ -10126,7 +10146,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherLiveDeleteUnstarted": MessageLookupByLibrary.simpleMessage(
       "Xóa phòng chưa bắt đầu",
     ),
-    "teacherLiveDeviceFailed": m577,
+    "teacherLiveDeviceFailed": m580,
     "teacherLiveEmptyMessage": MessageLookupByLibrary.simpleMessage(
       "Tạo phòng cho lớp của bạn hoặc xem các trang còn lại.",
     ),
@@ -10159,7 +10179,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Mời người này rời phòng?",
     ),
     "teacherLiveLeave": MessageLookupByLibrary.simpleMessage("Rời phòng"),
-    "teacherLiveListTitle": m578,
+    "teacherLiveListTitle": m581,
     "teacherLiveMediaOffNote": MessageLookupByLibrary.simpleMessage(
       "Camera và micro mặc định tắt. Bật sau khi vào phòng.",
     ),
@@ -10181,7 +10201,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherLiveRecActions": MessageLookupByLibrary.simpleMessage(
       "Thao tác bản ghi",
     ),
-    "teacherLiveRecActive": m579,
+    "teacherLiveRecActive": m582,
     "teacherLiveRecActiveNoTime": MessageLookupByLibrary.simpleMessage(
       "Đang ghi hình",
     ),
@@ -10197,7 +10217,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "teacherLiveRecAuto": MessageLookupByLibrary.simpleMessage("Tự động"),
     "teacherLiveRecDate": MessageLookupByLibrary.simpleMessage("Ngày"),
-    "teacherLiveRecDeleteBody": m580,
+    "teacherLiveRecDeleteBody": m583,
     "teacherLiveRecDeleteTitle": MessageLookupByLibrary.simpleMessage(
       "Xoá bản ghi?",
     ),
@@ -10241,7 +10261,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherLiveRecOpenFailed": MessageLookupByLibrary.simpleMessage(
       "Không mở được liên kết bản ghi.",
     ),
-    "teacherLiveRecPart": m581,
+    "teacherLiveRecPart": m584,
     "teacherLiveRecPartError": MessageLookupByLibrary.simpleMessage(
       "Phần từ 1 đến 100",
     ),
@@ -10278,7 +10298,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "teacherLiveRecordingLink": MessageLookupByLibrary.simpleMessage("Bản ghi"),
     "teacherLiveRoomTitle": MessageLookupByLibrary.simpleMessage("Phòng học"),
-    "teacherLiveScheduledAt": m582,
+    "teacherLiveScheduledAt": m585,
     "teacherLiveSearchHint": MessageLookupByLibrary.simpleMessage("Tìm"),
     "teacherLiveSessionNameLabel": MessageLookupByLibrary.simpleMessage(
       "Tên buổi học",
@@ -10382,11 +10402,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherOutlineAddSection": MessageLookupByLibrary.simpleMessage(
       "Thêm chương",
     ),
-    "teacherOutlineDeleteLessonBody": m583,
+    "teacherOutlineDeleteLessonBody": m586,
     "teacherOutlineDeleteLessonTitle": MessageLookupByLibrary.simpleMessage(
       "Xóa bài học?",
     ),
-    "teacherOutlineDeleteSectionBody": m584,
+    "teacherOutlineDeleteSectionBody": m587,
     "teacherOutlineDeleteSectionTitle": MessageLookupByLibrary.simpleMessage(
       "Xóa chương?",
     ),
@@ -10414,10 +10434,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherOutlineReadOnlyTitle": MessageLookupByLibrary.simpleMessage(
       "Chỉ xem giáo trình",
     ),
-    "teacherOutlineSummary": m585,
-    "teacherPage": m586,
-    "teacherPageNumber": m587,
-    "teacherPageOf": m588,
+    "teacherOutlineSummary": m588,
+    "teacherPage": m589,
+    "teacherPageNumber": m590,
+    "teacherPageOf": m591,
     "teacherPeopleAddMember": MessageLookupByLibrary.simpleMessage(
       "Thêm thành viên",
     ),
@@ -10489,7 +10509,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Hồ sơ chưa lưu",
     ),
     "teacherPublicAbout": MessageLookupByLibrary.simpleMessage("Giới thiệu"),
-    "teacherPublicCourseSub": m589,
+    "teacherPublicCourseSub": m592,
     "teacherPublicCourses": MessageLookupByLibrary.simpleMessage("khoá"),
     "teacherPublicCoursesTitle": MessageLookupByLibrary.simpleMessage(
       "Khoá học",
@@ -10512,21 +10532,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "Đánh giá",
     ),
     "teacherPublicStudents": MessageLookupByLibrary.simpleMessage("học viên"),
-    "teacherPublicYears": m590,
+    "teacherPublicYears": m593,
     "teacherQuestionAcceptedAnswers": MessageLookupByLibrary.simpleMessage(
       "Các đáp án được chấp nhận",
     ),
     "teacherQuestionAddAnswer": MessageLookupByLibrary.simpleMessage(
       "Thêm đáp án",
     ),
-    "teacherQuestionAnswer": m591,
+    "teacherQuestionAnswer": m594,
     "teacherQuestionAnswersRequired": MessageLookupByLibrary.simpleMessage(
       "Nhập nội dung tất cả đáp án",
     ),
     "teacherQuestionAtLeastOneCorrect": MessageLookupByLibrary.simpleMessage(
       "Chọn ít nhất một đáp án đúng",
     ),
-    "teacherQuestionDeleteAnswer": m592,
+    "teacherQuestionDeleteAnswer": m595,
     "teacherQuestionEssayNote": MessageLookupByLibrary.simpleMessage(
       "Backend chưa hỗ trợ chấm thủ công câu tự luận trong quiz. Không dùng câu này để hứa hẹn luồng chấm tay.",
     ),
@@ -10583,7 +10603,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sửa cấu hình quiz",
     ),
     "teacherQuizEditorTitle": MessageLookupByLibrary.simpleMessage("Soạn quiz"),
-    "teacherQuizExplanation": m593,
+    "teacherQuizExplanation": m596,
     "teacherQuizFieldAttempts": MessageLookupByLibrary.simpleMessage(
       "Số lượt làm tối đa",
     ),
@@ -10607,7 +10627,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherQuizQuestionActions": MessageLookupByLibrary.simpleMessage(
       "Thao tác câu hỏi",
     ),
-    "teacherQuizQuestionMeta": m594,
+    "teacherQuizQuestionMeta": m597,
     "teacherQuizSettingsTitle": MessageLookupByLibrary.simpleMessage(
       "Cấu hình quiz",
     ),
@@ -10620,7 +10640,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherQuizShuffleQuestions": MessageLookupByLibrary.simpleMessage(
       "Trộn câu hỏi",
     ),
-    "teacherQuizSummary": m595,
+    "teacherQuizSummary": m598,
     "teacherQuizUnlimited": MessageLookupByLibrary.simpleMessage(
       "không giới hạn",
     ),
@@ -10630,7 +10650,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherRange1To100": MessageLookupByLibrary.simpleMessage(
       "Nhập từ 1 đến 100",
     ),
-    "teacherReminderBefore": m596,
+    "teacherReminderBefore": m599,
     "teacherReminderEventAssignment": MessageLookupByLibrary.simpleMessage(
       "Bài tập",
     ),
@@ -10660,7 +10680,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherResourceExerciseTitle": MessageLookupByLibrary.simpleMessage(
       "Thư viện bài lập trình",
     ),
-    "teacherResourceQuestionCount": m597,
+    "teacherResourceQuestionCount": m600,
     "teacherResourceQuizTitle": MessageLookupByLibrary.simpleMessage(
       "Quiz trong bài học",
     ),
@@ -10673,7 +10693,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherReviewPendingHint": MessageLookupByLibrary.simpleMessage(
       "Khóa đang chờ duyệt. Rút yêu cầu nếu bạn cần chỉnh sửa.",
     ),
-    "teacherReviewRejectionReason": m598,
+    "teacherReviewRejectionReason": m601,
     "teacherReviewSubmit": MessageLookupByLibrary.simpleMessage(
       "Kiểm tra và gửi duyệt",
     ),
@@ -10687,8 +10707,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherRolePrimary": MessageLookupByLibrary.simpleMessage(
       "Giáo viên chính",
     ),
-    "teacherRoleSwitcherRetry": m599,
-    "teacherSaveFailed": m600,
+    "teacherRoleSwitcherRetry": m602,
+    "teacherSaveFailed": m603,
     "teacherSaving": MessageLookupByLibrary.simpleMessage("Đang lưu…"),
     "teacherSchedAbsence": MessageLookupByLibrary.simpleMessage("Xin vắng"),
     "teacherSchedAttendance": MessageLookupByLibrary.simpleMessage("Điểm danh"),
@@ -10775,11 +10795,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Xin nghỉ buổi này",
     ),
     "teacherSchedRoom": MessageLookupByLibrary.simpleMessage("Phòng"),
-    "teacherSchedRoomValue": m601,
+    "teacherSchedRoomValue": m604,
     "teacherSchedSave": MessageLookupByLibrary.simpleMessage("Lưu"),
     "teacherSchedSaved": MessageLookupByLibrary.simpleMessage("Đã lưu lịch"),
     "teacherSchedSchedule": MessageLookupByLibrary.simpleMessage("Lên lịch"),
-    "teacherSchedSessionNo": m602,
+    "teacherSchedSessionNo": m605,
     "teacherSchedStartNow": MessageLookupByLibrary.simpleMessage(
       "Bắt đầu ngay",
     ),
@@ -10796,7 +10816,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherScheduleCheckRange": MessageLookupByLibrary.simpleMessage(
       "Kiểm tra giờ kết thúc và khoảng ngày.",
     ),
-    "teacherScheduleDaySummary": m603,
+    "teacherScheduleDaySummary": m606,
     "teacherScheduleDiscard": MessageLookupByLibrary.simpleMessage(
       "Bỏ thay đổi",
     ),
@@ -10845,11 +10865,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherScheduleRoom": MessageLookupByLibrary.simpleMessage("Phòng học"),
     "teacherScheduleSaturday": MessageLookupByLibrary.simpleMessage("Thứ 7"),
     "teacherScheduleSave": MessageLookupByLibrary.simpleMessage("Lưu lịch"),
-    "teacherScheduleSaveFailed": m604,
+    "teacherScheduleSaveFailed": m607,
     "teacherScheduleSelectedClass": MessageLookupByLibrary.simpleMessage(
       "Lớp đã chọn",
     ),
-    "teacherScheduleSessionCount": m605,
+    "teacherScheduleSessionCount": m608,
     "teacherScheduleSessionDate": MessageLookupByLibrary.simpleMessage(
       "Ngày học",
     ),
@@ -10881,7 +10901,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherScheduleWeekdayThu": MessageLookupByLibrary.simpleMessage("T5"),
     "teacherScheduleWeekdayTue": MessageLookupByLibrary.simpleMessage("T3"),
     "teacherScheduleWeekdayWed": MessageLookupByLibrary.simpleMessage("T4"),
-    "teacherScoreRange": m606,
+    "teacherScoreRange": m609,
     "teacherSend": MessageLookupByLibrary.simpleMessage("Gửi"),
     "teacherSessionArchived": MessageLookupByLibrary.simpleMessage(
       "Lớp đã lưu trữ, hiện chỉ được xem.",
@@ -10898,7 +10918,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherSessionCancelTitle": MessageLookupByLibrary.simpleMessage(
       "Hủy buổi học?",
     ),
-    "teacherSessionCancelledReason": m607,
+    "teacherSessionCancelledReason": m610,
     "teacherSessionClassLiveSessions": MessageLookupByLibrary.simpleMessage(
       "Các phiên trực tuyến của lớp",
     ),
@@ -10927,8 +10947,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherSessionProjectedSchedule": MessageLookupByLibrary.simpleMessage(
       "Lịch dự kiến · chưa tạo buổi",
     ),
-    "teacherSessionRoom": m608,
-    "teacherSessionUpdateFailed": m609,
+    "teacherSessionRoom": m611,
+    "teacherSessionUpdateFailed": m612,
     "teacherSessionUpdating": MessageLookupByLibrary.simpleMessage(
       "Đang cập nhật…",
     ),
@@ -10950,7 +10970,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherStatsEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có dữ liệu thống kê",
     ),
-    "teacherStatsFirstTry": m610,
+    "teacherStatsFirstTry": m613,
     "teacherStatsJoined": MessageLookupByLibrary.simpleMessage("đã vào"),
     "teacherStatsMessages": MessageLookupByLibrary.simpleMessage("tin nhắn"),
     "teacherStatsMostWrong": MessageLookupByLibrary.simpleMessage(
@@ -10980,8 +11000,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherStatsPickLesson": MessageLookupByLibrary.simpleMessage(
       "Chọn bài học",
     ),
-    "teacherStatsQuestionAttempts": m611,
-    "teacherStatsQuestionN": m612,
+    "teacherStatsQuestionAttempts": m614,
+    "teacherStatsQuestionN": m615,
     "teacherStatsQuizTitle": MessageLookupByLibrary.simpleMessage(
       "Thống kê câu hỏi",
     ),
@@ -10999,7 +11019,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherStatsTabQuiz": MessageLookupByLibrary.simpleMessage("Bài kiểm tra"),
     "teacherStatsTabVideo": MessageLookupByLibrary.simpleMessage("Video"),
     "teacherStatsTitle": MessageLookupByLibrary.simpleMessage("Thống kê"),
-    "teacherStatsWrongPct": m613,
+    "teacherStatsWrongPct": m616,
     "teacherStatusActive": MessageLookupByLibrary.simpleMessage(
       "Đang hoạt động",
     ),
@@ -11052,14 +11072,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tìm học sinh",
     ),
     "teacherStudentsTitle": MessageLookupByLibrary.simpleMessage("Học sinh"),
-    "teacherSubmissionAttempt": m614,
+    "teacherSubmissionAttempt": m617,
     "teacherSubmissionAttemptCount": m13,
     "teacherSubmissionBestScore": m14,
     "teacherSubmissionCode": MessageLookupByLibrary.simpleMessage("Code"),
     "teacherSubmissionCompile": MessageLookupByLibrary.simpleMessage(
       "Lỗi biên dịch",
     ),
-    "teacherSubmissionDetail": m615,
+    "teacherSubmissionDetail": m618,
     "teacherSubmissionEmpty": MessageLookupByLibrary.simpleMessage(
       "Chưa có bài nộp.",
     ),
@@ -11067,7 +11087,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherSubmissionGrading": MessageLookupByLibrary.simpleMessage(
       "Đang chấm",
     ),
-    "teacherSubmissionHeader": m616,
+    "teacherSubmissionHeader": m619,
     "teacherSubmissionHiddenTest": MessageLookupByLibrary.simpleMessage("(ẩn)"),
     "teacherSubmissionLate": MessageLookupByLibrary.simpleMessage("Muộn"),
     "teacherSubmissionLateBy": MessageLookupByLibrary.simpleMessage("muộn"),
@@ -11088,7 +11108,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherSubmissionScoreUnit": MessageLookupByLibrary.simpleMessage(
       "/100 điểm",
     ),
-    "teacherSubmissionSummary": m617,
+    "teacherSubmissionSummary": m620,
     "teacherSubmissionTestError": MessageLookupByLibrary.simpleMessage(
       "Lỗi chạy",
     ),
@@ -11110,7 +11130,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Không tìm thấy tag phù hợp.",
     ),
     "teacherTagSearch": MessageLookupByLibrary.simpleMessage("Tìm tag"),
-    "teacherTagSelectedCount": m618,
+    "teacherTagSelectedCount": m621,
     "teacherTeacherFallbackName": MessageLookupByLibrary.simpleMessage(
       "Giáo viên",
     ),
@@ -11155,7 +11175,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nhập testcase JSON",
     ),
     "teacherTestcaseInput": MessageLookupByLibrary.simpleMessage("Đầu vào"),
-    "teacherTestcaseInputOutput": m619,
+    "teacherTestcaseInputOutput": m622,
     "teacherTestcaseInvalid": MessageLookupByLibrary.simpleMessage(
       "Điền đủ Input/Output, chọn true hoặc false cho testcase ẩn.",
     ),
@@ -11173,7 +11193,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherTestcasePublicSample": MessageLookupByLibrary.simpleMessage(
       "Mẫu công khai",
     ),
-    "teacherTestcaseTitle": m620,
+    "teacherTestcaseTitle": m623,
     "teacherTitleLength2": MessageLookupByLibrary.simpleMessage(
       "Nhập từ 2 đến 255 ký tự",
     ),
@@ -11204,7 +11224,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherVideoProcessing": MessageLookupByLibrary.simpleMessage(
       "Video đã tải xong, máy chủ đang xử lý. Chỉ phát được khi xử lý hoàn tất.",
     ),
-    "teacherVideoProgress": m621,
+    "teacherVideoProgress": m624,
     "teacherVideoReady": MessageLookupByLibrary.simpleMessage(
       "Video đã sẵn sàng.",
     ),
@@ -11246,8 +11266,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWalletBuyerLabel": MessageLookupByLibrary.simpleMessage(
       "Người mua",
     ),
-    "teacherWalletCancelConfirm": m622,
-    "teacherWalletCancelFailed": m623,
+    "teacherWalletCancelConfirm": m625,
+    "teacherWalletCancelFailed": m626,
     "teacherWalletCancelRequest": MessageLookupByLibrary.simpleMessage(
       "Huỷ yêu cầu",
     ),
@@ -11258,23 +11278,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWalletCourseLabel": MessageLookupByLibrary.simpleMessage(
       "Khoá học",
     ),
-    "teacherWalletDetailAccount": m624,
-    "teacherWalletDetailAmount": m625,
-    "teacherWalletDetailBank": m626,
-    "teacherWalletDetailBuyer": m627,
-    "teacherWalletDetailCourse": m628,
-    "teacherWalletDetailHolder": m629,
-    "teacherWalletDetailOrder": m630,
-    "teacherWalletDetailReason": m631,
-    "teacherWalletDetailStatus": m632,
-    "teacherWalletDetailTime": m633,
+    "teacherWalletDetailAccount": m627,
+    "teacherWalletDetailAmount": m628,
+    "teacherWalletDetailBank": m629,
+    "teacherWalletDetailBuyer": m630,
+    "teacherWalletDetailCourse": m631,
+    "teacherWalletDetailHolder": m632,
+    "teacherWalletDetailOrder": m633,
+    "teacherWalletDetailReason": m634,
+    "teacherWalletDetailStatus": m635,
+    "teacherWalletDetailTime": m636,
     "teacherWalletDetailTitle": MessageLookupByLibrary.simpleMessage(
       "Chi tiết",
     ),
-    "teacherWalletDetailTransferId": m634,
+    "teacherWalletDetailTransferId": m637,
     "teacherWalletDirIn": MessageLookupByLibrary.simpleMessage("Tiền vào"),
-    "teacherWalletFeeBackLine": m635,
-    "teacherWalletFeeLine": m636,
+    "teacherWalletFeeBackLine": m638,
+    "teacherWalletFeeLine": m639,
     "teacherWalletFilterAll": MessageLookupByLibrary.simpleMessage("Tất cả"),
     "teacherWalletFilterIncome": MessageLookupByLibrary.simpleMessage(
       "Thu nhập",
@@ -11320,7 +11340,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWalletOrderNotCompleted": MessageLookupByLibrary.simpleMessage(
       "Chưa hoàn tất",
     ),
-    "teacherWalletOrderOn": m637,
+    "teacherWalletOrderOn": m640,
     "teacherWalletPendingNote": MessageLookupByLibrary.simpleMessage(
       "Chưa cộng vào số dư.",
     ),
@@ -11354,7 +11374,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Bị từ chối",
     ),
     "teacherWalletTabPending": MessageLookupByLibrary.simpleMessage("Đơn chờ"),
-    "teacherWalletTabPendingCount": m638,
+    "teacherWalletTabPendingCount": m641,
     "teacherWalletTabTransactions": MessageLookupByLibrary.simpleMessage(
       "Giao dịch",
     ),
@@ -11377,11 +11397,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWalletUpdateBank": MessageLookupByLibrary.simpleMessage(
       "Cập nhật ngân hàng",
     ),
-    "teacherWalletWithdrawTo": m639,
+    "teacherWalletWithdrawTo": m642,
     "teacherWalletWithdrawalKind": MessageLookupByLibrary.simpleMessage(
       "Rút tiền",
     ),
-    "teacherWeekdayNumber": m640,
+    "teacherWeekdayNumber": m643,
     "teacherWeekdaySunday": MessageLookupByLibrary.simpleMessage("Chủ nhật"),
     "teacherWithdrawAmountInvalid": MessageLookupByLibrary.simpleMessage(
       "Nhập số tiền nguyên lớn hơn 0.",
@@ -11395,7 +11415,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWithdrawBelowMinimum": MessageLookupByLibrary.simpleMessage(
       "Số tiền thấp hơn mức rút tối thiểu.",
     ),
-    "teacherWithdrawConfirm": m641,
+    "teacherWithdrawConfirm": m644,
     "teacherWithdrawInsufficient": MessageLookupByLibrary.simpleMessage(
       "Số dư khả dụng không đủ.",
     ),
@@ -11433,11 +11453,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWorkplaceSearchLabel": MessageLookupByLibrary.simpleMessage(
       "Tìm tổ chức",
     ),
-    "teacherWorkplaceSwitchFailed": m642,
+    "teacherWorkplaceSwitchFailed": m645,
     "teacherWorkplaceTitle": MessageLookupByLibrary.simpleMessage(
       "Nơi làm việc",
     ),
-    "teacherWorkplaceWithLabel": m643,
+    "teacherWorkplaceWithLabel": m646,
     "termsOfService": MessageLookupByLibrary.simpleMessage(
       "Điều khoản dịch vụ",
     ),
@@ -11452,9 +11472,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Thiết bị không xác định",
     ),
     "unlink": MessageLookupByLibrary.simpleMessage("Hủy liên kết"),
-    "unlinkAccount": m644,
-    "unlinkAccountContent": m645,
-    "unlinkedAccount": m646,
+    "unlinkAccount": m647,
+    "unlinkAccountContent": m648,
+    "unlinkedAccount": m649,
     "updatePersonalDetails": MessageLookupByLibrary.simpleMessage(
       "Cập nhật thông tin cá nhân",
     ),
@@ -11465,7 +11485,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usernameLabel": MessageLookupByLibrary.simpleMessage("Tên đăng nhập"),
     "verified": MessageLookupByLibrary.simpleMessage("Đã xác minh"),
     "verifyButton": MessageLookupByLibrary.simpleMessage("Xác nhận"),
-    "version": m647,
+    "version": m650,
     "videoLoadError": MessageLookupByLibrary.simpleMessage(
       "Không thể tải video",
     ),

@@ -16687,4 +16687,33 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get studentPortfolioAssistantFailed => 'Couldn\'t send, try again';
+
+  @override
+  String studentCodeErrRateLimitedWait(int seconds) {
+    return 'Run limit reached. Try again in $seconds s.';
+  }
+
+  @override
+  String get studentCodeReplaceTitle => 'Replace current code?';
+
+  @override
+  String get studentCodeReplaceMessage =>
+      'The code in the editor will be replaced by this submission.';
+
+  @override
+  String get studentCodeReplaceConfirm => 'Replace';
+
+  @override
+  String studentCodeLanguageUnavailable(String language) {
+    return 'This exercise no longer allows $language.';
+  }
+
+  @override
+  String studentPayRecheckIn(String time) {
+    return 'Check again in $time';
+  }
+
+  @override
+  String get studentCoinGiftUncertain =>
+      'Not sure the gift went through. Check your balance before sending again.';
 }

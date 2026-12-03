@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/student/data/submissions/code_draft_storage.dart';
 import 'package:study/features/student/data/submissions/code_submission_models.dart';
@@ -6,7 +8,8 @@ import 'package:study/features/student/data/submissions/code_submission_models.d
 abstract class CodeSubmissionRepository {
   /// Chạy test mẫu. Bài tập lớp: server chạy mẫu đầu tiên. Bài học / cuộc thi:
   /// chạy từng mẫu trong [samples] (tối đa [maxSampleRuns]).
-  Future<ApiResult<List<CodeRunOutput>>> runSamples(
+  /// Mẫu sau lỗi (vd 429) → vẫn trả mẫu đã chạy + [CodeSampleRun.stoppedBy].
+  Future<ApiResult<CodeSampleRun>> runSamples(
     CodeTarget target, {
     required String language,
     required String code,
@@ -52,6 +55,20 @@ abstract class CodeSubmissionRepository {
 
   Future<void> clearDraft(CodeTarget target);
 }
+
+/// Kết quả chạy mẫu; [stoppedBy] = lỗi làm dừng giữa chừng.
+class CodeSampleRun extends Equatable {
+  const CodeSampleRun(this.outputs, {this.stoppedBy});
+
+  final List<CodeRunOutput> outputs;
+  final Failure? stoppedBy;
+
+  @override
+  List<Object?> get props => [outputs, stoppedBy];
+}
+
+/// Backend chấm đồng bộ tới ~90 s → timeout nhận riêng, không đổi Dio chung.
+const codeSubmitReceiveTimeout = Duration(seconds: 100);
 
 /// Số mẫu chạy tối đa mỗi lần bấm "Chạy thử" (rate limit 20/phút ở backend).
 const maxSampleRuns = 3;

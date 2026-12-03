@@ -27,8 +27,9 @@ abstract class CodeSubmissionApiClient {
   /// 201 `{data: Submission}` verdict `pending`; chấm nền → poll GET /submissions/:id.
   @POST('/api/submissions')
   Future<HttpResponse<dynamic>> submitAssignment(
-    @Body() Map<String, dynamic> body,
-  );
+    @Body() Map<String, dynamic> body, {
+    @DioOptions() Options? options,
+  });
 
   @GET('/api/submissions/{id}')
   Future<HttpResponse<dynamic>> submission(@Path('id') String id);
@@ -61,8 +62,9 @@ abstract class CodeSubmissionApiClient {
   Future<HttpResponse<dynamic>> submitLesson(
     @Path('lessonId') String lessonId,
     @Path('id') String id,
-    @Body() Map<String, dynamic> body,
-  );
+    @Body() Map<String, dynamic> body, {
+    @DioOptions() Options? options,
+  });
 
   @GET('/api/contests/{id}/code')
   Future<HttpResponse<dynamic>> contestSession(@Path('id') String id);
@@ -80,8 +82,9 @@ abstract class CodeSubmissionApiClient {
   @POST('/api/contests/{id}/code/submit')
   Future<HttpResponse<dynamic>> contestSubmit(
     @Path('id') String id,
-    @Body() Map<String, dynamic> body,
-  );
+    @Body() Map<String, dynamic> body, {
+    @DioOptions() Options? options,
+  });
 
   @POST('/api/contests/{id}/code/finish')
   Future<HttpResponse<dynamic>> contestFinish(@Path('id') String id);

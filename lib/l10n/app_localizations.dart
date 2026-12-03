@@ -28635,6 +28635,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t send, try again'**
   String get studentPortfolioAssistantFailed;
+
+  /// Student code editor
+  ///
+  /// In en, this message translates to:
+  /// **'Run limit reached. Try again in {seconds} s.'**
+  String studentCodeErrRateLimitedWait(int seconds);
+
+  /// No description provided for @studentCodeReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace current code?'**
+  String get studentCodeReplaceTitle;
+
+  /// No description provided for @studentCodeReplaceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The code in the editor will be replaced by this submission.'**
+  String get studentCodeReplaceMessage;
+
+  /// No description provided for @studentCodeReplaceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get studentCodeReplaceConfirm;
+
+  /// Student code editor
+  ///
+  /// In en, this message translates to:
+  /// **'This exercise no longer allows {language}.'**
+  String studentCodeLanguageUnavailable(String language);
+
+  /// studentPayRecheckIn
+  ///
+  /// In en, this message translates to:
+  /// **'Check again in {time}'**
+  String studentPayRecheckIn(String time);
+
+  /// studentCoinGiftUncertain
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure the gift went through. Check your balance before sending again.'**
+  String get studentCoinGiftUncertain;
 }
 
 class _AppLocalizationsDelegate

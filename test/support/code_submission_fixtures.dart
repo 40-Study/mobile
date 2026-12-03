@@ -18,24 +18,30 @@ class FakeCodeSubmissionRepository implements CodeSubmissionRepository {
     this.session,
     this.submitResult,
     this.submitFailure,
+    this.submitFailures,
   });
 
   final List<CodeJudgeResult> historyItems;
   final ContestCodeSession? session;
   final CodeJudgeResult? submitResult;
   final Failure? submitFailure;
+
+  /// Lỗi trả lần lượt cho từng lần nộp (hết danh sách → thành công).
+  final List<Failure>? submitFailures;
   final submitted = <({String language, String code, String requestId})>[];
   CodeDraft? draft;
 
   @override
-  Future<ApiResult<List<CodeRunOutput>>> runSamples(
+  Future<ApiResult<CodeSampleRun>> runSamples(
     CodeTarget target, {
     required String language,
     required String code,
     List<CodeSample> samples = const [],
-  }) async => const Result.success([
-    CodeRunOutput(verdict: CodeVerdict.accepted, output: '12', timeMs: 12),
-  ]);
+  }) async => const Result.success(
+    CodeSampleRun([
+      CodeRunOutput(verdict: CodeVerdict.accepted, output: '12', timeMs: 12),
+    ]),
+  );
 
   @override
   Future<ApiResult<CodeRunOutput>> runCustom(
@@ -55,6 +61,10 @@ class FakeCodeSubmissionRepository implements CodeSubmissionRepository {
   }) async {
     submitted.add((language: language, code: code, requestId: requestId));
     if (submitFailure != null) return Result.failure(submitFailure!);
+    final queued = submitFailures;
+    if (queued != null && submitted.length <= queued.length) {
+      return Result.failure(queued[submitted.length - 1]);
+    }
     return Result.success(submitResult ?? sampleJudgeResult);
   }
 

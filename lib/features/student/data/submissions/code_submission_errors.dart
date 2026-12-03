@@ -1,5 +1,17 @@
 import 'package:study/core/error/failures.dart';
 
+/// Field trong `ServerFailure.errors` giữ `retry_after` (giây) của 429.
+const codeRetryAfterField = 'retry_after';
+
+/// Số giây phải chờ khi chạm rate limit (nếu backend trả).
+int? codeRetryAfter(Failure failure) {
+  if (failure is! ServerFailure) return null;
+  for (final e in failure.errors ?? const <ValidationError>[]) {
+    if (e.field == codeRetryAfterField) return int.tryParse(e.message);
+  }
+  return null;
+}
+
 /// Lỗi chạy / nộp code theo mã backend (submission_handler, lesson/contest code).
 enum CodeErrorKind {
   judgeBusy,

@@ -46590,6 +46590,76 @@ class S {
       args: [],
     );
   }
+
+  /// `Run limit reached. Try again in {seconds} s.`
+  String studentCodeErrRateLimitedWait(int seconds) {
+    return Intl.message(
+      'Run limit reached. Try again in $seconds s.',
+      name: 'studentCodeErrRateLimitedWait',
+      desc: 'Student code editor',
+      args: [seconds],
+    );
+  }
+
+  /// `Replace current code?`
+  String get studentCodeReplaceTitle {
+    return Intl.message(
+      'Replace current code?',
+      name: 'studentCodeReplaceTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The code in the editor will be replaced by this submission.`
+  String get studentCodeReplaceMessage {
+    return Intl.message(
+      'The code in the editor will be replaced by this submission.',
+      name: 'studentCodeReplaceMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Replace`
+  String get studentCodeReplaceConfirm {
+    return Intl.message(
+      'Replace',
+      name: 'studentCodeReplaceConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This exercise no longer allows {language}.`
+  String studentCodeLanguageUnavailable(String language) {
+    return Intl.message(
+      'This exercise no longer allows $language.',
+      name: 'studentCodeLanguageUnavailable',
+      desc: 'Student code editor',
+      args: [language],
+    );
+  }
+
+  /// `Check again in {time}`
+  String studentPayRecheckIn(String time) {
+    return Intl.message(
+      'Check again in $time',
+      name: 'studentPayRecheckIn',
+      desc: 'studentPayRecheckIn',
+      args: [time],
+    );
+  }
+
+  /// `Not sure the gift went through. Check your balance before sending again.`
+  String get studentCoinGiftUncertain {
+    return Intl.message(
+      'Not sure the gift went through. Check your balance before sending again.',
+      name: 'studentCoinGiftUncertain',
+      desc: 'studentCoinGiftUncertain',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

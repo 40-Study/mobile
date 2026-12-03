@@ -134,7 +134,8 @@ class CodeEditorCubit extends Cubit<CodeEditorState> {
 
   int _runSeq = 0;
 
-  // Giữ request_id khi nộp lại đúng code sau lỗi mạng (idempotent)
+  // Giữ request_id tới khi nộp thành công; chỉ đổi khi code/ngôn ngữ đổi
+  // (timeout, JUDGE_BUSY… nộp lại vẫn idempotent)
   ({String id, String language, String code})? _pendingSubmit;
 
   Future<void> load() async {
@@ -232,8 +233,13 @@ class CodeEditorCubit extends Cubit<CodeEditorState> {
     );
     if (isClosed || seq != _runSeq) return;
     res.when(
-      success: (outs) =>
-          emit(state.copyWith(running: false, runOutputs: List.of(outs))),
+      success: (run) => emit(
+        state.copyWith(
+          running: false,
+          runOutputs: List.of(run.outputs),
+          runFailure: () => run.stoppedBy,
+        ),
+      ),
       failure: (f) => emit(state.copyWith(running: false, runFailure: () => f)),
     );
   }
@@ -286,8 +292,6 @@ class CodeEditorCubit extends Cubit<CodeEditorState> {
         );
       },
       failure: (f) {
-        // Lỗi nghiệp vụ → request mới lần sau; lỗi mạng giữ id để retry an toàn
-        if (f is! NetworkFailure) _pendingSubmit = null;
         emit(state.copyWith(submitting: false, submitFailure: () => f));
       },
     );

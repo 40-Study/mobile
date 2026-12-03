@@ -62,6 +62,9 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
   final _focus = FocusNode();
   Timer? _saveTimer;
   bool _applying = false;
+
+  // User đã gõ / chọn mở code khác → mới lưu nháp khi rời màn
+  bool _edited = false;
   int _tab = 0;
   int _fontSize = 1;
   RunPanelMode? _panel;
@@ -77,16 +80,15 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
     _focus.addListener(() => setState(() {}));
     _cubit.load().then((_) {
       final sub = widget.initialSubmission;
-      if (!mounted || sub?.code == null) return;
-      _cubit.replaceCode(sub!.code!, sub.language);
+      if (mounted && sub != null) _openSubmission(sub);
     });
   }
 
   @override
   void dispose() {
     _saveTimer?.cancel();
-    // Lưu nốt nháp khi rời màn
-    if (_cubit.state.status == CodeEditorStatus.ready) {
+    // Lưu nốt nháp khi rời màn (chỉ khi có sửa, tránh ghi đè nháp cũ)
+    if (_edited && _cubit.state.status == CodeEditorStatus.ready) {
       unawaited(_cubit.saveDraft(_code.text));
     }
     _cubit.close();
@@ -98,6 +100,7 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
 
   void _onCodeChanged() {
     if (_applying) return;
+    _edited = true;
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(milliseconds: 800), () {
       if (mounted) _cubit.saveDraft(_code.text);
@@ -139,9 +142,49 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
         _ => null,
       },
     );
-    if (picked?.code != null && mounted) {
-      _cubit.replaceCode(picked!.code!, picked.language);
+    if (picked != null && mounted) await _openSubmission(picked);
+  }
+
+  /// Nạp code một lần nộp cũ: hỏi trước khi thay code đang làm; ngôn ngữ
+  /// không còn trong đề thì báo và không mở.
+  Future<void> _openSubmission(CodeJudgeResult r) async {
+    final code = r.code;
+    final state = _cubit.state;
+    if (code == null || state.status != CodeEditorStatus.ready) return;
+    final l10n = AppLocalizations.of(context)!;
+    final label = codeLanguageLabel(r.language);
+    final language = state.problem!.languages
+        .where((l) => codeLanguageLabel(l) == label)
+        .firstOrNull;
+    if (language == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.studentCodeLanguageUnavailable(label))),
+        );
+      return;
     }
+    // Listener có thể chưa nạp nháp vào controller ngay sau load
+    final current = state.codeVersion != _lastVersion ? state.code : _code.text;
+    final unsaved =
+        current.trim().isNotEmpty &&
+        current != code &&
+        current != state.problem!.starterCode &&
+        current != state.submittedCode;
+    if (unsaved) {
+      final ok = await showCodeConfirmSheet(
+        context,
+        icon: Icons.swap_horiz_rounded,
+        title: l10n.studentCodeReplaceTitle,
+        message: l10n.studentCodeReplaceMessage,
+        cancelLabel: l10n.studentCodeLeaveStay,
+        confirmLabel: l10n.studentCodeReplaceConfirm,
+      );
+      if (!ok || !mounted) return;
+    }
+    _cubit.replaceCode(code, language);
+    _edited = true;
+    await _cubit.saveDraft(code);
   }
 
   Future<void> _openHistory(String assignmentId) async {
@@ -150,9 +193,7 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
       assignmentId: assignmentId,
       repository: _repo,
     );
-    if (picked?.code != null && mounted) {
-      _cubit.replaceCode(picked!.code!, picked.language);
-    }
+    if (picked != null && mounted) await _openSubmission(picked);
   }
 
   void _run() {
@@ -173,73 +214,80 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
     final l10n = AppLocalizations.of(context)!;
     return BlocProvider.value(
       value: _cubit,
-      child: BlocConsumer<CodeEditorCubit, CodeEditorState>(
+      child: BlocListener<CodeEditorCubit, CodeEditorState>(
+        // Mỗi lần nộp reset lỗi về null → lỗi giống lần trước vẫn báo lại
         listenWhen: (a, b) =>
-            a.codeVersion != b.codeVersion ||
-            a.submitSeq != b.submitSeq ||
-            (b.submitFailure != null && a.submitFailure != b.submitFailure),
-        listener: (context, state) {
-          if (state.codeVersion != _lastVersion) {
-            _lastVersion = state.codeVersion;
-            _applying = true;
-            _code.text = state.code;
-            _applying = false;
-          }
-          if (state.submitSeq != _lastSubmitSeq) {
-            _lastSubmitSeq = state.submitSeq;
-            _onSubmitted(state);
-          }
-          final f = state.submitFailure;
-          if (f != null && f != _shownFailure) {
-            _shownFailure = f;
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(l10n.codeError(f))));
-          }
-        },
-        builder: (context, state) => PopScope(
-          canPop: !_dirty,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) _confirmLeave();
+            a.submitFailure == null && b.submitFailure != null,
+        listener: (context, state) => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.codeError(state.submitFailure!))),
+          ),
+        child: BlocConsumer<CodeEditorCubit, CodeEditorState>(
+          listenWhen: (a, b) =>
+              a.codeVersion != b.codeVersion || a.submitSeq != b.submitSeq,
+          listener: (context, state) {
+            if (state.codeVersion != _lastVersion) {
+              _lastVersion = state.codeVersion;
+              _applying = true;
+              _code.text = state.code;
+              _applying = false;
+            }
+            if (state.submitSeq != _lastSubmitSeq) {
+              _lastSubmitSeq = state.submitSeq;
+              _onSubmitted(state);
+            }
           },
-          child: Scaffold(
-            backgroundColor: context.surfaceBg,
-            appBar: AppBar(
-              title: Text(
-                widget.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              actions: [
-                if (widget.deadline != null)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: Center(
-                      child: CodeCountdown(deadline: widget.deadline!),
-                    ),
-                  )
-                else if (widget.dueAt != null)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: Center(
-                      child: Text(
-                        l10n.studentCodeDueAt(formatCodeClock(widget.dueAt!)),
-                        style: Theme.of(context).textTheme.labelMedium,
+          builder: (context, state) => PopScope(
+            // Luôn chặn khi đã nạp xong, rồi so nội dung editor lúc bấm back
+            canPop: state.status != CodeEditorStatus.ready,
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop) return;
+              if (_dirty) {
+                _confirmLeave();
+              } else {
+                Navigator.of(context).pop();
+              }
+            },
+            child: Scaffold(
+              backgroundColor: context.surfaceBg,
+              appBar: AppBar(
+                title: Text(
+                  widget.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                actions: [
+                  if (widget.deadline != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: Center(
+                        child: CodeCountdown(deadline: widget.deadline!),
+                      ),
+                    )
+                  else if (widget.dueAt != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs),
+                      child: Center(
+                        child: Text(
+                          l10n.studentCodeDueAt(formatCodeClock(widget.dueAt!)),
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
                       ),
                     ),
-                  ),
-                if (widget.target case AssignmentCodeTarget(
-                  :final assignmentId,
-                ))
-                  IconButton(
-                    key: const Key('code_open_history'),
-                    tooltip: l10n.studentCodeHistoryTitle,
-                    onPressed: () => _openHistory(assignmentId),
-                    icon: const Icon(Icons.history_rounded),
-                  ),
-              ],
+                  if (widget.target case AssignmentCodeTarget(
+                    :final assignmentId,
+                  ))
+                    IconButton(
+                      key: const Key('code_open_history'),
+                      tooltip: l10n.studentCodeHistoryTitle,
+                      onPressed: () => _openHistory(assignmentId),
+                      icon: const Icon(Icons.history_rounded),
+                    ),
+                ],
+              ),
+              body: SafeArea(top: false, child: _body(context, state)),
             ),
-            body: SafeArea(top: false, child: _body(context, state)),
           ),
         ),
       ),
@@ -248,7 +296,6 @@ class _CodeEditorScreenState extends State<CodeEditorScreen> {
 
   int _lastVersion = 0;
   int _lastSubmitSeq = 0;
-  Object? _shownFailure;
 
   Widget _body(BuildContext context, CodeEditorState state) {
     final l10n = AppLocalizations.of(context)!;

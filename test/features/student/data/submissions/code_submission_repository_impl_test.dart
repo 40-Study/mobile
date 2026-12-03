@@ -6,7 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/data/submissions/code_draft_storage.dart';
 import 'package:study/features/student/data/submissions/code_submission_api_client.dart';
+import 'package:study/features/student/data/submissions/code_submission_errors.dart';
 import 'package:study/features/student/data/submissions/code_submission_models.dart';
+import 'package:study/features/student/data/submissions/code_submission_repository.dart';
 import 'package:study/features/student/data/submissions/code_submission_repository_impl.dart';
 
 class _Api extends Mock implements CodeSubmissionApiClient {}
@@ -23,7 +25,10 @@ void main() {
     late SharedPreferences prefs;
     var ids = 0;
 
-    setUpAll(() => registerFallbackValue(<String, dynamic>{}));
+    setUpAll(() {
+      registerFallbackValue(<String, dynamic>{});
+      registerFallbackValue(Options());
+    });
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
@@ -66,7 +71,7 @@ void main() {
             CodeSample(input: 'b', expected: '2'),
           ],
         );
-        final outs = res.valueOrNull!;
+        final outs = res.valueOrNull!.outputs;
         expect(outs.map((o) => o.verdict), [
           CodeVerdict.accepted,
           CodeVerdict.wrongAnswer,
@@ -103,7 +108,10 @@ void main() {
           CodeSample(input: '2', expected: '2'),
         ],
       );
-      expect(res.valueOrNull!.single.verdict, CodeVerdict.compilationError);
+      expect(
+        res.valueOrNull!.outputs.single.verdict,
+        CodeVerdict.compilationError,
+      );
       final body =
           verify(() => api.contestRun('c1', captureAny())).captured.single
               as Map<String, dynamic>;
@@ -113,7 +121,9 @@ void main() {
     test(
       'should submit assignment with backend field names and parse pending',
       () async {
-        when(() => api.submitAssignment(any())).thenAnswer(
+        when(
+          () => api.submitAssignment(any(), options: any(named: 'options')),
+        ).thenAnswer(
           (_) async => _res({
             'message': 'Submission created, processing...',
             'data': {
@@ -132,7 +142,12 @@ void main() {
         );
         expect(res.valueOrNull!.verdict, CodeVerdict.pending);
         final body =
-            verify(() => api.submitAssignment(captureAny())).captured.single
+            verify(
+                  () => api.submitAssignment(
+                    captureAny(),
+                    options: any(named: 'options'),
+                  ),
+                ).captured.single
                 as Map<String, dynamic>;
         expect(body, {
           'assignment_id': 'a1',
@@ -143,7 +158,10 @@ void main() {
     );
 
     test('should map Dio error to ServerFailure with backend code', () async {
-      when(() => api.submitLesson('l1', 'e1', any())).thenThrow(
+      when(
+        () =>
+            api.submitLesson('l1', 'e1', any(), options: any(named: 'options')),
+      ).thenThrow(
         DioException(
           requestOptions: RequestOptions(),
           type: DioExceptionType.badResponse,
@@ -163,6 +181,78 @@ void main() {
       final f = res.errorOrNull;
       expect(f, isA<ServerFailure>());
       expect(f!.code, 'JUDGE_BUSY');
+    });
+
+    test('should keep finished samples and retry_after on 429', () async {
+      var calls = 0;
+      when(() => api.contestRun('c1', any())).thenAnswer((_) async {
+        if (++calls == 1) {
+          return _res({
+            'data': {
+              'status': 'ACCEPTED',
+              'tests': [
+                {
+                  'number': 1,
+                  'hidden': false,
+                  'status': 'ACCEPTED',
+                  'output': '1',
+                },
+              ],
+            },
+          });
+        }
+        throw DioException(
+          requestOptions: RequestOptions(),
+          type: DioExceptionType.badResponse,
+          response: Response(
+            requestOptions: RequestOptions(),
+            statusCode: 429,
+            data: {'error': 'Too many requests', 'retry_after': 42},
+          ),
+        );
+      });
+      final res = await repo.runSamples(
+        const ContestCodeTarget(contestId: 'c1', problemId: 'p1'),
+        language: 'python',
+        code: 'x',
+        samples: const [
+          CodeSample(input: 'a', expected: '1'),
+          CodeSample(input: 'b', expected: '2'),
+          CodeSample(input: 'c', expected: '3'),
+        ],
+      );
+      final run = res.valueOrNull!;
+      expect(run.outputs.single.verdict, CodeVerdict.accepted);
+      expect(codeErrorOf(run.stoppedBy!), CodeErrorKind.rateLimited);
+      expect(codeRetryAfter(run.stoppedBy!), 42);
+      expect(calls, 2);
+    });
+
+    test('should send submit with a long receive timeout', () async {
+      when(
+        () => api.contestSubmit('c1', any(), options: any(named: 'options')),
+      ).thenAnswer(
+        (_) async => _res({
+          'data': {'status': 'ACCEPTED', 'score': 100, 'max_score': 100},
+        }),
+      );
+      await repo.submit(
+        const ContestCodeTarget(contestId: 'c1', problemId: 'p1'),
+        language: 'python',
+        code: 'x',
+        requestId: 'r1',
+      );
+      final options =
+          verify(
+                () => api.contestSubmit(
+                  'c1',
+                  any(),
+                  options: captureAny(named: 'options'),
+                ),
+              ).captured.single
+              as Options;
+      expect(options.receiveTimeout, codeSubmitReceiveTimeout);
+      expect(codeSubmitReceiveTimeout.inSeconds, greaterThan(90));
     });
 
     test('should keep drafts per user and target', () async {

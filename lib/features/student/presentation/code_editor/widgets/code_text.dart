@@ -47,7 +47,12 @@ extension CodeL10n on AppLocalizations {
     CodeErrorKind.contestEnded => studentCodeErrContestEnded,
     CodeErrorKind.contestNotJoined => studentCodeErrContestNotJoined,
     CodeErrorKind.contestNotActive => studentCodeErrContestNotActive,
-    CodeErrorKind.rateLimited => studentCodeErrRateLimited,
+    CodeErrorKind.rateLimited => switch (codeRetryAfter(failure)) {
+      final int seconds when seconds > 0 => studentCodeErrRateLimitedWait(
+        seconds,
+      ),
+      _ => studentCodeErrRateLimited,
+    },
     CodeErrorKind.network => studentCodeErrNetwork,
     CodeErrorKind.session => studentCodeErrSession,
     CodeErrorKind.unknown => studentCodeErrUnknown,
