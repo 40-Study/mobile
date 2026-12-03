@@ -199,13 +199,62 @@ void main() {
     ) async {
       await pump(tester);
 
-      expect(find.text('Đang chờ'), findsOneWidget);
+      expect(find.text('Yêu cầu'), findsOneWidget);
       expect(find.text('pending@example.com'), findsOneWidget);
       expect(find.text('Tên Bị Che'), findsNothing);
       // Yêu cầu đã xử lý không còn hiện ở đây
       expect(find.text('an@example.com'), findsOneWidget);
       expect(find.byKey(const Key('sent_request_r2')), findsNothing);
       expect(find.text('Huỷ yêu cầu'), findsOneWidget);
+    });
+
+    testWidgets('should keep rejected request and resend it', (tester) async {
+      const rejected = ParentLinkRequestModel(
+        id: 'r3',
+        status: 'rejected',
+        relationship: 'guardian',
+        studentEmail: 'ngoc@example.com',
+        respondedAt: '2026-11-28T03:00:00Z',
+        student: LinkUserModel(
+          id: 's3',
+          username: 'ngoc',
+          fullName: 'Bảo Ngọc',
+        ),
+      );
+      // Yêu cầu cũ hơn cùng email bị ẩn, chỉ giữ cái mới nhất
+      const olderCancelled = ParentLinkRequestModel(
+        id: 'r4',
+        status: 'cancelled',
+        studentEmail: 'ngoc@example.com',
+      );
+      when(() => linkRepo.getSentRequests()).thenAnswer(
+        (_) async => const Result.success([rejected, olderCancelled]),
+      );
+      when(
+        () => linkRepo.createRequest(
+          studentEmail: 'ngoc@example.com',
+          relationship: 'guardian',
+        ),
+      ).thenAnswer((_) async => const Result.success(null));
+      await pump(tester);
+
+      expect(find.text('Bảo Ngọc'), findsOneWidget);
+      expect(find.text('Bị từ chối 28/11'), findsOneWidget);
+      expect(find.byKey(const Key('sent_request_r4')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('sent_request_resend_r3')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => linkRepo.createRequest(
+          studentEmail: 'ngoc@example.com',
+          relationship: 'guardian',
+        ),
+      ).called(1);
+      expect(
+        find.text('Đã gửi yêu cầu liên kết. Con cần đăng nhập và xác nhận.'),
+        findsWidgets,
+      );
     });
 
     testWidgets('should cancel pending request only after confirm', (

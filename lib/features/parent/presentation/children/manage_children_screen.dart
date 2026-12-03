@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
@@ -18,6 +19,8 @@ import 'package:study/features/parent/presentation/children/parent_link_messages
 import 'package:study/features/parent/presentation/children/widgets/parent_flat_section.dart';
 import 'package:study/features/parent/presentation/children/widgets/pending_invitations_section.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_invitation_repository.dart';
 import 'package:study/features/parent/repository/parent_link_repository.dart';
 import 'package:study/features/parent/repository/parent_link_repository_impl.dart';
@@ -397,30 +400,45 @@ class _ChildrenBody extends StatelessWidget {
   }
 }
 
-/// Yêu cầu liên kết đã gửi, chỉ còn mục đang chờ con xác nhận.
+/// Yêu cầu liên kết đã gửi: đang chờ (huỷ được) + bị từ chối/đã huỷ (gửi lại).
 class _PendingRequestsSection extends StatelessWidget {
   const _PendingRequestsSection();
+
+  /// Mỗi email chỉ giữ yêu cầu mới nhất (list backend mới nhất trước);
+  /// đã chấp nhận thì con đã nằm ở mục Đã liên kết.
+  static List<ParentLinkRequestModel> visibleRequests(
+    List<ParentLinkRequestModel> sent,
+  ) {
+    final seen = <String>{};
+    final out = <ParentLinkRequestModel>[];
+    for (final r in sent) {
+      final email = r.studentEmail.trim().toLowerCase();
+      if (email.isNotEmpty && !seen.add(email)) continue;
+      if (const {'pending', 'rejected', 'cancelled'}.contains(r.status)) {
+        out.add(r);
+      }
+    }
+    return out;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     return BlocBuilder<ParentLinkCubit, ParentLinkState>(
       buildWhen: (prev, curr) =>
           prev.status != curr.status ||
           prev.sentRequests != curr.sentRequests ||
           prev.loadFailure != curr.loadFailure ||
           prev.cancellingRequestId != curr.cancellingRequestId ||
+          prev.resendingRequestId != curr.resendingRequestId ||
           prev.isBusy != curr.isBusy,
       builder: (context, state) {
-        final pending = state.sentRequests
-            .where((r) => r.status == 'pending')
-            .toList();
+        final requests = visibleRequests(state.sentRequests);
         final showError = state.hasLoadError;
-        if (pending.isEmpty && !showError) return const SizedBox.shrink();
+        if (requests.isEmpty && !showError) return const SizedBox.shrink();
         return ParentFlatSection(
-          title: l10n.parentChildrenPendingTitle,
+          title: l10n.parentChildrenRequestsTitle,
           children: [
             if (showError)
               AppListRow(
@@ -435,28 +453,19 @@ class _PendingRequestsSection extends StatelessWidget {
                   child: Text(l10n.tryAgainButton),
                 ),
               ),
-            for (final r in pending)
-              AppListRow(
-                key: Key('sent_request_${r.id}'),
-                // Pending chỉ hiện email đã nhập, không lộ tên học sinh
-                title: r.studentEmail,
-                subtitle: l10n.parentLinkStatusPending,
-                subtitleColor: context.tokens.streak,
-                trailing: state.cancellingRequestId == r.id
-                    ? const SizedBox.square(
-                        dimension: AppIconSize.md,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : TextButton(
-                        onPressed: state.isBusy
-                            ? null
-                            : () => _confirmCancel(context, r),
-                        child: Text(
-                          l10n.parentLinkCancelRequest,
-                          style: tt.labelLarge,
-                        ),
-                      ),
-              ),
+            ParentStatusRows(
+              children: [
+                for (final r in requests)
+                  _RequestRow(
+                    key: Key('sent_request_${r.id}'),
+                    request: r,
+                    state: state,
+                    onCancel: () => _confirmCancel(context, r),
+                    onResend: () =>
+                        context.read<ParentLinkCubit>().resendRequest(r),
+                  ),
+              ],
+            ),
           ],
         );
       },
@@ -490,6 +499,92 @@ class _PendingRequestsSection extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
     await context.read<ParentLinkCubit>().cancelRequest(request.id);
+  }
+}
+
+class _RequestRow extends StatelessWidget {
+  const _RequestRow({
+    super.key,
+    required this.request,
+    required this.state,
+    required this.onCancel,
+    required this.onResend,
+  });
+
+  final ParentLinkRequestModel request;
+  final ParentLinkState state;
+  final VoidCallback onCancel;
+  final VoidCallback onResend;
+
+  static final _day = DateFormat('dd/MM');
+
+  String? _day0(String? raw) {
+    final d = raw == null ? null : DateTime.tryParse(raw)?.toLocal();
+    return d == null ? null : _day.format(d);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final r = request;
+    final pending = r.status == 'pending';
+    // Pending chỉ hiện email đã nhập, không lộ tên học sinh
+    final student = r.student;
+    final name = pending || student == null
+        ? r.studentEmail
+        : (student.fullName?.trim().isNotEmpty ?? false)
+        ? student.fullName!.trim()
+        : r.studentEmail;
+    final sentDay = _day0(r.createdAt);
+    final respondedDay = _day0(r.respondedAt) ?? sentDay;
+    final (tone, subtitle) = switch (r.status) {
+      'rejected' => (
+        ParentTone.danger,
+        respondedDay == null
+            ? l10n.parentLinkStatusRejected
+            : l10n.parentLinkRejectedOn(respondedDay),
+      ),
+      'cancelled' => (
+        ParentTone.neutral,
+        respondedDay == null
+            ? l10n.parentLinkStatusCancelled
+            : l10n.parentLinkCancelledOn(respondedDay),
+      ),
+      _ => (
+        ParentTone.warning,
+        sentDay == null
+            ? l10n.parentLinkStatusPending
+            : l10n.parentLinkPendingSentOn(sentDay),
+      ),
+    };
+    final busyHere =
+        state.cancellingRequestId == r.id || state.resendingRequestId == r.id;
+    final trailing = busyHere
+        ? const SizedBox.square(
+            dimension: AppIconSize.md,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : pending
+        ? TextButton(
+            onPressed: state.isBusy ? null : onCancel,
+            child: Text(l10n.parentLinkCancelRequest, style: tt.labelLarge),
+          )
+        : FilledButton.tonal(
+            key: Key('sent_request_resend_${r.id}'),
+            onPressed: state.isBusy ? null : onResend,
+            child: Text(l10n.parentLinkResend),
+          );
+    return ParentStatusRow(
+      leading: ParentRowAvatar(
+        name: name,
+        url: pending ? null : student?.avatarUrl,
+      ),
+      title: name,
+      subtitle: subtitle,
+      tone: tone,
+      trailing: trailing,
+    );
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/parent_link/parent_link_state.dart';
 import 'package:study/features/parent/repository/parent_link_repository.dart';
 import 'package:study/features/student/data/family_link_errors.dart';
+import 'package:study/features/student/data/models/family_link_model.dart';
 
 class ParentLinkCubit extends Cubit<ParentLinkState> {
   ParentLinkCubit(this._repository) : super(const ParentLinkState());
@@ -124,6 +125,39 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
 
     // Success hoặc request đã bị xử lý ở nơi khác → sync lại list
     if (failure == null || familyLinkFailureIsStale(failure)) {
+      await loadSentRequests();
+    }
+  }
+
+  /// "Gửi lại" yêu cầu bị từ chối/đã huỷ: tạo yêu cầu mới cùng email + quan hệ.
+  Future<void> resendRequest(ParentLinkRequestModel request) async {
+    // Prevent duplicate request
+    if (state.isBusy) return;
+    emit(
+      state.copyWith(resendingRequestId: () => request.id, notice: () => null),
+    );
+    final message = request.message?.trim();
+    final result = await _repository.createRequest(
+      studentEmail: request.studentEmail.trim(),
+      relationship: kFamilyLinkRelationships.contains(request.relationship)
+          ? request.relationship
+          : kFamilyLinkRelationships.first,
+      message: message == null || message.isEmpty ? null : message,
+    );
+    if (isClosed) return;
+    final failure = result.errorOrNull;
+    emit(
+      state.copyWith(
+        resendingRequestId: () => null,
+        notice: () => failure == null
+            ? _notice(ParentLinkNoticeKind.requestSent)
+            : _notice(ParentLinkNoticeKind.resendFailed, failure: failure),
+      ),
+    );
+    // Thành công hoặc đã có yêu cầu chờ → sync list
+    if (failure == null ||
+        (failure is ServerFailure &&
+            failure.code == FamilyLinkErrorCode.pendingExists)) {
       await loadSentRequests();
     }
   }
