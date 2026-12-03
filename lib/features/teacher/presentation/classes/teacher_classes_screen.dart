@@ -74,7 +74,10 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
       }
     } catch (_) {}
     return _ClassesData(
-      classes.where((c) => c.inScope(widget.organizationId)).toList(),
+      classes
+          // Dòng dạy thay chưa mở không có organization_id → giữ ở mọi phạm vi
+          .where((c) => c.locked || c.inScope(widget.organizationId))
+          .toList(),
       pending,
     );
   }
@@ -84,6 +87,19 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
   Future<void> _create() async {
     await teacherPush<Object?>(context, TeacherClassEditor(api: widget.api));
     if (mounted) _reload();
+  }
+
+  void _lockedTap(TeacherClassData row) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.teacherClassOpensAt(teacherVnClock(row.accessOpensAt!)),
+          ),
+        ),
+      );
   }
 
   Future<void> _open(TeacherClassData row) async {
@@ -200,7 +216,7 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
                         0,
                       ),
                       children: [
-                        for (final row in classes)
+                        for (final row in classes.where((c) => !c.substitute))
                           _ClassRow(
                             key: Key('teacher_class_${row.id}'),
                             row: row,
@@ -214,6 +230,20 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
                           ),
                       ],
                     ),
+                    if (classes.any((c) => c.substitute))
+                      TeacherSection(
+                        title: l10n.teacherClassSubstituteSection,
+                        children: [
+                          for (final row in classes.where((c) => c.substitute))
+                            _ClassRow(
+                              key: Key('teacher_class_${row.id}'),
+                              row: row,
+                              pending: data.pending[row.id] ?? 0,
+                              onTap: () =>
+                                  row.locked ? _lockedTap(row) : _open(row),
+                            ),
+                        ],
+                      ),
                   ],
                 ),
               );
@@ -240,6 +270,8 @@ class _ClassRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final status = '${row.json['status'] ?? ''}';
     final count = int.tryParse('${row.json['student_count']}');
+    final opensAt = row.accessOpensAt;
+    if (opensAt != null) return _lockedRow(context, l10n, opensAt);
     return AppListRow(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       title: row.name,
@@ -251,7 +283,9 @@ class _ClassRow extends StatelessWidget {
           '${row.json['course_name']}',
       ].join(' · '),
       showChevron: true,
-      trailing: pending > 0
+      trailing: row.substitute
+          ? _SubstituteChip(label: l10n.teacherClassSubstitute)
+          : pending > 0
           ? TeacherStatus(
               l10n.teacherClassPendingRequests(pending),
               tone: TeacherTone.warning,
@@ -260,4 +294,75 @@ class _ClassRow extends StatelessWidget {
       onTap: onTap,
     );
   }
+
+  // Dạy thay chưa tới giờ: dòng mờ, không chevron, bấm chỉ báo giờ mở
+  Widget _lockedRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    DateTime opensAt,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final when = l10n.teacherClassOpensAt(teacherVnClock(opensAt));
+    return Semantics(
+      button: true,
+      label: '${row.name}, ${l10n.teacherClassSubstitute}, $when',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        row.name,
+                        style: tt.titleSmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 14,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              when,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                _SubstituteChip(label: l10n.teacherClassSubstitute),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubstituteChip extends StatelessWidget {
+  const _SubstituteChip({required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) =>
+      TeacherStatus(label, tone: TeacherTone.warning);
 }

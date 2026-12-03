@@ -35,6 +35,21 @@ class TeacherClassData {
   bool get canAssignTeachers =>
       json['can_assign_teachers'] == true && !archived;
   bool inScope(String? organizationId) => this.organizationId == organizationId;
+
+  /// Lớp chỉ dạy thay một buổi (GET /classes/me teacher_role).
+  bool get substitute => json['teacher_role'] == 'substitute';
+
+  /// Dòng dạy thay chưa tới cửa sổ truy cập: chi tiết lớp còn 404 tới lúc này.
+  DateTime? get accessOpensAt =>
+      DateTime.tryParse('${json['access_opens_at'] ?? ''}');
+  bool get locked => accessOpensAt != null;
+}
+
+/// "HH:mm dd/MM" theo giờ VN (BE tính cửa sổ theo Asia/Ho_Chi_Minh).
+String teacherVnClock(DateTime value) {
+  final vn = value.toUtc().add(teacherVnOffset);
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(vn.hour)}:${two(vn.minute)} ${two(vn.day)}/${two(vn.month)}';
 }
 
 Future<List<TeacherClassData>> teacherAssignedClasses(TeacherApi api) async {
