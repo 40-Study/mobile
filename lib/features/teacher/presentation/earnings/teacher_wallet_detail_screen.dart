@@ -25,6 +25,15 @@ import 'package:study/ui/components/components.dart';
 enum TeacherTxKind { income, refund, pending }
 
 TeacherTxKind teacherTxKind(Map<String, dynamic> row) {
+  // Ledger mới có direction: dòng bán của đơn đã hoàn vẫn là tiền vào
+  switch (row['direction']) {
+    case 'in':
+      return TeacherTxKind.income;
+    case 'out':
+      return TeacherTxKind.refund;
+    case 'none':
+      return TeacherTxKind.pending;
+  }
   final status = row['status'];
   if (row['type'] == 'expense' ||
       row['type'] == 'refund' ||
@@ -44,6 +53,7 @@ TeacherTxKind teacherTxKind(Map<String, dynamic> row) {
   String status,
 ) => switch (status) {
   'pending' => (l10n.teacherWalletStatusPending, TeacherTone.warning),
+  'processing' => (l10n.teacherWalletStatusProcessing, TeacherTone.primary),
   'cancelled' => (l10n.teacherWalletStatusCancelled, TeacherTone.neutral),
   _ => (l10n.teacherWalletOrderNotCompleted, TeacherTone.neutral),
 };
@@ -55,6 +65,11 @@ String teacherWalletMoney(dynamic value, {required bool hidden}) =>
 String _short(dynamic value) {
   final d = DateTime.tryParse('$value')?.toLocal();
   return d == null ? '' : DateFormat('dd/MM').format(d);
+}
+
+String _shortTime(dynamic value) {
+  final d = DateTime.tryParse('$value')?.toLocal();
+  return d == null ? '' : DateFormat('dd/MM HH:mm').format(d);
 }
 
 String _full(dynamic value) {
@@ -81,6 +96,9 @@ class TeacherWalletRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
     final kind = withdrawal ? null : teacherTxKind(row);
+    if (kind == TeacherTxKind.income || kind == TeacherTxKind.refund) {
+      return _ledgerRow(context, l10n, kind!);
+    }
     final money = teacherWalletMoney(row['amount'], hidden: hidden);
     // Thu: + xanh; hoàn tiền: − đỏ; rút: − thường; đơn chưa xong: không dấu
     final amount = Text(
@@ -107,7 +125,11 @@ class TeacherWalletRow extends StatelessWidget {
           ? l10n.teacherWalletWithdrawTo(
               '${row['bank_name'] ?? l10n.teacherWalletNoBank}',
             )
-          : '${row['course_name'] ?? ''}',
+          : [
+              '${row['course_name'] ?? ''}',
+              if ('${row['buyer_name'] ?? ''}'.isNotEmpty)
+                '${row['buyer_name']}',
+            ].join(' · '),
       subtitle: withdrawal
           ? _short(row['created_at'])
           : l10n.teacherWalletOrderOn(
@@ -125,6 +147,61 @@ class TeacherWalletRow extends StatelessWidget {
               ],
             )
           : amount,
+      onTap: onTap,
+    );
+  }
+}
+
+extension on TeacherWalletRow {
+  // Dòng tiền vào/hoàn: mũi tên, thực nhận + phí nền tảng, ngày phát sinh
+  Widget _ledgerRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    TeacherTxKind kind,
+  ) {
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final income = kind == TeacherTxKind.income;
+    final color = income ? context.tokens.success : cs.error;
+    final net = row['net_amount'] ?? row['amount'];
+    final fee = teacherWalletMoney(row['platform_fee'] ?? 0, hidden: hidden);
+    final buyer = '${row['buyer_name'] ?? ''}';
+    final course = '${row['course_name'] ?? ''}';
+    return AppListRow(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      leading: Icon(
+        income ? Icons.south_west_rounded : Icons.north_east_rounded,
+        color: color,
+        size: 20,
+        semanticLabel: income
+            ? l10n.teacherWalletDirIn
+            : l10n.teacherWalletRefund,
+      ),
+      title: [
+        if (!income) l10n.teacherWalletRefund,
+        course,
+        if (buyer.isNotEmpty) buyer,
+      ].join(' · '),
+      subtitle: _shortTime(row['occurred_at'] ?? row['created_at']),
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '${income ? '+' : '−'}${teacherWalletMoney(net, hidden: hidden)}',
+            style: tt.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+          Text(
+            income
+                ? l10n.teacherWalletFeeLine(fee)
+                : l10n.teacherWalletFeeBackLine(fee),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ],
+      ),
       onTap: onTap,
     );
   }
