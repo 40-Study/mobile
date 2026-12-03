@@ -1,0 +1,57 @@
+import 'package:study/core/error/result.dart';
+import 'package:study/features/student/data/submissions/code_draft_storage.dart';
+import 'package:study/features/student/data/submissions/code_submission_models.dart';
+
+/// Chạy thử / nộp / lịch sử code dùng chung cho bài tập lớp, bài học, cuộc thi.
+abstract class CodeSubmissionRepository {
+  /// Chạy test mẫu. Bài tập lớp: server chạy mẫu đầu tiên. Bài học / cuộc thi:
+  /// chạy từng mẫu trong [samples] (tối đa [maxSampleRuns]).
+  Future<ApiResult<List<CodeRunOutput>>> runSamples(
+    CodeTarget target, {
+    required String language,
+    required String code,
+    List<CodeSample> samples = const [],
+  });
+
+  Future<ApiResult<CodeRunOutput>> runCustom(
+    CodeTarget target, {
+    required String language,
+    required String code,
+    required String stdin,
+  });
+
+  /// [requestId]: UUID sinh 1 lần/lượt nộp (bài học, cuộc thi idempotent).
+  /// Bài tập lớp trả bài nộp `pending` → gọi [submission] để lấy kết quả.
+  Future<ApiResult<CodeJudgeResult>> submit(
+    CodeTarget target, {
+    required String language,
+    required String code,
+    required String requestId,
+  });
+
+  Future<ApiResult<CodeJudgeResult>> submission(String id);
+
+  Future<ApiResult<List<CodeJudgeResult>>> history(String assignmentId);
+
+  Future<ApiResult<List<CodeSample>>> assignmentSamples(String assignmentId);
+
+  Future<ApiResult<LessonCodeExercise>> lessonExercise(
+    String lessonId,
+    String exerciseId,
+  );
+
+  Future<ApiResult<ContestCodeSession>> contestSession(String contestId);
+
+  Future<ApiResult<ContestCodeSession>> contestStart(String contestId);
+
+  Future<ApiResult<ContestCodeSession>> contestFinish(String contestId);
+
+  Future<CodeDraft?> loadDraft(CodeTarget target);
+
+  Future<DateTime?> saveDraft(CodeTarget target, String language, String code);
+
+  Future<void> clearDraft(CodeTarget target);
+}
+
+/// Số mẫu chạy tối đa mỗi lần bấm "Chạy thử" (rate limit 20/phút ở backend).
+const maxSampleRuns = 3;

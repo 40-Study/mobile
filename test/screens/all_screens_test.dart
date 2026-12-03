@@ -11,6 +11,7 @@ import 'package:study/features/student/presentation/schedule/daily_goals_screen.
 import 'package:study/features/student/presentation/learning/instructor_reviews_screen.dart';
 import 'package:study/features/student/presentation/learning/instructor_courses_screen.dart';
 
+import '../support/code_submission_fixtures.dart';
 import '../support/screen_fixtures.dart';
 import '../support/teacher_screen_fixtures.dart';
 import '../support/app_fonts.dart';
@@ -20,6 +21,7 @@ void main() {
   final screens = [
     ...createScreenFixtures(),
     ...createTeacherScreenFixtures(),
+    ...createCodeSubmissionScreenFixtures(),
     const InstructorReviewsScreen(
       instructorId: 'instructor',
       instructorName: 'Nguyễn Thu',

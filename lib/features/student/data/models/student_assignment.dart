@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/features/student/data/submissions/code_languages.dart';
 
 /// Trạng thái bài tập lớp theo góc nhìn học sinh (từ `my_submission` + hạn nộp).
 enum StudentAssignmentStatus { todo, overdue, submitted, graded }
@@ -60,6 +61,11 @@ class StudentAssignment extends Equatable {
     this.enrollmentId,
     this.className,
     this.courseId,
+    this.languages = const [],
+    this.starterCode = '',
+    this.timeLimit = 0,
+    this.memoryLimit = 0,
+    this.latePenaltyPercent = 0,
   });
 
   final String id;
@@ -87,6 +93,20 @@ class StudentAssignment extends Equatable {
   /// Khoá của phiên/lớp (`course_id`); vắng khi lớp không gắn khoá.
   final String? courseId;
 
+  /// Ngôn ngữ của bài (`language`); `json` = trắc nghiệm, `text` = tự luận.
+  final List<String> languages;
+  final String starterCode;
+
+  /// Giây mỗi test / MB.
+  final int timeLimit;
+  final int memoryLimit;
+
+  /// % trừ mỗi ngày nộp muộn.
+  final int latePenaltyPercent;
+
+  /// Bài code: có ít nhất một ngôn ngữ máy chấm chạy được → làm trên app.
+  bool get isCode => languages.any(isJudgeableLanguage);
+
   static StudentAssignment? tryParse(Object? raw) {
     if (raw is! Map) return null;
     final id = raw['id']?.toString() ?? '';
@@ -108,6 +128,18 @@ class StudentAssignment extends Equatable {
       submission: StudentAssignmentSubmission.tryParse(raw['my_submission']),
       className: _nonEmpty(raw['class_name']),
       courseId: _nonEmpty(raw['course_id']),
+      languages: raw['language'] is List
+          ? [
+              for (final l in raw['language'] as List)
+                if (l is String) l,
+            ]
+          : const [],
+      starterCode: raw['starter_code'] is String
+          ? raw['starter_code'] as String
+          : '',
+      timeLimit: _nonNegative(raw['time_limit']),
+      memoryLimit: _nonNegative(raw['memory_limit']),
+      latePenaltyPercent: _nonNegative(raw['late_penalty_percent']),
     );
   }
 
@@ -156,6 +188,11 @@ class StudentAssignment extends Equatable {
         enrollmentId: enrollmentId ?? this.enrollmentId,
         className: className,
         courseId: courseId,
+        languages: languages,
+        starterCode: starterCode,
+        timeLimit: timeLimit,
+        memoryLimit: memoryLimit,
+        latePenaltyPercent: latePenaltyPercent,
       );
 
   @override
@@ -174,6 +211,11 @@ class StudentAssignment extends Equatable {
     enrollmentId,
     className,
     courseId,
+    languages,
+    starterCode,
+    timeLimit,
+    memoryLimit,
+    latePenaltyPercent,
   ];
 }
 
