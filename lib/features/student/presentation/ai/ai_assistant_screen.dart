@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/ai/ai_assistant_cubit.dart';
 import 'package:study/features/student/data/ai/ai_models.dart';
+import 'package:study/features/student/presentation/ai/ai_action_cards.dart';
+import 'package:study/features/student/presentation/ai/ai_action_navigator.dart';
 import 'package:study/features/student/presentation/ai/ai_failure_text.dart';
 import 'package:study/features/student/presentation/ai/ai_markdown_view.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/utils/network_failure_text.dart';
 
 /// Màn trợ lý AI; cần [AiAssistantCubit] ở trên cây (xem `openAiAssistant`).
 class AiAssistantScreen extends StatefulWidget {
-  const AiAssistantScreen({super.key});
+  const AiAssistantScreen({
+    super.key,
+    this.navigator = const AppAiActionNavigator(),
+  });
+
+  /// Mở màn khoá học/bài học cho thẻ open_* (test thay bằng fake).
+  final AiActionNavigator navigator;
 
   @override
   State<AiAssistantScreen> createState() => _AiAssistantScreenState();
@@ -17,6 +27,9 @@ class AiAssistantScreen extends StatefulWidget {
 
 class _AiAssistantScreenState extends State<AiAssistantScreen> {
   final _input = TextEditingController();
+
+  // Thẻ open_* đang kiểm quyền (messageId, key) → chống bấm trùng
+  (int, String)? _opening;
 
   @override
   void dispose() {
@@ -40,6 +53,58 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     _input.clear();
     cubit.send(text);
   }
+
+  Future<void> _onAction(AiChatMessage message, AiChatAction action) async {
+    final cubit = context.read<AiAssistantCubit>();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = AppLocalizations.of(context)!;
+    switch (action.kind) {
+      case AiChatActionKind.openCourse || AiChatActionKind.openLesson:
+        if (_opening != null) return;
+        setState(() => _opening = (message.id, action.key));
+        final failure = action.kind == AiChatActionKind.openCourse
+            ? await widget.navigator.openCourse(context, action.targetId)
+            : await widget.navigator.openLesson(context, action.targetId);
+        if (!mounted) return;
+        setState(() => _opening = null);
+        if (failure == null) return;
+        final cs = Theme.of(context).colorScheme;
+        messenger
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              backgroundColor: cs.error,
+              content: Text(
+                _openFailureText(l10n, failure),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: cs.onError),
+              ),
+            ),
+          );
+      case AiChatActionKind.messageTeacher:
+        final sent = await showAiMessageSheet(
+          context,
+          action: action,
+          send: (text) => cubit.sendActionMessage(message.id, action, text),
+        );
+        if (!sent || !mounted) return;
+        messenger
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.studentAiActionSentToast)),
+          );
+    }
+  }
+
+  static String _openFailureText(AppLocalizations l10n, Failure failure) =>
+      switch (failure) {
+        NetworkFailure() => networkFailureText(l10n, failure),
+        UnauthorizedFailure() => l10n.studentSessionExpired,
+        ServerFailure(statusCode: 403) => l10n.studentAiActionOpenDenied,
+        ServerFailure(statusCode: 404) => l10n.studentAiActionOpenNotFound,
+        _ => l10n.studentAiActionOpenFailed,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -86,29 +151,31 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           return LayoutBuilder(
             builder: (context, constraints) => Column(
               children: [
-                if (showBanner || state.hasLessonContext)
+                if (showBanner)
                   // Giới hạn header khi chữ to để list + ô nhập vẫn còn chỗ
                   ConstrainedBox(
                     constraints: BoxConstraints(
                       maxHeight: constraints.maxHeight * 0.3,
                     ),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (showBanner) const _UnavailableBanner(),
-                          if (state.hasLessonContext)
-                            _LessonChip(title: state.lesson!.title),
-                        ],
-                      ),
+                    child: const SingleChildScrollView(
+                      child: _UnavailableBanner(),
                     ),
                   ),
                 Expanded(
                   child: state.messages.isEmpty
                       ? const _EmptyView()
-                      : _MessageList(state: state),
+                      : _MessageList(
+                          state: state,
+                          opening: _opening,
+                          onAction: _onAction,
+                        ),
                 ),
-                _Composer(controller: _input, state: state, onSubmit: _submit),
+                _Composer(
+                  controller: _input,
+                  state: state,
+                  onSubmit: _submit,
+                  maxChipHeight: constraints.maxHeight * 0.2,
+                ),
               ],
             ),
           );
@@ -196,28 +263,22 @@ class _LessonChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    return Container(
-      color: cs.surfaceContainerLow,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: InputChip(
-          key: const ValueKey('ai-lesson-chip'),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.borderFull),
-          side: BorderSide(color: cs.outlineVariant),
-          backgroundColor: cs.surface,
-          avatar: Icon(Icons.menu_book_rounded, size: 18, color: cs.primary),
-          label: Text(
-            l10n.studentAiAskingAbout(title),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          deleteButtonTooltipMessage: l10n.studentAiRemoveContext,
-          onDeleted: context.read<AiAssistantCubit>().removeLessonContext,
+    // Bài đang gắn: gửi kèm page + attachments; ✕ để bỏ
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: InputChip(
+        key: const ValueKey('ai-lesson-chip'),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.borderFull),
+        side: BorderSide(color: cs.outlineVariant),
+        backgroundColor: cs.surface,
+        avatar: Icon(Icons.menu_book_rounded, size: 18, color: cs.primary),
+        label: Text(
+          l10n.studentAiAskingAbout(title),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
+        deleteButtonTooltipMessage: l10n.studentAiRemoveContext,
+        onDeleted: context.read<AiAssistantCubit>().removeLessonContext,
       ),
     );
   }
@@ -281,10 +342,18 @@ class _EmptyView extends StatelessWidget {
   }
 }
 
+typedef _ActionTap = void Function(AiChatMessage message, AiChatAction action);
+
 class _MessageList extends StatelessWidget {
-  const _MessageList({required this.state});
+  const _MessageList({
+    required this.state,
+    required this.opening,
+    required this.onAction,
+  });
 
   final AiAssistantState state;
+  final (int, String)? opening;
+  final _ActionTap onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -300,10 +369,13 @@ class _MessageList extends StatelessWidget {
       itemCount: messages.length,
       itemBuilder: (context, index) {
         final message = messages[messages.length - 1 - index];
+        final open = opening;
         return _MessageBubble(
           key: ValueKey('ai-msg-${message.id}'),
           message: message,
           canRetry: index == 0 && state.canSend,
+          busyAction: open != null && open.$1 == message.id ? open.$2 : null,
+          onAction: (action) => onAction(message, action),
         );
       },
     );
@@ -315,10 +387,14 @@ class _MessageBubble extends StatelessWidget {
     super.key,
     required this.message,
     required this.canRetry,
+    required this.onAction,
+    this.busyAction,
   });
 
   final AiChatMessage message;
   final bool canRetry;
+  final ValueChanged<AiChatAction> onAction;
+  final String? busyAction;
 
   @override
   Widget build(BuildContext context) {
@@ -426,12 +502,28 @@ class _MessageBubble extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
           child: isUser
               ? Align(alignment: AlignmentDirectional.centerEnd, child: bubble)
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const _AiAvatar(size: 28),
-                    AppSpacing.hGap8,
-                    Flexible(child: bubble),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const _AiAvatar(size: 28),
+                        AppSpacing.hGap8,
+                        Flexible(child: bubble),
+                      ],
+                    ),
+                    // Thẻ hành động thẳng hàng với bong bóng
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 28 + AppSpacing.sm,
+                      ),
+                      child: AiActionList(
+                        message: message,
+                        busyKey: busyAction,
+                        onTap: onAction,
+                      ),
+                    ),
                   ],
                 ),
         );
@@ -445,11 +537,13 @@ class _Composer extends StatelessWidget {
     required this.controller,
     required this.state,
     required this.onSubmit,
+    required this.maxChipHeight,
   });
 
   final TextEditingController controller;
   final AiAssistantState state;
   final VoidCallback onSubmit;
+  final double maxChipHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -469,74 +563,89 @@ class _Composer extends StatelessWidget {
             AppSpacing.sm,
             AppSpacing.sm,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('ai-input'),
-                  controller: controller,
-                  minLines: 1,
-                  // Chữ to thì ít dòng hơn để không đẩy tràn màn
-                  maxLines: MediaQuery.textScalerOf(context).scale(10) > 15
-                      ? 3
-                      : 5,
-                  maxLength: aiMessageMaxRunes,
-                  // Chỉ hiện counter khi gần giới hạn
-                  buildCounter:
-                      (
-                        context, {
-                        required currentLength,
-                        required isFocused,
-                        required maxLength,
-                      }) => currentLength > aiMessageMaxRunes - 200
-                      ? Text('$currentLength/$maxLength')
-                      : null,
-                  textInputAction: TextInputAction.newline,
-                  decoration: InputDecoration(
-                    hintText: l10n.studentAiInputHint,
-                    filled: true,
-                    fillColor: cs.surfaceContainerHigh,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: AppRadius.borderXl,
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: AppRadius.borderXl,
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: AppRadius.borderXl,
-                      borderSide: BorderSide(color: cs.primary, width: 1.5),
-                    ),
+              if (state.hasLessonContext)
+                // Chữ to: chip cuộn trong giới hạn để ô nhập vẫn còn chỗ
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxChipHeight),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _LessonChip(title: state.lesson!.title),
                   ),
                 ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('ai-input'),
+                      controller: controller,
+                      minLines: 1,
+                      // Chữ to thì ít dòng hơn để không đẩy tràn màn
+                      maxLines: MediaQuery.textScalerOf(context).scale(10) > 15
+                          ? 3
+                          : 5,
+                      maxLength: aiMessageMaxRunes,
+                      // Chỉ hiện counter khi gần giới hạn
+                      buildCounter:
+                          (
+                            context, {
+                            required currentLength,
+                            required isFocused,
+                            required maxLength,
+                          }) => currentLength > aiMessageMaxRunes - 200
+                          ? Text('$currentLength/$maxLength')
+                          : null,
+                      textInputAction: TextInputAction.newline,
+                      decoration: InputDecoration(
+                        hintText: l10n.studentAiInputHint,
+                        filled: true,
+                        fillColor: cs.surfaceContainerHigh,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: AppRadius.borderXl,
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: AppRadius.borderXl,
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: AppRadius.borderXl,
+                          borderSide: BorderSide(color: cs.primary, width: 1.5),
+                        ),
+                      ),
+                    ),
+                  ),
+                  AppSpacing.hGap8,
+                  if (state.isResponding)
+                    IconButton.filledTonal(
+                      key: const ValueKey('ai-stop'),
+                      tooltip: l10n.studentAiStop,
+                      onPressed: context.read<AiAssistantCubit>().stop,
+                      icon: const Icon(Icons.stop_rounded),
+                    )
+                  else
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: controller,
+                      builder: (context, value, _) => IconButton.filled(
+                        key: const ValueKey('ai-send'),
+                        tooltip: l10n.studentAiSend,
+                        onPressed: state.canSend && value.text.trim().isNotEmpty
+                            ? onSubmit
+                            : null,
+                        icon: const Icon(Icons.arrow_upward_rounded),
+                      ),
+                    ),
+                ],
               ),
-              AppSpacing.hGap8,
-              if (state.isResponding)
-                IconButton.filledTonal(
-                  key: const ValueKey('ai-stop'),
-                  tooltip: l10n.studentAiStop,
-                  onPressed: context.read<AiAssistantCubit>().stop,
-                  icon: const Icon(Icons.stop_rounded),
-                )
-              else
-                ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: controller,
-                  builder: (context, value, _) => IconButton.filled(
-                    key: const ValueKey('ai-send'),
-                    tooltip: l10n.studentAiSend,
-                    onPressed: state.canSend && value.text.trim().isNotEmpty
-                        ? onSubmit
-                        : null,
-                    icon: const Icon(Icons.arrow_upward_rounded),
-                  ),
-                ),
             ],
           ),
         ),

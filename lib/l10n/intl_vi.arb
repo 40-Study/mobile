@@ -4974,5 +4974,17 @@
   "studentCodeReplaceConfirm": "Thay",
   "studentCodeLanguageUnavailable": "Bài này không còn cho ngôn ngữ {language}.",
   "studentPayRecheckIn": "Kiểm tra lại sau {time}",
-  "studentCoinGiftUncertain": "Không chắc đã tặng, kiểm tra số dư trước khi gửi lại."
+  "studentCoinGiftUncertain": "Không chắc đã tặng, kiểm tra số dư trước khi gửi lại.",
+  "studentAiActionSentTo": "Đã nhắn {name}",
+  "studentAiActionSent": "Đã nhắn",
+  "studentAiActionSentToast": "Đã gửi tin nhắn",
+  "studentAiActionSendFailed": "Chưa gửi được. Thử lại nhé.",
+  "studentAiActionDraftHint": "Trợ lý soạn sẵn, bạn sửa được trước khi gửi.",
+  "studentAiActionMessageLabel": "Tin nhắn",
+  "studentAiActionSendVia": "Gửi qua tin nhắn với giáo viên",
+  "studentAiActionSend": "Gửi",
+  "studentAiActionSending": "Đang gửi",
+  "studentAiActionOpenDenied": "Bạn chưa có quyền xem nội dung này",
+  "studentAiActionOpenNotFound": "Nội dung này không còn nữa",
+  "studentAiActionOpenFailed": "Chưa mở được. Thử lại nhé."
 }

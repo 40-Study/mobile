@@ -9,8 +9,25 @@ import 'package:study/features/student/bloc/ai/ai_assistant_cubit.dart';
 import 'package:study/features/student/data/ai/ai_errors.dart';
 import 'package:study/features/student/data/ai/ai_models.dart';
 import 'package:study/features/student/data/ai/ai_repository.dart';
+import 'package:study/features/student/data/messages/message_models.dart';
+import 'package:study/features/student/data/messages/messages_repository.dart';
 
 class _Repo extends Mock implements AiRepository {}
+
+class _Messages extends Mock implements MessagesRepository {}
+
+const _course = AiChatAction(
+  kind: AiChatActionKind.openCourse,
+  targetId: 'c1',
+  label: 'Xem khoá học Python',
+);
+const _teacher = AiChatAction(
+  kind: AiChatActionKind.messageTeacher,
+  targetId: 't1',
+  label: 'Gửi tin nhắn cho giảng viên Hà',
+  text: 'Em chào cô',
+  recipientUserId: 't1',
+);
 
 void main() {
   setUpAll(() => registerFallbackValue(const AiChatRequest(message: 'x')));
@@ -270,6 +287,134 @@ void main() {
       unawaited(cubit.send('bí mật'));
       await pumpEventQueue();
       expect(cubit.state.toString(), isNot(contains('bí mật')));
+    });
+  });
+
+  group('AiAssistantCubit actions', () {
+    late _Repo repo;
+    late _Messages messages;
+    late AiAssistantCubit cubit;
+    late StreamController<AiStreamEvent> events;
+    final requests = <AiChatRequest>[];
+
+    setUp(() {
+      repo = _Repo();
+      messages = _Messages();
+      requests.clear();
+      when(
+        () =>
+            repo.openChatStream(any(), cancelToken: any(named: 'cancelToken')),
+      ).thenAnswer((inv) async {
+        requests.add(inv.positionalArguments.first as AiChatRequest);
+        events = StreamController<AiStreamEvent>();
+        return Result.success(AiChatStream(events: events.stream));
+      });
+      cubit = AiAssistantCubit(
+        repo,
+        messages: messages,
+        lesson: const AiLessonContext(lessonId: 'l9', title: 'Vòng lặp while'),
+      );
+    });
+
+    tearDown(() => cubit.close());
+
+    Future<AiChatMessage> answerWith(List<AiChatAction> actions) async {
+      final turn = cubit.send('Hỏi');
+      await pumpEventQueue();
+      events.add(const AiStreamChunk('Trả lời'));
+      await pumpEventQueue();
+      // Đang stream: chưa có thẻ
+      expect(cubit.state.messages.last.visibleActions, isEmpty);
+      events.add(AiStreamDone('s1', actions));
+      await turn;
+      return cubit.state.messages.last;
+    }
+
+    test(
+      'should send lesson page + attachment, then drop when removed',
+      () async {
+        await answerWith(const []);
+        expect(requests.single.page, AiChatPage.lesson('l9'));
+        expect(requests.single.attachments, const [
+          AiChatAttachment(kind: 'lesson', id: 'l9'),
+        ]);
+        cubit.removeLessonContext();
+        await answerWith(const []);
+        expect(requests.last.page, isNull);
+        expect(requests.last.attachments, isEmpty);
+        expect(requests.last.context, isNull);
+      },
+    );
+
+    test('should attach actions from final stream event when done', () async {
+      final msg = await answerWith(const [_course, _teacher]);
+      expect(msg.status, AiMessageStatus.done);
+      expect(msg.visibleActions, const [_course, _teacher]);
+    });
+
+    test('should keep actions from /ai/chat fallback with page', () async {
+      when(
+        () => repo.chat(any(), cancelToken: any(named: 'cancelToken')),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          AiChatReply(response: 'Ok', actions: [_course]),
+        ),
+      );
+      final turn = cubit.send('Hỏi');
+      await pumpEventQueue();
+      events.add(const AiStreamFailed(aiInterruptedFailure));
+      await turn;
+      expect(cubit.state.messages.last.visibleActions, const [_course]);
+      final fallback =
+          verify(
+                () => repo.chat(
+                  captureAny(),
+                  cancelToken: any(named: 'cancelToken'),
+                ),
+              ).captured.single
+              as AiChatRequest;
+      expect(fallback.page, AiChatPage.lesson('l9'));
+      expect(fallback.attachments, hasLength(1));
+    });
+
+    test('should send teacher message once and mark sent', () async {
+      final msg = await answerWith(const [_teacher]);
+      final sendDone = Completer<ApiResult<ConversationMessage>>();
+      when(() => messages.openDirect('t1')).thenAnswer(
+        (_) async => const Result.success(Conversation(id: 'conv1')),
+      );
+      when(
+        () => messages.sendMessage('conv1', 'Em chào cô ạ'),
+      ).thenAnswer((_) => sendDone.future);
+      final first = cubit.sendActionMessage(msg.id, _teacher, ' Em chào cô ạ ');
+      // Bấm trùng khi đang gửi → dùng chung lượt, không gọi API lần 2
+      final second = cubit.sendActionMessage(msg.id, _teacher, 'Em chào cô ạ');
+      await pumpEventQueue();
+      sendDone.complete(
+        const Result.success(
+          ConversationMessage(id: 'm1', conversationId: 'conv1'),
+        ),
+      );
+      expect(await first, isNull);
+      expect(await second, isNull);
+      verify(() => messages.sendMessage('conv1', 'Em chào cô ạ')).called(1);
+      expect(cubit.state.messages.last.sentActions, {_teacher.key});
+      // Đã gửi → không gửi lại
+      expect(await cubit.sendActionMessage(msg.id, _teacher, 'x'), isNull);
+      verify(() => messages.openDirect('t1')).called(1);
+    });
+
+    test('should return failure and stay unsent when send fails', () async {
+      final msg = await answerWith(const [_teacher]);
+      when(() => messages.openDirect('t1')).thenAnswer(
+        (_) async => const Result.failure(
+          ServerFailure(statusCode: 403, code: conversationNotAllowedCode),
+        ),
+      );
+      final failure = await cubit.sendActionMessage(msg.id, _teacher, 'Hi');
+      expect(failure, isA<ServerFailure>());
+      expect(cubit.state.messages.last.sentActions, isEmpty);
+      verifyNever(() => messages.sendMessage(any(), any()));
     });
   });
 

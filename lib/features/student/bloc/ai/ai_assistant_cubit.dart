@@ -7,15 +7,27 @@ import 'package:study/features/student/bloc/ai/ai_assistant_state.dart';
 import 'package:study/features/student/data/ai/ai_errors.dart';
 import 'package:study/features/student/data/ai/ai_models.dart';
 import 'package:study/features/student/data/ai/ai_repository.dart';
+import 'package:study/features/student/data/messages/messages_repository.dart';
 
 export 'ai_assistant_state.dart';
 
+/// Giới hạn tin nhắn giáo viên soạn từ thẻ AI (backend cắt `text` 1000 rune).
+const aiActionMessageMaxRunes = 1000;
+
 /// Hội thoại với trợ lý AI trong một màn hình (bộ nhớ tạm, không lưu máy).
 class AiAssistantCubit extends Cubit<AiAssistantState> {
-  AiAssistantCubit(this._repository, {AiLessonContext? lesson})
-    : super(AiAssistantState(lesson: lesson));
+  AiAssistantCubit(
+    this._repository, {
+    AiLessonContext? lesson,
+    MessagesRepository? messages,
+  }) : _messages = messages,
+       super(AiAssistantState(lesson: lesson));
 
   final AiRepository _repository;
+  final MessagesRepository? _messages;
+
+  // Lượt gửi thẻ message_* đang chạy theo "messageId|key" → chống gửi trùng
+  final _sendingActions = <String, Future<Failure?>>{};
 
   // Tăng mỗi lượt/stop/reset để bỏ event cũ
   int _generation = 0;
@@ -97,6 +109,59 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     emit(state.copyWith(contextEnabled: false));
   }
 
+  /// Gửi tin soạn sẵn của thẻ `message_teacher` qua API nhắn tin có sẵn
+  /// (POST /conversations/direct rồi /conversations/:id/messages). Trả null
+  /// khi đã gửi (hoặc đã gửi trước đó); gọi trùng lúc đang gửi dùng chung lượt.
+  Future<Failure?> sendActionMessage(
+    int messageId,
+    AiChatAction action,
+    String raw,
+  ) {
+    final message = _assistant(messageId);
+    if (message == null || message.sentActions.contains(action.key)) {
+      return Future.value();
+    }
+    final slot = '$messageId|${action.key}';
+    final pending = _sendingActions[slot];
+    if (pending != null) return pending;
+    final future = _sendActionMessage(messageId, action, raw.trim());
+    _sendingActions[slot] = future;
+    return future.whenComplete(() => _sendingActions.remove(slot));
+  }
+
+  Future<Failure?> _sendActionMessage(
+    int messageId,
+    AiChatAction action,
+    String text,
+  ) async {
+    final repo = _messages;
+    final recipient = action.recipientUserId;
+    if (repo == null ||
+        action.kind != AiChatActionKind.messageTeacher ||
+        recipient == null ||
+        recipient.isEmpty) {
+      return const UnknownFailure('Unsupported AI action');
+    }
+    if (text.isEmpty || text.runes.length > aiActionMessageMaxRunes) {
+      return const UnknownFailure('Invalid message');
+    }
+    final opened = await repo.openDirect(recipient);
+    final conversation = opened.valueOrNull;
+    if (conversation == null) return opened.errorOrNull;
+    final sent = await repo.sendMessage(conversation.id, text);
+    if (sent.errorOrNull case final failure?) return failure;
+    if (!isClosed) {
+      _updateAssistant(
+        messageId,
+        (m) => m.copyWith(
+          failure: m.failure,
+          sentActions: {...m.sentActions, action.key},
+        ),
+      );
+    }
+    return null;
+  }
+
   void _abortTurn() {
     _generation++;
     _cancelToken?.cancel();
@@ -131,10 +196,13 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
         isResponding: true,
       ),
     );
+    final lesson = state.hasLessonContext ? state.lesson : null;
     final request = AiChatRequest(
       message: question,
       sessionId: state.sessionId,
-      context: state.hasLessonContext ? state.lesson!.toPrompt() : null,
+      context: lesson?.toPrompt(),
+      page: lesson?.page,
+      attachments: lesson?.attachments ?? const [],
     );
     final opened = await _repository.openChatStream(
       request,
@@ -185,8 +253,13 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     switch (event) {
       case AiStreamChunk(:final text):
         _updateAssistant(assistantId, (m) => m.copyWith(text: m.text + text));
-      case AiStreamDone(:final sessionId):
-        _finishTurn(assistantId, AiMessageStatus.done, sessionId: sessionId);
+      case AiStreamDone(:final sessionId, :final actions):
+        _finishTurn(
+          assistantId,
+          AiMessageStatus.done,
+          sessionId: sessionId,
+          actions: actions,
+        );
       case AiStreamFailed(:final failure):
         unawaited(_subscription?.cancel());
         _subscription = null;
@@ -213,11 +286,7 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     }
     // Stream lỗi trước khi có chữ → thử /ai/chat
     final fallback = await _repository.chat(
-      AiChatRequest(
-        message: request.message,
-        sessionId: state.sessionId ?? request.sessionId,
-        context: request.context,
-      ),
+      request.copyWith(sessionId: state.sessionId),
       cancelToken: _cancelToken,
     );
     if (isClosed || gen != _generation) return;
@@ -228,6 +297,7 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
           assistantId,
           AiMessageStatus.done,
           sessionId: reply.sessionId,
+          actions: reply.actions,
         );
       },
       failure: (f) => _failTurn(assistantId, f),
@@ -250,12 +320,15 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     String? sessionId,
     Failure? failure,
     AiHealthStatus? health,
+    List<AiChatAction>? actions,
   }) {
     _cancelToken = null;
     _subscription = null;
     final messages = [
       for (final m in state.messages)
-        m.id == assistantId ? m.copyWith(status: status, failure: failure) : m,
+        m.id == assistantId
+            ? m.copyWith(status: status, failure: failure, actions: actions)
+            : m,
     ];
     emit(
       state.copyWith(
