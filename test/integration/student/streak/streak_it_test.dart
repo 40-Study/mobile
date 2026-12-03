@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/features/student/bloc/streak/streak_cubit.dart';
-import 'package:study/features/student/data/streak/streak_repository.dart';
 import 'package:study/features/student/data/models/student_stats_model.dart';
+import 'package:study/features/student/data/streak/streak_repository.dart';
 import 'package:study/features/student/data/wallet/wallet_repository.dart';
 import 'package:study/features/student/presentation/home/widgets/home_week_strip.dart';
 import 'package:study/features/student/presentation/streak/streak_sheet.dart';
@@ -27,12 +27,13 @@ FakeBackend _backend({int balance = 1250, int price = 75}) => FakeBackend()
   ..reply('GET', _me, 200, ok(_streak(price: price)))
   ..reply('GET', _wallet, 200, ok({'balance': balance}));
 
-StreakCubit _cubit(FakeBackend backend) {
+StreakCubit _cubit(FakeBackend backend, [StreakPurchaseKeyStore? keys]) {
   final dio = fakeDio(backend);
   addTearDown(dio.close);
   final cubit = StreakCubit(
     StreakRepository(dio),
     WalletRepository(WalletApi(dio)),
+    keys: keys ?? StreakPurchaseKeyStore(),
   );
   addTearDown(cubit.close);
   return cubit;
@@ -130,6 +131,55 @@ void main() {
       expect(cubit.state.balance, 10);
       expect(cubit.state.receipt, 1);
     });
+
+    test('should reuse pending key after sheet is reopened', () async {
+      final backend = _backend();
+      final keys = <String>[];
+      var fail = true;
+      backend.on('POST', _buy, (r) {
+        keys.add(r.headers['Idempotency-Key'] as String);
+        if (fail) {
+          throw DioException(
+            requestOptions: r,
+            type: DioExceptionType.receiveTimeout,
+          );
+        }
+        return (200, ok({'freeze_count': 3, 'coin_balance': 10}));
+      });
+      final store = StreakPurchaseKeyStore();
+      final first = _cubit(backend, store);
+      await first.load();
+      await first.purchaseFreeze();
+      // Lỗi mạng → tải lại streak + số dư
+      expect(backend.callsTo('GET', _me), hasLength(2));
+      expect(backend.callsTo('GET', _wallet), hasLength(2));
+      await first.close();
+
+      fail = false;
+      final second = _cubit(backend, store);
+      await second.load();
+      await second.purchaseFreeze();
+      expect(keys, hasLength(2));
+      expect(keys[1], keys[0]);
+      expect(store.pending, isNull);
+    });
+
+    test(
+      'should clear key on success even if sheet closed meanwhile',
+      () async {
+        final backend = _backend();
+        final store = StreakPurchaseKeyStore();
+        late StreakCubit cubit;
+        backend.on('POST', _buy, (r) async {
+          await cubit.close();
+          return (200, ok({'freeze_count': 3, 'coin_balance': 10}));
+        });
+        cubit = _cubit(backend, store);
+        await cubit.load();
+        await cubit.purchaseFreeze();
+        expect(store.pending, isNull);
+      },
+    );
 
     test('should fail load when streak payload is malformed', () async {
       final backend = FakeBackend()

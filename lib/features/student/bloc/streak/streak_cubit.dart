@@ -82,15 +82,23 @@ class StreakState extends Equatable {
   String toString() => 'StreakState($status, purchasing: $purchasing)';
 }
 
+/// Idempotency-Key của lượt mua chưa rõ kết quả, sống ngoài vòng đời sheet
+/// để đóng/mở lại sheet rồi mua lại không trừ xu hai lần.
+class StreakPurchaseKeyStore {
+  String? pending;
+
+  static final shared = StreakPurchaseKeyStore();
+}
+
 class StreakCubit extends Cubit<StreakState> {
-  StreakCubit(this._streaks, this._wallet) : super(const StreakState());
+  StreakCubit(this._streaks, this._wallet, {StreakPurchaseKeyStore? keys})
+    : _keys = keys ?? StreakPurchaseKeyStore.shared,
+      super(const StreakState());
 
   final StreakRepository _streaks;
   final WalletRepository _wallet;
+  final StreakPurchaseKeyStore _keys;
   int _request = 0;
-
-  /// Key giữ lại khi lỗi mạng để retry không trừ xu hai lần.
-  String? _key;
 
   Future<void> load() async {
     if (isClosed || state.purchasing) return;
@@ -121,12 +129,14 @@ class StreakCubit extends Cubit<StreakState> {
   Future<void> purchaseFreeze() async {
     if (isClosed || !state.canPurchase) return;
     final token = ++_request;
-    final key = _key ??= _newKey();
+    final key = _keys.pending ??= _newKey();
     emit(state.copyWith(purchasing: true, clearPurchaseFailure: true));
     final result = await _streaks.purchaseFreeze(key);
+    final error = result.errorOrNull;
+    // Cập nhật key trước check isClosed: sheet đóng giữa chừng vẫn phải nhớ
+    if (error == null || _isDefinite(error)) _keys.pending = null;
     if (isClosed || token != _request) return;
     if (result.valueOrNull case final receipt?) {
-      _key = null;
       emit(
         state.copyWith(
           purchasing: false,
@@ -137,20 +147,30 @@ class StreakCubit extends Cubit<StreakState> {
       );
       return;
     }
-    final error = result.errorOrNull!;
-    // 409 nghiệp vụ (thiếu xu) không có tác dụng → bỏ key, lấy lại số dư
-    final businessConflict =
-        error is ServerFailure &&
-        error.statusCode == 409 &&
-        error.code != 'IDEMPOTENCY_IN_PROGRESS';
-    if (businessConflict) _key = null;
     emit(state.copyWith(purchasing: false, purchaseFailure: error));
-    if (!businessConflict) return;
-    final balance = await _wallet.balance();
+    await _refresh(token);
+  }
+
+  /// Lỗi chắc chắn chưa trừ xu (4xx nghiệp vụ) → bỏ key; còn lại giữ để retry.
+  static bool _isDefinite(Failure error) {
+    if (error is UnauthorizedFailure) return true;
+    if (error is! ServerFailure) return false;
+    final status = error.statusCode ?? 0;
+    return status >= 400 &&
+        status < 500 &&
+        error.code != 'IDEMPOTENCY_IN_PROGRESS';
+  }
+
+  // Lấy lại streak + số dư sau lỗi để nút mua phản ánh dữ liệu thật
+  Future<void> _refresh(int token) async {
+    final streakCall = _streaks.mine();
+    final balanceCall = _wallet.balance();
+    final streak = await streakCall;
+    final balance = await balanceCall;
     if (isClosed || token != _request) return;
-    if (balance.valueOrNull case final value?) {
-      emit(state.copyWith(balance: value));
-    }
+    emit(
+      state.copyWith(info: streak.valueOrNull, balance: balance.valueOrNull),
+    );
   }
 
   static String _newKey() {
