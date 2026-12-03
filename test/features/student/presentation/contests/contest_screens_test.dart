@@ -231,7 +231,7 @@ void main() {
             serverTime: DateTime.now().toUtc().toIso8601String(),
             deadline: DateTime.now()
                 .toUtc()
-                .add(const Duration(minutes: 30))
+                .add(const Duration(minutes: 29, seconds: 30))
                 .toIso8601String(),
           ),
         )!,
