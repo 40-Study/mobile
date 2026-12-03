@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 /// Trạng thái một bài trên lộ trình khoá học.
 enum LessonPathState { done, current, open, locked }
@@ -94,10 +95,20 @@ class LessonPreviewItem extends StatelessWidget {
       LessonPathState.open => null,
       LessonPathState.locked => lockReason ?? l10n.lessonLocked,
     };
+    // Tiến độ xem video dở (watched_pct 0–100) → thanh mảnh dưới dòng phụ
+    final watchedPct = lesson.progress?.progressPercentage ?? 0;
+    final watching =
+        state != LessonPathState.done &&
+        state != LessonPathState.locked &&
+        watchedPct > 0 &&
+        watchedPct < 100;
     final sub = [
       if (contents > 0) l10n.studentLessonSubContents(contents),
       l10n.studentMinutes(lesson.durationMinutes),
-      ?statusLabel,
+      if (watching)
+        l10n.lessonWatchedPercent(watchedPct.round())
+      else
+        ?statusLabel,
     ].join(' · ');
     final railColor = cs.outlineVariant;
 
@@ -187,6 +198,14 @@ class LessonPreviewItem extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
+                        if (watching) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          AppProgressBar(
+                            key: Key('lesson_watch_progress_${lesson.id}'),
+                            value: watchedPct / 100,
+                            height: 3,
+                          ),
+                        ],
                       ],
                     ),
                   ),
