@@ -12,6 +12,7 @@ import 'package:study/features/parent/presentation/profile/widgets/settings_sect
 import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart';
 import 'package:study/features/student/data/notification_settings/notification_settings_models.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
+import 'package:study/features/student/presentation/report/my_reports_screen.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/profile/teacher_reminders_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -118,6 +119,21 @@ class SettingsScreen extends StatelessWidget {
                       MaterialPageRoute<void>(
                         builder: (_) =>
                             TeacherRemindersScreen(api: TeacherApi()),
+                      ),
+                    ),
+                  ),
+                  const _RowDivider(),
+                ],
+                // Học viên: theo dõi báo cáo vi phạm đã gửi
+                if (!teacher && !_isParent(context)) ...[
+                  _SettingsTile(
+                    key: const Key('settings_my_reports'),
+                    icon: Icons.flag_outlined,
+                    title: l10n.studentMyReportsTitle,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const MyReportsScreen(),
                       ),
                     ),
                   ),

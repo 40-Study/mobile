@@ -15,6 +15,7 @@ class MyReportsState extends Equatable {
     this.page = 0,
     this.total = 0,
     this.loadingMore = false,
+    this.moreFailed = false,
     this.failure,
   });
 
@@ -23,6 +24,9 @@ class MyReportsState extends Equatable {
   final int page;
   final int total;
   final bool loadingMore;
+
+  /// Tải trang sau lỗi → dừng tự tải, chờ user bấm thử lại.
+  final bool moreFailed;
   final Failure? failure;
 
   bool get hasMore => items.length < total;
@@ -33,6 +37,7 @@ class MyReportsState extends Equatable {
     int? page,
     int? total,
     bool? loadingMore,
+    bool? moreFailed,
     Failure? failure,
   }) => MyReportsState(
     status: status ?? this.status,
@@ -40,11 +45,20 @@ class MyReportsState extends Equatable {
     page: page ?? this.page,
     total: total ?? this.total,
     loadingMore: loadingMore ?? this.loadingMore,
+    moreFailed: moreFailed ?? this.moreFailed,
     failure: failure,
   );
 
   @override
-  List<Object?> get props => [status, items, page, total, loadingMore, failure];
+  List<Object?> get props => [
+    status,
+    items,
+    page,
+    total,
+    loadingMore,
+    moreFailed,
+    failure,
+  ];
 }
 
 /// Danh sách báo cáo của tôi (GET /reports/my), tải thêm theo trang.
@@ -83,7 +97,7 @@ class MyReportsCubit extends Cubit<MyReportsState> {
       return;
     }
     final request = _request;
-    emit(state.copyWith(loadingMore: true));
+    emit(state.copyWith(loadingMore: true, moreFailed: false));
     final result = await _repository.myReports(page: state.page + 1);
     // Drop response cũ nếu đã reload
     if (isClosed || request != _request) return;
@@ -102,7 +116,8 @@ class MyReportsCubit extends Cubit<MyReportsState> {
           ),
         );
       },
-      failure: (_) => emit(state.copyWith(loadingMore: false)),
+      failure: (_) =>
+          emit(state.copyWith(loadingMore: false, moreFailed: true)),
     );
   }
 }

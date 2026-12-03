@@ -119,6 +119,7 @@ import 'package:study/features/student/data/discussions/discussions_repository.d
 import 'package:study/features/student/data/leaderboard/leaderboard_models.dart';
 import 'package:study/features/student/data/leaderboard/leaderboard_repository.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
+import 'package:study/features/student/data/reports/reports_repository.dart';
 import 'package:study/features/student/data/public_profile/public_profile_repository.dart';
 import 'package:study/features/student/data/wallet/wallet_repository.dart';
 import 'package:study/features/student/presentation/contests/student_contest_certificate_screen.dart';
@@ -193,6 +194,8 @@ import 'package:study/repository/theme_repository.dart';
 import 'package:study/routes/router.dart';
 import 'package:study/theme/style.dart';
 import 'package:study/theme/util.dart';
+
+import 'student_reports_fixtures.dart';
 
 class _AuthRepository extends Mock implements AuthRepository {}
 
@@ -604,6 +607,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const CertificateDetailScreen(certificate: _certificate),
   DailyGoalsScreen(date: DateTime(2026, 9, 27)),
   const SettingsScreen(),
+  ...createStudentReportsFixtures(),
   const NotificationSettingsScreen(),
   const StudentAssignmentsScreen(),
   const LeaderboardScreen(),
@@ -774,6 +778,7 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     )),
   );
   final di = GetIt.instance..registerSingleton<StudentRepository>(student);
+  di.registerSingleton<ReportsRepository>(FakeReportsRepository());
   // Học phí phụ huynh: repo thật không API → không con, không dữ liệu mẫu
   di.registerLazySingleton<ParentPaymentRepository>(
     () => ParentPaymentRepositoryImpl(enablePreviewFallback: false),
