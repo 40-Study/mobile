@@ -370,6 +370,48 @@ void main() {
       );
     });
 
+    test('should mark review items hidden when answers_hidden', () async {
+      repo = build({
+        '/api/quizzes/quiz-1/questions': {
+          'data': [
+            {
+              'id': 'q1',
+              'question_text': 'Câu 1',
+              'answers': [
+                {'id': 'a1'},
+              ],
+            },
+          ],
+        },
+        // Shape backend QuizAttemptAnswerDTO.MarshalJSON khi ẩn đáp án
+        '/api/quizzes/quiz-1/attempts/att-1': {
+          'data': {
+            'answers_hidden': true,
+            'answers': [
+              {
+                'question_id': 'q1',
+                'selected_answer_ids': ['a1'],
+                'correct_answer_ids': null,
+                'explanation': null,
+                'is_correct': null,
+                'points_earned': null,
+              },
+            ],
+          },
+        },
+      });
+
+      final items = (await repo.getQuizReviewDetails(
+        'quiz-1',
+        attemptId: 'att-1',
+      )).valueOrNull!;
+
+      expect(items.single.answersHidden, isTrue);
+      expect(items.single.isCorrect, isFalse);
+      expect(items.single.isSkipped, isFalse);
+      expect(items.single.correctAnswerIds, isEmpty);
+    });
+
     group('resume draft', () {
       final startRoute = {
         'data': {

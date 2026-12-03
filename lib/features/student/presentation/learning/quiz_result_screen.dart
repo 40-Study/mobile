@@ -58,6 +58,9 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
 
   bool get _hasReviewItems => _reviewItems.isNotEmpty;
 
+  /// Giáo viên ẩn đáp án: chỉ điểm tổng, không tô đúng/sai
+  bool get _answersHidden => _reviewItems.any((e) => e.answersHidden);
+
   List<QuizReviewItemModel> get _filteredReviewItems {
     return _reviewItems.where((item) {
       return switch (_selectedFilter) {
@@ -121,7 +124,8 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
           setState(() {
             _reviewItems = items;
             _isLoadingReview = false;
-            if (items.isNotEmpty) {
+            // Ẩn đáp án: is_correct null → giữ điểm server, không tự tính
+            if (items.isNotEmpty && !items.any((e) => e.answersHidden)) {
               _total = items.length;
               _correct = items.where((e) => e.isCorrect).length;
               _score = (_correct / _total) * 100;
@@ -247,6 +251,10 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                         AppSpacing.vGap16,
                         _ThresholdBar(score: _score, passing: _passing),
                         AppSpacing.vGap16,
+                        if (_answersHidden) ...[
+                          _AnswersHiddenNote(),
+                          AppSpacing.vGap16,
+                        ],
                         AppStatStrip(
                           stats: [
                             AppStat(
@@ -257,10 +265,11 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                               value: _pace(l10n),
                               label: l10n.studentQuizMetricSpeed,
                             ),
-                            AppStat(
-                              value: '$_correct/$_total',
-                              label: l10n.studentQuizMetricAccuracy,
-                            ),
+                            if (!_answersHidden)
+                              AppStat(
+                                value: '$_correct/$_total',
+                                label: l10n.studentQuizMetricAccuracy,
+                              ),
                             AppStat(
                               value: '+${passed ? 50 : 20}',
                               label: l10n.studentQuizMetricReward,
@@ -270,7 +279,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                         ),
                         AppSpacing.vGap16,
                         _NextLessonState(passed: passed),
-                        if (_total > 0) ...[
+                        if (_total > 0 && !_answersHidden) ...[
                           AppSpacing.vGap16,
                           _buildFilterTabs(context, wrong),
                         ],
@@ -279,7 +288,11 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                             _buildSkeletonReviewItems()
                           else if (_reviewError != null)
                             _buildReviewError(cs, tt)
-                          else if (_hasReviewItems) ...[
+                          else if (_answersHidden) ...[
+                            AppSpacing.vGap8,
+                            for (final item in _reviewItems)
+                              _HiddenAnswerRow(item: item),
+                          ] else if (_hasReviewItems) ...[
                             if (_filteredReviewItems.isEmpty)
                               _buildEmptyReviewState(cs, tt)
                             else
@@ -780,6 +793,77 @@ class _FilterTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Ghi chú "Giáo viên đã ẩn đáp án" (dòng phẳng, không card).
+class _AnswersHiddenNote extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    return MergeSemantics(
+      child: Row(
+        key: const Key('quiz_result_answers_hidden'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.visibility_off_outlined, color: cs.onSurfaceVariant),
+          AppSpacing.hGap12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.quizAnswersHiddenTitle,
+                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  l10n.quizAnswersHiddenBody,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Một câu khi đáp án bị ẩn: số thứ tự, đề, "Đã trả lời"/"Bỏ qua" màu trung tính.
+class _HiddenAnswerRow extends StatelessWidget {
+  const _HiddenAnswerRow({required this.item});
+
+  final QuizReviewItemModel item;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      children: [
+        AppListRow(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          leading: SizedBox(
+            width: 28,
+            child: Text(
+              '${item.index}',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: cs.onSurfaceVariant,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          title: item.questionText,
+          subtitle: item.isSkipped
+              ? l10n.quizReviewSkipped
+              : l10n.quizReviewAnswered,
+        ),
+        Divider(height: 1, color: cs.outlineVariant),
+      ],
     );
   }
 }

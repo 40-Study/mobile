@@ -708,6 +708,8 @@ class StudentRepositoryImpl implements StudentRepository {
       );
     }
     final rawAnswers = _extractList(data['answers']);
+    // answers_hidden: correct_answer_ids/is_correct/points_earned đều null
+    final answersHidden = data['answers_hidden'] == true;
 
     // Index answers by question_id for fast lookup
     final answerMap = <String, Map<String, dynamic>>{};
@@ -751,7 +753,8 @@ class StudentRepositoryImpl implements StudentRepository {
           isCorrect: isCorrect,
           isSkipped: isSkipped,
           pointsEarned: pointsEarned,
-          explanation: explanation,
+          explanation: answersHidden ? null : explanation,
+          answersHidden: answersHidden,
         ),
       );
     }
