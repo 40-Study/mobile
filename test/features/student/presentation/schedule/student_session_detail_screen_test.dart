@@ -20,8 +20,9 @@ class _Repo implements SessionCheckInRepository {
 
   @override
   Future<ApiResult<SessionAttendanceRecord?>> getMyAttendance(
-    String sessionId,
-  ) async => Result.success(record);
+    String sessionId, {
+    DateTime? sessionDate,
+  }) async => Result.success(record);
 
   @override
   Future<ApiResult<SessionAttendanceRecord>> checkIn(String sessionId) async {

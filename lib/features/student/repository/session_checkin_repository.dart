@@ -7,8 +7,12 @@ import 'package:study/features/student/data/sessions/session_attendance_record.d
 import 'package:study/features/student/data/sessions/session_checkin_api_client.dart';
 
 abstract class SessionCheckInRepository {
-  /// Điểm danh của mình cho buổi [sessionId]; null = chưa có
-  Future<ApiResult<SessionAttendanceRecord?>> getMyAttendance(String sessionId);
+  /// Điểm danh của mình cho buổi [sessionId]; null = chưa có.
+  /// [sessionDate] giúp dừng phân trang sớm (list xếp theo ngày buổi giảm dần).
+  Future<ApiResult<SessionAttendanceRecord?>> getMyAttendance(
+    String sessionId, {
+    DateTime? sessionDate,
+  });
   Future<ApiResult<SessionAttendanceRecord>> checkIn(String sessionId);
   Future<ApiResult<SessionAttendanceRecord>> checkOut(String sessionId);
 }
@@ -19,17 +23,45 @@ class SessionCheckInRepositoryImpl implements SessionCheckInRepository {
 
   final SessionCheckInApiClient _api;
 
+  // Backend kẹp page_size ≤ 50 và không lọc theo buổi → phân trang có trần
+  static const _pageSize = 50;
+  static const _maxPages = 10;
+
   @override
   Future<ApiResult<SessionAttendanceRecord?>> getMyAttendance(
-    String sessionId,
-  ) => _guard(() async {
-    final body = (await _api.getMyAttendances()).data;
-    final data = body is Map ? body['data'] : null;
-    final list = data is Map ? data['attendances'] : null;
-    if (list is! List) throw const FormatException('attendances missing');
-    for (final raw in list) {
-      final record = SessionAttendanceRecord.tryParse(raw);
-      if (record?.sessionId == sessionId) return record;
+    String sessionId, {
+    DateTime? sessionDate,
+  }) => _guard(() async {
+    final target = sessionDate == null
+        ? null
+        : DateTime(sessionDate.year, sessionDate.month, sessionDate.day);
+    for (var page = 1; page <= _maxPages; page++) {
+      final body = (await _api.getMyAttendances(
+        page: page,
+        pageSize: _pageSize,
+      )).data;
+      final data = body is Map ? body['data'] : null;
+      final list = data is Map ? data['attendances'] : null;
+      if (list is! List) throw const FormatException('attendances missing');
+      DateTime? oldest;
+      for (final raw in list) {
+        final record = SessionAttendanceRecord.tryParse(raw);
+        if (record?.sessionId == sessionId) return record;
+        final start = raw is Map
+            ? DateTime.tryParse('${raw['session_start_time']}')?.toLocal()
+            : null;
+        if (start != null) {
+          oldest = DateTime(start.year, start.month, start.day);
+        }
+      }
+      final total = data is Map && data['total'] is int
+          ? data['total'] as int
+          : 0;
+      // Hết dữ liệu, hoặc đã qua ngày của buổi (list giảm dần theo ngày)
+      if (list.length < _pageSize || page * _pageSize >= total) return null;
+      if (target != null && oldest != null && oldest.isBefore(target)) {
+        return null;
+      }
     }
     return null;
   });

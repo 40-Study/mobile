@@ -25,6 +25,7 @@ void openStudentSessionDetail(
         create: (_) => StudentSessionCubit(
           diContainer<SessionCheckInRepository>(),
           sessionId,
+          sessionDate: item.startTime,
         )..load(),
         child: StudentSessionDetailScreen(
           item: item,

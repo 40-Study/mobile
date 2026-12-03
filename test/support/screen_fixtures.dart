@@ -215,8 +215,9 @@ class _AuthRepository extends Mock implements AuthRepository {}
 class _FakeSessionCheckIn implements SessionCheckInRepository {
   @override
   Future<ApiResult<SessionAttendanceRecord?>> getMyAttendance(
-    String sessionId,
-  ) async => const Result.success(null);
+    String sessionId, {
+    DateTime? sessionDate,
+  }) async => const Result.success(null);
 
   @override
   Future<ApiResult<SessionAttendanceRecord>> checkIn(String sessionId) async =>

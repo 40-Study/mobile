@@ -7,14 +7,18 @@ import 'package:study/features/student/repository/session_checkin_repository.dar
 
 /// Trạng thái điểm danh + check-in/out của học viên cho một buổi.
 class StudentSessionCubit extends Cubit<StudentSessionState> {
-  StudentSessionCubit(this._repository, this.sessionId)
+  StudentSessionCubit(this._repository, this.sessionId, {this.sessionDate})
     : super(const StudentSessionState());
 
   final SessionCheckInRepository _repository;
   final String sessionId;
+  final DateTime? sessionDate;
 
   Future<void> load() async {
-    final result = await _repository.getMyAttendance(sessionId);
+    final result = await _repository.getMyAttendance(
+      sessionId,
+      sessionDate: sessionDate,
+    );
     if (isClosed) return;
     result.when(
       success: (record) => emit(
