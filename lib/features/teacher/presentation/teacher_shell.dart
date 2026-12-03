@@ -114,7 +114,10 @@ class _TeacherShellState extends State<TeacherShell> {
         context,
         builder: (context) => NotificationScreen(
           onSettings: () => Navigator.of(context).push(
-            teacherRoute<void>(context, builder: (_) => const SettingsScreen()),
+            teacherRoute<void>(
+              context,
+              builder: (_) => const NotificationSettingsScreen(),
+            ),
           ),
         ),
       ),

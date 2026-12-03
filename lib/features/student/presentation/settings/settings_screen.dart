@@ -54,7 +54,24 @@ class SettingsScreen extends StatelessWidget {
               children: [_ThemeToggle(), _RowDivider(), _LanguageTile()],
             ),
 
-            if (diContainer.isRegistered<NotificationSettingsCubit>())
+            if (teacher) ...[
+              _SectionTitle(title: l10n.settingsNotifications),
+              _SettingsCard(
+                children: [
+                  _SettingsTile(
+                    key: const Key('settings_teacher_notifications'),
+                    icon: Icons.notifications_none_rounded,
+                    title: l10n.settingsNotifications,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NotificationSettingsScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ] else if (diContainer.isRegistered<NotificationSettingsCubit>())
               BlocProvider(
                 create: (_) => diContainer<NotificationSettingsCubit>()..load(),
                 child: _NotificationSection(teacher: teacher),
@@ -110,6 +127,44 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
             AppSpacing.vGap24,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Cài đặt thông báo riêng (giáo viên): dòng phẳng + công tắc.
+class NotificationSettingsScreen extends StatelessWidget {
+  const NotificationSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      backgroundColor: cs.surface,
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.settingsNotifications),
+        centerTitle: false,
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+      ),
+      body: _FlatScope(
+        flat: true,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xxl,
+          ),
+          children: [
+            if (diContainer.isRegistered<NotificationSettingsCubit>())
+              BlocProvider(
+                create: (_) => diContainer<NotificationSettingsCubit>()..load(),
+                child: _NotificationSection(teacher: _isTeacher(context)),
+              ),
           ],
         ),
       ),
@@ -317,12 +372,14 @@ class _NotificationSection extends StatelessWidget {
             children: [
               ListTile(
                 key: const Key('settings_notif_error'),
-                leading: AppIconBadge(
-                  Icons.error_outline,
-                  size: 36,
-                  color: cs.onErrorContainer,
-                  background: cs.errorContainer,
-                ),
+                leading: _FlatScope.of(context)
+                    ? Icon(Icons.error_outline, color: cs.error)
+                    : AppIconBadge(
+                        Icons.error_outline,
+                        size: 36,
+                        color: cs.onErrorContainer,
+                        background: cs.errorContainer,
+                      ),
                 title: Text(
                   l10n.settingsNotifLoadFailed(
                     _failureText(l10n, state.loadFailure),

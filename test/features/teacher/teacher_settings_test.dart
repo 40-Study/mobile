@@ -7,21 +7,48 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/data/locale_storage.dart';
 import 'package:study/data/theme_storage.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/student/bloc/notification_settings/notification_settings_cubit.dart';
+import 'package:study/features/student/data/notification_settings/notification_settings_models.dart';
+import 'package:study/features/student/data/notification_settings/notification_settings_repository.dart';
 import 'package:study/features/student/bloc/notification/notification_bloc.dart';
 import 'package:study/features/student/bloc/notification/notification_event.dart';
 import 'package:study/features/student/presentation/notification/widgets/widgets.dart';
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/repository/theme_repository.dart';
+import 'package:study/ui/components/components.dart';
 
 import '../../integration/student/support/student_it_harness.dart';
 
 class _Repo extends Mock implements StudentRepository {}
+
+class _NotifRepo implements NotificationSettingsRepository {
+  _NotifRepo(this.result);
+  ApiResult<NotificationSettings> result;
+  final updates = <Map<NotificationPushSetting, bool>>[];
+
+  @override
+  Future<ApiResult<NotificationSettings>> fetch() async => result;
+
+  @override
+  Future<ApiResult<NotificationSettings>> update(
+    Map<NotificationPushSetting, bool> changes,
+  ) async {
+    updates.add(Map.of(changes));
+    return Result.success(
+      NotificationSettings({
+        for (final s in NotificationPushSetting.values) s: changes[s] ?? true,
+      }),
+    );
+  }
+}
 
 class _AuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
@@ -133,6 +160,10 @@ void main() {
       await pump(tester, 'TEACHER');
       expect(_borderedGroup, findsNothing);
       expect(
+        find.byKey(const Key('settings_teacher_notifications')),
+        findsOneWidget,
+      );
+      expect(
         find.byKey(const Key('settings_teacher_reminders')),
         findsOneWidget,
       );
@@ -143,6 +174,57 @@ void main() {
       await pump(tester, 'STUDENT');
       expect(_borderedGroup, findsWidgets);
       expect(find.byKey(const Key('settings_teacher_reminders')), findsNothing);
+    });
+  });
+
+  group('NotificationSettingsScreen', () {
+    late _NotifRepo repo;
+
+    setUp(() {
+      repo = _NotifRepo(
+        Result.success(
+          NotificationSettings({
+            for (final s in NotificationPushSetting.values) s: true,
+          }),
+        ),
+      );
+      diContainer.registerFactory<NotificationSettingsCubit>(
+        () => NotificationSettingsCubit(repo),
+      );
+    });
+    tearDown(() => diContainer.unregister<NotificationSettingsCubit>());
+
+    Future<void> pump(WidgetTester tester) async {
+      await tester.pumpWidget(
+        BlocProvider<AuthBloc>.value(
+          value: _authAs('TEACHER'),
+          child: studentApp(const NotificationSettingsScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('should toggle only the teacher course-review push flat', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(_borderedGroup, findsNothing);
+      expect(find.byType(Switch), findsOneWidget);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(repo.updates.single, {
+        NotificationPushSetting.courseUpdates: false,
+      });
+    });
+
+    testWidgets('should show a flat retry row when loading fails', (
+      tester,
+    ) async {
+      repo.result = const Result.failure(NetworkFailure());
+      await pump(tester);
+      expect(find.byKey(const Key('settings_notif_error')), findsOneWidget);
+      expect(find.byType(AppIconBadge), findsNothing);
+      expect(find.byKey(const Key('settings_notif_retry')), findsOneWidget);
     });
   });
 }
