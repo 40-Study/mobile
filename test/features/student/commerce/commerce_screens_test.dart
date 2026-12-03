@@ -107,5 +107,46 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppButton, 'Dùng ngay'), findsOneWidget);
     });
+
+    testWidgets('should append next page when tapping load more', (
+      tester,
+    ) async {
+      final (repo, http) = commerceRepo();
+      Map<String, Object?> page(List<Object?> items) => {
+        'vouchers': items,
+        'total_count': 2,
+        'limit': 50,
+        'offset': 0,
+      };
+      http
+        ..on('GET', '/api/vouchers/public', page([voucherJson()]))
+        ..on('GET', '/api/vouchers/me', {
+          'vouchers': <Object?>[],
+          'total_count': 0,
+          'limit': 50,
+          'offset': 0,
+        });
+      await tester.pumpWidget(
+        _app(
+          BlocProvider(
+            create: (_) => VoucherHubCubit(repo)..load(),
+            child: const VoucherHubScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('NEW50'), findsNothing);
+
+      http.on(
+        'GET',
+        '/api/vouchers/public',
+        page([voucherJson(id: 'v2', code: 'NEW50')]),
+      );
+      await tester.tap(find.byKey(const Key('voucher_public_more')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('NEW50'), findsOneWidget);
+      expect(find.byKey(const Key('voucher_public_more')), findsNothing);
+    });
   });
 }

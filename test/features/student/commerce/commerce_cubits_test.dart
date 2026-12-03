@@ -117,32 +117,40 @@ void main() {
       await cubit.close();
     });
 
-    test('should reuse idempotency key for same payload retry', () async {
-      final (repo, http) = commerceRepo();
-      http.on('POST', '/api/orders/', {
-        'code': 'ERR_CREATE_ORDER',
-        'message': 'x',
-      }, status: 400);
-      var n = 0;
-      final cubit = CheckoutCubit(
-        repo,
-        lines: lines,
-        source: OrderSource.cart,
-        newKey: () => 'key-${++n}',
-      );
+    test(
+      'should reuse idempotency key unless backend hashed fields change',
+      () async {
+        final (repo, http) = commerceRepo();
+        http
+          ..on('POST', '/api/orders/', {
+            'code': 'ERR_CREATE_ORDER',
+            'message': 'x',
+          }, status: 400)
+          ..on('GET', '/api/vouchers/code/FX30', voucherJson(code: 'FX30'));
+        var n = 0;
+        final cubit = CheckoutCubit(
+          repo,
+          lines: lines,
+          source: OrderSource.cart,
+          newKey: () => 'key-${++n}',
+        );
 
-      await cubit.submit();
-      expect(cubit.state.submitFailure?.code, 'ERR_CREATE_ORDER');
-      await cubit.submit();
-      await cubit.submit(note: 'changed');
+        await cubit.submit(note: 'a');
+        expect(cubit.state.submitFailure?.code, 'ERR_CREATE_ORDER');
+        await cubit.submit();
+        // Ghi chú không nằm trong hash của backend → giữ key
+        await cubit.submit(note: 'changed');
+        await cubit.applyVoucher('FX30');
+        await cubit.submit();
 
-      final keys = http.requests
-          .where((r) => r.uri.path == '/api/orders/')
-          .map((r) => (r.data as Map)['idempotency_key'])
-          .toList();
-      expect(keys, ['key-1', 'key-1', 'key-2']);
-      await cubit.close();
-    });
+        final keys = http.requests
+            .where((r) => r.uri.path == '/api/orders/')
+            .map((r) => (r.data as Map)['idempotency_key'])
+            .toList();
+        expect(keys, ['key-1', 'key-1', 'key-1', 'key-2']);
+        await cubit.close();
+      },
+    );
   });
 
   group('VoucherHubCubit', () {
@@ -179,6 +187,64 @@ void main() {
 
       expect(cubit.state.savedIds, {'v1'});
       expect(cubit.state.notice, VoucherHubNotice.saved);
+      await cubit.close();
+    });
+
+    test('should load next pages by offset until total_count', () async {
+      final (repo, http) = commerceRepo();
+      Map<String, Object?> page(List<Object?> items, int total) => {
+        'vouchers': items,
+        'total_count': total,
+        'limit': 50,
+        'offset': 0,
+      };
+      Map<String, Object?> saved(String id) => {
+        'id': 'u$id',
+        'voucher_id': id,
+        'voucher': voucherJson(id: id, code: 'C$id'),
+        'eligible': true,
+        'ineligible_reason': '',
+      };
+      http
+        ..on(
+          'GET',
+          '/api/vouchers/public',
+          page([voucherJson(id: 'a'), voucherJson(id: 'b')], 3),
+        )
+        ..on('GET', '/api/vouchers/me', page([saved('x')], 2));
+      final cubit = VoucherHubCubit(repo);
+      await cubit.load();
+      expect(cubit.state.hasMore(VoucherHubTab.public), isTrue);
+      expect(cubit.state.hasMore(VoucherHubTab.saved), isTrue);
+
+      http
+        ..on(
+          'GET',
+          '/api/vouchers/public',
+          page([voucherJson(id: 'b'), voucherJson(id: 'c')], 3),
+        )
+        ..on('GET', '/api/vouchers/me', page([saved('y')], 2));
+      await cubit.loadMore(VoucherHubTab.public);
+      await cubit.loadMore(VoucherHubTab.saved);
+
+      expect(cubit.state.publicVouchers.map((v) => v.id), ['a', 'b', 'c']);
+      expect(cubit.state.saved.map((v) => v.voucherId), ['x', 'y']);
+      expect(cubit.state.hasMore(VoucherHubTab.public), isFalse);
+      expect(cubit.state.hasMore(VoucherHubTab.saved), isFalse);
+      final offsets = http.requests
+          .where((r) => r.uri.path == '/api/vouchers/public')
+          .map((r) => r.uri.queryParameters['offset'])
+          .toList();
+      expect(offsets, ['0', '2']);
+      expect(
+        http.last('GET', '/api/vouchers/me').uri.queryParameters['offset'],
+        '1',
+      );
+
+      // Đã hết trang thì không gọi thêm
+      final before = http.requests.length;
+      await cubit.loadMore(VoucherHubTab.public);
+      expect(http.requests.length, before);
       await cubit.close();
     });
   });

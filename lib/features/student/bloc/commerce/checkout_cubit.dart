@@ -210,11 +210,11 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         if (l.classId case final classId?)
           (courseId: l.courseId, classId: classId),
     ];
+    // Cùng field backend hash (createOrderRequestHash): không có note
     final payload = [
       source.apiValue,
       for (final l in state.lines) '${l.courseId}:${l.classId}',
       coupon,
-      note?.trim(),
     ].join('|');
     if (payload != _keyPayload) {
       _keyPayload = payload;

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/student/data/commerce/commerce_models.dart';
+import 'package:study/features/student/data/commerce/commerce_repository.dart';
 
 import 'commerce_fakes.dart';
 
@@ -35,6 +37,48 @@ void main() {
       expect(cart.items[2].needsClass, isFalse);
       expect(counts, [3]);
     });
+
+    test('should forget cart count on session reset', () async {
+      final (repo, http) = commerceRepo();
+      http.on('GET', '/api/cart/', {
+        'data': {
+          'items': [cartItemJson()],
+          'total': 1200000,
+          'total_item': 1,
+        },
+      });
+      await repo.getCart();
+      expect(repo.lastCartCount, 1);
+      final counts = <int>[];
+      repo.cartCountChanges.listen(counts.add);
+
+      repo.resetSession();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repo.lastCartCount, isNull);
+      expect(counts, [0]);
+    });
+
+    test(
+      'should reset registered repository from clearCommerceSession',
+      () async {
+        final (repo, http) = commerceRepo();
+        http.on('GET', '/api/cart/', {
+          'data': {
+            'items': [cartItemJson()],
+            'total': 1200000,
+            'total_item': 1,
+          },
+        });
+        await repo.getCart();
+        diContainer.registerSingleton<CommerceRepository>(repo);
+        addTearDown(() => diContainer.unregister<CommerceRepository>());
+
+        await clearCommerceSession();
+
+        expect(repo.lastCartCount, isNull);
+      },
+    );
 
     test('should read empty cart when items is null', () async {
       final (repo, http) = commerceRepo();

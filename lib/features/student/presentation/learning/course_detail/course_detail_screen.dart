@@ -788,12 +788,16 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
       return;
     }
     if (!cart.added) return;
+    // Snackbar sống lâu hơn màn: giữ navigator thay vì context của màn
+    final navigator = Navigator.of(context);
     messenger.showSnackBar(
       SnackBar(
         content: Text(l10n.studentCartAdded),
         action: SnackBarAction(
           label: l10n.studentCartView,
-          onPressed: () => openStudentCart(context),
+          onPressed: () {
+            if (navigator.mounted) openStudentCart(navigator.context);
+          },
         ),
       ),
     );

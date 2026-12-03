@@ -75,8 +75,9 @@ class VoucherHubScreen extends StatelessWidget {
                 tabs: [
                   Tab(text: l10n.studentVoucherHubPublic),
                   Tab(
-                    text: loaded && state.saved.isNotEmpty
-                        ? l10n.studentVoucherHubSavedCount(state.saved.length)
+                    // Đếm theo total_count, không theo số dòng đã tải
+                    text: loaded && state.savedTotal > 0
+                        ? l10n.studentVoucherHubSavedCount(state.savedTotal)
                         : l10n.studentVoucherHubSaved,
                   ),
                 ],
@@ -97,7 +98,13 @@ class VoucherHubScreen extends StatelessWidget {
               VoucherHubStatus.success => TabBarView(
                 children: [
                   _VoucherList(
+                    listKey: const ValueKey('voucher_public'),
                     onRefresh: cubit.load,
+                    hasMore: state.hasMore(VoucherHubTab.public),
+                    loadingMore: state.loadingMore.contains(
+                      VoucherHubTab.public,
+                    ),
+                    onLoadMore: () => cubit.loadMore(VoucherHubTab.public),
                     empty: AppStateView(
                       icon: Icons.local_offer_outlined,
                       title: l10n.studentVoucherHubPublicEmpty,
@@ -116,7 +123,13 @@ class VoucherHubScreen extends StatelessWidget {
                     ],
                   ),
                   _VoucherList(
+                    listKey: const ValueKey('voucher_saved'),
                     onRefresh: cubit.load,
+                    hasMore: state.hasMore(VoucherHubTab.saved),
+                    loadingMore: state.loadingMore.contains(
+                      VoucherHubTab.saved,
+                    ),
+                    onLoadMore: () => cubit.loadMore(VoucherHubTab.saved),
                     empty: AppStateView(
                       icon: Icons.confirmation_number_outlined,
                       title: l10n.studentVoucherHubSavedEmpty,
@@ -173,32 +186,72 @@ class _VoucherList extends StatelessWidget {
     required this.children,
     required this.empty,
     required this.onRefresh,
+    required this.hasMore,
+    required this.loadingMore,
+    required this.onLoadMore,
+    required this.listKey,
   });
 
   final List<Widget> children;
   final Widget empty;
   final Future<void> Function() onRefresh;
+  final bool hasMore;
+  final bool loadingMore;
+  final VoidCallback onLoadMore;
+  final Key listKey;
 
   @override
-  Widget build(BuildContext context) => RefreshIndicator(
-    onRefresh: onRefresh,
-    child: children.isEmpty
-        ? ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: [empty],
-          )
-        : ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            itemCount: children.length,
-            separatorBuilder: (_, _) => const Divider(
-              height: 1,
-              indent: AppSpacing.lg,
-              endIndent: AppSpacing.lg,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final footer = hasMore
+        ? Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Center(
+              child: loadingMore
+                  ? const CircularProgressIndicator()
+                  : OutlinedButton(
+                      key: Key('${(listKey as ValueKey).value}_more'),
+                      onPressed: onLoadMore,
+                      child: Text(l10n.studentCoinsMore),
+                    ),
             ),
-            itemBuilder: (_, i) => children[i],
-          ),
-  );
+          )
+        : null;
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      // Cuộn gần cuối thì tự tải trang kế
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (hasMore &&
+              !loadingMore &&
+              n.metrics.extentAfter < 200 &&
+              n is ScrollUpdateNotification) {
+            onLoadMore();
+          }
+          return false;
+        },
+        child: children.isEmpty
+            ? ListView(
+                key: listKey,
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [empty],
+              )
+            : ListView.separated(
+                key: listKey,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                itemCount: children.length + (footer == null ? 0 : 1),
+                separatorBuilder: (_, _) => const Divider(
+                  height: 1,
+                  indent: AppSpacing.lg,
+                  endIndent: AppSpacing.lg,
+                ),
+                itemBuilder: (_, i) =>
+                    i < children.length ? children[i] : footer!,
+              ),
+      ),
+    );
+  }
 }
 
 class _PublicAction extends StatelessWidget {

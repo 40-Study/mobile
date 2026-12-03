@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/core/network/dio_error_mapper.dart';
+import 'package:study/di/di_container.dart';
 
 import 'commerce_api_client.dart';
 import 'commerce_models.dart';
@@ -16,6 +17,9 @@ class CommerceRepository {
 
   final CommerceApiClient _api;
 
+  /// Backend cho limit tối đa 100
+  static const voucherPageSize = 50;
+
   // Badge giỏ hàng ở nhiều màn cùng nghe một nguồn
   final _cartCount = StreamController<int>.broadcast();
   int? _lastCount;
@@ -23,9 +27,12 @@ class CommerceRepository {
   Stream<int> get cartCountChanges => _cartCount.stream;
   int? get lastCartCount => _lastCount;
 
-  void _setCount(int count) {
-    _lastCount = count;
-    _cartCount.add(count);
+  /// Logout / đổi tài khoản: quên số cũ, badge đang mở về 0
+  void resetSession() => _setCount(0, remember: false);
+
+  void _setCount(int count, {bool remember = true}) {
+    _lastCount = remember ? count : null;
+    if (!_cartCount.isClosed) _cartCount.add(count);
   }
 
   Future<ApiResult<T>> _guard<T>(Future<T> Function() work) async {
@@ -92,7 +99,10 @@ class CommerceRepository {
   Future<ApiResult<VoucherPage<Voucher>>> publicVouchers({int offset = 0}) =>
       _guard(() async {
         final j = commerceMap(
-          (await _api.publicVouchers(limit: 50, offset: offset)).data,
+          (await _api.publicVouchers(
+            limit: voucherPageSize,
+            offset: offset,
+          )).data,
         );
         return _page(j, Voucher.tryParse);
       });
@@ -100,7 +110,7 @@ class CommerceRepository {
   Future<ApiResult<VoucherPage<SavedVoucher>>> myVouchers({int offset = 0}) =>
       _guard(() async {
         final j = commerceMap(
-          (await _api.myVouchers(limit: 50, offset: offset)).data,
+          (await _api.myVouchers(limit: voucherPageSize, offset: offset)).data,
         );
         return _page(j, SavedVoucher.tryParse);
       });
@@ -171,3 +181,10 @@ bool isAlreadyEnrolled(Failure f) =>
     f is ServerFailure &&
     f.statusCode == 409 &&
     (f.message ?? '').toLowerCase().contains('enrolled');
+
+/// Gọi trong clearSession: reset repo singleton nếu đã đăng ký
+Future<void> clearCommerceSession() async {
+  if (diContainer.isRegistered<CommerceRepository>()) {
+    diContainer<CommerceRepository>().resetSession();
+  }
+}
