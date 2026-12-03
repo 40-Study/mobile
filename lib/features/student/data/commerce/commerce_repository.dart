@@ -188,18 +188,25 @@ class CommerceRepository {
   void dispose() => _cartCount.close();
 }
 
-/// 409 không mã + câu "course already in cart" (`cart_service.go`)
+/// 409 ERR_CONFLICT + `error` "course already in cart" (cart_service.go)
 bool isAlreadyInCart(Failure f) =>
     f is ServerFailure &&
     f.statusCode == 409 &&
-    f.code == null &&
-    (f.message ?? '').toLowerCase().contains('already in cart');
+    (f.code == null || f.code == _genericConflictCode) &&
+    _legacyText(f).contains('already in cart');
 
-/// 409 không mã + câu "already enrolled" (`cart_service.go`)
+/// 409 + câu `error` "already enrolled" (`cart_service.go`)
 bool isAlreadyEnrolled(Failure f) =>
     f is ServerFailure &&
     f.statusCode == 409 &&
-    (f.message ?? '').toLowerCase().contains('enrolled');
+    _legacyText(f).contains('enrolled');
+
+// Mã middleware tự gắn cho 409 không có mã riêng
+const _genericConflictCode = 'ERR_CONFLICT';
+
+// Câu tiếng Anh cũ nằm ở `error`; backend cũ chỉ có `message`
+String _legacyText(ServerFailure f) =>
+    '${f.detail ?? ''} ${f.message ?? ''}'.toLowerCase();
 
 /// Gọi trong clearSession: reset repo singleton nếu đã đăng ký
 Future<void> clearCommerceSession() async {

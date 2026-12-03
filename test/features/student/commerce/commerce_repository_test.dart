@@ -89,6 +89,35 @@ void main() {
       expect((await repo.getCart()).valueOrNull!.items, isEmpty);
     });
 
+    test(
+      'should treat normalized 409 ERR_CONFLICT already in cart as success',
+      () async {
+        final (repo, http) = commerceRepo();
+        http
+          ..on('POST', '/api/cart/', {
+            'code': 'ERR_CONFLICT',
+            'message': _conflictMessage,
+            'error': 'course already in cart',
+          }, status: 409)
+          ..on('GET', '/api/cart/', {
+            'data': {'items': <Object?>[], 'total': 0, 'total_item': 0},
+          });
+
+        expect((await repo.addToCart('c1')).isSuccess, isTrue);
+      },
+    );
+
+    test('should flag normalized 409 already enrolled', () {
+      const failure = ServerFailure(
+        code: 'ERR_CONFLICT',
+        message: _conflictMessage,
+        statusCode: 409,
+        detail: 'you are already enrolled in this course',
+      );
+      expect(isAlreadyEnrolled(failure), isTrue);
+      expect(isAlreadyInCart(failure), isFalse);
+    });
+
     test('should treat 409 already in cart as success', () async {
       final (repo, http) = commerceRepo();
       http
@@ -305,3 +334,6 @@ void main() {
     });
   });
 }
+
+const _conflictMessage =
+    'Thao tác xung đột với dữ liệu hiện có. Hãy tải lại rồi thử lại.';

@@ -86,6 +86,22 @@ void main() {
       expect(result.errorOrNull?.code, reportDuplicateCode);
     });
 
+    test('should tag normalized duplicate report body', () async {
+      adapter
+        ..status = 400
+        ..body = {
+          'code': 'ERR_INVALID_REQUEST',
+          'message': 'Yêu cầu không hợp lệ, vui lòng kiểm tra lại thông tin.',
+          'error': 'you have already reported this content',
+        };
+      final result = await repository.create(
+        type: ReportTargetType.course,
+        id: 'c1',
+        reason: ReportReason.copyright,
+      );
+      expect(result.errorOrNull?.code, reportDuplicateCode);
+    });
+
     test('should keep other 400 as plain ServerFailure', () async {
       adapter
         ..status = 400

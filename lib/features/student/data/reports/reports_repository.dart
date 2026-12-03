@@ -83,10 +83,12 @@ class DioReportsRepository implements ReportsRepository {
     final mapped = error.error is Failure
         ? error.error! as Failure
         : DioErrorMapper.map(error);
-    // Backend chỉ trả chuỗi lỗi khi trùng → gắn code riêng cho UI
+    // Trùng chỉ có câu `error` (mã chung) → gắn code riêng cho UI
     if (mapped is ServerFailure &&
         mapped.statusCode == 400 &&
-        (mapped.message ?? '').contains('already reported')) {
+        '${mapped.detail ?? ''} ${mapped.message ?? ''}'.contains(
+          'already reported',
+        )) {
       return ServerFailure(
         message: mapped.message,
         code: reportDuplicateCode,
