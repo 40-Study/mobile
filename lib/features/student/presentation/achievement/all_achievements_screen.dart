@@ -255,9 +255,9 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
 
     return Builder(
       builder: (context) {
-        // Ô cao thêm theo text scale để thẻ huy hiệu không tràn khi chữ lớn
-        final aspect =
-            0.72 / MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
+        // Cao theo nội dung BadgeCard (không theo bề ngang ô) để màn hẹp
+        // không tràn: phần cố định (padding, hexagon, gap) + 2 dòng chữ scale
+        final extent = 108 + MediaQuery.textScalerOf(context).scale(40);
         return CustomScrollView(
           key: PageStorageKey<String>('achievements_page_${cat.name}'),
           slivers: [
@@ -275,7 +275,7 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: aspect,
+                    mainAxisExtent: extent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -304,7 +304,7 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: aspect,
+                    mainAxisExtent: extent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -333,7 +333,7 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: aspect,
+                    mainAxisExtent: extent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -368,6 +368,8 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
   void _showFilterSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      // Cho sheet cao theo nội dung, tránh cap 9/16 màn
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),

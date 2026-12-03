@@ -274,23 +274,33 @@ class DiscussionPostCard extends StatelessWidget {
                           ),
                         ],
                         const SizedBox(width: AppSpacing.lg),
-                        // Bình luận = mở chi tiết, như chạm cả bài
-                        Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          size: AppIconSize.md,
-                          color: cs.onSurfaceVariant,
+                        // Bình luận = mở chi tiết; số đặt cạnh icon
+                        Semantics(
+                          label: l10n.studentDiscussionReplyCount(
+                            post.replyCount,
+                          ),
+                          excludeSemantics: true,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.chat_bubble_outline_rounded,
+                                size: AppIconSize.md,
+                                color: cs.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                '${post.replyCount}',
+                                key: ValueKey(
+                                  'discussion-card-replies-${post.id}',
+                                ),
+                                style: muted,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                    if (post.replyCount > 0) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        l10n.studentDiscussionReplyCount(post.replyCount),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                    ],
                   ],
                 ),
               ),

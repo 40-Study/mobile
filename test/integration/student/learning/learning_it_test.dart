@@ -130,6 +130,17 @@ void main() {
       expect(find.text('Bạn chưa tham gia khóa học nào'), findsOneWidget);
     });
 
+    testWidgets('empty state explore button should open ExploreCoursesScreen', (
+      tester,
+    ) async {
+      enrollments([]);
+      await pumpLearning(tester);
+      await tester.tap(find.text('Khám phá khóa học'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExploreCoursesScreen), findsOneWidget);
+      expect(find.byType(AllCoursesScreen), findsNothing);
+    });
+
     testWidgets('should treat null data as empty, not crash', (tester) async {
       backend.reply('GET', '/api/enrollments', 200, ok(null));
       await pumpLearning(tester);
@@ -286,6 +297,16 @@ void main() {
               .dy
               .compareTo(tester.getTopLeft(find.text(b).first).dy),
         );
+
+    testWidgets('empty explore button should open ExploreCoursesScreen', (
+      tester,
+    ) async {
+      enrollments([]);
+      await pumpWithBloc(tester, const AllCoursesScreen());
+      await tester.tap(find.text('Khám phá khóa học'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExploreCoursesScreen), findsOneWidget);
+    });
 
     testWidgets('should show overview counts and filter by status', (
       tester,

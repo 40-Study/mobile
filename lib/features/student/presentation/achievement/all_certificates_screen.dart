@@ -276,6 +276,8 @@ class _AllCertificatesScreenState extends State<AllCertificatesScreen> {
   void _showFilterSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      // Cho sheet cao theo nội dung, tránh cap 9/16 màn
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),

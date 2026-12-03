@@ -28,13 +28,28 @@ class StudentContestsScreen extends StatelessWidget {
         children: [
           const _FilterChips(),
           Expanded(
-            child: BlocBuilder<ContestListCubit, ContestListState>(
-              builder: _body,
+            // Vuốt ngang để đổi bộ lọc trước/sau
+            child: GestureDetector(
+              key: const Key('contest_list_swipe'),
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (d) => _swipe(context, d),
+              child: BlocBuilder<ContestListCubit, ContestListState>(
+                builder: _body,
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  static void _swipe(BuildContext context, DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    if (v.abs() < 300) return;
+    final cubit = context.read<ContestListCubit>();
+    final i = tabs.indexOf(cubit.state.tab) + (v < 0 ? 1 : -1);
+    if (i < 0 || i >= tabs.length) return;
+    unawaited(cubit.load(tabs[i]));
   }
 
   static String _tabLabel(AppLocalizations l10n, ContestListTab tab) =>
@@ -127,8 +142,33 @@ class StudentContestsScreen extends StatelessWidget {
 }
 
 /// 6 bộ lọc trạng thái cũ, dạng chip cuộn ngang.
-class _FilterChips extends StatelessWidget {
+class _FilterChips extends StatefulWidget {
   const _FilterChips();
+
+  @override
+  State<_FilterChips> createState() => _FilterChipsState();
+}
+
+class _FilterChipsState extends State<_FilterChips> {
+  final _keys = {for (final t in StudentContestsScreen.tabs) t: GlobalKey()};
+  ContestListTab? _shown;
+
+  // Cuộn chip đang chọn vào tầm nhìn khi đổi bằng vuốt
+  void _reveal(ContestListTab tab) {
+    if (_shown == tab) return;
+    _shown = tab;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _keys[tab]?.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 200),
+        ),
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +176,7 @@ class _FilterChips extends StatelessWidget {
     final selected = context.select<ContestListCubit, ContestListTab>(
       (c) => c.state.tab,
     );
+    _reveal(selected);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(
@@ -149,6 +190,7 @@ class _FilterChips extends StatelessWidget {
           for (final t in StudentContestsScreen.tabs) ...[
             if (t != StudentContestsScreen.tabs.first) AppSpacing.hGap8,
             ChoiceChip(
+              key: _keys[t],
               label: Text(StudentContestsScreen._tabLabel(l10n, t)),
               selected: t == selected,
               showCheckmark: false,

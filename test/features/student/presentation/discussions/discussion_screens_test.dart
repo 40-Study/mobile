@@ -105,7 +105,17 @@ void main() {
       expect(find.text('Diễn đàn thảo luận'), findsOneWidget);
       expect(find.text('Hỏi về state'), findsOneWidget);
       expect(find.text('Nội dung đậm & rõ'), findsOneWidget);
-      expect(find.text('2 bình luận'), findsOneWidget);
+      // Số bình luận nằm cạnh icon, không phải dòng riêng
+      final replies = find.byKey(
+        ValueKey('discussion-card-replies-${_post.id}'),
+      );
+      expect(tester.widget<Text>(replies).data, '2');
+      final icon = find.byIcon(Icons.chat_bubble_outline_rounded);
+      expect(
+        (tester.getCenter(replies).dy - tester.getCenter(icon).dy).abs(),
+        lessThan(4),
+      );
+      expect(find.bySemanticsLabel(RegExp('2 bình luận')), findsOneWidget);
       expect(find.textContaining('<'), findsNothing);
 
       await tester.tap(find.widgetWithText(ChoiceChip, 'Dự án'));

@@ -96,6 +96,35 @@ void main() {
       expect(find.text('You have not joined any contest yet'), findsOneWidget);
     });
 
+    testWidgets('should switch filter on horizontal swipe', (tester) async {
+      await openList(tester, const Locale('vi'));
+      repo.listResponses.single.complete(
+        Result.success(_page([contestSummaryJson()])),
+      );
+      await tester.pumpAndSettle();
+
+      final list = find.byKey(const Key('contest_list_swipe'));
+      // Vuốt trái → tab kế tiếp
+      await tester.fling(list, const Offset(-300, 0), 1000);
+      await tester.pump();
+      expect(repo.listCalls.last.$1, ContestListTab.active);
+      repo.listResponses.last.complete(Result.success(_page([])));
+      await tester.pumpAndSettle();
+
+      // Vuốt phải → quay lại tab trước
+      await tester.fling(list, const Offset(300, 0), 1000);
+      await tester.pump();
+      expect(repo.listCalls.last.$1, ContestListTab.all);
+      repo.listResponses.last.complete(Result.success(_page([])));
+      await tester.pumpAndSettle();
+
+      // Tab đầu vuốt phải → không gọi thêm
+      final calls = repo.listCalls.length;
+      await tester.fling(list, const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(repo.listCalls, hasLength(calls));
+    });
+
     testWidgets('should show error and retry', (tester) async {
       await openList(tester, const Locale('vi'));
       repo.listResponses.single.complete(

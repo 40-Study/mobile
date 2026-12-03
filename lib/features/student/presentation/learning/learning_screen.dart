@@ -190,7 +190,7 @@ class _LearningScreenState extends State<LearningScreen> {
             title: l10n.studentLearningEmptyTitle,
             message: l10n.studentLearningEmptyMessage,
             actionLabel: l10n.studentLearningExploreCourses,
-            onAction: _openAllCourses,
+            onAction: _openExplore,
           ),
         ),
       ];

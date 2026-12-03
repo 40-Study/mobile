@@ -139,7 +139,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 // Avatar
                 EditProfileAvatar(
                   pickedImagePath: _pickedImagePath,
-                  onPickImage: _pickAndUploadImage,
+                  onPickImage: _pickImage,
                 ),
                 AppSpacing.vGap24,
 
@@ -223,7 +223,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return '+84$digits';
   }
 
-  Future<void> _pickAndUploadImage() async {
+  Future<void> _pickImage() async {
     final picker = ImagePicker();
     final l10n = AppLocalizations.of(context)!;
     final source = await showModalBottomSheet<ImageSource>(
@@ -260,9 +260,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
     if (picked == null) return;
 
-    setState(() => _pickedImagePath = picked.path);
+    // Chỉ preview local; upload khi bấm Lưu
     if (!mounted) return;
-    await context.read<AccountCubit>().updateAvatar(picked.path);
+    setState(() => _pickedImagePath = picked.path);
   }
 
   void _saveChanges() {
@@ -272,6 +272,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       fullName: _nameController.text.trim(),
       phone: _formatPhoneForApi(),
       dateOfBirth: _formatDateForApi(),
+      avatarPath: _pickedImagePath,
     );
   }
 }

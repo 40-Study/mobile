@@ -8,6 +8,7 @@ import 'package:study/features/student/bloc/learning/learning_bloc.dart';
 import 'package:study/features/student/bloc/learning/learning_event.dart';
 import 'package:study/features/student/bloc/learning/learning_state.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/features/student/presentation/learning/explore_courses_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_card.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_list_parts.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -139,7 +140,15 @@ class _AllCoursesScreenState extends State<AllCoursesScreen> {
               title: l10n.studentAllCoursesEmptyTitle,
               message: l10n.studentAllCoursesEmptySubtitle,
               actionLabel: l10n.studentLearningExploreCourses,
-              onAction: () => Navigator.of(context).pop(),
+              // Mở màn Khám phá, giữ LearningBloc hiện tại
+              onAction: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => BlocProvider.value(
+                    value: context.read<LearningBloc>(),
+                    child: const ExploreCoursesScreen(),
+                  ),
+                ),
+              ),
             );
           }
 
