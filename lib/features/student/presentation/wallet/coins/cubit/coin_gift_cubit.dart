@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/student/data/payments/student_payment_repository.dart';
 
 /// Người nhận xu (bạn bè)
@@ -17,7 +18,9 @@ class CoinGiftReceiver extends Equatable {
   List<Object?> get props => [id, name, userName];
 }
 
-enum CoinGiftStatus { editing, sending, done }
+/// verifying: gửi bị lỗi mạng → đang đối chiếu số dư + ledger;
+/// verifyFailed: đối chiếu lỗi → khoá gửi tới khi tải lại được
+enum CoinGiftStatus { editing, sending, verifying, verifyFailed, done }
 
 @immutable
 class CoinGiftState extends Equatable {
@@ -30,6 +33,7 @@ class CoinGiftState extends Equatable {
     this.message = '',
     this.failure,
     this.newBalance,
+    this.uncertain = false,
   });
 
   final CoinGiftStatus status;
@@ -40,6 +44,9 @@ class CoinGiftState extends Equatable {
   final String message;
   final Failure? failure;
   final int? newBalance;
+
+  /// Lượt gửi trước không chắc đã thành công → hiện cảnh báo
+  final bool uncertain;
 
   bool get insufficient =>
       amount != null && balance != null && amount! > balance!;
@@ -60,6 +67,7 @@ class CoinGiftState extends Equatable {
     String? message,
     Failure? Function()? failure,
     int? Function()? newBalance,
+    bool? uncertain,
   }) => CoinGiftState(
     status: status ?? this.status,
     balance: balance == null ? this.balance : balance(),
@@ -71,6 +79,7 @@ class CoinGiftState extends Equatable {
     message: message ?? this.message,
     failure: failure == null ? this.failure : failure(),
     newBalance: newBalance == null ? this.newBalance : newBalance(),
+    uncertain: uncertain ?? this.uncertain,
   );
 
   @override
@@ -83,14 +92,23 @@ class CoinGiftState extends Equatable {
     message,
     failure,
     newBalance,
+    uncertain,
   ];
 }
 
 class CoinGiftCubit extends Cubit<CoinGiftState> {
-  CoinGiftCubit(this._repository, {CoinGiftReceiver? receiver})
-    : super(CoinGiftState(receiver: receiver, amount: 100));
+  CoinGiftCubit(
+    this._repository, {
+    CoinGiftReceiver? receiver,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now,
+       super(CoinGiftState(receiver: receiver, amount: 100));
 
   final StudentPaymentRepository _repository;
+  final DateTime Function() _clock;
+
+  // Lượt gửi cần đối chiếu (người nhận, số xu, mốc gửi)
+  ({String receiverId, int amount, DateTime since})? _pending;
 
   Future<void> started() async {
     emit(state.copyWith(balanceFailure: () => null));
@@ -121,24 +139,86 @@ class CoinGiftCubit extends Cubit<CoinGiftState> {
   Future<void> submitted() async {
     // Prevent duplicate request + chặn khi không đủ xu
     if (!state.canSubmit) return;
+    final receiverId = state.receiver!.id;
+    final amount = state.amount!;
+    final sentAt = _clock();
     emit(state.copyWith(status: CoinGiftStatus.sending, failure: () => null));
     final result = await _repository.sendCoinGift(
-      receiverId: state.receiver!.id,
-      amount: state.amount!,
+      receiverId: receiverId,
+      amount: amount,
       message: state.message,
     );
     if (isClosed) return;
-    result.when(
-      success: (balance) => emit(
+    switch (result) {
+      case Success(value: final balance):
+        _pending = null;
+        emit(
+          state.copyWith(
+            status: CoinGiftStatus.done,
+            newBalance: () => balance,
+            balance: () => balance,
+            uncertain: false,
+          ),
+        );
+      case FailureResult(error: final f) when _uncertain(f):
+        // Có thể server đã trừ xu → đối chiếu trước khi cho gửi lại
+        _pending = (
+          receiverId: receiverId,
+          amount: amount,
+          // Lùi 2 phút bù lệch giờ máy / server
+          since: sentAt.subtract(const Duration(minutes: 2)).toUtc(),
+        );
+        await _verify();
+      case FailureResult(error: final f):
+        emit(state.copyWith(status: CoinGiftStatus.editing, failure: () => f));
+    }
+  }
+
+  /// Thử đối chiếu lại khi lần trước lỗi
+  Future<void> verifyRetried() async {
+    if (state.status != CoinGiftStatus.verifyFailed) return;
+    await _verify();
+  }
+
+  static bool _uncertain(Failure f) => switch (f) {
+    NetworkFailure() || UnknownFailure() => true,
+    ServerFailure(:final statusCode) => statusCode == null || statusCode >= 500,
+    _ => false,
+  };
+
+  Future<void> _verify() async {
+    final pending = _pending;
+    if (pending == null) return;
+    emit(state.copyWith(status: CoinGiftStatus.verifying, uncertain: true));
+    final (balance, sent) = await (
+      _repository.coinBalance(),
+      _repository.hasRecentGift(
+        receiverId: pending.receiverId,
+        amount: pending.amount,
+        since: pending.since,
+      ),
+    ).wait;
+    if (isClosed) return;
+    final b = balance.valueOrNull;
+    final found = sent.valueOrNull;
+    if (b == null || found == null) {
+      emit(state.copyWith(status: CoinGiftStatus.verifyFailed));
+      return;
+    }
+    if (found) {
+      _pending = null;
+      emit(
         state.copyWith(
           status: CoinGiftStatus.done,
-          newBalance: () => balance,
-          balance: () => balance,
+          balance: () => b,
+          newBalance: () => b,
+          uncertain: false,
         ),
-      ),
-      failure: (f) => emit(
-        state.copyWith(status: CoinGiftStatus.editing, failure: () => f),
-      ),
-    );
+      );
+      return;
+    }
+    // Chưa thấy trong ledger → mở khoá, vẫn giữ cảnh báo
+    _pending = null;
+    emit(state.copyWith(status: CoinGiftStatus.editing, balance: () => b));
   }
 }

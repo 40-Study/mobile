@@ -107,6 +107,62 @@ void main() {
       },
     );
 
+    test('recheck should be ignored while an auto check is pending', () async {
+      final cubit = build(expiresAt: now.add(const Duration(hours: 1)));
+      await cubit.started();
+      await cubit.transferConfirmed();
+      expect(cubit.state.status, StudentPaymentQrStatus.notFound);
+      expect(cubit.state.canRecheck, isFalse);
+      expect(cubit.state.nextCheckAt, now.add(const Duration(seconds: 15)));
+      await cubit.transferConfirmed();
+      await cubit.transferConfirmed();
+      expect(repo.calls.where((c) => c == 'check').length, 1);
+      await cubit.close();
+    });
+
+    test(
+      'recheck after exhausted should keep auto count, honor cooldown and cap',
+      () async {
+        final cubit = build(expiresAt: now.add(const Duration(hours: 2)));
+        await cubit.started();
+        await cubit.transferConfirmed();
+        for (var i = 0; i < 5; i++) {
+          final t = retryTimers().single;
+          t.cancelled = true;
+          now = now.add(t.delay);
+          t.callback();
+          await Future<void>.delayed(Duration.zero);
+        }
+        expect(cubit.state.status, StudentPaymentQrStatus.exhausted);
+        expect(cubit.state.canRecheck, isTrue);
+
+        // Lần 2 (sau >30s): không tạo thêm lượt tự kiểm tra
+        await cubit.transferConfirmed();
+        expect(repo.calls.where((c) => c == 'check').length, 2);
+        expect(retryTimers(), isEmpty);
+        expect(cubit.state.status, StudentPaymentQrStatus.exhausted);
+        expect(cubit.state.nextCheckAt, now.add(const Duration(seconds: 30)));
+
+        // Trong cooldown → bỏ qua
+        now = now.add(const Duration(seconds: 10));
+        await cubit.transferConfirmed();
+        expect(repo.calls.where((c) => c == 'check').length, 2);
+
+        // Hết cooldown → lần 3 (cuối)
+        now = now.add(const Duration(seconds: 20));
+        await cubit.transferConfirmed();
+        expect(repo.calls.where((c) => c == 'check').length, 3);
+        expect(cubit.state.canRecheck, isFalse);
+
+        // Hết lượt → không gọi nữa
+        now = now.add(const Duration(minutes: 5));
+        await cubit.transferConfirmed();
+        expect(repo.calls.where((c) => c == 'check').length, 3);
+        expect(repo.calls.where((c) => c == 'status').length, 5);
+        await cubit.close();
+      },
+    );
+
     test('should defer auto check while app is in background', () async {
       final cubit = build(expiresAt: now.add(const Duration(hours: 1)));
       await cubit.started();

@@ -247,7 +247,9 @@ class StudentPaymentIntent extends Equatable {
     if (raw is! Map<String, dynamic>) return null;
     final code = _text(raw['payment_code']);
     final expiresAt = _date(raw['expired_at']);
-    if (code == null || expiresAt == null) return null;
+    final amount = _money(raw['amount']);
+    // Thiếu số tiền → lỗi dữ liệu, không dựng QR 0đ
+    if (code == null || expiresAt == null || amount <= 0) return null;
     var info = raw['bank_transfer_info'];
     if (info is! Map<String, dynamic>) {
       info = _qrContent(raw['qr_content']);
@@ -255,7 +257,7 @@ class StudentPaymentIntent extends Equatable {
     final map = info is Map<String, dynamic> ? info : const <String, dynamic>{};
     return StudentPaymentIntent(
       paymentCode: code,
-      amount: _money(raw['amount']),
+      amount: amount,
       expiresAt: expiresAt,
       bankName: _text(map['bank_name'] ?? map['bank']),
       accountNumber: _text(map['account_number'] ?? map['account']),
@@ -440,10 +442,10 @@ class CoinPurchase extends Equatable {
 
   int get totalCoins => coinAmount + bonusAmount;
 
-  /// Phiên chuyển khoản; null khi thiếu mã thanh toán
+  /// Phiên chuyển khoản; null khi thiếu mã thanh toán / giá
   StudentPaymentIntent? get intent {
     final code = paymentReference;
-    if (code == null) return null;
+    if (code == null || price <= 0) return null;
     return StudentPaymentIntent(
       paymentCode: code,
       amount: price,

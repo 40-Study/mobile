@@ -35,6 +35,14 @@ abstract interface class StudentPaymentRepository {
     required int amount,
     String? message,
   });
+
+  /// Ledger gần nhất có lượt tặng [amount] xu cho [receiverId] từ [since] không
+  /// (đối chiếu khi gửi quà bị timeout — API tặng không idempotent)
+  Future<ApiResult<bool>> hasRecentGift({
+    required String receiverId,
+    required int amount,
+    required DateTime since,
+  });
 }
 
 class StudentPaymentRepositoryImpl implements StudentPaymentRepository {
@@ -185,5 +193,33 @@ class StudentPaymentRepositoryImpl implements StudentPaymentRepository {
         : null;
     if (balance is! int) throw const FormatException();
     return balance;
+  });
+
+  @override
+  Future<ApiResult<bool>> hasRecentGift({
+    required String receiverId,
+    required int amount,
+    required DateTime since,
+  }) => _guard(() async {
+    final res = await _dio.get<Object?>(
+      '/api/coins/wallet/transactions',
+      queryParameters: {'page': 1, 'limit': 20},
+    );
+    final data = _data(res.data);
+    final list = data is Map<String, dynamic> ? data['transactions'] : null;
+    if (list is! List) throw const FormatException();
+    // Ledger người gửi: type SPEND_GIFT, reference_id = người nhận
+    return list.whereType<Map<String, dynamic>>().any((tx) {
+      final value = tx['amount'];
+      final at = tx['created_at'] is String
+          ? DateTime.tryParse(tx['created_at'] as String)
+          : null;
+      return tx['type'] == 'SPEND_GIFT' &&
+          tx['reference_id'] == receiverId &&
+          value is int &&
+          value.abs() == amount &&
+          at != null &&
+          !at.isBefore(since);
+    });
   });
 }

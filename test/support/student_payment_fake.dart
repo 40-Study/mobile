@@ -91,6 +91,7 @@ class FakeStudentPaymentRepository implements StudentPaymentRepository {
     ),
   );
   ApiResult<int> gift = const Result.success(1150);
+  ApiResult<bool> recentGift = const Result.success(false);
 
   final calls = <String>[];
 
@@ -169,5 +170,15 @@ class FakeStudentPaymentRepository implements StudentPaymentRepository {
   }) async {
     calls.add('gift:$receiverId:$amount');
     return gift;
+  }
+
+  @override
+  Future<ApiResult<bool>> hasRecentGift({
+    required String receiverId,
+    required int amount,
+    required DateTime since,
+  }) async {
+    calls.add('recentGift:$receiverId:$amount');
+    return recentGift;
   }
 }

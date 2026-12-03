@@ -271,6 +271,7 @@ class _StudentPaymentQrScreenState extends State<StudentPaymentQrScreen>
                           ? null
                           : () => _saveQr(payload),
                       showSave: payload != null,
+                      clock: widget.clock,
                     ),
             );
           },
@@ -690,12 +691,14 @@ class _Footer extends StatelessWidget {
     required this.cubit,
     required this.onSave,
     required this.showSave,
+    required this.clock,
   });
 
   final StudentPaymentQrState state;
   final StudentPaymentQrCubit cubit;
   final VoidCallback? onSave;
   final bool showSave;
+  final DateTime Function() clock;
 
   @override
   Widget build(BuildContext context) {
@@ -714,13 +717,11 @@ class _Footer extends StatelessWidget {
         loading: busy,
         onPressed: busy ? null : cubit.transferConfirmed,
       ),
-      _ => AppButton(
-        key: const Key('student_payment_recheck'),
-        label: l10n.parentPayQrRecheck,
-        icon: Icons.replay_rounded,
-        variant: AppButtonVariant.secondary,
-        loading: busy,
-        onPressed: busy ? null : cubit.transferConfirmed,
+      _ => _RecheckButton(
+        state: state,
+        busy: busy,
+        clock: clock,
+        onPressed: cubit.transferConfirmed,
       ),
     };
     return SafeArea(
@@ -745,6 +746,62 @@ class _Footer extends StatelessWidget {
           Expanded(child: button),
         ],
       ),
+    );
+  }
+}
+
+/// "Kiểm tra lại": chờ đếm ngược khi đang có lượt tự kiểm tra / cooldown
+class _RecheckButton extends StatefulWidget {
+  const _RecheckButton({
+    required this.state,
+    required this.busy,
+    required this.clock,
+    required this.onPressed,
+  });
+
+  final StudentPaymentQrState state;
+  final bool busy;
+  final DateTime Function() clock;
+  final VoidCallback onPressed;
+
+  @override
+  State<_RecheckButton> createState() => _RecheckButtonState();
+}
+
+class _RecheckButtonState extends State<_RecheckButton> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final at = widget.state.nextCheckAt;
+    final left = at?.difference(widget.clock());
+    final waiting = left != null && left > Duration.zero;
+    final enabled = !widget.busy && widget.state.canRecheck && !waiting;
+    final secs = waiting ? (left.inMilliseconds / 1000).ceil() : 0;
+    String two(int v) => v.toString().padLeft(2, '0');
+    final time = '${two(secs ~/ 60)}:${two(secs % 60)}';
+    return AppButton(
+      key: const Key('student_payment_recheck'),
+      label: waiting ? l10n.studentPayRecheckIn(time) : l10n.parentPayQrRecheck,
+      icon: Icons.replay_rounded,
+      variant: AppButtonVariant.secondary,
+      loading: widget.busy,
+      onPressed: enabled ? widget.onPressed : null,
     );
   }
 }

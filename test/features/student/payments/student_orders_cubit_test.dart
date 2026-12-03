@@ -112,4 +112,72 @@ void main() {
       await cubit.close();
     });
   });
+
+  group('CoinGiftCubit uncertain send', () {
+    Future<CoinGiftCubit> ready(FakeStudentPaymentRepository repo) async {
+      final cubit = CoinGiftCubit(
+        repo,
+        receiver: const CoinGiftReceiver(id: 'u2', name: 'Mai'),
+      );
+      await cubit.started();
+      return cubit;
+    }
+
+    test(
+      'timeout then ledger has gift should finish without resending',
+      () async {
+        final repo = FakeStudentPaymentRepository()
+          ..gift = const Result.failure(NetworkFailure.timeout())
+          ..recentGift = const Result.success(true);
+        final cubit = await ready(repo);
+        repo.balance = const Result.success(1150);
+        await cubit.submitted();
+        expect(repo.calls, ['gift:u2:100', 'recentGift:u2:100']);
+        expect(cubit.state.status, CoinGiftStatus.done);
+        expect(cubit.state.newBalance, 1150);
+        await cubit.close();
+      },
+    );
+
+    test('timeout without ledger entry should unlock with warning', () async {
+      final repo = FakeStudentPaymentRepository()
+        ..gift = const Result.failure(NetworkFailure.timeout());
+      final cubit = await ready(repo);
+      await cubit.submitted();
+      expect(cubit.state.status, CoinGiftStatus.editing);
+      expect(cubit.state.uncertain, isTrue);
+      expect(cubit.state.canSubmit, isTrue);
+      await cubit.close();
+    });
+
+    test(
+      'verify failure should keep submit locked until retry succeeds',
+      () async {
+        final repo = FakeStudentPaymentRepository()
+          ..gift = const Result.failure(NetworkFailure())
+          ..recentGift = const Result.failure(NetworkFailure());
+        final cubit = await ready(repo);
+        await cubit.submitted();
+        expect(cubit.state.status, CoinGiftStatus.verifyFailed);
+        expect(cubit.state.canSubmit, isFalse);
+        await cubit.submitted();
+        expect(repo.calls.where((c) => c.startsWith('gift')).length, 1);
+        repo.recentGift = const Result.success(false);
+        await cubit.verifyRetried();
+        expect(cubit.state.status, CoinGiftStatus.editing);
+        await cubit.close();
+      },
+    );
+
+    test('400 failure should not trigger ledger check', () async {
+      final repo = FakeStudentPaymentRepository()
+        ..gift = const Result.failure(ServerFailure(statusCode: 400));
+      final cubit = await ready(repo);
+      await cubit.submitted();
+      expect(repo.calls, ['gift:u2:100']);
+      expect(cubit.state.status, CoinGiftStatus.editing);
+      expect(cubit.state.uncertain, isFalse);
+      await cubit.close();
+    });
+  });
 }

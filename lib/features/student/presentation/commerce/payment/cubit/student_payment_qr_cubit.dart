@@ -33,6 +33,12 @@ class StudentPaymentQrCubit extends Cubit<StudentPaymentQrState> {
     Duration(seconds: 60),
   ];
 
+  /// Trần số lần bấm kiểm tra mỗi lượt mở màn (gồm "Tôi đã chuyển")
+  static const int maxManualChecks = 3;
+
+  /// Khoảng chờ tối thiểu giữa 2 lần bấm kiểm tra
+  static const Duration manualCooldown = Duration(seconds: 30);
+
   static const Set<String> _notPayableCodes = {
     'ERR_ORDER_NOT_PAYABLE',
     'ERR_PAYMENT_VERIFYING',
@@ -48,6 +54,8 @@ class StudentPaymentQrCubit extends Cubit<StudentPaymentQrState> {
 
   int _requestId = 0;
   int _autoChecks = 0;
+  int _manualChecks = 0;
+  DateTime? _lastManualAt;
   bool _foreground = true;
   bool _retryPending = false;
   // User đã báo chuyển khoản → hết hạn thì coi là đang đối soát
@@ -119,11 +127,41 @@ class StudentPaymentQrCubit extends Cubit<StudentPaymentQrState> {
     };
     // Prevent duplicate request khi đang kiểm tra / đang huỷ
     if (!allowed.contains(state.status) || state.cancelling) return;
+    // Kiểm tra lại: chờ lượt tự kiểm tra, cooldown + trần (mỗi lần gọi MB Bank)
+    if (state.status != StudentPaymentQrStatus.waiting) {
+      if (_retryTimer != null || _retryPending || !_manualAvailable) return;
+    }
     _reported = true;
-    _cancelRetry();
-    _autoChecks = 0;
+    _manualChecks++;
+    _lastManualAt = _clock();
     await _check(manual: true);
   }
+
+  bool get _manualAvailable {
+    if (_manualChecks >= maxManualChecks) return false;
+    final last = _lastManualAt;
+    return last == null || !_clock().isBefore(last.add(manualCooldown));
+  }
+
+  // Mốc được bấm lại (null = bấm được ngay / hết lượt)
+  DateTime? get _manualAvailableAt {
+    final last = _lastManualAt;
+    if (last == null || _manualChecks >= maxManualChecks) return null;
+    final at = last.add(manualCooldown);
+    return at.isAfter(_clock()) ? at : null;
+  }
+
+  // Trạng thái chờ bấm lại (exhausted / checkFailure)
+  StudentPaymentQrState _idleState(
+    StudentPaymentQrStatus status, {
+    Failure? failure,
+  }) => state.copyWith(
+    status: status,
+    failure: () => failure,
+    nextCheckDelay: () => null,
+    nextCheckAt: () => _manualAvailableAt,
+    canRecheck: _manualChecks < maxManualChecks,
+  );
 
   /// App vào/ra foreground; nền thì hoãn lượt tự kiểm tra
   void appForegroundChanged(bool foreground) {
@@ -173,6 +211,7 @@ class StudentPaymentQrCubit extends Cubit<StudentPaymentQrState> {
       state.copyWith(
         status: StudentPaymentQrStatus.checking,
         nextCheckDelay: () => null,
+        nextCheckAt: () => null,
         failure: () => null,
       ),
     );
@@ -201,12 +240,7 @@ class StudentPaymentQrCubit extends Cubit<StudentPaymentQrState> {
       },
       failure: (f) {
         if (manual) {
-          emit(
-            state.copyWith(
-              status: StudentPaymentQrStatus.checkFailure,
-              failure: () => f,
-            ),
-          );
+          emit(_idleState(StudentPaymentQrStatus.checkFailure, failure: f));
           return;
         }
         // Lượt tự kiểm tra lỗi thì lặng lẽ sang lượt sau
@@ -217,12 +251,7 @@ class StudentPaymentQrCubit extends Cubit<StudentPaymentQrState> {
 
   void _scheduleRetry() {
     if (_autoChecks >= backoff.length) {
-      emit(
-        state.copyWith(
-          status: StudentPaymentQrStatus.exhausted,
-          nextCheckDelay: () => null,
-        ),
-      );
+      emit(_idleState(StudentPaymentQrStatus.exhausted));
       return;
     }
     final delay = backoff[_autoChecks];
@@ -230,6 +259,8 @@ class StudentPaymentQrCubit extends Cubit<StudentPaymentQrState> {
       state.copyWith(
         status: StudentPaymentQrStatus.notFound,
         nextCheckDelay: () => delay,
+        nextCheckAt: () => _clock().add(delay),
+        canRecheck: false,
       ),
     );
     if (!_foreground) {

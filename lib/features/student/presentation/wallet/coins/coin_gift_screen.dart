@@ -139,7 +139,9 @@ class _CoinGiftScreenState extends State<CoinGiftScreen> {
                 label: l10n.studentCoinGiftSubmit(
                   studentCoins(context, state.amount ?? 0),
                 ),
-                loading: state.status == CoinGiftStatus.sending,
+                loading:
+                    state.status == CoinGiftStatus.sending ||
+                    state.status == CoinGiftStatus.verifying,
                 onPressed: state.canSubmit ? () => _submit(state) : null,
               ),
             ),
@@ -182,6 +184,30 @@ class _CoinGiftScreenState extends State<CoinGiftScreen> {
         AppSpacing.xl,
       ),
       children: [
+        if (state.uncertain)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(
+                l10n.studentCoinGiftUncertain,
+                key: const Key('coin_gift_uncertain'),
+                style: tt.bodyMedium?.copyWith(
+                  color: cs.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        if (state.status == CoinGiftStatus.verifyFailed)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              key: const Key('coin_gift_verify_retry'),
+              onPressed: _cubit.verifyRetried,
+              child: Text(l10n.tryAgainButton),
+            ),
+          ),
         PaymentSectionTitle(l10n.studentCoinGiftReceiver),
         if (receiver == null)
           Align(

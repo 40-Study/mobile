@@ -26,6 +26,8 @@ class StudentPaymentQrState extends Equatable {
     this.failure,
     this.canRetryCreate = true,
     this.nextCheckDelay,
+    this.nextCheckAt,
+    this.canRecheck = true,
     this.lastCheck,
     this.cancelling = false,
     this.cancelFailure,
@@ -36,6 +38,12 @@ class StudentPaymentQrState extends Equatable {
   final Failure? failure;
   final bool canRetryCreate;
   final Duration? nextCheckDelay;
+
+  /// Mốc tự kiểm tra kế tiếp / được bấm kiểm tra lại (cooldown)
+  final DateTime? nextCheckAt;
+
+  /// Còn lượt bấm kiểm tra lại không
+  final bool canRecheck;
   final StudentPaymentCheck? lastCheck;
   final bool cancelling;
   final Failure? cancelFailure;
@@ -54,6 +62,8 @@ class StudentPaymentQrState extends Equatable {
     Failure? Function()? failure,
     bool? canRetryCreate,
     Duration? Function()? nextCheckDelay,
+    DateTime? Function()? nextCheckAt,
+    bool? canRecheck,
     StudentPaymentCheck? Function()? lastCheck,
     bool? cancelling,
     Failure? Function()? cancelFailure,
@@ -65,6 +75,8 @@ class StudentPaymentQrState extends Equatable {
     nextCheckDelay: nextCheckDelay == null
         ? this.nextCheckDelay
         : nextCheckDelay(),
+    nextCheckAt: nextCheckAt == null ? this.nextCheckAt : nextCheckAt(),
+    canRecheck: canRecheck ?? this.canRecheck,
     lastCheck: lastCheck == null ? this.lastCheck : lastCheck(),
     cancelling: cancelling ?? this.cancelling,
     cancelFailure: cancelFailure == null ? this.cancelFailure : cancelFailure(),
@@ -77,6 +89,8 @@ class StudentPaymentQrState extends Equatable {
     failure,
     canRetryCreate,
     nextCheckDelay,
+    nextCheckAt,
+    canRecheck,
     lastCheck,
     cancelling,
     cancelFailure,

@@ -265,5 +265,57 @@ void main() {
       expect(balance.valueOrNull, 1150);
       expect(adapter.calls.single.data, {'receiver_id': 'u2', 'amount': 100});
     });
+
+    test('createPaymentIntent should fail when amount is missing', () async {
+      adapter.respond = (_) =>
+          (200, {'payment_code': 'PAY1', 'expired_at': '2026-12-03T10:15:00Z'});
+      final result = await repo.createPaymentIntent('o1', 'qr_transfer');
+      expect(result.isFailure, isTrue);
+    });
+
+    test('coin purchase without price should have no intent', () {
+      final p = CoinPurchase.tryParse({
+        'id': 'cp',
+        'status': 'PENDING',
+        'payment_reference': 'C1',
+        'created_at': '2026-12-02T12:00:00Z',
+      });
+      expect(p, isNotNull);
+      expect(p!.intent, isNull);
+    });
+
+    test(
+      'hasRecentGift should match SPEND_GIFT to receiver since time',
+      () async {
+        adapter.respond = (_) => (
+          200,
+          {
+            'data': {
+              'transactions': [
+                {
+                  'type': 'SPEND_GIFT',
+                  'amount': -100,
+                  'reference_id': 'u2',
+                  'created_at': '2026-12-03T10:00:30Z',
+                },
+              ],
+            },
+          },
+        );
+        final hit = await repo.hasRecentGift(
+          receiverId: 'u2',
+          amount: 100,
+          since: DateTime.utc(2026, 12, 3, 10),
+        );
+        final miss = await repo.hasRecentGift(
+          receiverId: 'u2',
+          amount: 100,
+          since: DateTime.utc(2026, 12, 3, 10, 5),
+        );
+        expect(hit.valueOrNull, isTrue);
+        expect(miss.valueOrNull, isFalse);
+        expect(adapter.calls.first.path, '/api/coins/wallet/transactions');
+      },
+    );
   });
 }
