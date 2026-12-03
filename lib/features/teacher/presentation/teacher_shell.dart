@@ -19,6 +19,7 @@ import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
 import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
 import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
+import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
@@ -109,7 +110,14 @@ class _TeacherShellState extends State<TeacherShell> {
 
   Future<void> _openNotifications() async {
     await Navigator.of(context).push(
-      teacherRoute<void>(context, builder: (_) => const NotificationScreen()),
+      teacherRoute<void>(
+        context,
+        builder: (context) => NotificationScreen(
+          onSettings: () => Navigator.of(context).push(
+            teacherRoute<void>(context, builder: (_) => const SettingsScreen()),
+          ),
+        ),
+      ),
     );
     await _badge?.refresh();
   }

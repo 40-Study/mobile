@@ -14,7 +14,8 @@ import 'notification_tile.dart';
 import 'section_header.dart';
 
 class NotificationView extends StatelessWidget {
-  const NotificationView({super.key});
+  const NotificationView({super.key, this.onSettings});
+  final VoidCallback? onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +64,13 @@ class NotificationView extends StatelessWidget {
               return const SizedBox.shrink();
             },
           ),
+          if (onSettings != null)
+            IconButton(
+              key: const Key('notification_settings'),
+              tooltip: AppLocalizations.of(context)!.settingsTitle,
+              onPressed: onSettings,
+              icon: const Icon(Icons.settings_outlined),
+            ),
           AppSpacing.hGap8,
         ],
       ),

@@ -7,14 +7,17 @@ import 'package:study/features/student/bloc/notification/notification_event.dart
 import 'widgets/widgets.dart';
 
 class NotificationScreen extends StatelessWidget {
-  const NotificationScreen({super.key});
+  const NotificationScreen({super.key, this.onSettings});
+
+  /// Có giá trị → hiện ⚙ (giáo viên mở cài đặt thông báo).
+  final VoidCallback? onSettings;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
           diContainer<NotificationBloc>()..add(const NotificationStarted()),
-      child: const NotificationView(),
+      child: NotificationView(onSettings: onSettings),
     );
   }
 }
