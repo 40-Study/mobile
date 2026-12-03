@@ -8,6 +8,9 @@ import 'package:study/features/student/data/commerce/commerce_repository.dart';
 /// Adapter giả theo "METHOD path": trả (status, body), ghi lại request.
 class RouteAdapter implements HttpClientAdapter {
   final routes = <String, (int, Object?)>{};
+
+  /// Route động theo request (vd phân trang theo offset/limit)
+  final handlers = <String, (int, Object?) Function(RequestOptions)>{};
   final requests = <RequestOptions>[];
 
   void on(String method, String path, Object? body, {int status = 200}) =>
@@ -23,7 +26,8 @@ class RouteAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    final route = routes['${options.method} ${options.uri.path}'];
+    final key = '${options.method} ${options.uri.path}';
+    final route = handlers[key]?.call(options) ?? routes[key];
     return ResponseBody.fromString(
       jsonEncode(route?.$2 ?? {'message': 'not mocked'}),
       route?.$1 ?? 599,

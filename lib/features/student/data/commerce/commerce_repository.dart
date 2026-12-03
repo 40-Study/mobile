@@ -115,6 +115,25 @@ class CommerceRepository {
         return _page(j, SavedVoucher.tryParse);
       });
 
+  /// Mọi voucher_id đã lưu: `/vouchers/public` không có cờ theo user nên
+  /// phải gom từ `/vouchers/me` (limit 100, tối đa [maxPages] trang)
+  Future<ApiResult<Set<String>>> savedVoucherIds({int maxPages = 10}) =>
+      _guard(() async {
+        final ids = <String>{};
+        var offset = 0;
+        for (var page = 0; page < maxPages; page++) {
+          final j = commerceMap(
+            (await _api.myVouchers(limit: 100, offset: offset)).data,
+          );
+          final batch = _page(j, SavedVoucher.tryParse);
+          ids.addAll(batch.items.map((v) => v.voucherId));
+          final raw = j['vouchers'] as List? ?? const [];
+          offset += raw.length;
+          if (raw.isEmpty || offset >= batch.total) break;
+        }
+        return ids;
+      });
+
   Future<ApiResult<Voucher>> voucherByCode(String code) =>
       _guard(() async => Voucher.parse((await _api.voucherByCode(code)).data));
 

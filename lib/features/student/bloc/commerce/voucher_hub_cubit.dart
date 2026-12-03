@@ -21,6 +21,7 @@ class VoucherHubState extends Equatable {
     List<SavedVoucher> saved = const [],
     this.publicTotal = 0,
     this.savedTotal = 0,
+    Set<String> allSavedIds = const {},
     Set<VoucherHubTab> loadingMore = const {},
     this.failure,
     Set<String> busy = const {},
@@ -29,6 +30,7 @@ class VoucherHubState extends Equatable {
     this.revision = 0,
   }) : publicVouchers = List.unmodifiable(publicVouchers),
        saved = List.unmodifiable(saved),
+       allSavedIds = Set.unmodifiable(allSavedIds),
        loadingMore = Set.unmodifiable(loadingMore),
        busy = Set.unmodifiable(busy);
 
@@ -39,6 +41,9 @@ class VoucherHubState extends Equatable {
   /// `total_count` server trả, quyết định còn trang sau không
   final int publicTotal;
   final int savedTotal;
+
+  /// voucher_id đã lưu gom đủ mọi trang (nguồn cho nút Lưu ở tab Công khai)
+  final Set<String> allSavedIds;
   final Set<VoucherHubTab> loadingMore;
   final Failure? failure;
 
@@ -50,7 +55,10 @@ class VoucherHubState extends Equatable {
   final Failure? actionFailure;
   final int revision;
 
-  Set<String> get savedIds => {for (final s in saved) s.voucherId};
+  Set<String> get savedIds => {
+    ...allSavedIds,
+    for (final s in saved) s.voucherId,
+  };
 
   bool hasMore(VoucherHubTab tab) => tab == VoucherHubTab.public
       ? publicVouchers.length < publicTotal
@@ -62,6 +70,7 @@ class VoucherHubState extends Equatable {
     List<SavedVoucher>? saved,
     int? publicTotal,
     int? savedTotal,
+    Set<String>? allSavedIds,
     Set<VoucherHubTab>? loadingMore,
     Failure? failure,
     Set<String>? busy,
@@ -74,6 +83,7 @@ class VoucherHubState extends Equatable {
     saved: saved ?? this.saved,
     publicTotal: publicTotal ?? this.publicTotal,
     savedTotal: savedTotal ?? this.savedTotal,
+    allSavedIds: allSavedIds ?? this.allSavedIds,
     loadingMore: loadingMore ?? this.loadingMore,
     failure: failure,
     busy: busy ?? this.busy,
@@ -89,6 +99,7 @@ class VoucherHubState extends Equatable {
     saved,
     publicTotal,
     savedTotal,
+    allSavedIds,
     loadingMore,
     failure,
     busy,
@@ -111,6 +122,7 @@ class VoucherHubCubit extends Cubit<VoucherHubState> {
     final results = await (
       _repository.publicVouchers(),
       _repository.myVouchers(),
+      _repository.savedVoucherIds(),
     ).wait;
     if (isClosed || request != _request) return;
     final failure = results.$1.errorOrNull ?? results.$2.errorOrNull;
@@ -127,6 +139,8 @@ class VoucherHubCubit extends Cubit<VoucherHubState> {
         publicTotal: pub.total,
         saved: mine.items,
         savedTotal: mine.total,
+        // Lỗi gom id thì vẫn dùng trang đã tải, không chặn màn
+        allSavedIds: results.$3.valueOrNull ?? const {},
       ),
     );
   }
@@ -212,7 +226,13 @@ class VoucherHubCubit extends Cubit<VoucherHubState> {
     final result = await call();
     if (isClosed) return;
     final busy = {...state.busy}..remove(voucherId);
-    final failure = result.errorOrNull;
+    var failure = result.errorOrNull;
+    // Lưu trùng (backend 500/409): xem ví, đã có id thì coi như lưu xong
+    if (failure != null && saving && _maybeDuplicate(failure)) {
+      final ids = (await _repository.savedVoucherIds()).valueOrNull;
+      if (isClosed) return;
+      if (ids != null && ids.contains(voucherId)) failure = null;
+    }
     if (failure != null) {
       emit(
         state.copyWith(
@@ -224,8 +244,17 @@ class VoucherHubCubit extends Cubit<VoucherHubState> {
       return;
     }
     // Đọc lại trang đầu ví để có eligible/ineligible_reason đúng từ server
-    final mine = (await _repository.myVouchers()).valueOrNull;
+    final (mineResult, idsResult) = await (
+      _repository.myVouchers(),
+      _repository.savedVoucherIds(),
+    ).wait;
     if (isClosed) return;
+    final mine = mineResult.valueOrNull;
+    final ids =
+        idsResult.valueOrNull ??
+        (saving
+            ? {...state.allSavedIds, voucherId}
+            : ({...state.allSavedIds}..remove(voucherId)));
     final fallback = saving
         ? state.saved
         : state.saved.where((s) => s.voucherId != voucherId).toList();
@@ -234,10 +263,14 @@ class VoucherHubCubit extends Cubit<VoucherHubState> {
         busy: busy,
         saved: mine?.items ?? fallback,
         savedTotal: mine?.total ?? fallback.length,
+        allSavedIds: ids,
         loadingMore: {...state.loadingMore}..remove(VoucherHubTab.saved),
         notice: saving ? VoucherHubNotice.saved : VoucherHubNotice.unsaved,
         revision: state.revision + 1,
       ),
     );
   }
+
+  bool _maybeDuplicate(Failure f) =>
+      f is ServerFailure && (f.statusCode == 409 || (f.statusCode ?? 0) >= 500);
 }

@@ -247,5 +247,115 @@ void main() {
       expect(http.requests.length, before);
       await cubit.close();
     });
+
+    test('should mark voucher saved beyond first wallet page', () async {
+      final (repo, http) = commerceRepo();
+      Map<String, Object?> row(int i) => {
+        'id': 'u$i',
+        'voucher_id': 'v$i',
+        'voucher': voucherJson(id: 'v$i', code: 'C$i'),
+        'eligible': true,
+        'ineligible_reason': '',
+      };
+      http
+        ..on('GET', '/api/vouchers/public', {
+          'vouchers': [voucherJson(id: 'v119', code: 'C119')],
+          'total_count': 1,
+          'limit': 50,
+          'offset': 0,
+        })
+        ..handlers['GET /api/vouchers/me'] = (r) {
+          final offset = int.parse(r.uri.queryParameters['offset']!);
+          final limit = int.parse(r.uri.queryParameters['limit']!);
+          final end = (offset + limit).clamp(0, 120);
+          return (
+            200,
+            {
+              'vouchers': [for (var i = offset; i < end; i++) row(i)],
+              'total_count': 120,
+              'limit': limit,
+              'offset': offset,
+            },
+          );
+        };
+      final cubit = VoucherHubCubit(repo);
+
+      await cubit.load();
+
+      expect(cubit.state.saved, hasLength(50));
+      expect(cubit.state.savedIds, contains('v119'));
+      // Đã lưu thì không gửi save trùng
+      await cubit.save('v119');
+      expect(http.requests.where((r) => r.method == 'POST'), isEmpty);
+      await cubit.close();
+    });
+
+    test(
+      'should treat failed duplicate save as saved when wallet has it',
+      () async {
+        final (repo, http) = commerceRepo();
+        Map<String, Object?> page(List<Object?> items) => {
+          'vouchers': items,
+          'total_count': items.length,
+          'limit': 50,
+          'offset': 0,
+        };
+        http
+          ..on('GET', '/api/vouchers/public', page([voucherJson()]))
+          ..on('GET', '/api/vouchers/me', page([]))
+          ..on('POST', '/api/vouchers/v1/save', {
+            'code': 'ERR_SAVE_VOUCHER',
+            'message': 'x',
+          }, status: 500);
+        final cubit = VoucherHubCubit(repo);
+        await cubit.load();
+        http.on(
+          'GET',
+          '/api/vouchers/me',
+          page([
+            {
+              'id': 'uv1',
+              'voucher_id': 'v1',
+              'voucher': voucherJson(),
+              'eligible': true,
+              'ineligible_reason': '',
+            },
+          ]),
+        );
+
+        await cubit.save('v1');
+
+        expect(cubit.state.actionFailure, isNull);
+        expect(cubit.state.notice, VoucherHubNotice.saved);
+        expect(cubit.state.savedIds, {'v1'});
+        await cubit.close();
+      },
+    );
+
+    test('should surface save error when wallet lacks the voucher', () async {
+      final (repo, http) = commerceRepo();
+      final empty = {
+        'vouchers': <Object?>[],
+        'total_count': 0,
+        'limit': 50,
+        'offset': 0,
+      };
+      http
+        ..on('GET', '/api/vouchers/public', {
+          ...empty,
+          'vouchers': [voucherJson()],
+          'total_count': 1,
+        })
+        ..on('GET', '/api/vouchers/me', empty)
+        ..on('POST', '/api/vouchers/v1/save', {'code': 'X'}, status: 500);
+      final cubit = VoucherHubCubit(repo);
+      await cubit.load();
+
+      await cubit.save('v1');
+
+      expect(cubit.state.actionFailure, isNotNull);
+      expect(cubit.state.savedIds, isEmpty);
+      await cubit.close();
+    });
   });
 }
