@@ -85,8 +85,13 @@ List<Map<String, dynamic>> teacherMergeGradebookStudents(
 }
 
 /// Sổ điểm đủ sĩ số: GET grades + danh sách học sinh lớp.
+/// [finalized] = BE đã chốt (mọi sửa điểm/cột trả 409 GRADES_FINALIZED).
 Future<
-  ({List<Map<String, dynamic>> columns, List<Map<String, dynamic>> students})
+  ({
+    List<Map<String, dynamic>> columns,
+    List<Map<String, dynamic>> students,
+    bool finalized,
+  })
 >
 teacherLoadGradebook(TeacherApi api, String classId) async {
   final (raw, roster) = await (
@@ -101,6 +106,7 @@ teacherLoadGradebook(TeacherApi api, String classId) async {
   return (
     columns: teacherWithOrphanColumns(teacherList(book['columns']), students),
     students: students,
+    finalized: book['is_finalized'] == true,
   );
 }
 

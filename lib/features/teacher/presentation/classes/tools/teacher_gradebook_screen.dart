@@ -16,10 +16,13 @@ import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
 class _Book {
-  _Book(this.columns, this.students, this.finalizedAt);
+  _Book(this.columns, this.students, this.finalizedAt, {this.locked = false});
   final List<Map<String, dynamic>> columns;
   final List<Map<String, dynamic>> students;
   final DateTime? finalizedAt;
+
+  /// BE is_finalized: khoá sửa điểm + cột.
+  final bool locked;
 }
 
 /// Nhãn loại cột theo grade_type của BE.
@@ -73,12 +76,22 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
         }
       }
     } catch (_) {}
-    final result = _Book(book.columns, book.students, finalized?.toLocal());
+    final result = _Book(
+      book.columns,
+      book.students,
+      finalized?.toLocal(),
+      locked: book.finalized,
+    );
     if (mounted) setState(() => _book = result);
     return result;
   }
 
   void _reload() => setState(() => revision++);
+
+  bool get _locked => _book?.locked ?? false;
+
+  // Sổ đã chốt: mọi màn con chỉ đọc
+  bool get _canWrite => widget.canWrite && !_locked;
 
   // Cột ảo (điểm chưa gắn cột) không được BE tính khi chốt
   bool get _hasRealColumns =>
@@ -101,7 +114,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
     if (mounted) _reload();
   }
 
-  // Chốt = calculate rồi finalize; BE không khoá sửa sau khi chốt
+  // Chốt = calculate rồi finalize; sau đó BE khoá sửa (GRADES_FINALIZED)
   Future<void> _finalize() async {
     final l10n = AppLocalizations.of(context)!;
     final book = _book;
@@ -143,7 +156,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
       TeacherGradeColumnsScreen(
         api: widget.api,
         classId: widget.classId,
-        canWrite: widget.canWrite,
+        canWrite: _canWrite,
       ),
     ),
     'add' => columnForm(),
@@ -151,20 +164,28 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
       TeacherFinalGrades(
         api: widget.api,
         classId: widget.classId,
-        canWrite: widget.canWrite,
+        canWrite: _canWrite,
       ),
     ),
     _ => _finalize(),
   };
 
-  void _openColumn(Map<String, dynamic> column) => _push(
-    TeacherGradeEntryScreen(
-      api: widget.api,
-      classId: widget.classId,
-      column: column,
-      canWrite: widget.canWrite,
-    ),
-  );
+  void _openColumn(Map<String, dynamic> column) {
+    if (_locked) {
+      teacherClassSnack(
+        context,
+        AppLocalizations.of(context)!.teacherGradeLockedError,
+      );
+    }
+    _push(
+      TeacherGradeEntryScreen(
+        api: widget.api,
+        classId: widget.classId,
+        column: column,
+        canWrite: _canWrite,
+      ),
+    );
+  }
 
   void _openStudent(Map<String, dynamic> s, double? average) =>
       teacherPush<void>(
@@ -193,8 +214,8 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
           return AppStateView(
             icon: Icons.view_column_outlined,
             title: l10n.teacherGradeNoColumns,
-            actionLabel: widget.canWrite ? l10n.teacherGradeAddColumn : null,
-            onAction: widget.canWrite ? columnForm : null,
+            actionLabel: _canWrite ? l10n.teacherGradeAddColumn : null,
+            onAction: _canWrite ? columnForm : null,
           );
         }
         final avg = teacherClassAverage(book.students, book.columns);
@@ -242,7 +263,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
             ],
           ),
         );
-        return LayoutBuilder(
+        final layout = LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth >= 720) {
               return ListView(
@@ -278,6 +299,24 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
             );
           },
         );
+        if (!book.locked) return layout;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TeacherNote(
+              key: const Key('teacher_gradebook_locked'),
+              title: l10n.teacherGradeLockedTitle,
+              text: book.finalizedAt == null
+                  ? l10n.teacherGradeLockedHint
+                  : l10n.teacherGradeLockedAt(
+                      DateFormat('HH:mm dd/MM').format(book.finalizedAt!),
+                    ),
+              tone: TeacherTone.neutral,
+              icon: Icons.lock_outline_rounded,
+            ),
+            Expanded(child: layout),
+          ],
+        );
       },
     );
     if (widget.embedded) return body;
@@ -296,7 +335,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                 value: 'columns',
                 child: Text(l10n.teacherGradeManageColumns),
               ),
-              if (widget.canWrite)
+              if (_canWrite)
                 PopupMenuItem(
                   value: 'add',
                   child: Text(l10n.teacherGradeColumnAdd),
@@ -305,7 +344,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                 value: 'final',
                 child: Text(l10n.teacherFinalTitle),
               ),
-              if (widget.canWrite)
+              if (_canWrite)
                 // 0 cột thật → BE không tính được, disable kèm lý do
                 PopupMenuItem(
                   value: 'finalize',

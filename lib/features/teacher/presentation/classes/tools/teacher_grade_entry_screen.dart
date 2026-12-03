@@ -58,6 +58,9 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
   Map<String, String> _drafts = const {};
 
   String get _path => '/classes/${widget.classId}';
+  // Sổ đã chốt thì khoá nhập dù màn mở từ đâu
+  bool _locked = false;
+  bool get _canWrite => widget.canWrite && !_locked;
   bool get _dirty => _rows.any((r) => r.changed);
 
   @override
@@ -98,6 +101,7 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
         _rows = rows;
         _drafts = const {};
         _uncertain = false;
+        _locked = book.finalized;
         if (column != null) _column = column;
       });
     }
@@ -123,7 +127,7 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
   }
 
   Future<void> _save() async {
-    if (_busy || _uncertain || !widget.canWrite) return;
+    if (_busy || _uncertain || !_canWrite) return;
     final l10n = AppLocalizations.of(context)!;
     if (_rows.any((r) => _errorOf(r) != null)) return;
     final fresh = {
@@ -245,6 +249,13 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
                     ],
                   ),
                 ),
+                if (_locked)
+                  TeacherNote(
+                    title: l10n.teacherGradeLockedTitle,
+                    text: l10n.teacherGradeLockedHint,
+                    tone: TeacherTone.neutral,
+                    icon: Icons.lock_outline_rounded,
+                  ),
                 if (_error != null)
                   TeacherNote(
                     text: _error!,
@@ -261,7 +272,7 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
             );
           },
         ),
-        bottomNavigationBar: widget.canWrite
+        bottomNavigationBar: _canWrite
             ? SafeArea(
                 top: false,
                 child: Padding(
@@ -326,37 +337,50 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
             const SizedBox(width: AppSpacing.md),
             SizedBox(
               width: 104,
-              child: TextField(
-                key: Key('teacher_grade_input_${r.id}'),
-                controller: r.controller,
-                focusNode: r.focus,
-                enabled: widget.canWrite && !_busy && !_uncertain,
-                textAlign: TextAlign.end,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                ],
-                // Phím "Tiếp" sang học sinh kế tiếp
-                textInputAction: last
-                    ? TextInputAction.done
-                    : TextInputAction.next,
-                onSubmitted: (_) {
-                  if (!last) _rows[i + 1].focus.requestFocus();
-                },
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  isDense: true,
-                  suffixText: '/${teacherScore(max)}',
-                  errorText: error == null ? null : '',
-                  errorStyle: const TextStyle(height: 0, fontSize: 0),
-                ),
-              ),
+              child: _locked
+                  ? GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(content: Text(l10n.teacherGradeLockedError)),
+                        ),
+                      child: _input(context, r, i, last, max, error),
+                    )
+                  : _input(context, r, i, last, max, error),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _input(
+    BuildContext context,
+    _EntryRow r,
+    int i,
+    bool last,
+    num max,
+    String? error,
+  ) => TextField(
+    key: Key('teacher_grade_input_${r.id}'),
+    controller: r.controller,
+    focusNode: r.focus,
+    enabled: _canWrite && !_busy && !_uncertain,
+    textAlign: TextAlign.end,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+    // Phím "Tiếp" sang học sinh kế tiếp
+    textInputAction: last ? TextInputAction.done : TextInputAction.next,
+    onSubmitted: (_) {
+      if (!last) _rows[i + 1].focus.requestFocus();
+    },
+    onChanged: (_) => setState(() {}),
+    decoration: InputDecoration(
+      isDense: true,
+      suffixText: '/${teacherScore(max)}',
+      errorText: error == null ? null : '',
+      errorStyle: const TextStyle(height: 0, fontSize: 0),
+    ),
+  );
 }
