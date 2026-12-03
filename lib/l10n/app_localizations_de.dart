@@ -14097,4 +14097,807 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get teacherStudentJoinedClass => 'Joined class';
+
+  @override
+  String get studentReportAction => 'Report';
+
+  @override
+  String get studentReportTitleCourse => 'Report course';
+
+  @override
+  String get studentReportTitleReview => 'Report review';
+
+  @override
+  String get studentReportTitleDiscussion => 'Report post';
+
+  @override
+  String get studentReportTitleUser => 'Report user';
+
+  @override
+  String get studentReportSubtitle =>
+      'Moderators will review it. The reported person won\'t know it was you.';
+
+  @override
+  String get studentReportReasonSpam => 'Spam or advertising';
+
+  @override
+  String get studentReportReasonInappropriate => 'Inappropriate content';
+
+  @override
+  String get studentReportReasonCopyright => 'Copyright violation';
+
+  @override
+  String get studentReportReasonHarassment => 'Harassment or abuse';
+
+  @override
+  String get studentReportReasonOther => 'Other reason';
+
+  @override
+  String get studentReportDescriptionLabel => 'More details';
+
+  @override
+  String get studentReportDescriptionHint => 'Optional';
+
+  @override
+  String get studentReportSubmit => 'Send report';
+
+  @override
+  String get studentReportSent => 'Report sent';
+
+  @override
+  String get studentReportDuplicate =>
+      'You\'ve already reported this. Track it in Settings → My reports.';
+
+  @override
+  String get studentReportFailed => 'Couldn\'t send the report';
+
+  @override
+  String get studentMyReportsTitle => 'My reports';
+
+  @override
+  String get studentMyReportsEmpty => 'You haven\'t sent any reports';
+
+  @override
+  String get studentMyReportsLoadFailed => 'Couldn\'t load reports';
+
+  @override
+  String get studentReportTypeCourse => 'Course';
+
+  @override
+  String get studentReportTypeReview => 'Review';
+
+  @override
+  String get studentReportTypeDiscussion => 'Forum post';
+
+  @override
+  String get studentReportTypeUser => 'User';
+
+  @override
+  String get studentReportTypeUnknown => 'Content';
+
+  @override
+  String get studentReportStatusPending => 'Pending';
+
+  @override
+  String get studentReportStatusReviewing => 'In review';
+
+  @override
+  String get studentReportStatusResolved => 'Resolved';
+
+  @override
+  String get studentReportStatusDismissed => 'Dismissed';
+
+  @override
+  String get studentReportStatusUnknown => 'Unknown';
+
+  @override
+  String get studentReportDetailTitle => 'Report';
+
+  @override
+  String studentReportSentOn(String type, String date) {
+    return '$type · sent $date';
+  }
+
+  @override
+  String get studentReportReasonLabel => 'Reason';
+
+  @override
+  String get studentReportDescriptionShort => 'Description';
+
+  @override
+  String get studentReportAdminReply => 'Moderator response';
+
+  @override
+  String studentReportHandledOn(String date) {
+    return 'Handled on $date';
+  }
+
+  @override
+  String get studentEvalTitle => 'Session reviews';
+
+  @override
+  String get studentEvalEntryHint => 'AI feedback after each session';
+
+  @override
+  String get studentEvalAvgScore => 'Avg score';
+
+  @override
+  String get studentEvalCount => 'Sessions reviewed';
+
+  @override
+  String get studentEvalEmptyTitle => 'No reviews yet';
+
+  @override
+  String get studentEvalEmptyMessage =>
+      'Reviews appear after you finish a video or livestream session.';
+
+  @override
+  String get studentEvalSourceVideo => 'Video';
+
+  @override
+  String get studentEvalSourceLive => 'Livestream';
+
+  @override
+  String studentEvalMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get studentEvalBandExcellent => 'Excellent';
+
+  @override
+  String get studentEvalBandGood => 'Good';
+
+  @override
+  String get studentEvalBandAverage => 'Fair';
+
+  @override
+  String get studentEvalBandNeedsAttention => 'Needs effort';
+
+  @override
+  String get studentEvalDetailTitle => 'Session review';
+
+  @override
+  String get studentEvalOverall => 'Overall score';
+
+  @override
+  String get studentEvalComponents => 'Breakdown';
+
+  @override
+  String get studentEvalFocus => 'Focus';
+
+  @override
+  String get studentEvalEngagement => 'Engagement';
+
+  @override
+  String get studentEvalComprehension => 'Understanding';
+
+  @override
+  String get studentEvalDiscipline => 'Discipline';
+
+  @override
+  String get studentEvalNoScore => 'N/A';
+
+  @override
+  String get studentEvalFeedback => 'Feedback';
+
+  @override
+  String get studentEvalMetrics => 'Metrics';
+
+  @override
+  String get studentEvalActiveTime => 'Active time';
+
+  @override
+  String studentEvalMinutesOf(int active, int total) {
+    return '$active/$total min';
+  }
+
+  @override
+  String get studentEvalRewinds => 'Rewinds';
+
+  @override
+  String get studentEvalLateEarly => 'Late / left early';
+
+  @override
+  String studentEvalLateEarlyValue(int late, int early) {
+    return '$late min / $early min';
+  }
+
+  @override
+  String get studentEvalChatMessages => 'Chat messages';
+
+  @override
+  String get studentEvalNotFound => 'Review not found';
+
+  @override
+  String get studentStreakTitle => 'Learning streak';
+
+  @override
+  String get studentStreakOpen => 'Open learning streak';
+
+  @override
+  String get studentStreakDaysUnit => 'days';
+
+  @override
+  String studentStreakLongest(int days) {
+    return 'Current streak · longest $days days';
+  }
+
+  @override
+  String get studentStreakFreezes => 'Streak freezes';
+
+  @override
+  String get studentStreakPrice => 'Price per freeze';
+
+  @override
+  String get studentStreakBalance => 'Balance';
+
+  @override
+  String get studentStreakFreezeHint =>
+      'A freeze keeps your streak when you skip one day.';
+
+  @override
+  String studentStreakBuy(String price) {
+    return 'Buy 1 freeze · $price';
+  }
+
+  @override
+  String get studentStreakBought => 'Bought 1 streak freeze';
+
+  @override
+  String get studentStreakPurchasePending =>
+      'Your previous purchase is processing. Try again shortly.';
+
+  @override
+  String studentPayOrderLabel(String code) {
+    return 'Order $code';
+  }
+
+  @override
+  String studentPayCoinLabel(String coins) {
+    return 'Buy $coins coins';
+  }
+
+  @override
+  String get studentPayManualNote =>
+      'Use the exact transfer note so the system can match it.';
+
+  @override
+  String get studentPayBank => 'Bank';
+
+  @override
+  String get studentPayAccountName => 'Holder';
+
+  @override
+  String get studentPayMore => 'More options';
+
+  @override
+  String get studentPaySaveQr => 'Save QR code';
+
+  @override
+  String get studentPaySaveQrFailed => 'Couldn\'t save the QR code';
+
+  @override
+  String get studentPayCancelOrder => 'Cancel order';
+
+  @override
+  String studentPayCancelTitle(String code) {
+    return 'Cancel order $code?';
+  }
+
+  @override
+  String get studentPayCancelText =>
+      'If you already paid, don\'t cancel. Tap \"I\'ve transferred\" instead.';
+
+  @override
+  String get studentPayKeepOrder => 'Keep order';
+
+  @override
+  String get studentPayVerifying =>
+      'This order is being reconciled. Try again later.';
+
+  @override
+  String get studentPayNotForSale => 'This course is no longer for sale.';
+
+  @override
+  String get studentPayVoucherFirstOrder =>
+      'This voucher only works on your first order.';
+
+  @override
+  String get studentPayParentOrder =>
+      'Your parent created this order, so only they can cancel it.';
+
+  @override
+  String get studentPayResultSuccessTitle => 'Payment successful';
+
+  @override
+  String get studentPayResultUnlocked => 'Unlocked';
+
+  @override
+  String get studentPayResultStartLearning => 'Start learning';
+
+  @override
+  String get studentPayResultViewOrder => 'View order';
+
+  @override
+  String get studentPayResultProcessingTitle => 'Confirming payment';
+
+  @override
+  String get studentPayResultProcessingText =>
+      'This usually takes a few minutes. You\'ll be notified when it\'s done.';
+
+  @override
+  String get studentPayResultHome => 'Back to home';
+
+  @override
+  String get studentPayResultExpiredText =>
+      'If you already paid, don\'t pay again. Open the order to check.';
+
+  @override
+  String get studentPayResultLateText =>
+      'Your payment arrived late. Support will refund you.';
+
+  @override
+  String get studentPayResultNewCode => 'New code';
+
+  @override
+  String get studentPayResultCancelledTitle => 'Order cancelled';
+
+  @override
+  String get studentPayResultCancelledText =>
+      'You can order the course again any time.';
+
+  @override
+  String get studentPayResultFailedTitle => 'Payment not completed';
+
+  @override
+  String get studentPayResultFailedText =>
+      'If you already paid, contact support with the order code.';
+
+  @override
+  String studentPayResultCoinsText(String coins) {
+    return '$coins coins added to your wallet.';
+  }
+
+  @override
+  String get studentOrdersTitle => 'My orders';
+
+  @override
+  String get studentOrdersHint => 'Course orders and payment status';
+
+  @override
+  String get studentOrdersAll => 'All';
+
+  @override
+  String get studentOrdersAwaiting => 'Awaiting payment';
+
+  @override
+  String get studentOrdersCompleted => 'Completed';
+
+  @override
+  String get studentOrdersCancelled => 'Cancelled';
+
+  @override
+  String get studentOrdersRefunded => 'Refunded';
+
+  @override
+  String get studentOrderStatusExpired => 'Expired';
+
+  @override
+  String get studentOrderStatusFailed => 'Failed';
+
+  @override
+  String studentOrdersItemsMore(String first, String count) {
+    return '$first + $count more';
+  }
+
+  @override
+  String get studentOrdersEmptyTitle => 'No orders yet';
+
+  @override
+  String get studentOrdersEmptyText => 'Your course orders will show up here.';
+
+  @override
+  String get studentOrdersLoadFailed => 'Couldn\'t load orders';
+
+  @override
+  String get studentOrderDetailTitle => 'Order details';
+
+  @override
+  String get studentOrderCopyCode => 'Copy order code';
+
+  @override
+  String get studentOrderCodeLabel => 'Order code';
+
+  @override
+  String get studentOrderCourses => 'Courses';
+
+  @override
+  String get studentOrderPayment => 'Payment';
+
+  @override
+  String get studentOrderTimeline => 'Timeline';
+
+  @override
+  String get studentOrderSubtotal => 'Subtotal';
+
+  @override
+  String get studentOrderDiscount => 'Discount';
+
+  @override
+  String get studentOrderFee => 'Fee';
+
+  @override
+  String get studentOrderMethod => 'Method';
+
+  @override
+  String get studentOrderMethodQr => 'VietQR';
+
+  @override
+  String get studentOrderMethodBank => 'Bank transfer';
+
+  @override
+  String get studentOrderSelfStudy => 'Self-paced';
+
+  @override
+  String get studentOrderCreated => 'Order placed';
+
+  @override
+  String get studentOrderPaid => 'Payment received';
+
+  @override
+  String get studentOrderPayBy => 'Pay by';
+
+  @override
+  String get studentOrderCancelledEvent => 'Order cancelled';
+
+  @override
+  String get studentOrderContinuePay => 'Continue payment';
+
+  @override
+  String get studentOrderRefundNeeded =>
+      'Payment arrived late. Support will refund you.';
+
+  @override
+  String get studentOrderParentNote => 'Created by your parent';
+
+  @override
+  String get studentOrderNotFound => 'Order not found';
+
+  @override
+  String get studentOrderCancelDone => 'Order cancelled';
+
+  @override
+  String get studentCoinBuyTitle => 'Buy coins';
+
+  @override
+  String get studentCoinBuyHistory => 'Coin purchases';
+
+  @override
+  String get studentCoinBalanceLabel => 'Current balance';
+
+  @override
+  String get studentCoinPickPackage => 'Choose a package';
+
+  @override
+  String studentCoinBonus(String amount) {
+    return '+$amount bonus coins';
+  }
+
+  @override
+  String get studentCoinFeatured => 'Popular';
+
+  @override
+  String studentCoinDiscount(String percent) {
+    return '−$percent%';
+  }
+
+  @override
+  String get studentCoinPay => 'Pay';
+
+  @override
+  String get studentCoinPackagesFailed => 'Couldn\'t load coin packages';
+
+  @override
+  String get studentCoinPackagesEmpty => 'No coin packages yet';
+
+  @override
+  String get studentCoinPurchaseFailed => 'Couldn\'t start the purchase';
+
+  @override
+  String get studentCoinStatusCredited => 'Credited';
+
+  @override
+  String get studentCoinHistoryEmpty => 'No coin purchases yet';
+
+  @override
+  String get studentCoinHistoryFailed => 'Couldn\'t load coin purchases';
+
+  @override
+  String studentCoinHistoryTotal(String coins, String bonus) {
+    return '$coins + $bonus coins';
+  }
+
+  @override
+  String get studentCoinGiftTitle => 'Gift coins';
+
+  @override
+  String get studentCoinGiftReceiver => 'Recipient';
+
+  @override
+  String get studentCoinGiftPick => 'Choose recipient';
+
+  @override
+  String get studentCoinGiftChange => 'Change';
+
+  @override
+  String get studentCoinGiftFriend => 'friend';
+
+  @override
+  String get studentCoinGiftAmount => 'Coins';
+
+  @override
+  String studentCoinGiftRemaining(String balance, String left) {
+    return 'Balance $balance · $left left after gifting';
+  }
+
+  @override
+  String studentCoinGiftInsufficient(String balance) {
+    return 'Not enough coins, balance $balance';
+  }
+
+  @override
+  String get studentCoinGiftMessage => 'Message';
+
+  @override
+  String studentCoinGiftSubmit(String amount) {
+    return 'Gift $amount coins';
+  }
+
+  @override
+  String studentCoinGiftConfirmTitle(String amount, String name) {
+    return 'Gift $amount coins to $name?';
+  }
+
+  @override
+  String get studentCoinGiftConfirmText => 'Gifts can\'t be undone.';
+
+  @override
+  String get studentCoinGiftConfirm => 'Gift';
+
+  @override
+  String studentCoinGiftDoneTitle(String amount) {
+    return 'Gifted $amount coins';
+  }
+
+  @override
+  String studentCoinGiftDoneText(String name) {
+    return '$name has received the coins.';
+  }
+
+  @override
+  String get studentCoinGiftNewBalance => 'New balance';
+
+  @override
+  String get studentCoinGiftFailed => 'Couldn\'t send the gift';
+
+  @override
+  String get studentCoinGiftFriendsEmpty => 'No friends to gift yet';
+
+  @override
+  String get studentCoinGiftFriendsFailed => 'Couldn\'t load friends';
+
+  @override
+  String get accountDeleteRowSubtitle => 'Permanently disable this account';
+
+  @override
+  String get accountDeleteHeading => 'Delete account permanently';
+
+  @override
+  String get accountDeleteEffectsTitle => 'What happens';
+
+  @override
+  String get accountDeleteEffectDisabled =>
+      'The account is disabled and can no longer sign in.';
+
+  @override
+  String get accountDeleteEffectSignedOut =>
+      'You are signed out on every device.';
+
+  @override
+  String get accountDeleteEffectContent =>
+      'Purchased courses, coins and certificates can no longer be accessed.';
+
+  @override
+  String get accountDeleteEffectTeacherBalance =>
+      'Teachers must withdraw their whole wallet balance and wait for pending withdrawals first.';
+
+  @override
+  String get accountDeletePasswordLabel => 'Enter your password to confirm';
+
+  @override
+  String get accountDeleteOauthHint =>
+      'Signed up with Google or Facebook and have no password? Sign out and use “Forgot password” to set one first.';
+
+  @override
+  String get accountDeleteSubmit => 'Delete permanently';
+
+  @override
+  String get accountDeleteConfirmTitle => 'Delete account now?';
+
+  @override
+  String get accountDeleteConfirmBody =>
+      'You cannot restore this account yourself.';
+
+  @override
+  String get accountDeleteKeep => 'Keep account';
+
+  @override
+  String get accountDeleteConfirmAction => 'Delete';
+
+  @override
+  String get accountDeleteWrongPassword => 'Incorrect password';
+
+  @override
+  String get accountDeleteHasBalance =>
+      'Your wallet still has a balance or a pending withdrawal. Withdraw everything before deleting.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Could not delete the account. Please try again.';
+
+  @override
+  String get privacyRowSubtitle => 'Who sees your profile and leaderboard name';
+
+  @override
+  String get privacyProfileSection => 'Who can see your profile';
+
+  @override
+  String get privacyProfilePublic => 'Public';
+
+  @override
+  String get privacyProfilePublicHint => 'Everyone sees your full profile';
+
+  @override
+  String get privacyProfileFriends => 'Friends';
+
+  @override
+  String get privacyProfileFriendsHint =>
+      'Only friends see everything; others see name and photo';
+
+  @override
+  String get privacyProfilePrivate => 'Private';
+
+  @override
+  String get privacyProfilePrivateHint => 'Others only see your name and photo';
+
+  @override
+  String get privacyProfileHidden => 'Hidden';
+
+  @override
+  String get privacyProfileHiddenHint => 'Others cannot open your profile';
+
+  @override
+  String get privacyActivitySection => 'Activity status';
+
+  @override
+  String get privacyActivityEveryone => 'Everyone';
+
+  @override
+  String get privacyActivityFriends => 'Friends only';
+
+  @override
+  String get privacyActivityNone => 'No one';
+
+  @override
+  String get privacyLeaderboardSection => 'Name on leaderboards';
+
+  @override
+  String get privacyLeaderboardName => 'Full name';
+
+  @override
+  String get privacyLeaderboardUsername => 'Username';
+
+  @override
+  String get privacyLeaderboardAnonymous => 'Anonymous';
+
+  @override
+  String get privacyLeaderboardAnonymousHint => 'Shown as “Anonymous learner”';
+
+  @override
+  String get privacySaved => 'Saved';
+
+  @override
+  String get privacySaveFailed =>
+      'Could not save, your previous choice was restored';
+
+  @override
+  String get privacyLoadFailed => 'Could not load privacy settings';
+
+  @override
+  String lessonResumeFrom(String time) {
+    return 'Resume from $time';
+  }
+
+  @override
+  String lessonWatchedPercent(int percent) {
+    return 'Watched $percent%';
+  }
+
+  @override
+  String get quizNoTimeLimit => 'No time limit';
+
+  @override
+  String get quizAnswersHiddenTitle => 'Your teacher hid the answers';
+
+  @override
+  String get quizAnswersHiddenBody =>
+      'You can only see the score of this attempt.';
+
+  @override
+  String get quizReviewAnswered => 'Answered';
+
+  @override
+  String get quizReviewSkipped => 'Skipped';
+
+  @override
+  String get scheduleSessionCancelled => 'Cancelled';
+
+  @override
+  String get scheduleSessionExtra => 'Extra';
+
+  @override
+  String get sessionDetailTitle => 'Class session';
+
+  @override
+  String get sessionDetailClass => 'Class';
+
+  @override
+  String get sessionDetailTeacher => 'Teacher';
+
+  @override
+  String get sessionDetailRoom => 'Room';
+
+  @override
+  String get sessionDetailTopic => 'Topic';
+
+  @override
+  String get sessionDetailNotes => 'Notes';
+
+  @override
+  String get sessionDetailAttendance => 'Attendance';
+
+  @override
+  String get sessionDetailNotCheckedIn => 'Not checked in';
+
+  @override
+  String sessionDetailCheckedInAt(String time) {
+    return 'Checked in $time';
+  }
+
+  @override
+  String sessionDetailAttendedRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get sessionDetailCheckIn => 'Check in';
+
+  @override
+  String get sessionDetailCheckOut => 'Check out';
+
+  @override
+  String get sessionDetailOpenCourse => 'Open course';
+
+  @override
+  String get sessionDetailCheckFailed =>
+      'Could not record attendance. Please try again.';
+
+  @override
+  String get sessionDetailCheckClosed =>
+      'Attendance for this session is closed';
+
+  @override
+  String get sessionDetailCheckOtherDay =>
+      'You can only check in on the session day';
 }

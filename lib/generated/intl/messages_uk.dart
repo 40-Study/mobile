@@ -20,7 +20,7 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'uk';
 
-  static String m20(blockNumber) => "Блок ${blockNumber}";
+  static String m29(blockNumber) => "Блок ${blockNumber}";
 
   static String m0(days) => "Через ${days} днів";
 
@@ -36,16 +36,39 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(mission) => "Місія: ${mission}";
 
-  static String m38(count) => "${count} місій";
+  static String m49(count) => "${count} місій";
 
-  static String m39(query) => "Ядра за запитом \"${query}\" не знайдено";
+  static String m50(query) => "Ядра за запитом \"${query}\" не знайдено";
 
-  static String m183(count) => "${count} повторів";
+  static String m149(count) => "${count} повторів";
 
   static String m7(rocketName, rocketType) =>
       "Ракета: ${rocketName} (${rocketType})";
 
   static String m8(percentage) => "${percentage}% успішних запусків";
+
+  static String m9(field) =>
+      "The field \"${field}\" is invalid. Please check and try again.";
+
+  static String m10(min, max) =>
+      "Enter a whole number from ${min} to ${max} MB";
+
+  static String m11(min, max) =>
+      "Enter a whole number from ${min} to ${max} seconds";
+
+  static String m12(note) => "Reviewer note: ${note}";
+
+  static String m13(count) => "${count} attempts";
+
+  static String m14(score) => "best ${score}";
+
+  static String m15(count) =>
+      "One row per student, showing the latest attempt. ${count} students submitted.";
+
+  static String m16(submitted, total) =>
+      "One row per student, showing the latest attempt. ${submitted}/${total} students submitted.";
+
+  static String m17(percent) => "Paused at ${percent}%";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -67,7 +90,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appearanceTitle": MessageLookupByLibrary.simpleMessage("Зовнішній вигляд"),
     "article": MessageLookupByLibrary.simpleMessage("Стаття"),
-    "blockLabel": m20,
+    "blockLabel": m29,
     "borderRadiusButtonTitle": MessageLookupByLibrary.simpleMessage(
       "Радіус кордону",
     ),
@@ -193,11 +216,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "missionSuccessful": MessageLookupByLibrary.simpleMessage("Місія успішна"),
     "missionTimeline": MessageLookupByLibrary.simpleMessage("Хронологія місії"),
     "missionTitle": m6,
-    "missions": m38,
+    "missions": m49,
     "na": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "nationality": MessageLookupByLibrary.simpleMessage("Національність"),
     "newsScreen": MessageLookupByLibrary.simpleMessage("Новини"),
-    "noCoresFound": m39,
+    "noCoresFound": m50,
     "noDetails": MessageLookupByLibrary.simpleMessage("Деталі відсутні"),
     "notAvailable": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "numberLabel": MessageLookupByLibrary.simpleMessage("Кількість"),
@@ -231,7 +254,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Повторити"),
     "reused": MessageLookupByLibrary.simpleMessage("Повторне використання"),
-    "reuses": m183,
+    "reuses": m149,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster Ілона Маска",
     ),
@@ -261,6 +284,85 @@ class MessageLookup extends MessageLookupByLibrary {
     "systemThemeTitle": MessageLookupByLibrary.simpleMessage("Системна тема"),
     "tabHome": MessageLookupByLibrary.simpleMessage("Головна"),
     "tabSettings": MessageLookupByLibrary.simpleMessage("Налаштування"),
+    "teacherAssignmentNotSubmitted": MessageLookupByLibrary.simpleMessage(
+      "not submitted",
+    ),
+    "teacherAssignmentNotSubmittedLabel": MessageLookupByLibrary.simpleMessage(
+      "Not submitted",
+    ),
+    "teacherAttNoPermission": MessageLookupByLibrary.simpleMessage(
+      "You can only view attendance for this session.",
+    ),
+    "teacherCourseDeliveryModeHint": MessageLookupByLibrary.simpleMessage(
+      "Only class-based courses can have classes. Self-paced: students start right after buying.",
+    ),
+    "teacherCourseFieldDeliveryMode": MessageLookupByLibrary.simpleMessage(
+      "Delivery mode",
+    ),
+    "teacherErrorClassArchived": MessageLookupByLibrary.simpleMessage(
+      "This class is archived and read-only. Reopen the class to make changes.",
+    ),
+    "teacherErrorLiveStateConflict": MessageLookupByLibrary.simpleMessage(
+      "The live session has already started or ended. Reload to see its latest status.",
+    ),
+    "teacherErrorPlatformFeeExpired": MessageLookupByLibrary.simpleMessage(
+      "Your platform fee has expired, so the account is temporarily locked. Please renew the platform fee on the web to continue.",
+    ),
+    "teacherErrorValidation": MessageLookupByLibrary.simpleMessage(
+      "Some information is invalid. Please check and try again.",
+    ),
+    "teacherErrorValidationField": m9,
+    "teacherExerciseMemoryLimitRange": m10,
+    "teacherExerciseTimeLimitRange": m11,
+    "teacherFinalExplain": MessageLookupByLibrary.simpleMessage(
+      "Calculate: takes each student\'s weighted average (10-point scale) of entered scores, then ranks and assigns letter grades. Students without any score are not included. Finalizing recalculates first.",
+    ),
+    "teacherFinalNeedColumns": MessageLookupByLibrary.simpleMessage(
+      "The gradebook has no columns yet. Add columns and enter scores before calculating.",
+    ),
+    "teacherGradeFinalizeNeedColumns": MessageLookupByLibrary.simpleMessage(
+      "Needs at least one grade column",
+    ),
+    "teacherGradeGradedStudents": MessageLookupByLibrary.simpleMessage(
+      "graded students",
+    ),
+    "teacherGradePartialSave": MessageLookupByLibrary.simpleMessage(
+      "New scores were saved but some edits failed. The gradebook was reloaded and remaining drafts kept; save again.",
+    ),
+    "teacherLeaveReviewNote": m12,
+    "teacherReminderPickBefore": MessageLookupByLibrary.simpleMessage(
+      "Remind before",
+    ),
+    "teacherStudentDetailTitle": MessageLookupByLibrary.simpleMessage(
+      "Student",
+    ),
+    "teacherStudentGradeAverage": MessageLookupByLibrary.simpleMessage(
+      "Gradebook average",
+    ),
+    "teacherStudentJoinedClass": MessageLookupByLibrary.simpleMessage(
+      "Joined class",
+    ),
+    "teacherSubmissionAttemptCount": m13,
+    "teacherSubmissionBestScore": m14,
+    "teacherSubmissionPerStudent": m15,
+    "teacherSubmissionPerStudentOf": m16,
+    "teacherVideoStatusAborted": MessageLookupByLibrary.simpleMessage(
+      "Cancelled",
+    ),
+    "teacherVideoStatusInitialized": MessageLookupByLibrary.simpleMessage(
+      "Not started",
+    ),
+    "teacherVideoStatusUploading": m17,
+    "teacherWalletCancelShort": MessageLookupByLibrary.simpleMessage("Cancel"),
+    "teacherWalletGrossNote": MessageLookupByLibrary.simpleMessage(
+      "Amounts are sale prices before the platform fee; your balance is net of the fee.",
+    ),
+    "teacherWalletGrossPrice": MessageLookupByLibrary.simpleMessage(
+      "Sale price (before platform fee)",
+    ),
+    "teacherWalletOrderNotCompleted": MessageLookupByLibrary.simpleMessage(
+      "Not completed",
+    ),
     "themeTitle": MessageLookupByLibrary.simpleMessage("Тема"),
     "thrustSeaLevelLabel": MessageLookupByLibrary.simpleMessage(
       "Тяга (на рівні моря)",
