@@ -40,6 +40,7 @@ import 'package:study/di/modules/parent_analytics_module.dart' as _i523;
 import 'package:study/di/modules/parent_family_module.dart' as _i1025;
 import 'package:study/di/modules/parent_payment_module.dart' as _i318;
 import 'package:study/di/modules/parent_timetable_module.dart' as _i519;
+import 'package:study/di/modules/portfolio_module.dart' as _i763;
 import 'package:study/di/modules/public_profile_module.dart' as _i201;
 import 'package:study/di/modules/realtime_module.dart' as _i530;
 import 'package:study/di/modules/reports_module.dart' as _i471;
@@ -195,6 +196,8 @@ import 'package:study/features/student/data/notification_settings/notification_s
     as _i55;
 import 'package:study/features/student/data/notification_settings/notification_settings_repository.dart'
     as _i1053;
+import 'package:study/features/student/data/portfolio/portfolio_repository.dart'
+    as _i233;
 import 'package:study/features/student/data/public_profile/public_profile_repository.dart'
     as _i436;
 import 'package:study/features/student/data/quiz_result_storage.dart' as _i673;
@@ -246,6 +249,7 @@ extension GetItInjectableX on _i174.GetIt {
     final notificationSettingsModule = _$NotificationSettingsModule();
     final parentAbsenceModule = _$ParentAbsenceModule();
     final parentAnalyticsModule = _$ParentAnalyticsModule();
+    final portfolioModule = _$PortfolioModule();
     final publicProfileModule = _$PublicProfileModule();
     final reportsModule = _$ReportsModule();
     final walletModule = _$WalletModule();
@@ -346,6 +350,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i314.ChildAiReportApi>(
       () => parentAnalyticsModule.childAiReportApi(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i233.PortfolioRepository>(
+      () => portfolioModule.providePortfolioRepository(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i436.PublicProfileRepository>(
       () => publicProfileModule.providePublicProfileRepository(gh<_i361.Dio>()),
@@ -717,6 +724,8 @@ class _$NotificationSettingsModule extends _i97.NotificationSettingsModule {}
 class _$ParentAbsenceModule extends _i656.ParentAbsenceModule {}
 
 class _$ParentAnalyticsModule extends _i523.ParentAnalyticsModule {}
+
+class _$PortfolioModule extends _i763.PortfolioModule {}
 
 class _$PublicProfileModule extends _i201.PublicProfileModule {}
 
