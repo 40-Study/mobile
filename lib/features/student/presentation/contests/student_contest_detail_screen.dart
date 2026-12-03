@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/contests/contest_detail_cubit.dart';
 import 'package:study/features/student/data/contests/contest_models.dart';
 import 'package:study/features/student/presentation/achievement/widgets/tone_chip.dart';
+import 'package:study/features/student/presentation/code_editor/open_code_editor.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -267,12 +268,17 @@ class _ContestCta {
 
     final notes = <Widget>[];
     final buttons = <Widget>[];
-    if (c.type == ContestType.coding) {
-      // Coding contest: không mở form trên mobile
-      notes.add(
-        _Info(
-          icon: Icons.computer_outlined,
-          text: l10n.studentContestCodingOnWeb,
+    final coding = c.type == ContestType.coding;
+    if (coding &&
+        mine != null &&
+        mine.attemptStatus != ContestAttemptStatus.notStarted) {
+      // Coding: phòng thi hiện cả đang làm lẫn điểm sau khi kết thúc
+      buttons.add(
+        AppButton(
+          key: const Key('contest_code_room'),
+          label: l10n.studentCodeRoomEnter,
+          icon: Icons.code_rounded,
+          onPressed: () => afterReturn(openCodeContestRoom(context, c)),
         ),
       );
     } else if (mine != null) {
@@ -329,10 +335,15 @@ class _ContestCta {
               buttons.add(
                 AppButton(
                   key: const Key('contest_start'),
-                  label: l10n.studentContestStart,
+                  label: coding
+                      ? l10n.studentCodeRoomEnter
+                      : l10n.studentContestStart,
                   icon: Icons.play_arrow_rounded,
-                  onPressed: () =>
-                      afterReturn(openContestPlay(context, c, resume: false)),
+                  onPressed: () => afterReturn(
+                    coding
+                        ? openCodeContestRoom(context, c)
+                        : openContestPlay(context, c, resume: false),
+                  ),
                 ),
               );
             default:

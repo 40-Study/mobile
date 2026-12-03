@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/assignments/assignment_text.dart';
+import 'package:study/features/student/presentation/code_editor/open_code_editor.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Chi tiết bài tập lớp. Học sinh nộp bài trên web nên màn này chỉ hiển thị
-/// trạng thái nộp/chấm từ server, không có nút nộp.
+/// Chi tiết bài tập lớp. Bài code làm ngay trên app (editor); bài khác
+/// (tự luận, trắc nghiệm) vẫn nộp trên web nên chỉ hiển thị trạng thái.
 class StudentAssignmentDetailScreen extends StatelessWidget {
   const StudentAssignmentDetailScreen({
     super.key,
@@ -111,33 +112,86 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
           ),
         ],
       ),
-      // "Mở khoá học" dính đáy
-      bottomNavigationBar: onOpenCourse == null
-          ? null
-          : DecoratedBox(
-              decoration: BoxDecoration(
-                color: cs.surface,
-                border: Border(top: BorderSide(color: cs.outlineVariant)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                  ),
-                  child: AppButton(
-                    key: const Key('assignment_detail_open_course'),
-                    label: l10n.studentAssignmentOpenCourse,
-                    onPressed: onOpenCourse,
-                    icon: Icons.open_in_new_rounded,
-                    variant: AppButtonVariant.secondary,
-                  ),
-                ),
-              ),
-            ),
+      // "Làm bài" (bài code) + "Mở khoá học" dính đáy
+      bottomNavigationBar: _footer(context, status, current),
+    );
+  }
+
+  Widget? _footer(
+    BuildContext context,
+    StudentAssignmentStatus status,
+    DateTime now,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final code = assignment.isCode;
+    // Quá hạn mà hết cửa sổ nộp muộn → server từ chối, ẩn "Làm bài"
+    final canWork =
+        code &&
+        (status != StudentAssignmentStatus.overdue ||
+            assignment.acceptsLateAt(now));
+    final buttons = <Widget>[
+      if (canWork)
+        AppButton(
+          key: const Key('assignment_detail_solve'),
+          label: l10n.studentCodeStartWork,
+          icon: Icons.code_rounded,
+          onPressed: () => openAssignmentCodeEditor(context, assignment),
+        ),
+      if (code && assignment.submission != null)
+        AppButton(
+          key: const Key('assignment_detail_history'),
+          label: l10n.studentCodeHistoryTitle,
+          variant: AppButtonVariant.secondary,
+          onPressed: () async {
+            final picked = await openSubmissionHistory(
+              context,
+              assignmentId: assignment.id,
+            );
+            if (picked == null || !context.mounted) return;
+            await openAssignmentCodeEditor(
+              context,
+              assignment,
+              initialSubmission: picked,
+            );
+          },
+        ),
+      if (onOpenCourse != null)
+        AppButton(
+          key: const Key('assignment_detail_open_course'),
+          label: l10n.studentAssignmentOpenCourse,
+          onPressed: onOpenCourse,
+          icon: Icons.open_in_new_rounded,
+          variant: AppButtonVariant.secondary,
+        ),
+    ];
+    if (buttons.isEmpty) return null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, b) in buttons.indexed) ...[
+                if (i > 0) AppSpacing.vGap8,
+                b,
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -164,6 +218,17 @@ class _StatusCard extends StatelessWidget {
 
     final lines = <String>[
       switch (status) {
+        // Bài code nộp trên app → bỏ chữ "trên web"
+        StudentAssignmentStatus.graded || StudentAssignmentStatus.submitted
+            when assignment.isCode =>
+          submittedAt == null
+              ? l10n.studentCodeAssignmentNotSubmitted
+              : l10n.studentCodeAssignmentSubmittedAt(
+                  formatAssignmentDateTime(submittedAt),
+                ),
+        StudentAssignmentStatus.todo || StudentAssignmentStatus.overdue
+            when assignment.isCode =>
+          l10n.studentCodeAssignmentNotSubmitted,
         StudentAssignmentStatus.graded || StudentAssignmentStatus.submitted =>
           submittedAt == null
               ? l10n.studentAssignmentSubmittedOnWeb

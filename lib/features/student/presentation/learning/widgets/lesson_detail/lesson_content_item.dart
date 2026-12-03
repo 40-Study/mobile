@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/course_model.dart';
+import 'package:study/features/student/presentation/code_editor/open_code_editor.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail/widgets/lesson_article_view.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -11,9 +12,13 @@ class LessonContentItem extends StatelessWidget {
     required this.index,
     required this.content,
     this.isCompleted = false,
+    this.lessonId,
   });
 
   final int index;
+
+  /// Có → bài tập code (`exercise`) hiện nút "Làm bài" mở editor.
+  final String? lessonId;
   final LessonContentModel content;
 
   /// Chỉ true khi cả bài đã hoàn thành — API chưa có tiến độ từng content.
@@ -97,6 +102,23 @@ class LessonContentItem extends StatelessWidget {
                       ],
                     ],
                   ),
+                  if (_exerciseLesson case final lesson?) ...[
+                    AppSpacing.vGap8,
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FilledButton.tonalIcon(
+                        key: Key('lesson_code_exercise_${content.id}'),
+                        onPressed: () => openLessonCodeExercise(
+                          context,
+                          lessonId: lesson,
+                          exerciseId: content.exerciseId!,
+                          title: content.title,
+                        ),
+                        icon: const Icon(Icons.code_rounded, size: 18),
+                        label: Text(l10n.studentCodeStartWork),
+                      ),
+                    ),
+                  ],
                   if (articleBody != null && articleBody.trim().isNotEmpty) ...[
                     AppSpacing.vGap12,
                     LessonArticleView(body: articleBody),
@@ -108,6 +130,14 @@ class LessonContentItem extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // Lesson id cho bài tập code; null khi không phải exercise
+  String? get _exerciseLesson {
+    final id = content.exerciseId;
+    if (content.type != 'exercise' || id == null || id.isEmpty) return null;
+    final lesson = lessonId ?? content.lessonId;
+    return lesson == null || lesson.isEmpty ? null : lesson;
   }
 
   IconData _typeIcon(String type) => switch (type) {
