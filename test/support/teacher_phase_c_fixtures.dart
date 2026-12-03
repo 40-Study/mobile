@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/courses/content/article_editor_screen.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
 import 'package:study/features/teacher/presentation/courses/course_metadata_editor.dart';
 import 'package:study/features/teacher/presentation/courses/course_outline_screen.dart';
@@ -24,4 +25,5 @@ List<Widget> createTeacherPhaseCFixtures(TeacherApi api) => [
   ),
   TeacherQuizEditorScreen(api: api, courseId: 'course', lessonId: 'lesson'),
   TeacherExerciseEditorScreen(api: api),
+  TeacherArticleEditorScreen(api: api, lessonId: 'lesson', order: 0),
 ];

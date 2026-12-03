@@ -22,6 +22,19 @@ class TeacherApi {
       (await dio.patch<dynamic>(_path(path), data: data)).data;
   Future<dynamic> delete(String path, {dynamic data}) async =>
       (await dio.delete<dynamic>(_path(path), data: data)).data;
+
+  /// POST multipart có tiến độ + huỷ (upload tài liệu).
+  Future<dynamic> upload(
+    String path,
+    FormData data, {
+    ProgressCallback? onSendProgress,
+    CancelToken? cancelToken,
+  }) async => (await dio.post<dynamic>(
+    _path(path),
+    data: data,
+    onSendProgress: onSendProgress,
+    cancelToken: cancelToken,
+  )).data;
 }
 
 Map<String, dynamic> teacherMap(dynamic value) {
@@ -105,6 +118,14 @@ String? _knownCodeText(String? code, AppLocalizations t) => switch (code) {
   'PLATFORM_FEE_EXPIRED' => t.teacherErrorPlatformFeeExpired,
   'CLASS_ARCHIVED' => t.teacherErrorClassArchived,
   'LIVESTREAM_STATE_CONFLICT' => t.teacherErrorLiveStateConflict,
+  'ATTACHMENT_TYPE_NOT_ALLOWED' => t.teacherAttachTypeError,
+  'ATTACHMENT_TOO_LARGE' => t.teacherAttachSizeError,
+  'NOT_COURSE_OWNER' => t.teacherAttachNotOwner,
+  'GRADES_FINALIZED' => t.teacherGradeLockedError,
+  'ARTICLE_BODY_REQUIRED' => t.teacherContentArticleRequired,
+  'ARTICLE_BODY_TOO_LONG' => t.teacherContentArticleMax,
+  'ERR_LIVE_NOT_ENDED' => t.teacherEvalNotEnded,
+  'RATE_LIMITED' => t.teacherErrorRateLimited,
   'ERR_VALIDATION' ||
   'VALIDATION_FAILED' ||
   'ERR_INVALID_REQUEST' => t.teacherErrorValidation,
@@ -195,6 +216,7 @@ String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
     return switch (error.response?.statusCode) {
       400 || 422 => t.teacherErrorValidation,
       401 => t.teacherErrorSessionExpired,
+      413 => t.teacherAttachSizeError,
       403 => t.teacherErrorForbidden,
       404 => t.teacherErrorNotFound,
       409 => t.teacherErrorConflict,

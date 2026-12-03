@@ -447,6 +447,13 @@ class TeacherPreviewApi extends TeacherApi {
   @override
   Future<dynamic> post(String path, {dynamic data}) async => throw _writeError;
   @override
+  Future<dynamic> upload(
+    String path,
+    FormData data, {
+    ProgressCallback? onSendProgress,
+    CancelToken? cancelToken,
+  }) async => throw _writeError;
+  @override
   Future<dynamic> put(String path, {dynamic data}) async => throw _writeError;
   @override
   Future<dynamic> patch(String path, {dynamic data}) async => throw _writeError;

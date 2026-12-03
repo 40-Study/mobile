@@ -6,7 +6,6 @@ import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
 import '../exercise_editor_screen.dart';
 import '../quiz_editor_screen.dart';
-import 'article_preview.dart';
 import 'content_resource_picker.dart';
 
 const teacherContentTypes = [
@@ -25,6 +24,26 @@ String? teacherContentName(AppLocalizations l10n, String? type) =>
       'quiz' => l10n.teacherContentQuiz,
       'exercise' => l10n.teacherContentExercise,
       'livestream' => l10n.teacherContentLivestream,
+      _ => null,
+    };
+
+IconData teacherContentIcon(String? type) => switch (type) {
+  'video' => Icons.play_circle_outline,
+  'article' => Icons.article_outlined,
+  'quiz' => Icons.fact_check_outlined,
+  'exercise' => Icons.code,
+  'livestream' => Icons.sensors,
+  _ => Icons.attach_file,
+};
+
+// Mô tả ngắn từng loại ở sheet "Thêm nội dung"
+String? teacherContentHint(AppLocalizations l10n, String? type) =>
+    switch (type) {
+      'article' => l10n.teacherContentArticleHint,
+      'video' => l10n.teacherContentVideoHint,
+      'quiz' => l10n.teacherContentQuizHint,
+      'exercise' => l10n.teacherContentExerciseHint,
+      'livestream' => l10n.teacherContentLivestreamHint,
       _ => null,
     };
 
@@ -53,9 +72,6 @@ class _TeacherLessonContentEditorState
   late final _title = TextEditingController(
     text: widget.initial?['title']?.toString(),
   );
-  late final _body = TextEditingController(
-    text: widget.initial?['article_body']?.toString(),
-  );
   late final _url = TextEditingController(
     text: widget.initial?['video_upload_id'] == null
         ? (widget.initial?['video_url']?.toString())
@@ -71,12 +87,11 @@ class _TeacherLessonContentEditorState
     text: widget.initial?['${widget.type}_id']?.toString(),
   );
   late bool _mandatory = widget.initial?['is_mandatory'] == true;
-  bool _preview = false;
   final _resourceField = GlobalKey<FormFieldState<String>>();
   String? _resourceTitle;
   @override
   void dispose() {
-    for (final c in [_title, _body, _url, _subtitle, _duration, _resource]) {
+    for (final c in [_title, _url, _subtitle, _duration, _resource]) {
       c.dispose();
     }
     super.dispose();
@@ -121,29 +136,6 @@ class _TeacherLessonContentEditorState
           : l10n.teacherContentEditTitle(typeName),
       fields: [
         courseField(_title, l10n.teacherContentFieldTitle, required: true),
-        if (widget.type == 'article') ...[
-          courseField(
-            _body,
-            l10n.teacherContentFieldArticle,
-            lines: 12,
-            validator: (v) => (v ?? '').trim().isEmpty
-                ? l10n.teacherContentArticleRequired
-                : v!.length > 200000
-                ? l10n.teacherContentArticleMax
-                : null,
-            helper: l10n.teacherContentArticleHelper,
-          ),
-          TextButton.icon(
-            onPressed: () => setState(() => _preview = !_preview),
-            icon: const Icon(Icons.visibility_outlined),
-            label: Text(
-              _preview
-                  ? l10n.teacherContentClosePreview
-                  : l10n.teacherContentPreviewArticle,
-            ),
-          ),
-          if (_preview) TeacherArticlePreview(body: _body.text),
-        ],
         if (widget.type == 'video') ...[
           OutlinedButton.icon(
             onPressed: () => Navigator.push<dynamic>(
@@ -267,7 +259,6 @@ class _TeacherLessonContentEditorState
           'title': _title.text.trim(),
           'is_mandatory': _mandatory,
           if (widget.initial == null) 'display_order': widget.order,
-          if (widget.type == 'article') 'article_body': _body.text,
           if (widget.type == 'video') ...{
             'video_url': _url.text.trim(),
             'duration': int.parse(_duration.text),
