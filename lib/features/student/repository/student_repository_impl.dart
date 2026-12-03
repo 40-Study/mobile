@@ -642,8 +642,9 @@ class StudentRepositoryImpl implements StudentRepository {
       final data = response.data['data'] as Map<String, dynamic>;
       final attemptId = data['attempt_id'] as String? ?? '';
       final list = _extractList(data['questions']);
+      // Backend bỏ time_limit_minutes khi quiz không giới hạn → 0 = không đếm giờ
       final timeLimitMinutes =
-          (data['time_limit_minutes'] as num?)?.toInt() ?? 10;
+          (data['time_limit_minutes'] as num?)?.toInt() ?? 0;
       // Nhớ lượt dở để mở lại bài thì làm tiếp (best effort)
       await _rememberActiveQuiz(
         session.userId,

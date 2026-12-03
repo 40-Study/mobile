@@ -436,6 +436,19 @@ void main() {
         ]);
       });
 
+      test('startQuiz should treat missing time_limit as unlimited', () async {
+        // Backend omitempty time_limit_minutes khi quiz không giới hạn
+        repo = build({
+          '/api/quizzes/quiz-1/start': {
+            'data': {'attempt_id': 'att-1', 'questions': <Object>[]},
+          },
+        });
+
+        final data = (await repo.startQuiz('quiz-1')).valueOrNull!;
+
+        expect(data.timeLimitMinutes, 0);
+      });
+
       test('should forget attempt once it was submitted', () async {
         repo = build({
           '/api/quizzes/quiz-1/start': startRoute,

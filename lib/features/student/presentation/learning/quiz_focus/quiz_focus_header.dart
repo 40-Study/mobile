@@ -42,8 +42,12 @@ class _QuizFocusHeaderState extends State<QuizFocusHeader> {
     super.initState();
     final remaining = widget.duration * 60 - widget.elapsedSeconds;
     _remainingSeconds = remaining < 0 ? 0 : remaining;
+    // Quiz không có time_limit → không đếm ngược, không tự nộp
+    if (_unlimited) return;
     _startTimer();
   }
+
+  bool get _unlimited => widget.duration <= 0;
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -75,12 +79,14 @@ class _QuizFocusHeaderState extends State<QuizFocusHeader> {
     final tt = Theme.of(context).textTheme;
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context)!;
-    final critical = _remainingSeconds <= 30;
-    final warning = _remainingSeconds <= 120;
+    final critical = !_unlimited && _remainingSeconds <= 30;
+    final warning = !_unlimited && _remainingSeconds <= 120;
     final (Color pillFill, Color pillInk) = critical
         ? (cs.errorContainer, cs.onErrorContainer)
         : warning
         ? (tokens.streakContainer, tokens.streak)
+        : _unlimited
+        ? (cs.surfaceContainerHighest, cs.onSurfaceVariant)
         : (cs.surfaceContainerHighest, cs.onSurface);
 
     return Padding(
@@ -126,16 +132,23 @@ class _QuizFocusHeaderState extends State<QuizFocusHeader> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    critical ? Icons.alarm_rounded : Icons.timer_outlined,
+                    critical
+                        ? Icons.alarm_rounded
+                        : _unlimited
+                        ? Icons.all_inclusive_rounded
+                        : Icons.timer_outlined,
                     size: 16,
                     color: pillInk,
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    _formattedTime,
+                    _unlimited ? l10n.quizNoTimeLimit : _formattedTime,
+                    key: const Key('quiz_timer_label'),
                     style: tt.labelLarge?.copyWith(
                       color: pillInk,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: _unlimited
+                          ? FontWeight.w600
+                          : FontWeight.w800,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
