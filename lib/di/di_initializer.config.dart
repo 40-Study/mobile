@@ -215,6 +215,8 @@ import 'package:study/features/student/data/teacher_profile_api_client.dart'
 import 'package:study/features/student/data/wallet/wallet_repository.dart'
     as _i125;
 import 'package:study/features/student/data/wishlist_api_client.dart' as _i625;
+import 'package:study/features/student/repository/session_checkin_repository.dart'
+    as _i91;
 import 'package:study/features/student/repository/student_records_repository.dart'
     as _i970;
 import 'package:study/features/student/repository/student_repository.dart'
@@ -304,6 +306,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i146.AccountRepository>(
       () => _i849.AccountRepositoryImpl(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i91.SessionCheckInRepository>(
+      () => _i91.SessionCheckInRepositoryImpl(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i590.FriendsRealtime>(
       () => friendsModule.provideFriendsRealtime(gh<_i533.RealtimeClient>()),

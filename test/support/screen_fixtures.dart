@@ -8,6 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study/features/student/bloc/session_detail/student_session_cubit.dart';
+import 'package:study/features/student/data/sessions/session_attendance_record.dart';
+import 'package:study/features/student/presentation/schedule/student_session_detail_screen.dart';
+import 'package:study/features/student/repository/session_checkin_repository.dart';
 import 'package:study/features/account/bloc/delete_account/delete_account_cubit.dart';
 import 'package:study/features/account/bloc/privacy/privacy_settings_cubit.dart';
 import 'package:study/features/account/data/models/privacy_settings.dart';
@@ -204,6 +208,21 @@ import 'student_payment_fixtures.dart';
 import 'student_reports_fixtures.dart';
 
 class _AuthRepository extends Mock implements AuthRepository {}
+
+class _FakeSessionCheckIn implements SessionCheckInRepository {
+  @override
+  Future<ApiResult<SessionAttendanceRecord?>> getMyAttendance(
+    String sessionId,
+  ) async => const Result.success(null);
+
+  @override
+  Future<ApiResult<SessionAttendanceRecord>> checkIn(String sessionId) async =>
+      Result.success(SessionAttendanceRecord(sessionId: sessionId));
+
+  @override
+  Future<ApiResult<SessionAttendanceRecord>> checkOut(String sessionId) async =>
+      Result.success(SessionAttendanceRecord(sessionId: sessionId));
+}
 
 class _FakeAccountRepository implements AccountRepository {
   @override
@@ -585,6 +604,19 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const SecurityScreen(),
   const DeleteAccountScreen(),
   const PrivacySettingsScreen(),
+  StudentSessionDetailScreen(
+    item: ScheduleItemModel(
+      id: 'ses-1',
+      sessionId: 'ses-1',
+      title: 'PY-12',
+      type: 'class',
+      startTime: DateTime(2026, 12, 3, 19),
+      endTime: DateTime(2026, 12, 3, 20, 30),
+      instructorName: 'Cô Thu Hà',
+      location: '203',
+    ),
+    clock: () => DateTime(2026, 12, 3, 19, 5),
+  ),
   const ParentShell(),
   const ParentHomeScreen(),
   const ParentLearningScreen(),
@@ -1040,6 +1072,10 @@ Future<void> pumpScreenFixture(
           BlocProvider(create: (_) => ContestCertificateCubit(_contestRepo)),
           BlocProvider(create: (_) => StudentAttendanceCubit(records)..load()),
           BlocProvider(create: (_) => DeleteAccountCubit(authRepository: auth)),
+          BlocProvider(
+            create: (_) =>
+                StudentSessionCubit(_FakeSessionCheckIn(), 'ses-1')..load(),
+          ),
           BlocProvider(
             create: (_) =>
                 PrivacySettingsCubit(_FakeAccountRepository())..load(),
