@@ -300,8 +300,10 @@ String _errorText(Object error) {
 /// BE báo đã có bản ghi điểm danh (người khác vừa lưu).
 bool teacherIsAttendanceConflict(Object error) {
   if (error is! DioException) return false;
+  final code = teacherErrorCode(error);
+  if (code == 'ATTENDANCE_ALREADY_RECORDED') return true;
   // CLASS_ARCHIVED cũng là 409 nhưng không phải conflict ghi đè
-  if (teacherErrorCode(error) == 'CLASS_ARCHIVED') return false;
+  if (code == 'CLASS_ARCHIVED') return false;
   return error.response?.statusCode == 409 ||
       _errorText(error).contains('already recorded');
 }

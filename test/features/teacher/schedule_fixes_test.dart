@@ -343,4 +343,41 @@ void main() {
       expect(find.text('Tôi'), findsNothing);
     });
   });
+
+  group('teacherIsAttendanceConflict', () {
+    DioException http(int status, Map<String, dynamic> body) {
+      final options = RequestOptions(path: '/sessions/s1/attendance');
+      return DioException(
+        requestOptions: options,
+        type: DioExceptionType.badResponse,
+        response: Response<dynamic>(
+          requestOptions: options,
+          statusCode: status,
+          data: body,
+        ),
+      );
+    }
+
+    test('should detect ATTENDANCE_ALREADY_RECORDED by code', () {
+      expect(
+        teacherIsAttendanceConflict(
+          http(409, {
+            'code': 'ATTENDANCE_ALREADY_RECORDED',
+            'message': 'Học viên này đã được điểm danh ở buổi học này.',
+            'student_id': 'u1',
+          }),
+        ),
+        isTrue,
+      );
+    });
+
+    test('should not treat CLASS_ARCHIVED as conflict', () {
+      expect(
+        teacherIsAttendanceConflict(
+          http(409, {'code': 'CLASS_ARCHIVED', 'message': 'Lớp đã lưu trữ.'}),
+        ),
+        isFalse,
+      );
+    });
+  });
 }
