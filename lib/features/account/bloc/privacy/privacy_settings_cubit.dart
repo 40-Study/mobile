@@ -12,6 +12,9 @@ class PrivacySettingsCubit extends Cubit<PrivacySettingsState> {
   PrivacySettings? _confirmed;
   int _version = 0;
 
+  /// Version của lần lưu thành công mới nhất (response về lệch thứ tự)
+  int _confirmedVersion = 0;
+
   Future<void> load() async {
     emit(const PrivacySettingsState());
     final result = await _repository.getPrivacySettings();
@@ -19,6 +22,7 @@ class PrivacySettingsCubit extends Cubit<PrivacySettingsState> {
     result.when(
       success: (settings) {
         _confirmed = settings;
+        _confirmedVersion = _version;
         emit(
           state.copyWith(
             status: PrivacySettingsStatus.success,
@@ -48,7 +52,11 @@ class PrivacySettingsCubit extends Cubit<PrivacySettingsState> {
     if (isClosed) return;
     result.when(
       success: (saved) {
-        _confirmed = saved;
+        // Response cũ về sau không được đè bản xác nhận mới hơn
+        if (version > _confirmedVersion) {
+          _confirmedVersion = version;
+          _confirmed = saved;
+        }
         // Bỏ response cũ khi user đã chọn tiếp
         if (version != _version) return;
         emit(state.copyWith(settings: saved, savedCount: state.savedCount + 1));

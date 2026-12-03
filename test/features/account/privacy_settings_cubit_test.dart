@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/core/error/failures.dart';
@@ -83,5 +85,61 @@ void main() {
       act: (c) => c.load(),
       verify: (c) => expect(c.state.status, PrivacySettingsStatus.failure),
     );
+
+    test('stale success should not override newer confirmed choice', () async {
+      final pending = <Completer<ApiResult<PrivacySettings>>>[];
+      final repo = _QueuedRepo(pending);
+      final cubit = PrivacySettingsCubit(repo);
+      await cubit.load();
+
+      final a = cubit.change(
+        const ProfileVisibilityChange(ProfileVisibility.friends),
+      );
+      final b = cubit.change(
+        const ProfileVisibilityChange(ProfileVisibility.hidden),
+      );
+      // B về trước, A (cũ) về sau
+      pending[1].complete(
+        const Result.success(
+          PrivacySettings(profileVisibility: ProfileVisibility.hidden),
+        ),
+      );
+      await b;
+      pending[0].complete(
+        const Result.success(
+          PrivacySettings(profileVisibility: ProfileVisibility.friends),
+        ),
+      );
+      await a;
+      expect(cubit.state.settings?.profileVisibility, ProfileVisibility.hidden);
+
+      // Lần lưu sau lỗi → trả về B (bản server mới nhất), không phải A
+      final c = cubit.change(
+        const ProfileVisibilityChange(ProfileVisibility.private),
+      );
+      pending[2].complete(const Result.failure(NetworkFailure()));
+      await c;
+      expect(cubit.state.settings?.profileVisibility, ProfileVisibility.hidden);
+      await cubit.close();
+    });
   });
+}
+
+class _QueuedRepo implements AccountRepository {
+  _QueuedRepo(this.pending);
+
+  final List<Completer<ApiResult<PrivacySettings>>> pending;
+
+  @override
+  Future<ApiResult<PrivacySettings>> getPrivacySettings() async =>
+      const Result.success(PrivacySettings());
+
+  @override
+  Future<ApiResult<PrivacySettings>> updatePrivacySettings(
+    PrivacyChange change,
+  ) {
+    final c = Completer<ApiResult<PrivacySettings>>();
+    pending.add(c);
+    return c.future;
+  }
 }
