@@ -6,6 +6,7 @@ import 'package:study/features/parent/data/absence/parent_absence_api_client.dar
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository_impl.dart'
     show mapParentFailure;
+import 'package:study/features/parent/repository/child_schedule_pages.dart';
 
 class ChildAbsenceRepositoryImpl implements ChildAbsenceRepository {
   ChildAbsenceRepositoryImpl(this._api);
@@ -86,11 +87,7 @@ class ChildAbsenceRepositoryImpl implements ChildAbsenceRepository {
     String childId,
   ) async {
     final results = await Future.wait([
-      _load(
-        () => _api.getSchedule(childId),
-        'upcoming_sessions',
-        AbsenceSessionOption.tryParse,
-      ),
+      _loadUpcoming(childId),
       _load(
         () => _api.getTimetable(childId),
         'entries',
@@ -140,6 +137,26 @@ class ChildAbsenceRepositoryImpl implements ChildAbsenceRepository {
       );
     } catch (error) {
       return Result.failure(mapParentFailure(error));
+    }
+  }
+
+  // Mọi buổi sắp tới: lật trang theo upcoming_total (mặc định chỉ 20 buổi)
+  Future<(List<AbsenceSessionOption>?, Failure?)> _loadUpcoming(
+    String childId,
+  ) async {
+    try {
+      final items = await fetchAllChildUpcomingSessions(
+        (page, pageSize) =>
+            _api.getSchedule(childId, page: page, pageSize: pageSize),
+      );
+      return (
+        <AbsenceSessionOption>[
+          for (final item in items) ?AbsenceSessionOption.tryParse(item),
+        ],
+        null,
+      );
+    } catch (error) {
+      return (null, mapParentFailure(error));
     }
   }
 

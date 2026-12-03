@@ -192,6 +192,7 @@ class NotificationTile extends StatelessWidget {
       NotificationType.liveRoomOpened => Icons.videocam_rounded,
       NotificationType.sessionEvaluated ||
       NotificationType.childSessionEvaluated => Icons.insights_rounded,
+      NotificationType.newMessage => Icons.chat_bubble_rounded,
       NotificationType.unknown => Icons.notifications_rounded,
     };
   }
@@ -223,6 +224,7 @@ class NotificationTile extends StatelessWidget {
       NotificationType.friendRequest ||
       NotificationType.friendAccepted ||
       NotificationType.groupAdded ||
+      NotificationType.newMessage ||
       NotificationType.absenceRequestCreated ||
       NotificationType.parentInvitationSent => cs.secondary,
       NotificationType.system ||

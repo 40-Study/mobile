@@ -74,6 +74,14 @@ void main() {
           ),
           role: 'TEACHER',
         ),
+        // reference_id = id buổi (lesson_reminder_service) → chi tiết buổi
+        const NotificationTeacherSessionDestination(_id),
+      );
+      expect(
+        resolveNotificationDestination(
+          _n(NotificationType.lessonReminder, refType: 'teacher_schedule'),
+          role: 'TEACHER',
+        ),
         const NotificationTeacherScheduleDestination(),
       );
       expect(

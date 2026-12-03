@@ -24,6 +24,7 @@ String parentCheckoutFailureText(AppLocalizations l10n, Failure failure) =>
         'COURSE_NOT_FOR_SALE' => l10n.parentBuyErrorNotForSale,
         'ERR_ORDER_IN_PROGRESS' ||
         'IDEMPOTENCY_IN_PROGRESS' => l10n.parentBuyErrorInProgress,
+        'ERR_IDEMPOTENCY_MISMATCH' => l10n.parentBuyErrorIdempotencyMismatch,
         'ERR_PAYMENT_VERIFYING' => l10n.parentBuyErrorVerifying,
         'ERR_NOT_ORDER_PURCHASER' => l10n.parentBuyErrorNotPurchaser,
         'ERR_ORDER_NOT_CANCELLABLE' => l10n.parentBuyErrorNotCancellable,

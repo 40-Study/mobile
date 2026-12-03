@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:retrofit/retrofit.dart';
 import 'package:study/config/preview_flags.dart';
 import 'package:study/core/logger/app_logger.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
+import 'package:study/features/parent/repository/child_schedule_pages.dart';
+import 'package:study/features/parent/repository/parent_child_forbidden.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 
 class ParentHomeRepositoryImpl implements ParentHomeRepository {
@@ -228,7 +231,33 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
       );
       return list.whereType<ParentAnalyticsData>().toList();
     }
-    final results = await Future.wait(children.map(_fetchAnalytics));
+    return _fetchAllAnalytics(children);
+  }
+
+  // "Tất cả các con": con bị 403 (phụ huynh bị tắt quyền xem) bị bỏ qua;
+  // chỉ báo lỗi khi mọi con đều 403, lỗi khác vẫn báo lỗi cả mục
+  Future<List<ParentAnalyticsData>> _fetchAllAnalytics(
+    List<FamilyScopeChild> children,
+  ) async {
+    (Object, StackTrace)? firstError;
+    var failures = 0;
+    final results = await Future.wait(
+      children.map((c) async {
+        try {
+          return await _fetchAnalytics(c);
+        } catch (e, st) {
+          if (!isParentChildForbidden(e)) rethrow;
+          AppLogger.w('ParentHome: analytics hidden for ${c.id}', e);
+          firstError ??= (e, st);
+          failures++;
+          return null;
+        }
+      }),
+    );
+    final error = firstError;
+    if (error != null && failures == children.length) {
+      Error.throwWithStackTrace(error.$1, error.$2);
+    }
     return results.whereType<ParentAnalyticsData>().toList();
   }
 
@@ -321,18 +350,36 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     final api = _api;
     if (childId == null || api == null) return [];
     try {
-      final response = await api
-          .getSchedule(childId)
-          .timeout(const Duration(seconds: 10));
-      final data = _extractData(response.data);
-      final list = _extractList(
-        data,
-        keys: ['upcoming_sessions', 'schedules', 'items'],
-      );
       final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final sunday = DateTime(
+        today.year,
+        today.month,
+        today.day + 7 - today.weekday,
+      );
+      Future<HttpResponse<dynamic>> page(int p, int size, {DateTime? to}) => api
+          .getSchedule(
+            childId,
+            from: childScheduleDate(today),
+            to: to == null ? null : childScheduleDate(to),
+            page: p,
+            pageSize: size,
+          )
+          .timeout(const Duration(seconds: 10));
+      // Dải tuần: mọi buổi còn lại của tuần này (lật trang, không cắt ở 20)
+      var list = await fetchAllChildUpcomingSessions(
+        (p, size) => page(p, size, to: sunday),
+      );
+      // Tuần này hết buổi → lấy 1 buổi gần nhất cho "Buổi tiếp theo"
+      if (list.isEmpty) {
+        list = await fetchAllChildUpcomingSessions(
+          page,
+          pageSize: 1,
+          maxPages: 1,
+        );
+      }
       // Bỏ buổi đã kết thúc, sắp theo thời điểm thật
       return list
-          .whereType<Map<String, dynamic>>()
           .map((e) => _mapSchedule(e, childId: childId, childName: childName))
           .whereType<ParentScheduleItem>()
           .where((s) => s.statusAt(now) != ParentSessionStatus.completed)

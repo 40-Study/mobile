@@ -28,9 +28,16 @@ abstract class ParentHomeApiClient {
     @Query('page_size') int pageSize = 50,
   });
 
-  /// Lịch học của 1 con.
+  /// Lịch học của 1 con. `from`/`to` dạng yyyy-MM-dd (giờ VN, null = không
+  /// giới hạn); `upcoming_sessions` phân trang, page_size tối đa 100.
   @GET('/api/parent/children/{childId}/schedule')
-  Future<HttpResponse<dynamic>> getSchedule(@Path('childId') String childId);
+  Future<HttpResponse<dynamic>> getSchedule(
+    @Path('childId') String childId, {
+    @Query('from') String? from,
+    @Query('to') String? to,
+    @Query('page') int? page,
+    @Query('page_size') int? pageSize,
+  });
 
   /// Bài tập của 1 con (phân trang, page_size <= 50; stats tính trên toàn bộ).
   /// `status` lọc server-side; `total` là tổng sau lọc.
