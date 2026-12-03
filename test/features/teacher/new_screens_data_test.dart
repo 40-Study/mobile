@@ -246,7 +246,7 @@ void main() {
 
     test('should post url and part to recordings/external', () async {
       final api = _Api({
-        'POST /livestream/s1/recordings/external': (_) => {'data': {}},
+        'POST /livestream/s1/recordings/external': (_) => {'data': <String, dynamic>{}},
       });
       await teacherAddExternalRecording(
         api,
