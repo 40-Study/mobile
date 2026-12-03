@@ -8,6 +8,7 @@ import 'package:study/features/student/bloc/streak/streak_cubit.dart';
 import 'package:study/features/student/data/streak/streak_repository.dart';
 import 'package:study/features/student/data/wallet/wallet_repository.dart';
 import 'package:study/features/student/presentation/evaluations/widgets/session_evaluation_body.dart';
+import 'package:study/features/student/presentation/wallet/coins/open_coins.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -196,13 +197,23 @@ class _Content extends StatelessWidget {
               ),
             ),
           ),
-        if (state.notEnoughCoins)
+        if (state.notEnoughCoins) ...[
           AppButton(
             label: l10n.studentCoinsInsufficient,
             variant: AppButtonVariant.secondary,
             onPressed: null,
-          )
-        else
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            key: const Key('streak_buy_coins'),
+            label: l10n.studentCoinBuyTitle,
+            icon: Icons.add_rounded,
+            onPressed: () {
+              final navigator = Navigator.of(context)..pop();
+              openCoinPurchase(navigator.context);
+            },
+          ),
+        ] else
           AppButton(
             label: l10n.studentStreakBuy(price),
             icon: Icons.ac_unit_rounded,

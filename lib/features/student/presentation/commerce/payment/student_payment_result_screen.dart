@@ -6,6 +6,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
+import '../cart/cart_screen.dart';
 import '../orders/student_order_detail_screen.dart';
 import 'open_student_payment.dart';
 import 'student_payment_qr_screen.dart';
@@ -45,6 +46,12 @@ class StudentPaymentResultScreen extends StatelessWidget {
   final StudentPaymentRepository? repository;
 
   bool get _isCoins => coins != null;
+
+  // Đơn huỷ: khoá vẫn có thể còn trong giỏ, mở giỏ để mua lại.
+  void _openCart(BuildContext context) {
+    final navigator = Navigator.of(context)..popUntil((route) => route.isFirst);
+    openStudentCart(navigator.context);
+  }
 
   void _home(BuildContext context) =>
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -169,6 +176,14 @@ class StudentPaymentResultScreen extends StatelessWidget {
             key: const Key('student_payment_result_new_code'),
             label: l10n.studentPayResultNewCode,
             onPressed: () => _newCode(context),
+          ),
+          viewOrder,
+        ],
+        StudentPaymentResultOutcome.cancelled => [
+          AppButton(
+            key: const Key('student_payment_result_cart'),
+            label: l10n.studentCartView,
+            onPressed: () => _openCart(context),
           ),
           viewOrder,
         ],
