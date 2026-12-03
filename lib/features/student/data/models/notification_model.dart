@@ -60,6 +60,11 @@ enum NotificationType {
   // Phòng live của buổi học đã tự mở (ref livestream = id phiên live)
   @JsonValue('live_room_opened')
   liveRoomOpened,
+  // AI đánh giá buổi học: gửi học sinh / phụ huynh (ref session_evaluation)
+  @JsonValue('session_evaluated')
+  sessionEvaluated,
+  @JsonValue('child_session_evaluated')
+  childSessionEvaluated,
   unknown, // Fallback cho type mới từ backend
 }
 

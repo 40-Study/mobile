@@ -250,25 +250,33 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     AppSpacing.vGap8,
                     // OAuth divider
-                    Row(
-                      children: [
-                        Expanded(child: Divider(color: cs.outlineVariant)),
-                        Flexible(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
+                    LayoutBuilder(
+                      builder: (context, box) => Row(
+                        children: [
+                          Expanded(child: Divider(color: cs.outlineVariant)),
+                          // Text rộng theo nội dung, cap 70% để chữ lớn wrap thay vì overflow
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: box.maxWidth * 0.7,
                             ),
-                            child: Text(
-                              l10n.orContinueWith,
-                              textAlign: TextAlign.center,
-                              style: tt.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                              ),
+                              child: Text(
+                                l10n.orContinueWith,
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: tt.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Expanded(child: Divider(color: cs.outlineVariant)),
-                      ],
+                          Expanded(child: Divider(color: cs.outlineVariant)),
+                        ],
+                      ),
                     ),
                     AppSpacing.vGap4,
                     // OAuth buttons

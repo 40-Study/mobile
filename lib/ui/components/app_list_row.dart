@@ -195,17 +195,29 @@ class AppSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-          ),
-          // Flexible để action không tràn ở màn hẹp + chữ lớn
-          if (actionLabel != null && onAction != null)
-            Flexible(
-              child: TextButton(onPressed: onAction, child: Text(actionLabel!)),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            Expanded(
+              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
             ),
-        ],
+            // Không Flexible: chia đôi Row đẩy action ra giữa
+            if (actionLabel != null && onAction != null)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.45,
+                ),
+                child: TextButton(
+                  onPressed: onAction,
+                  child: Text(
+                    actionLabel!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -94,13 +94,40 @@ teacherLoadGradebook(TeacherApi api, String classId) async {
     teacherAllPages(api, '/classes/$classId/students', 'students'),
   ).wait;
   final book = teacherPayload(raw);
-  return (
-    columns: teacherList(book['columns']),
-    students: teacherMergeGradebookStudents(
-      roster,
-      teacherList(book['students']),
-    ),
+  final students = teacherMergeGradebookStudents(
+    roster,
+    teacherList(book['students']),
   );
+  return (
+    columns: teacherWithOrphanColumns(teacherList(book['columns']), students),
+    students: students,
+  );
+}
+
+/// Điểm không khớp cột nào (vd nhập trước khi có grade_columns) → dựng cột ảo
+/// theo title + grade_type để GV vẫn thấy/sửa được. Cột ảo không có id BE.
+List<Map<String, dynamic>> teacherWithOrphanColumns(
+  List<Map<String, dynamic>> columns,
+  List<Map<String, dynamic>> students,
+) {
+  final result = [...columns];
+  final seen = {for (final c in columns) '${c['grade_type']}|${c['name']}'};
+  for (final s in students) {
+    for (final g in teacherList(s['grades'])) {
+      final title = '${g['title'] ?? ''}';
+      final key = '${g['grade_type']}|$title';
+      if (title.isEmpty || !seen.add(key)) continue;
+      result.add({
+        'id': 'orphan:$key',
+        'name': title,
+        'grade_type': g['grade_type'],
+        'max_score': g['max_score'] ?? 10,
+        'weight': g['weight'] ?? 1,
+        'orphan': true,
+      });
+    }
+  }
+  return result;
 }
 
 /// Số học sinh có ít nhất một điểm.

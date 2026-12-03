@@ -47,11 +47,12 @@ class LeaderboardScreen extends StatelessWidget {
               state.status == LeaderboardStatus.initial;
           final showPodium =
               !loading && state.failure == null && state.entries.isNotEmpty;
+          // Bục chỉ dành cho người có điểm; 0 điểm xuống danh sách
           final podium = showPodium
-              ? state.entries.take(3).toList()
+              ? state.entries.take(3).where((e) => e.points > 0).toList()
               : const <LeaderboardEntry>[];
           final rest = showPodium
-              ? state.entries.skip(3).toList()
+              ? state.entries.skip(podium.length).toList()
               : const <LeaderboardEntry>[];
           final top = state.entries.isEmpty ? 1 : state.entries.first.points;
           final showMyBar =

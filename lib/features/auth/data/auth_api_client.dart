@@ -190,6 +190,6 @@ abstract class AuthApiClient {
   @GET('/api/me/organizations')
   Future<HttpResponse<dynamic>> getMyOrganizations({
     @Query('page') int page = 1,
-    @Query('page_size') int pageSize = 10,
+    @Query('pageSize') int pageSize = 10,
   });
 }

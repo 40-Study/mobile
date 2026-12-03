@@ -55,8 +55,12 @@ class ParentFlatSection extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Không Flexible: chia flex đẩy link ra giữa
                 if (actionLabel != null && onAction != null)
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+                    ),
                     child: TextButton(
                       key: actionKey,
                       onPressed: onAction,

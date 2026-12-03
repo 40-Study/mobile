@@ -29,4 +29,15 @@ void main() {
       expect(status.tone, OrderTone.warning);
     });
   });
+
+  group('ParentOrderStatus', () {
+    test('should parse backend failed status with its own label', () {
+      final status = ParentOrderStatus.parse('failed');
+      expect(status, ParentOrderStatus.failed);
+      expect(
+        orderStatusLabel(AppLocalizationsVi(), status),
+        'Không thành công',
+      );
+    });
+  });
 }

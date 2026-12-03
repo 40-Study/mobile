@@ -13,13 +13,14 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Nhãn + tone trạng thái buổi live (scheduled/live/ended, quá giờ).
+/// Nhãn + tone trạng thái buổi live (scheduled/live/ended/cancelled, quá giờ).
 (String, TeacherTone) teacherLiveStatus(
   AppLocalizations l10n,
   Map<String, dynamic> item,
 ) => switch (item['status']) {
   'live' => (l10n.teacherLiveOnAir, TeacherTone.success),
   'ended' => (l10n.teacherLiveStatusEnded, TeacherTone.neutral),
+  'cancelled' => (l10n.teacherStatusCancelled, TeacherTone.danger),
   'scheduled' when item['is_overdue'] == true => (
     l10n.teacherLiveStatusOverdue,
     TeacherTone.warning,
@@ -117,6 +118,30 @@ Future<bool> teacherStartLive(
   }
 }
 
+DateTime? _liveAt(Map<String, dynamic> e) =>
+    DateTime.tryParse('${e['started_at'] ?? e['scheduled_at'] ?? ''}');
+
+/// Đang phát lên đầu, sắp tới gần nhất trước, đã xong/huỷ mới nhất trước.
+List<Map<String, dynamic>> teacherSortLiveSessions(
+  List<Map<String, dynamic>> items,
+) {
+  int group(Map<String, dynamic> e) => switch (e['status']) {
+    'live' => 0,
+    'scheduled' => 1,
+    _ => 2,
+  };
+  final far = DateTime.utc(9999);
+  final epoch = DateTime.utc(1970);
+  return [...items]..sort((a, b) {
+    final g = group(a).compareTo(group(b));
+    if (g != 0) return g;
+    if (group(a) == 1) {
+      return (_liveAt(a) ?? far).compareTo(_liveAt(b) ?? far);
+    }
+    return (_liveAt(b) ?? epoch).compareTo(_liveAt(a) ?? epoch);
+  });
+}
+
 /// Buổi live của lớp: mỗi buổi một dòng; sắp tới có "Bắt đầu", đã xong có
 /// "Bản ghi".
 class TeacherLiveSessionsScreen extends StatefulWidget {
@@ -130,7 +155,7 @@ class TeacherLiveSessionsScreen extends StatefulWidget {
 
 class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
   late final api = widget.api ?? TeacherApi();
-  int revision = 0, page = 1;
+  int revision = 0;
   bool busy = false;
   String? className;
   Set<String> classIds = {};
@@ -339,22 +364,19 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
           ),
         ],
       ),
-      body: TeacherAsyncView<dynamic>(
+      body: TeacherAsyncView<List<Map<String, dynamic>>>(
         refreshToken: revision,
         loading: const TeacherListPlaceholder(),
-        // Lọc lớp ở server (class_id) để phân trang đúng
-        load: () => api.get(
-          '/livestream',
-          query: {
-            'page': page,
-            'page_size': 20,
-            if (widget.classId != null) 'class_id': widget.classId,
-          },
+        // BE sort theo created_at → tải hết rồi tự sắp theo giờ buổi
+        load: () async => teacherSortLiveSessions(
+          await teacherAllPages(
+            api,
+            '/livestream',
+            'data',
+            query: {if (widget.classId != null) 'class_id': widget.classId},
+          ),
         ),
-        builder: (context, raw) {
-          final items = teacherList(raw);
-          final total =
-              (teacherMap(raw)['total'] as num?)?.toInt() ?? items.length;
+        builder: (context, items) {
           // Lấy tên lớp từ dòng đầu để làm tiêu đề "Live · <lớp>"
           final name = widget.classId == null || items.isEmpty
               ? null
@@ -388,31 +410,6 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                       0,
                     ),
                     children: [for (final e in items) _row(context, e)],
-                  ),
-                if (total > 20)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: page > 1
-                            ? () => setState(() {
-                                page--;
-                                revision++;
-                              })
-                            : null,
-                        child: Text(l10n.teacherPrevious),
-                      ),
-                      Text(l10n.teacherPage('$page')),
-                      TextButton(
-                        onPressed: page * 20 < total
-                            ? () => setState(() {
-                                page++;
-                                revision++;
-                              })
-                            : null,
-                        child: Text(l10n.teacherNext),
-                      ),
-                    ],
                   ),
               ],
             ),

@@ -228,7 +228,9 @@ NotificationDestination? _parentDestination(NotificationModel n) {
       return childId == null
           ? null
           : NotificationParentAttendanceDestination(childId);
-    case NotificationType.childAchievement:
+    // Chưa có màn đánh giá AI → mở tiến độ của con
+    case NotificationType.childAchievement ||
+        NotificationType.childSessionEvaluated:
       return childId == null
           ? null
           : NotificationParentProgressDestination(childId);

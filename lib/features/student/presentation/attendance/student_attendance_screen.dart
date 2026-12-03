@@ -152,9 +152,10 @@ class _ClassSummaryRow extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     int count(StudentAttendanceStatus s) =>
         items.where((e) => e.status == s).length;
+    // Muộn tính có mặt, có phép thì không (khớp BE)
     final attended =
         count(StudentAttendanceStatus.present) +
-        count(StudentAttendanceStatus.excused);
+        count(StudentAttendanceStatus.late);
     final deviations = [
       for (final s in const [
         StudentAttendanceStatus.absent,

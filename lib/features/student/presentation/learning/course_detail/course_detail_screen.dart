@@ -116,6 +116,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             courseId: courseId,
             currentIndex: index >= 0 ? index : 0,
             totalLessons: allLessons.length,
+            previousTitle: index > 0 ? allLessons[index - 1].title : null,
             sectionNumber: sectionNumber,
             returnCertificateRequest: true,
             lessonInSection: lessonInSection,

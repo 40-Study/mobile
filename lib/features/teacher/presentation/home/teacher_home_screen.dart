@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -67,6 +68,14 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
     if (mounted) _reload();
   }
 
+  Future<void> _live(String id) async {
+    await teacherPush<Object?>(
+      context,
+      TeacherLiveSessionScreen(api: widget.api, sessionId: id),
+    );
+    if (mounted) _reload();
+  }
+
   Future<void> _absence() async {
     await teacherPush<void>(
       context,
@@ -94,7 +103,24 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
           )
           .toList();
     } catch (_) {}
-    return _HomeData(sessions, pending);
+    // Live đang phát có thể không thuộc lịch hôm nay (phòng mở tay) → lấy riêng
+    List<Map<String, dynamic>> lives = const [];
+    try {
+      final scope = {for (final c in classes) c.id};
+      lives =
+          (await teacherAllPages(
+            widget.api,
+            '/livestream',
+            'data',
+            query: {'status': 'live'},
+          )).where((e) {
+            final classId = e['class_id']?.toString();
+            return classId == null || classId.isEmpty
+                ? widget.organizationId == null
+                : scope.contains(classId);
+          }).toList();
+    } catch (_) {}
+    return _HomeData(sessions, pending, lives);
   }
 
   @override
@@ -110,7 +136,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
         load: () => _load(today),
         builder: (context, data) {
           final sessions = data.sessions;
-          if (sessions.isEmpty && data.pending.isEmpty) {
+          if (sessions.isEmpty && data.pending.isEmpty && data.lives.isEmpty) {
             return ListView(
               children: [
                 const SizedBox(height: AppSpacing.xxl),
@@ -190,6 +216,27 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
           return ListView(
             padding: const EdgeInsets.only(bottom: AppSpacing.xl),
             children: [
+              if (data.lives.isNotEmpty)
+                TeacherSection(
+                  title: l10n.teacherLiveOnAir,
+                  children: [
+                    for (final e in data.lives)
+                      AppListRow(
+                        key: Key('teacher_home_live_${e['id']}'),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
+                        leading: Icon(
+                          Icons.videocam_rounded,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        title: '${e['title'] ?? ''}',
+                        subtitle: e['class_name'] as String?,
+                        showChevron: true,
+                        onTap: () => _live('${e['id']}'),
+                      ),
+                  ],
+                ),
               if (todo.isNotEmpty)
                 TeacherSection(title: l10n.teacherHomeTodo, children: todo),
               if (next != null)
@@ -254,9 +301,10 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
 }
 
 class _HomeData {
-  const _HomeData(this.sessions, this.pending);
+  const _HomeData(this.sessions, this.pending, this.lives);
   final List<TeacherOccurrence> sessions;
   final List<TeacherAbsenceRequest> pending;
+  final List<Map<String, dynamic>> lives;
 }
 
 /// Giờ bắt đầu đậm + giờ kết thúc nhỏ bên dưới.

@@ -50,19 +50,36 @@ Future<List<TeacherClassData>> teacherAssignedClasses(TeacherApi api) async {
 Future<List<Map<String, dynamic>>> teacherAllPages(
   TeacherApi api,
   String path,
-  String key,
-) async {
+  String key, {
+  int pageSize = 100,
+  Map<String, dynamic>? query,
+}) async {
   final result = <Map<String, dynamic>>[];
-  for (var page = 1; ; page++) {
+  final seen = <String>{};
+  for (var page = 1; page <= 500; page++) {
     final payload = teacherPayload(
-      await api.get(path, query: {'page': page, 'page_size': 100}),
+      await api.get(
+        path,
+        query: {...?query, 'page': page, 'page_size': pageSize},
+      ),
     );
-    final rows = teacherList(payload, keys: [key]);
-    result.addAll(rows.map(teacherMap));
+    final rows = teacherList(payload, keys: [key]).map(teacherMap).toList();
+    // BE có thể ép page_size nhỏ hơn → dùng size thật để biết trang cuối
+    final served = payload['page_size'] ?? payload['limit'];
+    final size = served is num && served > 0 ? served.toInt() : pageSize;
+    var added = 0;
+    for (final row in rows) {
+      final id = row['id']?.toString();
+      if (id != null && id.isNotEmpty && !seen.add(id)) continue;
+      result.add(row);
+      added++;
+    }
     final total = payload['total'];
+    // Trang không thêm gì mới = BE bỏ qua page → dừng tránh loop
     if (rows.isEmpty ||
+        added == 0 ||
         (total is num && result.length >= total) ||
-        (total == null && rows.length < 100)) {
+        (total is! num && rows.length < size)) {
       break;
     }
   }

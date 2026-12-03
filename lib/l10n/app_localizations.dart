@@ -21020,7 +21020,7 @@ abstract class AppLocalizations {
   /// Parent schedule hero stat: number of sessions this week
   ///
   /// In en, this message translates to:
-  /// **'Sessions this week'**
+  /// **'Sessions left this week'**
   String get parentScheduleStatWeekSessions;
 
   /// Parent schedule/attendance stat: absences without approved leave
@@ -22520,7 +22520,7 @@ abstract class AppLocalizations {
   /// No description provided for @teacherGradeIncomplete.
   ///
   /// In en, this message translates to:
-  /// **'columns not entered'**
+  /// **'columns incomplete'**
   String get teacherGradeIncomplete;
 
   /// No description provided for @teacherGradeByColumn.

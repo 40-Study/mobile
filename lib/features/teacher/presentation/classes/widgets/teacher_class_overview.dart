@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
@@ -62,9 +63,8 @@ class _TeacherClassOverviewState extends State<TeacherClassOverview>
       _safe(() => teacherAllPages(api, '/classes/$_id/sessions', 'data')),
       _safe(() => teacherAllPages(api, '/classes/$_id/teachers', 'teachers')),
       _safe(() => toolPages(api, '/classes/$_id/assignments')),
-      _safe(
-        () async => teacherList(await api.get('/classes/$_id/grade-columns')),
-      ),
+      // Đếm cả cột ảo (điểm chưa gắn cột) cho khớp màn Sổ điểm
+      _safe(() async => (await teacherLoadGradebook(api, _id)).columns),
       _safe(() => teacherAbsenceRequests(api, status: 'pending', classId: _id)),
     ).wait;
     o.sessions = sessions;

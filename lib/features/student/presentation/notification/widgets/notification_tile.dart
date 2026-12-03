@@ -190,6 +190,8 @@ class NotificationTile extends StatelessWidget {
       NotificationType.childLate => Icons.schedule_rounded,
       NotificationType.childAchievement => Icons.emoji_events_rounded,
       NotificationType.liveRoomOpened => Icons.videocam_rounded,
+      NotificationType.sessionEvaluated ||
+      NotificationType.childSessionEvaluated => Icons.insights_rounded,
       NotificationType.unknown => Icons.notifications_rounded,
     };
   }
@@ -198,6 +200,8 @@ class NotificationTile extends StatelessWidget {
     return switch (type) {
       NotificationType.courseUpdate ||
       NotificationType.newLesson ||
+      NotificationType.sessionEvaluated ||
+      NotificationType.childSessionEvaluated ||
       NotificationType.liveRoomOpened => cs.primary,
       NotificationType.quizReminder => cs.tertiary,
       NotificationType.lessonReminder ||

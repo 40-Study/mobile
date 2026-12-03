@@ -20,6 +20,30 @@ class RoleUtils {
     return roleName;
   }
 
+  /// Nhãn profile: BE hay trả display_name = mã thô ("ORG_TEACHER - Org") →
+  /// dịch role + tên tổ chức; display_name do người đặt thì giữ nguyên.
+  static String roleLabel(
+    BuildContext context, {
+    required String roleName,
+    String? displayName,
+    String? organizationName,
+  }) {
+    final display = displayName?.trim() ?? '';
+    final code = roleName.trim().toUpperCase();
+    final isRaw = display.isEmpty || display.toUpperCase().startsWith(code);
+    if (!isRaw) return display;
+    final label = labelOf(context, roleName);
+    var org = organizationName?.trim() ?? '';
+    // Thiếu organization_name thì lấy phần sau "CODE - "
+    if (org.isEmpty && display.length > code.length) {
+      org = display
+          .substring(code.length)
+          .replaceFirst(RegExp(r'^\s*[-·:]\s*'), '')
+          .trim();
+    }
+    return org.isEmpty ? label : '$label · $org';
+  }
+
   /// Description theo l10n; role lạ trả chuỗi rỗng.
   static String descriptionOf(BuildContext context, String roleName) {
     final l10n = AppLocalizations.of(context)!;

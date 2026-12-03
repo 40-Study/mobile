@@ -10,7 +10,10 @@ class LessonBottomBar extends StatelessWidget {
     required this.totalLessons,
     required this.onPrevious,
     required this.onNext,
+    this.previousTitle,
   });
+
+  final String? previousTitle;
 
   final int currentIndex;
   final int totalLessons;
@@ -68,9 +71,11 @@ class LessonBottomBar extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              hasPrev
-                                  ? l10n.studentLessonPreviousLesson
-                                  : l10n.studentLessonCourseStart,
+                              !hasPrev
+                                  ? l10n.studentLessonCourseStart
+                                  : (previousTitle?.trim().isNotEmpty ?? false)
+                                  ? previousTitle!.trim()
+                                  : l10n.studentLessonPreviousLesson,
                               style: tt.labelLarge?.copyWith(color: prevInk),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

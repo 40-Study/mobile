@@ -14,9 +14,7 @@ num _num(dynamic v) => num.tryParse('${v ?? ''}') ?? 0;
 Future<List<TeacherStatsOption>> teacherStatsLiveSessions(
   TeacherApi api,
 ) async {
-  final rows = teacherList(
-    await api.get('/livestream', query: {'page': 1, 'page_size': 50}),
-  );
+  final rows = await teacherAllPages(api, '/livestream', 'data');
   return [
     for (final r in rows)
       if ('${r['id'] ?? ''}'.isNotEmpty)
@@ -63,9 +61,8 @@ Future<TeacherLiveStats> teacherLiveStats(TeacherApi api, String id) async {
 
 /// Bài kiểm tra GV tạo — GET /me/quizzes.
 Future<List<TeacherStatsOption>> teacherStatsQuizzes(TeacherApi api) async {
-  final rows = teacherList(
-    await api.get('/me/quizzes', query: {'page': 1, 'page_size': 50}),
-  );
+  // BE /me/quizzes chỉ nhận page_size ≤ 50
+  final rows = await teacherAllPages(api, '/me/quizzes', 'data', pageSize: 50);
   return [
     for (final r in rows)
       if ('${r['id'] ?? ''}'.isNotEmpty)
@@ -100,10 +97,14 @@ class TeacherQuizStats {
     required this.averageScore,
     required this.passRate,
     required this.questions,
+    this.maxScore,
   });
   final String title;
   final int totalAttempts;
   final num averageScore;
+
+  /// Tổng điểm bài (lấy từ lượt làm); null khi không có.
+  final num? maxScore;
 
   /// 0..100 (BE trả phần trăm).
   final num passRate;
@@ -123,7 +124,20 @@ Future<TeacherQuizStats> teacherQuizStats(TeacherApi api, String id) async {
   ]);
   final s = teacherPayload(r[0]);
   final items = teacherList(r[1], keys: const ['items']);
+  // average_score là điểm thô → cần tổng điểm để hiện "x/y"; lỗi thì bỏ qua
+  num? maxScore;
+  try {
+    final attempts = teacherList(
+      await api.get('/quizzes/$id/results'),
+      keys: const ['attempts'],
+    );
+    final total = attempts
+        .map((a) => num.tryParse('${a['total_points'] ?? ''}'))
+        .firstWhere((v) => v != null && v > 0, orElse: () => null);
+    maxScore = total;
+  } catch (_) {}
   return TeacherQuizStats(
+    maxScore: maxScore,
     title: '${s['title'] ?? ''}',
     totalAttempts: _num(s['total_attempts']).toInt(),
     averageScore: _num(s['average_score']),

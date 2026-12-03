@@ -34,6 +34,40 @@ Future<void> _pump(
 
 void main() {
   group('StudentAttendanceScreen', () {
+    testWidgets('class summary should count late as attended, not excused', (
+      tester,
+    ) async {
+      final repository = _Repository();
+      StudentAttendance row(String id, StudentAttendanceStatus s) =>
+          StudentAttendance(
+            id: id,
+            sessionId: id,
+            className: 'Math',
+            sessionTitle: 'S$id',
+            status: s,
+          );
+      when(() => repository.getMyAttendances(page: 1)).thenAnswer(
+        (_) async => Result.success(
+          StudentAttendancePage(
+            items: [
+              row('1', StudentAttendanceStatus.present),
+              row('2', StudentAttendanceStatus.late),
+              row('3', StudentAttendanceStatus.excused),
+              row('4', StudentAttendanceStatus.absent),
+            ],
+            page: 1,
+            pageSize: 20,
+            total: 4,
+          ),
+        ),
+      );
+      final cubit = StudentAttendanceCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.load();
+      await _pump(tester, repository, cubit, 'vi');
+      await tester.pumpAndSettle();
+      expect(find.text('2/4'), findsOneWidget);
+    });
     for (final locale in ['vi', 'en']) {
       testWidgets('should render $locale empty state and refresh', (
         tester,

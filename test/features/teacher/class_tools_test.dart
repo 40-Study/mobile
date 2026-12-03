@@ -11,10 +11,28 @@ class _Api extends TeacherApi {
     required this.assign,
     this.archived = false,
     this.assignedTeacher = false,
+    this.orphanGrades = false,
   }) : super(dio: Dio());
-  final bool assign, archived, assignedTeacher;
+  final bool assign, archived, assignedTeacher, orphanGrades;
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
+    // Điểm có title nhưng BE không trả cột nào
+    if (orphanGrades && path == '/classes/class/grades') {
+      return {
+        'data': {
+          'columns': <dynamic>[],
+          'students': [
+            {
+              'student_id': 's1',
+              'grades': [
+                {'title': 'Giữa kỳ', 'grade_type': 'midterm', 'score': 8},
+                {'title': 'Bài 1', 'grade_type': 'assignment', 'score': 7},
+              ],
+            },
+          ],
+        },
+      };
+    }
     if (path == '/classes/class')
       return {
         'data': {
@@ -65,6 +83,15 @@ Future<void> _openTab(WidgetTester tester, String label) async {
 }
 
 void main() {
+  group('TeacherClassOverview', () {
+    testWidgets('gradebook count should include orphan grade columns', (
+      tester,
+    ) async {
+      await _pumpClass(tester, _Api(assign: false, orphanGrades: true));
+      expect(find.text('2 cột'), findsOneWidget);
+    });
+  });
+
   group('TeacherClassScreen permissions', () {
     testWidgets('class manage should not imply permission to assign teachers', (
       tester,

@@ -53,6 +53,7 @@ String orderStatusLabel(AppLocalizations l10n, ParentOrderStatus status) =>
       ParentOrderStatus.pending => l10n.parentP4StatusPending,
       ParentOrderStatus.processing => l10n.parentP4StatusProcessing,
       ParentOrderStatus.completed => l10n.parentP4StatusCompleted,
+      ParentOrderStatus.failed => l10n.parentP4StateFailed,
       ParentOrderStatus.cancelled => l10n.parentP4StatusCancelled,
       ParentOrderStatus.refunded => l10n.parentP4StatusRefunded,
       ParentOrderStatus.expired => l10n.parentP4StatusExpired,

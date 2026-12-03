@@ -35,7 +35,12 @@ class RoleOptionTile extends StatelessWidget {
         ? cs.primaryContainer
         : tokens.roleContainer(appRole, cs);
 
-    final label = role.displayName ?? RoleUtils.labelOf(context, role.name);
+    final label = RoleUtils.roleLabel(
+      context,
+      roleName: role.name,
+      displayName: role.displayName,
+      organizationName: role.organizationName,
+    );
     final description = role.description?.isNotEmpty == true
         ? role.description!
         : RoleUtils.descriptionOf(context, role.name);

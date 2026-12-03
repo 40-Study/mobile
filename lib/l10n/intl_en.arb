@@ -14335,7 +14335,7 @@
       }
     }
   },
-  "parentScheduleStatWeekSessions": "Sessions this week",
+  "parentScheduleStatWeekSessions": "Sessions left this week",
   "@parentScheduleStatWeekSessions": {
     "description": "Parent schedule hero stat: number of sessions this week"
   },
@@ -14729,7 +14729,7 @@
   "teacherClassAttNoAttention": "Everyone is above 90%",
   "teacherGradebookShort": "Gradebook",
   "teacherGradeClassAvg": "class avg",
-  "teacherGradeIncomplete": "columns not entered",
+  "teacherGradeIncomplete": "columns incomplete",
   "teacherGradeByColumn": "By column",
   "teacherGradeByStudent": "By student",
   "teacherGradeColumnSub": "{type} · weight {weight}",

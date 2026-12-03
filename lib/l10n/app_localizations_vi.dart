@@ -918,23 +918,23 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get loginWithThisProfile => 'Đăng nhập với profile này';
+  String get loginWithThisProfile => 'Đăng nhập với hồ sơ này';
 
   @override
-  String get swipeToChangeProfile => 'Lướt để đổi profile';
+  String get swipeToChangeProfile => 'Lướt để đổi hồ sơ';
 
   @override
-  String get organizationProfile => 'Profile tổ chức';
+  String get organizationProfile => 'Hồ sơ tổ chức';
 
   @override
-  String get systemProfile => 'Profile hệ thống';
+  String get systemProfile => 'Hồ sơ hệ thống';
 
   @override
-  String get chooseProfileTitle => 'Chọn profile';
+  String get chooseProfileTitle => 'Chọn hồ sơ';
 
   @override
   String get chooseProfileSubtitle =>
-      'Bạn có nhiều profile. Chọn một để tiếp tục.';
+      'Bạn có nhiều hồ sơ. Chọn một để tiếp tục.';
 
   @override
   String get achievementTitle => 'Thành tích';
@@ -11903,7 +11903,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get parentScheduleStatWeekSessions => 'Buổi tuần này';
+  String get parentScheduleStatWeekSessions => 'Buổi còn lại tuần này';
 
   @override
   String get parentScheduleStatUnexcused => 'Vắng chưa phép';
@@ -12748,7 +12748,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherGradeClassAvg => 'TB lớp';
 
   @override
-  String get teacherGradeIncomplete => 'cột chưa nhập';
+  String get teacherGradeIncomplete => 'cột chưa nhập đủ';
 
   @override
   String get teacherGradeByColumn => 'Theo cột';

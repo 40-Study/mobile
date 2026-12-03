@@ -100,6 +100,30 @@ void main() {
     });
   });
 
+  group('teacherWithOrphanColumns', () {
+    test('should add virtual column for grades without matching column', () {
+      final students = [
+        _student('s1', [
+          {'title': 'KT 15', 'grade_type': 'quiz', 'score': 8},
+          {
+            'title': 'Giữa kỳ cũ',
+            'grade_type': 'midterm',
+            'score': 6,
+            'max_score': 10,
+          },
+        ]),
+        _student('s2', [
+          {'title': 'Giữa kỳ cũ', 'grade_type': 'midterm', 'score': 7},
+        ]),
+      ];
+      final columns = teacherWithOrphanColumns(_columns, students);
+      expect(columns, hasLength(3));
+      final orphan = columns.last;
+      expect(orphan['name'], 'Giữa kỳ cũ');
+      expect(orphan['orphan'], true);
+      expect(teacherColumnFilled(students, orphan), 2);
+    });
+  });
   group('teacherBuildClassAttendance', () {
     final data = teacherBuildClassAttendance(
       sessions: [

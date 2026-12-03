@@ -560,7 +560,6 @@ class _SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            flex: 3,
             child: Semantics(
               header: true,
               child: Text(
@@ -572,8 +571,11 @@ class _SectionTitle extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && onAction != null)
-            Flexible(
-              flex: 2,
+            // Không Flexible: chia flex đẩy action ra giữa
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+              ),
               child: TextButton(
                 onPressed: onAction,
                 child: Text(

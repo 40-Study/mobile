@@ -31,9 +31,13 @@ class LessonDetailScreen extends StatefulWidget {
     this.courseId,
     this.enrollmentId,
     this.returnCertificateRequest = false,
+    this.previousTitle,
   });
 
   final String? courseId;
+
+  /// Tên bài trước để hiện ở thanh đáy; null thì dùng nhãn chung.
+  final String? previousTitle;
   final String? enrollmentId;
   final bool returnCertificateRequest;
   final int currentIndex;
@@ -592,6 +596,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
         LessonBottomBar(
           currentIndex: widget.currentIndex,
           totalLessons: widget.totalLessons,
+          previousTitle: widget.previousTitle,
           onPrevious: () => widget.onNavigate?.call(-1),
           onNext: () => _onNextPressed(
             context,

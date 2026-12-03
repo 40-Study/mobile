@@ -59,6 +59,8 @@ void main() {
         'child_absent': NotificationType.childAbsent,
         'child_late': NotificationType.childLate,
         'child_achievement': NotificationType.childAchievement,
+        'session_evaluated': NotificationType.sessionEvaluated,
+        'child_session_evaluated': NotificationType.childSessionEvaluated,
       };
       for (final entry in backendTypes.entries) {
         expect(

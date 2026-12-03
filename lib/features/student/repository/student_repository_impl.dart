@@ -185,8 +185,7 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<ApiResult<List<AssignmentModel>>> getPendingAssignments() async {
     try {
       // Use enrollments to get pending assignments
-      final response = await _courseApi.getMyEnrollments(status: 'active');
-      final data = _extractList(response.data['data']);
+      final data = await _allEnrollments();
       // Collect assignments from enrollments
       final assignments = <AssignmentModel>[];
       for (final enrollment in data) {
@@ -202,6 +201,38 @@ class StudentRepositoryImpl implements StudentRepository {
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
     }
+  }
+
+  static const _enrollmentPageSize = 100;
+
+  /// Lấy hết enrollments (BE mặc định 20/trang, không lọc status)
+  Future<List<dynamic>> _allEnrollments() async {
+    final items = <dynamic>[];
+    final seen = <String>{};
+    for (var page = 1; page <= _maxAssignmentPages; page++) {
+      final response = await _courseApi.getMyEnrollments(
+        page: page,
+        pageSize: _enrollmentPageSize,
+      );
+      final body = response.data['data'];
+      final rows = _extractList(body);
+      var added = 0;
+      for (final row in rows) {
+        final id = row is Map ? row['id']?.toString() : null;
+        // Dedupe khi BE bỏ qua page và trả lại cùng trang
+        if (id != null && !seen.add(id)) continue;
+        items.add(row);
+        added++;
+      }
+      final total = body is Map ? body['total'] : null;
+      if (rows.isEmpty ||
+          added == 0 ||
+          (total is num && items.length >= total) ||
+          (total is! num && rows.length < _enrollmentPageSize)) {
+        break;
+      }
+    }
+    return items;
   }
 
   static const _assignmentPageSize = 100;
@@ -290,8 +321,7 @@ class StudentRepositoryImpl implements StudentRepository {
   @override
   Future<ApiResult<List<EnrollmentModel>>> getActiveEnrollments() async {
     try {
-      final response = await _courseApi.getMyEnrollments(status: 'active');
-      final list = _extractList(response.data['data']);
+      final list = await _allEnrollments();
       return Result.success(
         list
             .map(

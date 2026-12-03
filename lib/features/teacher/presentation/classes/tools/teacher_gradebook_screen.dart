@@ -80,6 +80,10 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
 
   void _reload() => setState(() => revision++);
 
+  // Cột ảo (điểm chưa gắn cột) không được BE tính khi chốt
+  bool get _hasRealColumns =>
+      _book?.columns.any((c) => c['orphan'] != true) ?? false;
+
   Future<void> columnForm([Map<String, dynamic>? column]) async {
     if (await teacherGradeColumnForm(
           context,
@@ -101,7 +105,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
   Future<void> _finalize() async {
     final l10n = AppLocalizations.of(context)!;
     final book = _book;
-    if (book == null || book.columns.isEmpty) return;
+    if (book == null || !_hasRealColumns) return;
     final incomplete = teacherIncompleteColumns(book.students, book.columns);
     final ok = await teacherConfirmSheet(
       context,
@@ -302,11 +306,11 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                 child: Text(l10n.teacherFinalTitle),
               ),
               if (widget.canWrite)
-                // 0 cột → không có gì để tính, disable kèm lý do
+                // 0 cột thật → BE không tính được, disable kèm lý do
                 PopupMenuItem(
                   value: 'finalize',
-                  enabled: _book?.columns.isNotEmpty ?? false,
-                  child: (_book?.columns.isNotEmpty ?? false)
+                  enabled: _hasRealColumns,
+                  child: _hasRealColumns
                       ? Text(l10n.teacherGradeFinalizeAction)
                       : ListTile(
                           contentPadding: EdgeInsets.zero,

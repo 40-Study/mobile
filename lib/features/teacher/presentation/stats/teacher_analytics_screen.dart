@@ -277,7 +277,9 @@ class _QuizTabState extends State<_QuizTab> with AutomaticKeepAliveClientMixin {
                     _stats([
                       (_fmt(s.totalAttempts), l10n.teacherStatsAttempts),
                       (
-                        _fmt(s.averageScore, digits: 1),
+                        s.maxScore == null
+                            ? _fmt(s.averageScore, digits: 1)
+                            : '${_fmt(s.averageScore, digits: 1)}/${_fmt(s.maxScore!, digits: s.maxScore! % 1 == 0 ? 0 : 1)}',
                         l10n.teacherStatsAvgScore,
                       ),
                       ('${_fmt(s.passRate.round())}%', l10n.teacherStatsPassed),

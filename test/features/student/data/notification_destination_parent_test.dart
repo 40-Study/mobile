@@ -76,6 +76,20 @@ void main() {
       );
     });
 
+    test('should open child progress for AI session evaluations', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            type: NotificationType.childSessionEvaluated,
+            refType: 'session_evaluation',
+            data: const NotificationData(childId: _childId),
+          ),
+          role: 'PARENT',
+        ),
+        const NotificationParentProgressDestination(_childId),
+      );
+    });
+
     test('should open absence requests of data.child_id when reviewed', () {
       for (final type in [
         NotificationType.absenceRequestApproved,

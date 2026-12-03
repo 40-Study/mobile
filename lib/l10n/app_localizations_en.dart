@@ -12408,7 +12408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get parentScheduleStatWeekSessions => 'Sessions this week';
+  String get parentScheduleStatWeekSessions => 'Sessions left this week';
 
   @override
   String get parentScheduleStatUnexcused => 'Unexcused absences';
@@ -13255,7 +13255,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get teacherGradeClassAvg => 'class avg';
 
   @override
-  String get teacherGradeIncomplete => 'columns not entered';
+  String get teacherGradeIncomplete => 'columns incomplete';
 
   @override
   String get teacherGradeByColumn => 'By column';

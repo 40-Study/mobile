@@ -5,6 +5,7 @@ enum ParentOrderStatus {
   pending,
   processing,
   completed,
+  failed,
   cancelled,
   refunded,
   expired,

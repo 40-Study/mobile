@@ -402,8 +402,9 @@ class _WeekStrip extends StatelessWidget {
 Color _markColor(BuildContext context, _DayMark mark) => switch (mark) {
   _DayMark.present => context.tokens.success,
   _DayMark.absent => context.tokens.warning,
+  // Primary teal của phụ huynh gần màu success → sắp học dùng màu trung tính
   _DayMark.upcoming ||
-  _DayMark.session => Theme.of(context).colorScheme.primary,
+  _DayMark.session => Theme.of(context).colorScheme.outline,
 };
 
 class _DayCell extends StatelessWidget {
