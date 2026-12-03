@@ -39,78 +39,94 @@ class SettingsScreen extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          0,
-          AppSpacing.lg,
-          AppSpacing.xxl,
-        ),
-        children: [
-          _SectionTitle(title: l10n.settingsAppearance),
-          const _SettingsCard(
-            children: [_ThemeToggle(), _RowDivider(), _LanguageTile()],
+      body: _FlatScope(
+        flat: teacher,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xxl,
           ),
-
-          if (diContainer.isRegistered<NotificationSettingsCubit>())
-            BlocProvider(
-              create: (_) => diContainer<NotificationSettingsCubit>()..load(),
-              child: _NotificationSection(teacher: teacher),
+          children: [
+            _SectionTitle(title: l10n.settingsAppearance),
+            const _SettingsCard(
+              children: [_ThemeToggle(), _RowDivider(), _LanguageTile()],
             ),
 
-          // Gia đình: học sinh liên kết phụ huynh, phụ huynh quản lý con
-          if (!teacher) ...[
-            _SectionTitle(title: l10n.settingsFamily),
+            if (diContainer.isRegistered<NotificationSettingsCubit>())
+              BlocProvider(
+                create: (_) => diContainer<NotificationSettingsCubit>()..load(),
+                child: _NotificationSection(teacher: teacher),
+              ),
+
+            // Gia đình: học sinh liên kết phụ huynh, phụ huynh quản lý con
+            if (!teacher) ...[
+              _SectionTitle(title: l10n.settingsFamily),
+              _SettingsCard(
+                children: [
+                  if (_isParent(context))
+                    _SettingsTile(
+                      key: const Key('settings_link_children'),
+                      icon: Icons.family_restroom_rounded,
+                      title: l10n.settingsLinkChildren,
+                      onTap: () => openManageChildren(context),
+                    )
+                  else
+                    _SettingsTile(
+                      icon: Icons.family_restroom_rounded,
+                      title: l10n.settingsFamilyLink,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const FamilyLinkScreen(),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+
+            _SectionTitle(title: l10n.settingsOther),
             _SettingsCard(
               children: [
-                if (_isParent(context))
+                // Giáo viên: nhắc lịch dạy cấu hình ở màn riêng
+                if (teacher) ...[
                   _SettingsTile(
-                    key: const Key('settings_link_children'),
-                    icon: Icons.family_restroom_rounded,
-                    title: l10n.settingsLinkChildren,
-                    onTap: () => openManageChildren(context),
-                  )
-                else
-                  _SettingsTile(
-                    icon: Icons.family_restroom_rounded,
-                    title: l10n.settingsFamilyLink,
+                    key: const Key('settings_teacher_reminders'),
+                    icon: Icons.alarm_rounded,
+                    title: l10n.teacherRemindersTitle,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
-                        builder: (_) => const FamilyLinkScreen(),
+                        builder: (_) =>
+                            TeacherRemindersScreen(api: TeacherApi()),
                       ),
                     ),
                   ),
+                  const _RowDivider(),
+                ],
+                const _VersionTile(),
               ],
             ),
+            AppSpacing.vGap24,
           ],
-
-          _SectionTitle(title: l10n.settingsOther),
-          _SettingsCard(
-            children: [
-              // Giáo viên: nhắc lịch dạy cấu hình ở màn riêng
-              if (teacher) ...[
-                _SettingsTile(
-                  key: const Key('settings_teacher_reminders'),
-                  icon: Icons.alarm_rounded,
-                  title: l10n.teacherRemindersTitle,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => TeacherRemindersScreen(api: TeacherApi()),
-                    ),
-                  ),
-                ),
-                const _RowDivider(),
-              ],
-              const _VersionTile(),
-            ],
-          ),
-          AppSpacing.vGap24,
-        ],
+        ),
       ),
     );
   }
+}
+
+/// Giáo viên: dòng phẳng, không khung card / ô icon (thiết kế GV).
+class _FlatScope extends InheritedWidget {
+  const _FlatScope({required this.flat, required super.child});
+  final bool flat;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FlatScope>()?.flat ?? false;
+
+  @override
+  bool updateShouldNotify(_FlatScope old) => old.flat != flat;
 }
 
 bool _isTeacher(BuildContext context) {
@@ -140,6 +156,12 @@ class _SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    if (_FlatScope.of(context)) {
+      return Material(
+        type: MaterialType.transparency,
+        child: Column(children: children),
+      );
+    }
     final radius = BorderRadius.circular(AppRadius.lg);
 
     return DecoratedBox(
@@ -166,7 +188,9 @@ class _RowDivider extends StatelessWidget {
   Widget build(BuildContext context) => Divider(
     height: 1,
     thickness: 1,
-    indent: AppSpacing.lg + 36 + AppSpacing.lg,
+    indent: _FlatScope.of(context)
+        ? AppSpacing.lg
+        : AppSpacing.lg + 36 + AppSpacing.lg,
     color: Theme.of(context).colorScheme.outlineVariant,
   );
 }
@@ -179,6 +203,12 @@ class _LeadIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    if (_FlatScope.of(context)) {
+      return SizedBox(
+        width: 24,
+        child: Icon(icon, size: 22, color: cs.onSurfaceVariant),
+      );
+    }
     return AppIconBadge(
       icon,
       size: 36,
