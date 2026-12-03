@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_open_class.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 
 /// Mã 403 khi con chưa bật quyền "Thanh toán" cho phụ huynh.
@@ -52,4 +53,23 @@ abstract class ParentPaymentRepository {
 
   /// `GET …/orders/:orderId/receipt` — bytes PDF
   Future<ApiResult<Uint8List>> getReceipt(String childId, String orderId);
+
+  /// `POST /parent/children/:id/orders` — mua ngay cho con (tối đa 10 khoá).
+  /// [classSelections]: courseId → classId cho khoá học theo lớp.
+  /// [idempotencyKey] (header Idempotency-Key) giữ nguyên khi thử lại.
+  Future<ApiResult<ParentChildOrder>> createChildOrder(
+    String childId, {
+    required List<String> courseIds,
+    Map<String, String> classSelections = const {},
+    String? couponCode,
+    String? note,
+    required String idempotencyKey,
+    String? childName,
+  });
+
+  /// `POST …/orders/:orderId/cancel` — chỉ huỷ được đơn chính mình mua cho con.
+  Future<ApiResult<void>> cancelChildOrder(String childId, String orderId);
+
+  /// `GET /courses/:id/open-classes` — lớp đang mở để chọn lớp cho con.
+  Future<ApiResult<List<ParentOpenClass>>> getOpenClasses(String courseId);
 }

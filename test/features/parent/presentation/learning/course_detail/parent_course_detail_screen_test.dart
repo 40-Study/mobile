@@ -158,6 +158,19 @@ void main() {
       expect(find.textContaining('Chưa khả dụng'), findsNothing);
     });
 
+    testWidgets('should open buy-for-child checkout without pending order', (
+      tester,
+    ) async {
+      diContainer.registerSingleton<StudentRepository>(courses);
+      await pump(tester);
+
+      await tester.tap(find.byKey(const Key('parent_course_buy_for_child')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mua khoá cho con'), findsOneWidget);
+      expect(find.text('Luyện thi vào 10 – Toán'), findsOneWidget);
+    });
+
     testWidgets('should list chapters and lessons in lessons tab', (
       tester,
     ) async {

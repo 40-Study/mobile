@@ -10,6 +10,7 @@ import 'package:study/core/logger/app_logger.dart';
 import 'package:study/core/network/dio_error_mapper.dart';
 import 'package:study/features/auth/data/models/user_model.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/models/parent_open_class.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
@@ -312,6 +313,99 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
       return bytes == null || bytes.isEmpty
           ? const Result.failure(UnknownFailure('Empty receipt'))
           : Result.success(Uint8List.fromList(bytes));
+    } catch (e) {
+      return Result.failure(_failure(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<ParentChildOrder>> createChildOrder(
+    String childId, {
+    required List<String> courseIds,
+    Map<String, String> classSelections = const {},
+    String? couponCode,
+    String? note,
+    required String idempotencyKey,
+    String? childName,
+  }) async {
+    // Con mẫu (dev) không tạo đơn thật
+    if (_isDemoChild(childId)) return const Result.failure(UnknownFailure());
+    final dio = _dio;
+    if (dio == null) return const Result.failure(UnknownFailure());
+    final coupon = couponCode?.trim();
+    final text = note?.trim();
+    try {
+      final response = await dio
+          .post<dynamic>(
+            _ordersPath(childId),
+            data: {
+              'course_ids': courseIds,
+              if (classSelections.isNotEmpty)
+                'class_selections': [
+                  for (final e in classSelections.entries)
+                    {'course_id': e.key, 'class_id': e.value},
+                ],
+              if (coupon != null && coupon.isNotEmpty) 'coupon_code': coupon,
+              if (text != null && text.isNotEmpty) 'note': text,
+            },
+            options: Options(headers: {'Idempotency-Key': idempotencyKey}),
+          )
+          .timeout(_timeout);
+      final order = ParentChildOrder.tryParse(
+        _unwrap(response.data),
+        childId: childId,
+        childName: childName,
+      );
+      return order == null
+          ? const Result.failure(UnknownFailure('Invalid order response'))
+          : Result.success(order);
+    } catch (e) {
+      return Result.failure(_failure(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<void>> cancelChildOrder(
+    String childId,
+    String orderId,
+  ) async {
+    if (_isDemoChild(childId)) return const Result.failure(UnknownFailure());
+    final dio = _dio;
+    if (dio == null) return const Result.failure(UnknownFailure());
+    try {
+      await dio
+          .post<dynamic>(
+            '${_orderPath(childId, orderId)}/cancel',
+            data: const <String, dynamic>{},
+          )
+          .timeout(_timeout);
+      return const Result.success(null);
+    } catch (e) {
+      return Result.failure(_failure(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<List<ParentOpenClass>>> getOpenClasses(
+    String courseId,
+  ) async {
+    final dio = _dio;
+    if (dio == null) return const Result.failure(UnknownFailure());
+    try {
+      final response = await dio
+          .get<dynamic>(
+            '/api/courses/${Uri.encodeComponent(courseId)}/open-classes',
+          )
+          .timeout(_timeout);
+      final data = _unwrap(response.data);
+      // `data: null` = khoá không có lớp mở
+      if (data == null) return const Result.success([]);
+      if (data is! List) {
+        return const Result.failure(UnknownFailure('Invalid classes response'));
+      }
+      return Result.success(
+        List.unmodifiable([for (final e in data) ?ParentOpenClass.tryParse(e)]),
+      );
     } catch (e) {
       return Result.failure(_failure(e));
     }

@@ -122,6 +122,8 @@ class ParentChildOrder extends Equatable {
     this.currency = 'VND',
     this.paidAt,
     this.expiresAt,
+    this.purchasedByParent = false,
+    this.purchaserId,
   });
 
   /// null khi thiếu id/order_number — bỏ dòng hỏng thay vì vỡ cả list
@@ -157,6 +159,8 @@ class ParentChildOrder extends Equatable {
       createdAt: createdAt,
       paidAt: _date(raw['paid_at']),
       expiresAt: _date(raw['expires_at']),
+      purchasedByParent: raw['purchased_by_parent'] == true,
+      purchaserId: _text(raw['purchaser_id']),
     );
   }
 
@@ -175,6 +179,18 @@ class ParentChildOrder extends Equatable {
   final DateTime createdAt;
   final DateTime? paidAt;
   final DateTime? expiresAt;
+
+  /// Người đặt khác con (phụ huynh mua cho con).
+  final bool purchasedByParent;
+
+  /// `purchaser_id` = người đặt đơn; chỉ người này huỷ được đơn mua hộ.
+  final String? purchaserId;
+
+  /// Phụ huynh [viewerId] được huỷ: đơn do chính mình đặt và còn chờ trả.
+  bool canBeCancelledBy(String? viewerId, DateTime now) =>
+      purchasedByParent &&
+      isPayable(now) &&
+      (viewerId == null || purchaserId == null || purchaserId == viewerId);
 
   bool get isPaid => paymentState == ParentPaymentState.success;
 
@@ -229,6 +245,8 @@ class ParentChildOrder extends Equatable {
     createdAt: createdAt,
     paidAt: paidAt ?? this.paidAt,
     expiresAt: expiresAt,
+    purchasedByParent: purchasedByParent,
+    purchaserId: purchaserId,
   );
 
   @override
@@ -248,6 +266,8 @@ class ParentChildOrder extends Equatable {
     createdAt,
     paidAt,
     expiresAt,
+    purchasedByParent,
+    purchaserId,
   ];
 }
 

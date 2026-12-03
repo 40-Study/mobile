@@ -9,6 +9,7 @@ import 'package:study/features/course/data/models/enrollment_model.dart';
 import 'package:study/features/course/repository/course_repository.dart';
 import 'package:study/features/parent/bloc/course_detail/parent_course_detail_cubit.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/payment/checkout/parent_child_checkout_screen.dart';
 import 'package:study/features/parent/presentation/payment/qr/parent_payment_qr_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/presentation/widgets/parent_section.dart';
@@ -65,16 +66,25 @@ class ParentCourseDetailScreen extends StatelessWidget {
             learningRepository ?? _di<ParentLearningRepository>(),
         paymentRepository: payment,
       )..load(),
-      child: _CourseDetailView(childName: childName, payment: payment),
+      child: _CourseDetailView(
+        childName: childName,
+        payment: payment,
+        childId: childId,
+      ),
     );
   }
 }
 
 class _CourseDetailView extends StatelessWidget {
-  const _CourseDetailView({required this.childName, required this.payment});
+  const _CourseDetailView({
+    required this.childName,
+    required this.payment,
+    this.childId,
+  });
 
   final String childName;
   final ParentPaymentRepository? payment;
+  final String? childId;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +122,10 @@ class _CourseDetailView extends StatelessWidget {
                           state.pendingOrder!,
                           payment!,
                         ),
+                  // Chưa có đơn chờ → "Mua cho con" mở màn mua khoá
+                  onBuy: payment == null || state.pendingOrder != null
+                      ? null
+                      : () => _openCheckout(context, course, payment!),
                 ),
         );
       },
@@ -124,6 +138,22 @@ class _CourseDetailView extends StatelessWidget {
         UnauthorizedFailure() => l10n.parentSessionExpired,
         _ => l10n.parentCourseLoadFailed,
       };
+
+  Future<void> _openCheckout(
+    BuildContext context,
+    CourseModel course,
+    ParentPaymentRepository repo,
+  ) async {
+    final cubit = context.read<ParentCourseDetailCubit>();
+    await openParentChildCheckout(
+      context,
+      childId: childId,
+      initialCourses: [course],
+      paymentRepository: repo,
+    );
+    // Có đơn mới → hiện "Thanh toán hộ" thay vì mua lại
+    if (!cubit.isClosed) await cubit.load();
+  }
 
   Future<void> _openPayment(
     BuildContext context,
@@ -408,11 +438,12 @@ class _ReviewsTab extends StatelessWidget {
 
 /// Đáy: chỉ giá; con có đơn chờ → "Thanh toán hộ".
 class _PriceBar extends StatelessWidget {
-  const _PriceBar({required this.course, this.order, this.onPay});
+  const _PriceBar({required this.course, this.order, this.onPay, this.onBuy});
 
   final CourseModel course;
   final ParentChildOrder? order;
   final VoidCallback? onPay;
+  final VoidCallback? onBuy;
 
   @override
   Widget build(BuildContext context) {
@@ -468,6 +499,16 @@ class _PriceBar extends StatelessWidget {
                     key: const Key('parent_course_pay_on_behalf'),
                     label: l10n.parentPayOnBehalf,
                     onPressed: onPay,
+                    expand: false,
+                  ),
+                ),
+              ] else if (onBuy != null) ...[
+                AppSpacing.hGap12,
+                Flexible(
+                  child: AppButton(
+                    key: const Key('parent_course_buy_for_child'),
+                    label: l10n.parentBuyForChildCta,
+                    onPressed: onBuy,
                     expand: false,
                   ),
                 ),

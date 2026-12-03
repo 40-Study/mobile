@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/payment/parent_order_detail_cubit.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/payment/checkout/parent_checkout_messages.dart';
 import 'package:study/features/parent/presentation/widgets/widgets.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -23,7 +25,11 @@ class ParentOrderDetailScreen extends StatelessWidget {
     required this.repository,
     this.clock = DateTime.now,
     this.receiptSaver = shareReceiptPdf,
+    this.viewerId,
   });
+
+  /// Id phụ huynh đang xem (test); mặc định lấy từ AuthBloc.
+  final String? viewerId;
 
   final ParentChildOrder order;
   final ParentPaymentRepository repository;
@@ -38,9 +44,15 @@ class ParentOrderDetailScreen extends StatelessWidget {
         repository: repository,
         clock: clock,
         receiptSaver: receiptSaver,
+        viewerId: viewerId ?? _authUserId(context),
       ),
     );
   }
+}
+
+String? _authUserId(BuildContext context) {
+  final auth = context.read<AuthBloc?>()?.state;
+  return auth is AuthAuthenticated ? auth.user.id : null;
 }
 
 class _ParentOrderDetailView extends StatelessWidget {
@@ -48,7 +60,10 @@ class _ParentOrderDetailView extends StatelessWidget {
     required this.repository,
     required this.clock,
     required this.receiptSaver,
+    required this.viewerId,
   });
+
+  final String? viewerId;
 
   final ParentPaymentRepository repository;
   final DateTime Function() clock;
@@ -71,10 +86,54 @@ class _ParentOrderDetailView extends StatelessWidget {
     if (!cubit.isClosed) await cubit.refreshed();
   }
 
+  Future<void> _confirmCancel(
+    BuildContext context,
+    ParentChildOrder order,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<ParentOrderDetailCubit>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.parentBuyCancelOrderTitle),
+        content: Text(l10n.parentBuyCancelOrderContent(order.orderNumber)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.parentNo),
+          ),
+          FilledButton(
+            key: const Key('parent_order_cancel_confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.parentBuyCancelOrder),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && !cubit.isClosed) await cubit.cancelled();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocBuilder<ParentOrderDetailCubit, ParentOrderDetailState>(
+    return BlocConsumer<ParentOrderDetailCubit, ParentOrderDetailState>(
+      listenWhen: (a, b) =>
+          a.cancelSeq != b.cancelSeq ||
+          (b.cancelFailure != null && a.cancelFailure != b.cancelFailure),
+      listener: (context, state) {
+        final failure = state.cancelFailure;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                failure == null
+                    ? l10n.parentBuyOrderCancelled
+                    : parentCheckoutFailureText(l10n, failure),
+              ),
+            ),
+          );
+      },
       builder: (context, state) {
         final failure = state.failure;
         final notFound = failure is ServerFailure && failure.statusCode == 404;
@@ -107,14 +166,34 @@ class _ParentOrderDetailView extends StatelessWidget {
     if (order.isPayable(now)) {
       final reopen =
           order.status == ParentOrderStatus.processing || order.isReconciling;
-      button = AppButton(
+      final pay = AppButton(
         key: const Key('parent_order_pay_button'),
         label: reopen
             ? l10n.parentPayReopenQr
             : l10n.parentPayAmountButton(formatVnd(order.totalAmount)),
         variant: reopen ? AppButtonVariant.secondary : AppButtonVariant.primary,
-        onPressed: () => _openQr(context, order),
+        onPressed: state.cancelling ? null : () => _openQr(context, order),
       );
+      // Đơn chính mình mua cho con, còn chờ → thêm "Huỷ đơn"
+      button = order.canBeCancelledBy(viewerId, now)
+          ? Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    key: const Key('parent_order_cancel_button'),
+                    label: l10n.parentBuyCancelOrder,
+                    variant: AppButtonVariant.secondary,
+                    loading: state.cancelling,
+                    onPressed: state.cancelling
+                        ? null
+                        : () => _confirmCancel(context, order),
+                  ),
+                ),
+                AppSpacing.hGap12,
+                Expanded(child: pay),
+              ],
+            )
+          : pay;
     } else if (order.isPaid && order.status == ParentOrderStatus.completed) {
       button = ReceiptButton(
         order: order,
@@ -172,7 +251,9 @@ class _ParentOrderDetailView extends StatelessWidget {
         // Khối tóm tắt: số tiền lớn + trạng thái + "Con đặt · dd/MM"
         ParentSummaryBlock(
           title: formatVnd(order.totalAmount),
-          subtitle: '${status.label} · ${l10n.parentPayOrderedByChild(date)}',
+          subtitle: order.purchasedByParent
+              ? '${status.label} · ${l10n.parentBuyOrderedByParent(date)}'
+              : '${status.label} · ${l10n.parentPayOrderedByChild(date)}',
         ),
         if (state.failure != null)
           Padding(
