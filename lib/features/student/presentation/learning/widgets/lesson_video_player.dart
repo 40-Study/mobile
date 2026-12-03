@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chewie/chewie.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +19,8 @@ class LessonVideoPlayer extends StatefulWidget {
     this.onPositionChanged,
     this.onLoadError,
     this.attachAuth = true,
+    this.resumeFromSeconds,
+    this.onExit,
     bool? allowSampleVideo,
     // Backend mặc định chốt bài ở watched_pct >= 90
     this.progressThreshold = 0.9,
@@ -40,6 +44,12 @@ class LessonVideoPlayer extends StatefulWidget {
   /// Video mẫu khi URL lỗi/thiếu chỉ cho preview build (nhãn DEMO)
   final bool allowSampleVideo;
 
+  /// last_position_seconds từ backend → nút "Xem tiếp từ mm:ss" 5 giây
+  final int? resumeFromSeconds;
+
+  /// Rời player: (vị trí, thời lượng) giây để lưu last_position_seconds
+  final void Function(int positionSeconds, int durationSeconds)? onExit;
+
   @override
   State<LessonVideoPlayer> createState() => _LessonVideoPlayerState();
 }
@@ -58,6 +68,10 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
   int? _lastReportedSecond;
   int? _currentRangeStart;
   bool _wasPlaying = false;
+
+  // Nút xem tiếp tự ẩn sau 5 giây
+  Duration? _resumeAt;
+  Timer? _resumeTimer;
 
   // Fallback video khi URL chính lỗi
   static const _fallbackVideoUrl =
@@ -140,6 +154,7 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
 
       // Listen progress để trigger callback khi đạt threshold
       controller.addListener(_onVideoProgress);
+      _offerResume(controller.value.duration);
 
       if (mounted) {
         setState(() {
@@ -217,8 +232,41 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
     }
   }
 
+  void _offerResume(Duration duration) {
+    final at = widget.resumeFromSeconds;
+    if (at == null || _usedFallback || widget.videoUrl == null) return;
+    // Bỏ qua vị trí sát đầu/cuối video
+    if (at < 5 || at > duration.inSeconds - 5) return;
+    _resumeAt = Duration(seconds: at);
+    _resumeTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted) setState(() => _resumeAt = null);
+    });
+  }
+
+  Future<void> _resume() async {
+    final at = _resumeAt;
+    final controller = _videoController;
+    if (at == null || controller == null) return;
+    _resumeTimer?.cancel();
+    setState(() => _resumeAt = null);
+    await controller.seekTo(at);
+    await controller.play();
+  }
+
   @override
   void dispose() {
+    _resumeTimer?.cancel();
+    final controller = _videoController;
+    // Lưu vị trí để lần sau xem tiếp (chỉ video bài học thật)
+    if (controller != null &&
+        controller.value.isInitialized &&
+        !_usedFallback &&
+        widget.videoUrl != null) {
+      final position = controller.value.position.inSeconds;
+      if (position > 0) {
+        widget.onExit?.call(position, controller.value.duration.inSeconds);
+      }
+    }
     _videoController?.removeListener(_onVideoProgress);
     _videoController?.dispose();
     _chewieController?.dispose();
@@ -296,6 +344,17 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
       child: Stack(
         children: [
           Chewie(controller: _chewieController!),
+          if (_resumeAt != null)
+            Positioned(
+              left: AppSpacing.md,
+              bottom: AppSpacing.xxl,
+              child: _ResumeChip(
+                label: AppLocalizations.of(
+                  context,
+                )!.lessonResumeFrom(formatVideoClock(_resumeAt!)),
+                onTap: _resume,
+              ),
+            ),
           // Banner khi dùng fallback video
           if (_usedFallback)
             Positioned(
@@ -317,6 +376,60 @@ class _LessonVideoPlayerState extends State<LessonVideoPlayer> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// mm:ss (hoặc h:mm:ss) cho nhãn xem tiếp.
+String formatVideoClock(Duration d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final h = d.inHours;
+  final m = d.inMinutes.remainder(60);
+  final sec = d.inSeconds.remainder(60);
+  return h > 0 ? '$h:${two(m)}:${two(sec)}' : '${two(m)}:${two(sec)}';
+}
+
+class _ResumeChip extends StatelessWidget {
+  const _ResumeChip({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.inverseSurface.withValues(alpha: 0.85),
+      shape: const StadiumBorder(),
+      child: InkWell(
+        key: const Key('lesson_video_resume'),
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.replay_rounded,
+                  size: 18,
+                  color: cs.onInverseSurface,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: cs.onInverseSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

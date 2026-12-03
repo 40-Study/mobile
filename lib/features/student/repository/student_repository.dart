@@ -43,6 +43,13 @@ abstract class StudentRepository {
     int? durationSeconds,
   });
 
+  /// Lưu vị trí đang xem (last_position_seconds) để mở lại thì xem tiếp
+  Future<ApiResult<void>> saveLessonPosition(
+    String lessonId, {
+    required int positionSeconds,
+    int? durationSeconds,
+  });
+
   // Notifications
   // unreadCount = data.unread_count của list response (null nếu server không trả)
   Future<ApiResult<NotificationPage>> getNotifications({int page = 1});

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
@@ -16,6 +18,7 @@ import 'package:study/features/student/presentation/learning/lesson_detail/widge
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
 import 'package:study/features/student/presentation/learning/widgets/open_lesson_certificate.dart';
+import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -508,6 +511,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
           ),
           child: LessonVideoPlayer(
             videoUrl: state.videoUrl,
+            resumeFromSeconds: state.lesson.progress?.lastPositionSeconds,
+            // Best effort: lỗi lưu vị trí không chặn rời màn
+            onExit: (position, duration) {
+              if (!diContainer.isRegistered<StudentRepository>()) return;
+              unawaited(
+                diContainer<StudentRepository>().saveLessonPosition(
+                  state.lesson.id,
+                  positionSeconds: position,
+                  durationSeconds: duration > 0 ? duration : null,
+                ),
+              );
+            },
             // Cập nhật mốc cho ghi chú (ValueNotifier, không rebuild màn)
             onPositionChanged: (seconds) => _videoPosition.value = seconds,
             onProgressThreshold: (ranges, duration) {

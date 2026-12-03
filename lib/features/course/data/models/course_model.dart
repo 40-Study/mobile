@@ -148,6 +148,8 @@ abstract class LessonProgressModel with _$LessonProgressModel {
     @Default(0)
     double progressPercentage,
     @JsonKey(name: 'video_watched_seconds') @Default(0) int videoWatchedSeconds,
+    // Vị trí xem dở (LessonProgressSummaryDTO) → "Xem tiếp từ mm:ss"
+    @JsonKey(name: 'last_position_seconds') @Default(0) int lastPositionSeconds,
     @JsonKey(name: 'completed_at') DateTime? completedAt,
   }) = _LessonProgressModel;
 

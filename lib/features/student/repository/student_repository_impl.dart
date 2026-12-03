@@ -437,6 +437,24 @@ class StudentRepositoryImpl implements StudentRepository {
     }
   }
 
+  @override
+  Future<ApiResult<void>> saveLessonPosition(
+    String lessonId, {
+    required int positionSeconds,
+    int? durationSeconds,
+  }) async {
+    try {
+      // Không gửi status: server giữ trạng thái, chỉ cập nhật vị trí
+      await _courseApi.updateLessonProgress(lessonId, {
+        'position_seconds': positionSeconds,
+        'duration_seconds': ?durationSeconds,
+      });
+      return const Result.success(null);
+    } catch (e) {
+      return Result.failure(_notificationFailure(e));
+    }
+  }
+
   // Broadcast vì nhiều shell/badge cùng listen repo singleton
   final _notificationMutations = StreamController<void>.broadcast();
 
