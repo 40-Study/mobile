@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../orders/student_order_detail_screen.dart';
+import 'student_payment_qr_screen.dart';
+
 /// Phương thức thanh toán học viên chọn ở bước xác nhận đơn
 enum StudentPaymentMethod {
   qrTransfer('qr_transfer'),
@@ -18,7 +21,7 @@ Future<void> openStudentPayment(
   required StudentPaymentMethod method,
 }) => Navigator.of(context).push<void>(
   MaterialPageRoute<void>(
-    builder: (_) => _PendingPayment(orderId: orderId, method: method),
+    builder: (_) => StudentPaymentQrScreen(orderId: orderId, method: method),
   ),
 );
 
@@ -27,19 +30,7 @@ Future<void> openStudentOrderDetail(
   BuildContext context, {
   required String orderId,
 }) => Navigator.of(context).push<void>(
-  MaterialPageRoute<void>(builder: (_) => const _PendingPayment(orderId: '')),
+  MaterialPageRoute<void>(
+    builder: (_) => StudentOrderDetailScreen(orderId: orderId),
+  ),
 );
-
-// Placeholder tạm, thay bằng màn thật ở commit sau
-class _PendingPayment extends StatelessWidget {
-  const _PendingPayment({required this.orderId, this.method});
-
-  final String orderId;
-  final StudentPaymentMethod? method;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
-    body: const Center(child: CircularProgressIndicator()),
-  );
-}

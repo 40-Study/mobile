@@ -200,6 +200,7 @@ import 'package:study/theme/style.dart';
 import 'package:study/theme/util.dart';
 
 import 'student_portfolio_fixtures.dart';
+import 'student_payment_fixtures.dart';
 import 'student_reports_fixtures.dart';
 
 class _AuthRepository extends Mock implements AuthRepository {}
@@ -626,6 +627,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   DailyGoalsScreen(date: DateTime(2026, 9, 27)),
   const SettingsScreen(),
   ...createStudentReportsFixtures(),
+  ...createStudentPaymentFixtures(),
   const NotificationSettingsScreen(),
   const StudentAssignmentsScreen(),
   const LeaderboardScreen(),
