@@ -62,4 +62,73 @@ void main() {
       expect(timetableEntryOccursOn(session, DateTime(2026, 12, 7)), isFalse);
     });
   });
+
+  group('timetableOccurrencesOn', () {
+    // Shape GET /me/timetable?sessions_from&sessions_to (TimetableResponseDTO)
+    const weekly = {
+      'schedule_id': 'sch-1',
+      'class_name': 'PY-12',
+      'day_of_week': 4,
+      'start_time': '19:00:00',
+      'end_time': '20:30:00',
+      'status': 'active',
+    };
+    final thursday = DateTime(2026, 12, 3);
+
+    test('should mark weekly occurrence cancelled on cancelled date', () {
+      final result = timetableOccurrencesOn({
+        'entries': [weekly],
+        'cancelled_occurrences': [
+          {'schedule_id': 'sch-1', 'date': '2026-12-03'},
+        ],
+      }, thursday);
+
+      expect(result.single.cancelled, isTrue);
+      expect(
+        timetableOccurrencesOn({
+          'entries': [weekly],
+          'cancelled_occurrences': [
+            {'schedule_id': 'sch-1', 'date': '2026-12-03'},
+          ],
+        }, DateTime(2026, 12, 10)).single.cancelled,
+        isFalse,
+      );
+    });
+
+    test('should prefer concrete session over its weekly entry', () {
+      final result = timetableOccurrencesOn({
+        'entries': [
+          weekly,
+          {
+            ...weekly,
+            'session_id': 'ses-1',
+            'date': '2026-12-03',
+            'status': 'scheduled',
+          },
+        ],
+      }, thursday);
+
+      expect(result.single.entry['session_id'], 'ses-1');
+      expect(result.single.extra, isFalse);
+    });
+
+    test('should flag session without schedule_id as extra', () {
+      final result = timetableOccurrencesOn({
+        'entries': [
+          {
+            'session_id': 'ses-2',
+            'class_name': 'PY-12',
+            'day_of_week': 6,
+            'date': '2026-12-05',
+            'start_time': '14:00:00',
+            'end_time': '15:00:00',
+            'status': 'scheduled',
+          },
+        ],
+      }, DateTime(2026, 12, 5));
+
+      expect(result.single.extra, isTrue);
+      expect(result.single.cancelled, isFalse);
+    });
+  });
 }

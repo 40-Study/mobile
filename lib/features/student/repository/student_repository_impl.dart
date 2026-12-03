@@ -98,28 +98,41 @@ class StudentRepositoryImpl implements StudentRepository {
     return result;
   }
 
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  Future<Map<Object?, Object?>> _timetable(DateTime from, DateTime to) async {
+    final response = await _studentApi.getMyTimetable(
+      sessionsFrom: _ymd(from),
+      sessionsTo: _ymd(to),
+    );
+    final data = response.data['data'];
+    return data is Map ? data : const {};
+  }
+
   @override
   Future<ApiResult<List<ScheduleItemModel>>> getScheduleByDate(
     DateTime date,
   ) async {
     try {
-      final response = await _studentApi.getMyTimetable();
-      final entries = _extractList(response.data['data']?['entries']);
-
-      // Lọc theo day_of_week + khoảng hiệu lực + status
-      final filtered = entries.where(
-        (e) => e is Map && timetableEntryOccursOn(e, date),
-      );
-
-      // Transform to ScheduleItemModel format
-      final items = filtered.map((e) {
-        final startTimeStr = e['start_time'] as String? ?? '00:00:00';
-        final endTimeStr = e['end_time'] as String? ?? '00:00:00';
-        final startParts = startTimeStr.split(':');
-        final endParts = endTimeStr.split(':');
+      final data = await _timetable(date, date);
+      final items = timetableOccurrencesOn(data, date).map((o) {
+        final e = o.entry;
+        DateTime at(String? hhmm) {
+          final parts = (hhmm ?? '00:00:00').split(':');
+          return DateTime(
+            date.year,
+            date.month,
+            date.day,
+            int.tryParse(parts[0]) ?? 0,
+            parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0,
+          );
+        }
 
         return ScheduleItemModel(
-          id: e['schedule_id'] as String? ?? '',
+          id: (e['session_id'] ?? e['schedule_id']) as String? ?? '',
           title: e['class_name'] as String? ?? 'Class',
           type: 'class',
           classId: e['class_id'] as String?,
@@ -128,23 +141,16 @@ class StudentRepositoryImpl implements StudentRepository {
           // Backend gửi teacher_name (TimetableEntryDTO)
           instructorName:
               e['teacher_name'] as String? ?? e['instructor_name'] as String?,
-          startTime: DateTime(
-            date.year,
-            date.month,
-            date.day,
-            int.tryParse(startParts[0]) ?? 0,
-            int.tryParse(startParts[1]) ?? 0,
-          ),
-          endTime: DateTime(
-            date.year,
-            date.month,
-            date.day,
-            int.tryParse(endParts[0]) ?? 0,
-            int.tryParse(endParts[1]) ?? 0,
-          ),
+          startTime: at(e['start_time'] as String?),
+          endTime: at(e['end_time'] as String?),
           location: e['room'] as String?,
+          sessionId: e['session_id'] as String?,
+          topic: e['topic'] as String?,
+          notes: e['notes'] as String?,
+          cancelled: o.cancelled,
+          extra: o.extra,
         );
-      }).toList();
+      }).toList()..sort((a, b) => a.startTime.compareTo(b.startTime));
 
       return Result.success(items);
     } catch (e) {
@@ -155,23 +161,19 @@ class StudentRepositoryImpl implements StudentRepository {
   @override
   Future<ApiResult<Set<DateTime>>> getEventDates(DateTime month) async {
     try {
-      // Get timetable to know which days have classes
-      final response = await _studentApi.getMyTimetable();
-      final entries = _extractList(response.data['data']?['entries']);
-
-      // Generate all dates in month that match those days
-      final dates = <DateTime>{};
       final firstDay = DateTime(month.year, month.month, 1);
       final lastDay = DateTime(month.year, month.month + 1, 0);
+      final data = await _timetable(firstDay, lastDay);
 
+      final dates = <DateTime>{};
       for (
         var d = firstDay;
         !d.isAfter(lastDay);
-        d = d.add(const Duration(days: 1))
+        d = DateTime(d.year, d.month, d.day + 1)
       ) {
-        // Chỉ đánh dấu ngày thật sự có buổi học
-        if (entries.any((e) => e is Map && timetableEntryOccursOn(e, d))) {
-          dates.add(DateTime(d.year, d.month, d.day));
+        // Chỉ đánh dấu ngày còn buổi học (bỏ ngày chỉ có buổi huỷ)
+        if (timetableOccurrencesOn(data, d).any((o) => !o.cancelled)) {
+          dates.add(d);
         }
       }
 

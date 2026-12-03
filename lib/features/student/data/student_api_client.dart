@@ -101,8 +101,12 @@ abstract class StudentApiClient {
   });
 
   // Timetable - student's weekly schedule
+  // sessions_from/to (YYYY-MM-DD, ≤120 ngày): kèm buổi cụ thể + ngày bị huỷ
   @GET('/api/me/timetable')
-  Future<HttpResponse<dynamic>> getMyTimetable();
+  Future<HttpResponse<dynamic>> getMyTimetable({
+    @Query('sessions_from') String? sessionsFrom,
+    @Query('sessions_to') String? sessionsTo,
+  });
 
   // Class detail
   @GET('/api/classes/{classId}')

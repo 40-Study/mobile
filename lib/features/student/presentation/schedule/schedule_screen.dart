@@ -16,6 +16,7 @@ import 'package:study/features/student/presentation/grades/student_grades_screen
 import 'package:study/features/student/presentation/home/widgets/schedule_timeline.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
+import 'package:study/features/student/presentation/schedule/student_session_detail_screen.dart';
 import 'package:study/features/student/presentation/schedule/widgets/widgets.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
 import 'package:study/features/student/repository/student_records_repository.dart';
@@ -237,8 +238,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               title: item.title,
               subtitle: subtitle,
               type: _mapScheduleType(item.type),
-              isActive: _isCurrentOrNext(item.startTime, item.endTime),
-              onTap: () => _onScheduleItemTap(context, item),
+              isActive:
+                  !item.cancelled &&
+                  _isCurrentOrNext(item.startTime, item.endTime),
+              cancelled: item.cancelled,
+              badge: item.extra
+                  ? AppLocalizations.of(context)!.scheduleSessionExtra
+                  : null,
+              // Buổi huỷ không mở được; buổi cụ thể → chi tiết + check-in
+              onTap: item.cancelled
+                  ? null
+                  : item.sessionId != null
+                  ? () => openStudentSessionDetail(
+                      context,
+                      item,
+                      onOpenCourse: _hasCourseTarget(item)
+                          ? () => _onScheduleItemTap(context, item)
+                          : null,
+                    )
+                  : () => _onScheduleItemTap(context, item),
             );
           }).toList(),
         ),
@@ -249,6 +267,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       DailyGoalsSection(date: state.selectedDate),
     ];
   }
+
+  bool _hasCourseTarget(ScheduleItemModel item) =>
+      item.lessonId != null || item.courseId != null || item.classId != null;
 
   void _onScheduleItemTap(BuildContext context, ScheduleItemModel item) {
     if (item.lessonId != null && item.courseId != null) {
