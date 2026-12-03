@@ -1,41 +1,73 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/features/student/bloc/portfolio/portfolio_state.dart';
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart' show immutable;
+import 'package:study/core/error/failures.dart';
+import 'package:study/features/student/data/portfolio/portfolio_models.dart';
+import 'package:study/features/student/data/portfolio/portfolio_repository.dart';
 
+enum PortfolioStatus { loading, success, failure }
+
+@immutable
+class PortfolioState extends Equatable {
+  const PortfolioState({
+    this.status = PortfolioStatus.loading,
+    this.me,
+    this.failure,
+  });
+
+  final PortfolioStatus status;
+  final PortfolioMe? me;
+  final Failure? failure;
+
+  @override
+  List<Object?> get props => [status, me, failure];
+
+  // Redact: không log nội dung CV
+  @override
+  String toString() => 'PortfolioState($status)';
+}
+
+/// Màn xem portfolio (GET /portfolio/me).
 class PortfolioCubit extends Cubit<PortfolioState> {
-  PortfolioCubit() : super(const PortfolioState());
+  PortfolioCubit(this._repository) : super(const PortfolioState());
 
-  void initSections(List<PortfolioSection> sections) {
-    if (state.sections.isNotEmpty) return;
-    emit(state.copyWith(sections: sections));
+  final PortfolioRepository _repository;
+  int _request = 0;
+
+  Future<void> load() async {
+    if (isClosed) return;
+    final request = ++_request;
+    emit(PortfolioState(me: state.me));
+    final result = await _repository.getMe();
+    if (isClosed || request != _request) return;
+    result.when(
+      success: (me) =>
+          emit(PortfolioState(status: PortfolioStatus.success, me: me)),
+      failure: (failure) => emit(
+        PortfolioState(
+          status: PortfolioStatus.failure,
+          me: state.me,
+          failure: failure,
+        ),
+      ),
+    );
   }
 
-  void setProfile(PortfolioProfile profile) {
-    emit(state.copyWith(profile: profile));
-  }
-
-  void toggleEditMode() {
-    emit(state.copyWith(isEditMode: !state.isEditMode));
-  }
-
-  void setVisibility(String visibility) {
-    emit(state.copyWith(visibility: visibility));
-  }
-
-  void toggleSectionVisibility(int index) {
-    final sections = List<PortfolioSection>.from(state.sections);
-    sections[index] = sections[index].copyWith(visible: !sections[index].visible);
-    emit(state.copyWith(sections: sections));
-  }
-
-  void reorderSections(int oldIndex, int newIndex) {
-    final sections = List<PortfolioSection>.from(state.sections);
-    if (newIndex > oldIndex) newIndex--;
-    final item = sections.removeAt(oldIndex);
-    sections.insert(newIndex, item);
-    emit(state.copyWith(sections: sections));
-  }
-
-  void updateProfile(PortfolioProfile profile) {
-    emit(state.copyWith(profile: profile));
+  /// Cập nhật ngay sau khi màn sửa lưu xong, khỏi gọi lại API.
+  void replaceDocument(PortfolioDocument document) {
+    final me = state.me;
+    if (isClosed || me == null) return;
+    emit(
+      PortfolioState(
+        status: PortfolioStatus.success,
+        me: PortfolioMe(
+          aiConfigured: me.aiConfigured,
+          portfolio: document,
+          fullName: me.fullName,
+          email: me.email,
+          updatedAt: DateTime.now(),
+        ),
+      ),
+    );
   }
 }

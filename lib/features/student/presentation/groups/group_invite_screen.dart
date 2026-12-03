@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/groups/group_invite_cubit.dart';
 import 'package:study/features/student/data/friends/friends_repository.dart';
 import 'package:study/features/student/data/groups/group_models.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/features/student/presentation/groups/group_widgets.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
 /// G4: chọn nhiều bạn bè để mời vào nhóm (OWNER/ADMIN/MODERATOR).
@@ -41,37 +44,57 @@ class _InviteView extends StatelessWidget {
   Future<void> _showResult(BuildContext context, GroupInviteState s) {
     final l10n = AppLocalizations.of(context)!;
     final result = s.result!;
-    return showDialog<void>(
+    // Kết quả mời hiện sheet đáy
+    return showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.studentGroupInviteResultTitle),
-        scrollable: true,
-        content: Column(
-          key: const ValueKey('group-invite-result'),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (result.invited.isNotEmpty)
-              Text(l10n.studentGroupInvitedCount(result.invited.length)),
-            for (final e in result.rejected.entries)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  l10n.studentGroupInviteRejectedLine(
-                    s.resultNames[e.key] ?? l10n.studentGroupAnonymousMember,
-                    groupInviteRejectReason(l10n, e.value),
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (ctx) {
+        final tt = Theme.of(ctx).textTheme;
+        final cs = Theme.of(ctx).colorScheme;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            0,
+            AppSpacing.xl,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            key: const ValueKey('group-invite-result'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.studentGroupInviteResultTitle, style: tt.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              if (result.invited.isNotEmpty)
+                CommunityNoteLine(
+                  icon: Icons.check_circle_outline_rounded,
+                  color: ctx.tokens.success,
+                  text: l10n.studentGroupInvitedCount(result.invited.length),
+                ),
+              for (final e in result.rejected.entries)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: CommunityNoteLine(
+                    icon: Icons.error_outline_rounded,
+                    color: cs.error,
+                    text: l10n.studentGroupInviteRejectedLine(
+                      s.resultNames[e.key] ?? l10n.studentGroupAnonymousMember,
+                      groupInviteRejectReason(l10n, e.value),
+                    ),
                   ),
                 ),
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton(
+                style: communityConfirmStyle(ctx),
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(l10n.studentGroupInviteDone),
               ),
-          ],
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.studentGroupInviteDone),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -96,7 +119,12 @@ class _InviteView extends StatelessWidget {
         body: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.xs,
+              ),
               child: TextField(
                 key: const ValueKey('group-invite-search'),
                 onChanged: cubit.keywordChanged,
@@ -104,7 +132,6 @@ class _InviteView extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: l10n.studentGroupInviteSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
-                  isDense: true,
                 ),
               ),
             ),
@@ -115,9 +142,7 @@ class _InviteView extends StatelessWidget {
                   if (s.friends.isEmpty &&
                       (s.status == GroupInviteStatus.loading ||
                           s.status == GroupInviteStatus.initial)) {
-                    return const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    );
+                    return const CommunitySkeletonList();
                   }
                   if (s.friends.isEmpty && failure != null) {
                     return GroupFailureView(
@@ -134,8 +159,12 @@ class _InviteView extends StatelessWidget {
                     );
                   }
                   return ListView(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
                     children: [
-                      for (final u in s.friends)
+                      for (final (i, u) in s.friends.indexed) ...[
+                        if (i > 0) const CommunityRowDivider(indent: 72),
                         CheckboxListTile(
                           key: ValueKey('invite-${u.id}'),
                           value: s.selected.containsKey(u.id),
@@ -156,10 +185,13 @@ class _InviteView extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                      ],
                       if (s.loadMoreFailure != null && !s.isLoadingMore) ...[
                         Padding(
                           key: const ValueKey('group-invite-load-more-error'),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
                           child: Text(
                             '${l10n.studentGroupLoadMoreFailed} '
                             '${groupFailureText(l10n, s.loadMoreFailure!)}',
@@ -172,7 +204,7 @@ class _InviteView extends StatelessWidget {
                         ),
                       ] else if (s.isLoadingMore)
                         const Padding(
-                          padding: EdgeInsets.all(16),
+                          padding: EdgeInsets.all(AppSpacing.lg),
                           child: Center(
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
@@ -189,40 +221,29 @@ class _InviteView extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: BlocBuilder<GroupInviteCubit, GroupInviteState>(
-              builder: (context, s) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.studentGroupInviteLimit(groupInviteMax),
-                    key: ValueKey('group-invite-limit-${s.isSelectionFull}'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      // Đủ giới hạn → nhấn mạnh lý do không chọn thêm được
-                      color: s.isSelectionFull
-                          ? Theme.of(context).colorScheme.error
-                          : null,
-                      fontWeight: s.isSelectionFull ? FontWeight.w600 : null,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 6),
-                  FilledButton(
-                    key: const ValueKey('group-invite-submit'),
-                    onPressed: s.canSubmit ? cubit.submit : null,
-                    child: s.submitting
-                        ? const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.studentGroupInviteSend(s.selected.length)),
-                  ),
-                ],
+        bottomNavigationBar: BlocBuilder<GroupInviteCubit, GroupInviteState>(
+          builder: (context, s) => CommunityFootBar(
+            top: Text(
+              l10n.studentGroupInviteLimit(groupInviteMax),
+              key: ValueKey('group-invite-limit-${s.isSelectionFull}'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                // Đủ giới hạn → nhấn mạnh lý do không chọn thêm được
+                color: s.isSelectionFull
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: s.isSelectionFull ? FontWeight.w600 : null,
               ),
+              textAlign: TextAlign.center,
             ),
+            children: [
+              AppButton(
+                key: const ValueKey('group-invite-submit'),
+                label: l10n.studentGroupInviteSend(s.selected.length),
+                icon: Icons.send_rounded,
+                loading: s.submitting,
+                onPressed: s.canSubmit ? cubit.submit : null,
+              ),
+            ],
           ),
         ),
       ),

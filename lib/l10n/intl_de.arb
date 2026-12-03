@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "40Study",
+  "appTitle": "ForteX",
   "@appTitle": {
     "description": "Der Titel der Anwendung"
   },
@@ -251,5 +251,46 @@
   "semiMajorAxis": "Große Halbachse",
   "eccentricity": "Exzentrizität",
   "inclination": "Inklination",
-  "longitude": "Längengrad"
+  "longitude": "Längengrad",
+  "teacherAttNoPermission": "You can only view attendance for this session.",
+  "teacherLeaveReviewNote": "Reviewer note: {note}",
+  "teacherReminderPickBefore": "Remind before",
+  "teacherErrorPlatformFeeExpired": "Your platform fee has expired, so the account is temporarily locked. Please renew the platform fee on the web to continue.",
+  "teacherErrorClassArchived": "This class is archived and read-only. Reopen the class to make changes.",
+  "teacherErrorLiveStateConflict": "The live session has already started or ended. Reload to see its latest status.",
+  "teacherErrorValidation": "Some information is invalid. Please check and try again.",
+  "teacherErrorValidationField": "The field \"{field}\" is invalid. Please check and try again.",
+  "@teacherErrorValidationField": {
+    "description": "teacherErrorValidationField",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherWalletOrderNotCompleted": "Not completed",
+  "teacherWalletGrossPrice": "Sale price (before platform fee)",
+  "teacherWalletGrossNote": "Amounts are sale prices before the platform fee; your balance is net of the fee.",
+  "teacherWalletCancelShort": "Cancel",
+  "teacherCourseFieldDeliveryMode": "Delivery mode",
+  "teacherCourseDeliveryModeHint": "Only class-based courses can have classes. Self-paced: students start right after buying.",
+  "teacherVideoStatusInitialized": "Not started",
+  "teacherVideoStatusUploading": "Paused at {percent}%",
+  "teacherExerciseTimeLimitRange": "Enter a whole number from {min} to {max} seconds",
+  "teacherExerciseMemoryLimitRange": "Enter a whole number from {min} to {max} MB",
+  "teacherFinalExplain": "Calculate: takes each student's weighted average (10-point scale) of entered scores, then ranks and assigns letter grades. Students without any score are not included. Finalizing recalculates first.",
+  "teacherFinalNeedColumns": "The gradebook has no columns yet. Add columns and enter scores before calculating.",
+  "teacherGradeFinalizeNeedColumns": "Needs at least one grade column",
+  "teacherGradeGradedStudents": "graded students",
+  "teacherGradePartialSave": "New scores were saved but some edits failed. The gradebook was reloaded and remaining drafts kept; save again.",
+  "teacherSubmissionAttemptCount": "{count} attempts",
+  "teacherSubmissionBestScore": "best {score}",
+  "teacherAssignmentNotSubmitted": "not submitted",
+  "teacherAssignmentNotSubmittedLabel": "Not submitted",
+  "teacherSubmissionPerStudent": "One row per student, showing the latest attempt. {count} students submitted.",
+  "teacherSubmissionPerStudentOf": "One row per student, showing the latest attempt. {submitted}/{total} students submitted.",
+  "teacherVideoStatusAborted": "Cancelled",
+  "teacherStudentDetailTitle": "Student",
+  "teacherStudentGradeAverage": "Gradebook average",
+  "teacherStudentJoinedClass": "Joined class"
 }

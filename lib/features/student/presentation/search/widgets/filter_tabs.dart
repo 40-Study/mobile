@@ -5,7 +5,7 @@ import 'package:study/features/student/bloc/search/search_event.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Filter chips: Tat ca, Khoa hoc, Bai hoc, Quiz
+/// Tab gạch chân: Tất cả, Khóa học, Bài học, Trắc nghiệm.
 class FilterTabs extends StatelessWidget {
   const FilterTabs({super.key, required this.currentFilter});
 
@@ -15,62 +15,67 @@ class FilterTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final duration = AppMotion.of(context, AppMotion.fast);
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
-        ),
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.screenPadding,
-          vertical: AppSpacing.sm,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         child: Row(
-          children: _availableFilters.map((filter) {
-            final isSelected = currentFilter == filter;
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: InkWell(
-                key: ValueKey('search-filter-${filter.name}'),
-                onTap: () =>
-                    context.read<SearchBloc>().add(SearchFilterChanged(filter)),
-                borderRadius: BorderRadius.circular(AppRadius.full),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+          children: [
+            for (final filter in SearchFilter.values)
+              Semantics(
+                selected: currentFilter == filter,
+                button: true,
+                child: InkWell(
+                  key: ValueKey('search-filter-${filter.name}'),
+                  onTap: () => context.read<SearchBloc>().add(
+                    SearchFilterChanged(filter),
                   ),
-                  decoration: BoxDecoration(
-                    color: isSelected ? cs.primary : cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                  child: Text(
-                    _getFilterLabel(context, filter),
-                    style: tt.labelMedium?.copyWith(
-                      color: isSelected ? cs.onPrimary : cs.onSurface,
-                      fontWeight: FontWeight.w500,
+                  child: AnimatedContainer(
+                    duration: duration,
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          width: 3,
+                          color: currentFilter == filter
+                              ? cs.primary
+                              : Colors.transparent,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      _label(AppLocalizations.of(context)!, filter),
+                      style: tt.labelLarge?.copyWith(
+                        color: currentFilter == filter
+                            ? cs.primary
+                            : cs.onSurfaceVariant,
+                        fontWeight: currentFilter == filter
+                            ? FontWeight.w800
+                            : FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
               ),
-            );
-          }).toList(),
+          ],
         ),
       ),
     );
   }
 
-  String _getFilterLabel(BuildContext context, SearchFilter filter) {
-    return switch (filter) {
-      SearchFilter.all => AppLocalizations.of(context)!.studentSearchAll,
-      SearchFilter.course => AppLocalizations.of(context)!.studentSearchCourse,
-      SearchFilter.lesson => AppLocalizations.of(context)!.studentSearchLesson,
-      SearchFilter.quiz => AppLocalizations.of(context)!.studentSearchQuiz,
-    };
-  }
+  String _label(AppLocalizations l10n, SearchFilter filter) => switch (filter) {
+    SearchFilter.all => l10n.studentSearchAll,
+    SearchFilter.course => l10n.studentSearchCourse,
+    SearchFilter.lesson => l10n.studentSearchLesson,
+    SearchFilter.quiz => l10n.studentSearchQuiz,
+  };
 }
-
-const _availableFilters = SearchFilter.values;

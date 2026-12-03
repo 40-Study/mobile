@@ -69,7 +69,9 @@ void main() {
             childId: 'c1',
             childName: 'An',
             activeClassCount: 1,
-            courseProgressPercent: 0.42,
+            courses: [
+              ParentLearningHubCourse(id: 'k1', name: 'Toán', progress: 0.42),
+            ],
           ),
         };
       });
@@ -93,20 +95,102 @@ void main() {
       expect(find.text('42%'), findsOneWidget);
     });
 
-    testWidgets('should show no progress when average is null', (tester) async {
+    testWidgets('should hide courses section when child has no course', (
+      tester,
+    ) async {
       when(repo.getAllLearningHubData).thenAnswer(
         (_) async => {
-          'c1': const ParentLearningHubData(childId: 'c1', childName: 'An'),
+          'c1': const ParentLearningHubData(
+            childId: 'c1',
+            childName: 'An',
+            activeClassCount: 1,
+            courseProgressPercent: 0.5,
+          ),
         },
       );
 
       await pump(tester);
 
-      expect(find.text('Chưa có tiến độ khóa học'), findsOneWidget);
+      // Không có khoá → ẩn cả tiêu đề, không vẽ thanh gộp
+      expect(find.text('Khoá trực tuyến'), findsNothing);
+      expect(find.text('Tiến độ khóa học'), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('should label class card with real class count and names', (
+    testWidgets('should show progress per course without aggregate bar', (
+      tester,
+    ) async {
+      when(repo.getAllLearningHubData).thenAnswer(
+        (_) async => {
+          'c1': const ParentLearningHubData(
+            childId: 'c1',
+            childName: 'An',
+            activeClassCount: 1,
+            courseProgressPercent: 0.64,
+            courses: [
+              ParentLearningHubCourse(id: 'k1', name: 'Toán 10', progress: 0.5),
+              ParentLearningHubCourse(id: 'k2', name: 'IELTS', progress: 0.78),
+            ],
+          ),
+        },
+      );
+
+      await pump(tester);
+
+      expect(find.text('Toán 10'), findsOneWidget);
+      expect(find.text('IELTS'), findsOneWidget);
+      expect(find.text('50%'), findsOneWidget);
+      expect(find.text('78%'), findsOneWidget);
+      expect(find.text('64%'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+    });
+
+    testWidgets('should split not-submitted and awaiting-review homework', (
+      tester,
+    ) async {
+      when(repo.getAllLearningHubData).thenAnswer(
+        (_) async => {
+          'c1': const ParentLearningHubData(
+            childId: 'c1',
+            childName: 'An',
+            activeClassCount: 1,
+            pendingHomeworkCount: 2,
+            overdueHomeworkCount: 1,
+            awaitingReviewHomeworkCount: 2,
+          ),
+        },
+      );
+
+      await pump(tester);
+
+      expect(find.text('2 chưa nộp'), findsOneWidget);
+      expect(find.text('1 quá hạn'), findsOneWidget);
+      expect(find.text('2 chờ chấm'), findsOneWidget);
+      // Không gộp bài đã nộp vào số cần nộp
+      expect(find.text('4 cần nộp'), findsNothing);
+    });
+
+    testWidgets('should hide awaiting-review row when none', (tester) async {
+      when(repo.getAllLearningHubData).thenAnswer(
+        (_) async => {
+          'c1': const ParentLearningHubData(
+            childId: 'c1',
+            childName: 'An',
+            activeClassCount: 1,
+          ),
+        },
+      );
+
+      await pump(tester);
+
+      expect(find.text('Không có bài tập nào cần nộp'), findsOneWidget);
+      expect(
+        find.byKey(const Key('parent_learning_homework_review')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('should list class names from hub when no class detail', (
       tester,
     ) async {
       when(repo.getAllLearningHubData).thenAnswer(
@@ -122,8 +206,7 @@ void main() {
 
       await pump(tester);
 
-      // /classes.total là số lớp, không còn nhãn "khóa đã ghi danh"
-      expect(find.text('3 lớp'), findsOneWidget);
+      // Không còn nhãn "khóa đã ghi danh" cho số lớp
       expect(find.text('Toán 10A, Lý 10A, Hóa 10A'), findsOneWidget);
       expect(find.textContaining('khóa đã ghi danh'), findsNothing);
     });
@@ -148,10 +231,9 @@ void main() {
       ).thenAnswer((_) async => null);
 
       await pump(tester);
-      await tester.tap(find.text('Lớp học'));
-      await tester.pumpAndSettle();
-      // Nhiều lớp => chọn lớp trong bottom sheet
-      await tester.tap(find.text('Lý 10A').last);
+      // Mỗi lớp là 1 dòng phẳng, chạm mở đúng lớp
+      expect(find.text('Toán 10A'), findsOneWidget);
+      await tester.tap(find.text('Lý 10A'));
       await tester.pumpAndSettle();
 
       final screen = tester.widget<ParentClassDetailScreen>(
@@ -168,14 +250,59 @@ void main() {
             childId: 'c1',
             childName: 'An',
             activeClassCount: 1,
-            courseProgressPercent: 0,
+            courses: [
+              ParentLearningHubCourse(id: 'k1', name: 'Toán', progress: 0),
+            ],
           ),
         },
       );
 
       await pump(tester);
 
-      expect(find.text('Tiến độ trung bình 0% các khóa học'), findsOneWidget);
+      expect(find.text('0%'), findsOneWidget);
+    });
+
+    testWidgets('should show empty state and hide insights without data', (
+      tester,
+    ) async {
+      when(repo.getAllLearningHubData).thenAnswer(
+        (_) async => {
+          'c1': const ParentLearningHubData(childId: 'c1', childName: 'An'),
+        },
+      );
+
+      await pump(tester);
+
+      expect(find.text('Chưa có lớp học nào'), findsOneWidget);
+      expect(find.text('Xem khoá gợi ý'), findsOneWidget);
+      // Không lớp, không khoá, không nhận xét → ẩn cả mục Phân tích
+      expect(find.text('Phân tích & nhận xét'), findsNothing);
+      expect(find.text('Gợi ý'), findsNothing);
+    });
+
+    testWidgets('should show insights row and 4 shortcuts when has insights', (
+      tester,
+    ) async {
+      when(repo.getAllLearningHubData).thenAnswer(
+        (_) async => {
+          'c1': const ParentLearningHubData(
+            childId: 'c1',
+            childName: 'An',
+            newInsightsCount: 1,
+          ),
+        },
+      );
+
+      await pump(tester);
+
+      expect(find.text('Chưa có lớp học nào'), findsOneWidget);
+      expect(find.text('Phân tích & nhận xét'), findsOneWidget);
+      for (final tab in ['report', 'weekly', 'scores', 'time']) {
+        expect(
+          find.byKey(Key('parent_learning_insights_$tab')),
+          findsOneWidget,
+        );
+      }
     });
   });
 }

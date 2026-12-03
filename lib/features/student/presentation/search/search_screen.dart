@@ -14,6 +14,7 @@ import 'package:study/features/student/data/search/content_search_repository.dar
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/utils/network_failure_text.dart';
 import 'widgets/widgets.dart';
 
@@ -105,13 +106,9 @@ class _SearchViewState extends State<_SearchView> {
           backgroundColor: cs.surface,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          title: Container(
-            height: 44,
-            margin: const EdgeInsets.only(right: 16),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(AppRadius.full),
-            ),
+          scrolledUnderElevation: 0,
+          title: Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.md),
             child: TextField(
               controller: _controller,
               focusNode: _focusNode,
@@ -120,16 +117,30 @@ class _SearchViewState extends State<_SearchView> {
               inputFormatters: [
                 LengthLimitingTextInputFormatter(searchKeywordMaxLength),
               ],
-              style: tt.bodyMedium?.copyWith(color: cs.slate900),
+              style: tt.bodyMedium?.copyWith(color: cs.onSurface),
               decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: cs.surfaceContainerHighest,
                 hintText: l10n.studentSearchHint,
-                hintStyle: tt.bodyMedium?.copyWith(color: cs.slate400),
-                prefixIcon: Icon(Icons.search, color: cs.slate400, size: 20),
+                hintStyle: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: cs.onSurfaceVariant,
+                  size: AppIconSize.md,
+                ),
                 suffixIcon: BlocBuilder<SearchBloc, SearchState>(
                   builder: (context, state) {
                     if (_controller.text.isNotEmpty) {
                       return IconButton(
-                        icon: Icon(Icons.close, color: cs.slate400, size: 20),
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).deleteButtonTooltip,
+                        icon: Icon(
+                          Icons.close,
+                          color: cs.onSurfaceVariant,
+                          size: AppIconSize.md,
+                        ),
                         onPressed: () {
                           _debounce?.cancel();
                           _controller.clear();
@@ -140,10 +151,17 @@ class _SearchViewState extends State<_SearchView> {
                     return const SizedBox.shrink();
                   },
                 ),
-                border: InputBorder.none,
+                border: OutlineInputBorder(
+                  borderRadius: AppRadius.borderFull,
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: AppRadius.borderFull,
+                  borderSide: BorderSide(color: cs.primary, width: 1.5),
+                ),
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
                 ),
               ),
               onChanged: (value) {
@@ -172,7 +190,7 @@ class _SearchViewState extends State<_SearchView> {
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 40),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -198,8 +216,6 @@ class _SearchViewState extends State<_SearchView> {
                             );
                           },
                         ),
-
-                      const SizedBox(height: 6),
 
                       if (state.failure != null)
                         _SearchFailureView(
@@ -243,9 +259,11 @@ class _SearchViewState extends State<_SearchView> {
                 children: [
                   FilterTabs(currentFilter: state.filter),
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPadding,
-                      vertical: AppSpacing.xs,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      0,
                     ),
                     child: Row(
                       children: [
@@ -284,16 +302,15 @@ class _SearchFailureView extends StatelessWidget {
       UnauthorizedFailure() => l10n.studentSessionExpired,
       _ => l10n.errorUnknown,
     };
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            TextButton(onPressed: onRetry, child: Text(l10n.tryAgainButton)),
-          ],
-        ),
+    return SingleChildScrollView(
+      child: AppStateView(
+        icon: failure is NetworkFailure
+            ? Icons.wifi_off_rounded
+            : Icons.error_outline_rounded,
+        isError: true,
+        title: message,
+        actionLabel: l10n.tryAgainButton,
+        onAction: onRetry,
       ),
     );
   }
@@ -332,36 +349,36 @@ class _SearchResults extends StatelessWidget {
       return EmptyResult(query: state.query);
     }
 
-    Widget tile(SearchResult result) => Padding(
+    Widget tile(SearchResult result) => SearchResultItem(
       key: ValueKey('search-${result.type.name}-${result.id}'),
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: SearchResultItem(
-        result: result,
-        onOpen: () => bloc.add(SearchQuerySubmitted(state.query)),
-      ),
+      result: result,
+      onOpen: () => bloc.add(SearchQuerySubmitted(state.query)),
     );
+    Widget rows(Iterable<SearchResult> list) =>
+        AppRowGroup(surface: false, children: [for (final r in list) tile(r)]);
 
-    Widget seeAll(SearchFilter filter, String label) => Align(
-      alignment: Alignment.centerRight,
-      child: TextButton(
-        key: ValueKey('search-see-all-${filter.name}'),
-        onPressed: () => bloc.add(SearchFilterChanged(filter)),
-        child: Text(label),
+    Widget seeAll(SearchFilter filter, String label) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TextButton(
+          key: ValueKey('search-see-all-${filter.name}'),
+          onPressed: () => bloc.add(SearchFilterChanged(filter)),
+          child: Text(label),
+        ),
       ),
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
-        AppSpacing.sm,
-        AppSpacing.screenPadding,
-        32,
+      padding: const EdgeInsets.only(
+        top: AppSpacing.xs,
+        bottom: AppSpacing.xxl,
       ),
       children: [
         // Tab Tất cả: báo phần nào tải lỗi, thử lại cả lượt tìm
         if (state.filter == SearchFilter.all && state.hasPartialFailure)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Row(
               children: [
                 Expanded(
@@ -379,22 +396,21 @@ class _SearchResults extends StatelessWidget {
             ),
           ),
         if (state.filter == SearchFilter.all) ...[
-          ...state.results.map(tile),
-          ...state.lessons.items.map(tile),
+          rows([...state.results, ...state.lessons.items]),
           // Tab Tất cả chỉ có trang đầu → lối sang tab đầy đủ
           if (state.lessons.hasMore)
             seeAll(
               SearchFilter.lesson,
               l10n.studentSearchSeeAllLessons(state.lessons.total),
             ),
-          ...state.quizzes.items.map(tile),
+          rows(state.quizzes.items),
           if (state.quizzes.hasMore)
             seeAll(
               SearchFilter.quiz,
               l10n.studentSearchSeeAllQuizzes(state.quizzes.total),
             ),
         ] else
-          ...items.map(tile),
+          rows(items),
         if (section != null)
           if (section.isLoadingMore)
             const Padding(

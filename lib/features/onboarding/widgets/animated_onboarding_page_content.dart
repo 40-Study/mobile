@@ -291,8 +291,7 @@ class _AnimatedOnboardingPageContentState
   Widget _buildTitle(ThemeData theme, ColorScheme colorScheme) {
     final data = widget.data;
     final baseStyle = theme.textTheme.headlineMedium?.copyWith(
-      fontWeight: FontWeight.w800,
-      letterSpacing: 0,
+      fontWeight: FontWeight.w900,
       height: 1.2,
       color: colorScheme.onSurface,
     );

@@ -15,7 +15,7 @@ final _banner = find.text('Dữ liệu mẫu · Chỉ xem giao diện');
 
 // Mở tab Khóa học rồi push màn chi tiết khóa đầu tiên
 Future<void> _openFirstCourse(WidgetTester tester, String title) async {
-  await tester.tap(find.text('Khóa học').last);
+  await tester.tap(find.text('Khoá học').last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(title).first);
   await tester.pumpAndSettle();
@@ -51,7 +51,7 @@ void main() {
       await _pumpShell(tester, TeacherPreviewApi());
       expect(_banner, findsOneWidget);
       await _openFirstCourse(tester, 'Python cho người mới bắt đầu');
-      expect(find.text('Quản lý khóa cá nhân'), findsWidgets);
+      expect(find.text('Giáo trình'), findsWidgets);
       expect(_banner, findsOneWidget);
       expect(tester.takeException(), isNull);
       await disposeScreenFixture(tester);
@@ -63,7 +63,7 @@ void main() {
       await _pumpShell(tester, TeacherFixtureApi());
       expect(_banner, findsNothing);
       await _openFirstCourse(tester, 'Toán tư duy cho học sinh lớp 6');
-      expect(find.text('Quản lý khóa cá nhân'), findsWidgets);
+      expect(find.text('Giáo trình'), findsWidgets);
       expect(_banner, findsNothing);
       await disposeScreenFixture(tester);
     });

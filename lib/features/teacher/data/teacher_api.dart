@@ -1,12 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:study/di/di_container.dart';
 import 'package:study/l10n/app_localizations.dart';
-
-const teacherDevSamplesEnabled =
-    !kReleaseMode &&
-    String.fromEnvironment('ENV', defaultValue: 'dev') == 'dev';
 
 /// Reuses the application's authenticated Dio and token-refresh lifecycle.
 class TeacherApi {
@@ -27,6 +22,19 @@ class TeacherApi {
       (await dio.patch<dynamic>(_path(path), data: data)).data;
   Future<dynamic> delete(String path, {dynamic data}) async =>
       (await dio.delete<dynamic>(_path(path), data: data)).data;
+
+  /// POST multipart có tiến độ + huỷ (upload tài liệu).
+  Future<dynamic> upload(
+    String path,
+    FormData data, {
+    ProgressCallback? onSendProgress,
+    CancelToken? cancelToken,
+  }) async => (await dio.post<dynamic>(
+    _path(path),
+    data: data,
+    onSendProgress: onSendProgress,
+    cancelToken: cancelToken,
+  )).data;
 }
 
 Map<String, dynamic> teacherMap(dynamic value) {
@@ -90,21 +98,113 @@ class TeacherFormatException extends FormatException {
   final TeacherErrorCode code;
 }
 
+// Mã lỗi dạng `CLASS_ARCHIVED` (BE trả ở `code`, đôi khi ở `message`/`error`)
+final _errorCodePattern = RegExp(r'^[A-Z][A-Z0-9_]{2,}$');
+
+/// Mã lỗi BE của [error] (vd `CLASS_ARCHIVED`); null nếu không có.
+String? teacherErrorCode(Object error) {
+  if (error is! DioException) return null;
+  final body = error.response?.data;
+  if (body is! Map) return null;
+  for (final key in const ['code', 'error', 'message']) {
+    final value = body[key];
+    if (value is String && _errorCodePattern.hasMatch(value)) return value;
+  }
+  return null;
+}
+
+// Text mobile cho mã BE đã biết; null = để luồng chung xử lý
+String? _knownCodeText(String? code, AppLocalizations t) => switch (code) {
+  'PLATFORM_FEE_EXPIRED' => t.teacherErrorPlatformFeeExpired,
+  'CLASS_ARCHIVED' => t.teacherErrorClassArchived,
+  'LIVESTREAM_STATE_CONFLICT' => t.teacherErrorLiveStateConflict,
+  'ATTACHMENT_TYPE_NOT_ALLOWED' => t.teacherAttachTypeError,
+  'ATTACHMENT_TOO_LARGE' => t.teacherAttachSizeError,
+  'NOT_COURSE_OWNER' => t.teacherAttachNotOwner,
+  'GRADES_FINALIZED' => t.teacherGradeLockedError,
+  'ARTICLE_BODY_REQUIRED' => t.teacherContentArticleRequired,
+  'ARTICLE_BODY_TOO_LONG' => t.teacherContentArticleMax,
+  'ERR_LIVE_NOT_ENDED' => t.teacherEvalNotEnded,
+  'RATE_LIMITED' => t.teacherErrorRateLimited,
+  'ERR_VALIDATION' ||
+  'VALIDATION_FAILED' ||
+  'ERR_INVALID_REQUEST' => t.teacherErrorValidation,
+  _ => null,
+};
+
+// Dump của go-playground/validator: "Key: 'X.Field' Error:Field validation ..."
+final _validatorDump = RegExp(r"Key: '[\w.]*?(\w+)' Error:Field validation");
+const _technicalHints = [
+  'sql',
+  'pq:',
+  'record not found',
+  'json:',
+  'uuid',
+  'rpc error',
+  'context deadline',
+  'failed to',
+  'livekit',
+];
+const _genericMessages = {
+  'validation failed',
+  'unauthorized',
+  'forbidden',
+  'not found',
+  'internal server error',
+  'success',
+  'ok',
+};
+
+// Câu người đọc được: có dấu tiếng Việt, hoặc câu tiếng Anh viết hoa đầu
+// (err.Error() của Go thường viết thường) và không lộ chi tiết kỹ thuật.
+bool _isHumanMessage(String text) {
+  final value = text.trim();
+  if (value.isEmpty || _errorCodePattern.hasMatch(value)) return false;
+  final lower = value.toLowerCase();
+  if (_genericMessages.contains(lower) ||
+      value.contains("Key: '") ||
+      _technicalHints.any(lower.contains)) {
+    return false;
+  }
+  if (value.runes.any((r) => r > 127)) return true;
+  final first = value[0];
+  return first.toUpperCase() == first && first.toLowerCase() != first;
+}
+
+// Lỗi validate: ưu tiên câu BE đã dịch, không thì báo chung + tên field
+String? _validationText(Map<dynamic, dynamic> body, AppLocalizations t) {
+  final errors = body['errors'];
+  if (errors is List && errors.isNotEmpty && errors.first is Map) {
+    final first = errors.first as Map;
+    final message = '${first['message'] ?? ''}';
+    if (message.runes.any((r) => r > 127)) return message;
+    final field = '${first['field'] ?? ''}';
+    return field.isEmpty
+        ? t.teacherErrorValidation
+        : t.teacherErrorValidationField(field);
+  }
+  for (final key in const ['error', 'message']) {
+    final match = _validatorDump.firstMatch('${body[key] ?? ''}');
+    if (match != null) return t.teacherErrorValidationField(match.group(1)!);
+  }
+  return null;
+}
+
 String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
   final t = teacherL10n(l10n);
   if (error is DioException) {
+    final status = error.response?.statusCode ?? 500;
     final body = error.response?.data;
-    if (body is Map) {
-      final detail = body['error'];
-      final message = body['message'];
-      if (detail is String &&
-          detail.isNotEmpty &&
-          (error.response?.statusCode ?? 500) < 500)
-        return detail;
-      if (message is String &&
-          message.isNotEmpty &&
-          (error.response?.statusCode ?? 500) < 500)
-        return message;
+    final known = _knownCodeText(teacherErrorCode(error), t);
+    if (known != null) return known;
+    if (body is Map && status < 500) {
+      final validation = _validationText(body, t);
+      if (validation != null) return validation;
+      // Ưu tiên `message` (cho người dùng) hơn `error` (thường err.Error())
+      for (final key in const ['message', 'error']) {
+        final value = body[key];
+        if (value is String && _isHumanMessage(value)) return value.trim();
+      }
     }
     if ([
       DioExceptionType.connectionTimeout,
@@ -114,7 +214,9 @@ String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
       return t.teacherErrorTimeout;
     }
     return switch (error.response?.statusCode) {
+      400 || 422 => t.teacherErrorValidation,
       401 => t.teacherErrorSessionExpired,
+      413 => t.teacherAttachSizeError,
       403 => t.teacherErrorForbidden,
       404 => t.teacherErrorNotFound,
       409 => t.teacherErrorConflict,
@@ -123,5 +225,7 @@ String teacherErrorMessage(Object error, {AppLocalizations? l10n}) {
   }
   if (error is TeacherFormatException) return error.code.text(t);
   if (error is FormatException) return error.message;
+  // StateError mang text đã dịch sẵn (read-only, scope, xác nhận...)
+  if (error is StateError && error.message.isNotEmpty) return error.message;
   return t.teacherErrorGeneric;
 }

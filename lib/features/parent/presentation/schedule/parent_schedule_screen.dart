@@ -1,53 +1,42 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:intl/intl.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/attendance/child_attendance_cubit.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
-import 'package:study/features/parent/bloc/schedule/parent_timetable_cubit.dart';
-import 'package:study/features/parent/bloc/schedule/parent_timetable_state.dart';
-import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
+import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
+import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/home/widgets/parent_no_child_view.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
-import 'package:study/features/parent/presentation/schedule/widgets/date_group_header.dart';
-import 'package:study/features/parent/presentation/schedule/widgets/parent_expandable_calendar.dart';
-import 'package:study/features/parent/presentation/schedule/widgets/parent_weekly_timetable_section.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_room_label.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
-import 'package:study/features/parent/presentation/widgets/widgets.dart';
-import 'package:study/features/parent/repository/parent_schedule_repository_impl.dart';
-import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
-import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_sheet.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
+import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
+import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Màn hình Tab Lịch học dành cho Phụ huynh.
+/// Tab Lịch học phụ huynh (v7 phong cách B).
 ///
-/// Các tính năng chính:
-/// - Header chuẩn đồng bộ với Trang chủ (ParentAppHeader)
-/// - Thanh chọn phạm vi con dùng chung (FamilyScopeSelector)
-/// - Quyển lịch thông minh (ParentExpandableCalendar) hỗ trợ thu gọn 1 tuần và
-///   mở rộng full tháng, multi-color dots theo từng con
-/// - Body chỉ hiển thị các ca học của ngày được chọn trên lịch
-/// - Khi chọn "Tất cả con": Tự động phân chia thành các Section theo từng con
-/// - Xem chi tiết buổi học (ParentSessionDetailSheet) - chỉ xem, không vào học
+/// Vùng đầu teal 3 số (Buổi tuần này · Chuyên cần · Vắng chưa phép) + tấm
+/// trắng: dải tuần ở đầu, danh sách buổi theo ngày bằng dòng vạch màu.
+/// Thời khoá biểu cố định ở Chi tiết lớp.
 class ParentScheduleScreen extends StatefulWidget {
-  const ParentScheduleScreen({
-    super.key,
-    this.onNavigateToProfile,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
-
-  final VoidCallback? onNavigateToProfile;
-  // Shell truyền unread từ server + handler để refresh badge khi quay lại
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
+  const ParentScheduleScreen({super.key});
 
   @override
   State<ParentScheduleScreen> createState() => _ParentScheduleScreenState();
@@ -57,544 +46,764 @@ class _ParentScheduleScreenState extends State<ParentScheduleScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<ParentScheduleBloc>().add(const ParentScheduleStarted());
+    // Có scope → tải đúng con đang chọn, bỏ lần tải "tất cả" thừa
+    final childId = context.read<ParentChildScopeCubit?>()?.state.singleChildId;
+    context.read<ParentScheduleBloc>().add(
+      ParentScheduleStarted(childId: childId),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final view = _ScheduleView(
-      onNavigateToProfile: widget.onNavigateToProfile,
-      hasUnreadNotifications: widget.hasUnreadNotifications,
-      onNotificationTap: widget.onNotificationTap,
-    );
-    // Chưa đăng ký DI (test cũ) => bỏ khối thời khoá biểu
-    if (!diContainer.isRegistered<ParentScheduleTimetableRepository>()) {
-      return view;
-    }
-    return BlocProvider(
-      create: (_) => ParentTimetableCubit(
-        diContainer<ParentScheduleTimetableRepository>(),
-      ),
-      child: BlocListener<ParentScheduleBloc, ParentScheduleState>(
-        // Chỉ tải khi danh sách con cần xem đổi; kéo làm mới gọi retry riêng
-        listenWhen: (prev, curr) => !curr.isLoading,
-        listener: (context, state) {
-          final cubit = context.read<ParentTimetableCubit>();
-          final ids = timetableChildIds(state);
-          if (cubit.state.status == ParentTimetableStatus.initial ||
-              !listEquals(ids, cubit.state.childIds)) {
-            cubit.load(ids);
-          }
-        },
-        child: view,
-      ),
-    );
-  }
-}
-
-/// Con cần tải thời khoá biểu; bỏ con mẫu (dev) vì không có API thật.
-@visibleForTesting
-List<String> timetableChildIds(ParentScheduleState state) {
-  const sampleIds = {
-    ParentScheduleRepositoryImpl.studentMinhId,
-    ParentScheduleRepositoryImpl.studentLanId,
-  };
-  // List mẫu (dev) có cả Tùng => loại luôn, chỉ dùng TKB của con thật
-  final isSampleList = state.children.any((c) => sampleIds.contains(c.id));
-  final excluded = {
-    ...sampleIds,
-    if (isSampleList) ParentScheduleRepositoryImpl.studentTungId,
-  };
-  final ids = state.selectedChildId != null
-      ? [state.selectedChildId!]
-      : state.children.map((c) => c.id).toList();
-  return ids.where((id) => !excluded.contains(id)).toList();
-}
-
-class _ScheduleView extends StatelessWidget {
-  const _ScheduleView({
-    this.onNavigateToProfile,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
-
-  final VoidCallback? onNavigateToProfile;
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(
-        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
-      ),
-      cs.surfaceContainer,
-    );
-
+    // Scaffold giữ ScaffoldMessenger/nền khi mở ngoài shell
     return Scaffold(
-      backgroundColor: surfaceBg,
-      body: SafeArea(
-        child: BlocBuilder<ParentScheduleBloc, ParentScheduleState>(
-          builder: (context, state) {
-            if (state.isLoading && state.children.isEmpty) {
-              return const _ScheduleLoading();
-            }
-
-            if (state.isFailure && state.children.isEmpty) {
-              return _ScheduleError(
-                message: state.errorMessage == null
-                    ? l10n.studentScheduleLoadError
-                    : parentLoadErrorMessage(
-                        l10n,
-                        state.errorMessage!,
-                        unknown: l10n.parentLoadErrorScheduleUnknown,
-                      ),
-                onRetry: () => context.read<ParentScheduleBloc>().add(
-                  const ParentScheduleRefreshed(),
-                ),
-              );
-            }
-
-            return _ScheduleContent(
-              surfaceBg: surfaceBg,
-              onNavigateToProfile: onNavigateToProfile,
-              hasUnreadNotifications: hasUnreadNotifications,
-              onNotificationTap: onNotificationTap,
-            );
-          },
+      body: BlocBuilder<ParentScheduleBloc, ParentScheduleState>(
+        builder: (context, state) => _AttendanceScope(
+          childId: state.selectedChildId,
+          child: _ScheduleContent(state: state),
         ),
       ),
+    );
+  }
+}
+
+/// Cấp [ChildAttendanceCubit] của con đang xem (số hero + chấm dải tuần).
+/// Không có con cụ thể / chưa đăng ký DI → không cấp.
+class _AttendanceScope extends StatelessWidget {
+  const _AttendanceScope({required this.childId, required this.child});
+
+  final String? childId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = childId;
+    if (id == null || !diContainer.isRegistered<ChildAttendanceRepository>()) {
+      return child;
+    }
+    return BlocProvider(
+      // Đổi con → cubit mới
+      key: ValueKey(id),
+      create: (_) => ChildAttendanceCubit(
+        diContainer<ChildAttendanceRepository>(),
+        childId: id,
+      )..load(),
+      child: child,
     );
   }
 }
 
 class _ScheduleContent extends StatelessWidget {
-  const _ScheduleContent({
-    required this.surfaceBg,
-    this.onNavigateToProfile,
-    this.hasUnreadNotifications = false,
-    this.onNotificationTap,
-  });
+  const _ScheduleContent({required this.state});
 
-  final Color surfaceBg;
-  final VoidCallback? onNavigateToProfile;
-  final bool hasUnreadNotifications;
-  final VoidCallback? onNotificationTap;
+  final ParentScheduleState state;
 
-  void _openManageChildren(BuildContext context) => openManageChildren(context);
-
-  void _openNotifications(BuildContext context) {
-    final onTap = onNotificationTap;
-    if (onTap != null) return onTap();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const NotificationScreen()));
-  }
-
-  void _showSessionDetails(
-    BuildContext context,
-    ParentScheduleSession session, {
-    FamilyScopeChild? child,
-  }) {
-    ParentSessionDetailScreen.open(context, session: session, child: child);
+  Future<void> _refresh(BuildContext context) async {
+    final attendance = context.read<ChildAttendanceCubit?>();
+    final bloc = context.read<ParentScheduleBloc>()
+      ..add(const ParentScheduleRefreshed());
+    await Future.wait([
+      ?attendance?.load(),
+      bloc.stream.firstWhere((s) => s.isSuccess || s.isFailure),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
+    return ParentTabScaffold(
+      hero: _ScheduleHero(state: state),
+      onRefresh: () => _refresh(context),
+      sheetChildren: _sheet(context),
+    );
+  }
+
+  List<Widget> _sheet(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-
-    return BlocBuilder<ParentScheduleBloc, ParentScheduleState>(
-      builder: (context, state) {
-        final hasChildren = state.children.isNotEmpty;
-
-        if (!hasChildren) {
-          return RefreshIndicator(
-            onRefresh: () async {
-              final bloc = context.read<ParentScheduleBloc>()
-                ..add(const ParentScheduleRefreshed());
-              await bloc.stream.firstWhere((s) => s.isSuccess || s.isFailure);
-            },
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                ParentAppHeader(
-                  icon: Icons.calendar_month_rounded,
-                  categoryLabel: l10n.parentScheduleTimetableCategory,
-                  title: l10n.parentScheduleTitle,
-                  hasUnreadNotifications: hasUnreadNotifications,
-                  onNotificationTap: () => _openNotifications(context),
-                  onAvatarTap: onNavigateToProfile,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: 24,
+    final bloc = context.read<ParentScheduleBloc>();
+    if (state.isLoading && state.children.isEmpty) {
+      return const [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+        ),
+      ];
+    }
+    if (state.isFailure && state.children.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: AppStateView(
+            icon: Icons.sync_problem_rounded,
+            isError: true,
+            title: l10n.studentScheduleLoadError,
+            message: state.errorMessage == null
+                ? null
+                : parentLoadErrorMessage(
+                    l10n,
+                    state.errorMessage!,
+                    unknown: l10n.parentLoadErrorScheduleUnknown,
                   ),
-                  child: ParentNoChildView(
-                    onLinkChild: () => _openManageChildren(context),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
+            actionLabel: l10n.tryAgainButton,
+            onAction: () => bloc.add(const ParentScheduleRefreshed()),
+          ),
+        ),
+      ];
+    }
+    if (state.children.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xl,
+          ),
+          child: ParentNoChildView(
+            onLinkChild: () => openManageChildren(context),
+          ),
+        ),
+      ];
+    }
+    final childId = state.selectedChildId;
+    return [
+      _WeekStrip(
+        selectedDate: state.selectedDate,
+        eventsMap: state.eventsMap,
+        onSelected: (d) => bloc.add(ParentScheduleDateSelected(d)),
+        absenceChildId: childId,
+      ),
+      if (state.isFailure && state.errorMessage != null)
+        ChildRecordsStaleBanner(
+          onRetry: () => bloc.add(const ParentScheduleRefreshed()),
+        ),
+      if (state.isLoading)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+        )
+      else
+        _DayList(state: state),
+    ];
+  }
+}
 
-        return RefreshIndicator(
-          onRefresh: () async {
-            if (_hasTimetable(context)) {
-              unawaited(context.read<ParentTimetableCubit>().retry());
-            }
-            final bloc = context.read<ParentScheduleBloc>()
-              ..add(const ParentScheduleRefreshed());
-            await bloc.stream.firstWhere((s) => s.isSuccess || s.isFailure);
-          },
-          child: CustomScrollView(
-            slivers: [
-              // 1. Header chuẩn đồng bộ với Trang chủ (cuộn trôi theo trang)
-              SliverToBoxAdapter(
-                child: ParentAppHeader(
-                  icon: Icons.calendar_month_rounded,
-                  categoryLabel: l10n.parentScheduleTimetableCategory,
-                  title: l10n.parentScheduleTitle,
-                  hasUnreadNotifications: hasUnreadNotifications,
-                  onNotificationTap: () => _openNotifications(context),
-                  onAvatarTap: onNavigateToProfile,
+void _openAttendance(BuildContext context, String childId) {
+  Navigator.of(context).push<void>(
+    parentScopedRoute<void>(
+      context,
+      (_) => ChildAttendanceScreen(childId: childId),
+    ),
+  );
+}
+
+/// Vùng đầu teal: Buổi tuần này · Chuyên cần % · Vắng chưa phép (cam).
+/// Thiếu dữ liệu → "—"; chạm số chuyên cần mở màn Chuyên cần.
+class _ScheduleHero extends StatelessWidget {
+  const _ScheduleHero({required this.state});
+
+  final ParentScheduleState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ChildAttendanceCubit?>();
+    if (cubit == null) return _build(context, null);
+    return BlocBuilder<ChildAttendanceCubit, ChildAttendanceState>(
+      bloc: cubit,
+      buildWhen: (a, b) => a.stats != b.stats,
+      builder: (context, att) => _build(context, att.stats),
+    );
+  }
+
+  Widget _build(BuildContext context, ChildAttendanceStats? stats) {
+    final l10n = AppLocalizations.of(context)!;
+    final childId = state.selectedChildId;
+    final hasWeek = state.isSuccess && state.children.isNotEmpty;
+    final hasStats = stats != null && stats.totalSessions > 0;
+    final unexcused = hasStats ? stats.absentCount : null;
+    final open = childId == null
+        ? null
+        : () => _openAttendance(context, childId);
+    return ParentTabHero(
+      stats: [
+        ParentHeroStat(
+          key: const Key('schedule_stat_week'),
+          value: hasWeek ? '${state.totalSessionsInWeek}' : null,
+          label: l10n.parentScheduleStatWeekSessions,
+        ),
+        ParentHeroStat(
+          key: const Key('schedule_quick_attendance'),
+          value: hasStats ? '${stats.attendanceRate.round()}%' : null,
+          label: l10n.parentDrawerAttendance,
+          onTap: open,
+        ),
+        ParentHeroStat(
+          key: const Key('schedule_stat_unexcused'),
+          value: unexcused == null ? null : '$unexcused',
+          label: l10n.parentScheduleStatUnexcused,
+          tone: (unexcused ?? 0) > 0 ? ParentTone.warning : ParentTone.neutral,
+          onTap: open,
+        ),
+      ],
+    );
+  }
+}
+
+/// Trạng thái chấm của một ngày trên dải tuần.
+enum _DayMark { session, present, absent, upcoming }
+
+// Gộp điểm danh theo ngày; nhiều buổi → lấy trạng thái xấu nhất
+Map<DateTime, _DayMark> _attendanceMarks(List<ChildAttendanceRecord> records) {
+  int rank(_DayMark m) => switch (m) {
+    _DayMark.absent => 3,
+    _DayMark.upcoming => 2,
+    _DayMark.present => 1,
+    _DayMark.session => 0,
+  };
+  final marks = <DateTime, _DayMark>{};
+  for (final r in records) {
+    final d = r.date;
+    if (d == null) continue;
+    final mark = switch (r.status) {
+      ChildAttendanceStatus.present => _DayMark.present,
+      ChildAttendanceStatus.absent ||
+      ChildAttendanceStatus.late => _DayMark.absent,
+      // Có phép = primary, cùng màu chấm "buổi"
+      ChildAttendanceStatus.excused ||
+      ChildAttendanceStatus.unknown => _DayMark.session,
+    };
+    final key = DateTime(d.year, d.month, d.day);
+    final prev = marks[key];
+    if (prev == null || rank(mark) > rank(prev)) marks[key] = mark;
+  }
+  return marks;
+}
+
+/// Dải 7 ngày (wk7) của tuần chứa ngày chọn; chấm 5dp dưới số.
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip({
+    required this.selectedDate,
+    required this.eventsMap,
+    required this.onSelected,
+    this.absenceChildId,
+  });
+
+  final DateTime selectedDate;
+  final Map<DateTime, List<String>> eventsMap;
+  final ValueChanged<DateTime> onSelected;
+
+  /// Con đang xem → hiện lối "+ Xin phép nghỉ" cạnh chú thích.
+  final String? absenceChildId;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ChildAttendanceCubit?>();
+    if (cubit == null) return _build(context, null);
+    return BlocBuilder<ChildAttendanceCubit, ChildAttendanceState>(
+      bloc: cubit,
+      buildWhen: (a, b) => a.records != b.records,
+      builder: (context, state) => _build(
+        context,
+        state.records.isEmpty ? null : _attendanceMarks(state.records),
+      ),
+    );
+  }
+
+  Widget _build(BuildContext context, Map<DateTime, _DayMark>? marks) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
+    final selected = day(selectedDate);
+    final monday = selected.subtract(Duration(days: selected.weekday - 1));
+    final today = day(DateTime.now());
+    final days = [
+      for (var i = 0; i < 7; i++)
+        DateTime(monday.year, monday.month, monday.day + i),
+    ];
+    _DayMark? markOf(DateTime d) {
+      final hasEvents = eventsMap[d]?.isNotEmpty ?? false;
+      final fromAttendance = marks?[d];
+      if (fromAttendance != null && !d.isAfter(today)) return fromAttendance;
+      if (!hasEvents) return null;
+      // Có điểm danh → buổi chưa tới là "sắp học"; không có → chỉ chấm buổi
+      return marks != null && !d.isBefore(today)
+          ? _DayMark.upcoming
+          : _DayMark.session;
+    }
+
+    final arrow = IconButton.styleFrom(
+      minimumSize: const Size.square(40),
+      padding: EdgeInsets.zero,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Đổi tuần: giữ chức năng cũ, dòng gọn 40dp trên dải tuần
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+          child: Row(
+            children: [
+              IconButton(
+                key: const Key('schedule_prev_week'),
+                style: arrow,
+                tooltip: l10n.parentSchedulePrevWeek,
+                icon: const Icon(Icons.chevron_left_rounded, size: 20),
+                onPressed: () => onSelected(
+                  DateTime(selected.year, selected.month, selected.day - 7),
                 ),
               ),
-
-              // 2. GHIM THANH CHỌN CON (Sticky Header đồng bộ)
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: PinnedFamilyScopeHeaderDelegate(
-                  backgroundColor: surfaceBg,
-                  height: 64,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: FamilyScopeSelector(
-                      children: state.children,
-                      selectedChildId: state.selectedChildId,
-                      onSelected: (id) => context
-                          .read<ParentScheduleBloc>()
-                          .add(ParentScheduleChildChanged(id)),
-                      onLinkChild: () => _openManageChildren(context),
-                    ),
+              Expanded(
+                child: Text(
+                  toBeginningOfSentenceCase(
+                    DateFormat.yMMMM(locale).format(selected),
+                  ),
+                  textAlign: TextAlign.center,
+                  style: tt.labelLarge?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-
-              // 3. Khối Lịch & Ca học
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 10, bottom: 100),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // 3.1. Quyển lịch thông minh (Thu gọn 1 tuần / Mở rộng full tháng)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                        ),
-                        child: ParentExpandableCalendar(
-                          selectedDate: state.selectedDate,
-                          currentMonth: state.currentMonth,
-                          isExpanded: state.isCalendarExpanded,
-                          eventsMap: state.eventsMap,
-                          children: state.children,
-                          selectedChildId: state.selectedChildId,
-                          totalSessionsInWeek: state.totalSessionsInWeek,
-                          onDateSelected: (date) => context
-                              .read<ParentScheduleBloc>()
-                              .add(ParentScheduleDateSelected(date)),
-                          onMonthChanged: (month) => context
-                              .read<ParentScheduleBloc>()
-                              .add(ParentScheduleMonthChanged(month)),
-                          onToggleExpand: () => context
-                              .read<ParentScheduleBloc>()
-                              .add(const ParentScheduleCalendarModeToggled()),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // 3.2. Danh sách các ca học của ngày được chọn
-                      _buildSelectedDateSessions(context, state, cs),
-
-                      // 3.3. Thời khoá biểu lặp tuần (web tab "Lịch học")
-                      if (_hasTimetable(context)) ...[
-                        const SizedBox(height: 20),
-                        ParentWeeklyTimetableSection(children: state.children),
-                      ],
-                    ],
-                  ),
+              IconButton(
+                key: const Key('schedule_next_week'),
+                style: arrow,
+                tooltip: l10n.parentScheduleNextWeek,
+                icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                onPressed: () => onSelected(
+                  DateTime(selected.year, selected.month, selected.day + 7),
                 ),
               ),
             ],
           ),
-        );
-      },
-    );
-  }
-
-  bool _hasTimetable(BuildContext context) {
-    try {
-      context.read<ParentTimetableCubit>();
-      return true;
-    } on ProviderNotFoundException {
-      return false;
-    }
-  }
-
-  Widget _buildSelectedDateSessions(
-    BuildContext context,
-    ParentScheduleState state,
-    ColorScheme cs,
-  ) {
-    if (state.isLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
-      );
-    }
-
-    // Nếu ngày được chọn không có ca học nào
-    if (state.sessions.isEmpty) {
-      return _buildEmptySessionsCard(context, state.selectedDate, cs);
-    }
-
-    // Nếu Phụ huynh đang chọn "Tất cả các con" (selectedChildId == null)
-    // -> Phân chia danh sách thành các Section theo từng con
-    if (state.selectedChildId == null) {
-      return _buildGroupedChildSections(context, state, cs);
-    }
-
-    // Nếu đang chọn 1 con cụ thể -> Chỉ hiển thị danh sách của con đó
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DateGroupHeader(
-            date: state.selectedDate,
-            sessionCount: state.sessions.length,
-          ),
-          const SizedBox(height: 6),
-          ...state.sessions.map((session) {
-            final child = state.children
-                .where((c) => c.id == session.childId)
-                .firstOrNull;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: ParentScheduleCard(
-                session: session,
-                onTap: () =>
-                    _showSessionDetails(context, session, child: child),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  /// Hiển thị các Section ca học theo từng con khi chọn "Tất cả các con"
-  Widget _buildGroupedChildSections(
-    BuildContext context,
-    ParentScheduleState state,
-    ColorScheme cs,
-  ) {
-    final sessionsByChild = state.sessionsByChild;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Tiêu đề ngày tổng quát
-          DateGroupHeader(
-            date: state.selectedDate,
-            sessionCount: state.sessions.length,
-          ),
-          const SizedBox(height: 8),
-
-          // Duyệt qua từng con để render section riêng
-          ...state.children.map((child) {
-            final childSessions = sessionsByChild[child.id] ?? [];
-            if (childSessions.isEmpty) {
-              return const SizedBox.shrink();
-            }
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildChildSectionHeader(
-                    context,
-                    child,
-                    childSessions.length,
-                    cs,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+          child: Row(
+            children: [
+              for (final d in days)
+                Expanded(
+                  child: _DayCell(
+                    date: d,
+                    label: parentWeekdayShort(l10n, d.weekday),
+                    selected: d == selected,
+                    isToday: d == today,
+                    mark: markOf(d),
+                    onTap: () => onSelected(d),
                   ),
-                  ...childSessions.map((session) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: ParentScheduleCard(
-                        session: session,
-                        onTap: () =>
-                            _showSessionDetails(context, session, child: child),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  /// Header phân biệt section từng con: Avatar tròn + Tên con + Số lượng ca
-  Widget _buildChildSectionHeader(
-    BuildContext context,
-    FamilyScopeChild child,
-    int sessionCount,
-    ColorScheme cs,
-  ) {
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: ChildGroupSubHeader(
-        child: child,
-        countLabel: l10n.parentScheduleSessionCount(sessionCount),
-      ),
-    );
-  }
-
-  Widget _buildEmptySessionsCard(
-    BuildContext context,
-    DateTime date,
-    ColorScheme cs,
-  ) {
-    final l10n = AppLocalizations.of(context)!;
-    final tt = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        0,
-      ),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerLowest,
-          borderRadius: AppRadius.borderLg,
-          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
-          boxShadow: [
-            BoxShadow(
-              color: cs.shadow.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
+                ),
+            ],
+          ),
         ),
-        child: Column(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFFEFF6FF),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.event_available_outlined,
-                color: cs.blue600,
-                size: 24,
-              ),
-            ),
-            AppSpacing.vGap12,
-            Text(
-              l10n.parentScheduleEmptyDayTitle,
-              style: tt.titleSmall?.copyWith(
-                color: cs.slate900,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            AppSpacing.vGap4,
-            Text(
-              l10n.parentScheduleEmptyDayBody(date.day, date.month),
-              style: tt.bodySmall?.copyWith(color: cs.slate500, height: 1.5),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+        _WeekLegend(showMarks: marks != null, absenceChildId: absenceChildId),
+      ],
     );
   }
 }
 
-class _ScheduleLoading extends StatelessWidget {
-  const _ScheduleLoading();
+Color _markColor(BuildContext context, _DayMark mark) => switch (mark) {
+  _DayMark.present => context.tokens.success,
+  _DayMark.absent => context.tokens.warning,
+  // Primary teal của phụ huynh gần màu success → sắp học dùng màu trung tính
+  _DayMark.upcoming ||
+  _DayMark.session => Theme.of(context).colorScheme.outline,
+};
 
-  @override
-  Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator(strokeWidth: 2.5));
-  }
-}
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.date,
+    required this.label,
+    required this.selected,
+    required this.isToday,
+    required this.mark,
+    required this.onTap,
+  });
 
-class _ScheduleError extends StatelessWidget {
-  const _ScheduleError({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
+  final DateTime date;
+  final String label;
+  final bool selected;
+  final bool isToday;
+  final _DayMark? mark;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.sync_problem, color: cs.onErrorContainer),
+    final numberColor = selected
+        ? cs.onPrimary
+        : isToday
+        ? cs.primary
+        : cs.onSurface;
+    final m = mark;
+    // Chấm "buổi" trên ô chọn đổi sang onPrimary cho đủ tương phản
+    final dotColor = m == null
+        ? null
+        : selected && (m == _DayMark.session || m == _DayMark.upcoming)
+        ? cs.onPrimary
+        : _markColor(context, m);
+    final markLabel = switch (m) {
+      _DayMark.present => l10n.parentP2AttendancePresent,
+      _DayMark.absent => l10n.parentP2AttendanceAbsent,
+      _DayMark.upcoming => l10n.parentSessionStatusUpcoming,
+      _ => null,
+    };
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: ['$label ${formatChildShortDay(date)}', ?markLabel].join(', '),
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: Key('schedule_day_${date.day}_${date.month}'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: selected ? cs.primary : null,
+              borderRadius: BorderRadius.circular(12),
             ),
-            AppSpacing.vGap16,
-            Text(
-              l10n.studentScheduleLoadError,
-              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              textAlign: TextAlign.center,
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  style: tt.labelSmall?.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: selected
+                        ? cs.onPrimary.withValues(alpha: 0.85)
+                        : cs.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  '${date.day}',
+                  maxLines: 1,
+                  style: tt.titleMedium?.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    height: 1.3,
+                    color: numberColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                ChildRecordsDot(size: 5, color: dotColor ?? Colors.transparent),
+              ],
             ),
-            AppSpacing.vGap4,
-            Text(
-              message,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap16,
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.tryAgainButton),
-            ),
-          ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Chú thích chấm (Có mặt · Vắng · Sắp học) + lối "+ Xin phép nghỉ".
+class _WeekLegend extends StatelessWidget {
+  const _WeekLegend({required this.showMarks, this.absenceChildId});
+
+  final bool showMarks;
+  final String? absenceChildId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final childId = absenceChildId;
+    final absenceRepo =
+        childId != null && diContainer.isRegistered<ChildAbsenceRepository>()
+        ? diContainer<ChildAbsenceRepository>()
+        : null;
+    if (!showMarks && absenceRepo == null) return const SizedBox(height: 4);
+    final items = [
+      (l10n.parentP2AttendancePresent, _DayMark.present),
+      (l10n.parentP2AttendanceAbsent, _DayMark.absent),
+      (l10n.parentSessionStatusUpcoming, _DayMark.upcoming),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(kParentSectionHPadding, 6, 8, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: showMarks
+                ? Wrap(
+                    spacing: 14,
+                    runSpacing: 4,
+                    children: [
+                      for (final (label, mark) in items)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ChildRecordsDot(color: _markColor(context, mark)),
+                            const SizedBox(width: 6),
+                            Text(
+                              label,
+                              style: tt.bodySmall?.copyWith(
+                                fontSize: 12,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+          // Không Flexible: chia 1:1 làm legend bị wrap 2 dòng
+          if (absenceRepo != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+              ),
+              child: TextButton.icon(
+                key: const Key('schedule_quick_absence'),
+                onPressed: () => openChildAbsenceForm(
+                  context,
+                  childId: childId,
+                  repository: absenceRepo,
+                ),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: tt.labelLarge?.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: Text(
+                  l10n.parentDrawerAbsence,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Buổi từ ngày chọn tới hết tuần, nhóm theo ngày; dòng vạch màu + cột giờ.
+class _DayList extends StatelessWidget {
+  const _DayList({required this.state});
+
+  final ParentScheduleState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ChildAttendanceCubit?>();
+    if (cubit == null) return _build(context, const []);
+    return BlocBuilder<ChildAttendanceCubit, ChildAttendanceState>(
+      bloc: cubit,
+      buildWhen: (a, b) => a.records != b.records,
+      builder: (context, s) => _build(context, s.records),
+    );
+  }
+
+  Widget _build(BuildContext context, List<ChildAttendanceRecord> records) {
+    final l10n = AppLocalizations.of(context)!;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final from = DateTime(
+      state.selectedDate.year,
+      state.selectedDate.month,
+      state.selectedDate.day,
+    );
+    // upcoming_sessions chỉ có buổi tương lai → ngày đã qua lấy từ điểm danh
+    final past = <DateTime, List<ChildAttendanceRecord>>{};
+    for (final r in records) {
+      final d = r.date;
+      if (d == null) continue;
+      final key = DateTime(d.year, d.month, d.day);
+      if (key.isBefore(from) || !key.isBefore(today)) continue;
+      past.putIfAbsent(key, () => []).add(r);
+    }
+    final sessions = [...state.weekSessions]
+      ..sort((a, b) => a.startTime.compareTo(b.startTime));
+    final byDay = <DateTime, List<ParentScheduleSession>>{};
+    for (final s in sessions) {
+      final t = s.startTime;
+      byDay.putIfAbsent(DateTime(t.year, t.month, t.day), () => []).add(s);
+    }
+    if (byDay.isEmpty && past.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+        child: AppStateView(
+          icon: Icons.event_available_outlined,
+          title: l10n.parentScheduleEmptyWeekTitle,
+          message: l10n.parentScheduleEmptyWeekBody,
+        ),
+      );
+    }
+    final days = {...past.keys, ...byDay.keys}.toList()..sort();
+    // Xem tất cả con (không có scope) → ghi tên con ở dòng phụ
+    final showChild = state.selectedChildId == null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final day in days) ...[
+          _DayHeader(
+            text: day == today
+                ? l10n.parentScheduleDayToday
+                : l10n.parentScheduleDayHeader(
+                    parentWeekdayName(l10n, day.weekday),
+                    formatChildShortDay(day),
+                  ),
+          ),
+          ParentStatusRows(
+            children: [
+              for (final r in past[day] ?? const <ChildAttendanceRecord>[])
+                _AttendanceRow(record: r),
+              for (final s in byDay[day] ?? const <ParentScheduleSession>[])
+                _SessionRow(
+                  session: s,
+                  showChild: showChild,
+                  onTap: () => ParentSessionDetailScreen.open(
+                    context,
+                    session: s,
+                    child: state.children
+                        .where((c) => c.id == s.childId)
+                        .firstOrNull,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Buổi đã qua (từ điểm danh): tên lớp, giờ vào, trạng thái có mặt/vắng.
+class _AttendanceRow extends StatelessWidget {
+  const _AttendanceRow({required this.record});
+
+  final ChildAttendanceRecord record;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final (label, tone) = switch (record.status) {
+      ChildAttendanceStatus.present => (
+        l10n.parentP2AttendancePresent,
+        ParentTone.success,
+      ),
+      ChildAttendanceStatus.late => (
+        record.lateMinutes > 0
+            ? l10n.parentP2AttendanceLateMinutes(record.lateMinutes)
+            : l10n.parentP2AttendanceLate,
+        ParentTone.warning,
+      ),
+      ChildAttendanceStatus.absent => (
+        l10n.parentP2AttendanceAbsent,
+        ParentTone.danger,
+      ),
+      ChildAttendanceStatus.excused => (
+        l10n.parentP2AttendanceExcused,
+        ParentTone.info,
+      ),
+      ChildAttendanceStatus.unknown => (
+        l10n.parentP2AttendanceUnknown,
+        ParentTone.neutral,
+      ),
+    };
+    final checkIn = record.checkInTime;
+    return ParentStatusRow(
+      key: Key('parent_attendance_${record.id}'),
+      title: record.className ?? l10n.parentP2AttendanceUnknown,
+      subtitle: checkIn == null || checkIn.isEmpty
+          ? null
+          : l10n.parentP2AttendanceCheckIn(checkIn),
+      tone: tone,
+      trailingLabel: label,
+    );
+  }
+}
+
+/// Tiêu đề ngày (.sh h4 14): Nunito 900 14, padding 8/18/6.
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        kParentSectionHPadding,
+        8,
+        kParentSectionHPadding,
+        6,
+      ),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: tt.titleMedium?.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w900,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dòng buổi: vạch màu theo trạng thái + cột giờ 44 + môn / phòng.
+class _SessionRow extends StatelessWidget {
+  const _SessionRow({
+    required this.session,
+    required this.showChild,
+    required this.onTap,
+  });
+
+  final ParentScheduleSession session;
+  final bool showChild;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final hm = DateFormat.Hm();
+    final status = switch (session.status) {
+      ParentSessionStatus.cancelled => (
+        l10n.parentSessionStatusCancelled,
+        ParentTone.danger,
+      ),
+      ParentSessionStatus.rescheduled => (
+        l10n.parentSessionStatusRescheduled,
+        ParentTone.warning,
+      ),
+      ParentSessionStatus.inProgress => (
+        l10n.parentSessionStatusLive,
+        ParentTone.success,
+      ),
+      ParentSessionStatus.completed => (null as String?, ParentTone.neutral),
+      ParentSessionStatus.upcoming => (null as String?, ParentTone.info),
+    };
+    final room = parentRoomLabel(l10n, session.roomOrPlatform);
+    // Tên con chỉ khi xem nhiều con
+    final sub = [
+      if (showChild && session.childName.trim().isNotEmpty) session.childName,
+      ?room,
+    ];
+    return ParentStatusRow(
+      key: Key('parent_session_${session.id}'),
+      leading: ParentTimeCell(
+        start: hm.format(session.startTime),
+        end: hm.format(session.endTime),
+      ),
+      title: session.subjectName,
+      subtitle: sub.isEmpty ? null : sub.join(' · '),
+      tone: status.$2,
+      trailingLabel: status.$1,
+      onTap: onTap,
     );
   }
 }

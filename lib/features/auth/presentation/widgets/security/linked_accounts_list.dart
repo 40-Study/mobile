@@ -25,16 +25,14 @@ class LinkedAccountsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     if (isLoading) {
-      return Container(
-        padding: AppSpacing.paddingXxl,
-        decoration: BoxDecoration(
-          color: cs.surface,
-          borderRadius: AppRadius.borderLg,
-        ),
-        child: const Center(child: CircularProgressIndicator()),
+      return const SettingsCard(
+        children: [
+          Padding(
+            padding: AppSpacing.paddingXl,
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ],
       );
     }
 
@@ -61,12 +59,7 @@ class LinkedAccountsList extends StatelessWidget {
               isLoading: isUnlinking,
               onTap: () => isLinked ? onUnlink(provider) : onLink(provider),
             ),
-            if (index < _providers.length - 1)
-              Divider(
-                height: 1,
-                indent: 72,
-                color: cs.outlineVariant.withValues(alpha: 0.5),
-              ),
+            if (index < _providers.length - 1) const SettingsDivider(),
           ],
         );
       }).toList(),

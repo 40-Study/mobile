@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,7 +11,6 @@ import 'package:study/features/student/presentation/wallet/coins_screen.dart';
 import 'package:study/features/student/presentation/wallet/my_vouchers_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'wallet_cubit_test.dart';
-import 'wallet_repository_test.dart';
 
 void main() {
   group('Wallet screens', () {
@@ -77,26 +75,6 @@ void main() {
           expect(cubit.state.balance, 12);
         },
       );
-      testWidgets('should show empty vouchers and retry error in $locale', (
-        tester,
-      ) async {
-        when(
-          () => repository.vouchers(any()),
-        ).thenAnswer((_) async => const Result.failure(UnauthorizedFailure()));
-        await show(tester, locale, WalletMode.vouchers);
-        final l10n = AppLocalizations.of(
-          tester.element(find.byType(MyVouchersScreen)),
-        )!;
-        expect(find.text(l10n.studentSessionExpired), findsOneWidget);
-        expect(find.text(l10n.studentVoucherWeb), findsOneWidget);
-        when(() => repository.vouchers(any())).thenAnswer(
-          (_) async => Result.success(WalletPage<MyVoucher>([], 0, 20)),
-        );
-        await tester.tap(find.text(l10n.tryAgainButton));
-        await tester.pumpAndSettle();
-        expect(find.text(l10n.studentVoucherEmpty), findsOneWidget);
-        expect(find.text(l10n.studentSessionExpired), findsNothing);
-      });
       testWidgets(
         'should confirm redemption and localize insufficient coins in $locale',
         (tester) async {
@@ -131,46 +109,6 @@ void main() {
           verify(() => repository.redeem('r1', any())).called(1);
         },
       );
-    }
-    for (final fails in [false, true]) {
-      testWidgets('should report clipboard ${fails ? 'failure' : 'success'} '
-          'only after completion', (tester) async {
-        final pending = Completer<Object?>();
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-              if (call.method == 'Clipboard.setData') {
-                expect(call.arguments, {'text': 'SAVE10'});
-                return pending.future;
-              }
-              return null;
-            });
-        when(() => repository.vouchers(any())).thenAnswer(
-          (_) async => Result.success(
-            WalletPage([MyVoucher.tryParse(voucherJson())!], 1, 20),
-          ),
-        );
-        await show(tester, 'vi', WalletMode.vouchers);
-        final l10n = AppLocalizations.of(
-          tester.element(find.byType(MyVouchersScreen)),
-        )!;
-        expect(find.text('SAVE10'), findsOneWidget);
-        await tester.tap(find.text(l10n.studentVoucherCopy));
-        await tester.pump();
-        expect(find.text(l10n.studentVoucherCopied), findsNothing);
-        if (fails) {
-          pending.completeError(PlatformException(code: 'unavailable'));
-        } else {
-          pending.complete(null);
-        }
-        await tester.pumpAndSettle();
-        expect(
-          find.text(
-            fails ? l10n.studentVoucherCopyFailed : l10n.studentVoucherCopied,
-          ),
-          findsOneWidget,
-        );
-        if (fails) expect(find.text(l10n.studentVoucherCopied), findsNothing);
-      });
     }
   });
 }

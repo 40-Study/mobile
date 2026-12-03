@@ -13,7 +13,7 @@ import 'package:study/features/student/presentation/learning/lesson_detail/lesso
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Single search result card
+/// Một dòng kết quả tìm kiếm (dòng phẳng)
 class SearchResultItem extends StatelessWidget {
   const SearchResultItem({super.key, required this.result, this.onOpen});
 
@@ -29,6 +29,20 @@ class SearchResultItem extends StatelessWidget {
     if (result.type != SearchFilter.course &&
         result.canOpenLesson &&
         lessonId != null) {
+      final lessonCourseId = result.courseId;
+      // Đi qua course detail để bài học có index/total/next đúng
+      if (lessonCourseId != null && lessonCourseId.isNotEmpty) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => BlocProvider(
+              create: (_) => diContainer<CourseDetailBloc>()
+                ..add(CourseDetailStarted(lessonCourseId, isEnrollment: false)),
+              child: CourseDetailScreen(initialLessonId: lessonId),
+            ),
+          ),
+        );
+        return;
+      }
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => BlocProvider(
@@ -62,22 +76,19 @@ class SearchResultItem extends StatelessWidget {
     final hasImage =
         result.imageUrl != null && result.imageUrl!.trim().isNotEmpty;
 
-    return Material(
-      color: cs.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: InkWell(
-        onTap: () => _onTap(context),
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+    return InkWell(
+      onTap: () => _onTap(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.sm,
           ),
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: SizedBox(
                   width: 48,
                   height: 48,
@@ -94,40 +105,40 @@ class SearchResultItem extends StatelessWidget {
                       : _buildFallbackIcon(typeColor),
                 ),
               ),
-              const SizedBox(width: 12),
+              AppSpacing.hGap12,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       result.title,
-                      style: tt.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
+                      style: tt.titleSmall,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    AppSpacing.vGap4,
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
+                        DecoratedBox(
                           decoration: BoxDecoration(
-                            color: typeColor.withValues(alpha: 0.1),
-                            borderRadius: AppRadius.borderXs,
+                            color: typeColor.withValues(alpha: 0.12),
+                            borderRadius: AppRadius.borderFull,
                           ),
-                          child: Text(
-                            _getTypeLabel(context, result.type),
-                            style: tt.labelSmall?.copyWith(
-                              color: typeColor,
-                              fontWeight: FontWeight.w500,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              _getTypeLabel(context, result.type),
+                              style: tt.labelSmall?.copyWith(
+                                color: typeColor,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        AppSpacing.hGap8,
                         Expanded(
                           child: Text(
                             _subtitle(context),
@@ -166,7 +177,7 @@ class SearchResultItem extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         color: typeColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Icon(_getTypeIcon(result.type), color: typeColor, size: 22),
     );

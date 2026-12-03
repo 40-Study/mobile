@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Bottom navigation bar cho lesson detail
+/// Đáy màn bài học: Bài trước · vị trí · Bài tiếp.
 class LessonBottomBar extends StatelessWidget {
   const LessonBottomBar({
     super.key,
@@ -10,7 +10,10 @@ class LessonBottomBar extends StatelessWidget {
     required this.totalLessons,
     required this.onPrevious,
     required this.onNext,
+    this.previousTitle,
   });
+
+  final String? previousTitle;
 
   final int currentIndex;
   final int totalLessons;
@@ -24,77 +27,56 @@ class LessonBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context)!;
+    final prevInk = hasPrev ? cs.onSurface : cs.onSurfaceVariant;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
         AppSpacing.md,
-        AppSpacing.screenPadding,
-        MediaQuery.of(context).padding.bottom + AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
       ),
       decoration: BoxDecoration(
         color: cs.surface,
-        border: Border(
-          top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: cs.shadow.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
       ),
       child: Row(
         children: [
-          // Prev button
+          // Bài trước: nút chữ phẳng, mờ khi đang ở bài đầu
           Expanded(
-            child: Opacity(
-              opacity: hasPrev ? 1.0 : 0.45,
+            child: Semantics(
+              button: true,
+              enabled: hasPrev,
               child: InkWell(
                 onTap: hasPrev ? onPrevious : null,
                 borderRadius: BorderRadius.circular(AppRadius.md),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(
-                      color: cs.outlineVariant.withValues(alpha: 0.6),
-                      width: 0.8,
-                    ),
-                  ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.chevron_left_rounded,
-                        size: 20,
-                        color: cs.slate600,
-                      ),
-                      const SizedBox(width: 4),
+                      Icon(Icons.chevron_left_rounded, color: prevInk),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               l10n.studentLessonPrevious,
                               style: tt.labelSmall?.copyWith(
-                                color: cs.slate500,
+                                color: cs.onSurfaceVariant,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              hasPrev
-                                  ? l10n.studentLessonPreviousLesson
-                                  : l10n.studentLessonCourseStart,
-                              style: tt.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: cs.slate800,
-                              ),
+                              !hasPrev
+                                  ? l10n.studentLessonCourseStart
+                                  : (previousTitle?.trim().isNotEmpty ?? false)
+                                  ? previousTitle!.trim()
+                                  : l10n.studentLessonPreviousLesson,
+                              style: tt.labelLarge?.copyWith(color: prevInk),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -107,55 +89,50 @@ class LessonBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          AppSpacing.hGap12,
-
-          // Progress
+          AppSpacing.hGap8,
+          // Vị trí bài trong khoá
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 '${currentIndex + 1}/$totalLessons',
                 style: tt.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: cs.primary,
+                  fontWeight: FontWeight.w900,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               Text(
                 l10n.studentLessonCounterLabel,
-                style: tt.labelSmall?.copyWith(color: cs.slate500),
+                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ],
           ),
-          AppSpacing.hGap12,
-
-          // Next button
+          AppSpacing.hGap8,
           Expanded(
             child: FilledButton(
               onPressed: onNext,
               style: FilledButton.styleFrom(
-                backgroundColor: cs.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 14,
-                ),
+                minimumSize: const Size.fromHeight(52),
+                backgroundColor: hasNext ? cs.primary : tokens.success,
+                foregroundColor: hasNext ? cs.onPrimary : tokens.onSuccess,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  borderRadius: BorderRadius.circular(AppRadius.button),
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Expanded(
+                  Flexible(
                     child: Text(
                       hasNext
                           ? l10n.studentLessonNextLesson
                           : l10n.studentLessonFinish,
-                      style: tt.labelMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                      style: tt.labelLarge?.copyWith(
+                        color: hasNext ? cs.onPrimary : tokens.onSuccess,
+                        fontWeight: FontWeight.w800,
                       ),
-                      textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -163,8 +140,7 @@ class LessonBottomBar extends StatelessWidget {
                   const SizedBox(width: 4),
                   Icon(
                     hasNext ? Icons.chevron_right_rounded : Icons.check_rounded,
-                    size: 18,
-                    color: Colors.white,
+                    size: 20,
                   ),
                 ],
               ),

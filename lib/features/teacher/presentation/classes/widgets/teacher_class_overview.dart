@@ -1,223 +1,284 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
+import 'package:study/features/teacher/data/class_api.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_requests_api.dart';
+import 'package:study/features/teacher/presentation/classes/teacher_class_attendance_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_gradebook_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
-import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_teachers_panel.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_members.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_sessions_panel.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
+import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-class TeacherClassOverview extends StatelessWidget {
+class _Overview {
+  List<Map<String, dynamic>>? sessions;
+  List<Map<String, dynamic>>? teachers;
+  int? assignments;
+  int? columns;
+  int pending = 0;
+}
+
+/// Tab Tổng quan: số liệu chữ, Cần làm, Buổi tới, Theo dõi, Giáo viên.
+class TeacherClassOverview extends StatefulWidget {
   const TeacherClassOverview({
     super.key,
+    required this.api,
     required this.detail,
-    required this.loadTeachers,
-    required this.onManageTeachers,
-    required this.onOpenSchedules,
-    this.onEditClass,
-    this.teachersRevision,
+    required this.workplaceLabel,
   });
+  final TeacherApi api;
   final TeacherClassData detail;
-  final Future<List<Map<String, dynamic>>> Function() loadTeachers;
-  final VoidCallback onManageTeachers;
-  final VoidCallback onOpenSchedules;
-  final VoidCallback? onEditClass;
-  final Object? teachersRevision;
+  final String workplaceLabel;
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    children: [
-      if (detail.canManage && detail.json['status'] == 'draft') ...[
-        TeacherClassPanel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  State<TeacherClassOverview> createState() => _TeacherClassOverviewState();
+}
+
+class _TeacherClassOverviewState extends State<TeacherClassOverview>
+    with AutomaticKeepAliveClientMixin {
+  int _revision = 0;
+  @override
+  bool get wantKeepAlive => true;
+  String get _id => widget.detail.id;
+
+  // Mỗi nguồn lỗi riêng thì hiện "–", không chặn cả tab
+  Future<T?> _safe<T>(Future<T> Function() load) async {
+    try {
+      return await load();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<_Overview> _load() async {
+    final api = widget.api;
+    final o = _Overview();
+    final (sessions, teachers, assignments, columns, pending) = await (
+      _safe(() => teacherAllPages(api, '/classes/$_id/sessions', 'data')),
+      _safe(() => teacherAllPages(api, '/classes/$_id/teachers', 'teachers')),
+      _safe(() => toolPages(api, '/classes/$_id/assignments')),
+      // Đếm cả cột ảo (điểm chưa gắn cột) cho khớp màn Sổ điểm
+      _safe(() async => (await teacherLoadGradebook(api, _id)).columns),
+      _safe(() => teacherAbsenceRequests(api, status: 'pending', classId: _id)),
+    ).wait;
+    o.sessions = sessions;
+    o.teachers = teachers;
+    o.assignments = assignments?.length;
+    o.columns = columns?.length;
+    o.pending = pending?.length ?? 0;
+    return o;
+  }
+
+  Future<void> _push(Widget screen) async {
+    await teacherPush<Object?>(context, screen);
+    if (mounted) setState(() => _revision++);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final l10n = AppLocalizations.of(context)!;
+    final detail = widget.detail;
+    return TeacherAsyncView<_Overview>(
+      refreshToken: _revision,
+      load: _load,
+      builder: (context, o) {
+        final sessions = o.sessions ?? const [];
+        final live = sessions.where((s) => s['status'] != 'cancelled');
+        final taught = live.where((s) => s['status'] == 'completed').length;
+        final next = teacherUpcomingSessions(sessions).firstOrNull;
+        return RefreshIndicator(
+          onRefresh: () async => setState(() => _revision++),
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
             children: [
-              const Text(
-                'Lớp đang ở bản nháp. Thêm lịch hoặc chỉnh trạng thái khi lớp sẵn sàng.',
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: TeacherInlineStats(
+                  items: [
+                    (
+                      '${detail.json['student_count'] ?? '–'}',
+                      l10n.teacherClassStatStudents,
+                    ),
+                    (
+                      o.sessions == null ? '–' : '$taught/${live.length}',
+                      l10n.teacherClassStatTaught,
+                    ),
+                    (
+                      '${o.assignments ?? '–'}',
+                      l10n.teacherClassStatAssignments,
+                    ),
+                  ],
+                ),
               ),
-              Wrap(
-                spacing: AppSpacing.sm,
+              if (o.pending > 0)
+                TeacherSection(
+                  title: l10n.teacherClassTodo,
+                  children: [
+                    AppListRow(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      title: l10n.teacherAbsenceTitle,
+                      subtitle: l10n.teacherClassAbsencePending(o.pending),
+                      trailing: TeacherStatus(
+                        l10n.teacherClassNew,
+                        tone: TeacherTone.warning,
+                      ),
+                      showChevron: true,
+                      onTap: () => _push(
+                        TeacherAbsenceRequestsScreen(
+                          api: widget.api,
+                          classId: _id,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              if (next != null)
+                TeacherSection(
+                  title: l10n.teacherClassNextSession,
+                  actionLabel: l10n.all,
+                  onAction: () => DefaultTabController.of(context).animateTo(1),
+                  children: [
+                    TeacherClassSessionRow(
+                      session: next,
+                      onTap: () => _push(
+                        TeacherSessionScreen(
+                          api: widget.api,
+                          classId: _id,
+                          sessionId: '${next['id']}',
+                          workplaceLabel: widget.workplaceLabel,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              TeacherSection(
+                title: l10n.teacherClassTrack,
                 children: [
-                  TextButton(
-                    onPressed: onOpenSchedules,
-                    child: const Text('Mở lịch định kỳ'),
+                  AppListRow(
+                    key: const Key('teacher_class_gradebook'),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    title: l10n.teacherClassGradebookRow,
+                    subtitle: o.columns == null
+                        ? null
+                        : l10n.teacherClassGradebookSub(o.columns!),
+                    showChevron: true,
+                    onTap: () => _push(
+                      TeacherGradebookScreen(
+                        api: widget.api,
+                        classId: _id,
+                        canWrite: detail.canManage,
+                        className: detail.name,
+                      ),
+                    ),
                   ),
+                  AppListRow(
+                    key: const Key('teacher_class_attendance'),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    title: l10n.teacherClassAttendanceRow,
+                    showChevron: true,
+                    onTap: () => _push(
+                      TeacherClassAttendanceScreen(
+                        api: widget.api,
+                        classId: _id,
+                        className: detail.name,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              TeacherSection(
+                title: l10n.teacherClassSummaryTeachers,
+                children: [
+                  if (o.teachers == null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      child: Text(l10n.teacherErrorGeneric),
+                    )
+                  else if (o.teachers!.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
+                      child: Text(l10n.teacherClassNoTeachers),
+                    ),
+                  for (final row
+                      in o.teachers ?? const <Map<String, dynamic>>[])
+                    _teacherRow(context, row),
+                  if (detail.canAssignTeachers)
+                    TeacherAddRow(
+                      label: l10n.teacherClassAddTeacher,
+                      onTap: () async {
+                        if (await teacherAddMemberSheet(
+                              context,
+                              api: widget.api,
+                              classId: _id,
+                              teachers: true,
+                            ) &&
+                            mounted) {
+                          setState(() => _revision++);
+                        }
+                      },
+                    ),
                 ],
               ),
             ],
           ),
-        ),
-        AppSpacing.vGap12,
-      ],
-      TeacherClassPanel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.l10n.teacherClassGeneralInfo,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            if ('${detail.json['description'] ?? ''}'.trim().isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: Text(
-                  '${detail.json['description']}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            AppSpacing.vGap12,
-            _classFact(
-              context,
-              Icons.info_outline,
-              context.l10n.status,
-              teacherStatus(detail.json['status']),
-            ),
-            _classFact(
-              context,
-              Icons.event_seat_outlined,
-              'Sức chứa',
-              '${detail.json['max_students'] ?? 'Chưa đặt'}',
-            ),
-            if (onEditClass != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: onEditClass,
-                  icon: const Icon(Icons.edit_outlined),
-                  label: Text(context.l10n.teacherClassEditTitle),
-                ),
-              ),
-            AppSpacing.vGap12,
-            Wrap(
-              spacing: AppSpacing.xl,
-              runSpacing: AppSpacing.md,
-              children: [
-                _summary(
-                  context,
-                  Icons.people_outline,
-                  '${detail.json['student_count'] ?? '—'}',
-                  context.l10n.students,
-                ),
-                _summary(
-                  context,
-                  Icons.school_outlined,
-                  '${detail.json['teacher_count'] ?? '—'}',
-                  context.l10n.teacherClassSummaryTeachers,
-                ),
-              ],
-            ),
-            if (detail.json['start_date'] != null ||
-                detail.json['end_date'] != null)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Divider(height: 1),
-              ),
-            if (detail.json['start_date'] != null)
-              _classFact(
-                context,
-                Icons.event_available_outlined,
-                context.l10n.teacherClassStart,
-                teacherClassDate(detail.json['start_date']),
-              ),
-            if (detail.json['end_date'] != null)
-              _classFact(
-                context,
-                Icons.event_outlined,
-                context.l10n.teacherClassEnd,
-                teacherClassDate(detail.json['end_date']),
-              ),
-          ],
-        ),
-      ),
-      TeacherSectionTitle(title: context.l10n.teacherClassAssignedTeachers),
-      TeacherClassTeachersPanel(
-        load: loadTeachers,
-        refreshToken: teachersRevision,
-      ),
-      AppSpacing.vGap8,
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton.icon(
-          onPressed: onManageTeachers,
-          icon: const Icon(Icons.groups_outlined),
-          label: Text(
-            detail.canAssignTeachers
-                ? 'Quản lý giáo viên'
-                : 'Xem danh sách giáo viên',
-          ),
-        ),
-      ),
-    ],
-  );
-  Widget _summary(
-    BuildContext context,
-    IconData icon,
-    String value,
-    String label,
-  ) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, color: Theme.of(context).colorScheme.primary),
-      AppSpacing.hGap12,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    ],
-  );
-  Widget _classFact(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value,
-  ) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          size: AppIconSize.md,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        AppSpacing.hGap8,
-        Expanded(
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              Text(
-                value,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+        );
+      },
+    );
+  }
+
+  Widget _teacherRow(BuildContext context, Map<String, dynamic> row) {
+    final l10n = AppLocalizations.of(context)!;
+    final teacher = teacherMap(row['teacher']);
+    final name =
+        '${teacher['full_name'] ?? teacher['user_name'] ?? teacher['username'] ?? l10n.teacherTeacherFallbackName}';
+    final primary = row['role'] == 'primary';
+    // Chỉ chủ lớp (can_assign_teachers) mới xoá được trợ giảng
+    final removable = widget.detail.canAssignTeachers && !primary;
+    return AppListRow(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      leading: TeacherClassAvatar(name),
+      title: name,
+      subtitle: primary ? l10n.teacherRolePrimary : l10n.teacherRoleAssistant,
+      trailing: removable
+          ? TeacherRowMore(
+              tooltip: l10n.teacherClassMoreActions,
+              onPressed: () async {
+                if (await teacherRemoveMember(
+                      context,
+                      api: widget.api,
+                      classId: _id,
+                      teachers: true,
+                      memberId: '${row['teacher_id'] ?? teacher['id']}',
+                      name: name,
+                    ) &&
+                    mounted) {
+                  setState(() => _revision++);
+                }
+              },
+            )
+          : null,
+    );
+  }
 }

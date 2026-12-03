@@ -7,8 +7,9 @@ import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dar
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/data/models/wishlist_item_model.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
-import 'package:study/theme/theme.dart';
+import 'package:study/features/student/presentation/learning/widgets/learning_list_parts.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 class BookmarkItem extends StatelessWidget {
   const BookmarkItem({super.key, required this.item});
@@ -45,60 +46,46 @@ class BookmarkItem extends StatelessWidget {
     return Dismissible(
       key: Key('wishlist_${item.courseId}'),
       direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(
-          color: cs.error,
-          borderRadius: BorderRadius.circular(AppRadius.card),
+      background: ColoredBox(
+        color: cs.error,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.lg + 4),
+            child: Icon(Icons.delete_outline, color: cs.onError),
+          ),
         ),
-        child: Icon(Icons.delete_outline, color: cs.onError),
       ),
       onDismissed: (_) => _remove(context),
       child: Material(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        color: context.surfaceBg,
         child: InkWell(
           onTap: () => _openCourse(context),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: cs.outlineVariant.withValues(alpha: 0.3),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm + 2,
+              AppSpacing.xs,
+              AppSpacing.sm + 2,
             ),
             child: Row(
               children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: cs.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Icon(
-                    Icons.school_rounded,
-                    color: cs.primary,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
+                LearningThumb(url: item.course?.thumbnailUrl),
+                AppSpacing.hGap12,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
-                        style: tt.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                        style: tt.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (subtitle != null) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         Text(
                           subtitle,
                           style: tt.bodySmall?.copyWith(

@@ -7,8 +7,10 @@ import 'my_vouchers_screen.dart';
 
 Future<void> openCoins(BuildContext context) =>
     _open(context, WalletMode.coins);
-Future<void> openMyVouchers(BuildContext context) =>
-    _open(context, WalletMode.vouchers);
+// Voucher của tôi → kho voucher mới (tab Đã lưu)
+Future<void> openMyVouchers(BuildContext context) => Navigator.of(
+  context,
+).push<void>(MaterialPageRoute<void>(builder: (_) => const MyVouchersScreen()));
 
 Future<void> _open(BuildContext context, WalletMode mode) =>
     Navigator.of(context).push<void>(

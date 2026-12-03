@@ -1,5 +1,7 @@
 // Barrel export for achievement widgets
 export 'academic_level_roadmap.dart';
+export 'achievement_level_card.dart';
+export 'achievement_shortcuts.dart';
 export 'achievements_hero_banner.dart';
 export 'badge_card.dart';
 export 'badge_detail_sheet.dart';
@@ -14,7 +16,9 @@ export 'certificate_filter_sheet.dart';
 export 'certificate_header.dart';
 export 'certificate_links.dart';
 export 'certificate_overview_card.dart';
+export 'certificate_paper.dart';
 export 'certificate_preview.dart';
+export 'certificate_rows.dart';
 export 'certificate_top_bar.dart';
 export 'certificates_hero_banner.dart';
 export 'contribution_grid.dart';
@@ -25,3 +29,4 @@ export 'overall_progress_card.dart';
 export 'overview_statistics.dart';
 export 'recent_badges.dart';
 export 'skills_section.dart';
+export 'tone_chip.dart';

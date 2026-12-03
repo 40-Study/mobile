@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
-import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_preview_api.dart';
-import 'package:study/features/teacher/data/teacher_session_phase.dart';
+import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_attendance_screen.dart';
-import 'package:study/features/teacher/presentation/schedule/teacher_complete_session_screen.dart';
-import 'package:study/features/teacher/presentation/schedule/teacher_needs_info_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_leave_request_form_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_live_session_form_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_editor.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_row.dart';
-import 'package:study/features/teacher/presentation/widgets/session_card.dart';
+import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_visual_elements.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
+class _SessionData {
+  _SessionData(this.detail, this.session, this.absences, this.attendance);
+  final TeacherClassData detail;
+  final Map<String, dynamic> session;
+  final List<TeacherAbsenceRequest> absences;
+  final Map<String, ({String? id, String status, String note})>? attendance;
+}
+
+/// Chi tiết buổi: tiêu đề + trạng thái, cặp nhãn–giá trị, xin vắng, Live + Điểm danh.
 class TeacherSessionScreen extends StatefulWidget {
   const TeacherSessionScreen({
     super.key,
@@ -26,639 +33,589 @@ class TeacherSessionScreen extends StatefulWidget {
     required this.sessionId,
     required this.workplaceLabel,
     this.occurrence,
-    this.now = DateTime.now,
   });
   final TeacherApi api;
   final String classId;
   final String? sessionId;
   final String workplaceLabel;
   final TeacherOccurrence? occurrence;
-  final DateTime Function() now;
   @override
   State<TeacherSessionScreen> createState() => _TeacherSessionScreenState();
 }
 
 class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
-  late Future<(TeacherClassData, Map<String, dynamic>)> _future;
-  bool _changed = false;
+  late Future<_SessionData> _future;
+  late String? _sessionId = widget.sessionId;
+  bool _saving = false;
+  Object? _error;
+
   @override
   void initState() {
     super.initState();
     _future = _load();
   }
 
-  Future<(TeacherClassData, Map<String, dynamic>)> _load() async {
+  Future<_SessionData> _load() async {
     final detail = TeacherClassData(
       teacherPayload(await widget.api.get('/classes/${widget.classId}')),
     );
-    final session = widget.sessionId == null
-        ? widget.occurrence!.json
-        : teacherPayload(
-            await widget.api.get(
-              '/classes/${widget.classId}/sessions/${widget.sessionId}',
-            ),
-          );
-    return (detail, session);
+    final id = _sessionId;
+    if (id == null) {
+      return _SessionData(detail, widget.occurrence!.json, const [], null);
+    }
+    final session = teacherPayload(
+      await widget.api.get('/classes/${widget.classId}/sessions/$id'),
+    );
+    // Phần phụ: lỗi không chặn màn chính
+    var absences = const <TeacherAbsenceRequest>[];
+    Map<String, ({String? id, String status, String note})>? attendance;
+    try {
+      absences = await teacherSessionAbsences(
+        widget.api,
+        classId: widget.classId,
+        sessionId: id,
+      );
+    } catch (_) {}
+    if (_phase(session) == TeacherSessionPhase.done) {
+      try {
+        attendance = await teacherSessionAttendances(widget.api, id);
+      } catch (_) {}
+    }
+    return _SessionData(detail, session, absences, attendance);
   }
 
   void _reload() => setState(() {
     _future = _load();
   });
 
-  Future<void> _cancel(String className, String schedule) async {
-    final cancelled = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => _CancelSessionDialog(
-        summary: [
-          className,
-          schedule,
-        ].where((line) => line.isNotEmpty).join('\n'),
-        onCancel: (reason) => widget.api.delete(
-          '/classes/${widget.classId}/sessions/${widget.sessionId}',
-          data: {'cancel_reason': reason},
-        ),
+  DateTime get _fallbackDate => widget.occurrence?.date ?? DateTime.now();
+
+  DateTime _date(Map<String, dynamic> s) =>
+      DateTime.tryParse('${s['date']}') ?? _fallbackDate;
+
+  TeacherSessionPhase _phase(Map<String, dynamic> s) => teacherSessionPhase(
+    status: '${s['status'] ?? 'scheduled'}',
+    projected: _sessionId == null,
+    start: teacherAt(_date(s), teacherTime(s['start_time'])),
+    end: teacherAt(_date(s), teacherTime(s['end_time'])),
+  );
+
+  Future<void> _cancel() async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    final yes = await teacherConfirmSheet(
+      context,
+      title: l10n.teacherSchedCancelTitle,
+      message: l10n.teacherSchedCancelMessage,
+      confirmLabel: l10n.teacherSchedCancelSession,
+      cancelLabel: l10n.teacherSchedKeepSession,
+      danger: true,
+      extra: TextField(
+        controller: controller,
+        maxLines: 2,
+        decoration: InputDecoration(labelText: l10n.teacherSessionCancelReason),
       ),
     );
-    if (cancelled != true || !mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Đã hủy buổi dạy.')));
-    _markChanged();
-  }
-
-  void _markChanged() {
-    _changed = true;
-    _reload();
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_changed,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) Navigator.of(context).pop(true);
-    },
-    child: Scaffold(
-      appBar: AppBar(title: Text(context.l10n.teacherSessionDetailTitle)),
-      body: FutureBuilder<(TeacherClassData, Map<String, dynamic>)>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return TeacherErrorView(error: snapshot.error!, onRetry: _reload);
-          }
-          if (snapshot.connectionState != ConnectionState.done ||
-              !snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final (detail, session) = snapshot.data!;
-          final canManage =
-              detail.canManage && widget.api is! TeacherPreviewApi;
-          final sessionId = widget.sessionId;
-          final projected = sessionId == null;
-          final rawDate = widget.occurrence != null && projected
-              ? teacherDate(widget.occurrence!.date)
-              : session['date']?.toString() ?? '';
-          final sessionDate = DateTime.tryParse(rawDate.split('T').first);
-          final date = sessionDate == null ? rawDate : teacherDate(sessionDate);
-          final displayDate = sessionDate == null
-              ? date
-              : DateFormat('dd/MM/yyyy').format(sessionDate);
-          final start = teacherTime(session['start_time']);
-          final end = teacherTime(session['end_time']);
-          final schedule = [
-            displayDate,
-            if (start.isNotEmpty && end.isNotEmpty) '$start–$end',
-          ].where((value) => value.isNotEmpty).join(' · ');
-          final status = session['status']?.toString() ?? 'scheduled';
-          final cancelled = status == 'cancelled';
-          final phase = teacherSessionPhase(
-            status: status,
-            date: date,
-            startTime: session['start_time'],
-            endTime: session['end_time'],
-            now: widget.now(),
-            projected: projected,
-          );
-          final role =
-              (session['teacher_role'] ??
-                      widget.occurrence?.json['teacher_role'])
-                  ?.toString();
-          final isAssistant = role == 'assistant';
-          final confirmStatus =
-              (session['hour_confirmation_status'] ??
-                      widget.occurrence?.json['hour_confirmation_status'])
-                  ?.toString();
-          final needsInfo = confirmStatus == 'needs_info';
-          final rejectionReason =
-              (session['rejection_reason'] ??
-                      widget.occurrence?.json['rejection_reason'])
-                  ?.toString()
-                  .trim() ??
-              '';
-          final roomLink =
-              (session['room_link'] ?? widget.occurrence?.json['room_link'])
-                  ?.toString()
-                  .trim() ??
-              '';
-          final livestreamId =
-              (session['livestream_session_id'] ??
-                      widget.occurrence?.json['livestream_session_id'])
-                  ?.toString()
-                  .trim() ??
-              '';
-          final canJoin =
-              !cancelled && (livestreamId.isNotEmpty || roomLink.isNotEmpty);
-          final canEdit =
-              canManage && !cancelled && !isAssistant && sessionId != null;
-          final canAttend = canEdit && phase.started;
-          // Buổi đã bắt đầu: server không cho hủy, giờ dạy không sửa trên app
-          final canReschedule =
-              canEdit && !phase.started && status == 'scheduled';
-          final canOpenRecurring = projected && canManage && !isAssistant;
-          final cs = Theme.of(context).colorScheme;
-          final tt = Theme.of(context).textTheme;
-          final topic = session['topic']?.toString().trim() ?? '';
-          final notes = session['notes']?.toString().trim() ?? '';
-          final room = session['room']?.toString().trim() ?? '';
-          final cancelReason =
-              session['cancel_reason']?.toString().trim() ?? '';
-          Future<void> openEditor() async {
-            final result = await teacherPush<bool>(
-              context,
-              TeacherScheduleEditor(
-                api: widget.api,
-                classId: detail.id,
-                sessionId: sessionId,
-                initial: session,
-              ),
-            );
-            if (mounted && result == true) _markChanged();
-          }
-
-          final actions = <(IconData, String, VoidCallback)>[
-            if (needsInfo && sessionId != null)
-              (
-                Icons.info_outline,
-                'Xem yêu cầu bổ sung',
-                () => teacherPush<void>(
-                  context,
-                  TeacherNeedsInfoScreen(
-                    api: widget.api,
-                    classId: detail.id,
-                    sessionId: sessionId,
-                    className: detail.name,
-                    date: date,
-                    isAssistant: isAssistant,
-                    initial: {...?widget.occurrence?.json, ...session},
-                  ),
-                ),
-              ),
-            if (canAttend)
-              (
-                Icons.fact_check_outlined,
-                context.l10n.teacherSessionAttendance,
-                () => teacherPush<Object?>(
-                  context,
-                  TeacherAttendanceScreen(
-                    onSaved: _markChanged,
-                    api: widget.api,
-                    classId: detail.id,
-                    sessionId: sessionId,
-                    title: detail.name,
-                    sessionDate: date,
-                    startTime: start,
-                    endTime: end,
-                    now: widget.now,
-                  ),
-                ),
-              ),
-            if (canJoin)
-              (
-                Icons.videocam_outlined,
-                context.l10n.teacherLiveJoin,
-                () {
-                  if (livestreamId.isNotEmpty) {
-                    teacherPush<void>(
-                      context,
-                      TeacherLiveSessionScreen(
-                        api: widget.api,
-                        sessionId: livestreamId,
-                      ),
-                    );
-                  } else {
-                    launchTeacherUrl(context, roomLink);
-                  }
-                },
-              ),
-            if (canOpenRecurring)
-              (
-                Icons.calendar_month_outlined,
-                'Mở lịch định kỳ',
-                () => teacherPush<void>(
-                  context,
-                  TeacherClassScreen(
-                    api: widget.api,
-                    classId: detail.id,
-                    workplaceLabel: widget.workplaceLabel,
-                    openRecurringSchedules: true,
-                    onChanged: _markChanged,
-                  ),
-                ),
-              ),
-            if (canAttend)
-              (
-                Icons.notes_outlined,
-                'Nội dung đã dạy',
-                () async {
-                  final saved = await teacherPush<bool>(
-                    context,
-                    TeacherSessionNotesScreen(
-                      onAttendanceSaved: _markChanged,
-                      api: widget.api,
-                      classId: detail.id,
-                      sessionId: sessionId,
-                      className: detail.name,
-                      date: date,
-                      now: widget.now,
-                    ),
-                  );
-                  if (saved == true && mounted) _markChanged();
-                },
-              ),
-          ];
-          final primary = actions.firstOrNull;
-
-          final showsConfirmation =
-              needsInfo ||
-              confirmStatus == 'confirmed' ||
-              confirmStatus == 'pending';
-          final hasContent =
-              topic.isNotEmpty || notes.isNotEmpty || room.isNotEmpty;
-          final notices = [
-            if (cancelled && cancelReason.isNotEmpty)
-              context.l10n.teacherSessionCancelledReason('$cancelReason'),
-            if (detail.archived) context.l10n.teacherClassToolsArchived,
-            if (canEdit && phase == TeacherSessionPhase.soon)
-              'Điểm danh mở lúc $start.',
-            if (role == 'substitute')
-              'Người dạy thay chỉ xem được buổi được giao.',
-          ];
-          final related = <(IconData, String, VoidCallback)>[
-            ...actions.skip(1),
-            if (role != 'substitute')
-              (
-                Icons.school_outlined,
-                'Lớp và học viên',
-                () => teacherPush<Object?>(
-                  context,
-                  TeacherClassScreen(
-                    api: widget.api,
-                    classId: detail.id,
-                    workplaceLabel: widget.workplaceLabel,
-                    onChanged: _markChanged,
-                  ),
-                ),
-              ),
-            (
-              Icons.video_camera_front_outlined,
-              'Phiên trực tuyến của lớp',
-              () => teacherPush<Object?>(
-                context,
-                TeacherLiveSessionsScreen(api: widget.api, classId: detail.id),
-              ),
-            ),
-          ];
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              _reload();
-              try {
-                await _future;
-              } catch (_) {
-                // FutureBuilder đã hiện lỗi
-              }
-            },
-            child: SafeArea(
-              top: false,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: AppSpacing.paddingLg,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: cs.primaryContainer,
-                      borderRadius: AppRadius.borderLg,
-                    ),
-                    child: Padding(
-                      padding: AppSpacing.paddingLg,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  detail.name,
-                                  style: tt.titleLarge?.copyWith(
-                                    color: cs.onPrimaryContainer,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              if (canReschedule)
-                                PopupMenuButton<bool>(
-                                  tooltip: context.l10n.teacherSessionManage,
-                                  iconColor: cs.onPrimaryContainer,
-                                  onSelected: (cancel) {
-                                    if (cancel) {
-                                      _cancel(detail.name, schedule);
-                                    } else {
-                                      openEditor();
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    PopupMenuItem(
-                                      value: false,
-                                      child: Text(
-                                        context.l10n.teacherSessionEdit,
-                                      ),
-                                    ),
-                                    PopupMenuItem(
-                                      value: true,
-                                      child: Text(
-                                        context.l10n.teacherSessionCancel,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                          AppSpacing.vGap8,
-                          Wrap(
-                            spacing: AppSpacing.md,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              if (displayDate.isNotEmpty)
-                                _SessionMeta(
-                                  icon: Icons.calendar_today_outlined,
-                                  text: displayDate,
-                                ),
-                              if (start.isNotEmpty && end.isNotEmpty)
-                                _SessionMeta(
-                                  icon: Icons.schedule,
-                                  text: '$start–$end',
-                                ),
-                              if (widget.workplaceLabel.trim().isNotEmpty)
-                                _SessionMeta(
-                                  icon: Icons.place_outlined,
-                                  text: widget.workplaceLabel,
-                                ),
-                            ],
-                          ),
-                          AppSpacing.vGap12,
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.xs,
-                            children: [
-                              TeacherSessionStatusLabel(
-                                label: phase.label,
-                                status: phase.name,
-                              ),
-                              if (role == 'main' ||
-                                  role == 'substitute' ||
-                                  role == 'assistant')
-                                TeacherRoleBadge(role: role!),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (hasContent ||
-                      showsConfirmation ||
-                      notices.isNotEmpty) ...[
-                    AppSpacing.vGap12,
-                    TeacherSurface(
-                      showShadow: false,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (notices.isNotEmpty) ...[
-                            for (final notice in notices)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.xs,
-                                ),
-                                child: Text(
-                                  notice,
-                                  style: tt.bodyMedium?.copyWith(
-                                    color: cancelled
-                                        ? cs.error
-                                        : cs.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                          ],
-                          if (hasContent) ...[
-                            if (notices.isNotEmpty) AppSpacing.vGap8,
-                            Text(
-                              topic.isEmpty && notes.isNotEmpty
-                                  ? 'Nội dung đã dạy'
-                                  : context.l10n.teacherSessionContent,
-                              style: tt.titleSmall,
-                            ),
-                            if (topic.isNotEmpty) ...[
-                              AppSpacing.vGap4,
-                              Text(topic, style: tt.bodyLarge),
-                            ],
-                            if (notes.isNotEmpty) ...[
-                              AppSpacing.vGap4,
-                              Text(
-                                notes,
-                                style: tt.bodyMedium?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                            if (room.isNotEmpty) ...[
-                              AppSpacing.vGap8,
-                              Text(
-                                context.l10n.teacherSessionRoom('$room'),
-                                style: tt.bodyMedium,
-                              ),
-                            ],
-                          ],
-                          if (showsConfirmation) ...[
-                            if (hasContent || notices.isNotEmpty)
-                              const Divider(height: AppSpacing.xl),
-                            Text('Xác nhận giờ dạy', style: tt.titleSmall),
-                            AppSpacing.vGap4,
-                            Text(
-                              switch (confirmStatus) {
-                                'needs_info' => 'Cần bổ sung',
-                                'confirmed' => 'Đã xác nhận',
-                                'pending' => 'Chờ xác nhận',
-                                _ => 'Chưa có thông tin xác nhận',
-                              },
-                              style: tt.bodyMedium?.copyWith(
-                                color: needsInfo
-                                    ? cs.error
-                                    : cs.onSurfaceVariant,
-                              ),
-                            ),
-                            if (needsInfo && rejectionReason.isNotEmpty) ...[
-                              AppSpacing.vGap4,
-                              Text(rejectionReason, style: tt.bodyMedium),
-                            ],
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                  if (primary != null) ...[
-                    AppSpacing.vGap16,
-                    FilledButton.icon(
-                      onPressed: primary.$3,
-                      icon: Icon(primary.$1),
-                      label: Text(primary.$2),
-                    ),
-                  ],
-                  AppSpacing.vGap12,
-                  TeacherSurface(
-                    showShadow: false,
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < related.length; i++) ...[
-                          if (i > 0)
-                            const Divider(height: 1, indent: AppSpacing.lg),
-                          ListTile(
-                            leading: Icon(related[i].$1, color: cs.primary),
-                            title: Text(related[i].$2),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: related[i].$3,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    ),
-  );
-}
-
-class _CancelSessionDialog extends StatefulWidget {
-  const _CancelSessionDialog({required this.summary, required this.onCancel});
-  final String summary;
-  final Future<dynamic> Function(String reason) onCancel;
-
-  @override
-  State<_CancelSessionDialog> createState() => _CancelSessionDialogState();
-}
-
-class _CancelSessionDialogState extends State<_CancelSessionDialog> {
-  String _reason = '';
-  bool _busy = false;
-  Object? _error;
-
-  Future<void> _submit() async {
+    final reason = controller.text.trim();
+    controller.dispose();
+    if (!yes || !mounted) return;
     setState(() {
-      _busy = true;
+      _saving = true;
       _error = null;
     });
     try {
-      await widget.onCancel(_reason.trim());
-      if (mounted) Navigator.pop(context, true);
+      await widget.api.put(
+        '/classes/${widget.classId}/sessions/$_sessionId',
+        data: {'status': 'cancelled', 'cancel_reason': reason},
+      );
+      if (mounted) _reload();
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = error;
-        });
-      }
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
+  Future<void> _edit(TeacherClassData detail, Map<String, dynamic> s) async {
+    await teacherPush<Object?>(
+      context,
+      TeacherScheduleEditor(
+        api: widget.api,
+        classId: detail.id,
+        sessionId: _sessionId,
+        initial: s,
+      ),
+    );
+    if (mounted) _reload();
+  }
+
+  Future<void> _more(TeacherClassData detail, Map<String, dynamic> s) async {
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: teacherDivided(sheet, [
+            ListTile(
+              minTileHeight: 56,
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(l10n.teacherSchedEditSession),
+              onTap: () => Navigator.pop(sheet, 'edit'),
+            ),
+            ListTile(
+              minTileHeight: 56,
+              leading: const Icon(Icons.event_busy_outlined),
+              title: Text(l10n.teacherSchedRequestLeave),
+              onTap: () => Navigator.pop(sheet, 'leave'),
+            ),
+            ListTile(
+              minTileHeight: 56,
+              leading: Icon(
+                Icons.cancel_outlined,
+                color: Theme.of(sheet).colorScheme.error,
+              ),
+              title: Text(
+                l10n.teacherSchedCancelSession,
+                style: TextStyle(color: Theme.of(sheet).colorScheme.error),
+              ),
+              onTap: () => Navigator.pop(sheet, 'cancel'),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case 'edit':
+        await _edit(detail, s);
+      case 'leave':
+        await teacherPush<Object?>(
+          context,
+          TeacherLeaveRequestFormScreen(api: widget.api, sessionId: _sessionId),
+        );
+      case 'cancel':
+        await _cancel();
+    }
+  }
+
+  Future<void> _live(TeacherClassData detail, Map<String, dynamic> s) async {
+    final liveId = s['livestream_session_id']?.toString();
+    if (liveId != null) {
+      await teacherPush<Object?>(
+        context,
+        TeacherLiveSessionScreen(api: widget.api, sessionId: liveId),
+      );
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: teacherDivided(sheet, [
+            ListTile(
+              minTileHeight: 56,
+              leading: const Icon(Icons.add_rounded),
+              title: Text(l10n.teacherSchedCreateLive),
+              onTap: () => Navigator.pop(sheet, 'new'),
+            ),
+            ListTile(
+              minTileHeight: 56,
+              leading: const Icon(Icons.videocam_outlined),
+              title: Text(l10n.teacherSchedClassLives),
+              onTap: () => Navigator.pop(sheet, 'list'),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    await teacherPush<Object?>(
+      context,
+      action == 'new'
+          ? TeacherLiveSessionFormScreen(
+              api: widget.api,
+              organizationId: detail.organizationId,
+              classId: detail.id,
+            )
+          : TeacherLiveSessionsScreen(api: widget.api, classId: detail.id),
+    );
+  }
+
+  void _attendance(TeacherClassData detail, Map<String, dynamic> s) {
+    final l10n = AppLocalizations.of(context)!;
+    final number = (s['session_number'] as num?)?.toInt();
+    teacherPush<Object?>(
+      context,
+      TeacherAttendanceScreen(
+        api: widget.api,
+        classId: detail.id,
+        sessionId: _sessionId!,
+        title: number != null && number > 0
+            ? '${detail.name} · ${l10n.teacherSchedSessionNo(number)}'
+            : '${detail.name} · ${teacherShortDay(_date(s))}',
+      ),
+    ).then((_) {
+      if (mounted) _reload();
+    });
+  }
+
+  Future<void> _createForAttendance(
+    TeacherClassData detail,
+    Map<String, dynamic> s,
+  ) async {
+    final occurrence = widget.occurrence!;
+    final scheduleId = occurrence.json['schedule_id']?.toString();
+    // Buổi chiếu từ lịch lặp → tạo đúng buổi của ngày đó (giữ schedule_id)
+    if (scheduleId != null && scheduleId.isNotEmpty) {
+      setState(() {
+        _saving = true;
+        _error = null;
+      });
+      try {
+        final id = await teacherCreateSessionFromSchedule(
+          widget.api,
+          classId: detail.id,
+          scheduleId: scheduleId,
+          date: occurrence.date,
+        );
+        if (!mounted) return;
+        if (id != null) _sessionId = id;
+        _reload();
+      } catch (error) {
+        if (mounted) setState(() => _error = error);
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+      return;
+    }
+    final result = await teacherPush<Object?>(
+      context,
+      TeacherScheduleEditor(
+        api: widget.api,
+        classId: detail.id,
+        initialDate: widget.occurrence!.date,
+        initial: s,
+      ),
+    );
+    if (mounted) {
+      if (result is String) _sessionId = result;
+      _reload();
+    }
+  }
+
+  String _attendanceSummary(
+    AppLocalizations l10n,
+    Map<String, ({String? id, String status, String note})> rows,
+  ) {
+    int n(String s) => rows.values.where((r) => r.status == s).length;
+    return [
+      l10n.teacherAttCountPresent(n('present')),
+      if (n('late') > 0) l10n.teacherAttCountLate(n('late')),
+      if (n('absent') > 0) l10n.teacherAttCountAbsent(n('absent')),
+      if (n('excused') > 0) l10n.teacherAttCountExcused(n('excused')),
+    ].join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return PopScope(
-      canPop: !_busy,
-      child: AlertDialog(
-        title: const Text('Hủy buổi dạy?'),
-        scrollable: true,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.summary),
-            AppSpacing.vGap12,
-            TextField(
-              maxLines: 3,
-              readOnly: _busy,
-              decoration: InputDecoration(
-                labelText: context.l10n.teacherSessionCancelReason,
-              ),
-              onChanged: (value) => setState(() => _reason = value),
-            ),
-            if (_error case final error?) ...[
-              AppSpacing.vGap12,
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  'Chưa hủy được buổi dạy. ${teacherErrorMessage(error)}',
-                  style: TextStyle(color: cs.error),
+    final l10n = AppLocalizations.of(context)!;
+    return FutureBuilder<_SessionData>(
+      future: _future,
+      builder: (context, snapshot) {
+        final data = snapshot.data;
+        final session = data?.session ?? const <String, dynamic>{};
+        final detail = data?.detail;
+        final phase = data == null ? null : _phase(session);
+        final canManage = detail?.canManage ?? false;
+        _attendanceCount = data?.attendance?.length;
+        final menu =
+            canManage &&
+            _sessionId != null &&
+            phase != TeacherSessionPhase.cancelled &&
+            phase != TeacherSessionPhase.done;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.teacherSchedTitle),
+            actions: [
+              if (menu)
+                IconButton(
+                  key: const Key('teacher_session_more'),
+                  tooltip: l10n.teacherSchedMore,
+                  onPressed: _saving ? null : () => _more(detail!, session),
+                  icon: const Icon(Icons.more_horiz_rounded),
                 ),
-              ),
             ],
-          ],
+          ),
+          bottomNavigationBar: data == null
+              ? null
+              : _footer(context, data.detail, session, phase!),
+          body: snapshot.hasError
+              ? TeacherErrorView(error: snapshot.error!, onRetry: _reload)
+              : data == null
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: () async {
+                    _reload();
+                    await _future;
+                  },
+                  child: _body(context, data, phase!),
+                ),
+        );
+      },
+    );
+  }
+
+  Widget? _footer(
+    BuildContext context,
+    TeacherClassData detail,
+    Map<String, dynamic> s,
+    TeacherSessionPhase phase,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    if (phase == TeacherSessionPhase.cancelled) return null;
+    // Tạo buổi / live cần quyền ghi lớp; điểm danh theo quyền của buổi
+    final canMark = teacherCanMarkAttendance(s, detail);
+    final List<Widget> buttons;
+    if (phase == TeacherSessionPhase.projected) {
+      if (!detail.canManage) return null;
+      buttons = [
+        Expanded(
+          child: FilledButton(
+            key: const Key('teacher_session_create'),
+            onPressed: _saving ? null : () => _createForAttendance(detail, s),
+            child: Text(l10n.teacherSessionCreateForAttendance),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: _busy ? null : () => Navigator.pop(context, false),
-            child: const Text('Giữ buổi'),
+      ];
+    } else if (!canMark) {
+      // Chỉ xem điểm danh (vd. trợ giảng): còn nút Live nếu quản lý được lớp
+      if (!detail.canManage || phase == TeacherSessionPhase.done) return null;
+      buttons = [
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const Key('teacher_session_live'),
+            onPressed: _saving ? null : () => _live(detail, s),
+            icon: const Icon(Icons.videocam_outlined),
+            label: Text(l10n.teacherSchedLiveBtn),
           ),
-          FilledButton(
-            onPressed: _busy || _reason.trim().isEmpty ? null : _submit,
-            style: FilledButton.styleFrom(
-              backgroundColor: cs.error,
-              foregroundColor: cs.onError,
-            ),
-            child: Text(_busy ? 'Đang hủy…' : 'Hủy buổi dạy'),
+        ),
+      ];
+    } else if (phase == TeacherSessionPhase.done) {
+      final has = (_attendanceCount ?? 0) > 0;
+      buttons = [
+        Expanded(
+          child: has
+              ? OutlinedButton(
+                  key: const Key('teacher_open_attendance'),
+                  onPressed: _saving ? null : () => _attendance(detail, s),
+                  child: Text(l10n.teacherSchedEditAttendance),
+                )
+              : FilledButton(
+                  key: const Key('teacher_open_attendance'),
+                  onPressed: _saving ? null : () => _attendance(detail, s),
+                  child: Text(l10n.teacherSessionAttendance),
+                ),
+        ),
+      ];
+    } else {
+      buttons = [
+        OutlinedButton.icon(
+          key: const Key('teacher_session_live'),
+          onPressed: _saving ? null : () => _live(detail, s),
+          icon: const Icon(Icons.videocam_outlined),
+          label: Text(l10n.teacherSchedLiveBtn),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: FilledButton(
+            key: const Key('teacher_open_attendance'),
+            onPressed: _saving ? null : () => _attendance(detail, s),
+            child: Text(l10n.teacherSessionAttendance),
           ),
-        ],
+        ),
+      ];
+    }
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
+        child: Row(children: buttons),
       ),
     );
   }
-}
 
-class _SessionMeta extends StatelessWidget {
-  const _SessionMeta({required this.icon, required this.text});
+  int? _attendanceCount;
 
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = theme.colorScheme.onPrimaryContainer;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+  Widget _body(
+    BuildContext context,
+    _SessionData data,
+    TeacherSessionPhase phase,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final s = data.session;
+    final detail = data.detail;
+    final number = (s['session_number'] as num?)?.toInt();
+    final topic = '${s['topic'] ?? ''}'.trim();
+    final notes = '${s['notes'] ?? ''}'.trim();
+    final room = '${s['room'] ?? ''}'.trim();
+    final title = teacherSessionTitle(l10n, number: number, topic: topic);
+    final date = _date(s);
+    final headcount = s['student_count'];
+    final liveId = s['livestream_session_id']?.toString();
+    final showAbsences =
+        data.absences.isNotEmpty &&
+        (phase == TeacherSessionPhase.upcoming ||
+            phase == TeacherSessionPhase.inProgress);
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        Icon(icon, size: AppIconSize.sm, color: color),
-        AppSpacing.hGap4,
-        Flexible(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(color: color),
-          ),
+        TeacherDetailHeader(
+          overline: detail.name,
+          title: title.isEmpty ? detail.name : title,
+          status: TeacherStatus(phase.label(l10n), tone: phase.tone),
         ),
+        TeacherSection(
+          children: [
+            TeacherKeyValue(
+              l10n.teacherSchedTime,
+              '${teacherShortDay(date).replaceFirst(' · ', ' ')} · ${teacherTime(s['start_time'])}–${teacherTime(s['end_time'])}',
+            ),
+            if (room.isNotEmpty) TeacherKeyValue(l10n.teacherSchedRoom, room),
+            InkWell(
+              onTap: () => teacherPush<Object?>(
+                context,
+                TeacherClassScreen(
+                  api: widget.api,
+                  classId: detail.id,
+                  workplaceLabel: widget.workplaceLabel,
+                ),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.teacherSchedClass,
+                      style: tt.bodyMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        detail.name,
+                        textAlign: TextAlign.end,
+                        style: tt.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: cs.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (headcount is num)
+              TeacherKeyValue(l10n.teacherSchedHeadcount, '$headcount'),
+            if (data.attendance != null && data.attendance!.isNotEmpty)
+              TeacherKeyValue(
+                l10n.teacherSchedAttendance,
+                _attendanceSummary(l10n, data.attendance!),
+              ),
+            if (phase == TeacherSessionPhase.cancelled)
+              TeacherKeyValue(
+                l10n.teacherSchedReason,
+                '${s['cancel_reason'] ?? ''}'.trim().isEmpty
+                    ? l10n.teacherSessionNoReason
+                    : '${s['cancel_reason']}',
+              ),
+          ],
+        ),
+        if (detail.archived) TeacherNote(text: l10n.teacherSessionArchived),
+        if (showAbsences)
+          TeacherSection(
+            title: l10n.teacherSchedAbsence,
+            children: [
+              for (final r in data.absences)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  minTileHeight: 56,
+                  title: Text(r.studentName),
+                  subtitle: Text(
+                    r.reason,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: TeacherStatus(
+                    teacherStatus(r.status, l10n: l10n),
+                    tone: switch (r.status) {
+                      'approved' => TeacherTone.success,
+                      'rejected' => TeacherTone.danger,
+                      'pending' => TeacherTone.warning,
+                      _ => TeacherTone.neutral,
+                    },
+                  ),
+                  onTap: () async {
+                    await teacherPush<Object?>(
+                      context,
+                      TeacherAbsenceRequestDetail(api: widget.api, request: r),
+                    );
+                    if (mounted) _reload();
+                  },
+                ),
+            ],
+          ),
+        if (topic.isNotEmpty || notes.isNotEmpty)
+          TeacherSection(
+            title: l10n.teacherSchedContent,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  [
+                    if (topic.isNotEmpty) topic,
+                    if (notes.isNotEmpty) notes,
+                  ].join('\n'),
+                  style: tt.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        if (liveId != null && phase != TeacherSessionPhase.cancelled)
+          TeacherSection(
+            title: l10n.teacherSchedOnline,
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                minTileHeight: 56,
+                title: Text(l10n.teacherSchedLiveOfClass),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => teacherPush<Object?>(
+                  context,
+                  TeacherLiveSessionScreen(api: widget.api, sessionId: liveId),
+                ),
+              ),
+            ],
+          ),
+        if (_error != null)
+          TeacherNote(
+            text: l10n.teacherSessionUpdateFailed(
+              teacherErrorMessage(_error!, l10n: l10n),
+            ),
+            tone: TeacherTone.danger,
+          ),
       ],
     );
   }

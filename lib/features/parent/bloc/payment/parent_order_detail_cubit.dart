@@ -14,6 +14,9 @@ class ParentOrderDetailState extends Equatable {
     this.status = ParentOrderDetailStatus.loading,
     this.paymentStatus,
     this.failure,
+    this.cancelling = false,
+    this.cancelFailure,
+    this.cancelSeq = 0,
   });
 
   /// Luôn có đơn (từ danh sách) để hiện ngay; detail tải về thì thay thế
@@ -22,20 +25,41 @@ class ParentOrderDetailState extends Equatable {
   final ParentOrderPaymentStatus? paymentStatus;
   final Failure? failure;
 
+  /// Đang gọi huỷ đơn (chặn bấm trùng).
+  final bool cancelling;
+  final Failure? cancelFailure;
+
+  /// Tăng mỗi lần huỷ xong để UI báo một lần.
+  final int cancelSeq;
+
   ParentOrderDetailState copyWith({
     ParentChildOrder? order,
     ParentOrderDetailStatus? status,
     ParentOrderPaymentStatus? Function()? paymentStatus,
     Failure? Function()? failure,
+    bool? cancelling,
+    Failure? Function()? cancelFailure,
+    int? cancelSeq,
   }) => ParentOrderDetailState(
     order: order ?? this.order,
     status: status ?? this.status,
     paymentStatus: paymentStatus != null ? paymentStatus() : this.paymentStatus,
     failure: failure != null ? failure() : this.failure,
+    cancelling: cancelling ?? this.cancelling,
+    cancelFailure: cancelFailure != null ? cancelFailure() : this.cancelFailure,
+    cancelSeq: cancelSeq ?? this.cancelSeq,
   );
 
   @override
-  List<Object?> get props => [order, status, paymentStatus, failure];
+  List<Object?> get props => [
+    order,
+    status,
+    paymentStatus,
+    failure,
+    cancelling,
+    cancelFailure,
+    cancelSeq,
+  ];
 }
 
 /// Chi tiết 1 đơn của con + trạng thái thanh toán (chỉ đọc).
@@ -49,6 +73,32 @@ class ParentOrderDetailCubit extends Cubit<ParentOrderDetailState> {
   Future<void> started() => _load();
 
   Future<void> refreshed() => _load();
+
+  /// Phụ huynh huỷ đơn chính mình mua cho con, rồi tải lại trạng thái.
+  Future<void> cancelled() async {
+    // Prevent duplicate request
+    if (state.cancelling) return;
+    final order = state.order;
+    emit(state.copyWith(cancelling: true, cancelFailure: () => null));
+    final result = await _repository.cancelChildOrder(order.childId, order.id);
+    if (isClosed) return;
+    final failure = result.errorOrNull;
+    emit(
+      state.copyWith(
+        cancelling: false,
+        cancelFailure: () => failure,
+        cancelSeq: failure == null ? state.cancelSeq + 1 : null,
+        order: failure == null
+            ? order.copyWith(
+                status: ParentOrderStatus.cancelled,
+                paymentState: ParentPaymentState.failed,
+              )
+            : null,
+      ),
+    );
+    // Đơn đã đổi trạng thái ở nơi khác → đọc lại
+    await _load();
+  }
 
   Future<void> _load() async {
     final requestId = ++_requestId;

@@ -4,6 +4,7 @@ import 'package:study/features/student/bloc/contests/contest_play_cubit.dart';
 import 'package:study/features/student/data/contests/contest_models.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 import 'open_contests.dart';
 import 'widgets/contest_format.dart';
@@ -64,9 +65,16 @@ class _StudentContestPlayScreenState extends State<StudentContestPlayScreen>
             if (leave && context.mounted) Navigator.of(context).pop();
           },
           child: Scaffold(
+            // Màn tập trung: ✕ thay ←, thanh tiến độ số câu đã trả lời
             appBar: AppBar(
+              leading: IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
               title: Text(contest.title, overflow: TextOverflow.ellipsis),
               actions: [if (inSession) const _TimerBadge(warning: _warning)],
+              bottom: inSession ? const _AnsweredProgress() : null,
             ),
             body: _body(context, state, l10n),
             bottomNavigationBar: inSession ? const _SubmitBar() : null,
@@ -288,14 +296,12 @@ class _Banner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: AppSpacing.paddingMd,
       decoration: BoxDecoration(
-        color: error ? cs.errorContainer : cs.tertiaryContainer,
+        color: error ? cs.errorContainer : context.tokens.streakContainer,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Text(
         text,
-        style: TextStyle(
-          color: error ? cs.onErrorContainer : cs.onTertiaryContainer,
-        ),
+        style: TextStyle(color: error ? cs.onErrorContainer : cs.onSurface),
       ),
     );
   }
@@ -315,30 +321,53 @@ class _SubmitBar extends StatelessWidget {
       builder: (context, state) {
         final total = state.session?.questions.length ?? 0;
         final submitting = state.status == ContestPlayStatus.submitting;
-        return SafeArea(
-          child: Padding(
-            padding: AppSpacing.paddingLg,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.studentContestAnswered(state.answeredCount, total),
+        final cs = Theme.of(context).colorScheme;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: cs.surface,
+            border: Border(top: BorderSide(color: cs.outlineVariant)),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.md,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.studentContestAnswered(state.answeredCount, total),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                ),
-                FilledButton(
-                  key: const Key('contest_submit'),
-                  onPressed: submitting
-                      ? null
-                      : () => _confirmSubmit(context, state, total),
-                  child: Text(
-                    submitting
-                        ? l10n.studentContestSubmitting
-                        : state.failure != null
-                        ? l10n.studentContestRetrySubmit
-                        : l10n.studentContestSubmit,
+                  AppSpacing.hGap12,
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(120, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.borderMd,
+                      ),
+                    ),
+                    key: const Key('contest_submit'),
+                    onPressed: submitting
+                        ? null
+                        : () => _confirmSubmit(context, state, total),
+                    child: Text(
+                      submitting
+                          ? l10n.studentContestSubmitting
+                          : state.failure != null
+                          ? l10n.studentContestRetrySubmit
+                          : l10n.studentContestSubmit,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -412,6 +441,38 @@ class _Done extends StatelessWidget {
               onPressed: () => Navigator.of(context).maybePop(),
               child: Text(l10n.studentContestBackToContest),
             ),
+    );
+  }
+}
+
+/// Thanh tiến độ dưới AppBar: số câu đã trả lời / tổng.
+class _AnsweredProgress extends StatelessWidget implements PreferredSizeWidget {
+  const _AnsweredProgress();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(AppSpacing.sm + 2);
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return BlocBuilder<ContestPlayCubit, ContestPlayState>(
+      buildWhen: (a, b) => a.answers != b.answers || a.session != b.session,
+      builder: (context, state) {
+        final total = state.session?.questions.length ?? 0;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
+          child: AppProgressBar(
+            value: total == 0 ? 0 : state.answeredCount / total,
+            height: 6,
+            color: cs.primary,
+          ),
+        );
+      },
     );
   }
 }

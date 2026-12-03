@@ -43,74 +43,81 @@ class EditProfileAvatar extends StatelessWidget {
 
             return Column(
               children: [
-                GestureDetector(
-                  onTap: isUploading ? null : onPickImage,
-                  child: Stack(
-                    children: [
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: cs.primary, width: 3),
-                        ),
-                        child: ClipOval(
-                          child: pickedImagePath != null
-                              ? Image.file(
-                                  File(pickedImagePath!),
-                                  fit: BoxFit.cover,
-                                )
-                              : CachedAvatar(
-                                  url: avatarUrl,
-                                  radius: 47,
-                                  backgroundColor: cs.primaryContainer,
-                                  placeholder: Text(
-                                    initials,
-                                    style: tt.headlineMedium?.copyWith(
-                                      color: cs.onPrimaryContainer,
-                                      fontWeight: FontWeight.w700,
+                Semantics(
+                  button: true,
+                  label: AppLocalizations.of(context)!.changePhoto,
+                  child: GestureDetector(
+                    onTap: isUploading ? null : onPickImage,
+                    child: Stack(
+                      children: [
+                        Container(
+                          width: 96,
+                          height: 96,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: cs.primaryContainer,
+                              width: 3,
+                            ),
+                          ),
+                          child: ClipOval(
+                            child: pickedImagePath != null
+                                ? Image.file(
+                                    File(pickedImagePath!),
+                                    fit: BoxFit.cover,
+                                  )
+                                : CachedAvatar(
+                                    url: avatarUrl,
+                                    radius: 45,
+                                    backgroundColor: cs.primaryContainer,
+                                    placeholder: Text(
+                                      initials,
+                                      style: tt.headlineMedium?.copyWith(
+                                        color: cs.onPrimaryContainer,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
-                                ),
+                          ),
                         ),
-                      ),
-                      if (isUploading)
-                        Positioned.fill(
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.black38,
-                            ),
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                        if (isUploading)
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: cs.scrim.withValues(alpha: 0.4),
+                              ),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: cs.onPrimary,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: cs.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: cs.surface, width: 2),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: cs.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: cs.surface, width: 2),
+                            ),
+                            child: Icon(
+                              Icons.camera_alt_rounded,
+                              size: AppIconSize.sm,
+                              color: cs.onPrimary,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.camera_alt_rounded,
-                            size: 16,
-                            color: Colors.white,
-                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                AppSpacing.vGap8,
+                AppSpacing.vGap4,
                 TextButton(
                   onPressed: isUploading ? null : onPickImage,
                   child: Text(

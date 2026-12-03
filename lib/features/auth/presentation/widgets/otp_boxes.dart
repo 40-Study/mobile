@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
 import 'package:study/theme/theme.dart';
 
-/// 6 OTP boxes with digit fill pulse and completion ripple (always active).
+/// 6 ô OTP: nảy khi nhập số, viền sáng ô đang focus, ripple khi đủ mã.
 class OtpBoxes extends StatefulWidget {
   const OtpBoxes({super.key, required this.onCompleted, this.length = 6});
 
@@ -36,6 +36,10 @@ class OtpBoxesState extends State<OtpBoxes> with TickerProviderStateMixin {
     super.initState();
     _controllers = List.generate(widget.length, (_) => TextEditingController());
     _focusNodes = List.generate(widget.length, (_) => FocusNode());
+    // Rebuild để vẽ halo ô đang focus
+    for (final f in _focusNodes) {
+      f.addListener(_onFocusChange);
+    }
 
     _pulseControllers = List.generate(widget.length, (_) {
       return AnimationController(
@@ -74,7 +78,9 @@ class OtpBoxesState extends State<OtpBoxes> with TickerProviderStateMixin {
       c.dispose();
     }
     for (final f in _focusNodes) {
-      f.dispose();
+      f
+        ..removeListener(_onFocusChange)
+        ..dispose();
     }
     for (final c in _pulseControllers) {
       c.dispose();
@@ -85,9 +91,15 @@ class OtpBoxesState extends State<OtpBoxes> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
+
   void _onChanged(int index, String value) {
     if (value.length == 1) {
-      _pulseControllers[index].forward(from: 0);
+      if (!AppMotion.reduced(context)) {
+        _pulseControllers[index].forward(from: 0);
+      }
       if (index < widget.length - 1) {
         _focusNodes[index + 1].requestFocus();
       }
@@ -100,6 +112,7 @@ class OtpBoxesState extends State<OtpBoxes> with TickerProviderStateMixin {
   }
 
   void _triggerCompletionRipple() {
+    if (AppMotion.reduced(context)) return;
     for (var i = 0; i < widget.length; i++) {
       Future<void>.delayed(
         Duration(milliseconds: AuthAnimConst.staggerDelay.inMilliseconds * i),
@@ -119,114 +132,115 @@ class OtpBoxesState extends State<OtpBoxes> with TickerProviderStateMixin {
     }
   }
 
+  static const double _maxBoxWidth = 52;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     const gap = 8.0;
 
     return RepaintBoundary(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final totalGap = gap * (widget.length - 1);
-          final boxWidth = ((constraints.maxWidth - totalGap) / widget.length)
-              .floorToDouble();
-          final clampedWidth = boxWidth.clamp(36.0, 52.0);
+      // Không dùng LayoutBuilder: SliverFillRemaining cần intrinsic height
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(widget.length, (i) {
+          final hasFill = _controllers[i].text.isNotEmpty;
+          final focused = _focusNodes[i].hasFocus;
 
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(widget.length, (i) {
-              final hasFill = _controllers[i].text.isNotEmpty;
-
-              return Padding(
-                padding: EdgeInsets.only(
-                  right: i < widget.length - 1 ? gap : 0,
-                ),
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([
-                    _pulseControllers[i],
-                    _glowControllers[i],
-                  ]),
-                  builder: (context, child) {
-                    return Transform.scale(
-                      scale: _pulseControllers[i].isAnimating
-                          ? _pulseScales[i].value
-                          : 1.0,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: AppRadius.borderMd,
-                          boxShadow: _glowControllers[i].isAnimating
-                              ? [
-                                  BoxShadow(
-                                    color: cs.primary.withValues(
-                                      alpha: _glowOpacities[i].value,
-                                    ),
-                                    blurRadius: 12,
-                                    spreadRadius: 2,
-                                  ),
-                                ]
-                              : const [],
-                        ),
-                        child: child,
+          return Flexible(
+            child: Padding(
+              padding: EdgeInsets.only(right: i < widget.length - 1 ? gap : 0),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([
+                  _pulseControllers[i],
+                  _glowControllers[i],
+                ]),
+                builder: (context, child) {
+                  return Transform.scale(
+                    scale: _pulseControllers[i].isAnimating
+                        ? _pulseScales[i].value
+                        : 1.0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: AppRadius.borderMd,
+                        boxShadow: [
+                          // Halo 3px quanh ô đang nhập
+                          if (focused)
+                            BoxShadow(
+                              color: cs.primary.withValues(alpha: 0.25),
+                              spreadRadius: 3,
+                            ),
+                          if (_glowControllers[i].isAnimating)
+                            BoxShadow(
+                              color: cs.primary.withValues(
+                                alpha: _glowOpacities[i].value,
+                              ),
+                              blurRadius: 12,
+                              spreadRadius: 2,
+                            ),
+                        ],
                       ),
-                    );
-                  },
-                  child: SizedBox(
-                    width: clampedWidth,
-                    height: clampedWidth + 8,
-                    child: KeyboardListener(
-                      focusNode: FocusNode(),
-                      onKeyEvent: (e) => _onKeyEvent(i, e),
-                      child: AnimatedContainer(
-                        duration: AuthAnimConst.focusDuration,
-                        child: TextField(
-                          controller: _controllers[i],
-                          focusNode: _focusNodes[i],
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          maxLength: 1,
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: cs.onSurface,
-                              ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: InputDecoration(
-                            counterText: '',
-                            contentPadding: EdgeInsets.zero,
-                            filled: true,
-                            fillColor: cs.surfaceContainerLow,
-                            border: OutlineInputBorder(
-                              borderRadius: AppRadius.borderMd,
-                              borderSide: BorderSide(
-                                color: hasFill ? cs.primary : cs.outline,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: AppRadius.borderMd,
-                              borderSide: BorderSide(
-                                color: cs.primary,
-                                width: 2,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: AppRadius.borderMd,
-                              borderSide: BorderSide(
-                                color: hasFill ? cs.primary : cs.outline,
-                              ),
+                      child: child,
+                    ),
+                  );
+                },
+                child: SizedBox(
+                  width: _maxBoxWidth,
+                  height: _maxBoxWidth + 8,
+                  child: KeyboardListener(
+                    focusNode: FocusNode(),
+                    onKeyEvent: (e) => _onKeyEvent(i, e),
+                    child: AnimatedContainer(
+                      duration: AuthAnimConst.focusDuration,
+                      child: TextField(
+                        key: Key('otp_box_$i'),
+                        controller: _controllers[i],
+                        focusNode: _focusNodes[i],
+                        textAlign: TextAlign.center,
+                        textAlignVertical: TextAlignVertical.center,
+                        // Fill hết SizedBox để halo khớp viền ô
+                        expands: true,
+                        maxLines: null,
+                        keyboardType: TextInputType.number,
+                        maxLength: 1,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(color: cs.onSurface),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: InputDecoration(
+                          counterText: '',
+                          contentPadding: EdgeInsets.zero,
+                          filled: true,
+                          fillColor: cs.surfaceContainerLowest,
+                          border: OutlineInputBorder(
+                            borderRadius: AppRadius.borderMd,
+                            borderSide: BorderSide(
+                              color: hasFill ? cs.primary : cs.outline,
+                              width: 2,
                             ),
                           ),
-                          onChanged: (v) => _onChanged(i, v),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.borderMd,
+                            borderSide: BorderSide(color: cs.primary, width: 2),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.borderMd,
+                            borderSide: BorderSide(
+                              color: hasFill ? cs.primary : cs.outline,
+                              width: 2,
+                            ),
+                          ),
                         ),
+                        onChanged: (v) => _onChanged(i, v),
                       ),
                     ),
                   ),
                 ),
-              );
-            }),
+              ),
+            ),
           );
-        },
+        }),
       ),
     );
   }

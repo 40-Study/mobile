@@ -6,6 +6,7 @@ import 'package:study/features/student/data/groups/group_models.dart';
 import 'package:study/features/student/presentation/groups/group_widgets.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
 /// G4: người bị cấm (`members?status=BANNED`, OWNER/ADMIN) + bỏ cấm.
@@ -65,28 +66,23 @@ class _BannedView extends StatelessWidget {
         : member.displayName;
     return Padding(
       key: ValueKey('banned-${member.userId}'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        alignment: WrapAlignment.spaceBetween,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CachedAvatar(url: member.avatarUrl, name: name, radius: 20),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  name,
-                  style: Theme.of(context).textTheme.titleSmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          CachedAvatar(url: member.avatarUrl, name: name, radius: 22),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              name,
+              style: Theme.of(context).textTheme.titleSmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           OutlinedButton(
             key: ValueKey('banned-unban-${member.userId}'),
             onPressed: busy
@@ -98,6 +94,7 @@ class _BannedView extends StatelessWidget {
                       title: l10n.studentGroupUnbanTitle,
                       message: l10n.studentGroupUnbanMessage(name),
                       confirmLabel: l10n.studentGroupUnban,
+                      icon: Icons.block_rounded,
                     );
                     if (ok != null) await cubit.unban(member.userId);
                   },

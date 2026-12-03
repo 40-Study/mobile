@@ -1,14 +1,17 @@
 // IT: Dio thật + repository + cubit + màn hình; backend giả ở tầng HTTP.
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/ai_report/child_ai_report_cubit.dart';
 import 'package:study/features/parent/bloc/analytics/child_focus_cubit.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/ai_report/child_ai_report_api.dart';
 import 'package:study/features/parent/data/analytics/child_focus_api.dart';
-import 'package:study/features/parent/presentation/ai_report/open_child_ai_report.dart';
-import 'package:study/features/parent/presentation/analytics/open_child_analytics.dart';
-import 'package:study/features/parent/presentation/analytics/widgets/focus_charts.dart';
+import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
+import 'package:study/features/parent/presentation/insights/parent_insights_screen.dart';
+import 'package:study/features/parent/presentation/insights/widgets/focus_charts.dart';
 import 'package:study/features/parent/repository/ai_report/child_ai_report_repository.dart';
 import 'package:study/features/parent/repository/analytics/child_focus_repository.dart';
 
@@ -70,9 +73,14 @@ void main() {
       builder: (context) => Scaffold(
         body: Center(
           child: TextButton(
-            onPressed: () => report
-                ? openChildAiReport(context, 'kid-1', childName: 'Bé An')
-                : openChildAnalytics(context, 'kid-1', childName: 'Bé An'),
+            onPressed: () => openParentInsights(
+              context,
+              initialTab: report
+                  ? ParentInsightsTab.report
+                  : ParentInsightsTab.time,
+              childId: 'kid-1',
+              childName: 'Bé An',
+            ),
             child: const Text('open'),
           ),
         ),
@@ -88,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('ChildAnalyticsScreen', () {
+  group('ParentInsightsScreen time tab', () {
     testWidgets('should show summary, charts and switch period', (t) async {
       backend.on(
         'GET',
@@ -97,7 +105,7 @@ void main() {
       );
       await open(t, launcher(report: false));
 
-      expect(find.text('Phân tích học tập'), findsOneWidget);
+      expect(find.text('Phân tích & nhận xét'), findsOneWidget);
       // 7 mốc × 15..105 phút = 420 phút
       expect(find.text('7 giờ 0 phút'), findsOneWidget);
       expect(find.text('Thời gian học (phút)'), findsOneWidget);
@@ -246,7 +254,37 @@ void main() {
     }
   });
 
-  group('ChildAiReportScreen', () {
+  group('ParentInsightsScreen', () {
+    testWidgets('should reload report for the newly selected child', (t) async {
+      backend.on(
+        'GET',
+        _reportPath,
+        (r) => (200, _report('Báo cáo ${r.uri.pathSegments[3]}')),
+      );
+      final scope = ParentChildScopeCubit()
+        ..childrenLoaded([
+          FamilyScopeChild.sample(id: 'kid-1', name: 'An'),
+          FamilyScopeChild.sample(id: 'kid-2', name: 'Bình'),
+        ])
+        ..childSelected('kid-1');
+      addTearDown(scope.close);
+      await t.pumpWidget(
+        studentApp(
+          BlocProvider.value(value: scope, child: const ParentInsightsScreen()),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Báo cáo kid-1'), findsOneWidget);
+
+      scope.childSelected('kid-2');
+      await t.pumpAndSettle();
+
+      expect(find.text('Báo cáo kid-2'), findsOneWidget);
+      expect(find.text('Báo cáo kid-1'), findsNothing);
+    });
+  });
+
+  group('ParentInsightsScreen report tab', () {
     testWidgets('should render report as plain text with risk and time', (
       t,
     ) async {
@@ -258,7 +296,7 @@ void main() {
       );
       await open(t, launcher(report: true));
 
-      expect(find.text('Báo cáo nhận xét'), findsOneWidget);
+      expect(find.text('Phân tích & nhận xét'), findsOneWidget);
       // Không render HTML: thẻ hiện nguyên văn
       expect(find.text('<b>Con</b> học tốt.'), findsOneWidget);
       expect(find.text('Ý 1'), findsOneWidget);

@@ -30,73 +30,59 @@ class BadgeItem extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final config = badgeConfigs[colorIndex % badgeConfigs.length];
 
-    return GestureDetector(
-      onTap: () => _showBadgeDetail(context, config.color, config.icon),
-      child: SizedBox(
-        width: 88,
-        child: Column(
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: config.color, width: 2),
-                  ),
-                  child: Container(
+    return Semantics(
+      button: true,
+      label: badge.name,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _showBadgeDetail(context, config.color, config.icon),
+        borderRadius: AppRadius.borderMd,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs / 2,
+            vertical: AppSpacing.xs,
+          ),
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
                     decoration: BoxDecoration(
-                      color: config.color,
-                      shape: BoxShape.circle,
+                      color: config.color.withValues(alpha: 0.16),
+                      borderRadius: AppRadius.borderLg,
                     ),
-                    child: Icon(config.icon, size: 28, color: Colors.white),
+                    child: Icon(config.icon, size: 26, color: config.color),
                   ),
-                ),
-                if (isNew)
-                  Positioned(
-                    top: -4,
-                    right: -4,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: cs.error,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: cs.surface, width: 2),
-                      ),
-                      child: const Icon(
-                        Icons.add,
-                        size: 12,
-                        color: Colors.white,
+                  // Chấm "mới" cho huy hiệu gần nhất
+                  if (isNew)
+                    Positioned(
+                      top: -3,
+                      right: -3,
+                      child: Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: context.tokens.streak,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: cs.surface, width: 2),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            AppSpacing.vGap8,
-            Text(
-              badge.name,
-              style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              badge.description ?? '',
-              style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (badge.earnedAt != null)
-              Text(
-                _formatDate(badge.earnedAt!),
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                ],
               ),
-          ],
+              AppSpacing.vGap4,
+              Text(
+                badge.name,
+                style: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );

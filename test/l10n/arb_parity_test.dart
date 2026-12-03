@@ -163,10 +163,24 @@ const _sameInBothLocales = <String>{
   'teacherContentLivestream',
   'teacherContentVideo',
   'teacherLiveTabVideo',
+  'teacherStatsTabVideo',
   'teacherSubmissionSummary',
   'teacherTestcaseFieldInput',
   'teacherTestcaseInputOutput',
   'teacherTestcaseTitle',
+  // Nguồn buổi học, nhãn Input/Output và tên verdict chuẩn của máy chấm
+  'parentEvalSourceLive',
+  'parentEvalSourceVideo',
+  'studentEvalSourceLive',
+  'studentEvalSourceVideo',
+  'studentCodeInput',
+  'studentCodeOutput',
+  'studentCodeVerdictAccepted',
+  'studentCodeVerdictCompilationError',
+  'studentCodeVerdictMemoryLimit',
+  'studentCodeVerdictRuntimeError',
+  'studentCodeVerdictTimeLimit',
+  'studentCodeVerdictWrongAnswer',
 };
 
 // Prefixes added by the parity work; both locales must have them.

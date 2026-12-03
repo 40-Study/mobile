@@ -5,6 +5,7 @@ import 'package:study/theme/theme.dart';
 
 import '../all_certificates_screen.dart';
 import 'certificate_links.dart';
+import 'tone_chip.dart';
 
 /// Card chứng chỉ đã cấp. Chỉ hiển thị field thật của CertificateModel;
 /// thiếu giảng viên / ngày cấp / mã số thì ẩn dòng tương ứng.
@@ -38,360 +39,95 @@ class CertificateListCard extends StatelessWidget {
     final isValid = certificate.isValid;
     final hasMetaLine = issueDateStr != null || certId != null;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return RepaintBoundary(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.md),
-        decoration: BoxDecoration(
-          color: isDark ? cs.surfaceContainer : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark
-                ? cs.outlineVariant.withValues(alpha: 0.3)
-                : const Color(0xFFE2E8F0),
-            width: 0.8,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Top Header: Tag & Verified Badge
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? cs.primary.withValues(alpha: 0.15)
-                                : const Color(0xFFEFF6FF),
-                            borderRadius: BorderRadius.circular(AppRadius.full),
-                            border: isDark
-                                ? Border.all(
-                                    color: cs.primary.withValues(alpha: 0.3),
-                                    width: 0.8,
-                                  )
-                                : null,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.school_rounded,
-                                size: 12,
-                                color: isDark
-                                    ? cs.primary
-                                    : const Color(0xFF3D5FC4),
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  l10n.studentCertificateCardTag,
-                                  style: tt.labelSmall?.copyWith(
-                                    color: isDark
-                                        ? cs.primary
-                                        : const Color(0xFF3D5FC4),
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.6,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isValid
-                                ? const Color(0xFFFEF3C7)
-                                : cs.errorContainer,
-                            borderRadius: BorderRadius.circular(AppRadius.full),
-                            border: Border.all(
-                              color: isValid
-                                  ? const Color(0xFFFDE68A)
-                                  : cs.error.withValues(alpha: 0.4),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                isValid
-                                    ? Icons.verified_rounded
-                                    : Icons.error_outline_rounded,
-                                size: 13,
-                                color: isValid
-                                    ? const Color(0xFFD97706)
-                                    : cs.onErrorContainer,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  isValid
-                                      ? l10n.studentCertificateValidBadge
-                                      : l10n.studentCertificateInvalidBadge,
-                                  style: tt.labelSmall?.copyWith(
-                                    color: isValid
-                                        ? const Color(0xFFB45309)
-                                        : cs.onErrorContainer,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.4,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Course Title
-                  Text(
-                    certificate.courseTitle ??
-                        l10n.studentCertificateCourseFallback,
-                    style: tt.titleMedium?.copyWith(
-                      color: cs.slate900,
-                      fontWeight: FontWeight.w700,
-                      height: 1.35,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Credentials Info Box (Seamless & Clean)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? cs.surfaceContainerLow
-                          : const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (instructor != null)
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.person_outline_rounded,
-                                      size: 14,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Expanded(
-                                      child: Text(
-                                        l10n.studentCertificateInstructor(
-                                          instructor,
-                                        ),
-                                        style: tt.labelMedium?.copyWith(
-                                          color: cs.slate700,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              if (instructor != null && hasMetaLine)
-                                const SizedBox(height: 4),
-                              if (hasMetaLine)
-                                Row(
-                                  children: [
-                                    if (issueDateStr != null) ...[
-                                      const Icon(
-                                        Icons.calendar_today_outlined,
-                                        size: 12,
-                                        color: Color(0xFF94A3B8),
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        issueDateStr,
-                                        style: tt.labelSmall?.copyWith(
-                                          color: const Color(0xFF64748B),
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ],
-                                    if (issueDateStr != null && certId != null)
-                                      const Text(
-                                        ' • ',
-                                        style: TextStyle(
-                                          color: Color(0xFFCBD5E1),
-                                        ),
-                                      ),
-                                    if (certId != null)
-                                      Flexible(
-                                        child: Text(
-                                          certId,
-                                          style: tt.labelSmall?.copyWith(
-                                            color: const Color(0xFF94A3B8),
-                                            fontFamily: 'monospace',
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? cs.surfaceContainerHigh
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: isDark
-                                  ? cs.outlineVariant.withValues(alpha: 0.3)
-                                  : const Color(0xFFE2E8F0),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.qr_code_2_rounded,
-                            size: 22,
-                            color: isDark
-                                ? cs.primary
-                                : const Color(0xFF3D5FC4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // Bottom Action Buttons
-                  Row(
-                    children: [
-                      // Share: chỉ hiện khi có link verify / mã chứng chỉ thật
-                      if (links.canShare)
-                        Material(
-                          color: isDark
-                              ? cs.surfaceContainerHigh
-                              : const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                          child: InkWell(
-                            onTap: () => links.copyShareText(context),
-                            borderRadius: BorderRadius.circular(AppRadius.full),
-                            child: Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isDark
-                                      ? cs.outlineVariant.withValues(alpha: 0.3)
-                                      : const Color(0xFFE2E8F0),
-                                  width: 0.8,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.share_outlined,
-                                size: 15,
-                                color: cs.slate500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      const Spacer(),
-
-                      // Details Tonal Pill
-                      Material(
-                        color: isDark
-                            ? cs.primary.withValues(alpha: 0.15)
-                            : const Color(0xFFEFF6FF),
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                        child: InkWell(
-                          onTap: onTap,
-                          borderRadius: BorderRadius.circular(AppRadius.full),
-                          child: Container(
-                            height: 32,
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.full,
-                              ),
-                              border: Border.all(
-                                color: isDark
-                                    ? cs.primary.withValues(alpha: 0.3)
-                                    : const Color(0xFFBFDBFE),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.visibility_outlined,
-                                  size: 14,
-                                  color: isDark
-                                      ? cs.primary
-                                      : const Color(0xFF3D5FC4),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  l10n.details,
-                                  style: tt.labelMedium?.copyWith(
-                                    color: isDark
-                                        ? cs.primary
-                                        : const Color(0xFF3D5FC4),
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+    // Dòng phẳng kẻ mảnh thay thẻ lớn
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ToneIcon(
+                Icons.workspace_premium_rounded,
+                tone: isValid ? AchTone.warning : AchTone.neutral,
               ),
-            ),
+              AppSpacing.hGap12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      certificate.courseTitle ??
+                          l10n.studentCertificateCourseFallback,
+                      style: tt.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (instructor != null)
+                      Text(
+                        l10n.studentCertificateInstructor(instructor),
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    if (hasMetaLine)
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        children: [
+                          if (issueDateStr != null)
+                            Text(
+                              issueDateStr,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          if (certId != null)
+                            Text(
+                              certId,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                        ],
+                      ),
+                    AppSpacing.vGap4,
+                    ToneChip(
+                      label: isValid
+                          ? l10n.studentCertificateValidBadge
+                          : l10n.studentCertificateInvalidBadge,
+                      tone: isValid ? AchTone.success : AchTone.error,
+                    ),
+                  ],
+                ),
+              ),
+              // Share: chỉ hiện khi có link verify / mã chứng chỉ thật
+              if (links.canShare)
+                IconButton(
+                  tooltip: links.copyLabel(l10n),
+                  onPressed: () => links.copyShareText(context),
+                  icon: Icon(
+                    Icons.share_outlined,
+                    size: AppIconSize.md,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
       ),

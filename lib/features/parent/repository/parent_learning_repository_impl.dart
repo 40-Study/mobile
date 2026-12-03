@@ -241,8 +241,11 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
           if (c.name.isNotEmpty) c.name,
       ],
       classes: classes,
-      pendingHomeworkCount: stat('in_progress') + stat('not_started'),
+      // Chưa nộp = not_started + overdue; in_progress = chờ chấm/chưa đạt
+      pendingHomeworkCount: stat('not_started') + stat('overdue'),
       overdueHomeworkCount: stat('overdue'),
+      awaitingReviewHomeworkCount: stat('in_progress'),
+      courses: [for (final c in coursePage.items) ?_hubCourse(c)],
       // Thiếu trang => không hiện TB như chỉ số tổng
       courseProgressPercent: coursePage.isComplete
           ? _averageProgress(coursePage.items)
@@ -691,7 +694,20 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         activeClassNames: ['Toán nâng cao', 'Tiếng Anh', 'Vật Lý'],
         pendingHomeworkCount: 2,
         overdueHomeworkCount: 1,
+        awaitingReviewHomeworkCount: 1,
         courseProgressPercent: 0.68,
+        courses: [
+          ParentLearningHubCourse(
+            id: 'course-math-10',
+            name: 'Luyện thi vào 10 – Toán',
+            progress: 0.5,
+          ),
+          ParentLearningHubCourse(
+            id: 'course-ielts',
+            name: 'IELTS Foundation',
+            progress: 0.86,
+          ),
+        ],
         recommendedTopic: 'Chuyên đề bổ trợ hình học không gian',
       ),
 
@@ -706,6 +722,13 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         pendingHomeworkCount: 1,
         overdueHomeworkCount: 0,
         courseProgressPercent: 0.45,
+        courses: [
+          ParentLearningHubCourse(
+            id: 'course-literature',
+            name: 'Ngữ văn chuyên sâu',
+            progress: 0.45,
+          ),
+        ],
         recommendedTopic: 'Lộ trình bổ trợ phương pháp viết luận',
       ),
     };
@@ -1188,6 +1211,16 @@ class ParentLearningRepositoryImpl implements ParentLearningRepository {
         .map((c) => _progressFraction(c['progress_percent']))
         .reduce((a, b) => a + b);
     return sum / courses.length;
+  }
+
+  ParentLearningHubCourse? _hubCourse(Map<String, dynamic> json) {
+    final name = (json['course_name'] as String?)?.trim() ?? '';
+    if (name.isEmpty) return null;
+    return ParentLearningHubCourse(
+      id: json['course_id'] as String? ?? json['id'] as String? ?? '',
+      name: name,
+      progress: _progressFraction(json['progress_percent']),
+    );
   }
 
   // progress_percent backend thang 0-100 => 0.0-1.0

@@ -12,6 +12,8 @@ import 'package:study/features/student/data/messages/messages_realtime.dart';
 import 'package:study/features/student/data/messages/messages_repository.dart';
 import 'package:study/features/student/presentation/messages/messages_failure_text.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/widgets/cached_avatar.dart';
 import 'package:study/widgets/chat/chat.dart';
 import 'package:study/widgets/empty_state.dart';
 
@@ -316,7 +318,10 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
                   Icons.delete_outline,
                   color: Theme.of(ctx).colorScheme.error,
                 ),
-                title: Text(l10n.studentMsgDelete),
+                title: Text(
+                  l10n.studentMsgDelete,
+                  style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                ),
                 onTap: () => Navigator.pop(ctx, 'delete'),
               ),
           ],
@@ -382,6 +387,10 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
             child: Text(l10n.studentMsgDelete),
           ),
         ],
@@ -423,6 +432,14 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
       },
       builder: (context, state) => Scaffold(
         appBar: AppBar(
+          titleSpacing: 0,
+          centerTitle: false,
+          scrolledUnderElevation: 0,
+          shape: Border(
+            bottom: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
           title: _ChatTitle(state: state, viewerId: widget.viewerId),
         ),
         body: _buildBody(context, state),
@@ -438,11 +455,14 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
       case ConversationChatStatus.loading:
         return const Center(child: CircularProgressIndicator(strokeWidth: 2));
       case ConversationChatStatus.failure:
-        return EmptyState(
-          icon: Icons.forum_outlined,
-          message: messagesFailureText(l10n, state.failure!),
-          actionLabel: l10n.retry,
-          onAction: cubit.load,
+        return SingleChildScrollView(
+          child: EmptyState(
+            style: EmptyStateStyle.inline,
+            icon: Icons.wifi_off_rounded,
+            message: messagesFailureText(l10n, state.failure!),
+            actionLabel: l10n.retry,
+            onAction: cubit.load,
+          ),
         );
       case ConversationChatStatus.success:
         break;
@@ -484,7 +504,13 @@ class _ConversationChatScreenState extends State<ConversationChatScreen> {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<ConversationChatCubit>();
     if (state.messages.isEmpty) {
-      return Center(child: Text(l10n.studentMsgNoMessagesYet));
+      return SingleChildScrollView(
+        child: EmptyState(
+          style: EmptyStateStyle.inline,
+          icon: Icons.forum_outlined,
+          message: l10n.studentMsgNoMessagesYet,
+        ),
+      );
     }
     final entries = groupChatByDay<ConversationMessage>(
       state.messages,
@@ -602,25 +628,60 @@ class _ChatTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     final conv = state.conversation;
     if (conv == null) return Text(l10n.studentMsgTitle);
     final name = conv.displayName(viewerId);
     final peer = conv.peer(viewerId);
+    final online = !conv.isGroup && (peer?.isOnline ?? false);
     final subtitle = conv.isGroup
         ? l10n.studentMsgMembers(conv.participants.length)
-        : (peer?.isOnline ?? false)
+        : online
         ? l10n.studentMsgOnline
         : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final shown = name.isEmpty ? l10n.studentMsgUnknownUser : name;
+    return Row(
       children: [
-        Text(
-          name.isEmpty ? l10n.studentMsgUnknownUser : name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        if (conv.isGroup)
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: cs.secondaryContainer,
+            child: Icon(
+              Icons.groups,
+              size: AppIconSize.md,
+              color: cs.onSecondaryContainer,
+            ),
+          )
+        else
+          CachedAvatar(url: peer?.avatarUrl, name: shown, radius: 18),
+        AppSpacing.hGap8,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                shown,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelSmall?.copyWith(
+                    color: online
+                        ? context.tokens.success
+                        : cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
         ),
-        if (subtitle != null)
-          Text(subtitle, style: Theme.of(context).textTheme.labelSmall),
       ],
     );
   }

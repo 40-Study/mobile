@@ -111,7 +111,8 @@ void main() {
       await pumpLearning(tester);
 
       final call = backend.callsTo('GET', '/api/enrollments').single;
-      expect(call.queryParameters['status'], 'active');
+      // BE bỏ qua status → không gửi
+      expect(call.queryParameters.containsKey('status'), isFalse);
       expect(call.queryParameters['page'], 1);
       expect(backend.callsTo('GET', '/api/courses').single.queryParameters, {
         'page': 1,
@@ -127,6 +128,17 @@ void main() {
       enrollments([]);
       await pumpLearning(tester);
       expect(find.text('Bạn chưa tham gia khóa học nào'), findsOneWidget);
+    });
+
+    testWidgets('empty state explore button should open ExploreCoursesScreen', (
+      tester,
+    ) async {
+      enrollments([]);
+      await pumpLearning(tester);
+      await tester.tap(find.text('Khám phá khóa học'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExploreCoursesScreen), findsOneWidget);
+      expect(find.byType(AllCoursesScreen), findsNothing);
     });
 
     testWidgets('should treat null data as empty, not crash', (tester) async {
@@ -234,35 +246,32 @@ void main() {
       expect(find.text('Khóa học của tôi'), findsNothing);
     });
 
-    testWidgets(
-      'should render long/emoji/HTML titles without overflow at '
-      'every viewport, text scale and dark mode',
-      (tester) async {
-        enrollments([
-          for (var i = 0; i < 30; i++)
-            enrollmentJson(
-              'e$i',
-              courseId: 'c$i',
-              title: i == 0
-                  ? '<script>alert(1)</script> ${'Rất dài 🎓 ' * 30}'
-                  : 'Khoá học tiếng Việt có dấu số $i 📚',
-              progress: i * 4,
-              instructorName: 'Giảng viên tên rất rất dài ${'X' * 60}',
-            ),
-        ]);
-        await mockNetworkImagesFor(() async {
-          expect(
-            await layoutIssues(
-              tester,
-              (mode) => pumpLearning(tester, themeMode: mode),
-            ),
-            isEmpty,
-          );
-        });
-        // Script chỉ hiển thị dạng text
-        expect(find.textContaining('<script>'), findsWidgets);
-      },
-    );
+    testWidgets('should render long/emoji/HTML titles without overflow at '
+        'every viewport, text scale and dark mode', (tester) async {
+      enrollments([
+        for (var i = 0; i < 30; i++)
+          enrollmentJson(
+            'e$i',
+            courseId: 'c$i',
+            title: i == 0
+                ? '<script>alert(1)</script> ${'Rất dài 🎓 ' * 30}'
+                : 'Khoá học tiếng Việt có dấu số $i 📚',
+            progress: i * 4,
+            instructorName: 'Giảng viên tên rất rất dài ${'X' * 60}',
+          ),
+      ]);
+      await mockNetworkImagesFor(() async {
+        expect(
+          await layoutIssues(
+            tester,
+            (mode) => pumpLearning(tester, themeMode: mode),
+          ),
+          isEmpty,
+        );
+      });
+      // Script chỉ hiển thị dạng text
+      expect(find.textContaining('<script>'), findsWidgets);
+    });
   });
 
   group('AllCoursesScreen', () {
@@ -288,6 +297,16 @@ void main() {
               .dy
               .compareTo(tester.getTopLeft(find.text(b).first).dy),
         );
+
+    testWidgets('empty explore button should open ExploreCoursesScreen', (
+      tester,
+    ) async {
+      enrollments([]);
+      await pumpWithBloc(tester, const AllCoursesScreen());
+      await tester.tap(find.text('Khám phá khóa học'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExploreCoursesScreen), findsOneWidget);
+    });
 
     testWidgets('should show overview counts and filter by status', (
       tester,

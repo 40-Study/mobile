@@ -287,9 +287,21 @@ void main() {
   });
 
   group('InstructorReviewsScreen', () {
-    testWidgets('should show no-data message instead of fake reviews', (
-      tester,
-    ) async {
+    late _Repo repo;
+
+    setUp(() {
+      repo = _Repo();
+      GetIt.instance.registerFactory<InstructorReviewsCubit>(
+        () => InstructorReviewsCubit(repo),
+      );
+    });
+    tearDown(() => GetIt.instance.reset());
+
+    testWidgets('should list all reviews of the instructor', (tester) async {
+      when(() => repo.getReviews(teacher1Id, pageSize: 10)).thenAnswer(
+        (_) async =>
+            Result.success(_reviewPage(rows: [_reviewRow('r1')], total: 1)),
+      );
       await tester.pumpWidget(
         _app(
           const InstructorReviewsScreen(
@@ -298,9 +310,35 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('Đánh giá từ học viên'), findsOneWidget);
-      expect(find.textContaining('Chưa có dữ liệu'), findsOneWidget);
+      expect(find.text('Nguyễn Văn A'), findsOneWidget);
+      expect(find.text('Người r1'), findsOneWidget);
+      expect(
+        find.byKey(const Key('instructor_reviews_load_more')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('should show empty state when there is no review', (
+      tester,
+    ) async {
+      when(() => repo.getReviews(teacher1Id, pageSize: 10)).thenAnswer(
+        (_) async => Result.success(_reviewPage(rows: [], total: 0)),
+      );
+      await tester.pumpWidget(
+        _app(
+          const InstructorReviewsScreen(
+            instructorId: teacher1Id,
+            instructorName: 'Nguyễn Văn A',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Người r1'), findsNothing);
+      expect(find.text('Giảng viên chưa có đánh giá nào.'), findsOneWidget);
     });
   });
 

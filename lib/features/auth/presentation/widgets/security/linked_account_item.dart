@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class LinkedAccountItem extends StatelessWidget {
   const LinkedAccountItem({
@@ -23,39 +24,29 @@ class LinkedAccountItem extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
+    final tokens = context.tokens;
 
     return ListTile(
       onTap: isLoading ? null : onTap,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        vertical: AppSpacing.xs,
       ),
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: _getProviderColor(provider).withValues(alpha: 0.1),
-          borderRadius: AppRadius.borderMd,
-        ),
-        child: Icon(
-          _getProviderIcon(provider),
-          color: _getProviderColor(provider),
-          size: 24,
-        ),
+      minTileHeight: 56,
+      leading: AppIconBadge(
+        _getProviderIcon(provider),
+        color: isLinked ? tokens.onSuccessContainer : cs.onSurfaceVariant,
+        background: isLinked
+            ? tokens.successContainer
+            : cs.surfaceContainerHighest,
       ),
-      title: Text(
-        _getProviderName(provider),
-        style: tt.bodyLarge?.copyWith(
-          fontWeight: FontWeight.w500,
-          color: cs.onSurface,
-        ),
-      ),
+      title: Text(_getProviderName(provider), style: tt.titleSmall),
       subtitle: Text(
         isLinked
             ? (email ?? l10n.authLinkedAccountLinked)
             : l10n.authLinkedAccountNotLinked,
         style: tt.bodySmall?.copyWith(
-          color: isLinked ? cs.primary : cs.onSurfaceVariant,
+          color: isLinked ? tokens.success : cs.onSurfaceVariant,
         ),
       ),
       trailing: isLoading
@@ -70,15 +61,17 @@ class LinkedAccountItem extends StatelessWidget {
                 vertical: 6,
               ),
               decoration: BoxDecoration(
-                color: isLinked ? cs.errorContainer : cs.primaryContainer,
-                borderRadius: AppRadius.borderXl,
+                color: isLinked
+                    ? cs.surfaceContainerHighest
+                    : cs.primaryContainer,
+                borderRadius: AppRadius.borderFull,
               ),
               child: Text(
                 isLinked
                     ? l10n.authLinkedAccountUnlink
                     : l10n.authLinkedAccountLink,
                 style: tt.labelSmall?.copyWith(
-                  color: isLinked ? cs.onErrorContainer : cs.onPrimaryContainer,
+                  color: isLinked ? cs.onSurface : cs.onPrimaryContainer,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -101,15 +94,6 @@ class LinkedAccountItem extends StatelessWidget {
       'facebook' => Icons.facebook,
       'github' => Icons.code,
       _ => Icons.link,
-    };
-  }
-
-  Color _getProviderColor(String provider) {
-    return switch (provider.toLowerCase()) {
-      'google' => const Color(0xFFDB4437),
-      'facebook' => const Color(0xFF4267B2),
-      'github' => const Color(0xFF333333),
-      _ => Colors.grey,
     };
   }
 }

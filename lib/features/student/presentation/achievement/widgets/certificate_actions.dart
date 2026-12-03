@@ -22,7 +22,6 @@ class CertificateActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final links = CertificateLinks(certificate, webBaseUrl: webBaseUrl);
     final linkedIn = links.linkedInUri(organizationName: l10n.appTitle);
@@ -63,21 +62,10 @@ class CertificateActions extends StatelessWidget {
     ];
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const _VerticalDivider(),
-            Expanded(child: items[i]),
-          ],
-        ],
-      ),
+    // Dải hành động ngang, không đóng khung
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final item in items) Expanded(child: item)],
     );
   }
 }
@@ -150,7 +138,10 @@ class _ActionItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.xs,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -160,7 +151,7 @@ class _ActionItem extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             else
-              Icon(icon, size: 22, color: cs.onSurface),
+              Icon(icon, size: 22, color: cs.primary),
             AppSpacing.vGap8,
             Text(
               label,
@@ -172,20 +163,6 @@ class _ActionItem extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _VerticalDivider extends StatelessWidget {
-  const _VerticalDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      width: 1,
-      height: 48,
-      color: cs.outlineVariant.withValues(alpha: 0.5),
     );
   }
 }

@@ -81,7 +81,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
         if (idle()) break;
         await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
       }
       await tester.pumpAndSettle();
@@ -122,8 +122,13 @@ void main() {
             '/api/enrollments',
           );
           expect(enrollments, hasLength(2));
+          // BE bỏ qua status → không gửi; tải theo trang 100
           expect(
-            enrollments.every((r) => r.queryParameters['status'] == 'active'),
+            enrollments.every(
+              (r) =>
+                  !r.queryParameters.containsKey('status') &&
+                  '${r.queryParameters['page_size']}' == '100',
+            ),
             isTrue,
           );
           expect(

@@ -4,25 +4,18 @@ import 'package:study/l10n/app_localizations.dart';
 String teacherDate(DateTime value) =>
     '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
 
+/// BE tính giờ buổi theo múi cố định Asia/Ho_Chi_Minh (UTC+7, không DST).
+const teacherVnOffset = Duration(hours: 7);
+
+/// Ngày hiện tại theo giờ VN (date-only), không theo múi giờ của máy.
+DateTime teacherVnToday([DateTime? now]) {
+  final vn = (now ?? DateTime.now()).toUtc().add(teacherVnOffset);
+  return DateTime(vn.year, vn.month, vn.day);
+}
+
 String teacherTime(dynamic value) {
   final text = value?.toString() ?? '';
   return text.length >= 5 ? text.substring(0, 5) : text;
-}
-
-DateTime? teacherSessionTime(Object? date, Object? time) {
-  final day = DateTime.tryParse(date?.toString().split('T').first ?? '');
-  final clock = RegExp(
-    r'^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$',
-  ).firstMatch(time?.toString().trim() ?? '');
-  if (day == null || clock == null) return null;
-  return DateTime(
-    day.year,
-    day.month,
-    day.day,
-    int.parse(clock[1]!),
-    int.parse(clock[2]!),
-    int.parse(clock[3] ?? '0'),
-  );
 }
 
 Map<String, dynamic> teacherPayload(dynamic value) {
@@ -34,13 +27,29 @@ class TeacherClassData {
   TeacherClassData(this.json);
   final Map<String, dynamic> json;
   String get id => json['id']?.toString() ?? '';
-  String get name => json['name']?.toString() ?? 'Lớp học';
+  String get name =>
+      json['name']?.toString() ?? teacherL10n().teacherClassFallbackName;
   String? get organizationId => json['organization_id']?.toString();
   bool get archived => json['status'] == 'archived';
   bool get canManage => json['can_manage'] == true && !archived;
   bool get canAssignTeachers =>
       json['can_assign_teachers'] == true && !archived;
   bool inScope(String? organizationId) => this.organizationId == organizationId;
+
+  /// Lớp chỉ dạy thay một buổi (GET /classes/me teacher_role).
+  bool get substitute => json['teacher_role'] == 'substitute';
+
+  /// Dòng dạy thay chưa tới cửa sổ truy cập: chi tiết lớp còn 404 tới lúc này.
+  DateTime? get accessOpensAt =>
+      DateTime.tryParse('${json['access_opens_at'] ?? ''}');
+  bool get locked => accessOpensAt != null;
+}
+
+/// "HH:mm dd/MM" theo giờ VN (BE tính cửa sổ theo Asia/Ho_Chi_Minh).
+String teacherVnClock(DateTime value) {
+  final vn = value.toUtc().add(teacherVnOffset);
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(vn.hour)}:${two(vn.minute)} ${two(vn.day)}/${two(vn.month)}';
 }
 
 Future<List<TeacherClassData>> teacherAssignedClasses(TeacherApi api) async {
@@ -56,21 +65,65 @@ Future<List<TeacherClassData>> teacherAssignedClasses(TeacherApi api) async {
 Future<List<Map<String, dynamic>>> teacherAllPages(
   TeacherApi api,
   String path,
-  String key,
-) async {
+  String key, {
+  int pageSize = 100,
+  Map<String, dynamic>? query,
+}) async {
   final result = <Map<String, dynamic>>[];
-  for (var page = 1; ; page++) {
+  final seen = <String>{};
+  for (var page = 1; page <= 500; page++) {
     final payload = teacherPayload(
-      await api.get(path, query: {'page': page, 'page_size': 100}),
+      await api.get(
+        path,
+        query: {...?query, 'page': page, 'page_size': pageSize},
+      ),
     );
-    final rows = teacherList(payload, keys: [key]);
-    result.addAll(rows.map(teacherMap));
+    final rows = teacherList(payload, keys: [key]).map(teacherMap).toList();
+    // BE có thể ép page_size nhỏ hơn → dùng size thật để biết trang cuối
+    final served = payload['page_size'] ?? payload['limit'];
+    final size = served is num && served > 0 ? served.toInt() : pageSize;
+    var added = 0;
+    for (final row in rows) {
+      final id = row['id']?.toString();
+      if (id != null && id.isNotEmpty && !seen.add(id)) continue;
+      result.add(row);
+      added++;
+    }
     final total = payload['total'];
+    // Trang không thêm gì mới = BE bỏ qua page → dừng tránh loop
     if (rows.isEmpty ||
+        added == 0 ||
         (total is num && result.length >= total) ||
-        (total == null && rows.length < 100)) {
+        (total is! num && rows.length < size)) {
       break;
     }
+  }
+  return result;
+}
+
+/// Lớp có trong /me/timetable nhưng không có trong /classes/me (vd. buổi dạy thay)
+/// → dựng tạm từ dòng lịch, chỉ đọc.
+List<TeacherClassData> teacherTimetableClasses(
+  List<TeacherClassData> classes,
+  Map<String, dynamic> timetable,
+) {
+  final result = [...classes];
+  final ids = {for (final c in classes) c.id};
+  for (final row in teacherList(
+    timetable,
+    keys: const ['entries'],
+  ).map(teacherMap)) {
+    final id = row['class_id']?.toString();
+    if (id == null || id.isEmpty || !ids.add(id)) continue;
+    result.add(
+      TeacherClassData({
+        'id': id,
+        'name': ?row['class_name'],
+        'organization_id': ?row['organization_id'],
+        'can_manage': false,
+        'from_timetable': true,
+      }),
+    );
   }
   return result;
 }
@@ -120,17 +173,10 @@ List<TeacherOccurrence> teacherOccurrences({
   for (final row in rows) {
     final classData = byId[row['class_id']];
     if (classData == null || row['status'] == 'cancelled') continue;
-    if (row['session_id'] == null && row['is_active'] == false) continue;
     final rawDate = row['date']?.toString();
     if (rawDate != null) {
       final date = DateTime.tryParse(rawDate);
-      if (date != null &&
-          !date.isBefore(from) &&
-          !date.isAfter(to) &&
-          (row['session_id'] != null ||
-              !excluded.contains(
-                '${row['schedule_id']}/${teacherDate(date)}',
-              ))) {
+      if (date != null && !date.isBefore(from) && !date.isAfter(to)) {
         result.add(
           TeacherOccurrence(json: row, date: date, classData: classData),
         );
@@ -164,30 +210,24 @@ Future<List<TeacherOccurrence>> teacherLoadTimetable(
   TeacherApi api,
   String? organizationId,
   DateTime from,
-  DateTime to, {
-  List<TeacherClassData>? assignedClasses,
-}) async {
-  final classes = assignedClasses ?? await teacherAssignedClasses(api);
-  final scopedClasses = classes
-      .where((c) => c.inScope(organizationId))
-      .toList();
-  if (scopedClasses.isEmpty) return [];
+  DateTime to,
+) async {
+  final classes = await teacherAssignedClasses(api);
   final raw = teacherPayload(
     await api.get(
       '/me/timetable',
       query: {
         'sessions_from': teacherDate(from),
         'sessions_to': teacherDate(to),
-        if (organizationId == null)
-          'scope': 'personal'
-        else
-          'organization_id': organizationId,
       },
     ),
   );
   return teacherOccurrences(
     timetable: raw,
-    classes: scopedClasses,
+    classes: teacherTimetableClasses(
+      classes,
+      raw,
+    ).where((c) => c.inScope(organizationId)).toList(),
     from: from,
     to: to,
   );
@@ -208,4 +248,27 @@ String teacherStatus(dynamic value, {AppLocalizations? l10n}) {
     'rejected' => t.teacherStatusRejected,
     _ => value?.toString() ?? '',
   };
+}
+
+/// Tiêu đề "Buổi N – chủ đề"; chủ đề đã mở đầu bằng "Buổi N" thì bỏ tiền tố.
+String teacherSessionTitle(
+  AppLocalizations l10n, {
+  int? number,
+  String topic = '',
+  String fallback = '',
+}) {
+  final text = topic.trim();
+  if (number == null || number <= 0) return text.isNotEmpty ? text : fallback;
+  final prefix = l10n.teacherSchedSessionNo(number);
+  if (text.isEmpty) return prefix;
+  if (teacherTopicHasNumber(text, prefix)) return text;
+  return '$prefix – $text';
+}
+
+/// Chủ đề đã có "Buổi N" ở đầu (không nhầm "Buổi 1" với "Buổi 14").
+bool teacherTopicHasNumber(String topic, String prefix) {
+  final t = topic.toLowerCase();
+  final p = prefix.toLowerCase();
+  if (!t.startsWith(p)) return false;
+  return t.length == p.length || !RegExp(r'\d').hasMatch(t[p.length]);
 }

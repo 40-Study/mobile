@@ -134,116 +134,11 @@ void main() {
       );
     }
   });
-  group('MyVouchersScreen', () {
-    for (final count in [0, 1, 20, 1001]) {
-      testWidgets('should render HTTP vouchers with $count rows', (
-        tester,
-      ) async {
-        final backend = FakeBackend()
-          ..reply('GET', '/api/vouchers/me', 200, {
-            'vouchers': List.generate(
-              count,
-              (i) => {
-                'id': '$i',
-                'eligible': true,
-                'voucher': {
-                  'code': 'QA-$i',
-                  'discount_method': 'PERCENT',
-                  'discount_percent': 10,
-                  'is_active': true,
-                },
-              },
-            ),
-            'limit': 20,
-            'total_count': count,
-          });
-        final dio = fakeDio(backend);
-        addTearDown(dio.close);
-        final cubit = WalletCubit(
-          WalletRepository(WalletApi(dio)),
-          WalletMode.vouchers,
-        );
-        addTearDown(cubit.close);
-        await pumpUntilDone(tester, cubit.load());
-        await tester.pumpWidget(
-          studentApp(
-            BlocProvider.value(value: cubit, child: const MyVouchersScreen()),
-          ),
-        );
-        await tester.pumpAndSettle();
-        final l10n = AppLocalizations.of(
-          tester.element(find.byType(MyVouchersScreen)),
-        )!;
-        expect(cubit.state.vouchers, hasLength(count));
-        expect(
-          find.text(count == 0 ? l10n.studentVoucherEmpty : 'QA-0'),
-          findsOneWidget,
-        );
-        expect(
-          backend.callsTo('GET', '/api/vouchers/me').single.queryParameters,
-          {'offset': 0, 'limit': 20},
-        );
-      });
-    }
-    testWidgets('should append HTTP voucher page after tapping load more', (
-      tester,
-    ) async {
-      final backend = FakeBackend();
-      backend.on('GET', '/api/vouchers/me', (r) {
-        final offset = r.queryParameters['offset'] as int;
-        return (
-          200,
-          {
-            'vouchers': [
-              {
-                'id': '$offset',
-                'eligible': false,
-                'ineligible_reason': 'QA removed',
-                'voucher': null,
-              },
-            ],
-            'limit': 20,
-            'total_count': 21,
-          },
-        );
-      });
-      final dio = fakeDio(backend);
-      addTearDown(dio.close);
-      final cubit = WalletCubit(
-        WalletRepository(WalletApi(dio)),
-        WalletMode.vouchers,
-      );
-      addTearDown(cubit.close);
-      await pumpUntilDone(tester, cubit.load());
-      await tester.pumpWidget(
-        studentApp(
-          BlocProvider.value(value: cubit, child: const MyVouchersScreen()),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(MyVouchersScreen)),
-      )!;
-      final done = cubit.stream.firstWhere(
-        (s) => s.vouchers.length == 2 && !s.loadingMore,
-      );
-      await tester.tap(find.text(l10n.studentCoinsMore));
-      await pumpUntilDone(tester, done);
-      await tester.pumpAndSettle();
-      expect(find.text('QA removed'), findsNWidgets(2));
-      expect(find.text(l10n.studentCoinsMore), findsNothing);
-      expect(
-        backend
-            .callsTo('GET', '/api/vouchers/me')
-            .map((r) => r.queryParameters['offset']),
-        [0, 20],
-      );
-    });
-  });
 }
 
 void _layoutCases() {
-  for (final mode in WalletMode.values) {
+  // MyVouchersScreen nay là kho voucher (test ở commerce_screens_test)
+  for (final mode in [WalletMode.coins]) {
     final name = mode == WalletMode.coins ? 'CoinsScreen' : 'MyVouchersScreen';
     group(name, () {
       testWidgets(

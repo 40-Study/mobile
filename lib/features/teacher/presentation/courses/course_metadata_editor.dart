@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -21,6 +22,11 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
   late bool _free = widget.course?['is_free'] == true;
   late bool _sequential = widget.course?['sequential'] == true;
   late String _level = widget.course?['level']?.toString() ?? 'beginner';
+  // delivery_mode: chỉ khoá cohort mới tạo được lớp
+  late String _deliveryMode =
+      widget.course?['delivery_mode']?.toString() == 'cohort'
+      ? 'cohort'
+      : 'self_paced';
   late String? _category = widget.course?['category_id']?.toString();
   late Future<dynamic> _categories = widget.api.get('/categories');
   TextEditingController _field(String key, {String fallback = ''}) =>
@@ -50,29 +56,44 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
         : AppLocalizations.of(context)!.teacherCourseUrlInvalid;
   }
 
-  Future<void> _pickDiscountEnd(FormFieldState<String> field) async {
+  Future<void> _pickDiscountEnd(
+    FormFieldState<String> field, {
+    bool timeOnly = false,
+  }) async {
     final current =
         DateTime.tryParse(_field('discount_expires_at').text)?.toLocal() ??
         DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: current,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(current),
-    );
-    if (time == null || !mounted) return;
-    final value = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    ).toUtc().toIso8601String();
+    DateTime next;
+    if (timeOnly) {
+      final time = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay.fromDateTime(current),
+      );
+      if (time == null || !mounted) return;
+      next = DateTime(
+        current.year,
+        current.month,
+        current.day,
+        time.hour,
+        time.minute,
+      );
+    } else {
+      final date = await showDatePicker(
+        context: context,
+        initialDate: current,
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2100),
+      );
+      if (date == null || !mounted) return;
+      next = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        current.hour,
+        current.minute,
+      );
+    }
+    final value = next.toUtc().toIso8601String();
     setState(() => _field('discount_expires_at').text = value);
     field.didChange(value);
   }
@@ -96,6 +117,7 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
             .toList(),
       'tag_ids': _tags.map((tag) => tag['id']).toList(),
       'level': _level, 'is_free': _free,
+      'delivery_mode': _deliveryMode,
       'price': _free ? 0 : double.parse(_field('price').text.trim()),
       'discount_price': _free || _field('discount_price').text.trim().isEmpty
           ? null
@@ -180,6 +202,25 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
           ],
           onChanged: (v) => setState(() => _level = v!),
         ),
+        DropdownButtonFormField<String>(
+          initialValue: _deliveryMode,
+          decoration: InputDecoration(
+            labelText: l10n.teacherCourseFieldDeliveryMode,
+            helperText: l10n.teacherCourseDeliveryModeHint,
+            helperMaxLines: 3,
+          ),
+          items: [
+            DropdownMenuItem(
+              value: 'self_paced',
+              child: Text(l10n.courseDeliverySelfPaced),
+            ),
+            DropdownMenuItem(
+              value: 'cohort',
+              child: Text(l10n.courseDeliveryCohort),
+            ),
+          ],
+          onChanged: (v) => setState(() => _deliveryMode = v!),
+        ),
         courseField(
           _field('language', fallback: 'vi'),
           l10n.teacherCourseFieldLanguage,
@@ -225,23 +266,22 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
         ),
         FormField<List<Map<String, dynamic>>>(
           initialValue: _tags,
-          builder: (field) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          builder: (field) => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final tag in _tags)
-                    Chip(
-                      label: Text('${tag['name']}'),
-                      onDeleted: () {
-                        setState(() => _tags.remove(tag));
-                        field.didChange(_tags);
-                      },
-                    ),
-                ],
-              ),
-              OutlinedButton(
+              for (final tag in _tags)
+                InputChip(
+                  label: Text('${tag['name']}'),
+                  onDeleted: () {
+                    setState(() => _tags.remove(tag));
+                    field.didChange(List.of(_tags));
+                  },
+                ),
+              ActionChip(
+                avatar: const Icon(Icons.add, size: 18),
+                label: Text(l10n.teacherCourseTagPick),
                 onPressed: () async {
                   final tags = await Navigator.push<List<Map<String, dynamic>>>(
                     context,
@@ -256,7 +296,6 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
                     field.didChange(tags);
                   }
                 },
-                child: Text(l10n.teacherCourseTagPick),
               ),
             ],
           ),
@@ -305,22 +344,45 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
           ),
           FormField<String>(
             initialValue: _field('discount_expires_at').text,
-            builder: (field) => InkWell(
-              onTap: () => _pickDiscountEnd(field),
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l10n.teacherCourseFieldDiscountEnd,
-                  helperText: l10n.teacherCourseDiscountEndHelper,
-                  helperMaxLines: 3,
-                  suffixIcon: const Icon(Icons.calendar_month_outlined),
-                ),
-                child: Text(
-                  _field('discount_expires_at').text.isEmpty
-                      ? l10n.teacherCoursePickDateTime
-                      : teacherDisplayDate(_field('discount_expires_at').text),
-                ),
-              ),
-            ),
+            builder: (field) {
+              final date = DateTime.tryParse(
+                _field('discount_expires_at').text,
+              )?.toLocal();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.teacherCourseFieldDiscountEnd),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (final timeOnly in [false, true]) ...[
+                        if (timeOnly) const SizedBox(width: 12),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () =>
+                                _pickDiscountEnd(field, timeOnly: timeOnly),
+                            child: InputDecorator(
+                              decoration: InputDecoration(
+                                labelText: timeOnly
+                                    ? l10n.teacherSchedStartTime
+                                    : l10n.teacherSchedDate,
+                              ),
+                              child: Text(
+                                date == null
+                                    ? '—'
+                                    : DateFormat(
+                                        timeOnly ? 'HH:mm' : 'dd/MM/yyyy',
+                                      ).format(date),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
         ],
         if (widget.course != null) ...[

@@ -55,8 +55,8 @@ void main() {
         final state = bloc.state as ParentHomeSuccess;
         expect(state.children.map((c) => c.id), ['c2']);
         expect(selectedOf(state), 'c2');
-        // Data section phải load lại theo con mới, không dùng con đã gỡ
-        verify(() => repo.getAlerts(childId: 'c2')).called(1);
+        // Lần 1: "cả nhà" tải cảnh báo từng con; lần 2: reload theo con mới
+        verify(() => repo.getAlerts(childId: 'c2')).called(2);
       },
     );
 

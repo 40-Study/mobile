@@ -8,6 +8,8 @@ import 'package:study/features/onboarding/widgets/animated_onboarding_page_conte
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/repository/repository.dart';
 import 'package:study/routes/router.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/app_button.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -50,17 +52,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 padding: const EdgeInsets.fromLTRB(24, 12, 12, 0),
                 child: Row(
                   children: [
-                    Text(
-                      '40Study',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    Text(l10n.appTitle, style: theme.textTheme.titleLarge),
                     const Spacer(),
                     AnimatedOpacity(
                       opacity: _currentPage < _pageCount - 1 ? 1.0 : 0.0,
                       duration: AppDurations.fadeIn,
                       child: TextButton(
+                        key: const Key('onboarding_skip'),
                         onPressed: _currentPage < _pageCount - 1
                             ? () => _pageController.animateToPage(
                                 _pageCount - 1,
@@ -70,7 +68,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             : null,
                         child: Text(
                           l10n.onboardingSkip,
-                          style: theme.textTheme.titleMedium?.copyWith(
+                          style: theme.textTheme.labelLarge?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
                         ),
@@ -104,6 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     const SizedBox(height: 24),
                     _OnboardingCtaButton(
+                      key: const Key('onboarding_next'),
                       label:
                           pages[_currentPage].buttonLabel ?? l10n.authContinue,
                       onPressed: () {
@@ -129,22 +128,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
 class _OnboardingCtaButton extends StatelessWidget {
-  const _OnboardingCtaButton({required this.label, required this.onPressed});
+  const _OnboardingCtaButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
 
   final String label;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        iconAlignment: IconAlignment.end,
-        icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-        label: Text(label),
-      ),
+    return AppButton(
+      label: label,
+      trailingIcon: Icons.arrow_forward_rounded,
+      onPressed: onPressed,
     );
   }
 }
@@ -170,8 +168,10 @@ class _AnimatedPageIndicator extends StatelessWidget {
           height: 8,
           margin: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
-            color: index == current ? colorScheme.primary : colorScheme.outline,
-            borderRadius: BorderRadius.circular(4),
+            color: index == current
+                ? colorScheme.primary
+                : colorScheme.outlineVariant,
+            borderRadius: BorderRadius.circular(AppRadius.full),
           ),
         ),
       ),

@@ -39,6 +39,29 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m8(percentage) => "${percentage}% Erfolg";
 
+  static String m9(field) =>
+      "The field \"${field}\" is invalid. Please check and try again.";
+
+  static String m10(min, max) =>
+      "Enter a whole number from ${min} to ${max} MB";
+
+  static String m11(min, max) =>
+      "Enter a whole number from ${min} to ${max} seconds";
+
+  static String m12(note) => "Reviewer note: ${note}";
+
+  static String m13(count) => "${count} attempts";
+
+  static String m14(score) => "best ${score}";
+
+  static String m15(count) =>
+      "One row per student, showing the latest attempt. ${count} students submitted.";
+
+  static String m16(submitted, total) =>
+      "One row per student, showing the latest attempt. ${submitted}/${total} students submitted.";
+
+  static String m17(percent) => "Paused at ${percent}%";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "aboutSettingsItem": MessageLookupByLibrary.simpleMessage("About"),
@@ -50,7 +73,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Alle Ziele erreicht",
     ),
     "apoapsis": MessageLookupByLibrary.simpleMessage("Aphel"),
-    "appTitle": MessageLookupByLibrary.simpleMessage("40Study"),
+    "appTitle": MessageLookupByLibrary.simpleMessage("ForteX"),
     "appearanceSettingsItem": MessageLookupByLibrary.simpleMessage(
       "Appearance",
     ),
@@ -226,6 +249,85 @@ class MessageLookup extends MessageLookupByLibrary {
     "systemThemeTitle": MessageLookupByLibrary.simpleMessage("Systemdesign"),
     "tabHome": MessageLookupByLibrary.simpleMessage("Startseite"),
     "tabSettings": MessageLookupByLibrary.simpleMessage("Einstellungen"),
+    "teacherAssignmentNotSubmitted": MessageLookupByLibrary.simpleMessage(
+      "not submitted",
+    ),
+    "teacherAssignmentNotSubmittedLabel": MessageLookupByLibrary.simpleMessage(
+      "Not submitted",
+    ),
+    "teacherAttNoPermission": MessageLookupByLibrary.simpleMessage(
+      "You can only view attendance for this session.",
+    ),
+    "teacherCourseDeliveryModeHint": MessageLookupByLibrary.simpleMessage(
+      "Only class-based courses can have classes. Self-paced: students start right after buying.",
+    ),
+    "teacherCourseFieldDeliveryMode": MessageLookupByLibrary.simpleMessage(
+      "Delivery mode",
+    ),
+    "teacherErrorClassArchived": MessageLookupByLibrary.simpleMessage(
+      "This class is archived and read-only. Reopen the class to make changes.",
+    ),
+    "teacherErrorLiveStateConflict": MessageLookupByLibrary.simpleMessage(
+      "The live session has already started or ended. Reload to see its latest status.",
+    ),
+    "teacherErrorPlatformFeeExpired": MessageLookupByLibrary.simpleMessage(
+      "Your platform fee has expired, so the account is temporarily locked. Please renew the platform fee on the web to continue.",
+    ),
+    "teacherErrorValidation": MessageLookupByLibrary.simpleMessage(
+      "Some information is invalid. Please check and try again.",
+    ),
+    "teacherErrorValidationField": m9,
+    "teacherExerciseMemoryLimitRange": m10,
+    "teacherExerciseTimeLimitRange": m11,
+    "teacherFinalExplain": MessageLookupByLibrary.simpleMessage(
+      "Calculate: takes each student\'s weighted average (10-point scale) of entered scores, then ranks and assigns letter grades. Students without any score are not included. Finalizing recalculates first.",
+    ),
+    "teacherFinalNeedColumns": MessageLookupByLibrary.simpleMessage(
+      "The gradebook has no columns yet. Add columns and enter scores before calculating.",
+    ),
+    "teacherGradeFinalizeNeedColumns": MessageLookupByLibrary.simpleMessage(
+      "Needs at least one grade column",
+    ),
+    "teacherGradeGradedStudents": MessageLookupByLibrary.simpleMessage(
+      "graded students",
+    ),
+    "teacherGradePartialSave": MessageLookupByLibrary.simpleMessage(
+      "New scores were saved but some edits failed. The gradebook was reloaded and remaining drafts kept; save again.",
+    ),
+    "teacherLeaveReviewNote": m12,
+    "teacherReminderPickBefore": MessageLookupByLibrary.simpleMessage(
+      "Remind before",
+    ),
+    "teacherStudentDetailTitle": MessageLookupByLibrary.simpleMessage(
+      "Student",
+    ),
+    "teacherStudentGradeAverage": MessageLookupByLibrary.simpleMessage(
+      "Gradebook average",
+    ),
+    "teacherStudentJoinedClass": MessageLookupByLibrary.simpleMessage(
+      "Joined class",
+    ),
+    "teacherSubmissionAttemptCount": m13,
+    "teacherSubmissionBestScore": m14,
+    "teacherSubmissionPerStudent": m15,
+    "teacherSubmissionPerStudentOf": m16,
+    "teacherVideoStatusAborted": MessageLookupByLibrary.simpleMessage(
+      "Cancelled",
+    ),
+    "teacherVideoStatusInitialized": MessageLookupByLibrary.simpleMessage(
+      "Not started",
+    ),
+    "teacherVideoStatusUploading": m17,
+    "teacherWalletCancelShort": MessageLookupByLibrary.simpleMessage("Cancel"),
+    "teacherWalletGrossNote": MessageLookupByLibrary.simpleMessage(
+      "Amounts are sale prices before the platform fee; your balance is net of the fee.",
+    ),
+    "teacherWalletGrossPrice": MessageLookupByLibrary.simpleMessage(
+      "Sale price (before platform fee)",
+    ),
+    "teacherWalletOrderNotCompleted": MessageLookupByLibrary.simpleMessage(
+      "Not completed",
+    ),
     "themeTitle": MessageLookupByLibrary.simpleMessage("Design"),
     "thrustSeaLevelLabel": MessageLookupByLibrary.simpleMessage(
       "Schub (Bodenniveau)",

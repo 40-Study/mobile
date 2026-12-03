@@ -6,6 +6,7 @@ import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/notification/notification_navigation.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
@@ -21,14 +22,15 @@ class NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final typeColor = _getTypeColor(notification.type, cs);
+    final typeColor = _getTypeColor(notification.type, cs, context.tokens);
+    final unread = !notification.isRead;
 
     return Dismissible(
       key: Key(notification.id),
       direction: DismissDirection.endToStart,
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: AppSpacing.xl),
         color: cs.error,
         child: Icon(Icons.delete_outline, color: cs.onError),
       ),
@@ -41,105 +43,91 @@ class NotificationTile extends StatelessWidget {
         }
         return false;
       },
-      child: InkWell(
-        onTap: isPending ? null : () => _onTap(context),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenPadding,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            color: notification.isRead
-                ? null
-                : cs.primaryContainer.withValues(alpha: 0.15),
-            border: Border(
-              bottom: BorderSide(
-                color: cs.outlineVariant.withValues(alpha: 0.3),
-              ),
+      child: Material(
+        color: cs.surface,
+        child: InkWell(
+          onTap: isPending ? null : () => _onTap(context),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 64),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
             ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: typeColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Icon(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppIconBadge(
                   _getTypeIcon(notification.type),
                   color: typeColor,
-                  size: 22,
+                  background: typeColor.withValues(alpha: 0.12),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            notification.title,
-                            style: tt.bodyMedium?.copyWith(
-                              fontWeight: notification.isRead
-                                  ? FontWeight.w400
-                                  : FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                AppSpacing.hGap12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        notification.title,
+                        style: tt.titleSmall?.copyWith(
+                          fontWeight: unread
+                              ? FontWeight.w800
+                              : FontWeight.w500,
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _formatTime(
-                            AppLocalizations.of(context)!,
-                            notification.createdAt,
-                          ),
-                          style: tt.labelSmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                        if (isPending) ...[
-                          const SizedBox(width: 6),
-                          SizedBox(
-                            width: 12,
-                            height: 12,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 1.5,
-                              color: cs.primary,
-                            ),
-                          ),
-                        ] else if (!notification.isRead) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: cs.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      notification.body,
-                      style: tt.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                        height: 1.4,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      const SizedBox(height: 2),
+                      Text(
+                        notification.body,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                AppSpacing.hGap8,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      _formatTime(
+                        AppLocalizations.of(context)!,
+                        notification.createdAt,
+                      ),
+                      style: tt.labelSmall?.copyWith(
+                        color: unread ? cs.primary : cs.onSurfaceVariant,
+                      ),
                     ),
+                    AppSpacing.vGap8,
+                    if (isPending)
+                      SizedBox(
+                        width: 12,
+                        height: 12,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.5,
+                          color: cs.primary,
+                        ),
+                      )
+                    else if (unread)
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: cs.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -168,7 +156,9 @@ class NotificationTile extends StatelessWidget {
     if (diff.inMinutes < 60) return l10n.studentNotifMinutesAgo(diff.inMinutes);
     if (diff.inHours < 24) return l10n.studentNotifHoursAgo(diff.inHours);
     if (diff.inDays < 7) return l10n.studentNotifDaysAgo(diff.inDays);
-    return '${time.day}/${time.month}';
+    // API trả UTC; toLocal() để ngày không lệch
+    final local = time.toLocal();
+    return '${local.day}/${local.month}';
   }
 
   IconData _getTypeIcon(NotificationType type) {
@@ -193,28 +183,47 @@ class NotificationTile extends StatelessWidget {
       NotificationType.parentInvitationAccepted ||
       NotificationType.parentInvitationRejected =>
         Icons.family_restroom_rounded,
+      NotificationType.absenceRequestCreated ||
+      NotificationType.absenceRequestApproved ||
+      NotificationType.absenceRequestRejected => Icons.event_busy_rounded,
+      NotificationType.childAbsent => Icons.person_off_rounded,
+      NotificationType.childLate => Icons.schedule_rounded,
+      NotificationType.childAchievement => Icons.emoji_events_rounded,
+      NotificationType.liveRoomOpened => Icons.videocam_rounded,
+      NotificationType.sessionEvaluated ||
+      NotificationType.childSessionEvaluated => Icons.insights_rounded,
       NotificationType.unknown => Icons.notifications_rounded,
     };
   }
 
-  Color _getTypeColor(NotificationType type, ColorScheme cs) {
+  Color _getTypeColor(NotificationType type, ColorScheme cs, AppTokens t) {
     return switch (type) {
-      NotificationType.courseUpdate || NotificationType.newLesson => cs.primary,
+      NotificationType.courseUpdate ||
+      NotificationType.newLesson ||
+      NotificationType.sessionEvaluated ||
+      NotificationType.childSessionEvaluated ||
+      NotificationType.liveRoomOpened => cs.primary,
       NotificationType.quizReminder => cs.tertiary,
       NotificationType.lessonReminder ||
       NotificationType.eventReminder ||
       NotificationType.parentInvitationRejected ||
+      NotificationType.absenceRequestRejected ||
+      NotificationType.childAbsent ||
       NotificationType.paymentFailed => cs.error,
+      NotificationType.childLate => cs.tertiary,
       NotificationType.certificateEarned ||
       NotificationType.achievement ||
       NotificationType.pointEarned ||
-      NotificationType.streak => Colors.amber.shade700,
+      NotificationType.childAchievement ||
+      NotificationType.streak => t.streak,
+      NotificationType.absenceRequestApproved ||
       NotificationType.paymentSuccess ||
-      NotificationType.parentInvitationAccepted => Colors.green.shade700,
+      NotificationType.parentInvitationAccepted => t.success,
       NotificationType.promotion ||
       NotificationType.friendRequest ||
       NotificationType.friendAccepted ||
       NotificationType.groupAdded ||
+      NotificationType.absenceRequestCreated ||
       NotificationType.parentInvitationSent => cs.secondary,
       NotificationType.system ||
       NotificationType.unknown => cs.onSurfaceVariant,

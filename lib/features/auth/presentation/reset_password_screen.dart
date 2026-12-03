@@ -5,6 +5,7 @@ import 'package:study/features/auth/bloc/forgot_password/forgot_password_bloc.da
 import 'package:study/features/auth/presentation/utils/validators.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animated_submit_button.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
+import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
 import 'package:study/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:study/features/auth/presentation/widgets/login_bear.dart';
@@ -82,8 +83,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         BlocProvider.value(value: _animCubit),
       ],
       child: Scaffold(
-        backgroundColor: cs.surface,
-        appBar: AppBar(
+        backgroundColor: authBackdropColors(context).bg,
+        appBar: AuthAppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.of(context).pop(),
@@ -115,92 +116,82 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 break;
             }
           },
-          child: SafeArea(
-            top: false,
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          child: AuthBody(
+            safeTop: false,
+            header: Center(
+              child: Transform.translate(
+                offset: const Offset(0, 40),
+                child: AuthBear(
+                  // Gấu nhỏ hơn vì đã có AppBar
+                  size: 240,
+                  key: _bearKey,
+                  passwordFocusNodes: [_passwordFocus, _confirmFocus],
+                ),
+              ),
+            ),
+            sheet: AuthFormCard(
+              child: Form(
+                key: _formKey,
+                child: StaggeredColumn(
+                  animate: _animCubit.state.shouldAnimate,
+                  spacing: 20,
+                  onComplete: _animCubit.entranceComplete,
                   children: [
-                    Transform.translate(
-                      offset: const Offset(0, 40),
-                      child: AuthBear(
-                        key: _bearKey,
-                        passwordFocusNodes: [_passwordFocus, _confirmFocus],
+                    Column(
+                      children: [
+                        Text(
+                          l10n.resetPasswordTitle,
+                          style: tt.headlineMedium?.copyWith(
+                            color: cs.onSurface,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppSpacing.xs + 2),
+                        Text(
+                          l10n.newPasswordHint,
+                          style: tt.bodyLarge?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                    AuthTextField(
+                      key: const Key('reset_password'),
+                      controller: _passwordCtrl,
+                      focusNode: _passwordFocus,
+                      label: l10n.newPasswordLabel,
+                      textInputAction: TextInputAction.next,
+                      isObscured: _obscurePassword,
+                      onToggleObscure: () {
+                        setState(() => _obscurePassword = !_obscurePassword);
+                      },
+                      validator: (v) => AuthValidators.password(l10n, v),
+                    ),
+                    AuthTextField(
+                      key: const Key('reset_confirm'),
+                      controller: _confirmCtrl,
+                      focusNode: _confirmFocus,
+                      label: l10n.confirmPasswordLabel,
+                      textInputAction: TextInputAction.done,
+                      isObscured: _obscureConfirm,
+                      onToggleObscure: () {
+                        setState(() => _obscureConfirm = !_obscureConfirm);
+                      },
+                      validator: AuthValidators.confirmPassword(
+                        l10n,
+                        _passwordCtrl.text,
                       ),
                     ),
-                    AuthFormCard(
-                      child: Form(
-                        key: _formKey,
-                        child: StaggeredColumn(
-                          animate: _animCubit.state.shouldAnimate,
-                          spacing: 20,
-                          onComplete: _animCubit.entranceComplete,
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  l10n.resetPasswordTitle,
-                                  style: tt.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.onSurface,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: AppSpacing.xs + 2),
-                                Text(
-                                  l10n.newPasswordHint,
-                                  style: tt.bodyLarge?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                            AuthTextField(
-                              controller: _passwordCtrl,
-                              focusNode: _passwordFocus,
-                              label: l10n.newPasswordLabel,
-                              textInputAction: TextInputAction.next,
-                              isObscured: _obscurePassword,
-                              onToggleObscure: () {
-                                setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                );
-                              },
-                              validator: (v) =>
-                                  AuthValidators.password(l10n, v),
-                            ),
-                            AuthTextField(
-                              controller: _confirmCtrl,
-                              focusNode: _confirmFocus,
-                              label: l10n.confirmPasswordLabel,
-                              textInputAction: TextInputAction.done,
-                              isObscured: _obscureConfirm,
-                              onToggleObscure: () {
-                                setState(
-                                  () => _obscureConfirm = !_obscureConfirm,
-                                );
-                              },
-                              validator: AuthValidators.confirmPassword(
-                                l10n,
-                                _passwordCtrl.text,
-                              ),
-                            ),
-                            AppSpacing.vGap4,
-                            AuthAnimatedSubmitButton<
-                              ForgotPasswordBloc,
-                              ForgotPasswordState
-                            >(
-                              label: l10n.resetPasswordButton,
-                              isLoading: (state) =>
-                                  state is ForgotPasswordInProgress,
-                              onPressed: () => _onSubmit(email, otp),
-                            ),
-                          ],
-                        ),
-                      ),
+                    AppSpacing.vGap4,
+                    AuthAnimatedSubmitButton<
+                      ForgotPasswordBloc,
+                      ForgotPasswordState
+                    >(
+                      key: const Key('reset_submit'),
+                      label: l10n.resetPasswordButton,
+                      isLoading: (state) => state is ForgotPasswordInProgress,
+                      onPressed: () => _onSubmit(email, otp),
                     ),
                   ],
                 ),

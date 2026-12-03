@@ -3,6 +3,7 @@ import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/achievement/widgets/widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 // Badge status enum
 enum BadgeStatus { earned, inProgress, locked }
@@ -129,26 +130,20 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
+      appBar: AppBar(
+        title: Text(l10n.badges),
+        actions: [
+          IconButton(
+            tooltip: l10n.studentAchievementFilterLabel,
+            icon: const Icon(Icons.tune_rounded),
+            onPressed: () => _showFilterSheet(context),
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            // Top App Bar (Always visible)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.xs,
-              ),
-              child: Row(
-                children: [
-                  AchievementBackButton(onTap: () => Navigator.pop(context)),
-                  const Spacer(),
-                  FilterButton(onTap: () => _showFilterSheet(context)),
-                ],
-              ),
-            ),
-
             // NestedScrollView: Hero Banner scrolls away, Category Tabs stay pinned, PageView swipes horizontally
             Expanded(
               child: NestedScrollView(
@@ -260,9 +255,9 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
 
     return Builder(
       builder: (context) {
-        // Ô cao thêm theo text scale để thẻ huy hiệu không tràn khi chữ lớn
-        final aspect =
-            0.72 / MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
+        // Cao theo nội dung BadgeCard (không theo bề ngang ô) để màn hẹp
+        // không tràn: phần cố định (padding, hexagon, gap) + 2 dòng chữ scale
+        final extent = 108 + MediaQuery.textScalerOf(context).scale(40);
         return CustomScrollView(
           key: PageStorageKey<String>('achievements_page_${cat.name}'),
           slivers: [
@@ -280,7 +275,7 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: aspect,
+                    mainAxisExtent: extent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -309,7 +304,7 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: aspect,
+                    mainAxisExtent: extent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -338,7 +333,7 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
                     crossAxisCount: 3,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 10,
-                    childAspectRatio: aspect,
+                    mainAxisExtent: extent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => BadgeCard(
@@ -362,28 +357,9 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        Container(
-          margin: const EdgeInsets.all(AppSpacing.lg),
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(
-              color: cs.outlineVariant.withValues(alpha: 0.6),
-              width: 0.8,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(Icons.emoji_events_outlined, size: 48, color: cs.slate400),
-              const SizedBox(height: 12),
-              Text(
-                AppLocalizations.of(context)!.studentW2BadgeCategoryEmpty,
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
+        AppStateView(
+          icon: Icons.emoji_events_outlined,
+          title: AppLocalizations.of(context)!.studentW2BadgeCategoryEmpty,
         ),
       ],
     );
@@ -392,6 +368,8 @@ class _AllAchievementsScreenState extends State<AllAchievementsScreen> {
   void _showFilterSheet(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      // Cho sheet cao theo nội dung, tránh cap 9/16 màn
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),

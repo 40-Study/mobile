@@ -11,14 +11,17 @@ import 'package:study/features/student/presentation/schedule/daily_goals_screen.
 import 'package:study/features/student/presentation/learning/instructor_reviews_screen.dart';
 import 'package:study/features/student/presentation/learning/instructor_courses_screen.dart';
 
+import '../support/code_submission_fixtures.dart';
 import '../support/screen_fixtures.dart';
 import '../support/teacher_screen_fixtures.dart';
+import '../support/app_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final screens = [
     ...createScreenFixtures(),
     ...createTeacherScreenFixtures(),
+    ...createCodeSubmissionScreenFixtures(),
     const InstructorReviewsScreen(
       instructorId: 'instructor',
       instructorName: 'Nguyễn Thu',
@@ -28,11 +31,7 @@ void main() {
       instructorName: 'Nguyễn Thu',
     ),
   ];
-  setUpAll(() async {
-    final font = FontLoader('Roboto')
-      ..addFont(rootBundle.load('google_fonts/Roboto-Medium.ttf'));
-    await font.load();
-  });
+  setUpAll(loadAppFonts);
   setUp(setUpScreenFixtures);
   tearDown(() async => GetIt.instance.reset());
 
@@ -64,8 +63,6 @@ void main() {
               'TeacherScheduleScreen',
               'TeacherClassesScreen',
               'TeacherProfileScreen',
-              // Thân báo cáo giờ dạy, không tự có Scaffold.
-              'TeacherReportScreen',
             }.contains(screen.runtimeType.toString());
             await pumpScreenFixture(
               tester,

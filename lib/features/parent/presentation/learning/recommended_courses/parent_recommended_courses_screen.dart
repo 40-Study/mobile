@@ -1,35 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/models/parent_course_recommendation_models.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/ai_advisor_banner.dart';
-import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_consultation_card.dart';
-import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/course_filter_chips.dart';
-import 'package:study/features/parent/presentation/learning/recommended_courses/widgets/recommended_course_card.dart';
+import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
+import 'package:study/features/parent/presentation/payment/widgets/payment_formatters.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
-import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Màn hình Gợi ý Khóa học (Recommended Courses) dành cho Phụ huynh.
+enum _PriceFilter { all, free }
+
+/// Khoá học gợi ý cho con đang chọn: dòng phẳng, giá bên phải, chạm mở
+/// chi tiết khoá. Phụ huynh không mua ở đây (backend chặn).
 ///
-/// Danh sách các chuyên đề và khóa học đề xuất cá nhân hoá dựa trên
-/// phân tích sư phạm và lỗ hổng kiến thức thực tế của học sinh.
+/// Con lấy từ [ParentChildScopeCubit] (đổi con → tải lại); không có cubit
+/// thì dùng [childId].
 class ParentRecommendedCoursesScreen extends StatefulWidget {
   const ParentRecommendedCoursesScreen({
     super.key,
-    required this.childId,
-    required this.childName,
-    this.className = '10A1',
+    this.childId,
+    this.childName,
+    this.className,
     this.repository,
   });
 
-  final String childId;
-  final String childName;
-  final String className;
+  final String? childId;
+  final String? childName;
+  // Giữ để tương thích call site cũ; màn mới không hiện lớp
+  final String? className;
   final ParentLearningRepository? repository;
 
   @override
@@ -40,10 +47,13 @@ class ParentRecommendedCoursesScreen extends StatefulWidget {
 class _ParentRecommendedCoursesScreenState
     extends State<ParentRecommendedCoursesScreen> {
   late final ParentLearningRepository _repo;
+  ParentChildScopeCubit? _scope;
+  String? _childId;
   List<ParentRecommendedCourseItem> _courses = [];
   bool _isLoading = true;
   Object? _error;
-  String _selectedFilter = 'all';
+  int _session = 0;
+  _PriceFilter _filter = _PriceFilter.all;
 
   @override
   void initState() {
@@ -57,364 +67,183 @@ class _ParentRecommendedCoursesScreenState
                     ? diContainer<ParentHomeApiClient>()
                     : null,
               ));
-    _fetchCourses();
+    _scope = context.read<ParentChildScopeCubit?>();
+    _childId = _scope?.state.singleChildId ?? widget.childId;
+    _load();
   }
 
-  Future<void> _fetchCourses() async {
+  Future<void> _load() async {
+    final session = ++_session;
     setState(() {
       _isLoading = true;
       _error = null;
     });
-
+    final childId = _childId;
+    if (childId == null || childId.isEmpty) {
+      setState(() {
+        _courses = [];
+        _isLoading = false;
+      });
+      return;
+    }
     try {
-      final items = await _repo.getRecommendedCourses(widget.childId);
-      if (mounted) {
-        setState(() {
-          _courses = items;
-          _isLoading = false;
-        });
-      }
+      final items = await _repo.getRecommendedCourses(childId);
+      if (!mounted || session != _session) return;
+      setState(() {
+        _courses = items;
+        _isLoading = false;
+      });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e;
-          _isLoading = false;
-        });
-      }
+      if (!mounted || session != _session) return;
+      setState(() {
+        _error = e;
+        _isLoading = false;
+      });
     }
   }
 
-  List<ParentRecommendedCourseItem> get _filteredCourses {
-    if (_selectedFilter == 'all') return _courses;
-    if (_selectedFilter == 'best_match') {
-      return _courses.where((c) => (c.matchPercent ?? 0) >= 90).toList();
-    }
-    return _courses.where((c) => c.categoryFilter == _selectedFilter).toList();
+  void _onScopeChanged(ParentChildScopeState scope) {
+    final id = scope.singleChildId;
+    if (id == null || id == _childId) return;
+    _childId = id;
+    _filter = _PriceFilter.all;
+    _load();
+  }
+
+  String get _childName =>
+      _scope?.state.childById(_childId)?.name ??
+      widget.childName ??
+      AppLocalizations.of(context)!.parentChildDefaultName;
+
+  void _openCourse(ParentRecommendedCourseItem course) {
+    Navigator.of(context).push<void>(
+      parentScopedRoute<void>(
+        context,
+        (_) => ParentCourseDetailScreen(
+          courseId: course.id,
+          childId: _childId,
+          childName: _childName,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(
-        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
-      ),
-      cs.surfaceContainer,
-    );
-
-    return Scaffold(
-      backgroundColor: surfaceBg,
+    final scaffold = Scaffold(
       appBar: AppBar(
-        backgroundColor: surfaceBg,
-        elevation: 0,
-        scrolledUnderElevation: 0.5,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: const Color(0xFF0F172A),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                // Tên con dài → cắt bằng ellipsis thay vì tràn khỏi AppBar
-                Flexible(
-                  child: Text(
-                    l10n.parentRecommendedAppBarTitle(widget.childName),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tt.titleMedium?.copyWith(
-                      color: const Color(0xFF0F172A),
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    widget.className,
-                    style: tt.labelSmall?.copyWith(
-                      color: const Color(0xFF2563EB),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              _courses.isNotEmpty && _courses.every((c) => !c.isPreview)
-                  ? AppLocalizations.of(context)!.parentRecommendedRuleSubtitle
-                  : l10n.parentRecommendedSkillSubtitle,
-              style: tt.bodySmall?.copyWith(color: cs.slate500),
-            ),
-          ],
-        ),
-        actions: [
-          // Chưa có bộ lọc học phí / lịch học => disable thay vì báo giả
-          IconButton(
-            icon: const Icon(Icons.tune_rounded, size: 22),
-            color: const Color(0xFF0F172A),
-            tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
-              AppLocalizations.of(context)!.parentAdvancedFilter,
-            ),
-            onPressed: null,
-          ),
-          const SizedBox(width: 4),
-        ],
+        title: Text(l10n.parentLearnRecommendedTitle),
+        bottom: _scope == null ? null : const ParentChildBar(),
       ),
-      body: _buildBody(context),
+      body: _buildBody(context, l10n),
+    );
+    final scope = _scope;
+    if (scope == null) return scaffold;
+    return BlocListener<ParentChildScopeCubit, ParentChildScopeState>(
+      bloc: scope,
+      listenWhen: (a, b) => a.singleChildId != b.singleChildId,
+      listener: (_, s) => _onScopeChanged(s),
+      child: scaffold,
     );
   }
 
-  Widget _buildBody(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context)!;
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
+  Widget _buildBody(BuildContext context, AppLocalizations l10n) {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_error case final error?) {
-      return Center(
-        child: Padding(
-          padding: AppSpacing.paddingXl,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                size: 48,
-                color: Color(0xFFDC2626),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                parentApiErrorMessage(AppLocalizations.of(context)!, error),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _fetchCourses,
-                child: Text(AppLocalizations.of(context)!.tryAgainButton),
-              ),
-            ],
-          ),
-        ),
+      return AppStateView(
+        icon: Icons.cloud_off_rounded,
+        isError: true,
+        title: parentApiErrorMessage(l10n, error),
+        actionLabel: l10n.tryAgainButton,
+        onAction: _load,
       );
     }
-
-    // API trả rỗng => empty state, không dựng banner AI/học kỳ mẫu
+    // API trả rỗng => empty state, không dựng banner mẫu
     if (_courses.isEmpty) {
       return RefreshIndicator(
-        onRefresh: _fetchCourses,
+        onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-          children: [_buildNoSourceState()],
-        ),
-      );
-    }
-
-    final courses = _filteredCourses;
-    final isPreview = _courses.every((c) => c.isPreview);
-
-    return RefreshIndicator(
-      onRefresh: _fetchCourses,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            if (isPreview) ...[
-              const ParentPreviewDataBanner(),
-              const SizedBox(height: 12),
-            ],
-            // Banner AI + chip danh mục mẫu chỉ cho preview; API gợi ý theo luật
-            if (isPreview) ...[
-              // 1. Banner Cố vấn AI & Giáo viên
-              AiAdvisorBanner(childName: widget.childName),
-              const SizedBox(height: 16),
-
-              // 2. Filter chips cuộn ngang
-              CourseFilterChips(
-                selectedFilter: _selectedFilter,
-                childName: widget.childName,
-                onSelected: (key) {
-                  setState(() {
-                    _selectedFilter = key;
-                  });
-                },
-              ),
-              const SizedBox(height: 20),
-            ],
-
-            // 3. Tiêu đề danh sách đề xuất
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.parentRecommendedListHeader(
-                    widget.childName.toUpperCase(),
-                    courses.length,
-                  ),
-                  style: tt.labelMedium?.copyWith(
-                    color: const Color(0xFF64748B),
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                if (isPreview)
-                  Text(
-                    'Học kỳ II · 2024',
-                    style: tt.bodySmall?.copyWith(
-                      color: const Color(0xFF94A3B8),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // 4. Danh sách Course Cards
-            if (courses.isEmpty)
-              _buildEmptyState()
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: courses.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 14),
-                itemBuilder: (context, index) {
-                  final course = courses[index];
-                  return RecommendedCourseCard(
-                    course: course,
-                    onTap: () => _openCourseDetail(context, course.id),
-                  );
-                },
-              ),
-
-            const SizedBox(height: 24),
-
-            // 5. Khối tư vấn 1-1 + Gọi Hotline
-            // Chưa có API đặt lịch tư vấn / hotline thật => không truyền callback
-            if (isPreview) ...[
-              CourseConsultationCard(childName: widget.childName),
-              const SizedBox(height: 28),
-            ],
-
-            // 6. Footer thương hiệu
-            Center(
-              child: Text(
-                l10n.parentRecommendedFooter,
-                style: tt.bodySmall?.copyWith(
-                  color: const Color(0xFF94A3B8),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+            AppStateView(
+              icon: Icons.menu_book_outlined,
+              title: l10n.parentRecommendedEmptyTitle(_childName),
+              message: l10n.parentRecommendedEmptyMessage,
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildNoSourceState() {
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: AppRadius.borderLg,
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
+      );
+    }
+    final isPreview = _courses.every((c) => c.isPreview);
+    final hasFree = _courses.any((c) => c.isFree);
+    final courses = _filter == _PriceFilter.free
+        ? _courses.where((c) => c.isFree).toList()
+        : _courses;
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
         children: [
-          const Icon(
-            Icons.lightbulb_outline_rounded,
-            size: 40,
-            color: Color(0xFF64748B),
+          if (isPreview) LearningMutedLine(l10n.parentPreviewDataDefault),
+          // Một câu nói lý do gợi ý
+          LearningMutedLine(
+            isPreview
+                ? l10n.parentRecommendedSkillSubtitle
+                : l10n.parentRecommendedRuleSubtitle,
           ),
-          const SizedBox(height: 10),
-          Text(
-            AppLocalizations.of(
-              context,
-            )!.parentRecommendedEmptyTitle(widget.childName),
-            textAlign: TextAlign.center,
-            style: tt.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
+          if (hasFree)
+            LearningFilterChips<_PriceFilter>(
+              values: _PriceFilter.values,
+              selected: _filter,
+              labelOf: (f) => switch (f) {
+                _PriceFilter.all => l10n.parentHomeworkFilterAll,
+                _PriceFilter.free => l10n.parentRecommendedFree,
+              },
+              onSelected: (f) => setState(() => _filter = f),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            AppLocalizations.of(context)!.parentRecommendedEmptyMessage,
-            textAlign: TextAlign.center,
-            style: tt.bodyMedium?.copyWith(color: const Color(0xFF64748B)),
+          ParentStatusRows(
+            children: [
+              for (final course in courses)
+                _CourseRow(course: course, onTap: () => _openCourse(course)),
+            ],
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildEmptyState() {
-    final tt = Theme.of(context).textTheme;
+/// Dòng khoá gợi ý (vạch teal): tên, số bài · giảng viên, lý do; giá đuôi.
+class _CourseRow extends StatelessWidget {
+  const _CourseRow({required this.course, required this.onTap});
+
+  final ParentRecommendedCourseItem course;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: AppRadius.borderLg,
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        children: [
-          const Icon(
-            Icons.check_circle_outline_rounded,
-            size: 40,
-            color: Color(0xFF16A34A),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.parentRecommendedOnTrack(widget.childName),
-            textAlign: TextAlign.center,
-            style: tt.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.parentRecommendedNoSupplementary,
-            textAlign: TextAlign.center,
-            style: tt.bodyMedium?.copyWith(color: const Color(0xFF64748B)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _openCourseDetail(BuildContext context, String courseId) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => ParentCourseDetailScreen(
-          courseId: courseId,
-          childName: widget.childName,
-          childId: widget.childId,
-        ),
-      ),
+    final lessons = course.totalLessons;
+    final meta = [
+      if (lessons != null && lessons > 0)
+        l10n.parentRecommendedLessons(lessons),
+      if ((course.teacherName ?? '').isNotEmpty) course.teacherName!,
+    ].join(' · ');
+    final price = course.isFree || course.tuitionFee <= 0
+        ? l10n.parentRecommendedFree
+        : formatVnd(course.tuitionFee);
+    final subtitle = [
+      if (meta.isNotEmpty) meta,
+      if (course.reasonDescription.isNotEmpty) course.reasonDescription,
+    ].join('\n');
+    return ParentStatusRow(
+      title: course.title,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      tone: ParentTone.info,
+      trailingLabel: price,
+      onTap: onTap,
     );
   }
 }

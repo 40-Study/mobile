@@ -156,7 +156,7 @@ void main() {
   });
 
   group('CourseCard Instructor Info', () {
-    testWidgets('hiển thị avatar và tên giảng viên đầy đủ', (tester) async {
+    testWidgets('hiển thị tên giảng viên ở dòng phụ', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('vi'),
@@ -168,8 +168,9 @@ void main() {
         ),
       );
 
-      expect(find.text('Thầy Nam'), findsOneWidget);
-      expect(find.text('N'), findsOneWidget);
+      // Dòng phẳng: giảng viên nằm ở dòng phụ "giảng viên · số bài", không avatar
+      expect(find.textContaining('Thầy Nam'), findsOneWidget);
+      expect(find.text('N'), findsNothing);
     });
 
     testWidgets('hiển thị Giảng viên khi không có tên giảng viên', (
@@ -189,8 +190,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Giảng viên'), findsOneWidget);
-      expect(find.text('T'), findsOneWidget);
+      expect(find.textContaining('Giảng viên'), findsOneWidget);
     });
   });
 

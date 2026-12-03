@@ -12,4 +12,3 @@ export 'login_bear.dart';
 export 'oauth_button.dart';
 export 'otp_boxes.dart';
 export 'role_capability.dart';
-export 'role_card.dart';

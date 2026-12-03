@@ -5,6 +5,7 @@ enum ParentOrderStatus {
   pending,
   processing,
   completed,
+  failed,
   cancelled,
   refunded,
   expired,
@@ -63,6 +64,7 @@ class ParentOrderItem extends Equatable {
     this.price = 0,
     this.discountAmount = 0,
     this.className,
+    this.courseId,
   });
 
   static ParentOrderItem? tryParse(Object? raw) {
@@ -76,10 +78,14 @@ class ParentOrderItem extends Equatable {
       discountAmount: _money(raw['discount_amount']),
       finalPrice: _money(raw['final_price']),
       className: _text(raw['class_name']),
+      courseId: _text(raw['course_id']),
     );
   }
 
   final String id;
+
+  /// Khớp đơn chờ với khoá đang xem (thay cho so tên).
+  final String? courseId;
   final String courseName;
   final double price;
   final double discountAmount;
@@ -94,6 +100,7 @@ class ParentOrderItem extends Equatable {
     discountAmount,
     finalPrice,
     className,
+    courseId,
   ];
 }
 
@@ -115,6 +122,8 @@ class ParentChildOrder extends Equatable {
     this.currency = 'VND',
     this.paidAt,
     this.expiresAt,
+    this.purchasedByParent = false,
+    this.purchaserId,
   });
 
   /// null khi thiếu id/order_number — bỏ dòng hỏng thay vì vỡ cả list
@@ -150,6 +159,8 @@ class ParentChildOrder extends Equatable {
       createdAt: createdAt,
       paidAt: _date(raw['paid_at']),
       expiresAt: _date(raw['expires_at']),
+      purchasedByParent: raw['purchased_by_parent'] == true,
+      purchaserId: _text(raw['purchaser_id']),
     );
   }
 
@@ -168,6 +179,18 @@ class ParentChildOrder extends Equatable {
   final DateTime createdAt;
   final DateTime? paidAt;
   final DateTime? expiresAt;
+
+  /// Người đặt khác con (phụ huynh mua cho con).
+  final bool purchasedByParent;
+
+  /// `purchaser_id` = người đặt đơn; chỉ người này huỷ được đơn mua hộ.
+  final String? purchaserId;
+
+  /// Phụ huynh [viewerId] được huỷ: đơn do chính mình đặt và còn chờ trả.
+  bool canBeCancelledBy(String? viewerId, DateTime now) =>
+      purchasedByParent &&
+      isPayable(now) &&
+      (viewerId == null || purchaserId == null || purchaserId == viewerId);
 
   bool get isPaid => paymentState == ParentPaymentState.success;
 
@@ -222,6 +245,8 @@ class ParentChildOrder extends Equatable {
     createdAt: createdAt,
     paidAt: paidAt ?? this.paidAt,
     expiresAt: expiresAt,
+    purchasedByParent: purchasedByParent,
+    purchaserId: purchaserId,
   );
 
   @override
@@ -241,6 +266,8 @@ class ParentChildOrder extends Equatable {
     createdAt,
     paidAt,
     expiresAt,
+    purchasedByParent,
+    purchaserId,
   ];
 }
 
@@ -379,5 +406,71 @@ class ParentTuitionSummary extends Equatable {
     overdueAmount,
     overdueCount,
     reconcilingCount,
+  ];
+}
+
+/// Kết quả `POST …/payment-intent` (payment_method = bank_transfer).
+class ParentPaymentIntent extends Equatable {
+  const ParentPaymentIntent({
+    required this.orderId,
+    required this.paymentCode,
+    required this.amount,
+    required this.expiresAt,
+    this.currency = 'VND',
+    this.bankName,
+    this.accountNumber,
+    this.accountName,
+    this.transferContent,
+  });
+
+  /// null khi thiếu mã thanh toán / hạn mã — không dựng được QR an toàn
+  static ParentPaymentIntent? tryParse(Object? raw) {
+    if (raw is! Map<String, dynamic>) return null;
+    final code = _text(raw['payment_code']);
+    final expiresAt = _date(raw['expired_at']);
+    if (code == null || expiresAt == null) return null;
+    final bank = raw['bank_transfer_info'];
+    final info = bank is Map<String, dynamic>
+        ? bank
+        : const <String, dynamic>{};
+    return ParentPaymentIntent(
+      orderId: _text(raw['order_id']) ?? '',
+      paymentCode: code,
+      amount: _money(raw['amount']),
+      currency: _text(raw['currency']) ?? 'VND',
+      expiresAt: expiresAt,
+      bankName: _text(info['bank_name']),
+      accountNumber: _text(info['account_number']),
+      accountName: _text(info['account_name']),
+      transferContent: _text(info['content']),
+    );
+  }
+
+  final String orderId;
+  final String paymentCode;
+  final double amount;
+  final String currency;
+  final DateTime expiresAt;
+  final String? bankName;
+  final String? accountNumber;
+  final String? accountName;
+
+  /// Nội dung chuyển khoản đầy đủ ("40STUDY PAY…")
+  final String? transferContent;
+
+  /// Nội dung để sao chép: fallback về mã thanh toán
+  String get content => transferContent ?? paymentCode;
+
+  @override
+  List<Object?> get props => [
+    orderId,
+    paymentCode,
+    amount,
+    currency,
+    expiresAt,
+    bankName,
+    accountNumber,
+    accountName,
+    transferContent,
   ];
 }

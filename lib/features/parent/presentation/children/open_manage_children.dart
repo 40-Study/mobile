@@ -15,14 +15,32 @@ import 'package:study/features/parent/presentation/children/manage_children_scre
 /// Mở [ManageChildrenScreen]; tab nào giữ danh sách con cũ thì sync lại.
 ///
 /// Trả true khi có thay đổi để màn tự quản state (vd. học phí) reload riêng.
-Future<bool> openManageChildren(BuildContext context) async {
-  final result = await ManageChildrenScreen.push(context);
+Future<bool> openManageChildren(
+  BuildContext context, {
+  VoidCallback? onOpenLearning,
+}) async {
+  final result = await ManageChildrenScreen.push(
+    context,
+    onOpenLearning: onOpenLearning,
+  );
   if (!context.mounted) return result.changed;
+  return syncParentChildrenTabs(
+    context,
+    changed: result.changed,
+    latestChildIds: result.latestChildIds,
+  );
+}
 
-  final latest = result.latestChildIds;
+/// Báo tab shell reload list con khi [changed] hoặc list đã khác.
+bool syncParentChildrenTabs(
+  BuildContext context, {
+  required bool changed,
+  Set<String>? latestChildIds,
+}) {
+  final latest = latestChildIds;
   // So với list shell đang giữ: bắt cả con mới accept trên web
   bool isStale(Iterable<String>? held) =>
-      result.changed ||
+      changed ||
       (latest != null && held != null && !setEquals(held.toSet(), latest));
 
   var synced = false;
@@ -63,5 +81,5 @@ Future<bool> openManageChildren(BuildContext context) async {
     synced = true;
   }
 
-  return result.changed || synced;
+  return changed || synced;
 }

@@ -37,30 +37,35 @@ abstract final class DioErrorMapper {
         code: parsed.code,
         statusCode: statusCode,
         errors: parsed.errors,
+        detail: parsed.detail,
       ),
       404 => ServerFailure(
         message: parsed.message ?? 'Không tìm thấy dữ liệu',
         code: parsed.code,
         statusCode: statusCode,
         errors: parsed.errors,
+        detail: parsed.detail,
       ),
       422 => ServerFailure(
         message: parsed.message ?? 'Dữ liệu không hợp lệ',
         code: parsed.code,
         statusCode: statusCode,
         errors: parsed.errors,
+        detail: parsed.detail,
       ),
       >= 500 => ServerFailure(
         message: parsed.message ?? 'Lỗi server, vui lòng thử lại sau',
         code: parsed.code,
         statusCode: statusCode,
         errors: parsed.errors,
+        detail: parsed.detail,
       ),
       _ => ServerFailure(
         message: parsed.message ?? 'Đã có lỗi xảy ra',
         code: parsed.code,
         statusCode: statusCode,
         errors: parsed.errors,
+        detail: parsed.detail,
       ),
     };
   }
@@ -70,11 +75,18 @@ abstract final class DioErrorMapper {
       return const _ParsedErrorBody();
     }
 
-    final message = _firstString(data['error'], data['message']);
+    // `message` cho người dùng; `error` chỉ là câu cũ giữ tương thích
+    final message = _firstString(data['message'], data['error']);
     final code = data['code'] is String ? data['code'] as String : null;
     final errors = _parseValidationErrors(data['errors']);
+    final detail = data['error'] is String ? data['error'] as String : null;
 
-    return _ParsedErrorBody(message: message, code: code, errors: errors);
+    return _ParsedErrorBody(
+      message: message,
+      code: code,
+      errors: errors,
+      detail: detail,
+    );
   }
 
   static List<ValidationError>? _parseValidationErrors(dynamic errors) {
@@ -85,7 +97,7 @@ abstract final class DioErrorMapper {
         return ValidationError(
           field: _firstString(error['field'], error['param']) ?? '',
           message:
-              _firstString(error['error'], error['message']) ??
+              _firstString(error['message'], error['error']) ??
               'Validation error',
         );
       }
@@ -102,9 +114,10 @@ abstract final class DioErrorMapper {
 }
 
 final class _ParsedErrorBody {
-  const _ParsedErrorBody({this.message, this.code, this.errors});
+  const _ParsedErrorBody({this.message, this.code, this.errors, this.detail});
 
   final String? message;
   final String? code;
   final List<ValidationError>? errors;
+  final String? detail;
 }

@@ -9,7 +9,7 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String get appTitle => '40Study';
+  String get appTitle => 'ForteX';
 
   @override
   String get itemsTitle => 'Приклади елементів';
@@ -620,7 +620,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String resendOtpIn(Object seconds) {
-    return 'Resend in ${seconds}s';
+    return 'Resend in $seconds';
   }
 
   @override
@@ -806,9 +806,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get thisMonth => 'this month';
-
-  @override
-  String get parentOverview => 'Parent Overview';
 
   @override
   String get children => 'Children';
@@ -1721,28 +1718,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentManageChildren => 'Manage children';
 
   @override
-  String get parentPayment => 'Payment';
-
-  @override
   String get parentLearning => 'Learning';
 
   @override
   String get parentHome => 'Home';
-
-  @override
-  String get parentSchedule => 'Schedule';
-
-  @override
-  String get parentConfirmLink => 'Confirm link';
-
-  @override
-  String get parentEditInfo => 'Edit info';
-
-  @override
-  String get parentEditComingSoon => 'Edit info - Coming soon';
-
-  @override
-  String get parentContactSupport => 'Contact support';
 
   @override
   String get addButton => 'Add';
@@ -2250,10 +2229,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLinkSendTitle => 'Send link request';
 
   @override
-  String get parentLinkFormDescription =>
-      'Enter your child\'s student account email. Your child needs to sign in and confirm before you can see their learning progress.';
-
-  @override
   String get parentLinkEmailLabel => 'Child\'s email';
 
   @override
@@ -2266,33 +2241,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLinkMessageLabel => 'Message to your child (optional)';
 
   @override
-  String get parentLinkNoSentRequests =>
-      'You haven\'t sent any link requests yet.';
-
-  @override
-  String get parentLinkSentRequestsTitle => 'Sent requests';
-
-  @override
   String get parentLinkStatusPending => 'Waiting for your child to confirm';
-
-  @override
-  String get parentLinkStatusAccepted => 'Your child confirmed';
-
-  @override
-  String get parentLinkStatusRejected => 'Your child declined';
-
-  @override
-  String get parentLinkStatusCancelled => 'Cancelled';
-
-  @override
-  String parentLinkStatusWithDate(String status, String date) {
-    return '$status on $date';
-  }
-
-  @override
-  String parentLinkSentOn(String date) {
-    return 'sent $date';
-  }
 
   @override
   String get parentLinkCancelRequest => 'Cancel request';
@@ -2307,9 +2256,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentNo => 'No';
-
-  @override
-  String get parentChildFallbackName => 'your child';
 
   @override
   String get parentUnlinkChildTitle => 'Unlink from your child?';
@@ -2327,66 +2273,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'Couldn\'t load learning data. Please try again.';
 
   @override
-  String parentLearningEnrolledCourses(int count) {
-    return '$count enrolled courses';
-  }
-
-  @override
-  String get parentLearningFollowEnrolled =>
-      'Follow the courses your child is enrolled in';
-
-  @override
-  String get parentLearningNoEnrolled => 'Not enrolled in any course yet';
-
-  @override
-  String parentLearningAverageProgress(int percent) {
-    return 'Average progress $percent% across courses';
-  }
-
-  @override
   String get parentHomeChildrenSyncFailed =>
       'The children list may not be up to date.';
-
-  @override
-  String get parentAnalyticsNoFinalScoreTitle => 'No final score data yet';
-
-  @override
-  String get parentAnalyticsNoFinalScoreMessage =>
-      'The average score will appear once teachers enter final scores for your child\'s class.';
-
-  @override
-  String get parentAnalyticsNoReportLabel => 'No report label yet';
-
-  @override
-  String parentAnalyticsNoAutoInsight(String name) {
-    return 'No automatic feedback for $name yet.';
-  }
 
   @override
   String get parentDemoDataBadge => 'Demo data';
 
   @override
-  String get parentAnalyticsFinalScore => 'Final score';
-
-  @override
-  String get parentNoData => 'No data yet';
-
-  @override
-  String get parentAnalyticsAverageScorePrefix => 'Avg: ';
-
-  @override
   String get parentPleaseTryAgain => 'Please try again.';
-
-  @override
-  String get parentInboxPraiseUnavailable =>
-      'Sending praise isn\'t available yet.';
-
-  @override
-  String get parentInboxPraiseSimulationFailed =>
-      'Couldn\'t simulate the praise.';
-
-  @override
-  String get parentInboxPraiseSimulated => 'Praise simulated';
 
   @override
   String get parentNetworkErrorRetry =>
@@ -2419,48 +2313,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentInsightReward => 'Reward';
 
   @override
-  String get parentInsightEncouragementSent => 'Encouragement sent';
-
-  @override
-  String get parentInsightSimulatingPraise => 'Simulating praise...';
-
-  @override
-  String parentInsightSendPraise(String name) {
-    return 'Send praise to $name';
-  }
-
-  @override
-  String parentInsightSimulatePraise(String name) {
-    return 'Simulate praise for $name';
-  }
-
-  @override
   String parentLabelUnavailable(String label) {
     return '$label (unavailable)';
   }
-
-  @override
-  String get parentUnavailable => 'Unavailable';
-
-  @override
-  String get parentClassNoData => 'No class data yet';
-
-  @override
-  String get parentClassShare => 'Share class';
-
-  @override
-  String get parentClassRules => 'Class rules';
-
-  @override
-  String get parentClassNoDetailTitle => 'No class details yet';
-
-  @override
-  String parentClassNoDetailMessage(String name) {
-    return 'The system doesn\'t provide $name\'s session schedule, attendance and class grades to parents yet.';
-  }
-
-  @override
-  String get parentClassViewLesson => 'View lesson';
 
   @override
   String get parentMessageTeacher => 'Message';
@@ -2470,50 +2325,8 @@ class AppLocalizationsUk extends AppLocalizations {
       'Couldn\'t load course information. Please try again.';
 
   @override
-  String get parentCourseShare => 'Share course';
-
-  @override
-  String get parentCourseSave => 'Save course';
-
-  @override
-  String get parentCourseNoRecommendation =>
-      'No recommended course data for your child yet.';
-
-  @override
-  String get parentCourseRegister => 'Register';
-
-  @override
-  String get parentCourseRefundGuarantee => 'Tuition refund guarantee';
-
-  @override
-  String get parentCourseConsultation => '1-on-1 consultation';
-
-  @override
-  String get parentReportShare => 'Share report';
-
-  @override
-  String get parentReportDownloadPdf => 'Download PDF report';
-
-  @override
-  String parentInsightsNoDataTitle(String name) {
-    return 'No analytics for $name yet';
-  }
-
-  @override
   String get parentInsightsNoDataMessage =>
       'The system doesn\'t provide weekly reports, trends and in-depth feedback to parents yet. See grades and course progress in the other sections.';
-
-  @override
-  String get parentInsightsRequestPractice => 'Request personalized practice';
-
-  @override
-  String get parentInsightsBookMeeting => 'Book a 15-minute meeting';
-
-  @override
-  String get parentInsightsMeetingSubtitle => 'Via Google Meet on the weekend';
-
-  @override
-  String get parentAdvancedFilter => 'Advanced filters';
 
   @override
   String parentRecommendedEmptyTitle(String name) {
@@ -2523,16 +2336,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get parentRecommendedEmptyMessage =>
       'The system has no per-child course recommendations yet.';
-
-  @override
-  String get parentRoadmapConsultShort => 'Roadmap consultation';
-
-  @override
-  String get parentRoadmapConsult =>
-      'Learning roadmap consultation for your child';
-
-  @override
-  String get parentCallHotline => 'Call hotline';
 
   @override
   String get parentHomeworkUntitled => 'Untitled assignment';
@@ -2649,43 +2452,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentHomeworkDetailNotFound => 'Assignment information not found';
 
   @override
-  String get parentHomeworkDemoBanner =>
-      'DEMO DATA – not your child\'s real assignment';
-
-  @override
-  String parentHomeworkDueDateLabel(String date) {
-    return 'Due: $date';
-  }
-
-  @override
   String get parentHomeworkGradedResult => 'GRADED RESULT';
-
-  @override
-  String get parentHomeworkTeacherFeedback => 'Teacher\'s feedback:';
-
-  @override
-  String get parentHomeworkRequirements => 'ASSIGNMENT REQUIREMENTS';
 
   @override
   String get parentHomeworkNoRequirements =>
       'No assignment description available for parents yet.';
-
-  @override
-  String get parentHomeworkTeacherAttachments =>
-      'Attachments from the teacher:';
-
-  @override
-  String get parentHomeworkChildSubmission => 'YOUR CHILD\'S SUBMISSION';
-
-  @override
-  String parentHomeworkClassLabel(String name) {
-    return 'Class: $name';
-  }
-
-  @override
-  String parentHomeworkTeacherShort(String name) {
-    return 'Teacher: $name';
-  }
 
   @override
   String parentHomeworkSubmissionCount(int count) {
@@ -2693,18 +2464,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentHomeworkSubmissionStatus => 'SUBMISSION STATUS';
-
-  @override
-  String parentHomeworkTeacherLabel(String name) {
-    return 'Teacher: $name';
-  }
-
-  @override
   String get parentHomeworkFilterAll => 'All';
-
-  @override
-  String get parentHomeworkFilterUrgent => 'Due soon';
 
   @override
   String get parentHomeworkFilterSubmitted => 'Submitted';
@@ -2765,9 +2525,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Please check your connection or parent viewing permission and try again.';
 
   @override
-  String get parentDetails => 'Details';
-
-  @override
   String get parentProgressTimeout => 'Connection timed out. Please try again.';
 
   @override
@@ -2810,9 +2567,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentProgressEnrolledCourses => 'ENROLLED COURSES';
-
-  @override
   String parentProgressStudyingCompleted(int studying, int completed) {
     return '$studying in progress · $completed completed';
   }
@@ -2821,124 +2575,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentCourseProgressLabel => 'Course progress';
 
   @override
-  String parentCourseSessions(int done, int total) {
-    return '$done/$total sessions';
-  }
-
-  @override
   String get parentPreviewDataDefault =>
       'DEMO DATA — figures are for preview only, not real learning results.';
 
   @override
-  String get parentPaymentSimulate => 'Simulate payment';
-
-  @override
-  String get parentPaymentCheckoutDemoBanner =>
-      'DEMO — payment is simulated only, no real transaction is created.';
-
-  @override
-  String get parentPaymentUnavailable => 'Online payment isn\'t available yet.';
-
-  @override
-  String get parentPaymentMethodsDemo => 'SIMULATED METHODS';
-
-  @override
-  String get parentPaymentMethods => 'PAYMENT METHODS';
-
-  @override
-  String get parentPaymentVietQrDemo => 'Simulated VietQR';
-
-  @override
-  String get parentPaymentHistoryDemoBanner =>
-      'DEMO DATA — transactions are for preview only, not real payments.';
-
-  @override
-  String parentPaymentHistoryEmptyForChild(String name, String year) {
-    return 'No transactions for $name in $year';
-  }
-
-  @override
-  String parentPaymentHistoryEmpty(String year) {
-    return 'No transactions in $year';
-  }
-
-  @override
-  String get parentPaymentReceiptPdf => 'PDF receipt';
-
-  @override
-  String parentPaymentInvoiceCodeCopied(String code) {
-    return 'Invoice code copied: $code';
-  }
-
-  @override
-  String get parentPaymentInvoiceCodeCopyFailed =>
-      'Couldn\'t copy the invoice code.';
-
-  @override
-  String get parentPaymentSupportTitle => 'Tuition & accounting support';
-
-  @override
-  String get parentPaymentSupportMessage =>
-      'Please contact the Finance & Accounting office via these channels:';
-
-  @override
-  String get parentPaymentAccountingHotline => 'Accounting hotline';
-
-  @override
-  String get parentPaymentAccountingHotlineHours =>
-      '1900 6868 (Press 2) — 08:00 - 18:00';
-
-  @override
-  String get parentPaymentModeOffline => 'Mode: Offline';
-
-  @override
-  String get parentPaymentModeOnline => 'Mode: Online';
-
-  @override
-  String get parentPaymentShareTuition => 'Share tuition information';
-
-  @override
-  String get parentPaymentInvoiceDemoBanner =>
-      'DEMO DATA — invoice is for preview only, not a real charge.';
-
-  @override
-  String get parentPaymentReceipt => 'Receipt';
-
-  @override
-  String get parentPaymentReceiptOfPayment => 'Payment receipt';
-
-  @override
-  String get parentPaymentViewDownload => 'View/Download';
-
-  @override
   String get parentPaymentLoadFailed => 'Couldn\'t load tuition data.';
-
-  @override
-  String get parentPaymentUnavailableMessage =>
-      'The app doesn\'t support looking up and paying tuition yet. Please contact the school for your child\'s tuition status.';
-
-  @override
-  String get parentPaymentPayUnavailable => 'Pay (unavailable)';
-
-  @override
-  String get parentPaymentDemoBanner =>
-      'DEMO DATA — invoices and transactions are for preview only, not real tuition.';
-
-  @override
-  String get parentPaymentViewEReceipt => 'View e-receipt (PDF)';
-
-  @override
-  String get parentPaymentResultDemoBanner =>
-      'DEMO RESULT — no real transaction, no money was recorded.';
-
-  @override
-  String get parentCopied => 'Copied.';
-
-  @override
-  String get parentCopyFailed => 'Couldn\'t copy.';
-
-  @override
-  String get parentPaymentVatInvoiceTaxCode => 'VAT invoice (Tax code)';
 
   @override
   String parentReminderMessage(String name, String homework) {
@@ -2952,15 +2593,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get parentReminderCopyFailed =>
       'Couldn\'t copy the message, please try again.';
-
-  @override
-  String get parentSendNotice => 'Send notice';
-
-  @override
-  String get parentChat => 'Chat';
-
-  @override
-  String get parentSendReview => 'Send review';
 
   @override
   String parentSessionShareSummary(
@@ -2991,59 +2623,15 @@ class AppLocalizationsUk extends AppLocalizations {
       'Couldn\'t copy the summary, please try again.';
 
   @override
-  String get parentAddToCalendar => 'Add to calendar';
-
-  @override
-  String get parentSyllabusDetails => 'Syllabus details';
-
-  @override
-  String get parentReportQuestion => 'Report a question';
-
-  @override
   String parentMaterialNoLink(String name) {
     return 'Material $name has no download link yet (unavailable).';
-  }
-
-  @override
-  String parentProgressAverageOf(int count) {
-    return 'Average of $count courses';
-  }
-
-  @override
-  String parentProgressAverageOfLoaded(int loaded, int total) {
-    return 'Average of $loaded/$total loaded courses';
   }
 
   @override
   String get parentCourseDefaultName => 'Course';
 
   @override
-  String get parentNoInstructor => 'No instructor yet';
-
-  @override
   String get parentCourseStudying => 'In progress';
-
-  @override
-  String parentAnalyticsFinalScoreClasses(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count classes',
-      one: '1 class',
-    );
-    return 'Final scores · $_temp0';
-  }
-
-  @override
-  String parentAnalyticsGradedClasses(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count classes',
-      one: '1 class',
-    );
-    return 'Graded scores · $_temp0';
-  }
 
   @override
   String get parentClassDefaultName => 'Class';
@@ -3060,10 +2648,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String parentAlertPartialDetail(String scope) {
     return 'Only $scope assignments could be checked; there may be overdue ones not shown';
   }
-
-  @override
-  String get parentAlertPartialMeta =>
-      'The assignment list isn\'t fully loaded';
 
   @override
   String get parentAlertPartialTag => 'Incomplete data';
@@ -3114,18 +2698,17 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentLearningClassCount(int count) {
-    return '$count classes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '1 class',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get parentLearningFollowClasses =>
-      'Follow the classes your child is taking';
-
-  @override
   String get parentLearningNoClasses => 'No classes yet';
-
-  @override
-  String get parentLearningPickClass => 'Choose a class';
 
   @override
   String parentClassNoClassesMessage(String name) {
@@ -3143,35 +2726,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentClassNoTeacher => 'No teacher assigned yet';
 
   @override
-  String get parentClassTeaching => 'Teaching';
-
-  @override
-  String get parentClassScheduleLabel => 'Regular schedule';
-
-  @override
-  String get parentClassNoSchedule => 'No regular schedule';
-
-  @override
-  String get parentClassProgressTitle => 'PROGRESS & RESULTS';
-
-  @override
-  String parentClassMetricSessions(int percent) {
-    return 'Sessions ($percent% done)';
-  }
-
-  @override
   String get parentClassMetricAttendance => 'Attendance';
-
-  @override
-  String get parentClassMetricAverage => 'Average score';
-
-  @override
-  String get parentClassSessionsTitle => 'SESSIONS';
-
-  @override
-  String parentClassSessionCount(int count) {
-    return '$count sessions';
-  }
 
   @override
   String get parentClassNoSessions => 'This class has no sessions yet.';
@@ -3213,9 +2768,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentInsightsPeriodMonth => 'Last 4 weeks';
 
   @override
-  String get parentInsightsNoPeriod => 'No period data yet';
-
-  @override
   String get parentInsightsAverageScore => 'Average score';
 
   @override
@@ -3228,13 +2780,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentInsightsOverdue => 'Overdue';
 
   @override
-  String get parentInsightsNotesTitle => 'NOTES';
-
-  @override
   String get parentInsightsNoNotes => 'No warnings in this period.';
-
-  @override
-  String get parentInsightsSeriesTitle => 'OVER THE PERIOD';
 
   @override
   String parentInsightsSubmittedCount(int count) {
@@ -3252,7 +2798,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String parentRecommendedLessons(int count) {
-    return '$count lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3261,45 +2813,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get parentRecommendedRuleSubtitle =>
       'Based on the courses your child is taking';
-
-  @override
-  String parentCourseReviews(int count) {
-    return '$count reviews';
-  }
-
-  @override
-  String parentCourseStudents(int count) {
-    return '$count students';
-  }
-
-  @override
-  String get parentCourseObjectives => 'WHAT YOUR CHILD WILL LEARN';
-
-  @override
-  String get parentCourseSpecLevel => 'Level';
-
-  @override
-  String get parentCourseSpecLessons => 'Lessons';
-
-  @override
-  String get parentCourseSpecDuration => 'Duration';
-
-  @override
-  String parentCourseDurationMinutes(int count) {
-    return '$count minutes';
-  }
-
-  @override
-  String get parentCourseLevelBeginner => 'Beginner';
-
-  @override
-  String get parentCourseLevelIntermediate => 'Intermediate';
-
-  @override
-  String get parentCourseLevelAdvanced => 'Advanced';
-
-  @override
-  String get parentCourseLevelAll => 'All levels';
 
   @override
   String get studentLessonPrevious => 'Previous';
@@ -4424,7 +3937,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentLeaderboardPoints(int points) {
-    return '$points points';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4882,7 +4401,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentContestParticipants(int count) {
-    return '$count participants';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5280,6 +4805,22 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get studentContestNowMarker => 'NOW';
+
+  @override
+  String get studentContestEnter => 'Enter';
+
+  @override
+  String studentContestUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String studentContestAgendaToday(String date) {
+    return 'Today · $date';
+  }
+
+  @override
   String get drawerNotifications => 'Notifications';
 
   @override
@@ -5296,9 +4837,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get drawerLogout => 'Sign out';
-
-  @override
-  String get drawerStudyCommunitySection => 'Study & community';
 
   @override
   String get studentQuizSkip => 'Skip';
@@ -5392,8 +4930,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get studentCourseHeroNotStarted => 'Not started';
 
   @override
-  String studentCourseHeroStudents(String count) {
-    return '$count students';
+  String studentCourseHeroStudents(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$label students',
+      one: '1 student',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5800,7 +5344,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentAiRateLimited(int seconds) {
-    return 'You\'re sending too fast. Try again in $seconds seconds.';
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return 'You\'re sending too fast. Try again in $_temp0.';
   }
 
   @override
@@ -5981,7 +5531,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentMsgMembers(int count) {
-    return '$count members';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6645,7 +6201,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentGroupMaxMembersBelowCount(int count) {
-    return 'The group already has $count members';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return 'The group already has $_temp0';
   }
 
   @override
@@ -6677,12 +6239,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String studentGroupUnbanMessage(String name) {
     return '$name will be able to join again.';
   }
-
-  @override
-  String get parentP3AnalyticsTitle => 'Learning analytics';
-
-  @override
-  String get parentP3AnalyticsEntrySubtitle => 'Study time and focus by period';
 
   @override
   String get parentP3StudyMinutesTitle => 'Study time (minutes)';
@@ -6733,20 +6289,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP3StaleData => 'Couldn\'t refresh. Showing previous data.';
 
   @override
-  String get parentP3ByBucketTitle => 'BREAKDOWN';
-
-  @override
   String get parentP3NoScore => 'No score';
 
   @override
   String get parentP3PeriodLabel => 'Period';
-
-  @override
-  String get parentP3AiReportTitle => 'Progress report';
-
-  @override
-  String get parentP3AiReportEntrySubtitle =>
-      'Automatic notes on attendance, focus and progress';
 
   @override
   String get parentP3AiReportRefresh => 'Refresh';
@@ -6799,10 +6345,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentP1InsightsInboxSubtitle =>
-      'Weekly learning trends for each child';
-
-  @override
   String get parentP1TimetableTitle => 'Weekly timetable';
 
   @override
@@ -6834,58 +6376,10 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentP4HeaderCategory => 'ACADEMICS & FINANCE';
-
-  @override
   String get parentP4HeaderTitle => 'Tuition';
 
   @override
-  String get parentP4SummaryTitle => 'Tuition overview';
-
-  @override
-  String get parentP4SummaryPaid => 'Paid';
-
-  @override
-  String get parentP4SummaryPending => 'Awaiting payment';
-
-  @override
-  String get parentP4SummaryOverdue => 'Overdue';
-
-  @override
-  String get parentP4SummaryPartial =>
-      'Only recent orders are counted. See the full list on the web.';
-
-  @override
-  String get parentP4SectionPending => 'ORDERS AWAITING PAYMENT';
-
-  @override
-  String get parentP4SectionRecent => 'RECENT ORDERS';
-
-  @override
-  String get parentP4AllOrders => 'All orders';
-
-  @override
-  String get parentP4Empty => 'No course orders yet.';
-
-  @override
   String get parentP4EmptyFiltered => 'No orders with this status.';
-
-  @override
-  String get parentP4PayOnWeb => 'Pay on the web';
-
-  @override
-  String get parentP4PayOnWebHint =>
-      'The app only shows tuition. Please sign in to 40Study on the web to pay.';
-
-  @override
-  String get parentP4ReceiptOnWeb => 'Download receipt on the web';
-
-  @override
-  String get parentP4ReceiptHint =>
-      'The PDF receipt is available on the 40Study website, in your child\'s Tuition tab.';
-
-  @override
-  String get parentP4OpenWebFailed => 'Could not open the browser.';
 
   @override
   String get parentP4StatePending => 'Unpaid';
@@ -6898,22 +6392,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentP4StateUnknown => 'Reconciling';
-
-  @override
-  String get parentP4HintPending =>
-      'This order is awaiting payment. You can pay for your child on the web.';
-
-  @override
-  String get parentP4HintSuccess =>
-      'This order is paid and the course is in your child\'s account.';
-
-  @override
-  String get parentP4HintFailed =>
-      'This order was cancelled or expired. Your child needs to create a new order.';
-
-  @override
-  String get parentP4HintUnknown =>
-      'We are reconciling with the bank. If you already transferred, do not transfer again.';
 
   @override
   String get parentP4StatusPending => 'Pending';
@@ -6943,12 +6421,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP4OrderDetail => 'Order details';
 
   @override
-  String get parentP4Detail => 'Details';
-
-  @override
-  String get parentP4Courses => 'COURSES';
-
-  @override
   String get parentP4Class => 'Class';
 
   @override
@@ -6962,17 +6434,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentP4PaidAt => 'Paid at';
-
-  @override
-  String get parentP4HoldUntil => 'Hold until';
-
-  @override
-  String get parentP4Reconciling =>
-      'Reconciling with the bank. If you already transferred, do not transfer again.';
-
-  @override
-  String get parentP4LatePayment =>
-      'Payment arrived after the deadline. Support will refund it; do not pay again.';
 
   @override
   String get parentP4BankUnavailable =>
@@ -6992,39 +6453,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String parentP4OrderNumber(String number) {
     return 'Order $number';
   }
-
-  @override
-  String parentP4CreatedAt(String time) {
-    return 'Created $time';
-  }
-
-  @override
-  String parentP4OrderCount(int count) {
-    return '$count orders';
-  }
-
-  @override
-  String parentP4PermissionDenied(String name) {
-    return '$name has not allowed parent payments yet, so tuition cannot be shown. Ask your child to enable \"Payments\" in the Family section of their account.';
-  }
-
-  @override
-  String get parentP2SectionTitle => 'Learning tracking';
-
-  @override
-  String get parentP2AttendanceEntrySubtitle => 'Sessions and attendance rate';
-
-  @override
-  String get parentP2AbsenceEntrySubtitle => 'Send and track absence requests';
-
-  @override
-  String get parentP2AttendanceTitle => 'Attendance';
-
-  @override
-  String get parentP2AttendanceRate => 'Attendance rate';
-
-  @override
-  String get parentP2AttendanceTotal => 'Total sessions';
 
   @override
   String get parentP2AttendancePresent => 'Present';
@@ -7064,11 +6492,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentP2LoadMore => 'Load more';
-
-  @override
-  String parentP2ShowingCount(int shown, int total) {
-    return 'Showing $shown of $total sessions';
-  }
 
   @override
   String get parentP2UnknownClass => 'Class';
@@ -7118,12 +6541,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get parentP2ErrorCancel =>
       'Couldn\'t cancel the request, please try again.';
-
-  @override
-  String get parentP2AbsenceTitle => 'Absence requests';
-
-  @override
-  String get parentP2AbsenceCreate => 'New request';
 
   @override
   String get parentP2AbsenceFilterAll => 'All';
@@ -7184,9 +6601,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2AbsenceCreatedNotice => 'Absence request sent.';
 
   @override
-  String get parentP2FormTitle => 'New absence request';
-
-  @override
   String get parentP2FormSessionLabel => 'Choose a session';
 
   @override
@@ -7219,17 +6633,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get parentP2FormHelper =>
-      'Only sessions that haven\'t started can be chosen. The class teacher will review it.';
+      'Cancelled sessions and sessions with a request can\'t be chosen. The class teacher will review it.';
 
   @override
   String get parentP5MessageTeacher => 'Message a teacher';
 
   @override
   String get parentP5TeacherContactsTitle => 'Your children\'s teachers';
-
-  @override
-  String get parentP5TeacherContactsHint =>
-      'Choose a teacher to start a conversation.';
 
   @override
   String get parentP5TeacherContactsNoCourses =>
@@ -7312,16 +6722,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP1ScheduleOngoing => 'In progress';
 
   @override
-  String parentP1ScheduleStartsInMinutes(int count) {
-    return 'Starts in $count min';
-  }
-
-  @override
-  String parentP1ScheduleStartsInHours(int count) {
-    return 'Starts in $count h';
-  }
-
-  @override
   String get parentP5MsgNotAllowed =>
       'You can\'t message this teacher. Check that your child is still linked and that teacher contact is allowed for the link.';
 
@@ -7343,16 +6743,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP2SessionPast => 'Already held';
 
   @override
-  String get parentP2MessageTeacherSubtitle =>
-      'Chat with your child\'s teachers';
-
-  @override
   String get parentP4LoadMore => 'Load more';
-
-  @override
-  String parentP4ReconcilingNote(int count) {
-    return '$count orders are being reconciled with the bank and are counted as awaiting payment.';
-  }
 
   @override
   String get parentP4Tax => 'Tax';
@@ -7377,26 +6768,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentP1ScheduleOnline => 'Online';
 
   @override
-  String get parentP1UpcomingTitle => 'TODAY / NEXT';
-
-  @override
-  String parentP1UpcomingSessionCount(int count) {
-    return '$count sessions';
-  }
-
-  @override
   String get parentP1UpcomingLoadFailed =>
       'Couldn\'t load the schedule right now';
-
-  @override
-  String get parentP1UpcomingEmptyTitle => 'No upcoming sessions';
-
-  @override
-  String get parentP1UpcomingEmptyMessage =>
-      'New sessions from your child\'s classes will appear here.';
-
-  @override
-  String get parentP1UpcomingViewFull => 'View full schedule';
 
   @override
   String get parentP1TimetableLiveTitle => 'Upcoming online sessions';
@@ -7539,66 +6912,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentNavSchedule => 'Schedule';
 
   @override
-  String get parentHomeTitleNoChild => 'Parent Home';
-
-  @override
-  String get parentHomeChildrenFallback => 'your children';
-
-  @override
   String get parentHomeActionLoadFailed => 'Unable to load action items';
-
-  @override
-  String parentHomeActionChildCount(int count) {
-    return '$count to handle';
-  }
-
-  @override
-  String get parentHomeActionNoBacklog => '0 pending items';
-
-  @override
-  String parentHomeActionReminderCount(int count) {
-    return '$count reminders';
-  }
-
-  @override
-  String get parentHomeActionTitle => 'ACTION REQUIRED';
-
-  @override
-  String get parentHomeActionEmptyTitle => 'Nothing to handle today';
-
-  @override
-  String parentHomeActionEmptyBody(String names) {
-    return 'No overdue homework or rescheduled sessions for $names';
-  }
-
-  @override
-  String get parentHomeActionAllStable => 'All good';
 
   @override
   String get parentHomeAnalyticsLoadFailed =>
       'Unable to load learning analytics';
-
-  @override
-  String get parentHomeAnalyticsTitle => 'LEARNING ANALYTICS';
-
-  @override
-  String get parentHomeAnalyticsNoReport => 'No report yet';
-
-  @override
-  String get parentHomeAnalyticsPastTranscripts =>
-      'View previous term transcripts';
-
-  @override
-  String parentHomeAnalyticsViewChild(String name) {
-    return 'View $name\'s analytics ->';
-  }
-
-  @override
-  String get parentHomeAnalyticsViewAll => 'All analytics >';
-
-  @override
-  String get parentHomeAnalyticsAllChildrenSummary =>
-      'Summary for all children';
 
   @override
   String parentHomeGreetingFamily(String greeting) {
@@ -7609,66 +6927,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String parentHomeGreetingName(String greeting, String name) {
     return '$greeting, $name!';
   }
-
-  @override
-  String get parentHomeHeaderBrand => '40STUDY PARENT';
-
-  @override
-  String get parentNoChildSupportTitle => 'Get help with the student code';
-
-  @override
-  String get parentNoChildSupportBody =>
-      'The Student Code is issued when the student enrolls in a course at a 40Study center. If you don\'t have a code or have lost it, please contact the Academic Office directly:';
-
-  @override
-  String get parentNoChildHotlineLabel => '40Study Academic Office hotline';
-
-  @override
-  String get parentNoChildHotlineValue => '1900 6868 (8:00 - 21:00 daily)';
-
-  @override
-  String get parentNoChildTitle => 'No linked child profile yet';
-
-  @override
-  String get parentNoChildDescription =>
-      'Link your child\'s account with the student code provided by the center to start tracking progress, schedule and results.';
-
-  @override
-  String get parentNoChildLinkNow => 'Link child profile now';
-
-  @override
-  String get parentNoChildNoCodeHelp =>
-      'No student code? Contact the Academic Office';
-
-  @override
-  String get parentNoChildFeaturesHeader => 'AFTER LINKING YOU CAN TRACK';
-
-  @override
-  String get parentNoChildFeatureScheduleTitle =>
-      'Real-time schedule & attendance';
-
-  @override
-  String get parentNoChildFeatureScheduleBody =>
-      'Get notified when your child enters class, of upcoming sessions, room or teacher changes.';
-
-  @override
-  String get parentNoChildFeatureHomeworkTitle =>
-      'Homework, deadlines & grading';
-
-  @override
-  String get parentNoChildFeatureHomeworkBody =>
-      'Know right away about new homework, assignments nearly overdue and scores after teachers grade them.';
-
-  @override
-  String get parentNoChildFeatureInsightsTitle =>
-      'Live Tracking & learning analytics reports';
-
-  @override
-  String get parentNoChildFeatureInsightsBody =>
-      'Follow your child working in real time and see weekly analysis of strengths and areas to improve.';
-
-  @override
-  String get parentSectionLoadFailedTitle => 'Unable to load this content';
 
   @override
   String get studentHomeScheduleTodayTitle => 'Today\'s schedule';
@@ -7717,12 +6975,24 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentHomeTodaySessions(int count) {
-    return '$count sessions today';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions today',
+      one: '1 session today',
+    );
+    return '$_temp0';
   }
 
   @override
   String studentHomeTodayAssignments(int count) {
-    return '$count tasks to do';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0 to do';
   }
 
   @override
@@ -7738,7 +7008,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentHomeGoalsRemaining(int count) {
-    return '$count goals left today';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0 left today';
   }
 
   @override
@@ -7902,7 +7178,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentScheduleActivityCount(int count) {
-    return '$count activities';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activities',
+      one: '1 activity',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7933,7 +7215,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentScheduleMonthEventDays(int count) {
-    return '$count days with classes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 with classes';
   }
 
   @override
@@ -8176,7 +7464,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String teacherWalletCancelConfirm(String amount) {
-    return 'Cancel the $amount ₫ withdrawal request?';
+    return 'Cancel the $amount withdrawal request?';
   }
 
   @override
@@ -8499,8 +7787,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherClassViewGradebook => 'View class gradebook';
 
   @override
-  String teacherClassCardStudentCount(String count) {
-    return '$count students';
+  String teacherClassCardStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -9212,9 +8506,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authValidatorDefaultField => 'the information';
 
   @override
-  String get authRoleCardSelected => 'Selected';
-
-  @override
   String get authCapStudentAnywhere => 'Learn anytime, anywhere';
 
   @override
@@ -9277,7 +8568,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String authDeviceDaysAgo(int count) {
-    return '$count days ago';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 ago';
   }
 
   @override
@@ -9515,7 +8812,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String teacherCoursesTotalPersonal(int count) {
-    return '$count courses · Personal';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0 · Personal';
   }
 
   @override
@@ -9623,7 +8926,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String teacherOutlineSummary(int sections, int lessons) {
-    return '$sections chapters · $lessons lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      sections,
+      locale: localeName,
+      other: '$sections chapters',
+      one: '1 chapter',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: '$lessons lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
@@ -9697,7 +9012,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String teacherTagSelectedCount(int count) {
-    return '$count tags selected';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tags',
+      one: '1 tag',
+    );
+    return '$_temp0 selected';
   }
 
   @override
@@ -10135,8 +9456,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'No matching content. Go back to create new content.';
 
   @override
-  String teacherResourceQuestionCount(String count) {
-    return '$count questions';
+  String teacherResourceQuestionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10224,13 +9551,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherContentFieldMandatory => 'Required content';
 
   @override
-  String teacherCourseLessonCount(String count) {
-    return '$count lessons';
+  String teacherCourseLessonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
-  String teacherCourseStudentCount(String count) {
-    return '$count students';
+  String teacherCourseStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10409,289 +9748,19 @@ class AppLocalizationsUk extends AppLocalizations {
       'No matching teaching sessions on this day.';
 
   @override
-  String get parentScheduleTimetableCategory => 'TIMETABLE';
-
-  @override
   String get parentScheduleTitle => 'Your child\'s schedule';
-
-  @override
-  String parentScheduleSessionCount(int count) {
-    return '$count sessions';
-  }
-
-  @override
-  String get parentScheduleEmptyDayTitle => 'No sessions on this day';
-
-  @override
-  String parentScheduleEmptyDayBody(int day, int month) {
-    return 'Your child has no sessions on $day/$month. Time to rest or self-study.';
-  }
-
-  @override
-  String parentSessionLessonTitle(String lesson, String child) {
-    return 'Lesson: $lesson · $child';
-  }
 
   @override
   String get parentSessionShareMenu => 'Share session';
 
   @override
-  String get parentSessionFeedbackMenu => 'Rate session';
-
-  @override
-  String get parentSessionResultsTab => 'Results & comments';
-
-  @override
-  String get parentSessionNotStartedTitle => 'Session hasn\'t started yet';
-
-  @override
-  String get parentSessionNotStartedBody =>
-      'In-class results and teacher comments will appear after the session ends.';
-
-  @override
-  String get parentScheduleToday => 'TODAY';
-
-  @override
-  String get parentScheduleTomorrow => 'TOMORROW';
-
-  @override
-  String parentScheduleDateGroupTitle(
-    String prefix,
-    int day,
-    int month,
-    int year,
-  ) {
-    return '• $prefix, $month/$day/$year';
-  }
-
-  @override
-  String parentCalendarWeekSameMonth(
-    int week,
-    int startDay,
-    int endDay,
-    int month,
-  ) {
-    return 'Week $week · $startDay - $endDay Month $month';
-  }
-
-  @override
-  String parentCalendarWeekCrossMonth(
-    int week,
-    int startDay,
-    int startMonth,
-    int endDay,
-    int endMonth,
-  ) {
-    return 'Week $week · $startDay/$startMonth - $endDay/$endMonth';
-  }
-
-  @override
-  String parentCalendarWeekSessions(int count) {
-    return '• $count sessions this week';
-  }
-
-  @override
-  String get parentCalendarExpand => 'Expand month view';
-
-  @override
-  String get parentCalendarCollapse => 'Collapse to week';
-
-  @override
-  String parentCalendarMonthTitle(int month, String year) {
-    return 'Month $month, $year';
-  }
-
-  @override
-  String get parentSessionRemindChild => 'Remind child to review';
-
-  @override
-  String get parentSessionAbsenceLate => 'Absent / Late';
-
-  @override
   String get parentSessionMessageTeacher => 'Message teacher';
-
-  @override
-  String get parentSessionPrepHeader => 'PREPARE BEFORE THE SESSION';
-
-  @override
-  String get parentSessionNoMaterials =>
-      'Attachments: No materials for this session yet.';
-
-  @override
-  String get parentSessionNoPrepTasks =>
-      'Preparation tasks: No specific requirements for this session.';
-
-  @override
-  String get parentSessionDownload => 'Download';
-
-  @override
-  String get parentSessionRecordingHeader => 'LECTURE REPLAY VIDEO';
-
-  @override
-  String get parentSessionRecordingFallbackTitle => 'Session recording';
-
-  @override
-  String get parentSessionRecordingQuality =>
-      '1080p video · Stored for 30 days in the profile';
-
-  @override
-  String get parentSessionNoRecording => 'No recording for this session yet.';
-
-  @override
-  String get parentSessionNoGuidance =>
-      'Support tips: No special notes from the teacher yet.';
-
-  @override
-  String get parentSessionGuidanceTitle => 'Tips for supporting your child';
-
-  @override
-  String get parentQuizSheetTitle => 'IN-CLASS QUIZ DETAILS';
-
-  @override
-  String parentQuizQuestionTitle(int number, String topic) {
-    return 'Question $number: $topic';
-  }
-
-  @override
-  String get parentReminderDefaultHomework => 'Post-session practice';
-
-  @override
-  String get parentReminderSheetTitle => 'REMIND CHILD TO REVIEW THE LESSON';
-
-  @override
-  String parentReminderSheetBody(String name) {
-    return 'Send a study reminder to $name so they finish homework on time.';
-  }
-
-  @override
-  String get parentReminderPushOption =>
-      'Send a notification to your child\'s device';
-
-  @override
-  String get parentReminderCopyOption => 'Copy message to send via Zalo / SMS';
-
-  @override
-  String parentReminderCopyPreview(String name, String homework) {
-    return 'Sample: \"$name, remember to finish $homework...\"';
-  }
-
-  @override
-  String get parentAbsenceSheetTitle => 'REQUEST ABSENCE / LATE ARRIVAL';
-
-  @override
-  String parentAbsenceSheetSubtitle(String name, String time) {
-    return 'Student: $name • Session: $time';
-  }
-
-  @override
-  String get parentAbsenceFullSession => 'Absent for whole session';
-
-  @override
-  String get parentAbsenceLateArrival => 'Report late arrival';
-
-  @override
-  String get parentAbsenceReasonHint =>
-      'Enter a reason for the teacher (sick, busy...)';
-
-  @override
-  String get parentTeacherChatSheetBody =>
-      'Send a direct message to the teacher in charge of the session.';
-
-  @override
-  String get parentFeedbackSheetTitle => 'RATE SESSION';
-
-  @override
-  String parentFeedbackSheetSubtitle(String subject, String teacher) {
-    return 'Subject: $subject • Teacher: $teacher';
-  }
-
-  @override
-  String get parentFeedbackHint => 'Enter parent feedback (optional)...';
-
-  @override
-  String parentSessionStudentCode(String code) {
-    return 'Student ID: $code';
-  }
 
   @override
   String get parentSessionStatusEnded => 'Ended';
 
   @override
   String get parentSessionStatusRescheduled => 'Rescheduled';
-
-  @override
-  String get parentSessionCancelledByCenter =>
-      'The session was cancelled as planned by the center.';
-
-  @override
-  String get parentSessionRescheduledFallback =>
-      'The session has been rescheduled.';
-
-  @override
-  String get parentSessionNoLessonContent => 'Lesson content not updated yet';
-
-  @override
-  String get parentSessionFormatLabel => 'Format';
-
-  @override
-  String get parentSessionOnlineMeet => 'Online (Google Meet)';
-
-  @override
-  String get parentSessionNoAttendanceInfo => 'No attendance info yet';
-
-  @override
-  String get parentQuizNeedsPractice => 'Needs more practice';
-
-  @override
-  String get parentQuizResultHeader => 'IN-CLASS EXERCISE RESULTS';
-
-  @override
-  String parentQuizCorrectRatio(int correct, int total) {
-    return '$correct / $total correct';
-  }
-
-  @override
-  String parentQuizTimeSpent(int spent, int limit) {
-    return 'Time spent: $spent min / $limit min';
-  }
-
-  @override
-  String parentQuizSummaryHint(int correct, int total) {
-    return '$correct/$total multiple-choice correct • Review common-denominator problems';
-  }
-
-  @override
-  String get parentQuizViewDetails => 'View your child\'s work in detail';
-
-  @override
-  String get parentTeacherCommentPending =>
-      'The teacher is finishing the session comments.';
-
-  @override
-  String get parentTeacherFeedbackHeader => 'TEACHER EVALUATION & COMMENTS';
-
-  @override
-  String parentAttendanceTag(String status) {
-    return 'Attendance: • $status';
-  }
-
-  @override
-  String get parentAttendanceOnTime => 'Present on time';
-
-  @override
-  String parentAttendedMinutes(int attended, int total) {
-    return 'Attended $attended/$total min';
-  }
-
-  @override
-  String get parentNextStepsHeader => 'NEXT STEPS FOR PARENT & CHILD';
-
-  @override
-  String get parentHomeworkLabel => 'Homework:';
-
-  @override
-  String get parentViewInsightsTrend =>
-      'View learning trend analysis (Insights) ->';
 
   @override
   String get teacherScheduleCheckRange => 'Check the end time and date range.';
@@ -10771,7 +9840,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentAllCoursesCount(int count) {
-    return '$count courses';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10855,7 +9930,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentLessonCount(int count) {
-    return '$count lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10870,7 +9951,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentLessonCountShort(int count) {
-    return '$count lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11025,30 +10112,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get teacherAttendanceSave => 'Save attendance';
 
   @override
-  String get parentLearningCategory => 'ACADEMICS & PROGRESS';
-
-  @override
   String get parentLearningTitle => 'Your child\'s learning';
-
-  @override
-  String get parentLearningInsightsCardTitle => 'Insights / Analysis';
-
-  @override
-  String get parentLearningInsightsCardSubtitle =>
-      'Learning trends, skills & highlights';
-
-  @override
-  String get parentLearningInsightsCardEmpty =>
-      'No new comments or analysis this week';
 
   @override
   String parentLearningNewInsights(int count) {
     return '$count new comments this week';
-  }
-
-  @override
-  String parentLearningPendingHomework(int count) {
-    return '$count assignments to submit on time';
   }
 
   @override
@@ -11063,117 +10131,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get parentLearningNoCourseProgress => 'No course progress yet';
 
   @override
-  String parentLearningSuggestionsFor(String name) {
-    return 'Suggestions for $name';
-  }
-
-  @override
-  String get parentLearningAiSuggested => 'AI suggested';
-
-  @override
   String get parentLearningNoSuggestedTopic => 'No new suggested topics';
 
   @override
-  String parentInsightsAppBarTitle(String name) {
-    return 'Insights / Analysis · $name';
-  }
-
-  @override
-  String get parentInsightsMessageHomeroom => 'Message homeroom teacher';
-
-  @override
-  String get parentInsightsViewImprovementPath => 'View improvement path →';
-
-  @override
-  String get parentInsightsSubjectTeacher => 'Subject teacher';
-
-  @override
-  String get parentInsightsDiscussTopic =>
-      'What would you like to discuss with the teacher?';
-
-  @override
-  String get parentInsightsEvidenceTitle => 'Quantitative evidence';
-
-  @override
-  String get parentInsightsCompetencyTracking => 'SKILL TRACKING';
-
-  @override
-  String get parentInsightsFocusOverTime => 'Focus level over time';
-
-  @override
-  String get parentInsightsNoteLabel => 'Note: ';
-
-  @override
-  String get parentInsightsKeyMetrics => 'KEY LEARNING METRICS';
-
-  @override
-  String get parentInsightsKpiAttendance => 'Class attendance';
-
-  @override
-  String get parentInsightsKpiCompletion => 'Homework completion';
-
-  @override
-  String get parentInsightsKpiOnTime => 'On time';
-
-  @override
-  String get parentInsightsKpiAverage => 'Average score';
-
-  @override
-  String get parentInsightsKpiVsTermStart => ' vs. start of term';
-
-  @override
-  String get parentInsightsFocusEngagement => 'In-class focus & engagement';
-
-  @override
-  String get parentInsightsPedagogyHeader => 'IN-DEPTH PEDAGOGICAL ANALYSIS';
-
-  @override
-  String get parentInsightsAreasToImprove => 'Areas to improve';
-
-  @override
-  String get parentInsightsStepObservation => '1. OBSERVATION';
-
-  @override
-  String get parentInsightsStepInterpretation => '2. INTERPRETATION';
-
-  @override
-  String get parentInsightsStepAction => '3. RECOMMENDED ACTION';
-
-  @override
-  String get parentInsightsStrengthHeader => 'OUTSTANDING APTITUDE';
-
-  @override
-  String get parentInsightsStrengthTitle => 'Key strengths';
-
-  @override
-  String get parentCertificateTitle => 'COURSE COMPLETION CERTIFICATE';
-
-  @override
-  String parentCertificateBody(String name) {
-    return 'Certifies that $name has excellently completed all 12/12 sessions with a final score of 9.2/10.';
-  }
-
-  @override
-  String get parentCertificateRank => 'RANK';
-
-  @override
-  String get parentCertificateExcellent => 'Excellent';
-
-  @override
-  String get parentCertificateIssueDate => 'ISSUE DATE';
-
-  @override
-  String get parentCertificateDownloading =>
-      'Downloading e-certificate (PDF)...';
-
-  @override
-  String get parentCertificateDownload => 'Download PDF certificate';
-
-  @override
   String get parentProgressTitle => 'Learning progress';
-
-  @override
-  String get parentProgressTrackedCourses => 'TRACKED COURSES';
 
   @override
   String get parentProgressNoCourses => 'No courses yet';
@@ -11184,82 +10145,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentProgressViewHomework => 'View homework';
-
-  @override
-  String get parentProgressAverage => 'AVERAGE PROGRESS';
-
-  @override
-  String parentRecommendedAppBarTitle(String name) {
-    return 'Course suggestions · $name';
-  }
-
-  @override
   String get parentRecommendedSkillSubtitle =>
       'Based on learning skill analysis';
-
-  @override
-  String parentRecommendedListHeader(String name, int count) {
-    return 'RECOMMENDED COURSES FOR $name ($count)';
-  }
-
-  @override
-  String get parentRecommendedFooter =>
-      '© 40Study Mobile · Active & Personalized Learning';
-
-  @override
-  String parentRecommendedOnTrack(String name) {
-    return '$name is keeping up very well right now!';
-  }
-
-  @override
-  String get parentRecommendedNoSupplementary =>
-      'No supplementary topics needed in this category.';
-
-  @override
-  String get parentAiAdvisorTitle => 'AI & TEACHER ADVISOR';
-
-  @override
-  String parentAiAdvisorBody(int count, String name) {
-    return 'The system analyzed $name\'s last $count tests and suggests an optimal learning path.';
-  }
-
-  @override
-  String parentConsultationTitle(String name) {
-    return 'Need guidance on $name\'s learning path?';
-  }
-
-  @override
-  String get parentConsultationBody =>
-      'Book a 1–1 session with an academic advisor to fit the school timetable.';
-
-  @override
-  String parentRecommendedFilterBestMatch(String name) {
-    return 'Best match for $name';
-  }
-
-  @override
-  String get parentRecommendedFilterMath => 'Math support';
-
-  @override
-  String get parentRecommendedFilterEnglish => 'English';
-
-  @override
-  String parentRecommendedMatch(String percent) {
-    return '$percent% Match';
-  }
-
-  @override
-  String get parentRecommendedTuitionLabel => 'Tuition: ';
-
-  @override
-  String get parentRecommendedViewAndEnroll => 'View details & Enroll';
-
-  @override
-  String get parentHomeworkLatestWeekResults => 'LATEST WEEK RESULTS';
-
-  @override
-  String get parentHomeworkViewAllArrow => 'View all >';
 
   @override
   String get parentHomeworkNoOverdue => 'No overdue homework';
@@ -11270,77 +10157,12 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentHomeworkViewAll => 'View all homework';
-
-  @override
-  String get parentHomeworkDemoData => 'DEMO DATA';
-
-  @override
-  String get parentCourseDetailTitle => 'Course details';
-
-  @override
-  String parentCourseSuggestedFor(String name) {
-    return 'Personal suggestion for $name';
-  }
-
-  @override
-  String parentCourseWhyRecommended(String name) {
-    return 'WHY RECOMMENDED FOR $name?';
-  }
-
-  @override
-  String get parentCourseAiPedagogy => 'AI Pedagogy';
-
-  @override
-  String get parentCourseTuitionPackage => 'FULL-TERM TUITION';
-
-  @override
-  String get parentCourseSpecAgeLevel => 'Age & Level';
-
-  @override
-  String get parentCourseSpecFixedSchedule => 'Fixed schedule';
-
-  @override
-  String get parentCourseSpecFormat => 'Learning format';
-
-  @override
-  String get parentCourseSpecMaterials => 'Materials & Support';
-
-  @override
-  String get parentCourseSpecInstructor => 'Instructor';
-
-  @override
-  String get parentCourseSpecsHeader => 'CLASS SPECIFICATIONS';
-
-  @override
-  String get parentCourseSyllabusHeader => 'CORE SYLLABUS';
-
-  @override
-  String parentCourseSyllabusCount(int count) {
-    return '$count Topics · 8 Sessions';
-  }
-
-  @override
-  String get parentCourseGuaranteeLabel => '40Study commitment: ';
-
-  @override
-  String parentClassTitleFallback(String name) {
-    return 'Class · $name';
-  }
-
-  @override
-  String get parentClassViewHomework => 'View this class\'s homework';
-
-  @override
   String parentClassQuizScore(String score) {
     return 'Quiz score: $score';
   }
 
   @override
   String get parentClassHasRecording => 'Replay video available';
-
-  @override
-  String get parentClassFormatRoom => 'Format & Room';
 
   @override
   String get teacherContestStatusDraft => 'Draft';
@@ -11415,8 +10237,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'No contests yet. Create one from your question sets.';
 
   @override
-  String teacherContestsSubtitle(String status, String count) {
-    return '$status · $count participants';
+  String teacherContestsSubtitle(String status, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    return '$status · $_temp0';
   }
 
   @override
@@ -11640,7 +10468,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentCourseContentSummary(int lessons, int sections) {
-    return '$sections sessions • $lessons lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      sections,
+      locale: localeName,
+      other: '$sections sections',
+      one: '1 section',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: '$lessons lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0 • $_temp1';
   }
 
   @override
@@ -11661,12 +10501,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentSectionTitle(int index, String title) {
-    return 'Session $index: $title';
+    return 'Section $index: $title';
   }
 
   @override
   String studentSectionSummary(int lessons, int minutes) {
-    return '$lessons lessons • $minutes min';
+    String _temp0 = intl.Intl.pluralLogic(
+      lessons,
+      locale: localeName,
+      other: '$lessons lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0 • $minutes min';
   }
 
   @override
@@ -11676,7 +10522,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentLessonSubContents(int count) {
-    return '$count sub-lessons';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sub-lessons',
+      one: '1 sub-lesson',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11804,7 +10656,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String studentQuizNextLockedDesc(int count) {
-    return 'You have $count retakes left • Review the lecture and try again to unlock';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count retakes',
+      one: '1 retake',
+    );
+    return 'You have $_temp0 left • Review the lecture and try again to unlock';
   }
 
   @override
@@ -11976,35 +10834,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get parentInsightsAllNotifications => 'All notifications';
-
-  @override
-  String parentInsightsChildWithClass(String name, String className) {
-    return '$name (Class $className)';
-  }
-
-  @override
-  String get parentInsightsCoachTipBody =>
-      'Praising specific effort instead of focusing only on scores helps your child gain confidence in essays and build lasting self-study habits.';
-
-  @override
-  String parentInsightsWeeklyReportDone(int week) {
-    return 'Week $week report complete';
-  }
-
-  @override
-  String parentInsightsWeeklyCounts(int attention, int positive) {
-    return '$attention topics need attention • $positive positive milestones';
-  }
-
-  @override
-  String get parentProfileManageChildrenSubtitle =>
-      'View and link child profiles';
-
-  @override
-  String get parentChildBasicInfo => 'Basic information';
-
-  @override
   String get parentChildNoName => 'No name yet';
 
   @override
@@ -12016,44 +10845,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get parentChildrenEmptyBody =>
       'Link a child profile to track learning progress';
-
-  @override
-  String get parentScopeNotLinked => 'No child account linked';
-
-  @override
-  String get parentScopeLinkAction => 'Link';
-
-  @override
-  String get parentScopeEmptyTitle => 'No child accounts linked yet';
-
-  @override
-  String get parentScopeEmptyBody =>
-      'No child accounts are linked to this phone number/email.';
-
-  @override
-  String get parentScopeLinkChildAccount => 'Link child account';
-
-  @override
-  String get parentScopeAllChildren => 'All children';
-
-  @override
-  String get parentScheduleCardLessonLabel => 'Lesson: ';
-
-  @override
-  String get parentScheduleCardViewDetail => 'View session details';
-
-  @override
-  String get parentSessionSheetTitle => 'SESSION DETAILS';
-
-  @override
-  String get parentSessionSheetLessonContent => 'LESSON CONTENT';
-
-  @override
-  String get parentSessionSheetFormatRoom => 'Format / Room';
-
-  @override
-  String get parentSessionSheetPrepNote =>
-      'Parents, please remind your child to prepare materials before class.';
 
   @override
   String get teacherDiscussionCreateTitle => 'Create discussion';
@@ -12085,8 +10876,14 @@ class AppLocalizationsUk extends AppLocalizations {
       'Ask questions and share learning tips with the community.';
 
   @override
-  String teacherDiscussionReplies(String author, String count) {
-    return '$author · $count replies';
+  String teacherDiscussionReplies(String author, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+    );
+    return '$author · $_temp0';
   }
 
   @override
@@ -12456,31 +11253,9 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String parentAlertOverdueDetail(String title) {
-    return '1 assignment \"$title\" is past due';
-  }
-
-  @override
-  String parentAlertDueDate(String date) {
-    return 'Due: $date';
-  }
-
-  @override
-  String get parentAlertDuePassed => 'Deadline passed';
-
-  @override
   String parentScheduleTopicFallback(String subject) {
     return 'Topic: $subject';
   }
-
-  @override
-  String parentSessionClassLabel(String className) {
-    return 'Class $className';
-  }
-
-  @override
-  String get parentSessionAttendanceNotOpened =>
-      'Attendance not open yet\n(Opens 10 min before class)';
 
   @override
   String get teacherScheduleMonday => 'Monday';
@@ -12779,4 +11554,5166 @@ class AppLocalizationsUk extends AppLocalizations {
   String studentLiveRecordingItem(String time) {
     return 'Recording $time';
   }
+
+  @override
+  String get splashTagline => 'Elevating education';
+
+  @override
+  String get onboardingAiEngine => 'AI Engine';
+
+  @override
+  String get onboardingAiEngineActive => 'Active';
+
+  @override
+  String get onboardingMentorsLabel => 'Expert mentors';
+
+  @override
+  String get onboardingLearnersLabel => 'Active learners';
+
+  @override
+  String get authSelectRoleListSubtitle => 'How will you use ForteX?';
+
+  @override
+  String get drawerGroupStudy => 'Learning';
+
+  @override
+  String get drawerGroupCommunity => 'Community';
+
+  @override
+  String get drawerGroupCompete => 'Compete';
+
+  @override
+  String get drawerGroupWallet => 'Wallet';
+
+  @override
+  String get drawerGroupOther => 'More';
+
+  @override
+  String studentHeaderNotificationsUnread(int count) {
+    return 'Notifications, $count unread';
+  }
+
+  @override
+  String get studentLearningStatInProgress => 'in progress';
+
+  @override
+  String get studentLearningStatCompleted => 'completed';
+
+  @override
+  String get studentLearningStatLessonsDone => 'lessons done';
+
+  @override
+  String get studentLearningShortcutExplore => 'Explore';
+
+  @override
+  String get studentLearningShortcutSearch => 'Find courses';
+
+  @override
+  String get studentAllCoursesStatAvgProgress => 'Avg. progress';
+
+  @override
+  String get studentBookmarkSwipeHint => 'Swipe left to remove';
+
+  @override
+  String studentHomeGreetingTitle(String name) {
+    return 'Keep learning, $name!';
+  }
+
+  @override
+  String studentHomeNextSessionEyebrow(String time) {
+    return 'Next session · $time';
+  }
+
+  @override
+  String get studentHomeSessionDetails => 'View session details';
+
+  @override
+  String get studentHomeDueSoonTitle => 'Due soon';
+
+  @override
+  String get studentGradesViewClass => 'View class';
+
+  @override
+  String get studentScheduleStripMonth => 'Month';
+
+  @override
+  String get studentScheduleStripEventDays => 'days with classes';
+
+  @override
+  String get studentScheduleStripDayActivities => 'activities that day';
+
+  @override
+  String studentPortfolioHideSection(String section) {
+    return 'Hide $section';
+  }
+
+  @override
+  String studentPortfolioShowSection(String section) {
+    return 'Show $section';
+  }
+
+  @override
+  String studentPortfolioRemoveItem(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get studentGroupRoleLabel => 'Role';
+
+  @override
+  String get studentAchievementCompeteWalletTitle => 'Compete & Wallet';
+
+  @override
+  String get studentAchievementShortcutCoins => 'Coins';
+
+  @override
+  String get studentAchievementShortcutVouchers => 'Vouchers';
+
+  @override
+  String get studentLeaderboardRankShort => 'Rank';
+
+  @override
+  String get accountCommunityFriendsHint => 'Friends and friend requests';
+
+  @override
+  String get accountCommunityGroupsHint => 'Study groups with friends';
+
+  @override
+  String get accountCommunityForumHint => 'Q&A and discussions';
+
+  @override
+  String get accountCommunityCertHint => 'Check a certificate number';
+
+  @override
+  String get studentCourseBuyOnWeb => 'Buy on the web';
+
+  @override
+  String get studentAttendanceByClass => 'By class';
+
+  @override
+  String get studentAttendanceRecent => 'Recent sessions';
+
+  @override
+  String studentAttendanceClassCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentGradesLatest => 'Latest';
+
+  @override
+  String get studentViewPublicProfile => 'View public profile';
+
+  @override
+  String get studentViewPublicProfileHint => 'See what others see';
+
+  @override
+  String studentPublicProfileStatLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String studentPublicProfileStatPoints(String points) {
+    return '$points points';
+  }
+
+  @override
+  String studentPublicProfileStatStreak(int days) {
+    return '$days-day streak';
+  }
+
+  @override
+  String studentPublicProfileStatCourses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentPublicProfileLevelNext(int progress, int next) {
+    return '$progress% to level $next';
+  }
+
+  @override
+  String get studentPublicProfileTabAchievements => 'Achievements';
+
+  @override
+  String get studentPublicProfileTabCourses => 'Courses';
+
+  @override
+  String get studentPublicProfileTabActivity => 'Activity';
+
+  @override
+  String get studentPublicProfileDailyActivity => 'Daily activity';
+
+  @override
+  String get parentNavAccount => 'Account';
+
+  @override
+  String get parentChildBarHint => 'Change child';
+
+  @override
+  String get parentChildPickerTitle => 'Viewing';
+
+  @override
+  String parentChildAll(int count) {
+    return 'All $count children';
+  }
+
+  @override
+  String get parentChildAllHomeOnly => 'Home only';
+
+  @override
+  String get parentDrawerGroupTrack => 'Your child';
+
+  @override
+  String get parentDrawerGroupContact => 'Contact';
+
+  @override
+  String get parentDrawerGroupTuition => 'Tuition';
+
+  @override
+  String get parentDrawerAttendance => 'Attendance';
+
+  @override
+  String get parentDrawerAbsence => 'Request absence';
+
+  @override
+  String get parentDrawerInsights => 'Insights & feedback';
+
+  @override
+  String get parentDrawerTeachers => 'Your child\'s teachers';
+
+  @override
+  String get parentDrawerOrders => 'Orders & tuition';
+
+  @override
+  String get parentDrawerPaymentHistory => 'Transaction history';
+
+  @override
+  String get settingsLinkChildren => 'Link children';
+
+  @override
+  String get parentPaySectionPending => 'Awaiting payment';
+
+  @override
+  String get parentPaySectionRecent => 'Recent orders';
+
+  @override
+  String get parentPayHistory => 'History';
+
+  @override
+  String get parentPayFilterPending => 'Pending';
+
+  @override
+  String parentPayCreatedBy(String name, String date) {
+    return 'Created by $name · $date';
+  }
+
+  @override
+  String parentPayOrderedByChild(String date) {
+    return 'Ordered by child · $date';
+  }
+
+  @override
+  String get parentPaySegmentPending => 'To pay';
+
+  @override
+  String get parentPaySegmentDone => 'Done';
+
+  @override
+  String get parentPayOnBehalf => 'Pay for child';
+
+  @override
+  String get parentPayHoldToday => 'Held until today';
+
+  @override
+  String parentPayHoldUntil(String time) {
+    return 'Held until $time';
+  }
+
+  @override
+  String get parentPayReconciling => 'Reconciling';
+
+  @override
+  String get parentPayEmptyTitle => 'No orders yet';
+
+  @override
+  String get parentPayEmptyText =>
+      'Orders your child creates will appear here.';
+
+  @override
+  String get parentPayDeniedTitle => 'No permission yet';
+
+  @override
+  String get parentPayDeniedText => 'Ask your child to turn on Tuition access.';
+
+  @override
+  String parentPayDeniedChild(String name) {
+    return '$name has not turned on Tuition access.';
+  }
+
+  @override
+  String get parentPayDemoLabel => 'Sample data';
+
+  @override
+  String get parentPayCourses => 'Courses';
+
+  @override
+  String get parentPayTransferNote =>
+      'Already transferred? Don\'t transfer again.';
+
+  @override
+  String get parentPayLateNote =>
+      'Payment received after the deadline, it will be refunded.';
+
+  @override
+  String parentPayAmountButton(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get parentPayReopenQr => 'Reopen QR code';
+
+  @override
+  String get parentPayDownloadReceipt => 'Download receipt';
+
+  @override
+  String get parentPayReceiptFailed => 'Couldn\'t download the receipt.';
+
+  @override
+  String get parentPayQrTitle => 'Payment';
+
+  @override
+  String parentPayQrExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String get parentPayQrScanHint => 'Scan with your banking app';
+
+  @override
+  String get parentPayQrNoQr => 'Transfer using the details below.';
+
+  @override
+  String get parentPayQrSemantics => 'VietQR code';
+
+  @override
+  String get parentPayQrWaiting => 'When done, tap the button below.';
+
+  @override
+  String get parentPayQrChecking => 'Checking…';
+
+  @override
+  String parentPayQrNotFound(int seconds) {
+    return 'No transfer yet. The app will check again in $seconds s.';
+  }
+
+  @override
+  String get parentPayQrExhausted =>
+      'No transfer yet. We keep reconciling in the background.';
+
+  @override
+  String get parentPayQrAccount => 'Account no.';
+
+  @override
+  String get parentPayQrAmount => 'Amount';
+
+  @override
+  String get parentPayQrContent => 'Description';
+
+  @override
+  String parentPayQrCopy(String label) {
+    return 'Copy $label';
+  }
+
+  @override
+  String parentPayQrCopied(String label) {
+    return '$label copied';
+  }
+
+  @override
+  String get parentPayQrConfirm => 'I\'ve transferred';
+
+  @override
+  String get parentPayQrRecheck => 'Check again';
+
+  @override
+  String get parentPayQrCreateFailed => 'Couldn\'t create the payment code';
+
+  @override
+  String get parentPayQrNotPayable => 'This order can no longer be paid.';
+
+  @override
+  String get parentPayResultSuccessText =>
+      'The course is now in your child\'s account.';
+
+  @override
+  String get parentPayResultOrderCode => 'Order';
+
+  @override
+  String get parentPayBackToTuition => 'Back to Tuition';
+
+  @override
+  String get parentPayResultExpiredTitle => 'QR code expired';
+
+  @override
+  String get parentPayViewOrder => 'View order';
+
+  @override
+  String get parentPayResultErrorTitle => 'Couldn\'t check yet';
+
+  @override
+  String get parentPayResultErrorText =>
+      'Money you sent is safe. Try again in a few minutes.';
+
+  @override
+  String get parentPayHistoryTitle => 'Transaction history';
+
+  @override
+  String get parentPayHistoryEmpty => 'No transactions';
+
+  @override
+  String parentPayMonth(int month) {
+    return 'Month $month';
+  }
+
+  @override
+  String parentPayMonthShort(int month) {
+    return 'M$month';
+  }
+
+  @override
+  String get parentPayRefundedSuffix => 'refunded';
+
+  @override
+  String get parentPayHeroPaidYear => 'Paid this year';
+
+  @override
+  String get parentPayHeroPendingCount => 'Pending orders';
+
+  @override
+  String parentPayAmountThousands(String value) {
+    return '${value}k';
+  }
+
+  @override
+  String parentPayAmountMillions(String value) {
+    return '${value}M';
+  }
+
+  @override
+  String parentPayAmountBillions(String value) {
+    return '${value}B';
+  }
+
+  @override
+  String get parentHomeTodoTitle => 'To do';
+
+  @override
+  String get parentHomeTodayTitle => 'Today';
+
+  @override
+  String get parentHomeTodayEmpty => 'No classes today';
+
+  @override
+  String get parentHomeViewSchedule => 'View schedule';
+
+  @override
+  String get parentHomeWeekTitle => 'This week';
+
+  @override
+  String get parentHomeViewInsights => 'Insights';
+
+  @override
+  String get parentHomeAvgScoreLabel => 'avg score';
+
+  @override
+  String get parentHomeGradedClassesLabel => 'graded classes';
+
+  @override
+  String get parentHomeLoadFailedTitle => 'Couldn\'t load';
+
+  @override
+  String get parentHomeNoChildTitle => 'No child linked';
+
+  @override
+  String get parentHomeNoChildBody =>
+      'Link your child to follow their learning.';
+
+  @override
+  String get parentHomeNoChildAction => 'Link child';
+
+  @override
+  String get parentInsightsTabReport => 'Report';
+
+  @override
+  String get parentInsightsTabWeekly => 'Weekly';
+
+  @override
+  String get parentInsightsTabScores => 'Scores';
+
+  @override
+  String get parentInsightsTabTime => 'Time';
+
+  @override
+  String get parentInsightsCriteria => 'Criteria';
+
+  @override
+  String get parentInsightsSummary => 'Summary';
+
+  @override
+  String get parentInsightsSeries => 'During the period';
+
+  @override
+  String get parentInsightsNotes => 'Notes';
+
+  @override
+  String get parentInsightsByBucket => 'Details';
+
+  @override
+  String get parentAccountChildrenTitle => 'Your children';
+
+  @override
+  String parentAccountLinkedChildren(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linked children',
+      one: '1 linked child',
+      zero: 'No linked children',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get parentHomeLatestComment => 'New feedback';
+
+  @override
+  String get parentAccountManage => 'Manage';
+
+  @override
+  String get parentChildrenLinkedTitle => 'Linked';
+
+  @override
+  String get parentChildrenPendingTitle => 'Pending';
+
+  @override
+  String get parentLinkEmailHelper => 'Your child confirms in the app.';
+
+  @override
+  String get parentTeacherMessageShort => 'Message';
+
+  @override
+  String get parentLearnSectionClasses => 'Classes';
+
+  @override
+  String get parentLearnSectionHomework => 'Homework';
+
+  @override
+  String get parentLearnSectionCourses => 'Online courses';
+
+  @override
+  String get parentLearnSectionInsights => 'Insights';
+
+  @override
+  String get parentLearnSectionSuggestions => 'Suggestions';
+
+  @override
+  String get parentLearnSeeMore => 'See more';
+
+  @override
+  String get parentLearnViewSuggested => 'View suggested courses';
+
+  @override
+  String get parentLearnTabReport => 'Feedback';
+
+  @override
+  String get parentLearnTabWeekly => 'Weekly';
+
+  @override
+  String get parentLearnTabScores => 'Scores';
+
+  @override
+  String get parentLearnTabTime => 'Time';
+
+  @override
+  String parentLearnHomeworkToSubmit(int count) {
+    return '$count to submit';
+  }
+
+  @override
+  String parentLearnHomeworkOverdue(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String parentLearnHomeworkNotSubmitted(int count) {
+    return '$count not submitted';
+  }
+
+  @override
+  String parentLearnHomeworkAwaitingReview(int count) {
+    return '$count awaiting review';
+  }
+
+  @override
+  String get parentLearnHomeworkAwaitingReviewHint =>
+      'Submitted, awaiting grade or not passed';
+
+  @override
+  String get parentLearnStatSessions => 'sessions';
+
+  @override
+  String get parentLearnSectionSessions => 'Sessions';
+
+  @override
+  String get parentLearnFilterToSubmit => 'To submit';
+
+  @override
+  String get parentLearnDueLabel => 'Due';
+
+  @override
+  String get parentLearnSubmissionLabel => 'Submission';
+
+  @override
+  String get parentLearnSectionRequirements => 'Assignment';
+
+  @override
+  String get parentLearnSectionChildWork => 'Child\'s work';
+
+  @override
+  String get parentLearnRemindChild => 'Remind child';
+
+  @override
+  String get parentLearnStatAverage => 'avg. progress';
+
+  @override
+  String get parentLearnStatEnrolled => 'enrolled courses';
+
+  @override
+  String get parentLearnHeroNotSubmitted => 'Not submitted';
+
+  @override
+  String get parentLearnHomeroomNote => 'Homeroom teacher note';
+
+  @override
+  String get parentLearnRecommendedTitle => 'Suggested courses';
+
+  @override
+  String parentScheduleQuickAttendance(int rate) {
+    return 'Attendance $rate%';
+  }
+
+  @override
+  String get parentScheduleEmptyWeekTitle => 'No classes';
+
+  @override
+  String get parentScheduleEmptyWeekBody => 'No more classes this week.';
+
+  @override
+  String get parentSchedulePrevWeek => 'Previous week';
+
+  @override
+  String get parentScheduleNextWeek => 'Next week';
+
+  @override
+  String get parentScheduleDayToday => 'Today';
+
+  @override
+  String parentScheduleDayHeader(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String get parentSessionDetailTitle => 'Class session';
+
+  @override
+  String get parentSessionStatusUpcoming => 'Upcoming';
+
+  @override
+  String get parentSessionStatusLive => 'In progress';
+
+  @override
+  String get parentSessionStatusCancelled => 'Cancelled';
+
+  @override
+  String get parentSessionLeavePending => 'Leave pending';
+
+  @override
+  String get parentSessionLeaveApproved => 'Leave approved';
+
+  @override
+  String get parentSessionKvTime => 'Time';
+
+  @override
+  String get parentSessionKvRoom => 'Room';
+
+  @override
+  String get parentSessionKvTeacher => 'Teacher';
+
+  @override
+  String get parentSessionKvChild => 'Child';
+
+  @override
+  String get parentSessionKvQuiz => 'Quick quiz';
+
+  @override
+  String get parentSessionKvNote => 'Note';
+
+  @override
+  String get parentSessionContentTitle => 'Content';
+
+  @override
+  String get parentSessionCommentTitle => 'Teacher\'s comment';
+
+  @override
+  String get parentSessionRequestLeave => 'Request leave for this class';
+
+  @override
+  String get parentSessionViewRequest => 'View request';
+
+  @override
+  String parentSessionMessageNamed(String name) {
+    return 'Message $name';
+  }
+
+  @override
+  String get parentAttendanceSessionsUnit => 'sessions';
+
+  @override
+  String get parentAttendanceRateUnit => 'attendance';
+
+  @override
+  String get parentAttendanceNotExcused => 'No request sent';
+
+  @override
+  String get parentAttendanceRequestLate => 'Send a late request';
+
+  @override
+  String parentAttendanceSentRequests(int count) {
+    return 'Sent requests ($count)';
+  }
+
+  @override
+  String get parentAttendanceSentRequestsPlain => 'Sent requests';
+
+  @override
+  String parentAttendanceCellLabel(String status, String date) {
+    return '$status, $date';
+  }
+
+  @override
+  String get parentAbsenceListTitle => 'Absence requests';
+
+  @override
+  String get parentAbsenceFormSessionLabel => 'Class to miss';
+
+  @override
+  String get parentAbsenceFormNoteLabel => 'Note';
+
+  @override
+  String get parentAbsenceReasonSick => 'Sick';
+
+  @override
+  String get parentAbsenceReasonFamily => 'Family matters';
+
+  @override
+  String get parentAbsenceReasonExam => 'Exams';
+
+  @override
+  String get parentAbsenceReasonOther => 'Other';
+
+  @override
+  String get parentSearchHint => 'Search classes, homework, courses, orders';
+
+  @override
+  String get parentSearchRecent => 'Recent';
+
+  @override
+  String get parentSearchClearRecent => 'Clear';
+
+  @override
+  String get parentSearchClearQuery => 'Clear search';
+
+  @override
+  String get parentSearchFilterAll => 'All';
+
+  @override
+  String get parentSearchFilterClasses => 'Classes';
+
+  @override
+  String get parentSearchFilterHomework => 'Homework';
+
+  @override
+  String get parentSearchFilterCourses => 'Courses';
+
+  @override
+  String get parentSearchFilterOrders => 'Orders';
+
+  @override
+  String get parentSearchNoResults => 'No results';
+
+  @override
+  String get parentSearchLoadFailed => 'Couldn\'t load your children\'s data';
+
+  @override
+  String get parentSearchPartialFailed => 'Some data couldn\'t be loaded';
+
+  @override
+  String get parentSearchRetry => 'Try again';
+
+  @override
+  String parentCourseChildLearning(String name, String percent) {
+    return '$name is learning · $percent%';
+  }
+
+  @override
+  String parentCoursePendingOrder(String name) {
+    return '$name has an order awaiting payment.';
+  }
+
+  @override
+  String get parentCourseTrialLesson => 'Trial';
+
+  @override
+  String get parentHomeNextSession => 'Next session';
+
+  @override
+  String parentHomeViewAllCount(String count) {
+    return 'See all ($count)';
+  }
+
+  @override
+  String parentHomeTodoAllTitle(String count) {
+    return 'To do ($count)';
+  }
+
+  @override
+  String parentHomeAbsentClass(String className) {
+    return 'Absent: $className';
+  }
+
+  @override
+  String parentHomeTuitionAmount(String amount) {
+    return 'Tuition $amount';
+  }
+
+  @override
+  String get parentScheduleStatWeekSessions => 'Sessions left this week';
+
+  @override
+  String get parentScheduleStatUnexcused => 'Unexcused absences';
+
+  @override
+  String get parentAttendanceStatSessions => 'Sessions';
+
+  @override
+  String parentAttendanceSummarySub(int attended, int total) {
+    return '$attended/$total sessions attended';
+  }
+
+  @override
+  String get parentSessionKvClass => 'Class';
+
+  @override
+  String get parentHomeShortcutAbsence => 'Leave';
+
+  @override
+  String get parentHomeShortcutHomework => 'Homework';
+
+  @override
+  String get parentHomeShortcutMessage => 'Message';
+
+  @override
+  String get parentHomeAllClear => 'All good, nothing to do';
+
+  @override
+  String get parentHomeThisWeek => 'This week';
+
+  @override
+  String parentHomeWeekSessions(int done, int total) {
+    return '$done/$total sessions';
+  }
+
+  @override
+  String get parentHomeWeekUpcoming => 'Upcoming';
+
+  @override
+  String get parentHomeWeekNoSession => 'No session';
+
+  @override
+  String get teacherCreateShort => 'Create';
+
+  @override
+  String get teacherMoneyShow => 'Show amounts';
+
+  @override
+  String get teacherMoneyHide => 'Hide amounts';
+
+  @override
+  String get teacherRequestPending => 'Pending';
+
+  @override
+  String get teacherRequestApproved => 'Approved';
+
+  @override
+  String get teacherRequestRejected => 'Rejected';
+
+  @override
+  String get teacherRequestCancelled => 'Cancelled';
+
+  @override
+  String get teacherAbsenceTitle => 'Absence requests';
+
+  @override
+  String get teacherAbsenceTabPending => 'Pending';
+
+  @override
+  String get teacherAbsenceTabDone => 'Processed';
+
+  @override
+  String get teacherAbsenceAllClasses => 'All classes';
+
+  @override
+  String get teacherAbsenceEmptyPending => 'No pending requests';
+
+  @override
+  String get teacherAbsenceEmptyDone => 'No processed requests yet';
+
+  @override
+  String get teacherAbsenceApproveTitle => 'Approve request?';
+
+  @override
+  String teacherAbsenceApproveMessage(String name, String date) {
+    return '$name will be marked excused for $date.';
+  }
+
+  @override
+  String get teacherAbsenceRejectTitle => 'Reject request?';
+
+  @override
+  String get teacherAbsenceRejectMessage => 'The parent will see your reason.';
+
+  @override
+  String get teacherAbsenceApprove => 'Approve';
+
+  @override
+  String get teacherAbsenceReject => 'Reject';
+
+  @override
+  String get teacherAbsenceNoteOptional => 'Note (optional)';
+
+  @override
+  String get teacherAbsenceRejectReason => 'Rejection reason';
+
+  @override
+  String get teacherAbsenceApproved => 'Request approved';
+
+  @override
+  String get teacherAbsenceRejected => 'Request rejected';
+
+  @override
+  String get teacherAbsenceSession => 'Session';
+
+  @override
+  String get teacherAbsenceParent => 'Parent';
+
+  @override
+  String get teacherAbsenceSentAt => 'Sent';
+
+  @override
+  String get teacherAbsenceReason => 'Reason';
+
+  @override
+  String get teacherAbsenceYourNote => 'Your note';
+
+  @override
+  String teacherClassSessionLabel(String className, String number) {
+    return '$className · Session $number';
+  }
+
+  @override
+  String get teacherStudentsTitle => 'Students';
+
+  @override
+  String get teacherStudentsEmpty => 'No students yet';
+
+  @override
+  String get teacherStudentsSearch => 'Search students';
+
+  @override
+  String get teacherStudentsNoMatch => 'No matching students';
+
+  @override
+  String get teacherFilterAll => 'All';
+
+  @override
+  String get teacherStudentActive => 'Studying';
+
+  @override
+  String get teacherStudentGraduated => 'Completed';
+
+  @override
+  String get teacherStudentClasses => 'Classes';
+
+  @override
+  String get teacherStudentParent => 'Parent contact';
+
+  @override
+  String get teacherStudentMessage => 'Message student';
+
+  @override
+  String get teacherAssignmentsTitle => 'Assignments';
+
+  @override
+  String get teacherAssignmentsPickClass => 'Choose a class';
+
+  @override
+  String get teacherAssignmentsOpen => 'Open';
+
+  @override
+  String get teacherAssignmentsClosed => 'Closed';
+
+  @override
+  String teacherAssignmentsDue(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String get teacherDrawerTeaching => 'Teaching';
+
+  @override
+  String get teacherDrawerStudents => 'Students';
+
+  @override
+  String get teacherDrawerReports => 'Reports';
+
+  @override
+  String get teacherDrawerAssignments => 'Assignments';
+
+  @override
+  String get teacherDrawerLive => 'Online classes';
+
+  @override
+  String get teacherDrawerContests => 'Contests';
+
+  @override
+  String get teacherDrawerManageStudents => 'Manage students';
+
+  @override
+  String get teacherDrawerAbsence => 'Absence requests';
+
+  @override
+  String get teacherDrawerStats => 'Statistics';
+
+  @override
+  String teacherDrawerRole(String place) {
+    return 'Teacher · $place';
+  }
+
+  @override
+  String get teacherHomeTodo => 'Needs attention';
+
+  @override
+  String teacherHomeAbsenceCount(int count) {
+    return '$count absence requests';
+  }
+
+  @override
+  String teacherHomeAttendanceFor(String name) {
+    return 'Take attendance: $name';
+  }
+
+  @override
+  String teacherHomeSessionEnded(String time) {
+    return '$time session is over';
+  }
+
+  @override
+  String get teacherHomeUnmarked => 'Not marked';
+
+  @override
+  String get teacherHomeNoSessionToday => 'No sessions today.';
+
+  @override
+  String get teacherHomeSessionsWord => 'sessions';
+
+  @override
+  String get teacherHomeDoneWord => 'done';
+
+  @override
+  String get teacherHomeOverlap => 'Overlaps';
+
+  @override
+  String get teacherHomeTeachingNow => 'Teaching now';
+
+  @override
+  String get teacherHomeTakeAttendance => 'Take attendance';
+
+  @override
+  String get teacherSchedNewLive => 'Live session';
+
+  @override
+  String get teacherSchedConflict => 'Overlap';
+
+  @override
+  String get teacherSchedEmpty => 'No sessions';
+
+  @override
+  String teacherSchedSessionNo(int n) {
+    return 'Session $n';
+  }
+
+  @override
+  String get teacherSchedOnline => 'Online';
+
+  @override
+  String teacherSchedRoomValue(String room) {
+    return 'Room $room';
+  }
+
+  @override
+  String get teacherSchedUpcoming => 'Upcoming';
+
+  @override
+  String get teacherSchedInProgress => 'In progress';
+
+  @override
+  String get teacherSchedDone => 'Done';
+
+  @override
+  String get teacherSchedCancelled => 'Cancelled';
+
+  @override
+  String get teacherSchedProjected => 'Planned';
+
+  @override
+  String get teacherSchedTitle => 'Session';
+
+  @override
+  String get teacherSchedTime => 'Time';
+
+  @override
+  String get teacherSchedRoom => 'Room';
+
+  @override
+  String get teacherSchedClass => 'Class';
+
+  @override
+  String get teacherSchedHeadcount => 'Students';
+
+  @override
+  String get teacherSchedAttendance => 'Attendance';
+
+  @override
+  String get teacherSchedReason => 'Reason';
+
+  @override
+  String get teacherSchedContent => 'Content';
+
+  @override
+  String get teacherSchedAbsence => 'Absence requests';
+
+  @override
+  String get teacherSchedLiveOfClass => 'Class live session';
+
+  @override
+  String get teacherSchedLiveNotStarted => 'Not started';
+
+  @override
+  String get teacherSchedLiveBtn => 'Live';
+
+  @override
+  String get teacherSchedEditAttendance => 'Edit attendance';
+
+  @override
+  String get teacherSchedEditSession => 'Edit session';
+
+  @override
+  String get teacherSchedRequestLeave => 'Request leave for this session';
+
+  @override
+  String get teacherSchedCancelSession => 'Cancel session';
+
+  @override
+  String get teacherSchedCancelTitle => 'Cancel this session?';
+
+  @override
+  String get teacherSchedCancelMessage =>
+      'Students and parents will see the session as cancelled.';
+
+  @override
+  String get teacherSchedKeepSession => 'Keep session';
+
+  @override
+  String get teacherSchedMore => 'More';
+
+  @override
+  String get teacherSchedCreateLive => 'Schedule a live session';
+
+  @override
+  String get teacherSchedClassLives => 'Class live sessions';
+
+  @override
+  String get teacherSchedOpenLive => 'Open live session';
+
+  @override
+  String teacherAttCountPresent(int count) {
+    return '$count present';
+  }
+
+  @override
+  String teacherAttCountLate(int count) {
+    return '$count late';
+  }
+
+  @override
+  String teacherAttCountAbsent(int count) {
+    return '$count absent';
+  }
+
+  @override
+  String teacherAttCountExcused(int count) {
+    return '$count excused';
+  }
+
+  @override
+  String get teacherAttLate => 'Late';
+
+  @override
+  String get teacherAttUnmarked => 'Not marked';
+
+  @override
+  String get teacherAttSearch => 'Search students';
+
+  @override
+  String teacherAttAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String teacherAttExceptions(int count) {
+    return 'Exceptions $count';
+  }
+
+  @override
+  String get teacherAttAllPresent => 'Whole class present';
+
+  @override
+  String get teacherAttAllPresentHint =>
+      'Then tap absent or late students to change them.';
+
+  @override
+  String teacherAttAllPresentDone(int count) {
+    return 'Marked $count students: Present';
+  }
+
+  @override
+  String teacherAttRemaining(int count) {
+    return '$count students not marked';
+  }
+
+  @override
+  String get teacherAttSetAll => 'Set whole class';
+
+  @override
+  String teacherAttSetAllMessage(int count) {
+    return 'Applies to all $count students. Saved only when you tap Save.';
+  }
+
+  @override
+  String get teacherAttNoteOptional => 'Note (optional)';
+
+  @override
+  String teacherAttRowHint(String name, String status) {
+    return '$name: $status. Tap to change';
+  }
+
+  @override
+  String get teacherAttExcusedByRequest => 'Approved absence request';
+
+  @override
+  String get teacherAttOfflineBanner =>
+      'Offline · you can keep marking, saved on this device';
+
+  @override
+  String get teacherAttSaveWhenOnline => 'Save when online';
+
+  @override
+  String get teacherAttPendingBanner =>
+      'Saved on this device · sends automatically when online';
+
+  @override
+  String get teacherAttPendingButton => 'Waiting to send…';
+
+  @override
+  String get teacherAttLocalSaved => 'Saved on this device';
+
+  @override
+  String get teacherAttFailedBanner =>
+      'Couldn\'t send · data is kept on this device';
+
+  @override
+  String get teacherAttRetry => 'Retry sending';
+
+  @override
+  String get teacherAttConflictTitle => 'Attendance already saved';
+
+  @override
+  String get teacherAttConflictMessage =>
+      'Someone else just saved this session. Load the latest, then change only the students you need.';
+
+  @override
+  String get teacherAttConflictLoad => 'Load latest';
+
+  @override
+  String teacherAttNotStarted(String time) {
+    return 'Attendance opens when the session starts ($time)';
+  }
+
+  @override
+  String get teacherAttNoStudents => 'This class has no students yet';
+
+  @override
+  String get teacherAttStay => 'Keep editing';
+
+  @override
+  String get teacherLeaveTitle => 'Leave requests';
+
+  @override
+  String get teacherLeaveNew => 'Request leave';
+
+  @override
+  String get teacherLeaveAll => 'All';
+
+  @override
+  String get teacherLeavePending => 'Pending';
+
+  @override
+  String get teacherLeaveApproved => 'Approved';
+
+  @override
+  String get teacherLeaveRejected => 'Rejected';
+
+  @override
+  String get teacherLeaveCancelledStatus => 'Cancelled';
+
+  @override
+  String get teacherLeaveEmpty => 'No requests yet';
+
+  @override
+  String teacherLeaveSubstituteSub(String reason, String name) {
+    return '$reason · substitute: $name';
+  }
+
+  @override
+  String get teacherLeaveCancel => 'Cancel request';
+
+  @override
+  String get teacherLeaveCancelTitle => 'Cancel this leave request?';
+
+  @override
+  String get teacherLeaveKeep => 'Keep request';
+
+  @override
+  String get teacherLeaveCancelDone => 'Request cancelled';
+
+  @override
+  String get teacherLeaveSession => 'Session';
+
+  @override
+  String get teacherLeaveSessionHint =>
+      'Only your upcoming sessions can be chosen';
+
+  @override
+  String get teacherLeavePickSession => 'Choose a session';
+
+  @override
+  String get teacherLeaveNoSessions => 'No upcoming sessions';
+
+  @override
+  String get teacherLeaveReason => 'Reason';
+
+  @override
+  String get teacherLeaveReasonRequired => 'Enter a reason';
+
+  @override
+  String get teacherLeaveSubstitute => 'Substitute teacher (optional)';
+
+  @override
+  String get teacherLeaveNoSubstitute => 'None';
+
+  @override
+  String get teacherLeaveSubmit => 'Send request';
+
+  @override
+  String get teacherLeaveSent => 'Leave request sent';
+
+  @override
+  String get teacherSchedLiveNewTitle => 'New live session';
+
+  @override
+  String get teacherSchedLiveTitleField => 'Title';
+
+  @override
+  String get teacherSchedDate => 'Date';
+
+  @override
+  String get teacherSchedStartTime => 'Time';
+
+  @override
+  String get teacherSchedEndTime => 'End';
+
+  @override
+  String get teacherSchedLocation => 'Location (optional)';
+
+  @override
+  String get teacherSchedStartNow => 'Start now';
+
+  @override
+  String get teacherSchedSchedule => 'Schedule';
+
+  @override
+  String get teacherSchedLiveScheduled => 'Live session scheduled';
+
+  @override
+  String get teacherSchedTitleInvalid => 'Enter at least 3 characters';
+
+  @override
+  String get teacherSchedEndAfterStart =>
+      'End time must be after the start time.';
+
+  @override
+  String get teacherSchedFutureOnly => 'Pick a time in the future.';
+
+  @override
+  String get teacherSchedPickClass => 'Choose a class';
+
+  @override
+  String get teacherSchedRepeatWeekly => 'Repeats weekly';
+
+  @override
+  String get teacherSchedDeleteRecurring => 'Delete recurring schedule';
+
+  @override
+  String get teacherSchedDeleteTitle => 'Delete this recurring schedule?';
+
+  @override
+  String get teacherSchedDeleteMessage =>
+      'New sessions won\'t be created from this schedule any more.';
+
+  @override
+  String get teacherSchedDelete => 'Delete';
+
+  @override
+  String get teacherSchedSaved => 'Schedule saved';
+
+  @override
+  String get teacherSchedSave => 'Save';
+
+  @override
+  String teacherClassStudentsCount(int count) {
+    return '$count students';
+  }
+
+  @override
+  String teacherClassPendingRequests(int count) {
+    return '$count requests';
+  }
+
+  @override
+  String get teacherClassesEmptyNewTitle => 'No classes yet';
+
+  @override
+  String get teacherClassesEmptyNewText =>
+      'Create a personal class to teach on your own, or wait for your workplace to assign you.';
+
+  @override
+  String get teacherClassesEmptyAssignedTitle => 'No classes assigned';
+
+  @override
+  String get teacherClassTitle => 'Class';
+
+  @override
+  String get teacherClassTabSessionsShort => 'Sessions';
+
+  @override
+  String get teacherClassTabStudentsShort => 'Students';
+
+  @override
+  String get teacherClassStatStudents => 'students';
+
+  @override
+  String get teacherClassStatTaught => 'sessions taught';
+
+  @override
+  String get teacherClassStatAssignments => 'assignments';
+
+  @override
+  String get teacherClassTodo => 'To do';
+
+  @override
+  String teacherClassAbsencePending(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String get teacherClassNew => 'New';
+
+  @override
+  String get teacherClassNextSession => 'Next session';
+
+  @override
+  String get teacherClassTrack => 'Tracking';
+
+  @override
+  String get teacherClassGradebookRow => 'Gradebook';
+
+  @override
+  String teacherClassGradebookSub(int count) {
+    return '$count columns';
+  }
+
+  @override
+  String get teacherClassAttendanceRow => 'Term attendance';
+
+  @override
+  String get teacherClassAddTeacher => 'Add teacher';
+
+  @override
+  String get teacherClassAddStudent => 'Add student';
+
+  @override
+  String teacherClassYou(String role) {
+    return '$role · you';
+  }
+
+  @override
+  String get teacherClassUpcoming => 'Upcoming';
+
+  @override
+  String get teacherClassPast => 'Held';
+
+  @override
+  String get teacherClassFixedSchedule => 'Fixed schedule';
+
+  @override
+  String get teacherClassAdd => 'Add';
+
+  @override
+  String get teacherClassAddSession => '+ Session';
+
+  @override
+  String teacherClassSessionTitle(String number) {
+    return 'Session $number';
+  }
+
+  @override
+  String get teacherClassToday => 'Today';
+
+  @override
+  String teacherClassJoinedOn(String date) {
+    return 'joined $date';
+  }
+
+  @override
+  String get teacherClassMoreActions => 'More actions';
+
+  @override
+  String teacherClassRemoveTitle(String name) {
+    return 'Remove $name from the class?';
+  }
+
+  @override
+  String get teacherClassRemoveMessage => 'You can add them again later.';
+
+  @override
+  String get teacherClassSearchPeople => 'Search by name';
+
+  @override
+  String get teacherClassAdded => 'Added to class';
+
+  @override
+  String get teacherClassRemoved => 'Removed from class';
+
+  @override
+  String get teacherClassArchivedReadOnly => 'Class archived, view only.';
+
+  @override
+  String teacherClassAssignmentDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get teacherClassDateInvalid =>
+      'End date must not be before the start date.';
+
+  @override
+  String get teacherClassSaved => 'Class saved';
+
+  @override
+  String get teacherClassEditShort => 'Edit class';
+
+  @override
+  String teacherClassAttTitle(String name) {
+    return 'Attendance · $name';
+  }
+
+  @override
+  String get teacherClassAttTitleShort => 'Attendance';
+
+  @override
+  String get teacherClassAttPresent => 'present';
+
+  @override
+  String get teacherClassAttSessions => 'sessions';
+
+  @override
+  String get teacherClassAttAttention => 'need attention';
+
+  @override
+  String get teacherClassAttByStudent => 'By student';
+
+  @override
+  String get teacherClassAttBySession => 'By session';
+
+  @override
+  String teacherClassAttAttentionChip(int count) {
+    return 'Needs attention $count';
+  }
+
+  @override
+  String teacherClassAttAbsent(int count) {
+    return 'Absent $count';
+  }
+
+  @override
+  String teacherClassAttLate(int count) {
+    return 'Late $count';
+  }
+
+  @override
+  String teacherClassAttExcused(int count) {
+    return 'Excused $count';
+  }
+
+  @override
+  String get teacherClassAttFull => 'Full attendance';
+
+  @override
+  String get teacherClassAttNoData => 'Not marked yet';
+
+  @override
+  String teacherClassAttSessionSummary(String present, int total) {
+    return '$present/$total present';
+  }
+
+  @override
+  String teacherClassAttAbsentLower(int count) {
+    return '$count absent';
+  }
+
+  @override
+  String teacherClassAttLateLower(int count) {
+    return '$count late';
+  }
+
+  @override
+  String teacherClassAttExcusedLower(int count) {
+    return '$count excused';
+  }
+
+  @override
+  String teacherClassAttMissing(int count) {
+    return 'Missing $count';
+  }
+
+  @override
+  String teacherClassAttStudentSummary(String absent, int total) {
+    return 'absent $absent/$total sessions';
+  }
+
+  @override
+  String get teacherClassAttEmpty => 'No sessions held yet';
+
+  @override
+  String get teacherClassAttNoAttention => 'Everyone is above 90%';
+
+  @override
+  String get teacherGradebookShort => 'Gradebook';
+
+  @override
+  String get teacherGradeClassAvg => 'class avg';
+
+  @override
+  String get teacherGradeIncomplete => 'columns incomplete';
+
+  @override
+  String get teacherGradeByColumn => 'By column';
+
+  @override
+  String get teacherGradeByStudent => 'By student';
+
+  @override
+  String teacherGradeColumnSub(String type, String weight) {
+    return '$type · weight $weight';
+  }
+
+  @override
+  String get teacherGradeNotEntered => 'Not entered';
+
+  @override
+  String get teacherGradeMore => 'More';
+
+  @override
+  String get teacherGradeFinalizeAction => 'Calculate and finalize';
+
+  @override
+  String get teacherGradeFinalizeTitle =>
+      'Calculate and finalize final grades?';
+
+  @override
+  String get teacherGradeFinalizeMessage =>
+      'Final grades are recalculated from saved scores. You can still edit or recalculate them afterwards.';
+
+  @override
+  String teacherGradeFinalizeIncomplete(int count) {
+    return '$count columns are not fully entered.';
+  }
+
+  @override
+  String get teacherGradeFinalizeConfirm => 'Calculate and finalize';
+
+  @override
+  String get teacherGradeFinalized => 'Finalized';
+
+  @override
+  String get teacherGradeFinalizedDone => 'Final grades finalized';
+
+  @override
+  String get teacherGradeNoColumns => 'No grade columns yet';
+
+  @override
+  String get teacherGradeAddColumn => 'Add column';
+
+  @override
+  String get teacherGradeStudentCol => 'Student';
+
+  @override
+  String get teacherGradeAvg => 'Avg';
+
+  @override
+  String teacherGradeWeightShort(String weight) {
+    return 'weight $weight';
+  }
+
+  @override
+  String get teacherGradeTableHint =>
+      'Tap a column to enter · \"–\" not entered';
+
+  @override
+  String get teacherGradeEntryWeight => 'Weight';
+
+  @override
+  String get teacherGradeEntryScale => 'Scale';
+
+  @override
+  String get teacherGradeEntryEntered => 'entered';
+
+  @override
+  String teacherGradeMax(String max) {
+    return 'Max $max';
+  }
+
+  @override
+  String get teacherGradeSave => 'Save grades';
+
+  @override
+  String teacherGradeSaveErrors(int count) {
+    return 'Save grades ($count errors)';
+  }
+
+  @override
+  String get teacherGradeSaved => 'Grades saved';
+
+  @override
+  String get teacherGradeLeaveTitle => 'Grades not saved';
+
+  @override
+  String get teacherGradeSummary => 'Summary';
+
+  @override
+  String get teacherGradeFinalRow => 'Final grades';
+
+  @override
+  String get teacherGradeFinalRowSub => 'Calculated from weights';
+
+  @override
+  String get teacherGradeEntryReadOnly => 'View only';
+
+  @override
+  String get teacherAssignmentLate => 'Late submission';
+
+  @override
+  String teacherAssignmentLateValue(String percent) {
+    return 'Allowed · −$percent%/day';
+  }
+
+  @override
+  String get teacherAssignmentLanguage => 'Languages';
+
+  @override
+  String get teacherAssignmentStatement => 'Problem';
+
+  @override
+  String get teacherAssignmentSubmitted => 'submitted';
+
+  @override
+  String get teacherAssignmentAvgScore => 'avg score';
+
+  @override
+  String teacherAssignmentViewSubmissions(int count) {
+    return 'View submissions ($count)';
+  }
+
+  @override
+  String get teacherAssignmentUnpublishAction => 'Unpublish';
+
+  @override
+  String get teacherAssignmentUnpublishMessage =>
+      'Students will no longer see this assignment. Submissions are kept.';
+
+  @override
+  String get teacherAssignmentPublishedToast => 'Assignment published';
+
+  @override
+  String get teacherAssignmentStartDate => 'Start date';
+
+  @override
+  String get teacherAssignmentTime => 'Time';
+
+  @override
+  String teacherAssignmentLateSummary(String percent, String days) {
+    return '−$percent%/day · max $days days';
+  }
+
+  @override
+  String get teacherAssignmentSaveDraft => 'Save draft';
+
+  @override
+  String get teacherAssignmentSaved => 'Saved';
+
+  @override
+  String get teacherAssignmentPickDate => 'Pick date';
+
+  @override
+  String get teacherSubmissionLate => 'Late';
+
+  @override
+  String get teacherSubmissionUngraded => 'Ungraded';
+
+  @override
+  String get teacherSubmissionPerAttempt => 'Each row is one attempt.';
+
+  @override
+  String teacherSubmissionAttempt(int count) {
+    return 'attempt $count';
+  }
+
+  @override
+  String get teacherSubmissionGrading => 'Grading';
+
+  @override
+  String teacherSubmissionHeader(int count, String date, String language) {
+    return 'Attempt $count · $date · $language';
+  }
+
+  @override
+  String get teacherSubmissionScoreUnit => '/100 points';
+
+  @override
+  String get teacherSubmissionCode => 'Code';
+
+  @override
+  String get teacherSubmissionHiddenTest => '(hidden)';
+
+  @override
+  String get teacherSubmissionTestPassed => 'Passed';
+
+  @override
+  String get teacherSubmissionTestFailed => 'Wrong';
+
+  @override
+  String get teacherSubmissionTestError => 'Runtime error';
+
+  @override
+  String get teacherSubmissionTestTimeout => 'Time limit';
+
+  @override
+  String get teacherSubmissionTestRunning => 'Running';
+
+  @override
+  String get teacherSubmissionTestSkipped => 'Not run';
+
+  @override
+  String get teacherSubmissionGraded => 'Graded';
+
+  @override
+  String get teacherSubmissionRunning => 'Running testcases';
+
+  @override
+  String get teacherSubmissionNoTests => 'No testcase results yet.';
+
+  @override
+  String get teacherSubmissionCompile => 'Compile error';
+
+  @override
+  String get teacherSubmissionLateBy => 'late';
+
+  @override
+  String teacherLeaveMonthShort(String month) {
+    return 'M$month';
+  }
+
+  @override
+  String teacherClassMonthShort(String month) {
+    return 'M$month';
+  }
+
+  @override
+  String get teacherLessonAddContent => 'Add content';
+
+  @override
+  String get teacherCourseUnanswered => 'Unanswered';
+
+  @override
+  String get teacherCourseReviews => 'Reviews';
+
+  @override
+  String get teacherCourseReviewCount => 'Reviews';
+
+  @override
+  String get teacherCourseReviewEmpty => 'No reviews yet';
+
+  @override
+  String get teacherCourseMembersSearch => 'Find learner';
+
+  @override
+  String get teacherCourseLearning => 'Learning';
+
+  @override
+  String get teacherCourseCompleted => 'Completed';
+
+  @override
+  String get teacherCourseResults => 'Results & ranking';
+
+  @override
+  String get teacherCourseResultsEmpty => 'No submissions yet';
+
+  @override
+  String get teacherCourseResultsHint =>
+      'Ranking updates as submissions arrive, including during the contest.';
+
+  @override
+  String get teacherCourseAverage => 'Average';
+
+  @override
+  String get teacherCourseHighest => 'Highest';
+
+  @override
+  String get teacherCourseParticipants => 'Participants';
+
+  @override
+  String get teacherContestPhaseUpcoming => 'Upcoming';
+
+  @override
+  String get teacherContestPhaseActive => 'In progress';
+
+  @override
+  String get teacherContestPhaseEnded => 'Ended';
+
+  @override
+  String get teacherContestPhaseFinalized => 'Finalized';
+
+  @override
+  String get teacherCourseRatingFilter => 'Rating';
+
+  @override
+  String get teacherAccountTeaching => 'Teaching';
+
+  @override
+  String get teacherAccountProfessional => 'Teaching profile';
+
+  @override
+  String get teacherAccountPublicProfile => 'Public profile';
+
+  @override
+  String get teacherAccountPublicProfileSub => 'What students see';
+
+  @override
+  String get teacherAccountEarnings => 'Earnings';
+
+  @override
+  String get teacherProfessionalNeedsInfo => 'Needs more information';
+
+  @override
+  String get teacherApplicantStatusNotSent => 'Not submitted';
+
+  @override
+  String get teacherApplicantCertificateLabel => 'Certificates';
+
+  @override
+  String teacherApplicantYears(int n) {
+    return '$n years';
+  }
+
+  @override
+  String get teacherApplicantReasonTitle => 'Reason';
+
+  @override
+  String teacherEarningsMinShort(String amount) {
+    return 'Minimum withdrawal $amount';
+  }
+
+  @override
+  String get teacherEarningsTotalIn => 'total earned';
+
+  @override
+  String get teacherEarningsPaidOut => 'paid out';
+
+  @override
+  String teacherEarningsWithdrawRow(String amount) {
+    return 'Withdraw $amount';
+  }
+
+  @override
+  String teacherEarningsSentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String get teacherEarningsRecent => 'Recent transactions';
+
+  @override
+  String get teacherEarningsAll => 'All';
+
+  @override
+  String get teacherEarningsOpenRequest => 'Request in progress';
+
+  @override
+  String teacherWalletWithdrawTo(String bank) {
+    return 'Withdraw to $bank';
+  }
+
+  @override
+  String teacherWalletOrderOn(String order, String date) {
+    return 'Order $order · $date';
+  }
+
+  @override
+  String get teacherWalletHistoryTitle => 'History';
+
+  @override
+  String get teacherWalletTabTransactions => 'Transactions';
+
+  @override
+  String get teacherWalletTabWithdrawals => 'Withdrawals';
+
+  @override
+  String get teacherWalletIncomeKind => 'Course income';
+
+  @override
+  String get teacherWalletWithdrawalKind => 'Withdrawal';
+
+  @override
+  String get teacherWalletTransferIdLabel => 'Transfer ID';
+
+  @override
+  String get teacherWalletSentAt => 'Sent at';
+
+  @override
+  String get teacherWalletProcessedAt => 'Processed at';
+
+  @override
+  String get teacherWalletCourseLabel => 'Course';
+
+  @override
+  String get teacherWalletOrderLabel => 'Order';
+
+  @override
+  String get teacherWalletBuyerLabel => 'Buyer';
+
+  @override
+  String get teacherWalletReasonLabel => 'Rejection reason';
+
+  @override
+  String get teacherWalletTimeLabel => 'Time';
+
+  @override
+  String get teacherWalletCancelRequest => 'Cancel request';
+
+  @override
+  String get teacherWalletCancelled => 'Request cancelled';
+
+  @override
+  String get teacherWalletKeep => 'Keep';
+
+  @override
+  String teacherPublicYears(int n) {
+    return '$n years of experience';
+  }
+
+  @override
+  String get teacherPublicStudents => 'students';
+
+  @override
+  String get teacherPublicCourses => 'courses';
+
+  @override
+  String get teacherPublicReviews => 'reviews';
+
+  @override
+  String get teacherPublicAbout => 'About';
+
+  @override
+  String get teacherPublicCoursesTitle => 'Courses';
+
+  @override
+  String get teacherPublicReviewsTitle => 'Reviews';
+
+  @override
+  String get teacherPublicHidden =>
+      'Your profile is hidden: students only see your name and published courses.';
+
+  @override
+  String get teacherPublicEdit => 'Edit teaching profile';
+
+  @override
+  String teacherPublicCourseSub(String rating, int count) {
+    return '$rating ★ · $count students';
+  }
+
+  @override
+  String get teacherPublicFree => 'Free';
+
+  @override
+  String get teacherPublicNoCourses => 'No published courses yet';
+
+  @override
+  String get teacherPublicNoReviews => 'No reviews yet';
+
+  @override
+  String get teacherStatsTitle => 'Statistics';
+
+  @override
+  String get teacherStatsTabLive => 'Live sessions';
+
+  @override
+  String get teacherStatsTabQuiz => 'Quizzes';
+
+  @override
+  String get teacherStatsTabVideo => 'Video';
+
+  @override
+  String get teacherStatsPick => 'Choose';
+
+  @override
+  String get teacherStatsPickCourse => 'Choose a course';
+
+  @override
+  String get teacherStatsPickLesson => 'Choose a lesson';
+
+  @override
+  String get teacherStatsEmpty => 'No statistics yet';
+
+  @override
+  String get teacherStatsNoLive => 'No live sessions yet';
+
+  @override
+  String get teacherStatsNoQuiz => 'No quizzes yet';
+
+  @override
+  String get teacherStatsNoCourse => 'No courses yet';
+
+  @override
+  String get teacherStatsNoLesson => 'This course has no lessons';
+
+  @override
+  String get teacherStatsJoined => 'joined';
+
+  @override
+  String get teacherStatsPeak => 'at peak';
+
+  @override
+  String get teacherStatsAvgMinutes => 'min avg';
+
+  @override
+  String get teacherStatsMessages => 'messages';
+
+  @override
+  String get teacherStatsAttempts => 'attempts';
+
+  @override
+  String get teacherStatsAvgScore => 'avg score';
+
+  @override
+  String get teacherStatsPassed => 'passed';
+
+  @override
+  String get teacherStatsMostWrong => 'Most missed';
+
+  @override
+  String get teacherStatsAllQuestions => 'All questions';
+
+  @override
+  String teacherStatsQuestionN(int n) {
+    return 'Question $n';
+  }
+
+  @override
+  String teacherStatsWrongPct(String pct) {
+    return '$pct% wrong';
+  }
+
+  @override
+  String teacherStatsFirstTry(String pct) {
+    return '$pct% right first try';
+  }
+
+  @override
+  String get teacherStatsNoMistakes => 'No frequently missed questions';
+
+  @override
+  String get teacherStatsQuizTitle => 'Question statistics';
+
+  @override
+  String teacherStatsQuestionAttempts(int n) {
+    return '$n answers';
+  }
+
+  @override
+  String get teacherStatsRewindTitle => 'Most rewound';
+
+  @override
+  String get teacherStatsRewinds => 'rewinds';
+
+  @override
+  String get teacherStatsRewindTop => 'Rewound the most';
+
+  @override
+  String get teacherStatsRewindHint => 'Explain more';
+
+  @override
+  String get teacherLiveCameraOffNote => 'Camera is off';
+
+  @override
+  String get teacherLiveEmptyShort => 'No live sessions yet';
+
+  @override
+  String get teacherLiveEndShort => 'End';
+
+  @override
+  String get teacherLiveInRoom => 'in the room';
+
+  @override
+  String teacherLiveListTitle(String name) {
+    return 'Live · $name';
+  }
+
+  @override
+  String get teacherLiveMore => 'More actions';
+
+  @override
+  String get teacherLiveOnAir => 'On air';
+
+  @override
+  String teacherLiveRecActive(String time) {
+    return 'Recording · $time';
+  }
+
+  @override
+  String get teacherLiveRecActiveNoTime => 'Recording';
+
+  @override
+  String get teacherLiveRecAlreadyOn =>
+      'This session is already being recorded.';
+
+  @override
+  String get teacherLiveRecDate => 'Date';
+
+  @override
+  String get teacherLiveRecDuration => 'Duration';
+
+  @override
+  String get teacherLiveRecExternal => 'External link';
+
+  @override
+  String get teacherLiveRecFailed => 'Failed';
+
+  @override
+  String get teacherLiveRecJoined => 'Attended';
+
+  @override
+  String get teacherLiveRecNone => 'No recording for this session';
+
+  @override
+  String get teacherLiveRecOn => 'REC';
+
+  @override
+  String get teacherLiveRecOpenFailed => 'Couldn\'t open the recording link.';
+
+  @override
+  String teacherLiveRecPart(int n) {
+    return 'Part $n';
+  }
+
+  @override
+  String get teacherLiveRecProcessing => 'Processing';
+
+  @override
+  String get teacherLiveRecShort => 'Rec';
+
+  @override
+  String get teacherLiveRecStart => 'Start recording';
+
+  @override
+  String get teacherLiveRecStarted => 'Recording started';
+
+  @override
+  String get teacherLiveRecStop => 'Stop recording';
+
+  @override
+  String get teacherLiveRecStopped => 'Recording stopped';
+
+  @override
+  String get teacherLiveRecUnavailable =>
+      'Recording isn\'t available on this server yet.';
+
+  @override
+  String get teacherLiveReconnectingShort => 'Reconnecting';
+
+  @override
+  String get teacherLiveRecordingLink => 'Recording';
+
+  @override
+  String get teacherLiveSearchHint => 'Search';
+
+  @override
+  String get teacherLiveStartMessage =>
+      'Students in the class can join right away.';
+
+  @override
+  String get teacherLiveStartShort => 'Start';
+
+  @override
+  String get teacherLiveStartTitle => 'Start this live session?';
+
+  @override
+  String get teacherLiveStatsAvg => 'avg. watch';
+
+  @override
+  String get teacherLiveStatsMessages => 'messages';
+
+  @override
+  String get teacherLiveStatsPeak => 'peak viewers';
+
+  @override
+  String get teacherLiveStatsTitle => 'This session\'s stats';
+
+  @override
+  String get teacherLiveWatching => 'watching';
+
+  @override
+  String get teacherLiveYourCamera => 'Your camera';
+
+  @override
+  String get teacherMessagesSearch => 'Search conversations';
+
+  @override
+  String get teacherContactSearch => 'Student or parent name';
+
+  @override
+  String teacherContactParentOf(String name) {
+    return 'Parent · $name';
+  }
+
+  @override
+  String get teacherContactAllClasses => 'All classes';
+
+  @override
+  String get teacherContactBlocked => 'Blocked';
+
+  @override
+  String get teacherSettingsCourseReview => 'Course review results';
+
+  @override
+  String get teacherCourseQuizTime => 'Time';
+
+  @override
+  String get teacherCourseQuizPass => 'Passing score';
+
+  @override
+  String get teacherCourseQuizAttempts => 'Attempts';
+
+  @override
+  String get teacherCourseExerciseStatement => 'Statement';
+
+  @override
+  String get teacherCourseSettings => 'Settings';
+
+  @override
+  String get teacherAttNoPermission =>
+      'You can only view attendance for this session.';
+
+  @override
+  String teacherLeaveReviewNote(String note) {
+    return 'Reviewer note: $note';
+  }
+
+  @override
+  String get teacherReminderPickBefore => 'Remind before';
+
+  @override
+  String get teacherErrorPlatformFeeExpired =>
+      'Your platform fee has expired, so the account is temporarily locked. Please renew the platform fee on the web to continue.';
+
+  @override
+  String get teacherErrorClassArchived =>
+      'This class is archived and read-only. Reopen the class to make changes.';
+
+  @override
+  String get teacherErrorLiveStateConflict =>
+      'The live session has already started or ended. Reload to see its latest status.';
+
+  @override
+  String get teacherErrorValidation =>
+      'Some information is invalid. Please check and try again.';
+
+  @override
+  String teacherErrorValidationField(String field) {
+    return 'The field \"$field\" is invalid. Please check and try again.';
+  }
+
+  @override
+  String get teacherWalletOrderNotCompleted => 'Not completed';
+
+  @override
+  String get teacherWalletGrossPrice => 'Sale price (before platform fee)';
+
+  @override
+  String get teacherWalletGrossNote =>
+      'Amounts are sale prices before the platform fee; your balance is net of the fee.';
+
+  @override
+  String get teacherWalletCancelShort => 'Cancel';
+
+  @override
+  String get teacherCourseFieldDeliveryMode => 'Delivery mode';
+
+  @override
+  String get teacherCourseDeliveryModeHint =>
+      'Only class-based courses can have classes. Self-paced: students start right after buying.';
+
+  @override
+  String get teacherVideoStatusInitialized => 'Not started';
+
+  @override
+  String teacherVideoStatusUploading(String percent) {
+    return 'Paused at $percent%';
+  }
+
+  @override
+  String teacherExerciseTimeLimitRange(int min, int max) {
+    return 'Enter a whole number from $min to $max seconds';
+  }
+
+  @override
+  String teacherExerciseMemoryLimitRange(int min, int max) {
+    return 'Enter a whole number from $min to $max MB';
+  }
+
+  @override
+  String get teacherFinalExplain =>
+      'Calculate: takes each student\'s weighted average (10-point scale) of entered scores, then ranks and assigns letter grades. Students without any score are not included. Finalizing recalculates first.';
+
+  @override
+  String get teacherFinalNeedColumns =>
+      'The gradebook has no columns yet. Add columns and enter scores before calculating.';
+
+  @override
+  String get teacherGradeFinalizeNeedColumns =>
+      'Needs at least one grade column';
+
+  @override
+  String get teacherGradeGradedStudents => 'graded students';
+
+  @override
+  String get teacherGradePartialSave =>
+      'New scores were saved but some edits failed. The gradebook was reloaded and remaining drafts kept; save again.';
+
+  @override
+  String teacherSubmissionAttemptCount(int count) {
+    return '$count attempts';
+  }
+
+  @override
+  String teacherSubmissionBestScore(String score) {
+    return 'best $score';
+  }
+
+  @override
+  String get teacherAssignmentNotSubmitted => 'not submitted';
+
+  @override
+  String get teacherAssignmentNotSubmittedLabel => 'Not submitted';
+
+  @override
+  String teacherSubmissionPerStudent(int count) {
+    return 'One row per student, showing the latest attempt. $count students submitted.';
+  }
+
+  @override
+  String teacherSubmissionPerStudentOf(int submitted, int total) {
+    return 'One row per student, showing the latest attempt. $submitted/$total students submitted.';
+  }
+
+  @override
+  String get teacherVideoStatusAborted => 'Cancelled';
+
+  @override
+  String get teacherStudentDetailTitle => 'Student';
+
+  @override
+  String get teacherStudentGradeAverage => 'Gradebook average';
+
+  @override
+  String get teacherStudentJoinedClass => 'Joined class';
+
+  @override
+  String get studentReportAction => 'Report';
+
+  @override
+  String get studentReportTitleCourse => 'Report course';
+
+  @override
+  String get studentReportTitleReview => 'Report review';
+
+  @override
+  String get studentReportTitleDiscussion => 'Report post';
+
+  @override
+  String get studentReportTitleUser => 'Report user';
+
+  @override
+  String get studentReportSubtitle =>
+      'Moderators will review it. The reported person won\'t know it was you.';
+
+  @override
+  String get studentReportReasonSpam => 'Spam or advertising';
+
+  @override
+  String get studentReportReasonInappropriate => 'Inappropriate content';
+
+  @override
+  String get studentReportReasonCopyright => 'Copyright violation';
+
+  @override
+  String get studentReportReasonHarassment => 'Harassment or abuse';
+
+  @override
+  String get studentReportReasonOther => 'Other reason';
+
+  @override
+  String get studentReportDescriptionLabel => 'More details';
+
+  @override
+  String get studentReportDescriptionHint => 'Optional';
+
+  @override
+  String get studentReportSubmit => 'Send report';
+
+  @override
+  String get studentReportSent => 'Report sent';
+
+  @override
+  String get studentReportDuplicate =>
+      'You\'ve already reported this. Track it in Settings → My reports.';
+
+  @override
+  String get studentReportFailed => 'Couldn\'t send the report';
+
+  @override
+  String get studentMyReportsTitle => 'My reports';
+
+  @override
+  String get studentMyReportsEmpty => 'You haven\'t sent any reports';
+
+  @override
+  String get studentMyReportsLoadFailed => 'Couldn\'t load reports';
+
+  @override
+  String get studentReportTypeCourse => 'Course';
+
+  @override
+  String get studentReportTypeReview => 'Review';
+
+  @override
+  String get studentReportTypeDiscussion => 'Forum post';
+
+  @override
+  String get studentReportTypeUser => 'User';
+
+  @override
+  String get studentReportTypeUnknown => 'Content';
+
+  @override
+  String get studentReportStatusPending => 'Pending';
+
+  @override
+  String get studentReportStatusReviewing => 'In review';
+
+  @override
+  String get studentReportStatusResolved => 'Resolved';
+
+  @override
+  String get studentReportStatusDismissed => 'Dismissed';
+
+  @override
+  String get studentReportStatusUnknown => 'Unknown';
+
+  @override
+  String get studentReportDetailTitle => 'Report';
+
+  @override
+  String studentReportSentOn(String type, String date) {
+    return '$type · sent $date';
+  }
+
+  @override
+  String get studentReportReasonLabel => 'Reason';
+
+  @override
+  String get studentReportDescriptionShort => 'Description';
+
+  @override
+  String get studentReportAdminReply => 'Moderator response';
+
+  @override
+  String studentReportHandledOn(String date) {
+    return 'Handled on $date';
+  }
+
+  @override
+  String get studentEvalTitle => 'Session reviews';
+
+  @override
+  String get studentEvalEntryHint => 'AI feedback after each session';
+
+  @override
+  String get studentEvalAvgScore => 'Avg score';
+
+  @override
+  String get studentEvalCount => 'Sessions reviewed';
+
+  @override
+  String get studentEvalEmptyTitle => 'No reviews yet';
+
+  @override
+  String get studentEvalEmptyMessage =>
+      'Reviews appear after you finish a video or livestream session.';
+
+  @override
+  String get studentEvalSourceVideo => 'Video';
+
+  @override
+  String get studentEvalSourceLive => 'Livestream';
+
+  @override
+  String studentEvalMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get studentEvalBandExcellent => 'Excellent';
+
+  @override
+  String get studentEvalBandGood => 'Good';
+
+  @override
+  String get studentEvalBandAverage => 'Fair';
+
+  @override
+  String get studentEvalBandNeedsAttention => 'Needs effort';
+
+  @override
+  String get studentEvalDetailTitle => 'Session review';
+
+  @override
+  String get studentEvalOverall => 'Overall score';
+
+  @override
+  String get studentEvalComponents => 'Breakdown';
+
+  @override
+  String get studentEvalFocus => 'Focus';
+
+  @override
+  String get studentEvalEngagement => 'Engagement';
+
+  @override
+  String get studentEvalComprehension => 'Understanding';
+
+  @override
+  String get studentEvalDiscipline => 'Discipline';
+
+  @override
+  String get studentEvalNoScore => 'N/A';
+
+  @override
+  String get studentEvalFeedback => 'Feedback';
+
+  @override
+  String get studentEvalMetrics => 'Metrics';
+
+  @override
+  String get studentEvalActiveTime => 'Active time';
+
+  @override
+  String studentEvalMinutesOf(int active, int total) {
+    return '$active/$total min';
+  }
+
+  @override
+  String get studentEvalRewinds => 'Rewinds';
+
+  @override
+  String get studentEvalLateEarly => 'Late / left early';
+
+  @override
+  String studentEvalLateEarlyValue(int late, int early) {
+    return '$late min / $early min';
+  }
+
+  @override
+  String get studentEvalChatMessages => 'Chat messages';
+
+  @override
+  String get studentEvalNotFound => 'Review not found';
+
+  @override
+  String get studentStreakTitle => 'Learning streak';
+
+  @override
+  String get studentStreakOpen => 'Open learning streak';
+
+  @override
+  String get studentStreakDaysUnit => 'days';
+
+  @override
+  String studentStreakLongest(int days) {
+    return 'Current streak · longest $days days';
+  }
+
+  @override
+  String get studentStreakFreezes => 'Streak freezes';
+
+  @override
+  String get studentStreakPrice => 'Price per freeze';
+
+  @override
+  String get studentStreakBalance => 'Balance';
+
+  @override
+  String get studentStreakFreezeHint =>
+      'A freeze keeps your streak when you skip one day.';
+
+  @override
+  String studentStreakBuy(String price) {
+    return 'Buy 1 freeze · $price';
+  }
+
+  @override
+  String get studentStreakBought => 'Bought 1 streak freeze';
+
+  @override
+  String get studentStreakPurchasePending =>
+      'Your previous purchase is processing. Try again shortly.';
+
+  @override
+  String studentPayOrderLabel(String code) {
+    return 'Order $code';
+  }
+
+  @override
+  String studentPayCoinLabel(String coins) {
+    return 'Buy $coins coins';
+  }
+
+  @override
+  String get studentPayManualNote =>
+      'Use the exact transfer note so the system can match it.';
+
+  @override
+  String get studentPayBank => 'Bank';
+
+  @override
+  String get studentPayAccountName => 'Holder';
+
+  @override
+  String get studentPayMore => 'More options';
+
+  @override
+  String get studentPaySaveQr => 'Save QR code';
+
+  @override
+  String get studentPaySaveQrFailed => 'Couldn\'t save the QR code';
+
+  @override
+  String get studentPayCancelOrder => 'Cancel order';
+
+  @override
+  String studentPayCancelTitle(String code) {
+    return 'Cancel order $code?';
+  }
+
+  @override
+  String get studentPayCancelText =>
+      'If you already paid, don\'t cancel. Tap \"I\'ve transferred\" instead.';
+
+  @override
+  String get studentPayKeepOrder => 'Keep order';
+
+  @override
+  String get studentPayVerifying =>
+      'This order is being reconciled. Try again later.';
+
+  @override
+  String get studentPayNotForSale => 'This course is no longer for sale.';
+
+  @override
+  String get studentPayVoucherFirstOrder =>
+      'This voucher only works on your first order.';
+
+  @override
+  String get studentPayParentOrder =>
+      'Your parent created this order, so only they can cancel it.';
+
+  @override
+  String get studentPayResultSuccessTitle => 'Payment successful';
+
+  @override
+  String get studentPayResultUnlocked => 'Unlocked';
+
+  @override
+  String get studentPayResultStartLearning => 'Start learning';
+
+  @override
+  String get studentPayResultViewOrder => 'View order';
+
+  @override
+  String get studentPayResultProcessingTitle => 'Confirming payment';
+
+  @override
+  String get studentPayResultProcessingText =>
+      'This usually takes a few minutes. You\'ll be notified when it\'s done.';
+
+  @override
+  String get studentPayResultHome => 'Back to home';
+
+  @override
+  String get studentPayResultExpiredText =>
+      'If you already paid, don\'t pay again. Open the order to check.';
+
+  @override
+  String get studentPayResultLateText =>
+      'Your payment arrived late. Support will refund you.';
+
+  @override
+  String get studentPayResultNewCode => 'New code';
+
+  @override
+  String get studentPayResultCancelledTitle => 'Order cancelled';
+
+  @override
+  String get studentPayResultCancelledText =>
+      'You can order the course again any time.';
+
+  @override
+  String get studentPayResultFailedTitle => 'Payment not completed';
+
+  @override
+  String get studentPayResultFailedText =>
+      'If you already paid, contact support with the order code.';
+
+  @override
+  String studentPayResultCoinsText(String coins) {
+    return '$coins coins added to your wallet.';
+  }
+
+  @override
+  String get studentOrdersTitle => 'My orders';
+
+  @override
+  String get studentOrdersHint => 'Course orders and payment status';
+
+  @override
+  String get studentOrdersAll => 'All';
+
+  @override
+  String get studentOrdersAwaiting => 'Awaiting payment';
+
+  @override
+  String get studentOrdersCompleted => 'Completed';
+
+  @override
+  String get studentOrdersCancelled => 'Cancelled';
+
+  @override
+  String get studentOrdersRefunded => 'Refunded';
+
+  @override
+  String get studentOrderStatusExpired => 'Expired';
+
+  @override
+  String get studentOrderStatusFailed => 'Failed';
+
+  @override
+  String studentOrdersItemsMore(String first, String count) {
+    return '$first + $count more';
+  }
+
+  @override
+  String get studentOrdersEmptyTitle => 'No orders yet';
+
+  @override
+  String get studentOrdersEmptyText => 'Your course orders will show up here.';
+
+  @override
+  String get studentOrdersLoadFailed => 'Couldn\'t load orders';
+
+  @override
+  String get studentOrderDetailTitle => 'Order details';
+
+  @override
+  String get studentOrderCopyCode => 'Copy order code';
+
+  @override
+  String get studentOrderCodeLabel => 'Order code';
+
+  @override
+  String get studentOrderCourses => 'Courses';
+
+  @override
+  String get studentOrderPayment => 'Payment';
+
+  @override
+  String get studentOrderTimeline => 'Timeline';
+
+  @override
+  String get studentOrderSubtotal => 'Subtotal';
+
+  @override
+  String get studentOrderDiscount => 'Discount';
+
+  @override
+  String get studentOrderFee => 'Fee';
+
+  @override
+  String get studentOrderMethod => 'Method';
+
+  @override
+  String get studentOrderMethodQr => 'VietQR';
+
+  @override
+  String get studentOrderMethodBank => 'Bank transfer';
+
+  @override
+  String get studentOrderSelfStudy => 'Self-paced';
+
+  @override
+  String get studentOrderCreated => 'Order placed';
+
+  @override
+  String get studentOrderPaid => 'Payment received';
+
+  @override
+  String get studentOrderPayBy => 'Pay by';
+
+  @override
+  String get studentOrderCancelledEvent => 'Order cancelled';
+
+  @override
+  String get studentOrderContinuePay => 'Continue payment';
+
+  @override
+  String get studentOrderRefundNeeded =>
+      'Payment arrived late. Support will refund you.';
+
+  @override
+  String get studentOrderParentNote => 'Created by your parent';
+
+  @override
+  String get studentOrderNotFound => 'Order not found';
+
+  @override
+  String get studentOrderCancelDone => 'Order cancelled';
+
+  @override
+  String get studentCoinBuyTitle => 'Buy coins';
+
+  @override
+  String get studentCoinBuyHistory => 'Coin purchases';
+
+  @override
+  String get studentCoinBalanceLabel => 'Current balance';
+
+  @override
+  String get studentCoinPickPackage => 'Choose a package';
+
+  @override
+  String studentCoinBonus(String amount) {
+    return '+$amount bonus coins';
+  }
+
+  @override
+  String get studentCoinFeatured => 'Popular';
+
+  @override
+  String studentCoinDiscount(String percent) {
+    return '−$percent%';
+  }
+
+  @override
+  String get studentCoinPay => 'Pay';
+
+  @override
+  String get studentCoinPackagesFailed => 'Couldn\'t load coin packages';
+
+  @override
+  String get studentCoinPackagesEmpty => 'No coin packages yet';
+
+  @override
+  String get studentCoinPurchaseFailed => 'Couldn\'t start the purchase';
+
+  @override
+  String get studentCoinStatusCredited => 'Credited';
+
+  @override
+  String get studentCoinHistoryEmpty => 'No coin purchases yet';
+
+  @override
+  String get studentCoinHistoryFailed => 'Couldn\'t load coin purchases';
+
+  @override
+  String studentCoinHistoryTotal(String coins, String bonus) {
+    return '$coins + $bonus coins';
+  }
+
+  @override
+  String get studentCoinGiftTitle => 'Gift coins';
+
+  @override
+  String get studentCoinGiftReceiver => 'Recipient';
+
+  @override
+  String get studentCoinGiftPick => 'Choose recipient';
+
+  @override
+  String get studentCoinGiftChange => 'Change';
+
+  @override
+  String get studentCoinGiftFriend => 'friend';
+
+  @override
+  String get studentCoinGiftAmount => 'Coins';
+
+  @override
+  String studentCoinGiftRemaining(String balance, String left) {
+    return 'Balance $balance · $left left after gifting';
+  }
+
+  @override
+  String studentCoinGiftInsufficient(String balance) {
+    return 'Not enough coins, balance $balance';
+  }
+
+  @override
+  String get studentCoinGiftMessage => 'Message';
+
+  @override
+  String studentCoinGiftSubmit(String amount) {
+    return 'Gift $amount coins';
+  }
+
+  @override
+  String studentCoinGiftConfirmTitle(String amount, String name) {
+    return 'Gift $amount coins to $name?';
+  }
+
+  @override
+  String get studentCoinGiftConfirmText => 'Gifts can\'t be undone.';
+
+  @override
+  String get studentCoinGiftConfirm => 'Gift';
+
+  @override
+  String studentCoinGiftDoneTitle(String amount) {
+    return 'Gifted $amount coins';
+  }
+
+  @override
+  String studentCoinGiftDoneText(String name) {
+    return '$name has received the coins.';
+  }
+
+  @override
+  String get studentCoinGiftNewBalance => 'New balance';
+
+  @override
+  String get studentCoinGiftFailed => 'Couldn\'t send the gift';
+
+  @override
+  String get studentCoinGiftFriendsEmpty => 'No friends to gift yet';
+
+  @override
+  String get studentCoinGiftFriendsFailed => 'Couldn\'t load friends';
+
+  @override
+  String get accountDeleteRowSubtitle => 'Permanently disable this account';
+
+  @override
+  String get accountDeleteHeading => 'Delete account permanently';
+
+  @override
+  String get accountDeleteEffectsTitle => 'What happens';
+
+  @override
+  String get accountDeleteEffectDisabled =>
+      'The account is disabled and can no longer sign in.';
+
+  @override
+  String get accountDeleteEffectSignedOut =>
+      'You are signed out on every device.';
+
+  @override
+  String get accountDeleteEffectContent =>
+      'Purchased courses, coins and certificates can no longer be accessed.';
+
+  @override
+  String get accountDeleteEffectTeacherBalance =>
+      'Teachers must withdraw their whole wallet balance and wait for pending withdrawals first.';
+
+  @override
+  String get accountDeletePasswordLabel => 'Enter your password to confirm';
+
+  @override
+  String get accountDeleteOauthHint =>
+      'Signed up with Google or Facebook and have no password? Sign out and use “Forgot password” to set one first.';
+
+  @override
+  String get accountDeleteSubmit => 'Delete permanently';
+
+  @override
+  String get accountDeleteConfirmTitle => 'Delete account now?';
+
+  @override
+  String get accountDeleteConfirmBody =>
+      'You cannot restore this account yourself.';
+
+  @override
+  String get accountDeleteKeep => 'Keep account';
+
+  @override
+  String get accountDeleteConfirmAction => 'Delete';
+
+  @override
+  String get accountDeleteWrongPassword => 'Incorrect password';
+
+  @override
+  String get accountDeleteHasBalance =>
+      'Your wallet still has a balance or a pending withdrawal. Withdraw everything before deleting.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Could not delete the account. Please try again.';
+
+  @override
+  String get privacyRowSubtitle => 'Who sees your profile and leaderboard name';
+
+  @override
+  String get privacyProfileSection => 'Who can see your profile';
+
+  @override
+  String get privacyProfilePublic => 'Public';
+
+  @override
+  String get privacyProfilePublicHint => 'Everyone sees your full profile';
+
+  @override
+  String get privacyProfileFriends => 'Friends';
+
+  @override
+  String get privacyProfileFriendsHint =>
+      'Only friends see everything; others see name and photo';
+
+  @override
+  String get privacyProfilePrivate => 'Private';
+
+  @override
+  String get privacyProfilePrivateHint => 'Others only see your name and photo';
+
+  @override
+  String get privacyProfileHidden => 'Hidden';
+
+  @override
+  String get privacyProfileHiddenHint => 'Others cannot open your profile';
+
+  @override
+  String get privacyActivitySection => 'Activity status';
+
+  @override
+  String get privacyActivityEveryone => 'Everyone';
+
+  @override
+  String get privacyActivityFriends => 'Friends only';
+
+  @override
+  String get privacyActivityNone => 'No one';
+
+  @override
+  String get privacyLeaderboardSection => 'Name on leaderboards';
+
+  @override
+  String get privacyLeaderboardName => 'Full name';
+
+  @override
+  String get privacyLeaderboardUsername => 'Username';
+
+  @override
+  String get privacyLeaderboardAnonymous => 'Anonymous';
+
+  @override
+  String get privacyLeaderboardAnonymousHint => 'Shown as “Anonymous learner”';
+
+  @override
+  String get privacySaved => 'Saved';
+
+  @override
+  String get privacySaveFailed =>
+      'Could not save, your previous choice was restored';
+
+  @override
+  String get privacyLoadFailed => 'Could not load privacy settings';
+
+  @override
+  String lessonResumeFrom(String time) {
+    return 'Resume from $time';
+  }
+
+  @override
+  String lessonWatchedPercent(int percent) {
+    return 'Watched $percent%';
+  }
+
+  @override
+  String get quizNoTimeLimit => 'No time limit';
+
+  @override
+  String get quizAnswersHiddenTitle => 'Your teacher hid the answers';
+
+  @override
+  String get quizAnswersHiddenBody =>
+      'You can only see the score of this attempt.';
+
+  @override
+  String get quizReviewAnswered => 'Answered';
+
+  @override
+  String get quizReviewSkipped => 'Skipped';
+
+  @override
+  String get scheduleSessionCancelled => 'Cancelled';
+
+  @override
+  String get scheduleSessionExtra => 'Extra';
+
+  @override
+  String get sessionDetailTitle => 'Class session';
+
+  @override
+  String get sessionDetailClass => 'Class';
+
+  @override
+  String get sessionDetailTeacher => 'Teacher';
+
+  @override
+  String get sessionDetailRoom => 'Room';
+
+  @override
+  String get sessionDetailTopic => 'Topic';
+
+  @override
+  String get sessionDetailNotes => 'Notes';
+
+  @override
+  String get sessionDetailAttendance => 'Attendance';
+
+  @override
+  String get sessionDetailNotCheckedIn => 'Not checked in';
+
+  @override
+  String sessionDetailCheckedInAt(String time) {
+    return 'Checked in $time';
+  }
+
+  @override
+  String sessionDetailAttendedRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get sessionDetailCheckIn => 'Check in';
+
+  @override
+  String get sessionDetailCheckOut => 'Check out';
+
+  @override
+  String get sessionDetailOpenCourse => 'Open course';
+
+  @override
+  String get sessionDetailCheckFailed =>
+      'Could not record attendance. Please try again.';
+
+  @override
+  String get sessionDetailCheckClosed =>
+      'Attendance for this session is closed';
+
+  @override
+  String get sessionDetailCheckOtherDay =>
+      'You can only check in on the session day';
+
+  @override
+  String get accountPasswordShow => 'Show password';
+
+  @override
+  String get accountPasswordHide => 'Hide password';
+
+  @override
+  String get studentCartTitle => 'Cart';
+
+  @override
+  String studentCartTitleCount(int count) {
+    return 'Cart ($count)';
+  }
+
+  @override
+  String get studentCartClearTooltip => 'Clear cart';
+
+  @override
+  String get studentCartRemoveTooltip => 'Remove from cart';
+
+  @override
+  String get studentCartChangeClass => 'Change class';
+
+  @override
+  String get studentCartPickClass => 'Choose class';
+
+  @override
+  String get studentCartNoClass => 'No class chosen';
+
+  @override
+  String get studentCartSelfPaced => 'Self-paced';
+
+  @override
+  String studentCartTotalCount(int count) {
+    return 'Total · $count courses';
+  }
+
+  @override
+  String studentCartNeedClass(int count) {
+    return 'Choose a class for $count course(s)';
+  }
+
+  @override
+  String get studentCartCheckout => 'Checkout';
+
+  @override
+  String get studentCartClearTitle => 'Clear the cart?';
+
+  @override
+  String studentCartClearBody(int count) {
+    return '$count courses will be removed from the cart.';
+  }
+
+  @override
+  String get studentCartClearConfirm => 'Clear all';
+
+  @override
+  String get studentCartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get studentCartEmptyBody => 'Add courses to pay for them at once.';
+
+  @override
+  String get studentCartLoadError => 'Couldn\'t load the cart';
+
+  @override
+  String get studentCartRemoved => 'Removed from cart';
+
+  @override
+  String get studentCartActionFailed => 'Couldn\'t update the cart. Try again.';
+
+  @override
+  String get studentCartAdded => 'Added to cart';
+
+  @override
+  String get studentCartView => 'View cart';
+
+  @override
+  String get studentCartAlreadyEnrolled =>
+      'You\'re already enrolled in this course';
+
+  @override
+  String get studentCartParentBlocked => 'Parent accounts can\'t buy here';
+
+  @override
+  String get studentCartTooltip => 'Cart';
+
+  @override
+  String studentCartTooltipCount(int count) {
+    return 'Cart, $count courses';
+  }
+
+  @override
+  String get studentCourseAddToCart => 'Add to cart';
+
+  @override
+  String get studentCourseBuyNow => 'Buy now';
+
+  @override
+  String get studentCourseReport => 'Report';
+
+  @override
+  String get studentClassPickerTitle => 'Choose a class';
+
+  @override
+  String studentClassPickerSubtitle(String course, int count) {
+    return '$course · $count open classes';
+  }
+
+  @override
+  String studentClassPickerSeats(int count) {
+    return '$count seats left';
+  }
+
+  @override
+  String get studentClassPickerOpen => 'Open';
+
+  @override
+  String get studentClassPickerFull => 'Full';
+
+  @override
+  String get studentClassPickerJoined => 'Joined';
+
+  @override
+  String studentClassPickerFrom(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String get studentClassPickerContinue => 'Continue';
+
+  @override
+  String get studentClassPickerEmptyTitle => 'No open classes';
+
+  @override
+  String get studentClassPickerEmptyBody =>
+      'This course isn\'t taking sign-ups right now.';
+
+  @override
+  String get studentClassPickerLoadError => 'Couldn\'t load classes';
+
+  @override
+  String get studentClassFull => 'That class is full. Pick another one.';
+
+  @override
+  String get studentClassNotOpen =>
+      'That class is no longer open. Pick another one.';
+
+  @override
+  String get studentCheckoutTitle => 'Confirm order';
+
+  @override
+  String get studentCheckoutCourses => 'Courses';
+
+  @override
+  String get studentCheckoutEdit => 'Edit';
+
+  @override
+  String studentCheckoutClass(String name) {
+    return 'Class $name';
+  }
+
+  @override
+  String get studentCheckoutVoucherLabel => 'Discount code';
+
+  @override
+  String get studentCheckoutVoucherHint => 'Enter code';
+
+  @override
+  String get studentCheckoutVoucherApply => 'Apply';
+
+  @override
+  String get studentCheckoutVoucherRemove => 'Remove';
+
+  @override
+  String get studentCheckoutVoucherPick => 'Choose from your vouchers';
+
+  @override
+  String studentCheckoutVoucherApplied(String amount) {
+    return 'Applied: $amount off';
+  }
+
+  @override
+  String get studentCheckoutVoucherNotFound => 'This code doesn\'t exist';
+
+  @override
+  String get studentCheckoutVoucherExpired => 'This code has expired';
+
+  @override
+  String get studentCheckoutVoucherNotStarted => 'This code isn\'t active yet';
+
+  @override
+  String get studentCheckoutVoucherInactive => 'This code is turned off';
+
+  @override
+  String get studentCheckoutVoucherPoints =>
+      'Point vouchers can\'t be used for courses';
+
+  @override
+  String studentCheckoutVoucherMin(String amount) {
+    return 'Minimum order $amount';
+  }
+
+  @override
+  String get studentCheckoutVoucherUsedUp => 'This code has run out';
+
+  @override
+  String get studentCheckoutVoucherFirstOrder =>
+      'This code is only for your first order';
+
+  @override
+  String get studentCheckoutNote => 'Note';
+
+  @override
+  String get studentCheckoutNoteHint => 'Optional';
+
+  @override
+  String get studentCheckoutPayWith => 'Pay with';
+
+  @override
+  String get studentCheckoutQr => 'Scan VietQR';
+
+  @override
+  String get studentCheckoutQrSub => 'Open your bank app and scan';
+
+  @override
+  String get studentCheckoutBank => 'Manual bank transfer';
+
+  @override
+  String get studentCheckoutBankSub => 'Enter the account number and message';
+
+  @override
+  String get studentCheckoutSubtotal => 'Subtotal';
+
+  @override
+  String get studentCheckoutDiscount => 'Discount';
+
+  @override
+  String get studentCheckoutTotal => 'Total';
+
+  @override
+  String get studentCheckoutTotalShort => 'Total';
+
+  @override
+  String get studentCheckoutPlace => 'Place order';
+
+  @override
+  String get studentCheckoutPlacing => 'Creating order';
+
+  @override
+  String get studentCheckoutInProgress =>
+      'You already have an unpaid order for this course. Open it in My orders.';
+
+  @override
+  String get studentCheckoutVerifying =>
+      'A previous payment is still being checked. Try again later.';
+
+  @override
+  String get studentCheckoutNotForSale =>
+      'A course in this order is no longer for sale';
+
+  @override
+  String get studentCheckoutFailed => 'Couldn\'t create the order. Try again.';
+
+  @override
+  String get studentVoucherHubTitle => 'Vouchers';
+
+  @override
+  String get studentVoucherHubPublic => 'Public';
+
+  @override
+  String get studentVoucherHubSaved => 'Saved';
+
+  @override
+  String studentVoucherHubSavedCount(int count) {
+    return 'Saved ($count)';
+  }
+
+  @override
+  String get studentVoucherHubSave => 'Save';
+
+  @override
+  String get studentVoucherHubSavedChip => 'Saved';
+
+  @override
+  String get studentVoucherHubUnsaveTooltip => 'Remove from saved';
+
+  @override
+  String get studentVoucherHubUse => 'Use now';
+
+  @override
+  String studentVoucherHubMax(String amount) {
+    return 'max $amount';
+  }
+
+  @override
+  String get studentVoucherHubOff => 'off';
+
+  @override
+  String get studentVoucherHubPointsUnit => 'points';
+
+  @override
+  String get studentVoucherHubAnyOrder => 'Any order';
+
+  @override
+  String studentVoucherHubMinOrder(String amount) {
+    return 'Orders from $amount';
+  }
+
+  @override
+  String get studentVoucherHubFirstOrder => 'First order only';
+
+  @override
+  String studentVoucherHubLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String studentVoucherHubEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get studentVoucherHubRemoved => 'Voucher no longer exists';
+
+  @override
+  String get studentVoucherHubPublicEmpty => 'No public vouchers right now';
+
+  @override
+  String get studentVoucherHubSavedEmpty => 'No saved vouchers';
+
+  @override
+  String get studentVoucherHubSavedEmptyBody =>
+      'Save vouchers in the Public tab to use when buying.';
+
+  @override
+  String get studentVoucherHubLoadError => 'Couldn\'t load vouchers';
+
+  @override
+  String get studentVoucherHubSavedDone => 'Voucher saved';
+
+  @override
+  String get studentVoucherHubUnsavedDone => 'Voucher removed';
+
+  @override
+  String get studentVoucherHubNotRemovable =>
+      'This voucher was given to you, so it can\'t be removed.';
+
+  @override
+  String get studentVoucherHubActionFailed =>
+      'Couldn\'t update the voucher. Try again.';
+
+  @override
+  String get studentLessonTrial => 'Free preview';
+
+  @override
+  String get studentLessonLockNotEnrolled => 'Enroll to unlock';
+
+  @override
+  String get studentLessonLockPrevious =>
+      'Finish the previous lesson to unlock';
+
+  @override
+  String get studentLessonPreviewNote => 'Preview mode: progress isn\'t saved.';
+
+  @override
+  String get studentLessonPreviewEmpty => 'This lesson has no preview content.';
+
+  @override
+  String get studentCodeTabProblem => 'Problem';
+
+  @override
+  String get studentCodeTabCode => 'Code';
+
+  @override
+  String studentCodeAutoSaved(String time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String get studentCodeFontSize => 'Font size';
+
+  @override
+  String get studentCodeLanguage => 'Language';
+
+  @override
+  String get studentCodeRunSamples => 'Run';
+
+  @override
+  String get studentCodeRunning => 'Running';
+
+  @override
+  String get studentCodeSubmit => 'Submit';
+
+  @override
+  String get studentCodeCustomInput => 'Run with custom input';
+
+  @override
+  String get studentCodeCustomInputHint => 'Type input…';
+
+  @override
+  String get studentCodeRunCustom => 'Run';
+
+  @override
+  String studentCodeSampleSummary(int passed, int total) {
+    return 'Run · $passed/$total samples correct';
+  }
+
+  @override
+  String studentCodeSampleLabel(int n) {
+    return 'Sample $n';
+  }
+
+  @override
+  String get studentCodeTime => 'Time';
+
+  @override
+  String get studentCodeMemory => 'Memory';
+
+  @override
+  String get studentCodeInput => 'Input';
+
+  @override
+  String get studentCodeExpected => 'Expected';
+
+  @override
+  String get studentCodeActual => 'Actual';
+
+  @override
+  String get studentCodeOutput => 'Output';
+
+  @override
+  String get studentCodeOutputEmpty => '(no output)';
+
+  @override
+  String get studentCodeCompileError => 'Compilation error';
+
+  @override
+  String get studentCodeLeaveTitle => 'Leave without submitting?';
+
+  @override
+  String get studentCodeLeaveMessage =>
+      'Your code is saved on this device but not graded.';
+
+  @override
+  String get studentCodeLeaveStay => 'Stay';
+
+  @override
+  String get studentCodeLeaveExit => 'Leave';
+
+  @override
+  String studentCodeLimits(int time, int memory) {
+    return 'Limit $time s · $memory MB';
+  }
+
+  @override
+  String get studentCodeExamples => 'Examples';
+
+  @override
+  String studentCodeDueAt(String time) {
+    return 'Due $time';
+  }
+
+  @override
+  String get studentCodeStartWork => 'Solve';
+
+  @override
+  String get studentCodeNoLanguage =>
+      'This exercise has no auto-graded language.';
+
+  @override
+  String get studentCodeLoadFailed => 'Couldn\'t load the problem';
+
+  @override
+  String get studentCodeLastResult => 'View last submission';
+
+  @override
+  String get studentCodeErrJudgeBusy =>
+      'Your previous submission is still being graded. Try again shortly.';
+
+  @override
+  String get studentCodeErrJudgeUnavailable =>
+      'The judge is unavailable. Nothing was counted, try again later.';
+
+  @override
+  String get studentCodeErrDeadline => 'The deadline has passed.';
+
+  @override
+  String get studentCodeErrLateClosed =>
+      'The late submission window has closed.';
+
+  @override
+  String get studentCodeErrLanguage =>
+      'This language isn\'t allowed for this exercise.';
+
+  @override
+  String get studentCodeErrNoTests =>
+      'This exercise has no tests yet. Tell your teacher.';
+
+  @override
+  String get studentCodeErrInvalidCode => 'Code is empty or too long.';
+
+  @override
+  String get studentCodeErrArchived =>
+      'The class is archived. No more submissions.';
+
+  @override
+  String get studentCodeErrPartnerLocked =>
+      'This content is temporarily locked.';
+
+  @override
+  String get studentCodeErrLessonLocked => 'You can\'t do this exercise yet.';
+
+  @override
+  String get studentCodeErrNotFound => 'Exercise not found.';
+
+  @override
+  String get studentCodeErrContestEnded => 'Time is up for this contest.';
+
+  @override
+  String get studentCodeErrContestNotJoined =>
+      'You haven\'t joined this contest.';
+
+  @override
+  String get studentCodeErrContestNotActive =>
+      'The contest isn\'t open right now.';
+
+  @override
+  String get studentCodeErrRateLimited => 'Too fast. Wait a moment.';
+
+  @override
+  String get studentCodeErrNetwork =>
+      'No connection. Check your network and try again.';
+
+  @override
+  String get studentCodeErrSession => 'Your session has expired.';
+
+  @override
+  String get studentCodeErrUnknown => 'Something went wrong. Try again later.';
+
+  @override
+  String get studentCodeVerdictAccepted => 'Accepted';
+
+  @override
+  String get studentCodeVerdictWrongAnswer => 'Wrong Answer';
+
+  @override
+  String get studentCodeVerdictTimeLimit => 'Time Limit Exceeded';
+
+  @override
+  String get studentCodeVerdictMemoryLimit => 'Memory Limit Exceeded';
+
+  @override
+  String get studentCodeVerdictRuntimeError => 'Runtime Error';
+
+  @override
+  String get studentCodeVerdictCompilationError => 'Compilation Error';
+
+  @override
+  String get studentCodeVerdictPending => 'Judging';
+
+  @override
+  String get studentCodeVerdictJudgeUnavailable => 'Judge error';
+
+  @override
+  String get studentCodeVerdictNoTests => 'No tests';
+
+  @override
+  String get studentCodeVerdictUnknown => 'Unknown';
+
+  @override
+  String get studentCodeTestPassed => 'Passed';
+
+  @override
+  String get studentCodeTestFailed => 'Wrong';
+
+  @override
+  String get studentCodeTestTimeout => 'Too slow';
+
+  @override
+  String get studentCodeTestMemory => 'Out of memory';
+
+  @override
+  String get studentCodeTestRuntime => 'Crashed';
+
+  @override
+  String get studentCodeTestCompile => 'Not compiled';
+
+  @override
+  String get studentCodeTestNotRun => 'Not run';
+
+  @override
+  String get studentCodeResultTitle => 'Submission result';
+
+  @override
+  String studentCodeResultSubtitle(String language, String time) {
+    return '$language · submitted $time';
+  }
+
+  @override
+  String get studentCodeStatScore => 'Score';
+
+  @override
+  String get studentCodeStatPassed => 'Tests passed';
+
+  @override
+  String get studentCodeStatSlowest => 'Slowest';
+
+  @override
+  String studentCodeLatePenalty(int percent) {
+    return 'Late −$percent%';
+  }
+
+  @override
+  String get studentCodeTestcases => 'Test cases';
+
+  @override
+  String studentCodeTestTitle(int n) {
+    return 'Test $n';
+  }
+
+  @override
+  String get studentCodeTestHidden => 'Hidden test';
+
+  @override
+  String studentCodeMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get studentCodeCompileOutput => 'Compiler output';
+
+  @override
+  String get studentCodeCompileNote =>
+      'Not graded. Fix the error and submit again.';
+
+  @override
+  String get studentCodeJudging => 'Judging…';
+
+  @override
+  String get studentCodeJudgingHint => 'Usually done within 10 seconds.';
+
+  @override
+  String get studentCodeJudgingSlow =>
+      'No result yet. Check your submission history in a few minutes.';
+
+  @override
+  String get studentCodeJudgeUnavailableNote =>
+      'The judge failed. This submission wasn\'t counted, submit again later.';
+
+  @override
+  String get studentCodeEditCode => 'Edit code';
+
+  @override
+  String get studentCodeLessonPassed => 'Passed';
+
+  @override
+  String get studentCodeLessonNotPassed => 'Not passed yet';
+
+  @override
+  String get studentCodeHistoryTitle => 'Submission history';
+
+  @override
+  String get studentCodeHistoryBest => 'Best score';
+
+  @override
+  String get studentCodeHistoryCount => 'Submissions';
+
+  @override
+  String studentCodeHistoryTests(int passed, int total) {
+    return '$passed/$total tests';
+  }
+
+  @override
+  String studentCodeHistoryLate(int percent) {
+    return 'late −$percent%';
+  }
+
+  @override
+  String get studentCodeHistoryEmpty => 'No submissions yet';
+
+  @override
+  String studentCodeHistoryItemTitle(String time) {
+    return 'Submission $time';
+  }
+
+  @override
+  String get studentCodeViewResult => 'View result';
+
+  @override
+  String get studentCodeOpenInEditor => 'Open in editor';
+
+  @override
+  String get studentCodeCopy => 'Copy code';
+
+  @override
+  String get studentCodeCopied => 'Copied';
+
+  @override
+  String studentCodePoints(int score) {
+    return '$score pts';
+  }
+
+  @override
+  String get studentCodeRoomDuration => 'Duration';
+
+  @override
+  String get studentCodeRoomMinutes => 'min';
+
+  @override
+  String get studentCodeRoomProblems => 'Problems';
+
+  @override
+  String get studentCodeRoomMaxScore => 'Max score';
+
+  @override
+  String get studentCodeRoomRules => 'Rules';
+
+  @override
+  String get studentCodeRoomRule1 =>
+      'The clock starts when you tap Start and never pauses.';
+
+  @override
+  String get studentCodeRoomRule2 =>
+      'Submit as often as you like; your best score per problem counts.';
+
+  @override
+  String get studentCodeRoomRule3 =>
+      'When time is up the attempt ends automatically.';
+
+  @override
+  String get studentCodeRoomStart => 'Start';
+
+  @override
+  String get studentCodeRoomTimeLeft => 'Time left';
+
+  @override
+  String get studentCodeRoomScore => 'Current score';
+
+  @override
+  String get studentCodeRoomProblemList => 'Problems';
+
+  @override
+  String get studentCodeRoomSolved => 'Solved';
+
+  @override
+  String get studentCodeRoomNotSubmitted => 'Not submitted';
+
+  @override
+  String studentCodeRoomProblemMeta(
+    String difficulty,
+    int points,
+    int time,
+    int memory,
+  ) {
+    return '$difficulty · $points pts · $time s · $memory MB';
+  }
+
+  @override
+  String get studentCodeDifficultyEasy => 'Easy';
+
+  @override
+  String get studentCodeDifficultyMedium => 'Medium';
+
+  @override
+  String get studentCodeDifficultyHard => 'Hard';
+
+  @override
+  String get studentCodeRoomFinish => 'Finish contest';
+
+  @override
+  String get studentCodeRoomFinishTitle => 'Finish the contest?';
+
+  @override
+  String studentCodeRoomFinishMessage(String time, int count) {
+    return '$time left and $count problems not submitted. You can\'t submit after finishing.';
+  }
+
+  @override
+  String studentCodeRoomFinishMessageAll(String time) {
+    return '$time left. You can\'t submit after finishing.';
+  }
+
+  @override
+  String get studentCodeRoomContinue => 'Keep going';
+
+  @override
+  String get studentCodeRoomFinishConfirm => 'Finish';
+
+  @override
+  String get studentCodeRoomTimeUp => 'Time is up';
+
+  @override
+  String get studentCodeRoomFinished => 'You have finished this contest';
+
+  @override
+  String get studentCodeRoomEnter => 'Enter contest room';
+
+  @override
+  String get studentCodeAssignmentNotSubmitted => 'Not submitted yet';
+
+  @override
+  String studentCodeAssignmentSubmittedAt(String time) {
+    return 'Submitted at $time';
+  }
+
+  @override
+  String get studentCodeQuickKeys => 'Quick keys';
+
+  @override
+  String studentCodeInsertKey(String key) {
+    return 'Insert $key';
+  }
+
+  @override
+  String get studentCodeOutputCollapse => 'Collapse';
+
+  @override
+  String get studentCodeOutputExpand => 'Expand';
+
+  @override
+  String get studentCodeOutputClose => 'Close output';
+
+  @override
+  String get teacherArticleBold => 'Bold';
+
+  @override
+  String get teacherArticleItalic => 'Italic';
+
+  @override
+  String get teacherArticleHeading => 'Heading';
+
+  @override
+  String get teacherArticleBullets => 'Bulleted list';
+
+  @override
+  String get teacherArticleNumbers => 'Numbered list';
+
+  @override
+  String get teacherArticleLink => 'Link';
+
+  @override
+  String get teacherArticleImage => 'Image';
+
+  @override
+  String get teacherArticleCode => 'Code block';
+
+  @override
+  String get teacherArticleCompose => 'Write';
+
+  @override
+  String get teacherArticlePreview => 'Preview';
+
+  @override
+  String get teacherArticleHelper => 'Select text, then tap a format button';
+
+  @override
+  String get teacherArticleInsert => 'Insert';
+
+  @override
+  String get teacherArticleUrlInvalid => 'Enter an http(s) link';
+
+  @override
+  String get teacherArticleEmpty => 'No content yet.';
+
+  @override
+  String get teacherArticleImageFailed => 'Image can\'t be shown';
+
+  @override
+  String get teacherContentArticleHint => 'Text with images and code';
+
+  @override
+  String get teacherContentVideoHint => 'Upload a video or paste a link';
+
+  @override
+  String get teacherContentQuizHint => 'Multiple-choice questions';
+
+  @override
+  String get teacherContentExerciseHint => 'Coding or written task';
+
+  @override
+  String get teacherContentLivestreamHint => 'Live class';
+
+  @override
+  String get teacherAttachTitle => 'Materials';
+
+  @override
+  String teacherAttachTitleCount(int count) {
+    return 'Materials ($count)';
+  }
+
+  @override
+  String get teacherAttachEmpty => 'No materials yet.';
+
+  @override
+  String get teacherAttachUpload => 'Upload material';
+
+  @override
+  String get teacherAttachUploading => 'Uploading…';
+
+  @override
+  String get teacherAttachActions => 'Material actions';
+
+  @override
+  String get teacherAttachOpen => 'Open';
+
+  @override
+  String get teacherAttachOpenFailed => 'Couldn\'t open the file';
+
+  @override
+  String get teacherAttachPickFailed => 'Couldn\'t read the file';
+
+  @override
+  String get teacherAttachDismiss => 'Remove';
+
+  @override
+  String get teacherAttachDeleteTitle => 'Delete material?';
+
+  @override
+  String teacherAttachDeleteBody(String name) {
+    return '\"$name\" will be removed from the lesson.';
+  }
+
+  @override
+  String get teacherAttachTypeError =>
+      'Only PDF, docx, xlsx, pptx, zip, txt, png, jpg';
+
+  @override
+  String get teacherAttachSizeError => 'File is larger than 4 MB';
+
+  @override
+  String get teacherAttachNotOwner =>
+      'Only the course owner can change materials';
+
+  @override
+  String get teacherEvalTitle => 'AI review';
+
+  @override
+  String get teacherEvalIntro =>
+      'Scores each student\'s focus and engagement and alerts parents on risk.';
+
+  @override
+  String get teacherEvalRun => 'Review session';
+
+  @override
+  String get teacherEvalRunning => 'Reviewing students…';
+
+  @override
+  String get teacherEvalRunningHint => 'This can take a minute.';
+
+  @override
+  String get teacherEvalNone => 'No student stayed long enough to review.';
+
+  @override
+  String get teacherEvalStudents => 'Students';
+
+  @override
+  String teacherEvalSeeAll(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get teacherEvalAvg => 'avg score';
+
+  @override
+  String get teacherEvalHighRisk => 'high risk';
+
+  @override
+  String get teacherEvalNotified => 'parents alerted';
+
+  @override
+  String teacherEvalParentsNotified(int count) {
+    return '$count parent(s) alerted';
+  }
+
+  @override
+  String get teacherEvalRiskHigh => 'High risk';
+
+  @override
+  String get teacherEvalRiskMedium => 'Medium';
+
+  @override
+  String get teacherEvalRiskLow => 'Low';
+
+  @override
+  String teacherEvalScore(int score) {
+    return '$score pts';
+  }
+
+  @override
+  String get teacherEvalStrengths => 'Strengths';
+
+  @override
+  String get teacherEvalImprove => 'To improve';
+
+  @override
+  String get teacherEvalNotEnded => 'The session hasn\'t ended yet';
+
+  @override
+  String get teacherErrorRateLimited => 'Too many requests, try again shortly';
+
+  @override
+  String get teacherLiveRecSection => 'Recordings';
+
+  @override
+  String get teacherLiveRecAuto => 'Automatic';
+
+  @override
+  String get teacherLiveRecActions => 'Recording actions';
+
+  @override
+  String get teacherLiveRecImport => 'Save to storage';
+
+  @override
+  String get teacherLiveRecImporting => 'Importing';
+
+  @override
+  String get teacherLiveRecImportDone => 'In storage';
+
+  @override
+  String get teacherLiveRecImportFailed => 'Import failed';
+
+  @override
+  String get teacherLiveRecImportStarted => 'Importing in the background';
+
+  @override
+  String get teacherLiveRecImported => 'Already in storage';
+
+  @override
+  String get teacherLiveRecImportBusy => 'Too many imports running, try later';
+
+  @override
+  String get teacherLiveRecImportPendingError =>
+      'Can\'t delete while importing';
+
+  @override
+  String get teacherLiveRecLimit => 'Recording limit reached for this session';
+
+  @override
+  String get teacherLiveRecAddLink => 'Add external link';
+
+  @override
+  String get teacherLiveRecAddTitle => 'Add external recording';
+
+  @override
+  String get teacherLiveRecUrl => 'Video link';
+
+  @override
+  String get teacherLiveRecPartField => 'Part (optional)';
+
+  @override
+  String get teacherLiveRecPartError => 'Part must be 1–100';
+
+  @override
+  String get teacherLiveRecAddAction => 'Add';
+
+  @override
+  String get teacherLiveRecDeleteTitle => 'Delete recording?';
+
+  @override
+  String teacherLiveRecDeleteBody(String name) {
+    return '\"$name\" will be removed from this session.';
+  }
+
+  @override
+  String get teacherGradeLockedTitle => 'Grades finalized';
+
+  @override
+  String get teacherGradeLockedHint => 'Grades and columns can\'t be edited.';
+
+  @override
+  String teacherGradeLockedAt(String time) {
+    return '$time · can\'t be edited';
+  }
+
+  @override
+  String get teacherGradeLockedError =>
+      'Gradebook is finalized and can\'t be edited';
+
+  @override
+  String get teacherClassSubstitute => 'Substitute';
+
+  @override
+  String get teacherClassSubstituteSection => 'Substitute teaching';
+
+  @override
+  String teacherClassOpensAt(String time) {
+    return 'Opens at $time';
+  }
+
+  @override
+  String get teacherWalletTabPending => 'Pending';
+
+  @override
+  String teacherWalletTabPendingCount(int count) {
+    return 'Pending ($count)';
+  }
+
+  @override
+  String get teacherWalletNoPending => 'No pending orders';
+
+  @override
+  String get teacherWalletNoPendingMessage => 'Orders not yet paid show here.';
+
+  @override
+  String get teacherWalletPendingNote => 'Not yet added to your balance.';
+
+  @override
+  String get teacherWalletStatusProcessing => 'Verifying';
+
+  @override
+  String get teacherWalletDirIn => 'Income';
+
+  @override
+  String teacherWalletFeeLine(String amount) {
+    return 'fee $amount';
+  }
+
+  @override
+  String teacherWalletFeeBackLine(String amount) {
+    return 'fee returned $amount';
+  }
+
+  @override
+  String studentPayOrderCourses(String count) {
+    return '$count courses';
+  }
+
+  @override
+  String get parentBuyTitle => 'Buy courses for child';
+
+  @override
+  String get parentBuyForChildCta => 'Buy for child';
+
+  @override
+  String parentBuyFor(String name) {
+    return 'Buying for $name';
+  }
+
+  @override
+  String get parentBuyPickChild => 'Choose a child';
+
+  @override
+  String get parentBuyChange => 'Change';
+
+  @override
+  String parentBuySelectedCourses(int count, int max) {
+    return 'Selected courses ($count/$max)';
+  }
+
+  @override
+  String get parentBuyNoCourse => 'No course selected yet.';
+
+  @override
+  String get parentBuyAddCourse => 'Add course';
+
+  @override
+  String get parentBuyAlreadyAdded => 'Already added';
+
+  @override
+  String get parentBuySearchHint => 'Search course name';
+
+  @override
+  String get parentBuySearchIdle => 'Type to search courses';
+
+  @override
+  String get parentBuySearchEmpty => 'No matching course';
+
+  @override
+  String get parentBuyRemoveCourse => 'Remove course';
+
+  @override
+  String get parentBuySelfPaced => 'Self-paced';
+
+  @override
+  String get parentBuyClassMissing => 'Class not chosen';
+
+  @override
+  String get parentBuyPickClass => 'Choose class';
+
+  @override
+  String get parentBuyChangeClass => 'Change class';
+
+  @override
+  String get parentBuyPickClassTitle => 'Choose a class';
+
+  @override
+  String get parentBuyPickClassConfirm => 'Choose';
+
+  @override
+  String get parentBuyClose => 'Close';
+
+  @override
+  String get parentBuyNoOpenClass => 'No open class';
+
+  @override
+  String get parentBuyNoOpenClassHint =>
+      'This course is not taking enrolments right now.';
+
+  @override
+  String parentBuyClassFrom(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String get parentBuyClassFull => 'Full';
+
+  @override
+  String parentBuyClassSeats(int count) {
+    return '$count seats left';
+  }
+
+  @override
+  String get parentBuyCouponLabel => 'Discount code';
+
+  @override
+  String get parentBuyCouponPlaceholder => 'Enter code';
+
+  @override
+  String get parentBuyCouponApply => 'Apply';
+
+  @override
+  String parentBuyCouponApplied(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get parentBuyCouponHint =>
+      'Checked against your child\'s account when ordering';
+
+  @override
+  String get parentBuyCouponRemove => 'Remove';
+
+  @override
+  String get parentBuyDiscountAtCheckout => 'Applied when ordering';
+
+  @override
+  String get parentBuyNoteLabel => 'Note';
+
+  @override
+  String get parentBuyNoteHint => 'Optional';
+
+  @override
+  String parentBuyMissingClass(int count) {
+    return 'Choose a class for $count course(s)';
+  }
+
+  @override
+  String parentBuyTotalCourses(int count) {
+    return 'Total of $count course(s)';
+  }
+
+  @override
+  String get parentBuyCreateOrder => 'Create order';
+
+  @override
+  String get parentBuyEnrolledFree => 'Your child has been enrolled.';
+
+  @override
+  String get parentBuyCancelOrder => 'Cancel order';
+
+  @override
+  String get parentBuyCancelOrderTitle => 'Cancel this order?';
+
+  @override
+  String parentBuyCancelOrderContent(String orderNumber) {
+    return 'Order $orderNumber will be cancelled. You can buy again later.';
+  }
+
+  @override
+  String get parentBuyOrderCancelled => 'Order cancelled.';
+
+  @override
+  String parentBuyOrderedByParent(String date) {
+    return 'Ordered by parent · $date';
+  }
+
+  @override
+  String get parentBuyErrorNoPermission =>
+      'Your child has not allowed you to pay. Ask them to turn on \"Payment\" for parents.';
+
+  @override
+  String get parentBuyErrorEnrolled => 'Your child already takes this course.';
+
+  @override
+  String get parentBuyErrorOrderOpen =>
+      'Your child already has an unpaid order for this course. Pay it in the Tuition tab.';
+
+  @override
+  String get parentBuyErrorClassRequired =>
+      'This course is class-based. Choose a class for your child.';
+
+  @override
+  String get parentBuyErrorClassFull =>
+      'The chosen class just filled up. Choose another class.';
+
+  @override
+  String get parentBuyErrorClassNotOpen =>
+      'The chosen class is no longer open. Choose another class.';
+
+  @override
+  String get parentBuyErrorScheduleConflict =>
+      'This class clashes with your child\'s schedule. Choose another class.';
+
+  @override
+  String get parentBuyErrorCoupon =>
+      'The code is invalid or your child cannot use it.';
+
+  @override
+  String get parentBuyErrorCouponUsed => 'Your child has used up this code.';
+
+  @override
+  String get parentBuyErrorCouponFirstOrder =>
+      'This code is only for your child\'s first order.';
+
+  @override
+  String get parentBuyErrorNotForSale =>
+      'A course in the order is no longer for sale.';
+
+  @override
+  String get parentBuyErrorInProgress =>
+      'The previous order is still being created. Please wait a moment.';
+
+  @override
+  String get parentBuyErrorVerifying =>
+      'A payment is being verified with the bank. Please check again in a few minutes.';
+
+  @override
+  String get parentBuyErrorNotPurchaser =>
+      'You can only cancel orders you bought for your child.';
+
+  @override
+  String get parentBuyErrorNotCancellable =>
+      'This order can no longer be cancelled.';
+
+  @override
+  String get parentBuyErrorValidation => 'Choose 1 to 10 valid courses.';
+
+  @override
+  String get parentBuyErrorGeneric =>
+      'Could not complete the order. Please try again.';
+
+  @override
+  String get parentChildrenRequestsTitle => 'Requests';
+
+  @override
+  String parentLinkPendingSentOn(String date) {
+    return 'Sent $date · waiting for your child';
+  }
+
+  @override
+  String parentLinkRejectedOn(String date) {
+    return 'Declined $date';
+  }
+
+  @override
+  String parentLinkCancelledOn(String date) {
+    return 'Cancelled $date';
+  }
+
+  @override
+  String get parentLinkStatusRejected => 'Declined';
+
+  @override
+  String get parentLinkStatusCancelled => 'Cancelled';
+
+  @override
+  String get parentLinkResend => 'Resend';
+
+  @override
+  String get parentLearnSessionEvalsHint => 'AI review after each lesson';
+
+  @override
+  String get parentLearnLiveHint => 'Live, upcoming and past';
+
+  @override
+  String get parentEvalListTitle => 'Session reviews';
+
+  @override
+  String get parentEvalDetailTitle => 'Session review';
+
+  @override
+  String parentEvalTotal(int count) {
+    return '$count sessions reviewed';
+  }
+
+  @override
+  String get parentEvalAverage => 'Avg score';
+
+  @override
+  String get parentEvalNeedsAttention => 'High risk';
+
+  @override
+  String get parentEvalUnread => 'Not viewed';
+
+  @override
+  String get parentEvalRecent => 'Recent';
+
+  @override
+  String get parentEvalEmpty =>
+      'No reviews yet. A review appears after your child finishes a video or live session.';
+
+  @override
+  String get parentEvalLoadMore => 'Load more';
+
+  @override
+  String get parentEvalUntitled => 'Session';
+
+  @override
+  String get parentEvalSourceVideo => 'Video';
+
+  @override
+  String get parentEvalSourceLive => 'Livestream';
+
+  @override
+  String get parentEvalRiskHigh => 'High risk';
+
+  @override
+  String get parentEvalRiskMedium => 'Medium';
+
+  @override
+  String get parentEvalRiskLow => 'Low';
+
+  @override
+  String get parentEvalRiskShortHigh => 'High';
+
+  @override
+  String get parentEvalRiskShortMedium => 'Medium';
+
+  @override
+  String get parentEvalOverall => 'Overall';
+
+  @override
+  String get parentEvalRisk => 'Risk';
+
+  @override
+  String get parentEvalMinutes => 'Active min';
+
+  @override
+  String get parentEvalComponents => 'Breakdown';
+
+  @override
+  String get parentEvalFocus => 'Focus';
+
+  @override
+  String get parentEvalEngagement => 'Engagement';
+
+  @override
+  String get parentEvalComprehension => 'Understanding';
+
+  @override
+  String get parentEvalDiscipline => 'Discipline';
+
+  @override
+  String get parentEvalHidden => 'Hidden';
+
+  @override
+  String get parentEvalComment => 'Comments';
+
+  @override
+  String get parentEvalParentActions => 'Suggestions for you';
+
+  @override
+  String get parentEvalMetrics => 'Metrics';
+
+  @override
+  String get parentEvalLateEarly => 'Late / left early';
+
+  @override
+  String parentEvalLateEarlyValue(int late, int early) {
+    return '$late / $early min';
+  }
+
+  @override
+  String get parentEvalChatMessages => 'Chat messages';
+
+  @override
+  String get parentEvalRewinds => 'Rewinds';
+
+  @override
+  String get parentEvalPauses => 'Pauses';
+
+  @override
+  String get parentEvalTabSwitches => 'Tab switches';
+
+  @override
+  String get parentEvalNoteLabel => 'Message to your child';
+
+  @override
+  String get parentEvalNotePlaceholder => 'Encourage or remind your child';
+
+  @override
+  String get parentEvalNoteHint => 'Your child is notified when you save';
+
+  @override
+  String get parentEvalNoteSaving => 'Saving…';
+
+  @override
+  String parentEvalNoteSavedAt(String time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String parentEvalNoteTooLong(int max) {
+    return 'Message is at most $max characters.';
+  }
+
+  @override
+  String get parentEvalRegenerate => 'Regenerate review';
+
+  @override
+  String get parentEvalRegenerateLimitedButton => 'Try again later';
+
+  @override
+  String get parentEvalRegenerateLimited =>
+      'This review was just regenerated. Please wait a few minutes.';
+
+  @override
+  String get parentEvalRegenerated => 'Review regenerated.';
+
+  @override
+  String get parentEvalNotFound => 'This review was not found.';
+
+  @override
+  String get parentLiveTitle => 'Live sessions';
+
+  @override
+  String get parentLiveEmpty => 'Your child has no live sessions yet.';
+
+  @override
+  String parentLiveSummarySubtitle(int count) {
+    return '$count recent sessions';
+  }
+
+  @override
+  String get parentLiveStatusLive => 'Live now';
+
+  @override
+  String get parentLiveStatusUpcoming => 'Upcoming';
+
+  @override
+  String get parentLiveStatusDone => 'Attended';
+
+  @override
+  String get parentLiveStatusEnded => 'Ended';
+
+  @override
+  String get parentLiveStatusCancelled => 'Cancelled';
+
+  @override
+  String get parentLiveViewEval => 'View';
+
+  @override
+  String get parentLiveSectionNow => 'Now';
+
+  @override
+  String get parentLiveSectionUpcoming => 'Upcoming';
+
+  @override
+  String get parentLiveSectionEnded => 'Ended';
+
+  @override
+  String get parentLiveHasEvaluation => 'Reviewed';
+
+  @override
+  String get parentLiveHasRecording => 'Recording';
+
+  @override
+  String get parentLiveUntitled => 'Live session';
+
+  @override
+  String get studentPortfolioEmptyTitle => 'No portfolio yet';
+
+  @override
+  String get studentPortfolioEmptyMessage =>
+      'Build one from your courses and coding work.';
+
+  @override
+  String get studentPortfolioCreate => 'Create portfolio';
+
+  @override
+  String get studentPortfolioEdit => 'Edit portfolio';
+
+  @override
+  String get studentPortfolioLoadFailed => 'Couldn\'t load portfolio';
+
+  @override
+  String get studentPortfolioSectionSummary => 'About';
+
+  @override
+  String get studentPortfolioSectionContact => 'Contact';
+
+  @override
+  String get studentPortfolioSectionProjects => 'Projects';
+
+  @override
+  String get studentPortfolioSectionSkills => 'Skills';
+
+  @override
+  String get studentPortfolioSectionExperience => 'Experience';
+
+  @override
+  String get studentPortfolioSectionCourses => 'Courses';
+
+  @override
+  String get studentPortfolioSectionCertificates => 'Certificates';
+
+  @override
+  String studentPortfolioUpdatedAt(String date) {
+    return 'Updated $date';
+  }
+
+  @override
+  String get studentPortfolioTabInfo => 'Info';
+
+  @override
+  String get studentPortfolioFieldHeadline => 'Headline';
+
+  @override
+  String get studentPortfolioFieldSummary => 'About you';
+
+  @override
+  String get studentPortfolioFieldFullName => 'Full name';
+
+  @override
+  String get studentPortfolioFieldEmail => 'Contact email';
+
+  @override
+  String get studentPortfolioFieldLinks => 'Links (one per line)';
+
+  @override
+  String get studentPortfolioFieldRequired => 'Required';
+
+  @override
+  String studentPortfolioFieldTooLong(String max) {
+    return 'At most $max characters';
+  }
+
+  @override
+  String get studentPortfolioOptional => 'Optional';
+
+  @override
+  String get studentPortfolioAddProject => 'Add project';
+
+  @override
+  String get studentPortfolioEditProject => 'Edit project';
+
+  @override
+  String get studentPortfolioProjectTitle => 'Project name';
+
+  @override
+  String get studentPortfolioProjectRole => 'Role';
+
+  @override
+  String get studentPortfolioProjectTech => 'Tech stack (comma separated)';
+
+  @override
+  String get studentPortfolioProjectHighlights => 'Highlights (one per line)';
+
+  @override
+  String get studentPortfolioAddSkill => 'Add skill';
+
+  @override
+  String get studentPortfolioSkillHint => 'e.g. SQL';
+
+  @override
+  String get studentPortfolioAdd => 'Add';
+
+  @override
+  String get studentPortfolioSkillsDefaultGroup => 'Skills';
+
+  @override
+  String get studentPortfolioAddExperience => 'Add experience';
+
+  @override
+  String get studentPortfolioEditExperience => 'Edit experience';
+
+  @override
+  String get studentPortfolioExperienceTitle => 'Title';
+
+  @override
+  String get studentPortfolioExperienceDetail => 'Details';
+
+  @override
+  String get studentPortfolioEmptyProjects => 'No projects yet';
+
+  @override
+  String get studentPortfolioEmptySkills => 'No skills yet';
+
+  @override
+  String get studentPortfolioEmptyExperience => 'No experience yet';
+
+  @override
+  String studentPortfolioLimitReached(String max) {
+    return 'Limit of $max reached';
+  }
+
+  @override
+  String get studentPortfolioItemEdit => 'Edit';
+
+  @override
+  String get studentPortfolioItemDelete => 'Delete';
+
+  @override
+  String get studentPortfolioSaved => 'Portfolio saved';
+
+  @override
+  String get studentPortfolioSaveFailed => 'Couldn\'t save portfolio';
+
+  @override
+  String get studentPortfolioFixErrors =>
+      'Fill in headline, about and full name';
+
+  @override
+  String get studentPortfolioDiscardTitle => 'Discard changes?';
+
+  @override
+  String get studentPortfolioDiscardMessage => 'Unsaved changes will be lost.';
+
+  @override
+  String get studentPortfolioDiscard => 'Discard';
+
+  @override
+  String get studentPortfolioKeepEditing => 'Keep editing';
+
+  @override
+  String get studentPortfolioAssistantTitle => 'Portfolio assistant';
+
+  @override
+  String get studentPortfolioAssistantOpen => 'AI assistant';
+
+  @override
+  String get studentPortfolioAssistantIntroTitle =>
+      'Portfolio writing assistant';
+
+  @override
+  String get studentPortfolioAssistantIntroText =>
+      'Ask for help with your intro, projects and skills.';
+
+  @override
+  String get studentPortfolioAssistantPromptIntro => 'Write my intro';
+
+  @override
+  String get studentPortfolioAssistantPromptProjects => 'Describe my projects';
+
+  @override
+  String get studentPortfolioAssistantPromptSkills => 'Suggest skills';
+
+  @override
+  String get studentPortfolioAssistantInputHint => 'Ask the assistant…';
+
+  @override
+  String get studentPortfolioAssistantSend => 'Send';
+
+  @override
+  String get studentPortfolioAssistantApply => 'Apply to draft';
+
+  @override
+  String get studentPortfolioAssistantSuggestion => 'Suggested portfolio';
+
+  @override
+  String studentPortfolioAssistantQuota(String remaining, String limit) {
+    return '$remaining/$limit requests left';
+  }
+
+  @override
+  String studentPortfolioAssistantResetAt(String time) {
+    return 'Resets at $time';
+  }
+
+  @override
+  String get studentPortfolioAssistantLimited => 'Out of requests';
+
+  @override
+  String studentPortfolioAssistantLimitedUntil(String time) {
+    return 'Available again at $time';
+  }
+
+  @override
+  String get studentPortfolioAssistantUnavailable =>
+      'AI assistant is unavailable right now';
+
+  @override
+  String get studentPortfolioAssistantFailed => 'Couldn\'t send, try again';
+
+  @override
+  String studentCodeErrRateLimitedWait(int seconds) {
+    return 'Run limit reached. Try again in $seconds s.';
+  }
+
+  @override
+  String get studentCodeReplaceTitle => 'Replace current code?';
+
+  @override
+  String get studentCodeReplaceMessage =>
+      'The code in the editor will be replaced by this submission.';
+
+  @override
+  String get studentCodeReplaceConfirm => 'Replace';
+
+  @override
+  String studentCodeLanguageUnavailable(String language) {
+    return 'This exercise no longer allows $language.';
+  }
+
+  @override
+  String studentPayRecheckIn(String time) {
+    return 'Check again in $time';
+  }
+
+  @override
+  String get studentCoinGiftUncertain =>
+      'Not sure the gift went through. Check your balance before sending again.';
 }

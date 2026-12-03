@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class DeviceItem extends StatelessWidget {
   const DeviceItem({super.key, required this.device});
@@ -15,22 +16,20 @@ class DeviceItem extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Padding(
-      padding: AppSpacing.paddingLg,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: device.isCurrent
-                  ? cs.primaryContainer
-                  : cs.surfaceContainerHighest,
-              borderRadius: AppRadius.borderMd,
-            ),
-            child: Icon(
-              _getDeviceIcon(device.os ?? ''),
-              color: device.isCurrent ? cs.primary : cs.onSurfaceVariant,
-            ),
+          AppIconBadge(
+            _getDeviceIcon(device.os ?? ''),
+            color: device.isCurrent
+                ? cs.onPrimaryContainer
+                : cs.onSurfaceVariant,
+            background: device.isCurrent
+                ? cs.primaryContainer
+                : cs.surfaceContainerHighest,
           ),
           AppSpacing.hGap12,
           Expanded(
@@ -43,10 +42,7 @@ class DeviceItem extends StatelessWidget {
                       child: Text(
                         device.deviceName ??
                             AppLocalizations.of(context)!.unknownDevice,
-                        style: tt.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface,
-                        ),
+                        style: tt.titleSmall,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -55,15 +51,18 @@ class DeviceItem extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.sm,
-                          vertical: 3,
+                          vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: cs.primary,
-                          borderRadius: AppRadius.borderSm,
+                          color: cs.primaryContainer,
+                          borderRadius: AppRadius.borderFull,
                         ),
                         child: Text(
                           AppLocalizations.of(context)!.thisDevice,
-                          style: tt.labelSmall?.copyWith(color: Colors.white),
+                          style: tt.labelSmall?.copyWith(
+                            color: cs.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],

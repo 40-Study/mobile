@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/features/student/presentation/ai/open_ai_assistant.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/repository/note_repository.dart';
@@ -15,8 +18,10 @@ import 'package:study/features/student/presentation/learning/lesson_detail/widge
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
 import 'package:study/features/student/presentation/learning/widgets/lesson_video_player.dart';
 import 'package:study/features/student/presentation/learning/widgets/open_lesson_certificate.dart';
+import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class LessonDetailScreen extends StatefulWidget {
   const LessonDetailScreen({
@@ -29,9 +34,13 @@ class LessonDetailScreen extends StatefulWidget {
     this.courseId,
     this.enrollmentId,
     this.returnCertificateRequest = false,
+    this.previousTitle,
   });
 
   final String? courseId;
+
+  /// Tên bài trước để hiện ở thanh đáy; null thì dùng nhãn chung.
+  final String? previousTitle;
   final String? enrollmentId;
   final bool returnCertificateRequest;
   final int currentIndex;
@@ -285,9 +294,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
         },
         builder: (context, state) {
           return switch (state) {
-            LessonInitial() || LessonInProgress() => const Center(
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            LessonInitial() || LessonInProgress() => _buildLoading(context),
             LessonFailure(:final failure) => _buildError(
               context,
               learningFailureMessage(context, failure),
@@ -314,37 +321,69 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     );
   }
 
-  Widget _buildError(BuildContext context, String message) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
+  Widget _buildLoading(BuildContext context) {
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xs),
               child: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back_rounded),
+                icon: const Icon(Icons.close_rounded),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               ),
             ),
-            const Spacer(),
-            Icon(Icons.error_outline_rounded, size: 48, color: cs.error),
-            AppSpacing.vGap16,
-            Text(
-              message,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          const AspectRatio(
+            aspectRatio: 16 / 9,
+            child: AppSkeleton(height: double.infinity, radius: 0),
+          ),
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppSkeleton(width: 220, height: 20),
+                AppSpacing.vGap12,
+                AppSkeleton(),
+                AppSpacing.vGap8,
+                AppSkeleton(width: 180),
+              ],
             ),
-            AppSpacing.vGap24,
-            FilledButton(
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildError(BuildContext context, String message) {
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: IconButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(AppLocalizations.of(context)!.goBack),
+              icon: const Icon(Icons.close_rounded),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             ),
-            const Spacer(),
-          ],
-        ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: AppStateView(
+                icon: Icons.cloud_off_rounded,
+                title: message,
+                isError: true,
+                actionLabel: AppLocalizations.of(context)!.goBack,
+                onAction: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -393,6 +432,25 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
     );
   }
 
+  // Tab bo tròn: icon + chữ trên một hàng, vùng chạm cao 40+
+  Widget _pillTab(IconData icon, String label, {Key? key}) {
+    return Tab(
+      key: key,
+      height: 40,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: 6),
+            Text(label),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildContent(BuildContext context, LessonSuccess state) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
@@ -400,16 +458,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
 
     return Column(
       children: [
-        // AppBar
+        // Thanh trên màn tập trung: ✕ · tên bài · lưu khoá
         SafeArea(
           bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: SizedBox(
+            height: kToolbarHeight,
             child: Row(
               children: [
+                const SizedBox(width: AppSpacing.xs),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
+                  icon: const Icon(Icons.close_rounded),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 ),
                 Expanded(
                   child: Text(
@@ -418,16 +478,27 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
                       state.lesson.title,
                     ),
                     style: tt.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: cs.slate900,
+                      fontWeight: FontWeight.w800,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
                   ),
+                ),
+                // Hỏi AI kèm ngữ cảnh bài đang học
+                IconButton(
+                  key: const Key('lesson_ask_ai'),
+                  onPressed: () => openAiAssistant(
+                    context,
+                    lessonId: state.lesson.id,
+                    lessonTitle: state.lesson.title,
+                    lessonContext: state.lesson.description,
+                  ),
+                  icon: const Icon(Icons.auto_awesome_rounded),
+                  tooltip: AppLocalizations.of(context)!.studentAiTitle,
                 ),
                 // Ghi chú/Hỏi đáp đã có tab riêng nên không cần menu more
                 ?bookmark,
+                const SizedBox(width: AppSpacing.xs),
               ],
             ),
           ),
@@ -440,6 +511,18 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
           ),
           child: LessonVideoPlayer(
             videoUrl: state.videoUrl,
+            resumeFromSeconds: state.lesson.progress?.lastPositionSeconds,
+            // Best effort: lỗi lưu vị trí không chặn rời màn
+            onExit: (position, duration) {
+              if (!diContainer.isRegistered<StudentRepository>()) return;
+              unawaited(
+                diContainer<StudentRepository>().saveLessonPosition(
+                  state.lesson.id,
+                  positionSeconds: position,
+                  durationSeconds: duration > 0 ? duration : null,
+                ),
+              );
+            },
             // Cập nhật mốc cho ghi chú (ValueNotifier, không rebuild màn)
             onPositionChanged: (seconds) => _videoPosition.value = seconds,
             onProgressThreshold: (ranges, duration) {
@@ -456,47 +539,52 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
           ),
         ),
 
-        // Tabs
-        Container(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: cs.outlineVariant.withValues(alpha: 0.3),
-              ),
-            ),
-          ),
+        // Tabs dạng nút bo tròn, cuộn ngang khi hẹp
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           child: TabBar(
             controller: _tabController,
-            labelColor: cs.primary,
-            unselectedLabelColor: cs.slate500,
-            indicatorColor: cs.primary,
-            indicatorWeight: 3,
-            labelStyle: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-            unselectedLabelStyle: tt.labelMedium,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            dividerColor: Colors.transparent,
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicator: BoxDecoration(
+              color: cs.primary,
+              borderRadius: BorderRadius.circular(AppRadius.full),
+            ),
+            splashBorderRadius: BorderRadius.circular(AppRadius.full),
+            labelColor: cs.onPrimary,
+            unselectedLabelColor: cs.onSurfaceVariant,
+            labelStyle: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+            unselectedLabelStyle: tt.labelLarge,
             tabs: [
-              Tab(
-                icon: const Icon(Icons.menu_book_outlined, size: 20),
-                text: AppLocalizations.of(context)!.studentLessonTabContent,
+              _pillTab(
+                Icons.play_circle_outline_rounded,
+                AppLocalizations.of(context)!.studentLessonTabContent,
               ),
-              Tab(
-                icon: const Icon(Icons.description_outlined, size: 20),
-                text: AppLocalizations.of(context)!.studentLessonTabDocuments,
+              _pillTab(
+                Icons.description_outlined,
+                AppLocalizations.of(context)!.studentLessonTabDocuments,
               ),
-              Tab(
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                text: AppLocalizations.of(context)!.studentLessonTabExercises,
+              _pillTab(
+                Icons.edit_outlined,
+                AppLocalizations.of(context)!.studentLessonTabExercises,
+                key: const Key('lesson_tab_exercises'),
               ),
-              Tab(
-                icon: const Icon(Icons.sticky_note_2_outlined, size: 20),
-                text: AppLocalizations.of(context)!.studentLessonTabNotes,
+              _pillTab(
+                Icons.sticky_note_2_outlined,
+                AppLocalizations.of(context)!.studentLessonTabNotes,
               ),
-              Tab(
-                icon: const Icon(Icons.forum_outlined, size: 20),
-                text: AppLocalizations.of(context)!.studentDiscussionLessonTab,
+              _pillTab(
+                Icons.forum_outlined,
+                AppLocalizations.of(context)!.studentDiscussionLessonTab,
               ),
             ],
           ),
         ),
+        Divider(height: 1, color: cs.outlineVariant),
 
         // Tab views
         Expanded(
@@ -523,6 +611,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen>
         LessonBottomBar(
           currentIndex: widget.currentIndex,
           totalLessons: widget.totalLessons,
+          previousTitle: widget.previousTitle,
           onPrevious: () => widget.onNavigate?.call(-1),
           onNext: () => _onNextPressed(
             context,

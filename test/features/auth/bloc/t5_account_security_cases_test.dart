@@ -59,11 +59,37 @@ void main() {
         final cubit = AccountCubit(authRepository: auth);
         addTearDown(cubit.close);
         await cubit.loadAccount();
-        await cubit.updateAvatar('/qa/avatar.png');
+        await cubit.updateAccount(avatarPath: '/qa/avatar.png');
         expect((cubit.state as AccountFailure).user, user);
         verifyNever(() => auth.updateMe(avatarUrl: any(named: 'avatarUrl')));
       },
     );
+    test('should upload avatar and save it with profile fields', () async {
+      when(auth.getMe).thenAnswer((_) async => user);
+      when(
+        () => auth.uploadFile('/qa/avatar.png'),
+      ).thenAnswer((_) async => 'https://cdn/avatar.png');
+      when(
+        () => auth.updateMe(
+          fullName: 'Tên mới',
+          avatarUrl: 'https://cdn/avatar.png',
+        ),
+      ).thenAnswer((_) async => user.copyWith(fullName: 'Tên mới'));
+      final cubit = AccountCubit(authRepository: auth);
+      addTearDown(cubit.close);
+      await cubit.loadAccount();
+      await cubit.updateAccount(
+        fullName: 'Tên mới',
+        avatarPath: '/qa/avatar.png',
+      );
+      expect(cubit.state, isA<AccountUpdateSuccess>());
+      verify(
+        () => auth.updateMe(
+          fullName: 'Tên mới',
+          avatarUrl: 'https://cdn/avatar.png',
+        ),
+      ).called(1);
+    });
     test(
       'should block duplicate account writes while the first is pending',
       () async {

@@ -222,7 +222,9 @@ void main() {
       course(courseJson(_cid, price: '599000', isEnrolled: false));
       await pump(tester);
       expect(find.byKey(const Key('course_enroll_button')), findsNothing);
-      expect(find.text(vi.studentCoursePaidSubtitle), findsOneWidget);
+      // Mua trên app: không còn ghi chú "mua trên web"
+      expect(find.text(vi.studentCoursePaidSubtitle), findsNothing);
+      expect(find.text('599.000đ'), findsOneWidget);
     });
 
     testWidgets('should treat archived course as not for sale', (tester) async {
@@ -491,8 +493,9 @@ void main() {
     testWidgets('should render English access texts', (tester) async {
       course(courseJson(_cid, price: 100000, isEnrolled: false));
       await pump(tester, locale: const Locale('en'));
-      expect(find.text(en.studentCoursePaidSubtitle), findsOneWidget);
-      expect(find.text(vi.studentCoursePaidSubtitle), findsNothing);
+      expect(find.text(en.studentCoursePaidSubtitle), findsNothing);
+      expect(find.text(en.studentCourseNotForSaleHeadline), findsNothing);
+      expect(find.text('100.000đ'), findsOneWidget);
     });
 
     testWidgets(

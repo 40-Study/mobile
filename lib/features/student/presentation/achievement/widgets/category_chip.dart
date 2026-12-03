@@ -30,14 +30,9 @@ class CategoryChip extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected
-              ? cs.primary.withValues(alpha: 0.1)
-              : cs.surfaceContainerHighest,
+          color: isSelected ? cs.primary : cs.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(AppRadius.full),
-          border: Border.all(
-            color: isSelected ? cs.primary : Colors.transparent,
-            width: 1.5,
-          ),
+          border: Border.all(color: Colors.transparent, width: 1.5),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -45,13 +40,13 @@ class CategoryChip extends StatelessWidget {
             Icon(
               icon,
               size: 16,
-              color: isSelected ? cs.primary : cs.onSurfaceVariant,
+              color: isSelected ? cs.onPrimary : cs.onSurfaceVariant,
             ),
             AppSpacing.hGap8,
             Text(
               label,
               style: tt.labelMedium?.copyWith(
-                color: isSelected ? cs.primary : cs.onSurface,
+                color: isSelected ? cs.onPrimary : cs.onSurface,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
@@ -59,7 +54,7 @@ class CategoryChip extends StatelessWidget {
             Text(
               '$count',
               style: tt.labelSmall?.copyWith(
-                color: isSelected ? cs.primary : cs.onSurfaceVariant,
+                color: isSelected ? cs.onPrimary : cs.onSurfaceVariant,
               ),
             ),
           ],

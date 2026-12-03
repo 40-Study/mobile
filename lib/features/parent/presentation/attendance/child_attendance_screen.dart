@@ -2,81 +2,163 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/attendance/child_attendance_cubit.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
+import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Mở màn điểm danh của con.
+/// Mở màn chuyên cần của [childId] (đổi thanh chọn con sang con này).
 Future<void> openChildAttendance(
   BuildContext context,
   String childId, {
   String? childName,
 }) => Navigator.of(context).push<void>(
-  MaterialPageRoute<void>(
-    builder: (_) =>
-        ChildAttendanceScreen(childId: childId, childName: childName),
+  parentScopedRoute<void>(
+    context,
+    (_) => ChildAttendanceScreen(childId: childId),
   ),
 );
 
+/// Chuyên cần của con: số liệu inline + dải ô theo lớp (mỗi ô một buổi).
 class ChildAttendanceScreen extends StatelessWidget {
   const ChildAttendanceScreen({
     super.key,
-    required this.childId,
+    this.childId,
     this.childName,
     this.repository,
+    this.absenceRepository,
   });
 
-  final String childId;
+  /// null = con đang chọn ở [ParentChildBar].
+  final String? childId;
+
+  /// Giữ cho chỗ gọi cũ; tên con hiện ở thanh chọn con.
   final String? childName;
 
   /// Inject cho test; mặc định lấy từ DI.
   final ChildAttendanceRepository? repository;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ChildAttendanceCubit(
-        repository ?? diContainer<ChildAttendanceRepository>(),
-        childId: childId,
-      )..load(),
-      child: _ChildAttendanceView(childName: childName),
-    );
-  }
-}
-
-class _ChildAttendanceView extends StatelessWidget {
-  const _ChildAttendanceView({this.childName});
-
-  final String? childName;
+  final ChildAbsenceRepository? absenceRepository;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final name = childName;
+    final absenceRepo =
+        absenceRepository ??
+        (diContainer.isRegistered<ChildAbsenceRepository>()
+            ? diContainer<ChildAbsenceRepository>()
+            : null);
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          name == null || name.isEmpty
-              ? l10n.parentP2AttendanceTitle
-              : '${l10n.parentP2AttendanceTitle} · $name',
-          overflow: TextOverflow.ellipsis,
+        title: Text(l10n.parentDrawerAttendance),
+        bottom: const ParentChildBar(),
+      ),
+      body: ParentSingleChildBuilder(
+        childId: childId,
+        builder: (context, id) => BlocProvider(
+          // Đổi con → tạo cubit mới, tải lại
+          key: ValueKey(id),
+          create: (_) => ChildAttendanceCubit(
+            repository ?? diContainer<ChildAttendanceRepository>(),
+            childId: id,
+            absenceRepository: absenceRepo,
+          )..load(),
+          child: _AttendanceView(childId: id, absenceRepository: absenceRepo),
         ),
       ),
-      body: BlocBuilder<ChildAttendanceCubit, ChildAttendanceState>(
-        builder: (context, state) {
-          final cubit = context.read<ChildAttendanceCubit>();
-          return RefreshIndicator(
-            onRefresh: cubit.load,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              children: _children(context, state, cubit, l10n),
-            ),
-          );
-        },
+    );
+  }
+}
+
+class _AttendanceView extends StatefulWidget {
+  const _AttendanceView({required this.childId, this.absenceRepository});
+
+  final String childId;
+  final ChildAbsenceRepository? absenceRepository;
+
+  @override
+  State<_AttendanceView> createState() => _AttendanceViewState();
+}
+
+class _AttendanceViewState extends State<_AttendanceView> {
+  String? _selectedId;
+  // Chặn bấm 2 lần push 2 màn
+  bool _opening = false;
+
+  Future<void> _guard(Future<void> Function() action) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await action();
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _openForm() => _guard(
+    () => openChildAbsenceForm(
+      context,
+      childId: widget.childId,
+      repository: widget.absenceRepository,
+    ),
+  );
+
+  // Xin phép bổ sung: điền sẵn buổi theo lớp + ngày của ô vắng
+  Future<void> _openFormFor(ChildAttendanceRecord record) => _guard(
+    () => openChildAbsenceForm(
+      context,
+      childId: widget.childId,
+      repository: widget.absenceRepository,
+      initialClassId: record.classId,
+      initialDate: record.date,
+    ),
+  );
+
+  Future<void> _openRequests() => _guard(
+    () => Navigator.of(context).push<void>(
+      parentScopedRoute<void>(
+        context,
+        (_) => ChildAbsenceScreen(
+          childId: widget.childId,
+          repository: widget.absenceRepository,
+        ),
       ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: BlocBuilder<ChildAttendanceCubit, ChildAttendanceState>(
+            builder: (context, state) {
+              final cubit = context.read<ChildAttendanceCubit>();
+              return RefreshIndicator(
+                onRefresh: cubit.load,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  children: _children(context, state, cubit),
+                ),
+              );
+            },
+          ),
+        ),
+        if (widget.absenceRepository != null)
+          ChildRecordsFooter(
+            child: ChildAbsenceCreateButton(onPressed: _openForm),
+          ),
+      ],
     );
   }
 
@@ -84,8 +166,8 @@ class _ChildAttendanceView extends StatelessWidget {
     BuildContext context,
     ChildAttendanceState state,
     ChildAttendanceCubit cubit,
-    AppLocalizations l10n,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     if (state.isLoading && state.records.isEmpty) {
       return const [
         Padding(
@@ -105,21 +187,33 @@ class _ChildAttendanceView extends StatelessWidget {
         ),
       ];
     }
-    final stats = state.stats;
+    final groups = _groupByClass(state.records);
+    final count = state.requestCount;
     return [
-      if (failure != null && !state.failedOnLoadMore)
+      if (failure != null && !state.failedOnLoadMore) ...[
+        AppSpacing.vGap8,
         ChildRecordsStaleBanner(onRetry: cubit.load),
-      if (stats != null) ...[_StatsCard(stats: stats), AppSpacing.vGap16],
+      ],
+      _Summary(childId: widget.childId, stats: state.stats),
       if (state.records.isEmpty)
         ChildRecordsEmpty(
           message: l10n.parentP2AttendanceEmpty,
           icon: Icons.event_available_outlined,
         )
-      else
-        for (final record in state.records) ...[
-          _RecordTile(record: record),
-          AppSpacing.vGap8,
-        ],
+      else ...[
+        const _Legend(),
+        for (final group in groups)
+          _ClassStrip(
+            name: group.name ?? l10n.parentP2UnknownClass,
+            records: group.records,
+            selectedId: _selectedId,
+            onSelect: (id) =>
+                setState(() => _selectedId = _selectedId == id ? null : id),
+            onRequestLate: widget.absenceRepository == null
+                ? null
+                : _openFormFor,
+          ),
+      ],
       if (failure != null && state.failedOnLoadMore)
         ChildRecordsError(
           message: childRecordsFailureText(l10n, failure),
@@ -137,12 +231,25 @@ class _ChildAttendanceView extends StatelessWidget {
                 : Text(l10n.parentP2LoadMore),
           ),
         ),
-      if (state.total > 0 && state.records.isNotEmpty)
-        Center(
-          child: Text(
-            l10n.parentP2ShowingCount(state.records.length, state.total),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+      if (widget.absenceRepository != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 18),
+          child: Center(
+            child: TextButton(
+              key: const Key('attendance_sent_requests'),
+              onPressed: _openRequests,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 44),
+                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: Text(
+                count == null
+                    ? l10n.parentAttendanceSentRequestsPlain
+                    : l10n.parentAttendanceSentRequests(count),
+              ),
             ),
           ),
         ),
@@ -150,131 +257,298 @@ class _ChildAttendanceView extends StatelessWidget {
   }
 }
 
-class _StatsCard extends StatelessWidget {
-  const _StatsCard({required this.stats});
+typedef _ClassGroup = ({String? name, List<ChildAttendanceRecord> records});
 
-  final ChildAttendanceStats stats;
+// Nhóm theo lớp, giữ thứ tự xuất hiện; trong lớp xếp buổi cũ → mới
+List<_ClassGroup> _groupByClass(List<ChildAttendanceRecord> records) {
+  final map = <String, List<ChildAttendanceRecord>>{};
+  final names = <String, String?>{};
+  for (final r in records) {
+    final key = r.classId ?? r.className ?? '';
+    map.putIfAbsent(key, () => []).add(r);
+    names[key] ??= r.className;
+  }
+  int byDate(ChildAttendanceRecord a, ChildAttendanceRecord b) {
+    final c = (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0));
+    return c != 0 ? c : a.sessionNumber.compareTo(b.sessionNumber);
+  }
+
+  return [
+    for (final e in map.entries)
+      (name: names[e.key], records: [...e.value]..sort(byDate)),
+  ];
+}
+
+// Vắng chưa phép + muộn = cam; đỏ chỉ cho quá hạn/lỗi
+ChildRecordsTone _tone(ChildAttendanceStatus status) => switch (status) {
+  ChildAttendanceStatus.present => ChildRecordsTone.success,
+  ChildAttendanceStatus.excused => ChildRecordsTone.info,
+  ChildAttendanceStatus.late => ChildRecordsTone.warning,
+  ChildAttendanceStatus.absent => ChildRecordsTone.warning,
+  ChildAttendanceStatus.unknown => ChildRecordsTone.neutral,
+};
+
+String _statusLabel(AppLocalizations l10n, ChildAttendanceRecord r) =>
+    switch (r.status) {
+      ChildAttendanceStatus.present => l10n.parentP2AttendancePresent,
+      ChildAttendanceStatus.excused => l10n.parentP2AttendanceExcused,
+      ChildAttendanceStatus.late =>
+        r.lateMinutes > 0
+            ? l10n.parentP2AttendanceLateMinutes(r.lateMinutes)
+            : l10n.parentP2AttendanceLate,
+      ChildAttendanceStatus.absent => l10n.parentP2AttendanceAbsent,
+      ChildAttendanceStatus.unknown => l10n.parentP2AttendanceUnknown,
+    };
+
+// Có mặt + trễ, khớp cách backend tính attendance_rate
+bool _attended(ChildAttendanceRecord r) =>
+    r.status == ChildAttendanceStatus.present ||
+    r.status == ChildAttendanceStatus.late;
+
+/// Biểu tượng trạng thái (✓ / P / ⏱ / ✕) 14dp, màu theo tông: không chỉ
+/// dựa vào màu (người mù màu).
+class _StatusGlyph extends StatelessWidget {
+  const _StatusGlyph({required this.status});
+
+  final ChildAttendanceStatus status;
+
+  static const double size = 14;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = childRecordsToneColor(context, _tone(status));
+    final icon = switch (status) {
+      ChildAttendanceStatus.present => Icons.check_rounded,
+      ChildAttendanceStatus.late => Icons.schedule_rounded,
+      ChildAttendanceStatus.absent => Icons.close_rounded,
+      ChildAttendanceStatus.unknown => Icons.remove_rounded,
+      ChildAttendanceStatus.excused => null,
+    };
+    if (icon != null) {
+      return Icon(icon, size: size + 1, color: color, weight: 900);
+    }
+    return Text(
+      'P',
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontSize: size,
+        fontWeight: FontWeight.w900,
+        height: 1.1,
+        color: color,
+      ),
+    );
+  }
+}
+
+/// Khối tóm tắt (v7): tên con + "x/n buổi có mặt"; 3 số Chuyên cần % ·
+/// Số buổi · Vắng chưa phép (cam khi > 0). Chưa có số → "—".
+class _Summary extends StatelessWidget {
+  const _Summary({required this.childId, required this.stats});
+
+  final String childId;
+  final ChildAttendanceStats? stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final s = stats;
+    final hasData = s != null && s.totalSessions > 0;
+    final name = context
+        .read<ParentChildScopeCubit?>()
+        ?.state
+        .childById(childId)
+        ?.name
+        .trim();
+    return ParentSummaryBlock(
+      title: name == null || name.isEmpty ? l10n.parentDrawerAttendance : name,
+      subtitle: hasData
+          ? l10n.parentAttendanceSummarySub(
+              s.presentCount + s.lateCount,
+              s.totalSessions,
+            )
+          : l10n.parentP2NoData,
+      stats: [
+        ParentSummaryStat(
+          value: hasData ? '${s.attendanceRate.round()}%' : null,
+          label: l10n.parentDrawerAttendance,
+        ),
+        ParentSummaryStat(
+          value: hasData ? '${s.totalSessions}' : null,
+          label: l10n.parentAttendanceStatSessions,
+        ),
+        ParentSummaryStat(
+          value: hasData ? '${s.absentCount}' : null,
+          label: l10n.parentScheduleStatUnexcused,
+          tone: hasData && s.absentCount > 0
+              ? ParentTone.warning
+              : ParentTone.neutral,
+        ),
+      ],
+    );
+  }
+}
+
+/// Chú thích (leg) dùng cùng biểu tượng với ô.
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final items = [
+      (l10n.parentP2AttendancePresent, ChildAttendanceStatus.present),
+      (l10n.parentP2AttendanceExcused, ChildAttendanceStatus.excused),
+      (l10n.parentP2AttendanceLate, ChildAttendanceStatus.late),
+      (l10n.parentP2AttendanceAbsent, ChildAttendanceStatus.absent),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        kParentSectionHPadding,
+        10,
+        kParentSectionHPadding,
+        0,
+      ),
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 4,
+        children: [
+          for (final (label, status) in items)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _StatusGlyph(status: status),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: tt.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Một lớp (cls4): tên + x/n buổi, lưới 6 cột; chạm ô hiện chi tiết dưới.
+class _ClassStrip extends StatelessWidget {
+  const _ClassStrip({
+    required this.name,
+    required this.records,
+    required this.selectedId,
+    required this.onSelect,
+    required this.onRequestLate,
+  });
+
+  final String name;
+  final List<ChildAttendanceRecord> records;
+  final String? selectedId;
+  final ValueChanged<String> onSelect;
+  final ValueChanged<ChildAttendanceRecord>? onRequestLate;
+
+  static const int _columns = 6;
+  static const double _gap = 6;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final hasData = stats.totalSessions > 0;
-    return ChildRecordsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.parentP2AttendanceRate,
-            style: tt.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: cs.onSurfaceVariant,
+    final ok = records.where(_attended).length;
+    final selected = records.where((r) => r.id == selectedId).firstOrNull;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: kParentSectionHPadding,
+          vertical: 14,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    style: tt.bodyMedium?.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // Chữ lớn x2 → co lại thay vì tràn
+                Flexible(
+                  child: Text(
+                    '$ok/${records.length} ${l10n.parentAttendanceSessionsUnit}',
+                    textAlign: TextAlign.end,
+                    style: tt.titleMedium?.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          AppSpacing.vGap8,
-          Text(
-            hasData ? '${stats.attendanceRate.round()}%' : l10n.parentP2NoData,
-            style: (hasData ? tt.headlineMedium : tt.titleMedium)?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: hasData ? cs.primary : cs.onSurfaceVariant,
+            const SizedBox(height: 8),
+            LayoutBuilder(
+              builder: (context, box) {
+                final cell = (box.maxWidth - _gap * (_columns - 1)) / _columns;
+                return Wrap(
+                  spacing: _gap,
+                  runSpacing: _gap,
+                  children: [
+                    for (final r in records)
+                      SizedBox(
+                        width: cell,
+                        child: _Cell(
+                          record: r,
+                          selected: r.id == selectedId,
+                          onTap: () => onSelect(r.id),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
-          ),
-          if (hasData) ...[
-            AppSpacing.vGap8,
-            ClipRRect(
-              borderRadius: AppRadius.borderFull,
-              child: LinearProgressIndicator(
-                value: stats.attendanceRate / 100,
-                minHeight: 8,
-                backgroundColor: cs.surfaceContainerHighest,
+            if (selected != null)
+              _CellDetail(
+                record: selected,
+                onRequestLate:
+                    selected.status == ChildAttendanceStatus.absent &&
+                        onRequestLate != null
+                    ? () => onRequestLate!(selected)
+                    : null,
+                l10n: l10n,
               ),
-            ),
           ],
-          AppSpacing.vGap16,
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _StatPill(
-                label: l10n.parentP2AttendanceTotal,
-                value: stats.totalSessions,
-                tone: ChildRecordsTone.neutral,
-              ),
-              _StatPill(
-                label: l10n.parentP2AttendancePresent,
-                value: stats.presentCount,
-                tone: ChildRecordsTone.success,
-              ),
-              _StatPill(
-                label: l10n.parentP2AttendanceLate,
-                value: stats.lateCount,
-                tone: ChildRecordsTone.warning,
-              ),
-              _StatPill(
-                label: l10n.parentP2AttendanceAbsent,
-                value: stats.absentCount,
-                tone: ChildRecordsTone.danger,
-              ),
-              _StatPill(
-                label: l10n.parentP2AttendanceExcused,
-                value: stats.excusedCount,
-                tone: ChildRecordsTone.info,
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _StatPill extends StatelessWidget {
-  const _StatPill({
-    required this.label,
-    required this.value,
-    required this.tone,
+/// Ô buổi: radius 10, padding 5/0/4, nền surfaceContainerHigh; biểu tượng
+/// + ngày dd/MM 10.5/800. Ô chọn viền 2 primary.
+class _Cell extends StatelessWidget {
+  const _Cell({
+    required this.record,
+    required this.selected,
+    required this.onTap,
   });
 
-  final String label;
-  final int value;
-  final ChildRecordsTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = childRecordsToneColor(context, tone);
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      constraints: const BoxConstraints(minWidth: 88),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: AppRadius.borderMd,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$value',
-            style: tt.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-          Text(label, style: tt.bodySmall?.copyWith(color: color)),
-        ],
-      ),
-    );
-  }
-}
-
-class _RecordTile extends StatelessWidget {
-  const _RecordTile({required this.record});
-
   final ChildAttendanceRecord record;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -282,83 +556,134 @@ class _RecordTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final date = record.date;
-    final subtitle = [
-      if (record.sessionNumber > 0)
-        l10n.parentP2SessionNumber(record.sessionNumber),
-      if (date != null) formatChildDay(date),
-    ].join(' · ');
-    final checkIn = record.checkInTime;
-    return ChildRecordsCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                record.className ?? l10n.parentP2UnknownClass,
-                style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              if (subtitle.isNotEmpty)
-                Text(
-                  subtitle,
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+    final radius = BorderRadius.circular(10);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: l10n.parentAttendanceCellLabel(
+        _statusLabel(l10n, record),
+        date == null ? '' : formatChildShortDay(date),
+      ),
+      excludeSemantics: true,
+      child: Material(
+        color: cs.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: selected
+              ? BorderSide(color: cs.primary, width: 2)
+              : BorderSide.none,
+        ),
+        child: InkWell(
+          key: Key('attendance_cell_${record.id}'),
+          onTap: onTap,
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 5, bottom: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: 16,
+                  child: Center(child: _StatusGlyph(status: record.status)),
                 ),
-              if (checkIn != null)
                 Text(
-                  l10n.parentP2AttendanceCheckIn(checkIn),
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  date == null ? '–' : formatChildShortDay(date),
+                  maxLines: 1,
+                  overflow: TextOverflow.fade,
+                  softWrap: false,
+                  style: tt.labelSmall?.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
-            ],
+              ],
+            ),
           ),
-          _AttendanceStatusChip(record: record),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _AttendanceStatusChip extends StatelessWidget {
-  const _AttendanceStatusChip({required this.record});
+/// Chi tiết ô đang chọn (pop4): "Vắng · 25/11" đậm, dòng phụ riêng, link
+/// xin phép bổ sung; viền trái 2dp theo tông.
+class _CellDetail extends StatelessWidget {
+  const _CellDetail({
+    required this.record,
+    required this.onRequestLate,
+    required this.l10n,
+  });
 
   final ChildAttendanceRecord record;
+  final VoidCallback? onRequestLate;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final (label, tone, icon) = switch (record.status) {
-      ChildAttendanceStatus.present => (
-        l10n.parentP2AttendancePresent,
-        ChildRecordsTone.success,
-        Icons.check_circle_outline,
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final date = record.date;
+    final head = [
+      _statusLabel(l10n, record),
+      if (date != null) formatChildShortDay(date),
+    ].join(' · ');
+    final checkIn = record.checkInTime;
+    final subs = [
+      if (record.status == ChildAttendanceStatus.absent)
+        l10n.parentAttendanceNotExcused
+      else if (checkIn != null)
+        l10n.parentP2AttendanceCheckIn(checkIn),
+      if (record.sessionNumber > 0)
+        l10n.parentP2SessionNumber(record.sessionNumber),
+    ];
+    final muted = tt.bodySmall?.copyWith(
+      fontSize: 11.5,
+      color: cs.onSurfaceVariant,
+    );
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsetsDirectional.only(start: 10),
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          start: BorderSide(
+            color: childRecordsToneDotColor(context, _tone(record.status)),
+            width: 2,
+          ),
+        ),
       ),
-      ChildAttendanceStatus.late => (
-        record.lateMinutes > 0
-            ? l10n.parentP2AttendanceLateMinutes(record.lateMinutes)
-            : l10n.parentP2AttendanceLate,
-        ChildRecordsTone.warning,
-        Icons.schedule,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            head,
+            style: tt.bodySmall?.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: cs.onSurface,
+            ),
+          ),
+          for (final line in subs) Text(line, style: muted),
+          if (onRequestLate != null)
+            TextButton.icon(
+              key: const Key('attendance_request_late'),
+              onPressed: onRequestLate,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                alignment: AlignmentDirectional.centerStart,
+                textStyle: tt.labelLarge?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Icons.chevron_right_rounded, size: 16),
+              label: Text(l10n.parentAttendanceRequestLate),
+            ),
+        ],
       ),
-      ChildAttendanceStatus.absent => (
-        l10n.parentP2AttendanceAbsent,
-        ChildRecordsTone.danger,
-        Icons.cancel_outlined,
-      ),
-      ChildAttendanceStatus.excused => (
-        l10n.parentP2AttendanceExcused,
-        ChildRecordsTone.info,
-        Icons.assignment_turned_in_outlined,
-      ),
-      ChildAttendanceStatus.unknown => (
-        l10n.parentP2AttendanceUnknown,
-        ChildRecordsTone.neutral,
-        Icons.help_outline,
-      ),
-    };
-    return ChildRecordsChip(label: label, tone: tone, icon: icon);
+    );
   }
 }

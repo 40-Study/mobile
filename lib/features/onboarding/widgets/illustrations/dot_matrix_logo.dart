@@ -120,17 +120,24 @@ class _SvgLogoXPainter extends CustomPainter {
       final endOffset = center + Offset(dot.x * scale, -dot.y * scale);
       final flyAngle = _flyInAngles[i % _flyInAngles.length];
       final flyDistance = size.width * 1.2;
-      final startOffset = center +
+      final startOffset =
+          center +
           Offset(
             math.cos(flyAngle) * flyDistance,
             math.sin(flyAngle) * flyDistance,
           );
 
       final curvedProgress = Curves.easeOutBack.transform(dotProgress);
-      final currentOffset = Offset.lerp(startOffset, endOffset, curvedProgress)!;
+      final currentOffset = Offset.lerp(
+        startOffset,
+        endOffset,
+        curvedProgress,
+      )!;
       final radiusProgress = Curves.easeOutCubic.transform(dotProgress);
       final radius = maxRadius * dot.size * radiusProgress;
-      final opacity = Curves.easeOut.transform((dotProgress * 2).clamp(0.0, 1.0));
+      final opacity = Curves.easeOut.transform(
+        (dotProgress * 2).clamp(0.0, 1.0),
+      );
       paint.color = color.withValues(alpha: opacity);
 
       canvas.drawCircle(currentOffset, radius, paint);

@@ -1,43 +1,116 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/absence/child_absence_form_cubit.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_labels.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
+
+/// Mở form xin phép; gửi xong mở danh sách đơn kèm dòng báo đã gửi.
+///
+/// Trả về đơn vừa tạo (null nếu huỷ) để màn gọi cập nhật trạng thái.
+Future<AbsenceRequest?> openChildAbsenceForm(
+  BuildContext context, {
+  String? childId,
+  ChildAbsenceRepository? repository,
+  String? initialSessionId,
+  String? initialClassId,
+  DateTime? initialDate,
+}) async {
+  final created = await Navigator.of(context).push<AbsenceRequest>(
+    parentScopedRoute<AbsenceRequest>(
+      context,
+      (_) => ChildAbsenceFormScreen(
+        childId: childId,
+        repository: repository,
+        initialSessionId: initialSessionId,
+        initialClassId: initialClassId,
+        initialDate: initialDate,
+      ),
+    ),
+  );
+  if (created == null || !context.mounted) return created;
+  // Có scope → danh sách theo con đang chọn (form có thể đã đổi con)
+  final hasScope = context.read<ParentChildScopeCubit?>() != null;
+  await Navigator.of(context).push<void>(
+    parentScopedRoute<void>(
+      context,
+      (_) => ChildAbsenceScreen(
+        childId: hasScope ? null : childId,
+        repository: repository,
+        showCreatedNotice: true,
+      ),
+    ),
+  );
+  return created;
+}
 
 /// Form tạo đơn; pop về [AbsenceRequest] vừa tạo khi thành công.
 class ChildAbsenceFormScreen extends StatelessWidget {
   const ChildAbsenceFormScreen({
     super.key,
-    required this.childId,
-    required this.repository,
+    this.childId,
+    this.repository,
     this.initialSessionId,
+    this.initialClassId,
+    this.initialDate,
     this.clock,
   });
 
-  final String childId;
-  final ChildAbsenceRepository repository;
+  /// null = con đang chọn ở [ParentChildBar].
+  final String? childId;
+
+  /// Inject cho test; mặc định lấy từ DI.
+  final ChildAbsenceRepository? repository;
 
   /// Buổi chọn sẵn khi mở từ chi tiết buổi học.
   final String? initialSessionId;
+
+  /// Mở từ ô vắng ở Chuyên cần: khớp buổi theo lớp + ngày.
+  final String? initialClassId;
+  final DateTime? initialDate;
   final DateTime Function()? clock;
+
+  bool _sameChild(String id) => childId == null || childId == id;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ChildAbsenceFormCubit(
-        repository,
+    final l10n = AppLocalizations.of(context)!;
+    final repo = repository ?? diContainer<ChildAbsenceRepository>();
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.parentDrawerAbsence),
+        bottom: const ParentChildBar(),
+      ),
+      body: ParentSingleChildBuilder(
         childId: childId,
-        initialSessionId: initialSessionId,
-        clock: clock,
-      )..loadSessions(),
-      child: const _FormView(),
+        builder: (context, id) => BlocProvider(
+          // Đổi con → form mới cho con đó
+          key: ValueKey(id),
+          create: (_) => ChildAbsenceFormCubit(
+            repo,
+            childId: id,
+            // Buổi chọn sẵn chỉ thuộc con ban đầu
+            initialSessionId: _sameChild(id) ? initialSessionId : null,
+            initialClassId: _sameChild(id) ? initialClassId : null,
+            initialDate: _sameChild(id) ? initialDate : null,
+            clock: clock,
+          )..loadSessions(),
+          child: const _FormView(),
+        ),
+      ),
     );
   }
 }
+
+enum _Reason { sick, family, exam, other }
 
 class _FormView extends StatefulWidget {
   const _FormView();
@@ -48,13 +121,29 @@ class _FormView extends StatefulWidget {
 
 class _FormViewState extends State<_FormView> {
   final _formKey = GlobalKey<FormState>();
-  final _reason = TextEditingController();
+  final _note = TextEditingController();
+  _Reason? _reason;
   bool _showSessionError = false;
 
   @override
   void dispose() {
-    _reason.dispose();
+    _note.dispose();
     super.dispose();
+  }
+
+  String _reasonLabel(AppLocalizations l10n, _Reason r) => switch (r) {
+    _Reason.sick => l10n.parentAbsenceReasonSick,
+    _Reason.family => l10n.parentAbsenceReasonFamily,
+    _Reason.exam => l10n.parentAbsenceReasonExam,
+    _Reason.other => l10n.parentAbsenceReasonOther,
+  };
+
+  // Lý do gửi backend: chip (trừ "Khác") + ghi chú
+  String _composeReason(AppLocalizations l10n) {
+    final r = _reason;
+    final chip = r == null || r == _Reason.other ? '' : _reasonLabel(l10n, r);
+    final note = _note.text.trim();
+    return [chip, note].where((s) => s.isNotEmpty).join(': ');
   }
 
   void _submit(ChildAbsenceFormCubit cubit) {
@@ -63,7 +152,16 @@ class _FormViewState extends State<_FormView> {
     final hasSession = cubit.state.selectedSessionId != null;
     setState(() => _showSessionError = !hasSession);
     if (!formOk || !hasSession) return;
-    cubit.submit(_reason.text);
+    cubit.submit(_composeReason(AppLocalizations.of(context)!));
+  }
+
+  Future<void> _pickSession(ChildAbsenceFormCubit cubit) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => _SessionSheet(cubit: cubit),
+    );
   }
 
   @override
@@ -76,106 +174,104 @@ class _FormViewState extends State<_FormView> {
       listener: (context, state) => Navigator.of(context).pop(state.created),
       builder: (context, state) {
         final cubit = context.read<ChildAbsenceFormCubit>();
+        final cs = Theme.of(context).colorScheme;
+        final tt = Theme.of(context).textTheme;
+        final canSubmit =
+            state.status == ChildAbsenceFormStatus.ready &&
+            state.sessions.isNotEmpty;
         return PopScope(
           // Không cho thoát giữa lúc đang gửi để tránh mất kết quả
           canPop: !state.isSubmitting,
-          child: Scaffold(
-            appBar: AppBar(title: Text(l10n.parentP2FormTitle)),
-            body: SafeArea(
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: [
-                    Text(
-                      l10n.parentP2FormHelper,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    AppSpacing.vGap16,
-                    _SectionLabel(l10n.parentP2FormSessionLabel),
-                    AppSpacing.vGap8,
-                    ..._sessions(context, state, cubit, l10n),
-                    if (_showSessionError && state.selectedSessionId == null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xs),
-                        child: Text(
-                          l10n.parentP2FormSessionRequired,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ),
-                    AppSpacing.vGap24,
-                    _SectionLabel(l10n.parentP2FormReasonLabel),
-                    AppSpacing.vGap8,
-                    TextFormField(
-                      // Giữ FormFieldState khi children đổi index
-                      key: const ValueKey('absence-reason'),
-                      controller: _reason,
-                      enabled: !state.isSubmitting,
-                      minLines: 3,
-                      maxLines: 6,
-                      maxLength: kAbsenceReasonMaxLength,
-                      textInputAction: TextInputAction.newline,
-                      decoration: InputDecoration(
-                        hintText: l10n.parentP2FormReasonHint,
-                        border: const OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        final text = value?.trim() ?? '';
-                        if (text.isEmpty) {
-                          return l10n.parentP2FormReasonRequired;
-                        }
-                        if (text.length > kAbsenceReasonMaxLength) {
-                          return l10n.parentP2FormReasonTooLong(
-                            kAbsenceReasonMaxLength,
-                          );
-                        }
-                        return null;
-                      },
-                    ),
-                    if (state.submitFailure != null) ...[
+          child: Column(
+            children: [
+              Expanded(
+                child: Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    children: [
+                      _Label(l10n.parentAbsenceFormSessionLabel),
                       AppSpacing.vGap8,
-                      Text(
-                        childRecordsFailureText(
-                          l10n,
-                          state.submitFailure!,
-                          action: ChildRecordsAction.submit,
-                        ),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                      _sessionField(context, state, cubit, l10n),
+                      AppSpacing.vGap24,
+                      _Label(l10n.parentP2FormReasonLabel),
+                      AppSpacing.vGap8,
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          for (final r in _Reason.values)
+                            ChoiceChip(
+                              key: Key('absence_reason_${r.name}'),
+                              label: Text(_reasonLabel(l10n, r)),
+                              selected: _reason == r,
+                              onSelected: state.isSubmitting
+                                  ? null
+                                  : (on) =>
+                                        setState(() => _reason = on ? r : null),
+                            ),
+                        ],
                       ),
+                      AppSpacing.vGap24,
+                      _Label(l10n.parentAbsenceFormNoteLabel),
+                      AppSpacing.vGap8,
+                      TextFormField(
+                        // Giữ FormFieldState khi children đổi index
+                        key: const ValueKey('absence-reason'),
+                        controller: _note,
+                        enabled: !state.isSubmitting,
+                        minLines: 3,
+                        maxLines: 6,
+                        maxLength: kAbsenceReasonMaxLength,
+                        textInputAction: TextInputAction.newline,
+                        decoration: InputDecoration(
+                          hintText: l10n.parentP2FormReasonHint,
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (_) {
+                          final text = _composeReason(l10n);
+                          if (text.isEmpty) {
+                            return l10n.parentP2FormReasonRequired;
+                          }
+                          if (text.length > kAbsenceReasonMaxLength) {
+                            return l10n.parentP2FormReasonTooLong(
+                              kAbsenceReasonMaxLength,
+                            );
+                          }
+                          return null;
+                        },
+                      ),
+                      if (state.submitFailure != null) ...[
+                        AppSpacing.vGap8,
+                        Text(
+                          childRecordsFailureText(
+                            l10n,
+                            state.submitFailure!,
+                            action: ChildRecordsAction.submit,
+                          ),
+                          style: tt.bodyMedium?.copyWith(color: cs.error),
+                        ),
+                      ],
                     ],
-                    AppSpacing.vGap16,
-                    FilledButton.icon(
-                      onPressed:
-                          state.isSubmitting ||
-                              state.status != ChildAbsenceFormStatus.ready ||
-                              state.sessions.isEmpty
-                          ? null
-                          : () => _submit(cubit),
-                      icon: state.isSubmitting
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.send_outlined),
-                      label: Text(l10n.parentP2FormSubmit),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              ChildRecordsFooter(
+                child: AppButton(
+                  key: const Key('absence_submit'),
+                  label: l10n.parentP2FormSubmit,
+                  loading: state.isSubmitting,
+                  onPressed: canSubmit ? () => _submit(cubit) : null,
+                ),
+              ),
+            ],
           ),
         );
       },
     );
   }
 
-  List<Widget> _sessions(
+  Widget _sessionField(
     BuildContext context,
     ChildAbsenceFormState state,
     ChildAbsenceFormCubit cubit,
@@ -184,46 +280,49 @@ class _FormViewState extends State<_FormView> {
     switch (state.status) {
       case ChildAbsenceFormStatus.initial:
       case ChildAbsenceFormStatus.loading:
-        return const [
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        ];
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Center(child: CircularProgressIndicator()),
+        );
       case ChildAbsenceFormStatus.failure:
-        return [
-          ChildRecordsError(
-            message: childRecordsFailureText(l10n, state.loadFailure!),
-            onRetry: cubit.loadSessions,
-          ),
-        ];
+        return ChildRecordsError(
+          message: childRecordsFailureText(l10n, state.loadFailure!),
+          onRetry: cubit.loadSessions,
+        );
       case ChildAbsenceFormStatus.ready:
         if (state.sessions.isEmpty) {
-          return [
-            ChildRecordsEmpty(
-              message: l10n.parentP2FormNoSessions,
-              icon: Icons.event_note_outlined,
-            ),
-          ];
+          return ChildRecordsEmpty(
+            message: l10n.parentP2FormNoSessions,
+            icon: Icons.event_note_outlined,
+          );
         }
-        return [
-          for (final session in state.sessions) ...[
-            _SessionOptionTile(
-              option: session,
-              selected: session.id == state.selectedSessionId,
-              requested: state.requestedSessionIds.contains(session.id),
-              enabled: !state.isSubmitting,
-              onTap: () => cubit.selectSession(session.id),
+        final selected = state.sessions
+            .where((s) => s.id == state.selectedSessionId)
+            .firstOrNull;
+        final showError = _showSessionError && selected == null;
+        return InkWell(
+          key: const Key('absence_session_field'),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          onTap: state.isSubmitting ? null : () => _pickSession(cubit),
+          child: InputDecorator(
+            isEmpty: selected == null,
+            decoration: InputDecoration(
+              hintText: l10n.parentP2FormSessionLabel,
+              border: const OutlineInputBorder(),
+              suffixIcon: const Icon(Icons.expand_more_rounded),
+              errorText: showError ? l10n.parentP2FormSessionRequired : null,
             ),
-            AppSpacing.vGap8,
-          ],
-        ];
+            child: selected == null
+                ? null
+                : Text(absenceSessionTitle(l10n, selected)),
+          ),
+        );
     }
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
+class _Label extends StatelessWidget {
+  const _Label(this.text);
 
   final String text;
 
@@ -232,114 +331,130 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       text,
       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-        fontWeight: FontWeight.w600,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }
 }
 
-class _SessionOptionTile extends StatelessWidget {
-  const _SessionOptionTile({
-    required this.option,
-    required this.selected,
-    required this.requested,
-    required this.enabled,
-    required this.onTap,
-  });
+/// Sheet chọn buổi: dòng phẳng; buổi đã huỷ/đã có đơn bị khoá (theo backend).
+class _SessionSheet extends StatelessWidget {
+  const _SessionSheet({required this.cubit});
 
-  final AbsenceSessionOption option;
-  final bool selected;
-  final bool requested;
-  final bool enabled;
-  final VoidCallback onTap;
+  final ChildAbsenceFormCubit cubit;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final canSelect = enabled && !requested;
-    final title = [
-      option.className ?? l10n.parentP2UnknownClass,
-      if (option.sessionNumber > 0)
-        l10n.parentP2SessionNumber(option.sessionNumber),
-    ].join(' · ');
-    final muted = tt.bodySmall?.copyWith(color: cs.onSurfaceVariant);
-    return Semantics(
-      selected: selected,
-      button: true,
-      enabled: canSelect,
-      child: Material(
-        color: selected
-            ? cs.primaryContainer.withValues(alpha: 0.4)
-            : cs.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderLg,
-          side: BorderSide(
-            color: selected
-                ? cs.primary
-                : cs.outlineVariant.withValues(alpha: 0.5),
-            width: selected ? 1.5 : 1,
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
+        child: BlocBuilder<ChildAbsenceFormCubit, ChildAbsenceFormState>(
+          bloc: cubit,
+          builder: (context, state) => ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                ),
+                child: Text(
+                  l10n.parentP2FormSessionLabel,
+                  style: tt.titleMedium,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                ),
+                child: Text(
+                  l10n.parentP2FormHelper,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ),
+              AppRowGroup(
+                surface: false,
+                children: [
+                  for (final s in state.sessions)
+                    _SessionRow(
+                      option: s,
+                      selected: s.id == state.selectedSessionId,
+                      requested: state.requestedSessionIds.contains(s.id),
+                      onTap: () {
+                        cubit.selectSession(s.id);
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
+      ),
+    );
+  }
+}
+
+class _SessionRow extends StatelessWidget {
+  const _SessionRow({
+    required this.option,
+    required this.selected,
+    required this.requested,
+    required this.onTap,
+  });
+
+  final AbsenceSessionOption option;
+  final bool selected;
+  final bool requested;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    // Backend chỉ chặn buổi huỷ + đơn trùng; buổi đã qua vẫn xin phép được
+    final canSelect = !requested && !option.isCancelled;
+    final note = option.isCancelled
+        ? l10n.parentSessionStatusCancelled
+        : requested
+        ? l10n.parentP2FormSessionRequested
+        : option.isPast
+        ? l10n.parentP2SessionPast
+        : null;
+    // Mỗi ý một dòng phụ thay vì nối "·"
+    final sub = [
+      [
+        if (option.sessionNumber > 0)
+          l10n.parentP2SessionNumber(option.sessionNumber),
+        absenceSessionTimeText(option.date, option.startTime, option.endTime),
+      ].where((s) => s.isNotEmpty).join(', '),
+      ?option.topic,
+      ?note,
+    ].where((s) => s.isNotEmpty).join('\n');
+    return Semantics(
+      selected: selected,
+      enabled: canSelect,
+      child: Opacity(
+        opacity: canSelect ? 1 : 0.55,
+        child: AppListRow(
+          key: Key('absence_session_${option.id}'),
+          title: option.className ?? l10n.parentP2UnknownClass,
+          subtitle: sub,
           onTap: canSelect ? onTap : null,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
-                  color: canSelect ? cs.primary : cs.outline,
-                ),
-                AppSpacing.hGap12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: tt.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: canSelect ? null : cs.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        absenceSessionTimeText(
-                          option.date,
-                          option.startTime,
-                          option.endTime,
-                        ),
-                        style: muted,
-                      ),
-                      if (option.topic != null)
-                        Text(option.topic!, style: muted),
-                      if (option.isPast)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: ChildRecordsChip(
-                            label: l10n.parentP2SessionPast,
-                            tone: ChildRecordsTone.warning,
-                          ),
-                        ),
-                      if (requested)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: ChildRecordsChip(
-                            label: l10n.parentP2FormSessionRequested,
-                            tone: ChildRecordsTone.neutral,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          trailing: selected
+              ? Icon(Icons.check_rounded, color: cs.primary)
+              : null,
         ),
       ),
     );

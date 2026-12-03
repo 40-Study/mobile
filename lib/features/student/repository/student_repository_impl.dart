@@ -17,6 +17,7 @@ import 'package:study/features/student/data/models/quiz_progress.dart';
 import 'package:study/features/student/data/quiz_result_storage.dart';
 import 'package:study/features/student/data/student_api_client.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/repository/timetable_occurrence.dart';
 
 class StudentRepositoryImpl implements StudentRepository {
   StudentRepositoryImpl({
@@ -97,52 +98,59 @@ class StudentRepositoryImpl implements StudentRepository {
     return result;
   }
 
+  static String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  Future<Map<Object?, Object?>> _timetable(DateTime from, DateTime to) async {
+    final response = await _studentApi.getMyTimetable(
+      sessionsFrom: _ymd(from),
+      sessionsTo: _ymd(to),
+    );
+    final data = response.data['data'];
+    return data is Map ? data : const {};
+  }
+
   @override
   Future<ApiResult<List<ScheduleItemModel>>> getScheduleByDate(
     DateTime date,
   ) async {
     try {
-      final response = await _studentApi.getMyTimetable();
-      final entries = _extractList(response.data['data']?['entries']);
-
-      // Filter by day_of_week (0=Sunday, 1=Monday matching DateTime.weekday where 1=Monday, 7=Sunday)
-      final targetDayOfWeek = date.weekday == 7 ? 0 : date.weekday;
-      final filtered = entries.where(
-        (e) => e['day_of_week'] == targetDayOfWeek,
-      );
-
-      // Transform to ScheduleItemModel format
-      final items = filtered.map((e) {
-        final startTimeStr = e['start_time'] as String? ?? '00:00:00';
-        final endTimeStr = e['end_time'] as String? ?? '00:00:00';
-        final startParts = startTimeStr.split(':');
-        final endParts = endTimeStr.split(':');
+      final data = await _timetable(date, date);
+      final items = timetableOccurrencesOn(data, date).map((o) {
+        final e = o.entry;
+        DateTime at(String? hhmm) {
+          final parts = (hhmm ?? '00:00:00').split(':');
+          return DateTime(
+            date.year,
+            date.month,
+            date.day,
+            int.tryParse(parts[0]) ?? 0,
+            parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0,
+          );
+        }
 
         return ScheduleItemModel(
-          id: e['schedule_id'] as String? ?? '',
+          id: (e['session_id'] ?? e['schedule_id']) as String? ?? '',
           title: e['class_name'] as String? ?? 'Class',
           type: 'class',
           classId: e['class_id'] as String?,
           courseId: e['course_id'] as String?,
           lessonId: e['lesson_id'] as String?,
-          instructorName: e['instructor_name'] as String?,
-          startTime: DateTime(
-            date.year,
-            date.month,
-            date.day,
-            int.tryParse(startParts[0]) ?? 0,
-            int.tryParse(startParts[1]) ?? 0,
-          ),
-          endTime: DateTime(
-            date.year,
-            date.month,
-            date.day,
-            int.tryParse(endParts[0]) ?? 0,
-            int.tryParse(endParts[1]) ?? 0,
-          ),
+          // Backend gửi teacher_name (TimetableEntryDTO)
+          instructorName:
+              e['teacher_name'] as String? ?? e['instructor_name'] as String?,
+          startTime: at(e['start_time'] as String?),
+          endTime: at(e['end_time'] as String?),
           location: e['room'] as String?,
+          sessionId: e['session_id'] as String?,
+          topic: e['topic'] as String?,
+          notes: e['notes'] as String?,
+          cancelled: o.cancelled,
+          extra: o.extra,
         );
-      }).toList();
+      }).toList()..sort((a, b) => a.startTime.compareTo(b.startTime));
 
       return Result.success(items);
     } catch (e) {
@@ -153,26 +161,19 @@ class StudentRepositoryImpl implements StudentRepository {
   @override
   Future<ApiResult<Set<DateTime>>> getEventDates(DateTime month) async {
     try {
-      // Get timetable to know which days have classes
-      final response = await _studentApi.getMyTimetable();
-      final entries = _extractList(response.data['data']?['entries']);
-
-      // Get all day_of_week values from timetable
-      final daysOfWeek = entries.map((e) => e['day_of_week'] as int).toSet();
-
-      // Generate all dates in month that match those days
-      final dates = <DateTime>{};
       final firstDay = DateTime(month.year, month.month, 1);
       final lastDay = DateTime(month.year, month.month + 1, 0);
+      final data = await _timetable(firstDay, lastDay);
 
+      final dates = <DateTime>{};
       for (
         var d = firstDay;
         !d.isAfter(lastDay);
-        d = d.add(const Duration(days: 1))
+        d = DateTime(d.year, d.month, d.day + 1)
       ) {
-        final dow = d.weekday == 7 ? 0 : d.weekday;
-        if (daysOfWeek.contains(dow)) {
-          dates.add(DateTime(d.year, d.month, d.day));
+        // Chỉ đánh dấu ngày còn buổi học (bỏ ngày chỉ có buổi huỷ)
+        if (timetableOccurrencesOn(data, d).any((o) => !o.cancelled)) {
+          dates.add(d);
         }
       }
 
@@ -186,8 +187,7 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<ApiResult<List<AssignmentModel>>> getPendingAssignments() async {
     try {
       // Use enrollments to get pending assignments
-      final response = await _courseApi.getMyEnrollments(status: 'active');
-      final data = _extractList(response.data['data']);
+      final data = await _allEnrollments();
       // Collect assignments from enrollments
       final assignments = <AssignmentModel>[];
       for (final enrollment in data) {
@@ -203,6 +203,38 @@ class StudentRepositoryImpl implements StudentRepository {
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
     }
+  }
+
+  static const _enrollmentPageSize = 100;
+
+  /// Lấy hết enrollments (BE mặc định 20/trang, không lọc status)
+  Future<List<dynamic>> _allEnrollments() async {
+    final items = <dynamic>[];
+    final seen = <String>{};
+    for (var page = 1; page <= _maxAssignmentPages; page++) {
+      final response = await _courseApi.getMyEnrollments(
+        page: page,
+        pageSize: _enrollmentPageSize,
+      );
+      final body = response.data['data'];
+      final rows = _extractList(body);
+      var added = 0;
+      for (final row in rows) {
+        final id = row is Map ? row['id']?.toString() : null;
+        // Dedupe khi BE bỏ qua page và trả lại cùng trang
+        if (id != null && !seen.add(id)) continue;
+        items.add(row);
+        added++;
+      }
+      final total = body is Map ? body['total'] : null;
+      if (rows.isEmpty ||
+          added == 0 ||
+          (total is num && items.length >= total) ||
+          (total is! num && rows.length < _enrollmentPageSize)) {
+        break;
+      }
+    }
+    return items;
   }
 
   static const _assignmentPageSize = 100;
@@ -291,8 +323,7 @@ class StudentRepositoryImpl implements StudentRepository {
   @override
   Future<ApiResult<List<EnrollmentModel>>> getActiveEnrollments() async {
     try {
-      final response = await _courseApi.getMyEnrollments(status: 'active');
-      final list = _extractList(response.data['data']);
+      final list = await _allEnrollments();
       return Result.success(
         list
             .map(
@@ -403,6 +434,24 @@ class StudentRepositoryImpl implements StudentRepository {
       ));
     } catch (e) {
       return Result.failure(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<ApiResult<void>> saveLessonPosition(
+    String lessonId, {
+    required int positionSeconds,
+    int? durationSeconds,
+  }) async {
+    try {
+      // Không gửi status: server giữ trạng thái, chỉ cập nhật vị trí
+      await _courseApi.updateLessonProgress(lessonId, {
+        'position_seconds': positionSeconds,
+        'duration_seconds': ?durationSeconds,
+      });
+      return const Result.success(null);
+    } catch (e) {
+      return Result.failure(_notificationFailure(e));
     }
   }
 
@@ -613,8 +662,9 @@ class StudentRepositoryImpl implements StudentRepository {
       final data = response.data['data'] as Map<String, dynamic>;
       final attemptId = data['attempt_id'] as String? ?? '';
       final list = _extractList(data['questions']);
+      // Backend bỏ time_limit_minutes khi quiz không giới hạn → 0 = không đếm giờ
       final timeLimitMinutes =
-          (data['time_limit_minutes'] as num?)?.toInt() ?? 10;
+          (data['time_limit_minutes'] as num?)?.toInt() ?? 0;
       // Nhớ lượt dở để mở lại bài thì làm tiếp (best effort)
       await _rememberActiveQuiz(
         session.userId,
@@ -678,6 +728,8 @@ class StudentRepositoryImpl implements StudentRepository {
       );
     }
     final rawAnswers = _extractList(data['answers']);
+    // answers_hidden: correct_answer_ids/is_correct/points_earned đều null
+    final answersHidden = data['answers_hidden'] == true;
 
     // Index answers by question_id for fast lookup
     final answerMap = <String, Map<String, dynamic>>{};
@@ -721,7 +773,8 @@ class StudentRepositoryImpl implements StudentRepository {
           isCorrect: isCorrect,
           isSkipped: isSkipped,
           pointsEarned: pointsEarned,
-          explanation: explanation,
+          explanation: answersHidden ? null : explanation,
+          answersHidden: answersHidden,
         ),
       );
     }

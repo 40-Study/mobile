@@ -103,13 +103,7 @@ void main() {
       addTearDown(cubit.close);
       await cubit.load();
       expect(cubit.state.canRequestAbsence, isFalse);
-      verifyNever(
-        () => absence.getRequests(
-          any(),
-          pageSize: any(named: 'pageSize'),
-          status: any(named: 'status'),
-        ),
-      );
+      expect(cubit.state.absenceRequest, isNull);
     });
 
     test('should disable absence when status is not upcoming', () async {
@@ -139,6 +133,8 @@ void main() {
       addTearDown(cubit.close);
       await cubit.load();
       expect(cubit.state.canRequestAbsence, isFalse);
+      // Giữ đơn để màn hiện "Đã duyệt nghỉ" + "Xem đơn"
+      expect(cubit.state.absenceRequest?.id, 'r1');
     });
 
     test('should still allow absence when loading requests fails', () async {
@@ -183,8 +179,29 @@ void main() {
       final cubit = build();
       addTearDown(cubit.close);
       await cubit.load();
-      cubit.absenceCreated();
+      cubit.absenceCreated(
+        const AbsenceRequest(
+          id: 'r2',
+          sessionId: _session,
+          status: AbsenceRequestStatus.pending,
+        ),
+      );
       expect(cubit.state.canRequestAbsence, isFalse);
+      expect(cubit.state.absenceRequest?.id, 'r2');
+    });
+
+    test('should not keep created request of another session', () async {
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load();
+      cubit.absenceCreated(
+        const AbsenceRequest(
+          id: 'r3',
+          sessionId: 'other',
+          status: AbsenceRequestStatus.pending,
+        ),
+      );
+      expect(cubit.state.absenceRequest, isNull);
     });
 
     test('should disable chat without class id', () async {

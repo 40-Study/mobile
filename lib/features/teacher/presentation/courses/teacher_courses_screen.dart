@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_contests_screen.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 
 import 'course_detail_screen.dart';
+import 'course_metadata_editor.dart';
+import '../widgets/teacher_ui.dart';
 import 'widgets/teacher_course_card.dart';
 
 class TeacherCoursesScreen extends StatefulWidget {
@@ -21,10 +25,17 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   String _status = '';
+  static const _statuses = [
+    '',
+    'draft',
+    'pending_review',
+    'published',
+    'rejected',
+    'archived',
+  ];
+  bool _moneyHidden = true;
   int _page = 1;
   int _generation = 0;
-  bool _showSearch = false;
-  bool _showFilters = false;
   @override
   void dispose() {
     _search.dispose();
@@ -44,133 +55,142 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
     if (mounted) _reload();
   }
 
+  Future<void> _create() async {
+    final l10n = AppLocalizations.of(context)!;
+    final kind = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(l10n.teacherCoursesCreate),
+              onTap: () => Navigator.pop(context, 'course'),
+            ),
+            ListTile(
+              title: Text(l10n.teacherContentVideo),
+              onTap: () => Navigator.pop(context, 'video'),
+            ),
+            ListTile(
+              title: Text(l10n.teacherDrawerContests),
+              onTap: () => Navigator.pop(context, 'contest'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || kind == null) return;
+    await _open(switch (kind) {
+      'video' => TeacherVideoUploadScreen(api: _api),
+      'contest' => TeacherContestEditor(api: _api),
+      _ => CourseMetadataEditor(api: _api),
+    });
+  }
+
   void _clearFilters() {
     _search.clear();
     _status = '';
     _reload(reset: true);
   }
 
-  bool get _hasActiveFilters =>
-      _status.isNotEmpty || _search.text.trim().isNotEmpty;
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    // Tiêu đề "Khoá học" đã có ở TeacherTopBar của shell → không lặp AppBar
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          context.l10n.teacherNavCourses,
-          style: theme.textTheme.titleMedium,
-        ),
-        actions: [
-          IconButton(
-            tooltip: context.l10n.drawerSearch,
-            onPressed: () => setState(() => _showSearch = !_showSearch),
-            icon: Icon(_showSearch ? Icons.search_off : Icons.search),
-          ),
-          IconButton(
-            tooltip: 'Bộ lọc',
-            onPressed: () => setState(() => _showFilters = !_showFilters),
-            icon: Badge(
-              isLabelVisible: _status.isNotEmpty,
-              child: Icon(
-                _showFilters ? Icons.filter_list_off : Icons.filter_list,
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: context.l10n.reload,
-            onPressed: _reload,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
       body: Column(
         children: [
-          // Search bar - collapsible
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
-            child: _showSearch
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenPadding,
-                      AppSpacing.sm,
-                      AppSpacing.screenPadding,
-                      AppSpacing.sm,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              AppSpacing.sm,
+              AppSpacing.screenPadding,
+              AppSpacing.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            _open(TeacherVideoUploadScreen(api: _api)),
+                        child: Text(l10n.teacherContentVideo),
+                      ),
                     ),
-                    child: TextField(
-                      controller: _search,
-                      autofocus: true,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (_) => _reload(reset: true),
-                      decoration: InputDecoration(
-                        hintText: 'Tìm khóa học của tôi...',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _search.text.isNotEmpty
-                            ? IconButton(
-                                tooltip: context.l10n.teacherDelete,
-                                onPressed: () {
-                                  _search.clear();
-                                  _reload(reset: true);
-                                },
-                                icon: const Icon(Icons.clear),
-                              )
-                            : null,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
-                          vertical: AppSpacing.sm,
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            _open(TeacherContestsScreen(api: _api)),
+                        child: Text(l10n.teacherDrawerContests),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _create,
+                        child: Text(l10n.teacherCreateShort),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _search,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _reload(reset: true),
+                        decoration: InputDecoration(
+                          labelText: l10n.teacherCoursesSearchLabel,
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: IconButton(
+                            tooltip: l10n.drawerSearch,
+                            onPressed: () => _reload(reset: true),
+                            icon: const Icon(Icons.arrow_forward),
+                          ),
                         ),
                       ),
                     ),
-                  )
-                : const SizedBox.shrink(),
+                    IconButton(
+                      tooltip: _moneyHidden
+                          ? l10n.teacherMoneyShow
+                          : l10n.teacherMoneyHide,
+                      onPressed: () =>
+                          setState(() => _moneyHidden = !_moneyHidden),
+                      icon: Icon(
+                        _moneyHidden
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.reload,
+                      onPressed: _reload,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          // Filter chips - collapsible
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
-            child: _showFilters
-                ? SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenPadding,
-                      AppSpacing.xs,
-                      AppSpacing.screenPadding,
-                      AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        for (final status in [
-                          '',
-                          'draft',
-                          'pending_review',
-                          'published',
-                          'rejected',
-                          'archived',
-                        ])
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: AppSpacing.sm,
-                            ),
-                            child: ChoiceChip(
-                              label: Text(
-                                status.isEmpty
-                                    ? context.l10n.all
-                                    : teacherCourseStatus(status),
-                              ),
-                              selected: _status == status,
-                              onSelected: (_) {
-                                _status = status;
-                                _reload(reset: true);
-                              },
-                            ),
-                          ),
-                      ],
-                    ),
-                  )
-                : const SizedBox.shrink(),
+          // Chip đầu "Tất cả" = không lọc status
+          TeacherFilterChips(
+            labels: [
+              l10n.all,
+              for (final status in _statuses.skip(1))
+                teacherCourseStatus(status, l10n: l10n),
+            ],
+            selected: _statuses.indexOf(_status),
+            onSelected: (index) {
+              _status = _statuses[index];
+              _reload(reset: true);
+            },
           ),
           Expanded(
             child: TeacherAsyncView<dynamic>(
@@ -190,7 +210,8 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                     courses = teacherList(raw, keys: const ['courses']);
                 final total =
                     int.tryParse('${data['total']}') ?? courses.length;
-                final filtered = _hasActiveFilters;
+                final filtered =
+                    _status.isNotEmpty || _search.text.trim().isNotEmpty;
                 return ListView.builder(
                   controller: _scroll,
                   padding: const EdgeInsets.fromLTRB(
@@ -201,71 +222,73 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                   ),
                   itemCount: courses.isEmpty ? 1 : courses.length + 2,
                   itemBuilder: (context, index) {
-                    if (courses.isEmpty)
+                    if (courses.isEmpty) {
                       return EmptyState(
                         style: EmptyStateStyle.inline,
                         title: filtered
-                            ? context.l10n.teacherCoursesEmptyFilteredTitle
-                            : 'Chưa có khóa học',
+                            ? l10n.teacherCoursesEmptyFilteredTitle
+                            : l10n.teacherCoursesEmptyTitle,
                         message: filtered
-                            ? context.l10n.teacherCoursesEmptyFilteredMessage
-                            : 'Tạo khóa học trên web để bắt đầu. Khóa học luôn thuộc tài khoản cá nhân.',
+                            ? l10n.teacherCoursesEmptyFilteredMessage
+                            : l10n.teacherCoursesEmptyMessage,
                         actionLabel: filtered
-                            ? context.l10n.teacherCoursesClearFilters
-                            : null,
-                        onAction: filtered ? _clearFilters : null,
+                            ? l10n.teacherCoursesClearFilters
+                            : l10n.teacherCoursesCreateFirst,
+                        onAction: filtered
+                            ? _clearFilters
+                            : () => _open(CourseMetadataEditor(api: _api)),
                       );
-                    if (index == 0)
+                    }
+                    if (index == 0) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.md),
                         child: Text(
-                          context.l10n.teacherCoursesTotalPersonal(total),
+                          l10n.teacherCoursesTotalPersonal(total),
                           style: theme.textTheme.labelLarge?.copyWith(
-                            color: cs.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       );
-                    if (index == courses.length + 1)
+                    }
+                    if (index == courses.length + 1) {
                       return Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.md),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            IconButton(
-                              tooltip: context.l10n.teacherPreviousPage,
+                            TextButton(
+                              child: Text(l10n.teacherPreviousPage),
                               onPressed: _page > 1
                                   ? () {
                                       _page--;
                                       _reload();
                                     }
                                   : null,
-                              icon: const Icon(Icons.chevron_left),
                             ),
-                            Flexible(
-                              child: Text(
-                                context.l10n.teacherCoursesPageSummary(
-                                  _page,
-                                  total,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
+                            Text(
+                              l10n.teacherPage('$_page/${(total / 20).ceil()}'),
+                              textAlign: TextAlign.center,
                             ),
-                            IconButton(
-                              tooltip: context.l10n.teacherNextPage,
+                            TextButton(
+                              child: Text(l10n.teacherNextPage),
                               onPressed: _page * 20 < total
                                   ? () {
                                       _page++;
                                       _reload();
                                     }
                                   : null,
-                              icon: const Icon(Icons.chevron_right),
                             ),
                           ],
                         ),
                       );
+                    }
                     final item = courses[index - 1];
                     return TeacherCourseCard(
                       course: item,
+                      moneyHidden: _moneyHidden,
                       onTap: () => _open(
                         TeacherCourseDetailScreen(
                           api: _api,

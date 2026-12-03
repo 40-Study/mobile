@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/ui/components/app_list_row.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -39,10 +42,15 @@ class _TeacherContestsScreenState extends State<TeacherContestsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => open(TeacherContestEditor(api: api)),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.teacherContestsCreate),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: AppSpacing.paddingScreenAll,
+          child: FilledButton.icon(
+            onPressed: () => open(TeacherContestEditor(api: api)),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.teacherContestsCreate),
+          ),
+        ),
       ),
       body: TeacherAsyncView<dynamic>(
         key: ValueKey(revision),
@@ -60,22 +68,48 @@ class _TeacherContestsScreenState extends State<TeacherContestsScreen> {
                   child: Text(l10n.teacherContestsEmpty),
                 ),
               ...items.map(
-                (e) => ListTile(
-                  title: Text('${e['title']}'),
-                  subtitle: Text(
-                    l10n.teacherContestsSubtitle(
-                      contestStatus(e['status'], l10n),
-                      '${e['participant_count'] ?? 0}',
+                (e) => Column(
+                  children: [
+                    AppListRow(
+                      leading: SizedBox(
+                        width: 52,
+                        child: Text(
+                          teacherDisplayDate(e['start_time']).split(' ').first,
+                          style: Theme.of(context).textTheme.labelMedium,
+                        ),
+                      ),
+                      title: '${e['title']}',
+                      subtitle: [
+                        l10n
+                            .teacherContestsSubtitle(
+                              '',
+                              int.tryParse('${e['participant_count']}') ?? 0,
+                            )
+                            .replaceFirst(' · ', ''),
+                        l10n.teacherResourceQuestionCount(
+                          int.tryParse('${e['question_count']}') ?? 0,
+                        ),
+                        contestPhase(e['phase'], l10n),
+                      ].where((part) => part.isNotEmpty).join(' · '),
+                      trailing: SizedBox(
+                        width: 104,
+                        child: TeacherStatus(
+                          contestStatus(e['status'], l10n),
+                          tone: e['status'] == 'PUBLISHED'
+                              ? TeacherTone.success
+                              : TeacherTone.neutral,
+                        ),
+                      ),
+                      onTap: () => open(
+                        TeacherContestScreen(api: api, contestId: '${e['id']}'),
+                      ),
                     ),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => open(
-                    TeacherContestScreen(api: api, contestId: '${e['id']}'),
-                  ),
+                    const Divider(height: 1),
+                  ],
                 ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
                 children: [
                   TextButton(
                     onPressed: page > 1

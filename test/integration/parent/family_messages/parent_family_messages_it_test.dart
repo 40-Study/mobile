@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/data/models/models.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/bloc/teacher_contacts/parent_teacher_contacts_cubit.dart';
+import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_teacher_contact.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/data/parent_invitation_api_client.dart';
@@ -59,10 +62,16 @@ void main() {
     late FakeBackend backend;
     late _Auth auth;
     late ParentInvitationRepository invitations;
+    late _LinkRepo linkRepo;
 
     setUp(() {
       backend = FakeBackend();
       auth = _Auth();
+      // Quản lý con tải thêm yêu cầu đã gửi (mục Đang chờ)
+      linkRepo = _LinkRepo();
+      when(
+        linkRepo.getSentRequests,
+      ).thenAnswer((_) async => const Result.success([]));
       invitations = ParentInvitationRepositoryImpl(
         ParentInvitationApiClient(fakeDio(backend)),
       );
@@ -82,7 +91,7 @@ void main() {
       value: auth,
       child: studentApp(
         ManageChildrenScreen(
-          linkRepository: _LinkRepo(),
+          linkRepository: linkRepo,
           invitationRepository: invitations,
         ),
         locale: locale,
@@ -229,12 +238,61 @@ void main() {
       await _settle(tester);
 
       expect(find.text('Cô Nguyễn Thị Hà'), findsOneWidget);
+      // v7: các lớp/con gộp vào dòng phụ của ParentStatusRow
       expect(
-        find.text('Toán nâng cao lớp 6 cho học sinh giỏi (con: Trần Bình)'),
+        find.textContaining(
+          'Toán nâng cao lớp 6 cho học sinh giỏi (con: Trần Bình)',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Cô Nguyễn Thị Hà'));
       expect(tapped?.id, '11111111-1111-4111-8111-111111111111');
+    });
+
+    testWidgets('should show only teachers of the selected child', (
+      tester,
+    ) async {
+      setViewport(tester, kStudentViewports['android-360']!);
+      backend.reply(
+        'GET',
+        '/api/parent/children/c2/courses',
+        200,
+        ok({
+          'courses': [
+            {
+              'course_name': 'Văn 6',
+              'instructor_id': '22222222-2222-4222-8222-222222222222',
+              'instructor_name': 'Thầy Minh',
+            },
+          ],
+        }),
+      );
+      final scope = ParentChildScopeCubit()
+        ..childrenLoaded([
+          FamilyScopeChild.sample(id: 'c1', name: 'Nguyễn An'),
+          FamilyScopeChild.sample(id: 'c2', name: 'Trần Bình'),
+        ])
+        ..childSelected('c1');
+      addTearDown(scope.close);
+      await tester.pumpWidget(
+        studentApp(
+          BlocProvider.value(
+            value: scope,
+            child: BlocProvider(
+              create: (_) => ParentTeacherContactsCubit(repo)..load(),
+              child: ParentTeacherContactsScreen(onContactTap: (_) {}),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(find.text('Cô Nguyễn Thị Hà'), findsOneWidget);
+      expect(find.text('Thầy Minh'), findsNothing);
+
+      scope.childSelected('c2');
+      await _settle(tester);
+      expect(find.text('Cô Nguyễn Thị Hà'), findsNothing);
+      expect(find.text('Thầy Minh'), findsOneWidget);
     });
 
     testWidgets('should show no-courses state without fake data', (

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:study/data/daily_goals_storage.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/widgets/app_header_bar.dart';
+import 'package:study/ui/components/components.dart';
 
+/// Mục tiêu của một ngày, mở từ "Xem tất cả" ở Trang chủ.
+/// Dùng chung [DailyGoalsStorage] với mục tiêu trong màn Lịch học.
 class DailyGoalsScreen extends StatefulWidget {
   const DailyGoalsScreen({super.key, required this.date});
 
@@ -13,8 +16,10 @@ class DailyGoalsScreen extends StatefulWidget {
 }
 
 class _DailyGoalsScreenState extends State<DailyGoalsScreen> {
-  final _goals = <_GoalItem>[];
+  final _storage = DailyGoalsStorage.instance;
   final _controller = TextEditingController();
+
+  List<DailyGoalItem> get _goals => _storage.getGoals(widget.date);
 
   @override
   void dispose() {
@@ -25,162 +30,122 @@ class _DailyGoalsScreenState extends State<DailyGoalsScreen> {
   void _addGoal() {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-
     setState(() {
-      _goals.add(
-        _GoalItem(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          title: text,
-        ),
-      );
+      _storage.addGoal(widget.date, text);
       _controller.clear();
     });
   }
 
   void _toggleGoal(String id) {
-    setState(() {
-      final index = _goals.indexWhere((g) => g.id == id);
-      if (index != -1) {
-        _goals[index] = _goals[index].copyWith(
-          isCompleted: !_goals[index].isCompleted,
-        );
-      }
-    });
+    setState(() => _storage.toggleGoal(widget.date, id));
   }
 
   void _deleteGoal(String id) {
-    setState(() {
-      _goals.removeWhere((g) => g.id == id);
-    });
+    setState(() => _storage.deleteGoal(widget.date, id));
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final completedCount = _goals.where((g) => g.isCompleted).length;
     final l10n = AppLocalizations.of(context)!;
+    final goals = _goals;
+    final completedCount = goals.where((g) => g.isCompleted).length;
 
     return Scaffold(
-      appBar: AppHeaderBar(
-        title: l10n.studentGoalsDayTitle(widget.date.day, widget.date.month),
-        showBackButton: true,
-        showNotification: false,
+      backgroundColor: context.surfaceBg,
+      appBar: AppBar(
+        title: Text(
+          l10n.studentGoalsDayTitle(widget.date.day, widget.date.month),
+        ),
       ),
-      body: Column(
-        children: [
-          // Progress header
-          Container(
-            margin: const EdgeInsets.all(AppSpacing.lg),
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [cs.primaryContainer, cs.secondaryContainer],
-              ),
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: cs.surface,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      _goals.isEmpty
-                          ? '0'
-                          : '${(completedCount / _goals.length * 100).round()}%',
-                      style: tt.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: cs.primary,
+      body: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _ProgressStrip(done: completedCount, total: goals.length),
+            Divider(height: 1, thickness: 1, color: cs.outlineVariant),
+            Expanded(
+              child: goals.isEmpty
+                  ? SingleChildScrollView(
+                      child: AppStateView(
+                        icon: Icons.flag_outlined,
+                        title: l10n.studentGoalsEmptyTitle,
+                        message: l10n.studentGoalsEmptySubtitle,
                       ),
-                    ),
-                  ),
-                ),
-                AppSpacing.hGap16,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.studentGoalsCompletedCount(
-                          completedCount,
-                          _goals.length,
-                        ),
-                        style: tt.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      AppSpacing.vGap4,
-                      if (_goals.isNotEmpty)
-                        ClipRRect(
-                          borderRadius: AppRadius.borderXs,
-                          child: LinearProgressIndicator(
-                            value: completedCount / _goals.length,
-                            backgroundColor: cs.surface,
-                            minHeight: 6,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Add goal input
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: InputDecoration(
-                      hintText: l10n.studentGoalsAddHint,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.sm,
                       ),
+                      itemCount: goals.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: AppSpacing.lg + 40,
+                        color: cs.outlineVariant,
+                      ),
+                      itemBuilder: (context, index) {
+                        final goal = goals[index];
+                        return _GoalRow(
+                          goal: goal,
+                          onToggle: () => _toggleGoal(goal.id),
+                          onDelete: () => _deleteGoal(goal.id),
+                        );
+                      },
                     ),
-                    onSubmitted: (_) => _addGoal(),
-                  ),
+            ),
+            _AddBar(controller: _controller, onAdd: _addGoal),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Dải tiến độ phẳng: vòng % + đếm + thanh.
+class _ProgressStrip extends StatelessWidget {
+  const _ProgressStrip({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final value = total == 0 ? 0.0 : done / total;
+    final allDone = total > 0 && done == total;
+    return Container(
+      color: cs.surface,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        children: [
+          ScoreRing(
+            value: value,
+            size: 56,
+            stroke: 6,
+            color: allDone ? context.tokens.success : cs.primary,
+          ),
+          AppSpacing.hGap16,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.studentGoalsCompletedCount(done, total),
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                AppSpacing.hGap8,
-                IconButton.filled(
-                  onPressed: _addGoal,
-                  icon: const Icon(Icons.add),
+                AppSpacing.vGap8,
+                AppProgressBar(
+                  value: value,
+                  height: 6,
+                  color: allDone ? context.tokens.success : cs.primary,
+                  trackColor: cs.surfaceContainerHigh,
                 ),
               ],
             ),
-          ),
-          AppSpacing.vGap16,
-
-          // Goals list
-          Expanded(
-            child: _goals.isEmpty
-                ? _EmptyState()
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                    ),
-                    itemCount: _goals.length,
-                    separatorBuilder: (_, _) => AppSpacing.vGap8,
-                    itemBuilder: (context, index) {
-                      final goal = _goals[index];
-                      return _GoalTile(
-                        goal: goal,
-                        onToggle: () => _toggleGoal(goal.id),
-                        onDelete: () => _deleteGoal(goal.id),
-                      );
-                    },
-                  ),
           ),
         ],
       ),
@@ -188,30 +153,14 @@ class _DailyGoalsScreenState extends State<DailyGoalsScreen> {
   }
 }
 
-class _GoalItem {
-  _GoalItem({required this.id, required this.title, this.isCompleted = false});
-
-  final String id;
-  final String title;
-  final bool isCompleted;
-
-  _GoalItem copyWith({String? id, String? title, bool? isCompleted}) {
-    return _GoalItem(
-      id: id ?? this.id,
-      title: title ?? this.title,
-      isCompleted: isCompleted ?? this.isCompleted,
-    );
-  }
-}
-
-class _GoalTile extends StatelessWidget {
-  const _GoalTile({
+class _GoalRow extends StatelessWidget {
+  const _GoalRow({
     required this.goal,
     required this.onToggle,
     required this.onDelete,
   });
 
-  final _GoalItem goal;
+  final DailyGoalItem goal;
   final VoidCallback onToggle;
   final VoidCallback onDelete;
 
@@ -219,64 +168,66 @@ class _GoalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-
+    final done = goal.isCompleted;
     return Dismissible(
       key: Key(goal.id),
       direction: DismissDirection.endToStart,
       onDismissed: (_) => onDelete(),
       background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: cs.errorContainer,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Icon(Icons.delete, color: cs.onErrorContainer),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        color: cs.errorContainer,
+        child: Icon(Icons.delete_outline_rounded, color: cs.onErrorContainer),
       ),
-      child: Material(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: InkWell(
-          onTap: onToggle,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          child: Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              border: Border.all(color: cs.outline),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+      child: InkWell(
+        onTap: onToggle,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xs,
+            AppSpacing.xs,
+            AppSpacing.xs,
+          ),
+          child: Row(
+            children: [
+              Semantics(
+                checked: done,
+                child: AnimatedContainer(
+                  duration: AppMotion.reduced(context)
+                      ? Duration.zero
+                      : AppMotion.fast,
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: goal.isCompleted ? cs.primary : Colors.transparent,
+                    shape: BoxShape.circle,
+                    color: done ? cs.primary : Colors.transparent,
                     border: Border.all(
-                      color: goal.isCompleted ? cs.primary : cs.outline,
+                      color: done ? cs.primary : cs.outline,
                       width: 2,
                     ),
-                    borderRadius: BorderRadius.circular(6),
                   ),
-                  child: goal.isCompleted
-                      ? Icon(Icons.check, size: 16, color: cs.onPrimary)
+                  child: done
+                      ? Icon(Icons.check_rounded, size: 16, color: cs.onPrimary)
                       : null,
                 ),
-                AppSpacing.hGap12,
-                Expanded(
-                  child: Text(
-                    goal.title,
-                    style: tt.bodyMedium?.copyWith(
-                      decoration: goal.isCompleted
-                          ? TextDecoration.lineThrough
-                          : null,
-                      color: goal.isCompleted ? cs.outline : cs.onSurface,
-                    ),
+              ),
+              AppSpacing.hGap16,
+              Expanded(
+                child: Text(
+                  goal.title,
+                  style: tt.bodyLarge?.copyWith(
+                    color: done ? cs.onSurfaceVariant : cs.onSurface,
+                    decoration: done ? TextDecoration.lineThrough : null,
                   ),
                 ),
-              ],
-            ),
+              ),
+              IconButton(
+                onPressed: onDelete,
+                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                icon: Icon(Icons.close_rounded, color: cs.onSurfaceVariant),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
           ),
         ),
       ),
@@ -284,28 +235,69 @@ class _GoalTile extends StatelessWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
+/// Ô thêm mục tiêu dính đáy.
+class _AddBar extends StatelessWidget {
+  const _AddBar({required this.controller, required this.onAdd});
+
+  final TextEditingController controller;
+  final VoidCallback onAdd;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.flag_outlined, size: 64, color: cs.outline),
-          AppSpacing.vGap12,
-          Text(
-            AppLocalizations.of(context)!.studentGoalsEmptyTitle,
-            style: tt.titleSmall?.copyWith(color: cs.outline),
-          ),
-          AppSpacing.vGap4,
-          Text(
-            AppLocalizations.of(context)!.studentGoalsEmptySubtitle,
-            style: tt.bodySmall?.copyWith(color: cs.outline),
-          ),
-        ],
+    final l10n = AppLocalizations.of(context)!;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.sm,
+          AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: controller,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => onAdd(),
+                decoration: InputDecoration(
+                  hintText: l10n.studentGoalsAddHint,
+                  filled: true,
+                  fillColor: cs.surfaceContainerHigh,
+                  isDense: true,
+                  prefixIcon: const Icon(Icons.flag_outlined),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadius.borderXl,
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.borderXl,
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.borderXl,
+                    borderSide: BorderSide(color: cs.primary, width: 1.5),
+                  ),
+                ),
+              ),
+            ),
+            AppSpacing.hGap8,
+            IconButton.filled(
+              onPressed: onAdd,
+              tooltip: l10n.studentGoalsAddHint,
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
+        ),
       ),
     );
   }

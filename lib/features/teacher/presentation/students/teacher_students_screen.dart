@@ -1,105 +1,195 @@
 import 'package:flutter/material.dart';
-import 'package:study/features/teacher/data/student_profile.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_conversation_screen.dart';
-import 'package:study/features/teacher/presentation/students/teacher_student_detail_screen.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_empty_state.dart';
+import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-import 'widgets/student_list_tile.dart';
+/// "Toán 9A +1": lớp đầu + số lớp còn lại, không xuống dòng.
+String teacherGroupSummary(List<String> names) => names.isEmpty
+    ? ''
+    : names.length == 1
+    ? names.first
+    : '${names.first} +${names.length - 1}';
 
+/// Quản lý học viên (☰ › Học viên). API chỉ phân trang → tìm/lọc phía client.
 class TeacherStudentsScreen extends StatefulWidget {
-  const TeacherStudentsScreen({super.key, required this.api});
-  final TeacherApi api;
-
+  const TeacherStudentsScreen({super.key, this.api});
+  final TeacherApi? api;
   @override
   State<TeacherStudentsScreen> createState() => _TeacherStudentsScreenState();
 }
 
 class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
-  final _searchController = TextEditingController();
-  String _searchQuery = '';
-  String _classFilter = '';
-  StudentStatus? _statusFilter;
+  late final TeacherApi _api = widget.api ?? TeacherApi();
+  final _search = TextEditingController();
+  int _filter = 0;
   int _revision = 0;
-  bool _busy = false;
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _search.dispose();
     super.dispose();
   }
 
-  Future<List<StudentProfile>> _loadStudents() async {
-    final rows = await teacherAllPages(
-      widget.api,
-      '/teachers/me/students',
-      'students',
+  bool _match(TeacherStudent s) {
+    final q = _search.text.trim().toLowerCase();
+    final byStatus = switch (_filter) {
+      1 => s.active,
+      2 => !s.active,
+      _ => true,
+    };
+    if (!byStatus) return false;
+    if (q.isEmpty) return true;
+    return s.name.toLowerCase().contains(q) ||
+        s.code.toLowerCase().contains(q) ||
+        (s.parentName ?? '').toLowerCase().contains(q);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.teacherStudentsTitle)),
+      body: TeacherAsyncView<List<TeacherStudent>>(
+        refreshToken: _revision,
+        load: () => teacherMyStudents(_api),
+        builder: (context, all) {
+          if (all.isEmpty) {
+            return AppStateView(
+              icon: Icons.school_outlined,
+              title: l10n.teacherStudentsEmpty,
+            );
+          }
+          final rows = all.where(_match).toList();
+          return RefreshIndicator(
+            onRefresh: () async => setState(() => _revision++),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: TextField(
+                    key: const Key('teacher_students_search'),
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      hintText: l10n.teacherStudentsSearch,
+                    ),
+                  ),
+                ),
+                TeacherFilterChips(
+                  labels: [
+                    l10n.teacherFilterAll,
+                    l10n.teacherStudentActive,
+                    l10n.teacherStudentGraduated,
+                  ],
+                  selected: _filter,
+                  onSelected: (i) => setState(() => _filter = i),
+                ),
+                if (rows.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xxl),
+                    child: AppStateView(
+                      icon: Icons.search_off_rounded,
+                      title: l10n.teacherStudentsNoMatch,
+                    ),
+                  )
+                else
+                  TeacherSection(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.xs,
+                      AppSpacing.lg,
+                      0,
+                    ),
+                    children: [
+                      for (final s in rows)
+                        AppListRow(
+                          key: Key('teacher_student_${s.id}'),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
+                          ),
+                          title: s.name,
+                          subtitle: [
+                            s.code,
+                            teacherGroupSummary(s.groupNames),
+                          ].where((e) => e.isNotEmpty).join(' · '),
+                          trailing: s.active
+                              ? null
+                              : TeacherStatus(l10n.teacherStudentGraduated),
+                          showChevron: true,
+                          onTap: () => teacherPush<void>(
+                            context,
+                            TeacherStudentDetailScreen(api: _api, student: s),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
-    return groupStudents(rows);
   }
+}
 
-  List<StudentProfile> _filteredStudents(List<StudentProfile> students) {
-    return students.where((s) {
-      // Filter theo search
-      if (_searchQuery.isNotEmpty) {
-        final query = _searchQuery.toLowerCase();
-        if (!s.name.toLowerCase().contains(query)) return false;
-      }
-      // Filter theo lớp/khoá
-      if (_classFilter.isNotEmpty) {
-        final hasClass = s.courses.any(
-          (c) => (c.className ?? c.courseName) == _classFilter,
-        );
-        if (!hasClass) return false;
-      }
-      // Filter theo trạng thái
-      if (_statusFilter != null && s.status != _statusFilter) return false;
-      return true;
-    }).toList();
-  }
+/// Chi tiết học viên: chỉ dữ liệu có trong danh sách (không gọi N lớp).
+class TeacherStudentDetailScreen extends StatefulWidget {
+  const TeacherStudentDetailScreen({
+    super.key,
+    this.api,
+    required this.student,
+  });
+  final TeacherApi? api;
+  final TeacherStudent student;
+  @override
+  State<TeacherStudentDetailScreen> createState() =>
+      _TeacherStudentDetailScreenState();
+}
 
-  Future<void> _openDetail(
-    StudentProfile student,
-    List<StudentProfile> allFiltered,
-  ) async {
-    final index = allFiltered.indexWhere((s) => s.id == student.id);
-    await teacherPush<void>(
-      context,
-      allFiltered.length > 1
-          ? TeacherStudentPagerScreen(
-              api: widget.api,
-              students: allFiltered,
-              initialIndex: index >= 0 ? index : 0,
-            )
-          : TeacherStudentDetailScreen(api: widget.api, student: student),
-    );
-  }
+class _TeacherStudentDetailScreenState
+    extends State<TeacherStudentDetailScreen> {
+  late final TeacherApi _api = widget.api ?? TeacherApi();
+  bool _busy = false;
 
-  Future<void> _openConversation(StudentProfile student) async {
+  Future<void> _message() async {
+    if (_busy) return;
     setState(() => _busy = true);
+    final l10n = AppLocalizations.of(context)!;
     try {
       final item = teacherMap(
-        await widget.api.post(
+        await _api.post(
           '/conversations/direct',
-          data: {'user_id': student.id},
+          data: {'user_id': widget.student.id},
         ),
       );
       if (!mounted) return;
       await teacherPush<void>(
         context,
         TeacherConversationScreen(
-          api: widget.api,
+          api: _api,
           conversationId: '${item['id']}',
-          title: student.name,
+          title: widget.student.name,
         ),
       );
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(teacherErrorMessage(error))),
+          SnackBar(content: Text(teacherErrorMessage(error, l10n: l10n))),
         );
       }
     } finally {
@@ -107,268 +197,113 @@ class _TeacherStudentsScreenState extends State<TeacherStudentsScreen> {
     }
   }
 
-  Future<void> _refresh() async {
-    setState(() => _revision++);
-    await Future<void>.delayed(Duration.zero);
+  /// Che giữa số điện thoại: 0912 *** 456.
+  String _maskPhone(String phone) {
+    final digits = phone.replaceAll(RegExp(r'\s'), '');
+    if (digits.length < 7) return '•••';
+    return '${digits.substring(0, 4)} *** ${digits.substring(digits.length - 3)}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final s = widget.student;
+    final phone = s.json['parent_phone']?.toString() ?? '';
+    // Chỉ hiện số liệu màn trước đã có sẵn (không gọi thêm API)
+    final average = num.tryParse('${s.json['grade_average']}');
+    final joined = DateTime.tryParse('${s.json['enrolled_at']}')?.toLocal();
     return Scaffold(
-      appBar: AppBar(title: const Text('Tra cứu học viên')),
-      body: Column(
+      appBar: AppBar(title: Text(l10n.teacherStudentDetailTitle)),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         children: [
-          // Search + Filters
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
-              children: [
-                // Search bar
-                TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: 'Tìm theo tên học viên...',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    contentPadding: AppSpacing.paddingHorizontalLg,
-                    border: OutlineInputBorder(
-                      borderRadius: AppRadius.borderMd,
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  onChanged: (value) => setState(() => _searchQuery = value),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              0,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Transform.scale(
+                scale: 1.6,
+                alignment: Alignment.centerLeft,
+                child: TeacherClassAvatar(
+                  s.name.isEmpty ? l10n.teacherStudentFallbackName : s.name,
                 ),
-                AppSpacing.vGap8,
-                // Filter row
-                _FilterRow(
-                  classFilter: _classFilter,
-                  statusFilter: _statusFilter,
-                  onClassFilterChanged: (v) =>
-                      setState(() => _classFilter = v ?? ''),
-                  onStatusFilterChanged: (v) =>
-                      setState(() => _statusFilter = v),
-                  loadClassOptions: () async {
-                    final rows = await teacherAllPages(
-                      widget.api,
-                      '/teachers/me/students',
-                      'students',
-                    );
-                    return courseFilterOptions(groupStudents(rows));
-                  },
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TeacherDetailHeader(
+            title: s.name,
+            status: Row(
+              children: [
+                if (s.code.isNotEmpty) ...[Text(s.code), const Text(' · ')],
+                TeacherStatus(
+                  s.active
+                      ? l10n.teacherStudentActive
+                      : l10n.teacherStudentGraduated,
+                  tone: s.active ? TeacherTone.success : TeacherTone.neutral,
                 ),
               ],
             ),
           ),
-          // Student list
-          Expanded(
-            child: TeacherAsyncView<List<StudentProfile>>(
-              key: ValueKey(_revision),
-              load: _loadStudents,
-              builder: (context, students) {
-                final filtered = _filteredStudents(students);
-                final hasFilters = _searchQuery.isNotEmpty ||
-                    _classFilter.isNotEmpty ||
-                    _statusFilter != null;
-
-                if (filtered.isEmpty) {
-                  return TeacherEmptyState(
-                    icon:
-                        hasFilters ? Icons.search_off : Icons.people_outline,
-                    title: hasFilters
-                        ? 'Không tìm thấy học viên'
-                        : 'Chưa có học viên',
-                    subtitle: hasFilters
-                        ? 'Thử điều chỉnh bộ lọc'
-                        : 'Học viên sẽ hiển thị khi bạn được phân công lớp',
-                    actionLabel: hasFilters ? 'Xóa bộ lọc' : 'Tải lại',
-                    onAction: hasFilters
-                        ? () => setState(() {
-                              _searchController.clear();
-                              _searchQuery = '';
-                              _classFilter = '';
-                              _statusFilter = null;
-                            })
-                        : _refresh,
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: _refresh,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: filtered.length + 1,
-                    separatorBuilder: (_, _) => AppSpacing.vGap12,
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return _ResultCount(
-                          count: filtered.length,
-                          total: students.length,
-                          hasFilters: hasFilters,
-                        );
-                      }
-                      final student = filtered[index - 1];
-                      return Opacity(
-                        opacity: _busy ? 0.6 : 1.0,
-                        child: AbsorbPointer(
-                          absorbing: _busy,
-                          child: StudentListTile(
-                            name: student.name,
-                            classes: student.classNames,
-                            phone: student.parentPhone,
-                            onMessage: () => _openConversation(student),
-                            onTap: () => _openDetail(student, filtered),
-                          ),
-                        ),
-                      );
-                    },
+          if (average != null || joined != null)
+            TeacherSection(
+              children: [
+                if (average != null)
+                  TeacherKeyValue(
+                    l10n.teacherStudentGradeAverage,
+                    teacherScore(average),
                   ),
-                );
-              },
+                if (joined != null)
+                  TeacherKeyValue(
+                    l10n.teacherStudentJoinedClass,
+                    DateFormat('dd/MM/yyyy').format(joined),
+                  ),
+              ],
             ),
-          ),
+          if (s.groupNames.isNotEmpty)
+            TeacherSection(
+              title: l10n.teacherStudentClasses,
+              children: [
+                for (final name in s.groupNames)
+                  AppListRow(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    title: name,
+                  ),
+              ],
+            ),
+          if ((s.parentName ?? '').isNotEmpty)
+            TeacherSection(
+              title: l10n.teacherStudentParent,
+              children: [
+                AppListRow(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  title: s.parentName!,
+                  subtitle: phone.isEmpty ? null : _maskPhone(phone),
+                ),
+              ],
+            ),
         ],
       ),
-    );
-  }
-}
-
-class _FilterRow extends StatefulWidget {
-  const _FilterRow({
-    required this.classFilter,
-    required this.statusFilter,
-    required this.onClassFilterChanged,
-    required this.onStatusFilterChanged,
-    required this.loadClassOptions,
-  });
-
-  final String classFilter;
-  final StudentStatus? statusFilter;
-  final ValueChanged<String?> onClassFilterChanged;
-  final ValueChanged<StudentStatus?> onStatusFilterChanged;
-  final Future<List<String>> Function() loadClassOptions;
-
-  @override
-  State<_FilterRow> createState() => _FilterRowState();
-}
-
-class _FilterRowState extends State<_FilterRow> {
-  List<String>? _classOptions;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadOptions();
-  }
-
-  Future<void> _loadOptions() async {
-    final options = await widget.loadClassOptions();
-    if (mounted) setState(() => _classOptions = options);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    return Row(
-      children: [
-        // Class filter
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: AppRadius.borderMd,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+          child: FilledButton.icon(
+            key: const Key('teacher_student_message'),
+            onPressed: _busy ? null : _message,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
             ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: widget.classFilter.isEmpty ? null : widget.classFilter,
-                hint: const Text('Tất cả lớp'),
-                isExpanded: true,
-                icon: const Icon(Icons.arrow_drop_down),
-                items: [
-                  const DropdownMenuItem(value: '', child: Text('Tất cả lớp')),
-                  if (_classOptions != null)
-                    ..._classOptions!.map(
-                      (c) => DropdownMenuItem(value: c, child: Text(c)),
-                    ),
-                ],
-                onChanged: widget.onClassFilterChanged,
-              ),
-            ),
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            label: Text(l10n.teacherStudentMessage),
           ),
         ),
-        AppSpacing.hGap8,
-        // Status filter
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: AppRadius.borderMd,
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<StudentStatus?>(
-                value: widget.statusFilter,
-                hint: const Text('Trạng thái'),
-                isExpanded: true,
-                icon: const Icon(Icons.arrow_drop_down),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('Tất cả')),
-                  DropdownMenuItem(
-                    value: StudentStatus.active,
-                    child: Text('Đang học'),
-                  ),
-                  DropdownMenuItem(
-                    value: StudentStatus.graduated,
-                    child: Text('Hoàn thành'),
-                  ),
-                  DropdownMenuItem(
-                    value: StudentStatus.inactive,
-                    child: Text('Ngừng học'),
-                  ),
-                ],
-                onChanged: widget.onStatusFilterChanged,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ResultCount extends StatelessWidget {
-  const _ResultCount({
-    required this.count,
-    required this.total,
-    required this.hasFilters,
-  });
-
-  final int count;
-  final int total;
-  final bool hasFilters;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = hasFilters ? '$count / $total học viên' : '$total học viên';
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: cs.onSurfaceVariant,
-            ),
       ),
     );
   }

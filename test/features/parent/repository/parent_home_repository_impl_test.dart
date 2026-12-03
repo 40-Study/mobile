@@ -141,6 +141,22 @@ void main() {
       expect(result.classGrades.first.gradeCount, 2);
     });
 
+    test('getAnalytics should fall back to class average when final_grades '
+        'is empty and classes share one scale', () async {
+      stubGrades({
+        'grades': [
+          {'class_id': 'k1', 'class_name': 'A', 'score': 9.4, 'max_score': 10},
+          {'class_id': 'k2', 'class_name': 'B', 'score': 9, 'max_score': 10},
+        ],
+        'final_grades': <dynamic>[],
+      });
+
+      final result = await repo().getAnalytics(childId: _childId);
+
+      expect(result!.averageScore, 9.2);
+      expect(result.gradedClassCount, 2);
+    });
+
     test(
       'getAnalytics should convert mixed scales of a class to percent',
       () async {
@@ -284,7 +300,8 @@ void main() {
 
         final tung = list.singleWhere((a) => a.childId == tungId);
         expect(tung.isPreview, isFalse);
-        expect(tung.averageScore, isNull);
+        // Điểm thật từ grades của lớp, không phải số mẫu
+        expect(tung.averageScore, 9.0);
         final demo = list.where((a) => a.childId != tungId).toList();
         expect(demo, hasLength(2));
         expect(demo.every((a) => a.isPreview), isTrue);
@@ -302,6 +319,34 @@ void main() {
         expect(list.every((a) => a.isPreview), isTrue);
       });
     });
+
+    test(
+      'getAlerts should tag overdue alerts with the fetched child',
+      () async {
+        // BE /assignments không trả student_id => UI cần childId để tra tên
+        when(
+          () => api.getAssignments(
+            _childId,
+            page: 1,
+            pageSize: 50,
+            status: 'overdue',
+          ),
+        ).thenAnswer(
+          (_) async => _ok({
+            'data': {
+              'assignments': [
+                {'id': 'late', 'title': 'Bài trễ', 'status': 'overdue'},
+              ],
+              'total': 1,
+            },
+          }),
+        );
+
+        final alerts = await repo().getAlerts(childId: _childId);
+
+        expect(alerts.single.childId, _childId);
+      },
+    );
 
     test(
       'getAlerts should include overdue assignments from later pages',

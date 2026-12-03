@@ -5,7 +5,7 @@ String teacherMoney(dynamic value) {
   final amount = num.tryParse('$value');
   return amount == null || !amount.isFinite
       ? '—'
-      : '${NumberFormat.decimalPattern('vi').format(amount)} ₫';
+      : '${NumberFormat.decimalPattern('vi').format(amount)} đ';
 }
 
 String teacherMaskedAccount(String account, AppLocalizations l10n) =>

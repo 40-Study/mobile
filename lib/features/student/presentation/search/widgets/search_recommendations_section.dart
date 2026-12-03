@@ -3,7 +3,9 @@ import 'package:study/features/student/data/models/recommended_course_item.dart'
 import 'package:study/features/student/presentation/search/widgets/recommended_course_tile.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
+/// Gợi ý riêng: dòng phẳng có nhãn lý do (bỏ thẻ lớn).
 class SearchRecommendationsSection extends StatelessWidget {
   const SearchRecommendationsSection({
     super.key,
@@ -18,141 +20,105 @@ class SearchRecommendationsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context)!;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.screenPadding,
-        vertical: AppSpacing.sm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Section Header
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg + AppSpacing.xs,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
-              Icon(
-                Icons.auto_awesome_rounded,
-                size: 17,
-                color: isDark ? cs.primary : const Color(0xFF2563EB),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                AppLocalizations.of(context)!.studentSearchRecommended,
-                style: tt.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: cs.slate900,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                ),
+              Semantics(
+                header: true,
                 child: Text(
-                  AppLocalizations.of(context)!.studentSearchPersonalized,
-                  style: tt.labelSmall?.copyWith(
-                    color: cs.primary,
-                    fontWeight: FontWeight.w700,
+                  l10n.studentSearchRecommended,
+                  style: tt.titleSmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer,
+                  borderRadius: AppRadius.borderFull,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    l10n.studentSearchPersonalized,
+                    style: tt.labelSmall?.copyWith(
+                      color: cs.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-
-          // Content
-          if (isLoading)
-            ...List.generate(3, (index) => _buildSkeletonTile(cs, isDark))
-          else if (items.isNotEmpty)
-            ...items.map((item) => RecommendedCourseTile(item: item))
-          else
-            _buildEmptyPlaceholder(context, cs, tt),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSkeletonTile(ColorScheme cs, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.3),
-          width: 0.8,
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: isDark ? cs.surfaceContainerHigh : const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+        if (isLoading)
+          for (var i = 0; i < 3; i++) const _SkeletonRow()
+        else if (items.isNotEmpty)
+          AppRowGroup(
+            surface: false,
+            children: [
+              for (final item in items) RecommendedCourseTile(item: item),
+            ],
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            child: Text(
+              l10n.studentSearchNoRecommendations,
+              textAlign: TextAlign.center,
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 140,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? cs.surfaceContainerHigh
-                        : const Color(0xFFE2E8F0),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: 200,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? cs.surfaceContainerHigh
-                        : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
+}
 
-  Widget _buildEmptyPlaceholder(
-    BuildContext context,
-    ColorScheme cs,
-    TextTheme tt,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: 0.3),
-          width: 0.8,
+class _SkeletonRow extends StatelessWidget {
+  const _SkeletonRow();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: AppSpacing.lg,
+      vertical: AppSpacing.md,
+    ),
+    child: Row(
+      children: [
+        AppSkeleton(width: 48, height: 48, radius: AppRadius.md),
+        AppSpacing.hGap12,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppSkeleton(width: 160, height: 12),
+              AppSpacing.vGap8,
+              AppSkeleton(height: 10),
+            ],
+          ),
         ),
-      ),
-      child: Center(
-        child: Text(
-          AppLocalizations.of(context)!.studentSearchNoRecommendations,
-          style: tt.bodySmall?.copyWith(color: cs.slate500),
-        ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }

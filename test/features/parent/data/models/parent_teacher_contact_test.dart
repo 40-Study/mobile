@@ -8,6 +8,7 @@ void main() {
       () {
         final result = ParentTeacherContactsResult.fromChildren([
           (
+            childId: 'c1',
             childName: 'An',
             courses: [
               ParentChildCourseRef.fromJson(const {
@@ -23,6 +24,7 @@ void main() {
             ],
           ),
           (
+            childId: 'c2',
             childName: 'Bình',
             courses: [
               ParentChildCourseRef.fromJson(const {
@@ -42,6 +44,10 @@ void main() {
           'Bình',
         ]);
         expect(result.missingInstructor, isFalse);
+        // Lọc theo con: chỉ còn khoá của Bình
+        final forBinh = result.contacts.single.forChild('c2')!;
+        expect(forBinh.contexts.map((c) => c.childName), ['Bình']);
+        expect(result.contacts.single.forChild('c3'), isNull);
       },
     );
 
@@ -50,6 +56,7 @@ void main() {
       () {
         final result = ParentTeacherContactsResult.fromChildren([
           (
+            childId: 'c1',
             childName: 'An',
             courses: [
               ParentChildCourseRef.fromJson(const {'course_name': 'X'}),

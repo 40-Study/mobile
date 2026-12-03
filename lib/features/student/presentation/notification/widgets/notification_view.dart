@@ -5,6 +5,8 @@ import 'package:study/features/student/bloc/notification/notification_event.dart
 import 'package:study/features/student/bloc/notification/notification_state.dart';
 import 'package:study/features/student/presentation/notification/notification_failure_message.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 import 'empty_view.dart';
 import 'error_view.dart';
@@ -12,7 +14,8 @@ import 'notification_tile.dart';
 import 'section_header.dart';
 
 class NotificationView extends StatelessWidget {
-  const NotificationView({super.key});
+  const NotificationView({super.key, this.onSettings});
+  final VoidCallback? onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +27,9 @@ class NotificationView extends StatelessWidget {
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.notifications),
         centerTitle: false,
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         actions: [
           BlocBuilder<NotificationBloc, NotificationState>(
             builder: (context, state) {
@@ -58,7 +64,14 @@ class NotificationView extends StatelessWidget {
               return const SizedBox.shrink();
             },
           ),
-          const SizedBox(width: 8),
+          if (onSettings != null)
+            IconButton(
+              key: const Key('notification_settings'),
+              tooltip: AppLocalizations.of(context)!.settingsTitle,
+              onPressed: onSettings,
+              icon: const Icon(Icons.settings_outlined),
+            ),
+          AppSpacing.hGap8,
         ],
       ),
       body: BlocConsumer<NotificationBloc, NotificationState>(
@@ -79,9 +92,7 @@ class NotificationView extends StatelessWidget {
         },
         builder: (context, state) {
           if (state is NotificationInProgress) {
-            return const Center(
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            );
+            return const _NotificationSkeleton();
           }
 
           if (state is NotificationFailure) {
@@ -181,4 +192,38 @@ class NotificationView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Skeleton danh sách thông báo khi tải lần đầu.
+class _NotificationSkeleton extends StatelessWidget {
+  const _NotificationSkeleton();
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: 6,
+    itemBuilder: (_, _) => const Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppSkeleton(width: 40, height: 40, radius: AppRadius.md),
+          AppSpacing.hGap12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppSkeleton(width: 180, height: 12),
+                AppSpacing.vGap8,
+                AppSkeleton(height: 10),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

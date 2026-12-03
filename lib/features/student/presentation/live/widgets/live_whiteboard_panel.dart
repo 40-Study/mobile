@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/student/bloc/live/student_live_whiteboard_cubit.dart';
 import 'package:study/features/student/presentation/live/student_live_failure_text.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/widgets/whiteboard/whiteboard_view.dart';
 
 /// Bảng trắng chỉ xem trong phòng live.
@@ -55,17 +56,38 @@ class StudentLiveWhiteboardPanel extends StatelessWidget {
               ),
             ),
           ),
-          StudentLiveWhiteboardStatus.success => ClipRect(
-            child: WhiteboardView(
-              elements: state.elements,
-              fitTooltip: l10n.studentLiveWhiteboardFit,
+          StudentLiveWhiteboardStatus.success => Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.borderMd,
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+              ),
+              child: ClipRRect(
+                borderRadius: AppRadius.borderMd,
+                child: WhiteboardView(
+                  elements: state.elements,
+                  fitTooltip: l10n.studentLiveWhiteboardFit,
+                ),
+              ),
             ),
           ),
         };
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.xs,
+                AppSpacing.xs,
+              ),
               child: Row(
                 children: [
                   Icon(
@@ -89,7 +111,6 @@ class StudentLiveWhiteboardPanel extends StatelessWidget {
                   if (onFullscreen != null)
                     IconButton(
                       tooltip: l10n.studentLiveWhiteboardFullscreen,
-                      visualDensity: VisualDensity.compact,
                       onPressed: onFullscreen,
                       icon: const Icon(Icons.fullscreen),
                     ),

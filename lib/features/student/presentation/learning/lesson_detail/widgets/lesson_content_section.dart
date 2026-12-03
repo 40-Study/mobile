@@ -249,6 +249,7 @@ class LessonContentSection extends StatelessWidget {
                 index: e.$1,
                 content: e.$2,
                 isCompleted: isDone,
+                lessonId: lesson.id,
               ),
             ),
           AppSpacing.vGap24,

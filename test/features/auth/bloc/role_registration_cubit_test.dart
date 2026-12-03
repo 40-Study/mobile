@@ -324,6 +324,74 @@ void main() {
     );
 
     blocTest<RoleRegistrationCubit, RoleRegistrationState>(
+      'should emit sessionExpired for normalized {code, message} body',
+      build: () {
+        stubSelect(
+          () => Future.error(
+            _badResponse(400, {
+              'code': 'ERR_INVALID_REQUEST',
+              'message':
+                  'Yêu cầu không hợp lệ, vui lòng kiểm tra lại thông tin.',
+              'error': 'session expired or invalid, please login again',
+            }),
+          ),
+        );
+        return build();
+      },
+      seed: () => const RoleRegistrationState(
+        status: RoleRegistrationStatus.ready,
+        roles: [_student],
+        selectedRoleId: 'sr-student',
+      ),
+      act: (c) => c.submitted(),
+      skip: 1,
+      expect: () => [
+        isA<RoleRegistrationState>().having(
+          (s) => s.status,
+          'status',
+          RoleRegistrationStatus.sessionExpired,
+        ),
+      ],
+    );
+
+    blocTest<RoleRegistrationCubit, RoleRegistrationState>(
+      'should show normalized message over legacy error text',
+      build: () {
+        stubSelect(
+          () => Future.error(
+            _badResponse(400, {
+              'code': 'ERR_INVALID_REQUEST',
+              'message': 'Bạn chưa có vai trò này.',
+              'error': 'user does not have this system role',
+            }),
+          ),
+        );
+        return build();
+      },
+      seed: () => const RoleRegistrationState(
+        status: RoleRegistrationStatus.ready,
+        roles: [_student],
+        selectedRoleId: 'sr-student',
+      ),
+      act: (c) => c.submitted(),
+      skip: 1,
+      expect: () => [
+        isA<RoleRegistrationState>()
+            .having(
+              (s) => s.status,
+              'status',
+              RoleRegistrationStatus.submitFailure,
+            )
+            .having(
+              (s) => s.failure?.message,
+              'message',
+              'Bạn chưa có vai trò này.',
+            )
+            .having((s) => s.failure?.code, 'code', 'ERR_INVALID_REQUEST'),
+      ],
+    );
+
+    blocTest<RoleRegistrationCubit, RoleRegistrationState>(
       'should emit submitFailure and allow retry on other backend errors',
       build: () {
         stubSelect(

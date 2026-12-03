@@ -1,5 +1,6 @@
 import 'parent_flow_fixtures.dart';
 import 'parent_records_fixtures.dart';
+import 'parent_sessions_fixtures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +9,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study/features/student/bloc/session_detail/student_session_cubit.dart';
+import 'package:study/features/student/data/sessions/session_attendance_record.dart';
+import 'package:study/features/student/presentation/schedule/student_session_detail_screen.dart';
+import 'package:study/features/student/repository/session_checkin_repository.dart';
+import 'package:study/features/account/bloc/delete_account/delete_account_cubit.dart';
+import 'package:study/features/account/bloc/privacy/privacy_settings_cubit.dart';
+import 'package:study/features/account/data/models/privacy_settings.dart';
+import 'package:study/features/account/presentation/delete_account_screen.dart';
+import 'package:study/features/account/presentation/privacy_settings_screen.dart';
+import 'package:study/features/account/repository/account_repository.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
@@ -47,10 +58,9 @@ import 'package:study/features/parent/presentation/children/add_child_screen.dar
 import 'package:study/features/parent/presentation/children/child_detail_screen.dart';
 import 'package:study/features/parent/presentation/children/manage_children_screen.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
-import 'package:study/features/parent/presentation/insights_inbox/family_insights_inbox_screen.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
+import 'package:study/features/parent/data/models/parent_child_api_models.dart';
 import 'package:study/features/parent/presentation/learning/parent_learning_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/presentation/parent_shell.dart';
@@ -60,6 +70,7 @@ import 'package:study/features/parent/repository/parent_payment_repository_impl.
 import 'package:study/features/parent/presentation/profile/parent_profile_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_session_detail_screen.dart';
+import 'package:study/features/parent/presentation/search/parent_search_screen.dart';
 import 'package:study/features/parent/repository/family_insights_repository.dart';
 import 'package:study/features/parent/repository/parent_home_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
@@ -119,6 +130,8 @@ import 'package:study/features/student/data/discussions/discussions_repository.d
 import 'package:study/features/student/data/leaderboard/leaderboard_models.dart';
 import 'package:study/features/student/data/leaderboard/leaderboard_repository.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
+import 'package:study/features/student/data/portfolio/portfolio_repository.dart';
+import 'package:study/features/student/data/reports/reports_repository.dart';
 import 'package:study/features/student/data/public_profile/public_profile_repository.dart';
 import 'package:study/features/student/data/wallet/wallet_repository.dart';
 import 'package:study/features/student/presentation/contests/student_contest_certificate_screen.dart';
@@ -168,9 +181,6 @@ import 'package:study/features/student/presentation/learning/lesson_detail_scree
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
 import 'package:study/features/student/presentation/learning/quiz_screen.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
-import 'package:study/features/student/presentation/portfolio/mock_portfolio_data.dart';
-import 'package:study/features/student/presentation/portfolio/portfolio_screen.dart';
-import 'package:study/features/student/presentation/portfolio/widgets/portfolio_preview_screen.dart';
 import 'package:study/features/student/presentation/profile/profile_screen.dart';
 import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
@@ -179,16 +189,55 @@ import 'package:study/features/student/presentation/settings/help_center_screen.
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/presentation/student_shell.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/bloc/evaluations/session_evaluation_detail_cubit.dart';
+import 'package:study/features/student/bloc/evaluations/session_evaluations_cubit.dart';
+import 'package:study/features/student/data/evaluations/session_evaluation_models.dart';
+import 'package:study/features/student/data/evaluations/session_evaluation_repository.dart';
+import 'package:study/features/student/presentation/evaluations/session_evaluation_detail_screen.dart';
+import 'package:study/features/student/presentation/evaluations/session_evaluations_screen.dart';
 import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.dart';
 import 'package:study/features/student/data/search/content_search_models.dart';
 import 'package:study/features/student/data/search/content_search_repository.dart';
 import 'package:study/features/student/repository/wishlist_repository.dart';
+import 'package:study/features/student/data/commerce/commerce_repository.dart';
 import 'package:study/repository/theme_repository.dart';
 import 'package:study/routes/router.dart';
 import 'package:study/theme/style.dart';
 import 'package:study/theme/util.dart';
 
+import 'student_commerce_fixtures.dart';
+import 'student_payment_fixtures.dart';
+import 'student_portfolio_fixtures.dart';
+import 'student_reports_fixtures.dart';
+
 class _AuthRepository extends Mock implements AuthRepository {}
+
+class _FakeSessionCheckIn implements SessionCheckInRepository {
+  @override
+  Future<ApiResult<SessionAttendanceRecord?>> getMyAttendance(
+    String sessionId, {
+    DateTime? sessionDate,
+  }) async => const Result.success(null);
+
+  @override
+  Future<ApiResult<SessionAttendanceRecord>> checkIn(String sessionId) async =>
+      Result.success(SessionAttendanceRecord(sessionId: sessionId));
+
+  @override
+  Future<ApiResult<SessionAttendanceRecord>> checkOut(String sessionId) async =>
+      Result.success(SessionAttendanceRecord(sessionId: sessionId));
+}
+
+class _FakeAccountRepository implements AccountRepository {
+  @override
+  Future<ApiResult<PrivacySettings>> getPrivacySettings() async =>
+      const Result.success(PrivacySettings());
+
+  @override
+  Future<ApiResult<PrivacySettings>> updatePrivacySettings(
+    PrivacyChange change,
+  ) async => Result.success(change.applyTo(const PrivacySettings()));
+}
 
 class _StudentRepository extends Mock implements StudentRepository {}
 
@@ -205,6 +254,26 @@ class _LeaderboardRepository extends Mock implements LeaderboardRepository {}
 
 class _WalletRepository extends Mock implements WalletRepository {}
 
+class _SessionEvaluationRepository extends Mock
+    implements SessionEvaluationRepository {}
+
+final _evaluation = SessionEvaluationItem(
+  id: 'eval-1',
+  source: SessionEvaluationSource.live,
+  sessionTitle: 'Python · Buổi 8: Vòng lặp',
+  contextTitle: 'Python cơ bản',
+  startedAt: DateTime(2026, 12, 2, 19),
+  durationSeconds: 5400,
+  activeSeconds: 5040,
+  overallScore: 86,
+  band: SessionEvaluationBand.excellent,
+  focusScore: 88,
+  engagementScore: 74,
+  disciplineScore: 92,
+  headline: 'Theo sát bài',
+  summary: 'Em có mặt gần trọn buổi.',
+);
+
 class _PublicProfileRepository extends Mock
     implements PublicProfileRepository {}
 
@@ -217,6 +286,8 @@ class _StudentLiveRepository extends Mock implements StudentLiveRepository {}
 // Phase C: mọi repo trả lỗi chung → màn render trạng thái lỗi, không gọi mạng
 late _LeaderboardRepository _leaderboardRepo;
 late _WalletRepository _walletRepo;
+late CommerceRepository _commerceRepo;
+late _SessionEvaluationRepository _evalRepo;
 late _PublicProfileRepository _publicProfileRepo;
 late _DiscussionsRepository _discussionsRepo;
 late _ContestRepository _contestRepo;
@@ -226,6 +297,25 @@ void _setUpPhaseCRepositories(GetIt di) {
   registerFallbackValue(LeaderboardPeriod.values.first);
   registerFallbackValue(ContestListTab.values.first);
   _leaderboardRepo = _LeaderboardRepository();
+  _evalRepo = _SessionEvaluationRepository();
+  when(() => _evalRepo.list(page: any(named: 'page'))).thenAnswer(
+    (_) async => Result.success(
+      SessionEvaluationPage(
+        items: [_evaluation],
+        total: 1,
+        summaryTotal: 1,
+        avgOverallScore: 86,
+      ),
+    ),
+  );
+  when(() => _evalRepo.detail(any())).thenAnswer(
+    (_) async => Result.success(
+      SessionEvaluationDetail(
+        item: _evaluation,
+        metrics: const SessionEvaluationMetrics(joinedLateMinutes: 3),
+      ),
+    ),
+  );
   when(
     () => _leaderboardRepo.getBoard(
       period: any(named: 'period'),
@@ -239,6 +329,7 @@ void _setUpPhaseCRepositories(GetIt di) {
     () => _leaderboardRepo.getMyRank(any()),
   ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
   _walletRepo = _WalletRepository();
+  _commerceRepo = createFixtureCommerceRepository();
   when(
     () => _walletRepo.balance(),
   ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
@@ -418,6 +509,7 @@ void _setUpSocialRepositories(GetIt di) {
   ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
   di
     ..registerSingleton<AiRepository>(_aiRepo)
+    ..registerSingleton<CommerceRepository>(_commerceRepo)
     ..registerSingleton<MessagesRepository>(_messagesRepo)
     ..registerSingleton<MessagesRealtime>(_messagesRealtime)
     ..registerSingleton<ChatDraftStore>(ChatDraftStore())
@@ -517,6 +609,21 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ChangePasswordScreen(),
   const EditProfileScreen(),
   const SecurityScreen(),
+  const DeleteAccountScreen(),
+  const PrivacySettingsScreen(),
+  StudentSessionDetailScreen(
+    item: ScheduleItemModel(
+      id: 'ses-1',
+      sessionId: 'ses-1',
+      title: 'PY-12',
+      type: 'class',
+      startTime: DateTime(2026, 12, 3, 19),
+      endTime: DateTime(2026, 12, 3, 20, 30),
+      instructorName: 'Cô Thu Hà',
+      location: '203',
+    ),
+    clock: () => DateTime(2026, 12, 3, 19, 5),
+  ),
   const ParentShell(),
   const ParentHomeScreen(),
   const ParentLearningScreen(),
@@ -524,13 +631,13 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ParentPaymentScreen(),
   ...createParentFlowFixtures(),
   ...createParentRecordsFixtures(),
+  ...createParentSessionsFixtures(),
   const ParentProfileScreen(),
   const ParentClassDetailScreen(),
   const ParentCourseDetailScreen(courseId: 'course', childName: 'Minh'),
-  const ParentLearningInsightsScreen(childId: 'child', childName: 'Minh'),
   const ParentRecommendedCoursesScreen(childId: 'child', childName: 'Minh'),
+  const ParentSearchScreen(),
   ParentSessionDetailScreen(session: _parentSession),
-  const FamilyInsightsInboxScreen(),
   const ManageChildrenScreen(),
   const AddChildScreen(),
   const ChildDetailScreen(child: _user),
@@ -559,10 +666,16 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const CertificateDetailScreen(certificate: _certificate),
   DailyGoalsScreen(date: DateTime(2026, 9, 27)),
   const SettingsScreen(),
+  ...createStudentReportsFixtures(),
+  ...createStudentPaymentFixtures(),
+  const NotificationSettingsScreen(),
   const StudentAssignmentsScreen(),
   const LeaderboardScreen(),
+  const SessionEvaluationsScreen(),
+  const SessionEvaluationDetailScreen(),
   const CoinsScreen(),
   const MyVouchersScreen(),
+  ...studentCommerceScreens(),
   const PublicProfileScreen(userId: 'user-2'),
   const CertificateVerifyScreen(),
   const DiscussionForumScreen(),
@@ -577,6 +690,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   StudentContestCertificateScreen(contest: _contest),
   const StudentGradesScreen(),
   const StudentAttendanceScreen(),
+  const StudentAttendanceClassScreen(className: 'Lớp T2'),
   const StudentAssignmentDetailScreen(
     assignment: StudentAssignment(id: 'assignment', title: 'Bài tập lớp'),
   ),
@@ -592,15 +706,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   GroupInviteScreen(deps: _groupsDeps, friends: _friendsRepo, group: _group),
   GroupBannedScreen(deps: _groupsDeps, group: _group),
   const HelpCenterScreen(),
-  const PortfolioScreen(),
-  const PortfolioPreviewScreen(
-    profile: kMockProfile,
-    stats: kMockStats,
-    sections: [],
-    projects: kMockProjects,
-    skills: kMockSkills,
-    experiences: kMockExperiences,
-  ),
+  ...createStudentPortfolioFixtures(),
 ];
 
 late AuthRepository auth;
@@ -725,6 +831,8 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     )),
   );
   final di = GetIt.instance..registerSingleton<StudentRepository>(student);
+  di.registerSingleton<ReportsRepository>(FakeReportsRepository());
+  di.registerSingleton<PortfolioRepository>(FakePortfolioRepository());
   // Học phí phụ huynh: repo thật không API → không con, không dữ liệu mẫu
   di.registerLazySingleton<ParentPaymentRepository>(
     () => ParentPaymentRepositoryImpl(enablePreviewFallback: false),
@@ -795,6 +903,16 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
   when(
     () => parentLearning.getLearningInsights(any()),
   ).thenAnswer((_) async => null);
+  when(
+    () => parentLearning.getChildInsights(any(), period: any(named: 'period')),
+  ).thenAnswer(
+    (_) async => const ParentChildInsightsModel(
+      childId: 'child',
+      period: 'week',
+      submittedCount: 3,
+      notes: ['Có 1 bài quá hạn.'],
+    ),
+  );
   when(parentLearning.getChildren).thenAnswer((_) async => []);
   when(parentLearning.getAllLearningHubData).thenAnswer((_) async => {});
   when(
@@ -834,6 +952,10 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
     ..registerSingleton<FamilyInsightsRepository>(familyInsights)
     ..registerSingleton<ParentHomeRepository>(parentHome)
     ..registerSingleton<ParentScheduleRepository>(parentSchedule);
+  registerParentRecordsCubits(di);
+  when(
+    () => student.getCourseById(any()),
+  ).thenAnswer((_) async => const Result.success(_course));
   final wishlist = _FakeWishlistRepository();
   di
     ..registerSingleton<WishlistRepository>(wishlist)
@@ -917,8 +1039,16 @@ Future<void> pumpScreenFixture(
           BlocProvider(create: (_) => StudentGradesCubit(records)..load()),
           BlocProvider(create: (_) => LeaderboardCubit(_leaderboardRepo)),
           BlocProvider(
+            create: (_) => SessionEvaluationsCubit(_evalRepo)..load(),
+          ),
+          BlocProvider(
+            create: (_) =>
+                SessionEvaluationDetailCubit(_evalRepo, 'eval-1')..load(),
+          ),
+          BlocProvider(
             create: (_) => WalletCubit(_walletRepo, WalletMode.coins),
           ),
+          ...studentCommerceProviders(_commerceRepo),
           BlocProvider(create: (_) => PublicProfileCubit(_publicProfileRepo)),
           BlocProvider(
             create: (_) => CertificateVerifyCubit(_publicProfileRepo),
@@ -951,6 +1081,15 @@ Future<void> pumpScreenFixture(
           BlocProvider(create: (_) => ContestLeaderboardCubit(_contestRepo)),
           BlocProvider(create: (_) => ContestCertificateCubit(_contestRepo)),
           BlocProvider(create: (_) => StudentAttendanceCubit(records)..load()),
+          BlocProvider(create: (_) => DeleteAccountCubit(authRepository: auth)),
+          BlocProvider(
+            create: (_) =>
+                StudentSessionCubit(_FakeSessionCheckIn(), 'ses-1')..load(),
+          ),
+          BlocProvider(
+            create: (_) =>
+                PrivacySettingsCubit(_FakeAccountRepository())..load(),
+          ),
           BlocProvider(
             create: (_) {
               final bloc = LearningBloc(student);
@@ -1062,9 +1201,8 @@ const variableDataScreens = <String>{
   'ManageChildrenScreen',
   'ParentClassDetailScreen',
   'ParentCourseDetailScreen',
-  'ParentLearningInsightsScreen',
+  'ParentInsightsScreen',
   'ParentRecommendedCoursesScreen',
-  'FamilyInsightsInboxScreen',
   'SecurityScreen',
   'StudentShell',
   'HomeScreen',

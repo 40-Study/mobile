@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/parent/presentation/profile/widgets/settings_section.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class GeneralSection extends StatelessWidget {
   const GeneralSection({
@@ -17,53 +19,34 @@ class GeneralSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: SettingsGroup(
+        title: l10n.general,
         children: [
-          Text(
-            l10n.general,
-            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          GeneralTile(
+            icon: Icons.settings_outlined,
+            iconColor: cs.onSurfaceVariant,
+            title: l10n.settingsTitle,
+            value: l10n.appearanceTitle,
+            onTap: onSettingsTap,
           ),
-          AppSpacing.vGap12,
-          Container(
-            decoration: BoxDecoration(
-              color: cs.surface,
-              borderRadius: AppRadius.borderLg,
-              border: Border.all(
-                color: cs.outlineVariant.withValues(alpha: 0.5),
-              ),
-            ),
-            child: Column(
-              children: [
-                GeneralTile(
-                  icon: Icons.settings_outlined,
-                  iconColor: AchievementColors.green,
-                  title: l10n.settingsTitle,
-                  value: l10n.appearanceTitle,
-                  onTap: onSettingsTap,
-                ),
-                GeneralTile(
-                  icon: Icons.help_outline_rounded,
-                  iconColor: cs.blue500,
-                  title: l10n.helpCenter,
-                  value: l10n.faqAndSupport,
-                  onTap: onHelpTap,
-                ),
-                GeneralTile(
-                  icon: Icons.info_outline_rounded,
-                  iconColor: cs.slate400,
-                  title: l10n.aboutSettingsItem,
-                  value: '40Study',
-                  onTap: onAboutTap,
-                  showDivider: false,
-                ),
-              ],
-            ),
+          GeneralTile(
+            icon: Icons.help_outline_rounded,
+            iconColor: cs.onSurfaceVariant,
+            title: l10n.helpCenter,
+            value: l10n.faqAndSupport,
+            onTap: onHelpTap,
+          ),
+          GeneralTile(
+            icon: Icons.info_outline_rounded,
+            iconColor: cs.onSurfaceVariant,
+            title: l10n.aboutSettingsItem,
+            value: '40Study',
+            onTap: onAboutTap,
+            showDivider: false,
           ),
         ],
       ),
@@ -87,71 +70,22 @@ class GeneralTile extends StatelessWidget {
   final String title;
   final String value;
   final VoidCallback onTap;
+
+  /// Giữ cho tương thích; kẻ giữa dòng do [SettingsGroup] vẽ.
   final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Column(
-      children: [
-        InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.1),
-                    borderRadius: AppRadius.borderSm,
-                  ),
-                  child: Icon(icon, size: 20, color: iconColor),
-                ),
-                AppSpacing.hGap12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: tt.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        value,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: cs.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (showDivider)
-          Padding(
-            padding: const EdgeInsets.only(left: 68),
-            child: Divider(
-              height: 1,
-              color: cs.outlineVariant.withValues(alpha: 0.5),
-            ),
-          ),
-      ],
+    return AppListRow(
+      title: title,
+      subtitle: value,
+      onTap: onTap,
+      leading: AppIconBadge(
+        icon,
+        color: iconColor,
+        background: cs.surfaceContainerHighest,
+      ),
     );
   }
 }

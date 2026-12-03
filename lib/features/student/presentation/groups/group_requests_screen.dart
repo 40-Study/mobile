@@ -6,6 +6,7 @@ import 'package:study/features/student/data/groups/group_models.dart';
 import 'package:study/features/student/presentation/groups/group_widgets.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
 /// G4: yêu cầu tham gia đang chờ (OWNER/ADMIN/MODERATOR, nhóm cần duyệt).
@@ -112,51 +113,58 @@ class _RequestTile extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final name = _name(l10n);
+    final tokens = context.tokens;
     return Padding(
       key: ValueKey('request-${request.id}'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              CachedAvatar(url: request.avatarUrl, name: name, radius: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
+          CachedAvatar(url: request.avatarUrl, name: name, radius: 22),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   name,
                   style: tt.titleSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
-          ),
-          if (request.message != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 56, top: 4),
-              child: Text(
-                request.message!,
-                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.only(left: 56),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.end,
-              children: [
-                FilledButton(
-                  key: ValueKey('request-approve-${request.id}'),
-                  onPressed: busy ? null : () => _approve(context),
-                  child: Text(l10n.studentGroupApprove),
-                ),
-                OutlinedButton(
-                  key: ValueKey('request-reject-${request.id}'),
-                  onPressed: busy ? null : () => _reject(context),
-                  child: Text(l10n.studentGroupReject),
+                if (request.message != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      request.message!,
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.sm),
+                // Nút ngay dưới tên để không tràn ở màn hẹp/chữ to
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    FilledButton.icon(
+                      key: ValueKey('request-approve-${request.id}'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: tokens.success,
+                        foregroundColor: tokens.onSuccess,
+                      ),
+                      onPressed: busy ? null : () => _approve(context),
+                      icon: const Icon(Icons.check_rounded),
+                      label: Text(l10n.studentGroupApprove),
+                    ),
+                    OutlinedButton(
+                      key: ValueKey('request-reject-${request.id}'),
+                      onPressed: busy ? null : () => _reject(context),
+                      child: Text(l10n.studentGroupReject),
+                    ),
+                  ],
                 ),
               ],
             ),

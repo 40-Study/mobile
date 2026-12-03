@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:study/ui/components/app_list_row.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -83,146 +86,206 @@ class _TeacherExerciseEditorScreenState
     }
   }
 
+  String _preview(dynamic value) {
+    final text = '${value ?? ''}'.replaceAll(RegExp(r'\s+'), ' ');
+    return text.length > 48 ? '${text.substring(0, 48)}…' : text;
+  }
+
+  void _inspect(Map<String, dynamic> testcase) {
+    final l10n = AppLocalizations.of(context)!;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: AppSpacing.paddingScreenAll,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.teacherTestcaseInput,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              SelectableText('${testcase['input'] ?? ''}'),
+              AppSpacing.vGap16,
+              Text(
+                l10n.teacherTestcaseExpected,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              SelectableText('${testcase['expected_output'] ?? ''}'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.teacherContentExercise),
-        actions: [
-          if (_id != null)
-            TextButton(
-              onPressed: () => Navigator.pop(context, {'id': _id}),
-              child: Text(l10n.teacherExercisePick),
-            ),
-        ],
-      ),
-      body: _id == null
-          ? Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(l10n.teacherExerciseIntro),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: () => _settings(null),
-                    child: Text(l10n.teacherExerciseCreate),
-                  ),
-                ],
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.teacherContentExercise),
+          bottom: _id == null
+              ? null
+              : TabBar(
+                  tabs: [
+                    Tab(text: l10n.teacherCourseExerciseStatement),
+                    Tab(text: l10n.teacherTestcase),
+                    Tab(text: l10n.teacherCourseSettings),
+                  ],
+                ),
+          actions: [
+            if (_id != null)
+              TextButton(
+                onPressed: () => Navigator.pop(context, {'id': _id}),
+                child: Text(l10n.teacherExercisePick),
               ),
-            )
-          : TeacherAsyncView<dynamic>(
-              key: ValueKey(_revision),
-              load: () async {
-                final results = await Future.wait([
-                  widget.api.get('/exercises/$_id'),
-                  widget.api.get('/exercises/$_id/testcases'),
-                ]);
-                return {
-                  'exercise': teacherMap(results[0]),
-                  'testcases': teacherList(
-                    results[1],
-                    keys: const ['test_cases', 'testcases'],
-                  ),
-                };
-              },
-              builder: (context, raw) {
-                final exercise = Map<String, dynamic>.from(
-                  raw['exercise'] as Map,
-                );
-                final cases = teacherList(raw['testcases']);
-                return ListView(
-                  padding: const EdgeInsets.all(20),
+          ],
+        ),
+        body: _id == null
+            ? Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      '${exercise['title']}',
-                      style: Theme.of(context).textTheme.headlineSmall,
+                    Text(l10n.teacherExerciseIntro),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: () => _settings(null),
+                      child: Text(l10n.teacherExerciseCreate),
                     ),
-                    Text('${exercise['description']}'),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.teacherExerciseLimits(
-                        (exercise['language'] as List<dynamic>?)?.join(', ') ??
-                            '',
-                        '${exercise['time_limit']}',
-                        '${exercise['memory_limit']}',
-                      ),
+                  ],
+                ),
+              )
+            : TeacherAsyncView<dynamic>(
+                key: ValueKey(_revision),
+                load: () async {
+                  final results = await Future.wait([
+                    widget.api.get('/exercises/$_id'),
+                    widget.api.get('/exercises/$_id/testcases'),
+                  ]);
+                  return {
+                    'exercise': teacherMap(results[0]),
+                    'testcases': teacherList(
+                      results[1],
+                      keys: const ['test_cases', 'testcases'],
                     ),
-                    TextButton(
-                      onPressed: () => _settings(exercise),
-                      child: Text(l10n.teacherExerciseEditSettings),
-                    ),
-                    if (_busy) const LinearProgressIndicator(),
-                    if (_error != null)
-                      TeacherErrorView(
-                        error: _error!,
-                        onRetry: () => setState(() => _revision++),
-                      ),
-                    TeacherSectionTitle(title: l10n.teacherTestcase),
-                    if (cases.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Text(l10n.teacherExerciseNoTestcases),
-                      ),
-                    for (var index = 0; index < cases.length; index++)
-                      ExpansionTile(
-                        tilePadding: EdgeInsets.zero,
-                        title: Text(
-                          l10n.teacherExerciseTestcaseTitle(
-                            index + 1,
-                            cases[index]['is_hidden'] == true
-                                ? l10n.teacherTestcaseHiddenFromStudents
-                                : l10n.teacherTestcasePublicSample,
-                          ),
-                        ),
-                        trailing: IconButton(
-                          tooltip: l10n.teacherExerciseDeleteTestcaseTooltip(
-                            index + 1,
-                          ),
-                          onPressed: _busy ? null : () => _delete(cases[index]),
-                          icon: const Icon(Icons.delete_outline),
-                        ),
+                  };
+                },
+                builder: (context, raw) {
+                  final exercise = Map<String, dynamic>.from(
+                    raw['exercise'] as Map,
+                  );
+                  final cases = teacherList(raw['testcases']);
+                  return TabBarView(
+                    children: [
+                      ListView(
+                        padding: AppSpacing.paddingScreenAll,
                         children: [
-                          ListTile(
-                            title: Text(l10n.teacherTestcaseInput),
-                            subtitle: SelectableText(
-                              '${cases[index]['input']}',
-                            ),
+                          Text(
+                            '${exercise['title']}',
+                            style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          ListTile(
-                            title: Text(l10n.teacherTestcaseExpected),
-                            subtitle: SelectableText(
-                              '${cases[index]['expected_output'] ?? ''}',
-                            ),
+                          AppSpacing.vGap16,
+                          SelectableText('${exercise['description'] ?? ''}'),
+                          TextButton(
+                            onPressed: _busy ? null : () => _settings(exercise),
+                            child: Text(l10n.teacherEdit),
                           ),
                         ],
                       ),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: _busy
-                              ? null
-                              : () => _testcase(cases.length),
-                          icon: const Icon(Icons.add),
-                          label: Text(l10n.teacherTestcaseAdd),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: _busy
-                              ? null
-                              : () => _testcase(cases.length, import: true),
-                          icon: const Icon(Icons.file_upload_outlined),
-                          label: Text(l10n.teacherTestcaseImportMany),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
+                      ListView(
+                        padding: AppSpacing.paddingScreenAll,
+                        children: [
+                          if (_busy) const LinearProgressIndicator(),
+                          if (_error != null)
+                            TeacherErrorView(
+                              error: _error!,
+                              onRetry: () => setState(() => _revision++),
+                            ),
+                          TeacherSectionTitle(title: l10n.teacherTestcase),
+                          if (cases.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Text(l10n.teacherExerciseNoTestcases),
+                            ),
+                          for (var index = 0; index < cases.length; index++)
+                            Column(
+                              children: [
+                                const Divider(height: 1),
+                                AppListRow(
+                                  title:
+                                      '#${index + 1}  ${_preview(cases[index]['input'])} → ${_preview(cases[index]['expected_output'])}',
+                                  onTap: () => _inspect(cases[index]),
+                                  subtitle: cases[index]['is_hidden'] == true
+                                      ? l10n.teacherTestcaseHiddenFromStudents
+                                      : l10n.teacherTestcasePublicSample,
+                                  trailing: IconButton(
+                                    tooltip: l10n
+                                        .teacherExerciseDeleteTestcaseTooltip(
+                                          index + 1,
+                                        ),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _delete(cases[index]),
+                                    icon: const Icon(Icons.delete_outline),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          const SizedBox(height: 16),
+                          AppListRow(
+                            onTap: _busy ? null : () => _testcase(cases.length),
+                            leading: const Icon(Icons.add),
+                            title: l10n.teacherTestcaseAdd,
+                          ),
+                          AppListRow(
+                            onTap: _busy
+                                ? null
+                                : () => _testcase(cases.length, import: true),
+                            leading: const Icon(Icons.file_upload_outlined),
+                            title: l10n.teacherTestcaseImportMany,
+                          ),
+                        ],
+                      ),
+                      ListView(
+                        padding: AppSpacing.paddingScreenAll,
+                        children: [
+                          TeacherKeyValue(
+                            l10n.teacherExerciseFieldLanguages,
+                            (exercise['language'] as List<dynamic>?)?.join(
+                                  ', ',
+                                ) ??
+                                '',
+                          ),
+                          TeacherKeyValue(
+                            l10n.teacherExerciseFieldTimeLimit,
+                            '${exercise['time_limit'] ?? ''}',
+                          ),
+                          TeacherKeyValue(
+                            l10n.teacherExerciseFieldMemory,
+                            '${exercise['memory_limit'] ?? ''}',
+                          ),
+                          TeacherKeyValue(
+                            l10n.teacherExerciseFieldPass,
+                            '${exercise['pass_percentage'] ?? ''}%',
+                          ),
+                          TextButton(
+                            onPressed: _busy ? null : () => _settings(exercise),
+                            child: Text(l10n.teacherExerciseEditSettings),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+      ),
     );
   }
 }

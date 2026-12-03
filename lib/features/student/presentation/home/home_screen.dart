@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/data/daily_goals_storage.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/achievement/achievement_bloc.dart';
 import 'package:study/features/student/bloc/achievement/achievement_event.dart';
@@ -13,19 +12,20 @@ import 'package:study/features/student/bloc/home/home_event.dart';
 import 'package:study/features/student/bloc/home/home_state.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
+import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
 import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
 import 'package:study/features/student/presentation/assignments/student_assignments_screen.dart';
 import 'package:study/features/student/presentation/home/widgets/widgets.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
-import 'package:study/features/student/presentation/notification/notification_screen.dart';
-import 'package:study/features/student/presentation/schedule/widgets/live_now_section.dart';
 import 'package:study/features/student/presentation/widgets/widgets.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
+import 'package:study/features/student/presentation/streak/streak_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
-import 'package:study/widgets/section_header.dart';
+import 'package:study/ui/components/components.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -49,7 +49,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // Đổi key khi kéo làm mới → tạo lại cubit live, load lại danh sách
+  // Tăng khi kéo làm mới → tạo lại cubit live
   int _liveReload = 0;
 
   @override
@@ -59,340 +59,260 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<AchievementBloc>().add(const AchievementStarted());
   }
 
+  // Mở màn mục tiêu hôm nay, quay về thì vẽ lại dòng mục tiêu
+  Future<void> _openDailyGoals(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DailyGoalsScreen(date: DateTime.now()),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final topSurfaceColor = isLight ? Colors.white : cs.surface;
-
     return Scaffold(
-      backgroundColor: topSurfaceColor,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            StudentHomeTopBar(
-              backgroundColor: topSurfaceColor,
-              onDrawerTap: widget.onDrawerTap,
-              hasUnreadNotifications: widget.hasUnreadNotifications,
-              onNotificationTap:
-                  widget.onNotificationTap ??
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const NotificationScreen(),
-                    ),
-                  ),
-              onAvatarTap: () => widget.onNavigateToTab?.call(4),
-            ),
-            Expanded(
-              child: BlocConsumer<HomeBloc, HomeState>(
-                listenWhen: (prev, curr) =>
-                    curr is HomeSuccess && curr.classCourseNavigation != null,
-                buildWhen: (prev, curr) {
-                  if (prev is HomeSuccess && curr is HomeSuccess) {
-                    return prev.continueLearning != curr.continueLearning ||
-                        prev.scheduleItems != curr.scheduleItems ||
-                        prev.assignments != curr.assignments;
-                  }
-                  return prev != curr;
-                },
-                listener: (context, state) {
-                  if (state is HomeSuccess) {
-                    _handleClassCourseNavigation(
-                      context,
-                      state.classCourseNavigation,
-                    );
-                  }
-                },
-                builder: (context, state) {
-                  return switch (state) {
-                    HomeInitial() || HomeInProgress() => const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                    HomeFailure(:final message) => _buildError(
-                      context,
-                      message,
-                    ),
-                    HomeSuccess() => _buildContent(context, state),
-                  };
-                },
-              ),
-            ),
-          ],
-        ),
+      body: BlocConsumer<HomeBloc, HomeState>(
+        listenWhen: (prev, curr) =>
+            curr is HomeSuccess && curr.classCourseNavigation != null,
+        buildWhen: (prev, curr) {
+          if (prev is HomeSuccess && curr is HomeSuccess) {
+            return prev.continueLearning != curr.continueLearning ||
+                prev.scheduleItems != curr.scheduleItems ||
+                prev.assignments != curr.assignments;
+          }
+          return prev != curr;
+        },
+        listener: (context, state) {
+          if (state is HomeSuccess) {
+            _handleClassCourseNavigation(context, state.classCourseNavigation);
+          }
+        },
+        builder: (context, state) {
+          return switch (state) {
+            HomeInitial() ||
+            HomeInProgress() => _buildFrame(context, const [_HomeSkeleton()]),
+            HomeFailure() => _buildError(context),
+            HomeSuccess() => _buildContent(context, state),
+          };
+        },
       ),
     );
   }
 
-  Widget _buildError(BuildContext context, String message) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
+  Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    return StudentTabHeader(
+      eyebrow: _greeting(l10n),
+      title: l10n.studentHomeGreetingTitle(_firstName(l10n, widget.userName)),
+      onMenuTap: widget.onDrawerTap,
+      onNotificationTap: widget.onNotificationTap,
+    );
+  }
 
-    return Center(
-      child: Padding(
-        padding: AppSpacing.paddingScreenAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.sync_problem, color: cs.onErrorContainer),
-            ),
-            AppSpacing.vGap16,
-            Text(
-              l10n.scheduleErrorLoadData,
-              style: tt.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap4,
-            Text(
-              message,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-            AppSpacing.vGap16,
-            FilledButton.icon(
-              onPressed: () =>
-                  context.read<HomeBloc>().add(const HomeStarted()),
-              icon: const Icon(Icons.refresh),
-              label: Text(l10n.tryAgainButton),
-            ),
-          ],
+  /// Header + nội dung cuộn (loading / success).
+  Widget _buildFrame(BuildContext context, List<Widget> children) {
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(child: _buildHeader(context)),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
+          ),
+          sliver: SliverList.list(children: children),
         ),
-      ),
+      ],
+    );
+  }
+
+  Widget _buildError(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    // Không in message kỹ thuật ra màn, chỉ câu l10n + Thử lại
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: _buildHeader(context)),
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: AppStateView(
+            icon: Icons.sync_problem_rounded,
+            isError: true,
+            title: l10n.scheduleErrorLoadData,
+            actionLabel: l10n.tryAgainButton,
+            onAction: () => context.read<HomeBloc>().add(const HomeStarted()),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildContent(BuildContext context, HomeSuccess state) {
-    final activeScheduleId = _activeScheduleId(state.scheduleItems);
-    final l10n = AppLocalizations.of(context)!;
-    final firstName = _firstName(l10n, widget.userName);
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return RefreshIndicator(
-      onRefresh: () async {
-        context.read<HomeBloc>().add(const HomeRefreshed());
-        setState(() => _liveReload++);
-        await Future<void>.delayed(const Duration(milliseconds: 600));
-      },
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenPadding,
-              AppSpacing.md,
-              AppSpacing.screenPadding,
-              AppSpacing.xl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${_greeting(l10n)}, $firstName',
-                  style: tt.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: cs.slate900,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                AppSpacing.vGap12,
-                TodaySummary(
-                  scheduleCount: state.scheduleItems.length,
-                  assignmentCount: state.openAssignmentCount,
-                ),
-                AppSpacing.vGap16,
-                // Buổi live đang diễn ra → vào lớp ngay (ẩn khi không có)
-                LiveNowSection(key: ValueKey('home-live-$_liveReload')),
-                if (state.continueLearning != null)
-                  ContinueLearningCard(
-                    enrollment: state.continueLearning!,
-                    onContinueTap: () =>
-                        _navigateToCourse(context, state.continueLearning!.id),
-                  )
-                else
-                  ExploreCoursesCard(
-                    onTap: () => widget.onNavigateToTab?.call(1),
-                  ),
-              ],
-            ),
-          ),
-          CurvedSurfaceTray(
-            child: _buildSections(context, state, activeScheduleId),
-          ),
-        ],
+    // Đổi key khi kéo làm mới → tạo lại cubit live
+    return BlocProvider<StudentLiveSessionsCubit>(
+      key: ValueKey('home-live-$_liveReload'),
+      create: (_) => diContainer<StudentLiveSessionsCubit>()..load(),
+      child: BlocBuilder<StudentLiveSessionsCubit, StudentLiveSessionsState>(
+        builder: (context, live) => RefreshIndicator(
+          onRefresh: () async {
+            context.read<HomeBloc>().add(const HomeRefreshed());
+            setState(() => _liveReload++);
+            await Future<void>.delayed(const Duration(milliseconds: 600));
+          },
+          child: _buildFrame(context, _buildSections(context, state, live)),
+        ),
       ),
     );
   }
 
-  Widget _buildSections(
+  List<Widget> _buildSections(
     BuildContext context,
     HomeSuccess state,
-    String? activeScheduleId,
+    StudentLiveSessionsState live,
   ) {
-    final cs = Theme.of(context).colorScheme;
-    final hasGoals = DailyGoalsStorage.instance
-        .getGoals(DateTime.now())
-        .isNotEmpty;
+    final l10n = AppLocalizations.of(context)!;
+    final active = _activeScheduleItem(state.scheduleItems);
+    final now = DateTime.now();
 
-    // Build section widgets with hasData flag
-    final sections =
-        <({int order, bool hasData, Widget widget})>[
-          // Schedule section
-          (
-            order: 0,
-            hasData: state.scheduleItems.isNotEmpty,
-            widget: _buildScheduleSection(context, state, activeScheduleId),
-          ),
-          // Daily goals section
-          (
-            order: 1,
-            hasData: hasGoals,
-            widget: _buildGoalsSection(context, cs),
-          ),
-          // Assignments section
-          (
-            order: 2,
-            hasData: state.assignments.isNotEmpty,
-            widget: _buildAssignmentsSection(context, state, cs),
-          ),
-          // Achievements section
-          (
-            order: 3,
-            hasData: true, // Achievements always has stats
-            widget: _buildAchievementsSection(context, cs),
-          ),
-        ]..sort((a, b) {
-          if (a.hasData != b.hasData) return a.hasData ? -1 : 1;
-          return a.order.compareTo(b.order);
-        });
+    // Thẻ nổi bật theo lúc: live → buổi kế tiếp → học tiếp
+    final Widget hero;
+    var heroIsContinue = false;
+    if (live.sessions.isNotEmpty) {
+      hero = HomeLiveHighlight(sessions: live.sessions);
+    } else if (active != null) {
+      hero = HomeSessionHighlight(
+        item: active,
+        isOngoing: !active.startTime.isAfter(now),
+        onOpen: () => _onScheduleItemTap(context, active),
+      );
+    } else {
+      heroIsContinue = true;
+      hero = _continueWidget(context, state, compact: false);
+    }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: sections.map((s) => s.widget).toList(),
+    var index = 0;
+    Widget section(
+      String title,
+      Widget child, {
+      String? actionLabel,
+      VoidCallback? onAction,
+    }) => AppEntrance(
+      index: ++index,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SectionTitle(
+              title: title,
+              actionLabel: actionLabel,
+              onAction: onAction,
+            ),
+            child,
+          ],
+        ),
+      ),
     );
-  }
 
-  Widget _buildScheduleSection(
-    BuildContext context,
-    HomeSuccess state,
-    String? activeScheduleId,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: AppLocalizations.of(context)!.studentHomeScheduleTodayTitle,
-          actionLabel: AppLocalizations.of(context)!.viewAll,
-          onActionTap: () => widget.onNavigateToTab?.call(2),
+    return [
+      TodaySummary(
+        scheduleCount: state.scheduleItems.length,
+        assignmentCount: state.openAssignmentCount,
+        inline: true,
+      ),
+      AppSpacing.vGap12,
+      if (live.status == StudentLiveSessionsStatus.failure)
+        HomeLiveErrorLine(
+          onRetry: () => context.read<StudentLiveSessionsCubit>().load(),
         ),
-        AppSpacing.vGap12,
-        ScheduleTimeline(
-          items: state.scheduleItems.map((item) {
-            final subtitle =
-                (item.instructorName != null && item.instructorName!.isNotEmpty)
-                ? AppLocalizations.of(
-                    context,
-                  )!.studentScheduleTeacherShort(item.instructorName!)
-                : (item.location != null && item.location!.isNotEmpty
-                      ? item.location!
-                      : AppLocalizations.of(
-                          context,
-                        )!.studentScheduleSelfStudyOnline);
-            return ScheduleTimelineItemData(
-              time: _formatTimeRange(item.startTime, item.endTime),
-              title: item.title,
-              subtitle: subtitle,
-              type: _mapScheduleType(item.type),
-              isActive: item.id == activeScheduleId,
-              onTap: () => _onScheduleItemTap(context, item),
-            );
-          }).toList(),
+      AppEntrance(child: hero),
+      if (!heroIsContinue)
+        section(
+          l10n.continueLearning,
+          _continueWidget(context, state, compact: true),
         ),
-        AppSpacing.vGap24,
-      ],
-    );
-  }
-
-  Widget _buildGoalsSection(BuildContext context, ColorScheme cs) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: AppLocalizations.of(context)!.studentGoalsTodayTitle,
-          iconColor: cs.secondary,
-          actionLabel: AppLocalizations.of(context)!.viewAll,
-          onActionTap: () => widget.onNavigateToTab?.call(2),
-        ),
-        AppSpacing.vGap12,
-        HomeDailyGoalsCard(onTap: () => widget.onNavigateToTab?.call(2)),
-        AppSpacing.vGap24,
-      ],
-    );
-  }
-
-  Widget _buildAssignmentsSection(
-    BuildContext context,
-    HomeSuccess state,
-    ColorScheme cs,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: AppLocalizations.of(context)!.studentAssignmentsHomeTitle,
-          iconColor: cs.tertiary,
-          actionLabel: AppLocalizations.of(context)!.studentAssignmentsSeeAll,
-          onActionTap: () => _openAllAssignments(context),
-        ),
-        AppSpacing.vGap12,
+      section(
+        l10n.studentHomeDueSoonTitle,
         AssignmentList(
           assignments: state.assignments,
           onItemTap: (assignment) => _openAssignment(context, assignment),
         ),
-        AppSpacing.vGap24,
-      ],
+        actionLabel: l10n.studentAssignmentsSeeAll,
+        onAction: () => _openAllAssignments(context),
+      ),
+      if (state.scheduleItems.isNotEmpty)
+        section(
+          l10n.studentHomeScheduleTodayTitle,
+          HomeScheduleRows(
+            items: state.scheduleItems,
+            activeId: active?.id,
+            onTap: (item) => _onScheduleItemTap(context, item),
+          ),
+          actionLabel: l10n.viewAll,
+          onAction: () => widget.onNavigateToTab?.call(2),
+        ),
+      section(
+        l10n.studentGoalsTodayTitle,
+        HomeGoalRows(onTap: () => widget.onNavigateToTab?.call(2)),
+        actionLabel: l10n.viewAll,
+        onAction: () => _openDailyGoals(context),
+      ),
+      section(
+        l10n.studentHomeWeeklyAchievementsTitle,
+        _buildWeek(context),
+        actionLabel: l10n.viewAll,
+        onAction: () => widget.onNavigateToTab?.call(3),
+      ),
+    ];
+  }
+
+  /// Học tiếp: khoá đang học dở, chưa có thì gợi ý khám phá khoá học.
+  Widget _continueWidget(
+    BuildContext context,
+    HomeSuccess state, {
+    required bool compact,
+  }) {
+    final enrollment = state.continueLearning;
+    if (enrollment == null) {
+      return ExploreCoursesCard(
+        compact: compact,
+        onTap: () => widget.onNavigateToTab?.call(1),
+      );
+    }
+    return ContinueLearningCard(
+      enrollment: enrollment,
+      compact: compact,
+      onContinueTap: () => _navigateToCourse(context, enrollment.id),
     );
   }
 
-  Widget _buildAchievementsSection(BuildContext context, ColorScheme cs) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: AppLocalizations.of(
-            context,
-          )!.studentHomeWeeklyAchievementsTitle,
-          iconColor: cs.tertiary,
-          actionLabel: AppLocalizations.of(context)!.viewAll,
-          onActionTap: () => widget.onNavigateToTab?.call(3),
-        ),
-        AppSpacing.vGap12,
-        BlocBuilder<AchievementBloc, AchievementState>(
-          builder: (context, achievementState) {
-            return switch (achievementState) {
-              AchievementSuccess() => WeeklyAchievementCard(
-                stats: achievementState.stats,
-                earnedBadgeCount: achievementState.earnedBadges.length,
-                onTap: () => widget.onNavigateToTab?.call(3),
-              ),
-              AchievementFailure() => AchievementPlaceholder(
-                onTap: () => widget.onNavigateToTab?.call(3),
-              ),
-              _ => const AchievementLoadingCard(),
-            };
-          },
-        ),
-        AppSpacing.vGap24,
-      ],
+  Widget _buildWeek(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    void openAchievements() => widget.onNavigateToTab?.call(3);
+    return BlocBuilder<AchievementBloc, AchievementState>(
+      builder: (context, achievementState) {
+        return switch (achievementState) {
+          AchievementSuccess() => HomeWeekStrip(
+            stats: achievementState.stats,
+            earnedBadgeCount: achievementState.earnedBadges.length,
+            onTap: openAchievements,
+            onStreakTap: () => openStreakSheet(context),
+          ),
+          AchievementFailure() => AppListRow(
+            padding: AppSpacing.paddingVerticalMd,
+            onTap: openAchievements,
+            leading: const AppIconBadge(Icons.emoji_events_rounded),
+            title: l10n.studentHomeAchievementPlaceholderTitle,
+            subtitle: l10n.studentHomeAchievementPlaceholderSubtitle,
+          ),
+          _ => const Padding(
+            padding: AppSpacing.paddingVerticalMd,
+            child: AppSkeleton(height: AppSpacing.xl),
+          ),
+        };
+      },
     );
   }
 
@@ -400,7 +320,20 @@ class _HomeScreenState extends State<HomeScreen> {
     BuildContext context,
     ScheduleItemModel item,
   ) async {
-    if (item.lessonId != null) {
+    if (item.lessonId != null && item.courseId != null) {
+      // Đi qua course detail để bài học có index/total/next đúng
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => BlocProvider(
+            create: (_) =>
+                diContainer<CourseDetailBloc>()
+                  ..add(CourseDetailStarted(item.courseId!)),
+            child: CourseDetailScreen(initialLessonId: item.lessonId),
+          ),
+        ),
+      );
+    } else if (item.lessonId != null) {
       await Navigator.push(
         context,
         MaterialPageRoute<void>(
@@ -556,26 +489,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String _formatTimeRange(DateTime start, DateTime end) {
-    return '${_formatTime(start)} - ${_formatTime(end)}';
-  }
-
-  String _formatTime(DateTime time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
-
-  ScheduleItemType _mapScheduleType(String type) {
-    return switch (type.toLowerCase()) {
-      'livestream' => ScheduleItemType.livestream,
-      'quiz' => ScheduleItemType.quiz,
-      'deadline' => ScheduleItemType.deadline,
-      _ => ScheduleItemType.video,
-    };
-  }
-
-  String? _activeScheduleId(List<ScheduleItemModel> items) {
+  /// Buổi đang diễn ra, không có thì buổi sắp tới gần nhất.
+  ScheduleItemModel? _activeScheduleItem(List<ScheduleItemModel> items) {
     final now = DateTime.now();
     ScheduleItemModel? current;
     ScheduleItemModel? next;
@@ -592,7 +507,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
 
-    return current?.id ?? next?.id;
+    return current ?? next;
   }
 
   String _greeting(AppLocalizations l10n) {
@@ -608,5 +523,72 @@ class _HomeScreenState extends State<HomeScreen> {
       return l10n.studentHomeGreetingFallbackName;
     }
     return normalized.split(RegExp(r'\s+')).last;
+  }
+}
+
+/// Khung xương khi tải: thẻ nổi bật + vài dòng.
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const AppSkeleton(height: AppSpacing.md),
+        AppSpacing.vGap12,
+        const AppSkeleton(height: AppSpacing.section * 2, radius: AppRadius.lg),
+        for (var i = 0; i < 5; i++) ...[
+          AppSpacing.vGap24,
+          const AppSkeleton(height: AppSpacing.xxxl, radius: AppRadius.md),
+        ],
+      ],
+    );
+  }
+}
+
+/// Tiêu đề khối + action phụ; action co lại khi chữ lớn để không tràn.
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, this.actionLabel, this.onAction});
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+          if (actionLabel != null && onAction != null)
+            // Không Flexible: chia flex đẩy action ra giữa
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+              ),
+              child: TextButton(
+                onPressed: onAction,
+                child: Text(
+                  actionLabel!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

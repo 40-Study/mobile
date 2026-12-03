@@ -26,29 +26,41 @@ class CertificateTopBar extends StatelessWidget {
     final pdf = certificatePdfAction(context, links, launcher);
     final hasMore = pdf != null || links.canShare;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    // Thanh trơn kiểu AppBar: ← · tên · tối đa 2 action
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: kToolbarHeight),
       child: Row(
         children: [
-          CertificateIconButton(icon: Icons.arrow_back_rounded, onTap: onBack),
-          const Spacer(),
+          AppSpacing.hGap4,
+          IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: onBack,
+          ),
+          Expanded(
+            child: Text(
+              l10n.certificate,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
           if (links.canShare)
-            CertificateIconButton(
+            IconButton(
               key: const Key('certificate_top_share'),
-              icon: Icons.ios_share_rounded,
-              onTap: () => links.copyShareText(context),
+              tooltip: links.copyLabel(l10n),
+              icon: const Icon(Icons.ios_share_rounded),
+              onPressed: () => links.copyShareText(context),
             ),
-          if (hasMore) ...[
-            AppSpacing.hGap8,
-            CertificateIconButton(
+          if (hasMore)
+            IconButton(
               key: const Key('certificate_top_more'),
-              icon: Icons.more_horiz_rounded,
-              onTap: () => _showMoreOptions(context, links, pdf),
+              tooltip: MaterialLocalizations.of(context).moreButtonTooltip,
+              icon: const Icon(Icons.more_vert_rounded),
+              onPressed: () => _showMoreOptions(context, links, pdf),
             ),
-          ],
+          AppSpacing.hGap4,
         ],
       ),
     );

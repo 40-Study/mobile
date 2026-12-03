@@ -9,6 +9,7 @@ import 'package:study/features/student/data/public_profile/public_profile_reposi
 import 'package:study/features/student/presentation/public_profile/public_profile_screen.dart';
 import 'package:study/features/student/presentation/public_profile/weekly_study_chart.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/ui/components/components.dart';
 
 import 'fixtures.dart';
 
@@ -94,7 +95,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Phút học 7 ngày'), findsOneWidget);
+      expect(find.text('Phút học 7 ngày'.toUpperCase()), findsOneWidget);
       expect(find.text('Tổng 110 phút'), findsOneWidget);
       final labels = tester
           .widgetList<Text>(
@@ -145,19 +146,42 @@ void main() {
       testWidgets('should show username, level progress and chart ($locale)', (
         tester,
       ) async {
+        final handle = tester.ensureSemantics();
         await pumpProfile(tester, _json(fullName: null), locale: locale);
         expect(find.text('student'), findsOneWidget);
         expect(find.text('Learner Name'), findsNothing);
         expect(
-          find.text(locale == 'vi' ? 'Cấp độ: 4 (40%)' : 'Level: 4 (40%)'),
+          find.text(locale == 'vi' ? '40% tới cấp 5' : '40% to level 5'),
           findsOneWidget,
+        );
+        final bar = tester.widget<AppProgressBar>(
+          find.byKey(const ValueKey('public_profile_level_progress')),
+        );
+        expect(bar.value, 0.4);
+        await tester.tap(find.text(locale == 'vi' ? 'Hoạt động' : 'Activity'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('public_profile_activity_heatmap')),
+          150,
         );
         expect(
           find.text(
-            locale == 'vi' ? 'Phút học 7 ngày' : 'Study minutes, last 7 days',
+            (locale == 'vi' ? 'Phút học 7 ngày' : 'Study minutes, last 7 days')
+                .toUpperCase(),
           ),
           findsOneWidget,
         );
+        expect(
+          find.text(locale == 'vi' ? 'Tổng 110 phút' : '110 min total'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(
+            locale == 'vi' ? 'Hôm nay: 20 phút' : 'Today: 20 min',
+          ),
+          findsOneWidget,
+        );
+        handle.dispose();
       });
     }
 
@@ -165,6 +189,13 @@ void main() {
       tester,
     ) async {
       await pumpProfile(tester, _json(weekly: const <int>[]));
+      await tester.tap(find.text('Hoạt động'));
+      await tester.pumpAndSettle();
+      // Vẫn còn lưới hoạt động theo ngày
+      expect(
+        find.byKey(const ValueKey('public_profile_activity_heatmap')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey('public_profile_weekly_minutes')),
         findsNothing,

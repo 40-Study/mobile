@@ -11,23 +11,25 @@ import '../../../../integration/student/support/student_it_harness.dart';
 
 class _Repo extends Mock implements ParentPaymentRepository {}
 
-ParentChildOrder _order(String id, String course, ParentOrderStatus status) =>
-    ParentChildOrder(
-      id: id,
-      orderNumber: id,
-      childId: 'c1',
-      status: status,
-      paymentState: ParentPaymentState.failed,
-      items: [ParentOrderItem(id: id, courseName: course, finalPrice: 100)],
-      totalAmount: 100,
-      createdAt: DateTime(2026, 11),
-    );
+ParentChildOrder _order(
+  String id,
+  String course,
+  ParentOrderStatus status, {
+  int year = 2026,
+}) => ParentChildOrder(
+  id: id,
+  orderNumber: id,
+  childId: 'c1',
+  status: status,
+  paymentState: ParentPaymentState.failed,
+  items: [ParentOrderItem(id: id, courseName: course, finalPrice: 100)],
+  totalAmount: 100,
+  createdAt: DateTime(year, 11),
+);
 
 void main() {
   group('PaymentHistoryScreen', () {
-    testWidgets('should filter on server, page and open detail', (
-      tester,
-    ) async {
+    testWidgets('should page, group by year and open detail', (tester) async {
       final repo = _Repo();
       when(
         () => repo.getChildOrders(
@@ -44,22 +46,13 @@ void main() {
                   totalPages: 2,
                 )
               : ParentOrderPage(
-                  orders: [_order('b', 'Văn', ParentOrderStatus.cancelled)],
+                  orders: [
+                    _order('b', 'Văn', ParentOrderStatus.cancelled, year: 2025),
+                  ],
                   page: 2,
                   totalPages: 2,
                 ),
         ),
-      );
-      when(
-        () => repo.getChildOrders(
-          'c1',
-          childName: any(named: 'childName'),
-          status: ParentOrderStatus.expired,
-          page: any(named: 'page'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer(
-        (_) async => const Result.success(ParentOrderPage(orders: [])),
       );
       ParentChildOrder? opened;
       await tester.pumpWidget(
@@ -75,16 +68,20 @@ void main() {
       expect(find.text('Toán'), findsOneWidget);
       expect(find.text('Văn'), findsNothing);
 
+      expect(find.text('Tháng 11'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Hết hạn'), findsNothing);
+
       await tester.tap(find.text('Xem thêm'));
       await tester.pumpAndSettle();
-      expect(find.text('Văn'), findsOneWidget);
       expect(find.text('Xem thêm'), findsNothing);
+      // Đơn năm cũ nằm ở chip năm riêng
+      expect(find.text('Văn'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceChip, '2025'));
+      await tester.pumpAndSettle();
+      expect(find.text('Văn'), findsOneWidget);
+      expect(find.text('Toán'), findsNothing);
       await tester.tap(find.text('Văn'));
       expect(opened?.id, 'b');
-
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Hết hạn'));
-      await tester.pumpAndSettle();
-      expect(find.text('Không có đơn nào ở trạng thái này.'), findsOneWidget);
     });
   });
 }

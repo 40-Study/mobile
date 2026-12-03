@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/student/presentation/achievement/all_achievements_screen.dart';
 import 'package:study/features/student/presentation/achievement/widgets/badge_card.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -56,7 +57,7 @@ class BadgeDetailSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
-                  '${l10n.earned}: ${badge.earnedAt!.day}/${badge.earnedAt!.month}/${badge.earnedAt!.year}',
+                  '${l10n.earned}: ${DateFormat.yMMMd(l10n.localeName).format(badge.earnedAt!.toLocal())}',
                   style: tt.labelMedium?.copyWith(color: cs.primary)),
             ),
           if (isInProgress) ...[

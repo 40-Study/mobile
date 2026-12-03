@@ -60,10 +60,12 @@ class QuizBottomBar extends StatelessWidget {
           ),
           actions: [
             TextButton(
+              key: const Key('quiz_confirm_keep_working'),
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text(l10n.studentQuizKeepWorking),
             ),
             FilledButton(
+              key: const Key('quiz_confirm_submit'),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF2563EB),
                 foregroundColor: Colors.white,
@@ -112,6 +114,7 @@ class QuizBottomBar extends StatelessWidget {
               child: state.isFirstQuestion
                   ? const SizedBox.shrink()
                   : OutlinedButton.icon(
+                      key: const Key('quiz_previous'),
                       onPressed: () => bloc.add(const QuizPreviousQuestion()),
                       icon: const Icon(Icons.arrow_back_rounded, size: 16),
                       label: Text(
@@ -176,6 +179,7 @@ class QuizBottomBar extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: state.isLastQuestion
                   ? FilledButton.icon(
+                      key: const Key('quiz_submit'),
                       onPressed: () => _confirmSubmit(context),
                       icon: const Icon(Icons.check_circle_rounded, size: 16),
                       label: Text(
@@ -202,6 +206,7 @@ class QuizBottomBar extends StatelessWidget {
                       ),
                     )
                   : FilledButton.icon(
+                      key: const Key('quiz_next'),
                       onPressed: () => bloc.add(const QuizNextQuestion()),
                       label: Text(
                         state.currentAnswer != null

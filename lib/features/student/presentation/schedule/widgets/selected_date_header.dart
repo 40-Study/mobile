@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
+/// Tiêu đề mục "ca học của ngày chọn": thứ + ngày, nhãn Hôm nay, số hoạt động.
 class SelectedDateHeader extends StatelessWidget {
   const SelectedDateHeader({
     super.key,
@@ -16,88 +17,55 @@ class SelectedDateHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final isToday = _isToday(selectedDate);
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // Wrap để nhãn "Hôm nay" xuống dòng khi chữ lớn
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // Wrap để badge "Hôm nay" xuống dòng khi text scale lớn
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.studentScheduleDayTitle,
-                    style: tt.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+              Semantics(
+                header: true,
+                child: Text(
+                  _formatFullDate(l10n, selectedDate),
+                  style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+              if (isToday)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: AppRadius.borderFull,
                   ),
-                  if (isToday) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.primary,
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(context)!.studentScheduleTodayBadge,
-                        style: tt.labelSmall?.copyWith(
-                          color: cs.onPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 2,
+                    ),
+                    child: Text(
+                      l10n.studentScheduleTodayBadge,
+                      style: tt.labelSmall?.copyWith(
+                        color: cs.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ],
-                ],
-              ),
-              AppSpacing.vGap4,
-              Text(
-                _formatFullDate(AppLocalizations.of(context)!, selectedDate),
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
+                  ),
+                ),
             ],
           ),
         ),
+        AppSpacing.hGap8,
         Flexible(
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(AppRadius.full),
-              border: Border.all(color: cs.outline),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.event_note_outlined, size: 16, color: cs.primary),
-                AppSpacing.hGap4,
-                Flexible(
-                  child: Text(
-                    AppLocalizations.of(
-                      context,
-                    )!.studentScheduleActivityCount(itemCount),
-                    style: tt.labelMedium?.copyWith(
-                      color: cs.onSurface,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
+          child: Text(
+            l10n.studentScheduleActivityCount(itemCount),
+            textAlign: TextAlign.end,
+            style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
         ),
       ],

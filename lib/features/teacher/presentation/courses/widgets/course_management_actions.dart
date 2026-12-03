@@ -1,39 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
-import 'package:study/features/teacher/presentation/widgets/teacher_surface.dart';
-import 'package:study/theme/theme.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/l10n/app_localizations.dart';
+import 'package:study/ui/components/app_list_row.dart';
 
 class CourseManagementActions extends StatelessWidget {
-  const CourseManagementActions({super.key, required this.onEnrollments});
+  const CourseManagementActions({
+    super.key,
+    required this.writable,
+    required this.onEdit,
+    required this.onEnrollments,
+    this.onReviews,
+    this.onDiscussions,
+  });
+  final bool writable;
+  final VoidCallback onEdit;
   final VoidCallback onEnrollments;
+  final VoidCallback? onReviews;
+  final VoidCallback? onDiscussions;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context), cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          context.l10n.teacherStudentFallbackName,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: cs.onSurface,
+      children: teacherDivided(context, [
+        if (onDiscussions != null)
+          AppListRow(
+            title: l10n.teacherAdvancedDiscussionsTitle,
+            onTap: onDiscussions,
           ),
+        if (onReviews != null)
+          AppListRow(title: l10n.teacherCourseReviews, onTap: onReviews),
+        AppListRow(
+          title: l10n.teacherCourseInfoAndPrice,
+          onTap: writable ? onEdit : null,
+          trailing: writable ? null : const Icon(Icons.lock_outline),
         ),
-        AppSpacing.vGap12,
-        TeacherSurface(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              TeacherActionTile(
-                icon: Icons.people_outline,
-                title: context.l10n.teacherCourseEnrolledTitle,
-                subtitle: context.l10n.teacherCourseEnrolledSubtitle,
-                onTap: onEnrollments,
-              ),
-            ],
-          ),
+        AppListRow(
+          title: l10n.teacherCourseEnrolledTitle,
+          onTap: onEnrollments,
         ),
-      ],
+      ]),
     );
   }
 }

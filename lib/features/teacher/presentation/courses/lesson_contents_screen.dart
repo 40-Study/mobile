@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:study/ui/components/app_list_row.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/theme/theme.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
+import 'package:study/features/teacher/data/lesson_attachments_controller.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 
-import 'course_form_widgets.dart';
-import 'content/lesson_content_editor.dart';
+import 'content/article_editor_screen.dart';
 import 'content/article_preview.dart';
+import 'content/lesson_attachments_section.dart';
+import 'content/lesson_content_editor.dart';
+import 'course_form_widgets.dart';
 
 class TeacherLessonContentsScreen extends StatefulWidget {
   const TeacherLessonContentsScreen({
@@ -32,6 +38,18 @@ class _TeacherLessonContentsScreenState
   int _revision = 0;
   bool _busy = false;
   Object? _error;
+  // State tài liệu nằm ngoài TeacherAsyncView: reload không huỷ upload
+  late final _attachments = TeacherAttachmentsController(
+    api: widget.api,
+    lessonId: widget.lessonId,
+  )..load();
+
+  @override
+  void dispose() {
+    _attachments.dispose();
+    super.dispose();
+  }
+
   String get _path => '/lessons/${widget.lessonId}/contents/';
   Future<void> _edit(
     String type, {
@@ -42,14 +60,21 @@ class _TeacherLessonContentsScreenState
       context,
       teacherRoute(
         context,
-        builder: (_) => TeacherLessonContentEditor(
-          api: widget.api,
-          courseId: widget.courseId,
-          lessonId: widget.lessonId,
-          type: type,
-          initial: initial,
-          order: order,
-        ),
+        builder: (_) => type == 'article'
+            ? TeacherArticleEditorScreen(
+                api: widget.api,
+                lessonId: widget.lessonId,
+                initial: initial,
+                order: order,
+              )
+            : TeacherLessonContentEditor(
+                api: widget.api,
+                courseId: widget.courseId,
+                lessonId: widget.lessonId,
+                type: type,
+                initial: initial,
+                order: order,
+              ),
       ),
     );
     if (mounted) setState(() => _revision++);
@@ -96,9 +121,13 @@ class _TeacherLessonContentsScreenState
         final items = teacherList(raw, keys: const ['contents']);
         final l10n = AppLocalizations.of(context)!;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: AppSpacing.paddingScreenAll,
           children: [
-            if (!widget.writable) Text(l10n.teacherLessonContentsReadOnly),
+            if (!widget.writable)
+              TeacherNote(
+                text: l10n.teacherLessonContentsReadOnly,
+                icon: Icons.lock_outline,
+              ),
             if (_busy) const LinearProgressIndicator(),
             if (_error != null)
               TeacherErrorView(
@@ -118,12 +147,11 @@ class _TeacherLessonContentsScreenState
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          '${item['title'] ?? teacherContentName(l10n, type)}',
-                        ),
-                        subtitle: Text(teacherContentName(l10n, type) ?? type),
+                      AppListRow(
+                        leading: Icon(teacherContentIcon(type), size: 20),
+                        title:
+                            '${item['title'] ?? teacherContentName(l10n, type)}',
+                        subtitle: teacherContentName(l10n, type) ?? type,
                         onTap: widget.writable
                             ? () => _edit(type, initial: item)
                             : type == 'article'
@@ -197,23 +225,45 @@ class _TeacherLessonContentsScreenState
                 },
               ),
             if (widget.writable)
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final type in teacherContentTypes)
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () => _edit(type, order: items.length),
-                        icon: const Icon(Icons.add),
-                        label: Text(teacherContentName(l10n, type)!),
-                      ),
-                  ],
-                ),
+              AppListRow(
+                leading: const Icon(Icons.add),
+                title: l10n.teacherLessonAddContent,
+                onTap: _busy
+                    ? null
+                    : () async {
+                        final type = await showModalBottomSheet<String>(
+                          context: context,
+                          showDragHandle: true,
+                          isScrollControlled: true,
+                          builder: (context) => SafeArea(
+                            // Cuộn khi màn thấp / chữ lớn
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (final type in teacherContentTypes)
+                                    AppListRow(
+                                      leading: Icon(
+                                        teacherContentIcon(type),
+                                        size: 20,
+                                      ),
+                                      title: teacherContentName(l10n, type)!,
+                                      subtitle: teacherContentHint(l10n, type),
+                                      onTap: () => Navigator.pop(context, type),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                        if (type != null && mounted)
+                          await _edit(type, order: items.length);
+                      },
               ),
+            TeacherLessonAttachmentsSection(
+              controller: _attachments,
+              writable: widget.writable,
+            ),
           ],
         );
       },

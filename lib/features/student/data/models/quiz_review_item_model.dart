@@ -14,6 +14,7 @@ class QuizReviewItemModel extends Equatable {
     required this.isSkipped,
     required this.pointsEarned,
     this.explanation,
+    this.answersHidden = false,
   });
 
   final int index;
@@ -27,17 +28,21 @@ class QuizReviewItemModel extends Equatable {
   final double pointsEarned;
   final String? explanation;
 
+  /// Giáo viên tắt show_correct_answers (backend answers_hidden): không có đúng/sai
+  final bool answersHidden;
+
   @override
   List<Object?> get props => [
-        index,
-        questionId,
-        questionText,
-        answers,
-        selectedAnswerIds,
-        correctAnswerIds,
-        isCorrect,
-        isSkipped,
-        pointsEarned,
-        explanation,
-      ];
+    index,
+    questionId,
+    questionText,
+    answers,
+    selectedAnswerIds,
+    correctAnswerIds,
+    isCorrect,
+    isSkipped,
+    pointsEarned,
+    explanation,
+    answersHidden,
+  ];
 }

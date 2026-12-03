@@ -53,6 +53,14 @@ void main() {
         'parent_invitation_sent': NotificationType.parentInvitationSent,
         'parent_invitation_accepted': NotificationType.parentInvitationAccepted,
         'parent_invitation_rejected': NotificationType.parentInvitationRejected,
+        'absence_request_created': NotificationType.absenceRequestCreated,
+        'absence_request_approved': NotificationType.absenceRequestApproved,
+        'absence_request_rejected': NotificationType.absenceRequestRejected,
+        'child_absent': NotificationType.childAbsent,
+        'child_late': NotificationType.childLate,
+        'child_achievement': NotificationType.childAchievement,
+        'session_evaluated': NotificationType.sessionEvaluated,
+        'child_session_evaluated': NotificationType.childSessionEvaluated,
       };
       for (final entry in backendTypes.entries) {
         expect(
@@ -78,6 +86,60 @@ void main() {
       expect(n.isRead, isTrue);
       expect(n.referenceType, isNull);
       expect(n.referenceId, isNull);
+    });
+
+    test('should parse parent child notice data', () {
+      final n = NotificationModel.fromJson({
+        ..._payload(type: 'child_late', withReference: false),
+        'reference_type': 'user',
+        'reference_id': '6a1f0c3e-2b4d-4e5f-8a9b-0c1d2e3f4a5b',
+        'data': {
+          'child_id': '6a1f0c3e-2b4d-4e5f-8a9b-0c1d2e3f4a5b',
+          'child_name': 'Nguyễn An',
+          'session_id': '9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d',
+          'late_minutes': 12,
+        },
+      });
+
+      expect(n.type, NotificationType.childLate);
+      expect(n.data?.childId, '6a1f0c3e-2b4d-4e5f-8a9b-0c1d2e3f4a5b');
+      expect(n.data?.childName, 'Nguyễn An');
+      expect(n.data?.sessionId, '9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d');
+      expect(n.data?.lateMinutes, 12);
+    });
+
+    test('should parse absence request and achievement data', () {
+      final absence = NotificationModel.fromJson({
+        ..._payload(type: 'absence_request_approved'),
+        'data': {'child_id': 'c1', 'request_id': 'r1', 'session_id': 's1'},
+      });
+      final badge = NotificationModel.fromJson({
+        ..._payload(type: 'child_achievement'),
+        'data': {'child_id': 'c1', 'achievement_name': 'Chuỗi 7 ngày'},
+      });
+
+      expect(absence.data?.requestId, 'r1');
+      expect(absence.data?.childId, 'c1');
+      expect(badge.data?.achievementName, 'Chuỗi 7 ngày');
+      expect(badge.data?.achievementId, isNull);
+    });
+
+    test('should keep notification when data is missing or malformed', () {
+      for (final data in [
+        null,
+        'oops',
+        42,
+        <dynamic>[],
+        {'child_id': 7},
+      ]) {
+        final n = NotificationModel.fromJson({
+          ..._payload(type: 'child_absent'),
+          'data': data,
+        });
+
+        expect(n.type, NotificationType.childAbsent, reason: '$data');
+        expect(n.data, isNull, reason: '$data');
+      }
     });
   });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/presentation/profile/widgets/settings_section.dart';
 import 'package:study/features/student/bloc/family_link/family_link_cubit.dart';
 import 'package:study/features/student/bloc/family_link/family_link_state.dart';
 import 'package:study/features/student/data/models/family_link_model.dart';
@@ -8,6 +9,7 @@ import 'package:study/features/student/presentation/family/family_link_failure_m
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 import 'package:study/widgets/cached_avatar.dart';
 
 class FamilyLinkScreen extends StatelessWidget {
@@ -29,9 +31,15 @@ class _FamilyLinkContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
+      backgroundColor: cs.surface,
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.studentFamilyTitle),
+        centerTitle: false,
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
       ),
       body: BlocConsumer<FamilyLinkCubit, FamilyLinkState>(
         // SnackBar chỉ khi có notice mới từ server
@@ -46,14 +54,14 @@ class _FamilyLinkContent extends StatelessWidget {
             ..showSnackBar(
               SnackBar(
                 content: Text(_noticeText(context, notice)),
-                backgroundColor: notice.isError ? null : Colors.green,
+                backgroundColor: notice.isError ? null : context.tokens.success,
               ),
             );
         },
         builder: (context, state) {
           return switch (state) {
             FamilyLinkInitial() || FamilyLinkLoading() => const Center(
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(strokeWidth: 2.5),
             ),
             FamilyLinkFailure(:final failure) => _ErrorView(
               message: familyLinkFailureText(
@@ -90,17 +98,13 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message),
-          AppSpacing.vGap16,
-          FilledButton(
-            onPressed: () => context.read<FamilyLinkCubit>().refresh(),
-            child: Text(AppLocalizations.of(context)!.tryAgainButton),
-          ),
-        ],
+    return SingleChildScrollView(
+      child: AppStateView(
+        icon: Icons.sync_problem_rounded,
+        isError: true,
+        title: message,
+        actionLabel: AppLocalizations.of(context)!.tryAgainButton,
+        onAction: () => context.read<FamilyLinkCubit>().refresh(),
       ),
     );
   }
@@ -114,7 +118,6 @@ class _SuccessView extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-
     final l10n = AppLocalizations.of(context)!;
     final hasPending = state.pendingRequests.isNotEmpty;
     final hasLinked = state.linkedParents.isNotEmpty;
@@ -129,15 +132,16 @@ class _SuccessView extends StatelessWidget {
       // Always scrollable để kéo làm mới được cả màn rỗng
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.xxl,
+        ),
         children: [
           if (!showPending && !showLinked) const _EmptyView(),
           if (showPending) ...[
-            Text(
-              AppLocalizations.of(context)!.studentFamilyRequestsTitle,
-              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            AppSpacing.vGap8,
+            SettingsGroupTitle(l10n.studentFamilyRequestsTitle),
             if (pendingFailure != null)
               _SectionError(
                 key: const Key('family_link_pending_error'),
@@ -155,14 +159,9 @@ class _SuccessView extends StatelessWidget {
                 isRespondingThis: state.respondingRequestId == r.id,
               ),
             ),
-            AppSpacing.vGap24,
           ],
           if (showLinked) ...[
-            Text(
-              AppLocalizations.of(context)!.studentFamilyLinkedParentsTitle,
-              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            AppSpacing.vGap8,
+            SettingsGroupTitle(l10n.studentFamilyLinkedParentsTitle),
             if (linkedFailure != null)
               _SectionError(
                 key: const Key('family_link_parents_error'),
@@ -173,19 +172,24 @@ class _SuccessView extends StatelessWidget {
                 ),
                 onRetry: state.isResponding ? null : onRetry,
               ),
-            ...state.linkedParents.map(
-              (p) => _LinkedParentCard(
-                parent: p,
-                isBusy: state.isResponding,
-                isUnlinkingThis: state.unlinkingParentId == p.id,
+            if (hasLinked)
+              SettingsGroup(
+                children: [
+                  for (final p in state.linkedParents)
+                    _LinkedParentCard(
+                      parent: p,
+                      isBusy: state.isResponding,
+                      isUnlinkingThis: state.unlinkingParentId == p.id,
+                    ),
+                ],
               ),
-            ),
           ],
           if (!showLinked && hasPending)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Text(
-                AppLocalizations.of(context)!.studentFamilyNoLinkedParents,
+                l10n.studentFamilyNoLinkedParents,
+                textAlign: TextAlign.center,
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
             ),
@@ -204,24 +208,37 @@ class _SectionError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      color: cs.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: cs.onErrorContainer),
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.errorContainer,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.lg,
+            end: AppSpacing.xs,
+            top: AppSpacing.xs,
+            bottom: AppSpacing.xs,
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.sync_problem_rounded, color: cs.onErrorContainer),
+              AppSpacing.hGap12,
+              Expanded(
+                child: Text(
+                  message,
+                  style: tt.bodyMedium?.copyWith(color: cs.onErrorContainer),
+                ),
               ),
-            ),
-            TextButton(
-              onPressed: onRetry,
-              child: Text(AppLocalizations.of(context)!.tryAgainButton),
-            ),
-          ],
+              TextButton(
+                onPressed: onRetry,
+                child: Text(AppLocalizations.of(context)!.tryAgainButton),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -233,34 +250,11 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.family_restroom_rounded,
-              size: 64,
-              color: cs.onSurfaceVariant,
-            ),
-            AppSpacing.vGap16,
-            Text(
-              AppLocalizations.of(context)!.studentFamilyEmptyTitle,
-              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            AppSpacing.vGap8,
-            Text(
-              AppLocalizations.of(context)!.studentFamilyEmptySubtitle,
-              textAlign: TextAlign.center,
-              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
+    final l10n = AppLocalizations.of(context)!;
+    return AppStateView(
+      icon: Icons.family_restroom_rounded,
+      title: l10n.studentFamilyEmptyTitle,
+      message: l10n.studentFamilyEmptySubtitle,
     );
   }
 }
@@ -280,114 +274,153 @@ class _PendingRequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final parent = request.parent;
+    final name = parent?.fullName ?? parent?.username ?? l10n.roleParent;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CachedAvatar(
-                  url: parent?.avatarUrl,
-                  name: parent?.fullName ?? parent?.username ?? '?',
-                  radius: 24,
-                ),
-                AppSpacing.hGap12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        parent?.fullName ??
-                            parent?.username ??
-                            AppLocalizations.of(context)!.roleParent,
-                        style: tt.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (parent != null && parent.email.isNotEmpty)
-                        Text(
-                          parent.email,
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      Text(
-                        familyLinkRelationshipText(
-                          AppLocalizations.of(context)!,
-                          request.relationship,
-                        ),
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (request.message != null && request.message!.isNotEmpty) ...[
-              AppSpacing.vGap12,
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainerHighest,
-                  borderRadius: AppRadius.borderSm,
-                ),
-                child: Text(
-                  request.message!,
-                  style: tt.bodySmall?.copyWith(fontStyle: FontStyle.italic),
-                ),
-              ),
-            ],
-            AppSpacing.vGap12,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (isRespondingThis) ...[
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+    // Thẻ duy nhất của màn: yêu cầu đang chờ
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: cs.outlineVariant),
+        ),
+        child: Padding(
+          padding: AppSpacing.paddingLg,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CachedAvatar(
+                    url: parent?.avatarUrl,
+                    name: parent?.fullName ?? parent?.username ?? '?',
+                    radius: 22,
                   ),
                   AppSpacing.hGap12,
-                ],
-                OutlinedButton(
-                  onPressed: isBusy
-                      ? null
-                      : () => context.read<FamilyLinkCubit>().respondToRequest(
-                          request.id,
-                          accept: false,
-                        ),
-                  child: Text(
-                    AppLocalizations.of(context)!.studentFriendDecline,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name, style: tt.titleSmall),
+                        if (parent != null && parent.email.isNotEmpty)
+                          Text(
+                            parent.email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                AppSpacing.hGap8,
-                FilledButton(
-                  onPressed: isBusy
-                      ? null
-                      : () => context.read<FamilyLinkCubit>().respondToRequest(
-                          request.id,
-                          accept: true,
-                        ),
+                  AppSpacing.hGap8,
+                  _RelationChip(
+                    familyLinkRelationshipText(l10n, request.relationship),
+                  ),
+                ],
+              ),
+              if (request.message != null && request.message!.isNotEmpty) ...[
+                AppSpacing.vGap12,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
                   child: Text(
-                    AppLocalizations.of(context)!.studentFriendAccept,
+                    request.message!,
+                    style: tt.bodySmall?.copyWith(fontStyle: FontStyle.italic),
                   ),
                 ),
               ],
-            ),
-          ],
+              AppSpacing.vGap12,
+              Row(
+                children: [
+                  if (isRespondingThis) ...[
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    AppSpacing.hGap12,
+                  ],
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: isBusy
+                          ? null
+                          : () => context
+                                .read<FamilyLinkCubit>()
+                                .respondToRequest(request.id, accept: false),
+                      child: Text(l10n.studentFriendDecline),
+                    ),
+                  ),
+                  AppSpacing.hGap8,
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: isBusy
+                          ? null
+                          : () => context
+                                .read<FamilyLinkCubit>()
+                                .respondToRequest(request.id, accept: true),
+                      child: Text(l10n.studentFriendAccept),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+class _RelationChip extends StatelessWidget {
+  const _RelationChip(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.primaryContainer,
+          borderRadius: AppRadius.borderFull,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 2,
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: cs.onPrimaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dòng phụ huynh đã liên kết, nút huỷ liên kết đỏ.
 class _LinkedParentCard extends StatelessWidget {
   const _LinkedParentCard({
     required this.parent,
@@ -401,67 +434,105 @@ class _LinkedParentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: ListTile(
-        leading: CachedAvatar(
-          url: parent.avatarUrl,
-          name: parent.fullName ?? parent.username,
-          radius: 24,
-        ),
-        title: Text(
-          parent.fullName ?? parent.username,
-          style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          familyLinkRelationshipText(
-            AppLocalizations.of(context)!,
-            parent.relationship,
-          ),
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        trailing: isUnlinkingThis
-            ? const SizedBox(
+    return AppListRow(
+      leading: CachedAvatar(
+        url: parent.avatarUrl,
+        name: parent.fullName ?? parent.username,
+        radius: 20,
+      ),
+      title: parent.fullName ?? parent.username,
+      subtitle: familyLinkRelationshipText(l10n, parent.relationship),
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.lg,
+        end: AppSpacing.xs,
+        top: AppSpacing.sm,
+        bottom: AppSpacing.sm,
+      ),
+      trailing: isUnlinkingThis
+          ? const Padding(
+              padding: EdgeInsets.all(AppSpacing.md),
+              child: SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : IconButton(
-                icon: Icon(Icons.link_off, color: cs.error),
-                onPressed: isBusy ? null : () => _confirmUnlink(context),
-                tooltip: AppLocalizations.of(
-                  context,
-                )!.studentFamilyUnlinkTooltip,
               ),
-      ),
+            )
+          : IconButton(
+              icon: Icon(Icons.link_off, color: cs.error),
+              onPressed: isBusy ? null : () => _confirmUnlink(context),
+              tooltip: l10n.studentFamilyUnlinkTooltip,
+            ),
     );
   }
 
   void _confirmUnlink(BuildContext context) {
-    showDialog<bool>(
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    showModalBottomSheet<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          AppLocalizations.of(context)!.studentFamilyUnlinkConfirmTitle,
-        ),
-        content: Text(
-          AppLocalizations.of(context)!.studentFamilyUnlinkConfirmMessage(
-            parent.fullName ?? parent.username,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            0,
+            AppSpacing.xl,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: AppIconBadge(
+                  Icons.link_off,
+                  size: 56,
+                  color: cs.onErrorContainer,
+                  background: cs.errorContainer,
+                ),
+              ),
+              AppSpacing.vGap16,
+              Text(
+                l10n.studentFamilyUnlinkConfirmTitle,
+                textAlign: TextAlign.center,
+                style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              AppSpacing.vGap8,
+              Text(
+                l10n.studentFamilyUnlinkConfirmMessage(
+                  parent.fullName ?? parent.username,
+                ),
+                textAlign: TextAlign.center,
+                style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              AppSpacing.vGap24,
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.cancel,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: () => Navigator.pop(ctx, false),
+                    ),
+                  ),
+                  AppSpacing.hGap12,
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.confirm,
+                      variant: AppButtonVariant.danger,
+                      onPressed: () => Navigator.pop(ctx, true),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(AppLocalizations.of(context)!.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(AppLocalizations.of(context)!.confirm),
-          ),
-        ],
       ),
     ).then((confirmed) {
       if (confirmed != true || !context.mounted) return;

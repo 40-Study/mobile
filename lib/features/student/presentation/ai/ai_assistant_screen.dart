@@ -5,6 +5,7 @@ import 'package:study/features/student/data/ai/ai_models.dart';
 import 'package:study/features/student/presentation/ai/ai_failure_text.dart';
 import 'package:study/features/student/presentation/ai/ai_markdown_view.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Màn trợ lý AI; cần [AiAssistantCubit] ở trên cây (xem `openAiAssistant`).
 class AiAssistantScreen extends StatefulWidget {
@@ -43,22 +44,41 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
+      backgroundColor: cs.surface,
       appBar: AppBar(
-        title: Text(l10n.studentAiTitle),
+        titleSpacing: 0,
+        title: Row(
+          children: [
+            const _AiAvatar(size: 32),
+            AppSpacing.hGap12,
+            Flexible(
+              child: Text(
+                l10n.studentAiTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
         actions: [
           BlocSelector<AiAssistantCubit, AiAssistantState, bool>(
             selector: (s) => s.messages.isNotEmpty && !s.isResponding,
             builder: (context, enabled) => IconButton(
               key: const ValueKey('ai-new-chat'),
               tooltip: l10n.studentAiNewChat,
-              icon: const Icon(Icons.add_comment_outlined),
+              icon: const Icon(Icons.edit_square),
               onPressed: enabled
                   ? context.read<AiAssistantCubit>().newConversation
                   : null,
             ),
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: cs.outlineVariant),
+        ),
       ),
       body: BlocBuilder<AiAssistantCubit, AiAssistantState>(
         builder: (context, state) {
@@ -74,6 +94,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     ),
                     child: SingleChildScrollView(
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (showBanner) const _UnavailableBanner(),
                           if (state.hasLessonContext)
@@ -97,6 +118,37 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 }
 
+/// Badge tròn icon sparkle đại diện trợ lý.
+class _AiAvatar extends StatelessWidget {
+  const _AiAvatar({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [cs.primary, cs.tertiary],
+          ),
+        ),
+        child: Icon(
+          Icons.auto_awesome_rounded,
+          size: size * 0.55,
+          color: cs.onPrimary,
+        ),
+      ),
+    );
+  }
+}
+
 class _UnavailableBanner extends StatelessWidget {
   const _UnavailableBanner();
 
@@ -104,36 +156,32 @@ class _UnavailableBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    return Material(
+    final tt = Theme.of(context).textTheme;
+    return Container(
       color: cs.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.cloud_off_rounded, color: cs.onErrorContainer),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    l10n.studentAiUnavailable,
-                    style: TextStyle(color: cs.onErrorContainer),
-                  ),
-                ),
-              ],
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.xs,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off_rounded, size: 20, color: cs.onErrorContainer),
+          AppSpacing.hGap12,
+          Expanded(
+            child: Text(
+              l10n.studentAiUnavailable,
+              style: tt.bodySmall?.copyWith(color: cs.onErrorContainer),
             ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                key: const ValueKey('ai-health-retry'),
-                onPressed: context.read<AiAssistantCubit>().checkHealth,
-                child: Text(l10n.studentAiRetry),
-              ),
-            ),
-          ],
-        ),
+          ),
+          TextButton(
+            key: const ValueKey('ai-health-retry'),
+            style: TextButton.styleFrom(foregroundColor: cs.onErrorContainer),
+            onPressed: context.read<AiAssistantCubit>().checkHealth,
+            child: Text(l10n.studentAiRetry),
+          ),
+        ],
       ),
     );
   }
@@ -147,13 +195,21 @@ class _LessonChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      color: cs.surfaceContainerLow,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.sm,
+      ),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: InputChip(
           key: const ValueKey('ai-lesson-chip'),
-          avatar: const Icon(Icons.menu_book_rounded, size: 18),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.borderFull),
+          side: BorderSide(color: cs.outlineVariant),
+          backgroundColor: cs.surface,
+          avatar: Icon(Icons.menu_book_rounded, size: 18, color: cs.primary),
           label: Text(
             l10n.studentAiAskingAbout(title),
             maxLines: 2,
@@ -177,24 +233,45 @@ class _EmptyView extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: AppSpacing.paddingScreenAll,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.auto_awesome_rounded, size: 40, color: cs.primary),
-              const SizedBox(height: 12),
+              const _AiAvatar(size: 64),
+              AppSpacing.vGap16,
               Text(
                 l10n.studentAiEmptyTitle,
-                style: tt.titleMedium,
+                style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.studentAiDisclaimer,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                textAlign: TextAlign.center,
+              AppSpacing.vGap12,
+              Container(
+                padding: AppSpacing.paddingMd,
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainerLow,
+                  borderRadius: AppRadius.borderLg,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    AppSpacing.hGap8,
+                    Expanded(
+                      child: Text(
+                        l10n.studentAiDisclaimer,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -216,7 +293,10 @@ class _MessageList extends StatelessWidget {
     return ListView.builder(
       key: const ValueKey('ai-message-list'),
       reverse: true,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       itemCount: messages.length,
       itemBuilder: (context, index) {
         final message = messages[messages.length - 1 - index];
@@ -247,90 +327,113 @@ class _MessageBubble extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final isUser = message.isUser;
     final failure = message.failure;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = (constraints.maxWidth * (isUser ? 0.85 : 0.95)).clamp(
-          0.0,
-          720.0,
-        );
-        return Align(
-          alignment: isUser
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Semantics(
-              label: isUser ? l10n.studentAiYou : l10n.studentAiTitle,
-              container: true,
-              child: Container(
-                margin: const EdgeInsets.symmetric(vertical: 4),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: isUser ? cs.primaryContainer : cs.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(16),
-                  border: isUser ? null : Border.all(color: cs.outlineVariant),
+    const tail = Radius.circular(AppRadius.xs);
+    const round = Radius.circular(AppRadius.lg);
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isUser)
+          Text(
+            message.text,
+            style: tt.bodyMedium?.copyWith(color: cs.onPrimary),
+          )
+        else if (message.text.isNotEmpty)
+          AiMarkdownView(text: message.text),
+        if (message.status == AiMessageStatus.streaming && message.text.isEmpty)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox.square(
+                dimension: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              AppSpacing.hGap8,
+              Flexible(
+                child: Text(
+                  l10n.studentAiThinking,
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (isUser)
-                      Text(
-                        message.text,
-                        style: tt.bodyMedium?.copyWith(
-                          color: cs.onPrimaryContainer,
-                        ),
-                      )
-                    else if (message.text.isNotEmpty)
-                      AiMarkdownView(text: message.text),
-                    if (message.status == AiMessageStatus.streaming &&
-                        message.text.isEmpty)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const SizedBox.square(
-                            dimension: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              l10n.studentAiThinking,
-                              style: tt.bodySmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                    if (message.status == AiMessageStatus.stopped)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          l10n.studentAiStopped,
-                          style: tt.labelSmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    if (message.status == AiMessageStatus.failed &&
-                        failure != null) ...[
-                      if (message.text.isNotEmpty) const SizedBox(height: 8),
-                      Text(
-                        aiFailureText(l10n, failure),
-                        style: tt.bodySmall?.copyWith(color: cs.error),
-                      ),
-                      if (canRetry)
-                        TextButton.icon(
-                          key: const ValueKey('ai-retry'),
-                          onPressed: context.read<AiAssistantCubit>().retryLast,
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: Text(l10n.studentAiRetry),
-                        ),
-                    ],
-                  ],
-                ),
+              ),
+            ],
+          ),
+        if (message.status == AiMessageStatus.stopped)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              l10n.studentAiStopped,
+              style: tt.labelSmall?.copyWith(
+                color: isUser ? cs.onPrimary : cs.onSurfaceVariant,
               ),
             ),
           ),
+        if (message.status == AiMessageStatus.failed && failure != null) ...[
+          if (message.text.isNotEmpty) AppSpacing.vGap8,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.error_outline_rounded, size: 16, color: cs.error),
+              AppSpacing.hGap4,
+              Expanded(
+                child: Text(
+                  aiFailureText(l10n, failure),
+                  style: tt.bodySmall?.copyWith(color: cs.error),
+                ),
+              ),
+            ],
+          ),
+          if (canRetry)
+            TextButton.icon(
+              key: const ValueKey('ai-retry'),
+              onPressed: context.read<AiAssistantCubit>().retryLast,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(l10n.studentAiRetry),
+            ),
+        ],
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = (constraints.maxWidth * (isUser ? 0.82 : 1.0)).clamp(
+          0.0,
+          720.0,
+        );
+        final bubble = ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Semantics(
+            label: isUser ? l10n.studentAiYou : l10n.studentAiTitle,
+            container: true,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md + 2,
+                vertical: AppSpacing.sm + 2,
+              ),
+              decoration: BoxDecoration(
+                color: isUser ? cs.primary : cs.surfaceContainerLow,
+                // Góc nhọn phía người gửi
+                borderRadius: BorderRadiusDirectional.only(
+                  topStart: round,
+                  topEnd: round,
+                  bottomStart: isUser ? round : tail,
+                  bottomEnd: isUser ? tail : round,
+                ),
+              ),
+              child: body,
+            ),
+          ),
+        );
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
+          child: isUser
+              ? Align(alignment: AlignmentDirectional.centerEnd, child: bubble)
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const _AiAvatar(size: 28),
+                    AppSpacing.hGap8,
+                    Flexible(child: bubble),
+                  ],
+                ),
         );
       },
     );
@@ -352,13 +455,20 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: cs.surface,
-      elevation: 2,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
+      ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.sm,
+            AppSpacing.sm,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -385,10 +495,29 @@ class _Composer extends StatelessWidget {
                   textInputAction: TextInputAction.newline,
                   decoration: InputDecoration(
                     hintText: l10n.studentAiInputHint,
+                    filled: true,
+                    fillColor: cs.surfaceContainerHigh,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: AppRadius.borderXl,
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: AppRadius.borderXl,
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: AppRadius.borderXl,
+                      borderSide: BorderSide(color: cs.primary, width: 1.5),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              AppSpacing.hGap8,
               if (state.isResponding)
                 IconButton.filledTonal(
                   key: const ValueKey('ai-stop'),
@@ -405,7 +534,7 @@ class _Composer extends StatelessWidget {
                     onPressed: state.canSend && value.text.trim().isNotEmpty
                         ? onSubmit
                         : null,
-                    icon: const Icon(Icons.send_rounded),
+                    icon: const Icon(Icons.arrow_upward_rounded),
                   ),
                 ),
             ],

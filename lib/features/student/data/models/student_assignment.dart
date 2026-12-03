@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/features/student/data/submissions/code_languages.dart';
 
 /// Trạng thái bài tập lớp theo góc nhìn học sinh (từ `my_submission` + hạn nộp).
 enum StudentAssignmentStatus { todo, overdue, submitted, graded }
@@ -53,11 +54,18 @@ class StudentAssignment extends Equatable {
     this.classId,
     this.dueDate,
     this.allowLateSubmission = false,
+    this.gracePeriod = Duration.zero,
+    this.maxLateDays = 0,
     this.submission,
     this.courseName,
     this.enrollmentId,
     this.className,
     this.courseId,
+    this.languages = const [],
+    this.starterCode = '',
+    this.timeLimit = 0,
+    this.memoryLimit = 0,
+    this.latePenaltyPercent = 0,
   });
 
   final String id;
@@ -67,6 +75,12 @@ class StudentAssignment extends Equatable {
   final String? classId;
   final DateTime? dueDate;
   final bool allowLateSubmission;
+
+  /// Nộp trong `grace_period_minutes` sau hạn vẫn tính đúng hạn.
+  final Duration gracePeriod;
+
+  /// Số ngày được nộp muộn tính từ hạn gốc; 0 = không giới hạn.
+  final int maxLateDays;
   final StudentAssignmentSubmission? submission;
 
   /// Chỉ có khi bài nằm trong `pending_assignments` của ghi danh.
@@ -78,6 +92,20 @@ class StudentAssignment extends Equatable {
 
   /// Khoá của phiên/lớp (`course_id`); vắng khi lớp không gắn khoá.
   final String? courseId;
+
+  /// Ngôn ngữ của bài (`language`); `json` = trắc nghiệm, `text` = tự luận.
+  final List<String> languages;
+  final String starterCode;
+
+  /// Giây mỗi test / MB.
+  final int timeLimit;
+  final int memoryLimit;
+
+  /// % trừ mỗi ngày nộp muộn.
+  final int latePenaltyPercent;
+
+  /// Bài code: có ít nhất một ngôn ngữ máy chấm chạy được → làm trên app.
+  bool get isCode => languages.any(isJudgeableLanguage);
 
   static StudentAssignment? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -95,11 +123,28 @@ class StudentAssignment extends Equatable {
       classId: raw['class_id']?.toString(),
       dueDate: DateTime.tryParse(raw['end_time']?.toString() ?? ''),
       allowLateSubmission: raw['allow_late_submission'] == true,
+      gracePeriod: Duration(minutes: _nonNegative(raw['grace_period_minutes'])),
+      maxLateDays: _nonNegative(raw['max_late_days']),
       submission: StudentAssignmentSubmission.tryParse(raw['my_submission']),
       className: _nonEmpty(raw['class_name']),
       courseId: _nonEmpty(raw['course_id']),
+      languages: raw['language'] is List
+          ? [
+              for (final l in raw['language'] as List)
+                if (l is String) l,
+            ]
+          : const [],
+      starterCode: raw['starter_code'] is String
+          ? raw['starter_code'] as String
+          : '',
+      timeLimit: _nonNegative(raw['time_limit']),
+      memoryLimit: _nonNegative(raw['memory_limit']),
+      latePenaltyPercent: _nonNegative(raw['late_penalty_percent']),
     );
   }
+
+  static int _nonNegative(Object? value) =>
+      value is num && value > 0 ? value.toInt() : 0;
 
   static String? _nonEmpty(Object? value) {
     final text = value is String ? value.trim() : null;
@@ -114,9 +159,17 @@ class StudentAssignment extends Equatable {
           : StudentAssignmentStatus.submitted;
     }
     final due = dueDate;
-    return due != null && due.isBefore(now)
+    return due != null && now.isAfter(due.add(gracePeriod))
         ? StudentAssignmentStatus.overdue
         : StudentAssignmentStatus.todo;
+  }
+
+  /// Khớp backend `assignmentLateness`: quá cửa sổ muộn thì server từ chối nộp.
+  bool acceptsLateAt(DateTime now) {
+    if (!allowLateSubmission) return false;
+    final due = dueDate;
+    if (due == null || maxLateDays == 0) return true;
+    return !now.isAfter(due.add(Duration(days: maxLateDays)));
   }
 
   StudentAssignment withCourse({String? courseName, String? enrollmentId}) =>
@@ -128,11 +181,18 @@ class StudentAssignment extends Equatable {
         classId: classId,
         dueDate: dueDate,
         allowLateSubmission: allowLateSubmission,
+        gracePeriod: gracePeriod,
+        maxLateDays: maxLateDays,
         submission: submission,
         courseName: courseName ?? this.courseName,
         enrollmentId: enrollmentId ?? this.enrollmentId,
         className: className,
         courseId: courseId,
+        languages: languages,
+        starterCode: starterCode,
+        timeLimit: timeLimit,
+        memoryLimit: memoryLimit,
+        latePenaltyPercent: latePenaltyPercent,
       );
 
   @override
@@ -144,11 +204,18 @@ class StudentAssignment extends Equatable {
     classId,
     dueDate,
     allowLateSubmission,
+    gracePeriod,
+    maxLateDays,
     submission,
     courseName,
     enrollmentId,
     className,
     courseId,
+    languages,
+    starterCode,
+    timeLimit,
+    memoryLimit,
+    latePenaltyPercent,
   ];
 }
 

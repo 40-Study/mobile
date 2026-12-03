@@ -100,7 +100,7 @@ void main() {
       },
     );
 
-    test('should preselect initial session only when not past', () async {
+    test('should preselect initial session unless requested', () async {
       Future<String?> selectedFor(String initial) async {
         final cubit = ChildAbsenceFormCubit(
           repo,
@@ -114,10 +114,86 @@ void main() {
       }
 
       expect(await selectedFor('later'), 'later');
-      // Buổi đã bắt đầu, buổi đã có đơn, id lạ → không chọn sẵn
-      expect(await selectedFor('past'), isNull);
+      // Backend cho xin phép buổi đã qua
+      expect(await selectedFor('past'), 'past');
+      // Buổi đã có đơn, id lạ → không chọn sẵn
       expect(await selectedFor('tomorrow'), isNull);
       expect(await selectedFor('unknown'), isNull);
+    });
+
+    test('should lock cancelled sessions', () async {
+      when(() => repo.getSessionOptions('c1')).thenAnswer(
+        (_) async => Result.success([
+          ..._sessions,
+          AbsenceSessionOption(
+            id: 'cancelled',
+            date: DateTime(2026, 12, 7),
+            startTime: '07:00',
+            isCancelled: true,
+          ),
+        ]),
+      );
+      final cubit = ChildAbsenceFormCubit(
+        repo,
+        childId: 'c1',
+        initialSessionId: 'cancelled',
+        clock: () => _now,
+      );
+      addTearDown(cubit.close);
+      await cubit.loadSessions();
+      expect(cubit.state.selectedSessionId, isNull);
+      cubit.selectSession('cancelled');
+      expect(cubit.state.selectedSessionId, isNull);
+    });
+
+    test('should preselect class session matching attendance hint', () async {
+      when(() => repo.getClassSessions('c1', 'k1')).thenAnswer(
+        (_) async => Result.success([
+          AbsenceSessionOption(
+            id: 'old',
+            date: DateTime(2026, 11, 20),
+            startTime: '18:00',
+            classId: 'k1',
+          ),
+          AbsenceSessionOption(
+            id: 'other',
+            date: DateTime(2026, 11, 27),
+            startTime: '18:00',
+            classId: 'k1',
+          ),
+        ]),
+      );
+      final cubit = ChildAbsenceFormCubit(
+        repo,
+        childId: 'c1',
+        initialClassId: 'k1',
+        initialDate: DateTime(2026, 11, 20),
+        clock: () => _now,
+      );
+      addTearDown(cubit.close);
+      await cubit.loadSessions();
+      expect(cubit.state.selectedSessionId, 'old');
+      // Buổi cũ được thêm vào đầu danh sách (sắp theo thời gian)
+      expect(cubit.state.sessions.first.id, 'old');
+      expect(cubit.state.sessions.first.isPast, isTrue);
+    });
+
+    test('should leave session empty when hint matches nothing', () async {
+      when(
+        () => repo.getClassSessions('c1', 'k1'),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      final cubit = ChildAbsenceFormCubit(
+        repo,
+        childId: 'c1',
+        initialClassId: 'k1',
+        initialDate: DateTime(2026, 11, 20),
+        clock: () => _now,
+      );
+      addTearDown(cubit.close);
+      await cubit.loadSessions();
+      expect(cubit.state.status, ChildAbsenceFormStatus.ready);
+      expect(cubit.state.selectedSessionId, isNull);
+      expect(cubit.state.sessions.length, _sessions.length);
     });
 
     test('should not reselect initial session after user clears it', () async {

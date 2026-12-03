@@ -31,6 +31,7 @@ class ParentTeacherContactsRepositoryImpl
         children.map((child) async {
           final res = await _api.getCourses(child.id).timeout(_timeout);
           return (
+            childId: child.id,
             childName: child.fullName ?? child.username ?? '',
             courses: _courses(res.data),
           );

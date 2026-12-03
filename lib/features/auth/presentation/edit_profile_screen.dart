@@ -8,6 +8,7 @@ import 'package:study/features/auth/presentation/utils/auth_error_text.dart';
 import 'package:study/features/auth/presentation/widgets/widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -78,38 +79,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        centerTitle: true,
-        actions: [
-          BlocBuilder<AccountCubit, AccountState>(
-            builder: (context, state) {
-              final isUpdating = state is AccountUpdating;
-              return TextButton(
-                onPressed: isUpdating ? null : _saveChanges,
-                child: isUpdating
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    // Giới hạn width để AppBar không tràn khi text scale lớn
-                    : ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.35,
-                        ),
-                        child: Text(
-                          l10n.saveChanges,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: cs.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-              );
-            },
+        centerTitle: false,
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+      ),
+      // Nút Lưu dính đáy cho dễ bấm
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.md,
           ),
-        ],
+          child: BlocBuilder<AccountCubit, AccountState>(
+            builder: (context, state) => AppButton(
+              label: l10n.saveChanges,
+              loading: state is AccountUpdating,
+              onPressed: _saveChanges,
+            ),
+          ),
+        ),
       ),
       body: BlocListener<AccountCubit, AccountState>(
         listener: (context, state) {
@@ -118,7 +109,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(l10n.updateSuccess),
-                backgroundColor: AchievementColors.green,
+                backgroundColor: context.tokens.success,
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -135,7 +126,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           }
         },
         child: SingleChildScrollView(
-          padding: AppSpacing.paddingXl,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
           child: Form(
             key: _formKey,
             child: Column(
@@ -143,9 +139,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 // Avatar
                 EditProfileAvatar(
                   pickedImagePath: _pickedImagePath,
-                  onPickImage: _pickAndUploadImage,
+                  onPickImage: _pickImage,
                 ),
-                AppSpacing.vGap32,
+                AppSpacing.vGap24,
 
                 // Form fields
                 EditProfileTextField(
@@ -227,17 +223,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return '+84$digits';
   }
 
-  Future<void> _pickAndUploadImage() async {
+  Future<void> _pickImage() async {
     final picker = ImagePicker();
     final l10n = AppLocalizations.of(context)!;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+      showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -266,9 +260,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
     if (picked == null) return;
 
-    setState(() => _pickedImagePath = picked.path);
+    // Chỉ preview local; upload khi bấm Lưu
     if (!mounted) return;
-    await context.read<AccountCubit>().updateAvatar(picked.path);
+    setState(() => _pickedImagePath = picked.path);
   }
 
   void _saveChanges() {
@@ -278,6 +272,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       fullName: _nameController.text.trim(),
       phone: _formatPhoneForApi(),
       dateOfBirth: _formatDateForApi(),
+      avatarPath: _pickedImagePath,
     );
   }
 }

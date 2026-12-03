@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// Nhóm thẻ tóm tắt nhanh dạng Capsule Pills thanh mảnh (không viền cứng, không shadow),
-/// đóng vai trò bổ trợ tự nhiên cho Lời chào Hero Greeting.
+/// Tóm tắt hôm nay: số ca học + bài cần làm.
+/// [inline] = 1 dòng chữ mờ (Home mới), mặc định = 2 pill.
 class TodaySummary extends StatelessWidget {
   const TodaySummary({
     super.key,
     required this.scheduleCount,
     required this.assignmentCount,
+    this.inline = false,
   });
+
+  final bool inline;
 
   final int scheduleCount;
   final int assignmentCount;
@@ -18,6 +21,16 @@ class TodaySummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+
+    if (inline) {
+      return Text(
+        '${l10n.studentHomeTodaySessions(scheduleCount)}'
+        ' · ${l10n.studentHomeTodayAssignments(assignmentCount)}',
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+      );
+    }
 
     return Wrap(
       spacing: AppSpacing.sm,
@@ -32,9 +45,9 @@ class TodaySummary extends StatelessWidget {
         ),
         _PillBadge(
           icon: Icons.assignment_outlined,
-          iconColor: const Color(0xFFD97706),
-          bgColor: const Color(0xFFFEF3C7),
-          textColor: const Color(0xFFB45309),
+          iconColor: cs.tertiary,
+          bgColor: cs.tertiaryContainer,
+          textColor: cs.onTertiaryContainer,
           label: l10n.studentHomeTodayAssignments(assignmentCount),
         ),
       ],

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/features/parent/presentation/insights/tabs/insights_scores_tab.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/course_detail/parent_course_detail_screen.dart';
-import 'package:study/features/parent/presentation/learning/insights/parent_learning_insights_screen.dart';
 import 'package:study/features/parent/presentation/learning/recommended_courses/parent_recommended_courses_screen.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
 
@@ -74,13 +73,13 @@ void main() {
         ),
       );
 
-      expect(find.text('Python cơ bản · An'), findsOneWidget);
+      expect(find.text('Python cơ bản'), findsOneWidget);
       expect(find.text('Cô Hoa'), findsOneWidget);
       expect(find.text('100%'), findsOneWidget);
       // Chưa có điểm => không hiện 0.0 như điểm thật
       expect(find.text('—'), findsOneWidget);
-      expect(find.textContaining('Đi muộn'), findsOneWidget);
-      expect(find.text('Đã học'), findsOneWidget);
+      // Buổi đã điểm danh → hiện điểm danh của con thay trạng thái buổi
+      expect(find.text('Đi muộn'), findsOneWidget);
       // Có instructor_id => nút nhắn giáo viên bật (mở chat 1-1)
       final message = find.widgetWithText(TextButton, 'Nhắn tin');
       expect(tester.widget<TextButton>(message).onPressed, isNotNull);
@@ -128,7 +127,7 @@ void main() {
     });
   });
 
-  group('ParentLearningInsightsScreen', () {
+  group('InsightsScoresTab', () {
     testWidgets('should render real metrics and reload on period change', (
       tester,
     ) async {
@@ -146,23 +145,25 @@ void main() {
 
       await _pump(
         tester,
-        ParentLearningInsightsScreen(
-          childId: _child,
-          childName: 'An',
-          repository: repo(),
+        Scaffold(
+          body: InsightsScoresTab(childId: _child, repository: repo()),
         ),
       );
 
       expect(adapter.requests.single.path, '$_base/insights');
       expect(adapter.requests.single.queryParameters['period'], 'week');
-      expect(find.text('72.5%'), findsOneWidget);
-      expect(find.text('Kỳ trước: 85%'), findsOneWidget);
+      expect(find.text('72,5%'), findsOneWidget);
+      // Kỳ trước nằm ở dòng phụ khối tóm tắt (cùng số bài nộp)
+      expect(find.textContaining('Kỳ trước: 85%'), findsOneWidget);
       expect(
         find.text('Có 2 bài tập đã quá hạn mà con chưa nộp.'),
         findsOneWidget,
       );
       expect(find.textContaining('Chưa có'), findsNothing);
       expect(find.textContaining('DỮ LIỆU DEMO'), findsNothing);
+      // Không có nút chia sẻ/PDF/đặt lịch giả
+      expect(find.textContaining('Chưa khả dụng'), findsNothing);
+      expect(find.byIcon(Icons.share_outlined), findsNothing);
 
       await tester.tap(find.text('4 tuần gần nhất'));
       await tester.pumpAndSettle();
@@ -200,75 +201,16 @@ void main() {
 
       expect(find.text('Python nâng cao'), findsOneWidget);
       expect(
-        find.text('Cùng chủ đề Lập trình với khoá con đang học.'),
+        // Lý do nằm chung dòng phụ với số bài · giảng viên
+        find.textContaining('Cùng chủ đề Lập trình với khoá con đang học.'),
         findsOneWidget,
       );
-      expect(find.text('10 bài học'), findsOneWidget);
+      expect(find.textContaining('10 bài học'), findsOneWidget);
       expect(find.textContaining('Phù hợp'), findsNothing);
       expect(find.textContaining('DỮ LIỆU DEMO'), findsNothing);
-    });
-  });
-
-  group('ParentCourseDetailScreen', () {
-    testWidgets('should render detail from recommended DTO', (tester) async {
-      reply = (_) => ok({
-        'items': [
-          {
-            'id': 'c1',
-            'title': 'Python nâng cao',
-            'short_description': 'Hàm, lớp và module',
-            'price': 300000,
-            'level': 'intermediate',
-            'total_lessons': 10,
-            'total_students': 25,
-            'total_reviews': 0,
-            'instructor': {'name': 'Thầy Nam'},
-            'reason': 'Khoá học được nhiều học viên chọn (25 học viên).',
-            'objectives': ['Viết class Python'],
-          },
-        ],
-      });
-
-      await _pump(
-        tester,
-        ParentCourseDetailScreen(
-          courseId: 'c1',
-          childName: 'An',
-          childId: _child,
-          repository: repo(),
-        ),
-      );
-
-      expect(adapter.requests.single.path, '$_base/recommended-courses');
-      expect(find.text('Python nâng cao'), findsOneWidget);
-      expect(find.text('Trung cấp'), findsOneWidget);
-      expect(find.text('Viết class Python'), findsOneWidget);
-      expect(find.text('25 học viên'), findsOneWidget);
-      // Field mẫu không có trong DTO => không hiện cam kết/AI giả
-      expect(find.textContaining('Cam kết 40Study'), findsNothing);
-      expect(find.text('AI Sư phạm'), findsNothing);
-      expect(find.textContaining('60%'), findsNothing);
-    });
-
-    testWidgets('should show no-data state when course is not recommended', (
-      tester,
-    ) async {
-      reply = (_) => ok({'items': const <Object>[]});
-
-      await _pump(
-        tester,
-        ParentCourseDetailScreen(
-          courseId: 'missing',
-          childName: 'An',
-          childId: _child,
-          repository: repo(),
-        ),
-      );
-
-      expect(
-        find.text('Chưa có dữ liệu khóa học gợi ý cho con.'),
-        findsOneWidget,
-      );
+      // Không có nút chia sẻ/PDF/đặt lịch giả
+      expect(find.textContaining('Chưa khả dụng'), findsNothing);
+      expect(find.byIcon(Icons.share_outlined), findsNothing);
     });
   });
 }

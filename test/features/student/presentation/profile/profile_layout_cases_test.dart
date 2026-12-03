@@ -4,8 +4,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:study/config/preview_flags.dart';
 import 'package:study/features/auth/bloc/account/account_cubit.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/data/models/models.dart';
@@ -13,10 +13,12 @@ import 'package:study/features/auth/presentation/change_password_screen.dart';
 import 'package:study/features/auth/presentation/edit_profile_screen.dart';
 import 'package:study/features/auth/presentation/security_screen.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
+import 'package:study/features/student/data/portfolio/portfolio_repository.dart';
 import 'package:study/features/student/presentation/portfolio/portfolio_screen.dart';
 import 'package:study/features/student/presentation/profile/profile_screen.dart';
 
 import '../../../../integration/student/support/student_it_harness.dart';
+import '../../../../support/student_portfolio_fixtures.dart';
 
 class _Auth extends Mock implements AuthBloc {}
 
@@ -30,6 +32,12 @@ void main() {
     'ChangePasswordScreen': () => const ChangePasswordScreen(),
     'PortfolioScreen': () => const PortfolioScreen(),
   };
+  setUp(
+    () => GetIt.instance.registerSingleton<PortfolioRepository>(
+      FakePortfolioRepository(),
+    ),
+  );
+  tearDown(() => GetIt.instance.reset());
   for (final screen in screens.entries) {
     group(screen.key, () {
       testWidgets(
@@ -81,9 +89,6 @@ void main() {
                   );
                   await tester.pumpAndSettle();
                   expect(find.byType(Scaffold), findsWidgets);
-                  if (screen.key == 'PortfolioScreen' && !kPreviewDataEnabled) {
-                    expect(find.byType(TextField), findsNothing);
-                  }
                   expect(
                     tester.takeException(),
                     isNull,

@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_course_progress_model.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
@@ -27,6 +29,35 @@ ParentCourseProgressItem _course(String name, double progress) =>
       progressPercent: progress,
       progressColor: const Color(0xFF2563EB),
     );
+
+// Màn mở từ shell: con lấy từ ParentChildScopeCubit, đổi con → tải lại
+Future<ParentChildScopeCubit> pumpScoped(
+  WidgetTester tester,
+  ParentLearningRepository repo, {
+  bool settle = true,
+}) async {
+  final scope = ParentChildScopeCubit()
+    ..childrenLoaded(await repo.getChildren())
+    ..childSelected('c1');
+  addTearDown(scope.close);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('vi'),
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      home: BlocProvider.value(
+        value: scope,
+        child: ParentProgressScreen(repository: repo),
+      ),
+    ),
+  );
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+  return scope;
+}
 
 void main() {
   group('ParentProgressScreen', () {
@@ -160,7 +191,7 @@ void main() {
       expect(find.text('Không tải được tiến độ'), findsOneWidget);
       expect(find.text('Thử lại'), findsOneWidget);
       expect(find.text('0%'), findsNothing);
-      expect(find.text('KHÓA ĐÃ GHI DANH'), findsNothing);
+      expect(find.text('khoá đã ghi danh'), findsNothing);
     });
 
     testWidgets('should show not-linked state when parent has no child', (
@@ -192,8 +223,8 @@ void main() {
 
       await pump(tester);
 
-      expect(find.text('KHÓA ĐÃ GHI DANH'), findsOneWidget);
-      expect(find.text('KHÓA ĐANG HỌC'), findsNothing);
+      expect(find.text('khoá đã ghi danh'), findsOneWidget);
+      expect(find.text('khoá đang học'), findsNothing);
     });
 
     testWidgets('should keep latest child data when older response '
@@ -227,10 +258,10 @@ void main() {
         () => repo.getProgressOverview('c3'),
       ).thenAnswer((_) => fastC.future);
 
-      await pump(tester);
-      await tester.tap(find.text('Bình (7A)'));
+      final scope = await pumpScoped(tester, repo);
+      scope.childSelected('c2');
       await tester.pump();
-      await tester.tap(find.text('Chi (8A)'));
+      scope.childSelected('c3');
       await tester.pump();
 
       // Response con mới về trước, response con cũ về sau
@@ -239,9 +270,9 @@ void main() {
       slowB.complete(dataOf('Khóa Bình'));
       await tester.pumpAndSettle();
 
-      expect(find.text('KHÓA CHI'), findsOneWidget);
-      expect(find.text('KHÓA BÌNH'), findsNothing);
-      expect(find.text('KHÓA AN'), findsNothing);
+      expect(find.text('Khóa Chi'), findsOneWidget);
+      expect(find.text('Khóa Bình'), findsNothing);
+      expect(find.text('Khóa An'), findsNothing);
     });
 
     testWidgets('should ignore older error after switching child', (
@@ -269,21 +300,13 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('vi'),
-          supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
-          home: ParentProgressScreen(repository: repo),
-        ),
-      );
-      await tester.pump();
-      await tester.tap(find.text('Bình (7A)'));
+      final scope = await pumpScoped(tester, repo, settle: false);
+      scope.childSelected('c2');
       await tester.pumpAndSettle();
       slowA.completeError(DioException(requestOptions: RequestOptions()));
       await tester.pumpAndSettle();
 
-      expect(find.text('KHÓA BÌNH'), findsOneWidget);
+      expect(find.text('Khóa Bình'), findsOneWidget);
       expect(find.text('Không tải được tiến độ'), findsNothing);
     });
 

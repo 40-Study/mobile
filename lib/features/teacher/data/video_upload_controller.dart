@@ -30,6 +30,12 @@ class TeacherVideoUploadController extends ChangeNotifier {
         (b[0] == 172 && b[1] >= 16 && b[1] <= 31);
   }
 
+  /// Upload id: DTO dùng `upload_id`, model (list incomplete) dùng `id`
+  static String? uploadIdOf(Map<String, dynamic>? data) {
+    final id = data?['upload_id'] ?? data?['id'];
+    return id == null || '$id'.isEmpty ? null : '$id';
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -76,7 +82,7 @@ class TeacherVideoUploadController extends ChangeNotifier {
           ),
         );
       }
-      final id = '${session!['upload_id']}';
+      final id = '${uploadIdOf(session)}';
       final chunkSize = (session!['chunk_size'] as num?)?.toInt() ?? 0;
       final total = (session!['total_chunks'] as num?)?.toInt() ?? 0;
       if (chunkSize <= 0 || total <= 0 || id == 'null')
@@ -158,7 +164,7 @@ class TeacherVideoUploadController extends ChangeNotifier {
   Future<void> abort() async {
     pause();
     if (busy) return;
-    final id = session?['upload_id'];
+    final id = uploadIdOf(session);
     if (id == null) return;
     await api.delete('/videos/upload/$id');
     session = null;

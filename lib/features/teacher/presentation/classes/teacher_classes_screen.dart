@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
-import 'package:study/features/teacher/data/teacher_preview_api.dart';
+import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_editor.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_screen.dart';
-import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_card.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
-import 'package:study/theme/app_spacing.dart';
-import 'package:study/widgets/empty_state.dart';
+import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
 class TeacherClassesScreen extends StatefulWidget {
   const TeacherClassesScreen({
@@ -16,351 +17,354 @@ class TeacherClassesScreen extends StatefulWidget {
     required this.api,
     required this.organizationId,
     required this.workplaceLabel,
-    this.onChanged,
   });
   final TeacherApi api;
   final String? organizationId;
   final String workplaceLabel;
-  final VoidCallback? onChanged;
   @override
   State<TeacherClassesScreen> createState() => _TeacherClassesScreenState();
 }
 
-class _TeacherClassesScreenState extends State<TeacherClassesScreen>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
+class _ClassesData {
+  _ClassesData(this.classes, this.pending);
+  final List<TeacherClassData> classes;
 
-  Map<String, String> get _statuses => {
-    '': context.l10n.all,
-    'active': context.l10n.teacherStatusActive,
-    'draft': context.l10n.teacherClassesFilterDraft,
-    'archived': context.l10n.teacherClassesFilterArchived,
-  };
-  late Future<List<TeacherClassData>> _future;
-  final _scrollController = ScrollController();
-  bool get _preview => widget.api is TeacherPreviewApi;
-  bool get _hasFilter =>
-      _managed || _search.trim().isNotEmpty || _status.isNotEmpty;
-  int _scopeRevision = 0;
-  bool _managed = false;
+  /// classId → số đơn xin vắng chờ duyệt.
+  final Map<String, int> pending;
+}
+
+class _TeacherClassesScreenState extends State<TeacherClassesScreen>
+    with SingleTickerProviderStateMixin {
+  late final _tabs = TabController(length: 2, vsync: this)..addListener(_onTab);
+  int _revision = 0;
   String _search = '';
   String _status = '';
   final _searchController = TextEditingController();
+
+  bool get _managed => _tabs.index == 1;
+
+  void _onTab() {
+    if (!_tabs.indexIsChanging) setState(() => _revision++);
+  }
+
   @override
   void dispose() {
+    _tabs.dispose();
     _searchController.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
-  @override
-  void initState() {
-    super.initState();
-    _future = _load();
-  }
-
-  Future<List<TeacherClassData>> _load() async {
-    final organizationId = widget.organizationId;
-    final classes = _managed
+  Future<_ClassesData> _load() async {
+    final managed = _managed;
+    final classes = managed
         ? (await teacherAllPages(
             widget.api,
             '/classes',
             'classes',
           )).map(TeacherClassData.new).toList()
         : await teacherAssignedClasses(widget.api);
-    return classes.where((c) => c.inScope(organizationId)).toList();
-  }
-
-  @override
-  void didUpdateWidget(covariant TeacherClassesScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.organizationId == widget.organizationId &&
-        oldWidget.api == widget.api)
-      return;
-    _managed = false;
-    _search = '';
-    _status = '';
-    _searchController.clear();
-    _startScope();
-  }
-
-  void _startScope() {
-    if (_scrollController.hasClients) _scrollController.jumpTo(0);
-    _scopeRevision++;
-    _future = _load();
-  }
-
-  Future<void> _reload() async {
-    final future = _load();
-    setState(() => _future = future);
+    // Đơn chờ duyệt chỉ để gắn chấm cam; lỗi thì bỏ qua
+    final pending = <String, int>{};
     try {
-      await future;
-    } catch (_) {
-      // The FutureBuilder displays the error and retry action.
-    }
+      for (final r in await teacherAbsenceRequests(
+        widget.api,
+        status: 'pending',
+      )) {
+        pending.update(r.classId, (n) => n + 1, ifAbsent: () => 1);
+      }
+    } catch (_) {}
+    return _ClassesData(
+      classes
+          // Dòng dạy thay chưa mở cũng lọc theo phạm vi: BE chưa trả
+          // organization_id cho dòng này thì chỉ hiện ở phạm vi cá nhân,
+          // tránh lộ tên lớp sang tổ chức khác
+          .where((c) => c.inScope(widget.organizationId))
+          .toList(),
+      pending,
+    );
   }
 
-  Future<void> _openClass(String id, {bool created = false}) async {
-    var changed = created;
-    await teacherPush<void>(
+  void _reload() => setState(() => _revision++);
+
+  Future<void> _create() async {
+    await teacherPush<Object?>(context, TeacherClassEditor(api: widget.api));
+    if (mounted) _reload();
+  }
+
+  void _lockedTap(TeacherClassData row) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.teacherClassOpensAt(teacherVnClock(row.accessOpensAt!)),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _open(TeacherClassData row) async {
+    await teacherPush<Object?>(
       context,
       TeacherClassScreen(
         api: widget.api,
-        classId: id,
+        classId: row.id,
         workplaceLabel: widget.workplaceLabel,
-        onChanged: () => changed = true,
       ),
     );
-    if (changed && mounted) {
-      widget.onChanged?.call();
-      await _reload();
-    }
-  }
-
-  Future<void> _create() async {
-    final result = await teacherPush<Object?>(
-      context,
-      TeacherClassEditor(api: widget.api),
-    );
-    if (!mounted || result == null) return;
-    if (result is String) {
-      await _openClass(result, created: true);
-      return;
-    } else if (result == true) {
-      widget.onChanged?.call();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Đã tạo lớp. Danh sách đang được cập nhật.'),
-        ),
-      );
-    }
-    if (mounted) await _reload();
-  }
-
-  void _clearFilters() => setState(() {
-    _search = '';
-    _status = '';
-    _searchController.clear();
-    if (_managed) {
-      _managed = false;
-      _startScope();
-    }
-  });
-
-  Future<void> _showFilters() async {
-    FocusScope.of(context).unfocus();
-    var managed = _managed;
-    var status = _status;
-    final scope = widget.organizationId;
-    final selected = await showModalBottomSheet<(bool, String)>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, update) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Lọc lớp', style: Theme.of(context).textTheme.titleLarge),
-                AppSpacing.vGap12,
-                const Text('Phạm vi lớp'),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    ChoiceChip(
-                      label: Text(context.l10n.teacherClassesAssigned),
-                      selected: !managed,
-                      onSelected: (_) => update(() => managed = false),
-                    ),
-                    ChoiceChip(
-                      label: const Text('Lớp có quyền xem'),
-                      selected: managed,
-                      onSelected: (_) => update(() => managed = true),
-                    ),
-                  ],
-                ),
-                AppSpacing.vGap8,
-                Text(context.l10n.status),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    for (final item in _statuses.entries)
-                      ChoiceChip(
-                        label: Text(item.value),
-                        selected: item.key == status,
-                        onSelected: (_) => update(() => status = item.key),
-                      ),
-                  ],
-                ),
-                AppSpacing.vGap12,
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, (managed, status)),
-                  child: Text(context.l10n.teacherAttendanceApply),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    if (!mounted || selected == null || scope != widget.organizationId) return;
-    setState(() {
-      _status = selected.$2;
-      if (_managed != selected.$1) {
-        _managed = selected.$1;
-        _startScope();
-      }
-    });
-  }
-
-  Widget _filters(BuildContext context) {
-    final search = TextField(
-      controller: _searchController,
-      onChanged: (value) => setState(() => _search = value),
-      decoration: InputDecoration(
-        labelText: context.l10n.teacherClassesSearch,
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: _search.isEmpty
-            ? null
-            : IconButton(
-                tooltip: 'Xóa từ khóa',
-                icon: const Icon(Icons.clear),
-                onPressed: () => setState(() {
-                  _search = '';
-                  _searchController.clear();
-                }),
-              ),
-      ),
-    );
-    final filter = OutlinedButton.icon(
-      onPressed: _showFilters,
-      icon: const Icon(Icons.filter_list),
-      label: const Text('Lọc'),
-    );
-    final scope = _managed
-        ? 'Lớp có quyền xem'
-        : context.l10n.teacherClassesAssigned;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth < 280 ||
-                MediaQuery.textScalerOf(context).scale(14) > 20) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [search, AppSpacing.vGap8, filter],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(child: search),
-                AppSpacing.hGap8,
-                filter,
-              ],
-            );
-          },
-        ),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: Text(
-                _status.isEmpty ? scope : '$scope · ${_statuses[_status]}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-            if (widget.organizationId == null && !_preview)
-              TextButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.add),
-                label: const Text('Tạo lớp'),
-              ),
-          ],
-        ),
-        AppSpacing.vGap8,
-      ],
-    );
+    if (mounted) _reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
-    return FutureBuilder<List<TeacherClassData>>(
-      key: ValueKey(_scopeRevision),
-      future: _future,
-      builder: (context, snapshot) {
-        final ready = snapshot.connectionState == ConnectionState.done;
-        final data = snapshot.data;
-        final query = _search.trim().toLowerCase();
-        final classes =
-            data?.where((c) {
-              final code = c.json['class_code'] ?? c.json['code'] ?? '';
-              return ('${c.name} $code'.toLowerCase().contains(query)) &&
-                  (_status.isEmpty || c.json['status'] == _status);
-            }).toList() ??
-            const <TeacherClassData>[];
-        return RefreshIndicator(
-          onRefresh: _reload,
-          child: ListView.builder(
-            controller: _scrollController,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              0,
-              AppSpacing.lg,
-              AppSpacing.xl,
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    // Tạo lớp cá nhân chỉ ở phạm vi Cá nhân; membership org không mở quyền này
+    final canCreate = widget.organizationId == null;
+    final statuses = {
+      '': l10n.all,
+      'active': l10n.teacherClassesFilterActive,
+      'draft': l10n.teacherClassesFilterDraft,
+      'archived': l10n.teacherClassesFilterArchived,
+    };
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          child: TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _search = value),
+            decoration: InputDecoration(
+              hintText: l10n.teacherClassesSearch,
+              prefixIcon: const Icon(Icons.search_rounded),
+              isDense: true,
             ),
-            itemCount: classes.isEmpty || snapshot.hasError
-                ? 2
-                : classes.length + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) return _filters(context);
-              if (snapshot.hasError && ready)
-                return TeacherErrorView(
-                  error: snapshot.error!,
-                  onRetry: _reload,
-                );
-              if (!ready && data == null)
-                return const Center(child: CircularProgressIndicator());
-              if (classes.isEmpty)
-                return EmptyState(
-                  style: EmptyStateStyle.inline,
-                  icon: Icons.school_outlined,
-                  title: _hasFilter
-                      ? 'Không tìm thấy lớp phù hợp'
-                      : 'Chưa có lớp',
-                  message: _hasFilter
-                      ? context.l10n.teacherClassesNotFoundMessage
+          ),
+        ),
+        TabBar(
+          controller: _tabs,
+          dividerColor: cs.outlineVariant,
+          tabs: [
+            Tab(text: l10n.teacherClassesAssigned),
+            Tab(text: l10n.teacherClassesAccessible),
+          ],
+        ),
+        TeacherFilterChips(
+          labels: statuses.values.toList(),
+          selected: statuses.keys.toList().indexOf(_status),
+          onSelected: (i) =>
+              setState(() => _status = statuses.keys.elementAt(i)),
+        ),
+        Expanded(
+          child: TeacherAsyncView<_ClassesData>(
+            refreshToken: _revision,
+            load: _load,
+            builder: (context, data) {
+              final filtering = _search.isNotEmpty || _status.isNotEmpty;
+              final classes = data.classes
+                  .where(
+                    (c) =>
+                        c.name.toLowerCase().contains(_search.toLowerCase()) &&
+                        (_status.isEmpty || c.json['status'] == _status),
+                  )
+                  .toList();
+              if (data.classes.isEmpty) {
+                return AppStateView(
+                  icon: Icons.groups_outlined,
+                  title: canCreate
+                      ? l10n.teacherClassesEmptyNewTitle
+                      : l10n.teacherClassesEmptyAssignedTitle,
+                  message: canCreate
+                      ? l10n.teacherClassesEmptyNewText
                       : _managed
-                      ? 'Bạn chưa có lớp có thể xem tại nơi làm việc này.'
-                      : 'Bạn chưa được phân công lớp tại nơi làm việc này.',
-                  actionLabel: _hasFilter
-                      ? context.l10n.teacherClassesClearFilters
+                      ? l10n.teacherClassesEmptyAccessible(
+                          widget.workplaceLabel,
+                        )
+                      : l10n.teacherClassesEmptyAssigned(widget.workplaceLabel),
+                  actionLabel: canCreate
+                      ? l10n.teacherClassCreatePersonal
                       : null,
-                  onAction: _hasFilter ? _clearFilters : null,
+                  onAction: canCreate ? _create : null,
                 );
-              final row = classes[index - 1];
-              return Padding(
-                key: ValueKey(row.id),
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: TeacherClassCard(
-                  classData: row,
-                  onTap: () => _openClass(row.id),
+              }
+              return RefreshIndicator(
+                onRefresh: () async => _reload(),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                  children: [
+                    if (classes.isEmpty && filtering)
+                      AppStateView(
+                        icon: Icons.search_rounded,
+                        title: l10n.teacherClassesNotFoundTitle,
+                        actionLabel: l10n.teacherClassesClearFilters,
+                        onAction: () => setState(() {
+                          _search = '';
+                          _status = '';
+                          _searchController.clear();
+                        }),
+                      ),
+                    TeacherSection(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.xs,
+                        AppSpacing.lg,
+                        0,
+                      ),
+                      children: [
+                        for (final row in classes.where((c) => !c.substitute))
+                          _ClassRow(
+                            key: Key('teacher_class_${row.id}'),
+                            row: row,
+                            pending: data.pending[row.id] ?? 0,
+                            onTap: () => _open(row),
+                          ),
+                        if (canCreate)
+                          TeacherAddRow(
+                            label: l10n.teacherClassCreatePersonal,
+                            onTap: _create,
+                          ),
+                      ],
+                    ),
+                    if (classes.any((c) => c.substitute))
+                      TeacherSection(
+                        title: l10n.teacherClassSubstituteSection,
+                        children: [
+                          for (final row in classes.where((c) => c.substitute))
+                            _ClassRow(
+                              key: Key('teacher_class_${row.id}'),
+                              row: row,
+                              pending: data.pending[row.id] ?? 0,
+                              onTap: () =>
+                                  row.locked ? _lockedTap(row) : _open(row),
+                            ),
+                        ],
+                      ),
+                  ],
                 ),
               );
             },
           ),
-        );
-      },
+        ),
+      ],
     );
   }
+}
+
+class _ClassRow extends StatelessWidget {
+  const _ClassRow({
+    super.key,
+    required this.row,
+    required this.pending,
+    required this.onTap,
+  });
+  final TeacherClassData row;
+  final int pending;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final status = '${row.json['status'] ?? ''}';
+    final count = int.tryParse('${row.json['student_count']}');
+    final opensAt = row.accessOpensAt;
+    if (opensAt != null) return _lockedRow(context, l10n, opensAt);
+    return AppListRow(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      title: row.name,
+      subtitle: [
+        if (count != null) l10n.teacherClassStudentsCount(count),
+        if (status.isNotEmpty && status != 'active')
+          teacherStatus(status, l10n: l10n)
+        else if ('${row.json['course_name'] ?? ''}'.isNotEmpty)
+          '${row.json['course_name']}',
+      ].join(' · '),
+      showChevron: true,
+      trailing: row.substitute
+          ? _SubstituteChip(label: l10n.teacherClassSubstitute)
+          : pending > 0
+          ? TeacherStatus(
+              l10n.teacherClassPendingRequests(pending),
+              tone: TeacherTone.warning,
+            )
+          : null,
+      onTap: onTap,
+    );
+  }
+
+  // Dạy thay chưa tới giờ: dòng mờ, không chevron, bấm chỉ báo giờ mở
+  Widget _lockedRow(
+    BuildContext context,
+    AppLocalizations l10n,
+    DateTime opensAt,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final when = l10n.teacherClassOpensAt(teacherVnClock(opensAt));
+    return Semantics(
+      button: true,
+      label: '${row.name}, ${l10n.teacherClassSubstitute}, $when',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        row.name,
+                        style: tt.titleSmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 14,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              when,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                _SubstituteChip(label: l10n.teacherClassSubstitute),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubstituteChip extends StatelessWidget {
+  const _SubstituteChip({required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) =>
+      TeacherStatus(label, tone: TeacherTone.warning);
 }

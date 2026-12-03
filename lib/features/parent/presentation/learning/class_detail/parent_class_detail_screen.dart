@@ -1,27 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/bloc/schedule/parent_timetable_cubit.dart';
+import 'package:study/features/parent/bloc/schedule/parent_timetable_state.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
+import 'package:study/features/parent/data/models/parent_session_time.dart';
+import 'package:study/features/parent/data/models/parent_timetable_entry.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
-import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_lesson_timeline_widget.dart';
-import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_progress_result_card.dart';
-import 'package:study/features/parent/presentation/learning/class_detail/widgets/class_teacher_card.dart';
-import 'package:study/features/parent/presentation/learning/homework/parent_homework_screen.dart';
+import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
+import 'package:study/features/parent/presentation/learning/widgets/learning_rows.dart';
 import 'package:study/features/parent/presentation/messages/open_parent_messages.dart';
+import 'package:study/features/parent/presentation/schedule/widgets/parent_weekday_names.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
-import 'package:study/features/parent/presentation/widgets/parent_preview_data_banner.dart';
+import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/presentation/widgets/parent_section.dart';
+import 'package:study/features/parent/presentation/widgets/parent_status_row.dart';
+import 'package:study/features/parent/presentation/widgets/parent_summary_block.dart';
+import 'package:study/features/parent/presentation/widgets/parent_tab_hero.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository_impl.dart';
+import 'package:study/features/parent/repository/parent_schedule_timetable_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Màn hình Chi tiết Lớp học của con dành cho Phụ huynh (Locked Child Context).
-///
-/// Thể hiện:
-/// - Tiêu đề môn học và con được khóa ngữ cảnh (không có child selector)
-/// - Thông tin Giáo viên, lịch học cố định, hình thức học & nút nhắn tin
-/// - 3 Chỉ số lớn: Tiến độ hoàn thành buổi, % chuyên cần, Điểm trung bình
-/// - Timeline dọc các buổi học với trạng thái, điểm quiz và video xem lại
-/// - Sticky CTA Button đáy chuyển sang xem danh sách bài tập của lớp
+/// Chi tiết một lớp của con: tên lớp, lịch, 1 dải số liệu, giáo viên,
+/// danh sách buổi (trạng thái chấm màu).
 class ParentClassDetailScreen extends StatefulWidget {
   const ParentClassDetailScreen({
     super.key,
@@ -29,6 +34,7 @@ class ParentClassDetailScreen extends StatefulWidget {
     this.childId,
     this.childName = 'Minh',
     this.repository,
+    this.timetableRepository,
   });
 
   // Rỗng = con chưa có lớp nào
@@ -37,28 +43,54 @@ class ParentClassDetailScreen extends StatefulWidget {
   final String childName;
   final ParentLearningRepository? repository;
 
+  /// Thời khoá biểu cố định của con, lọc theo lớp này
+  final ParentScheduleTimetableRepository? timetableRepository;
+
   @override
   State<ParentClassDetailScreen> createState() =>
       _ParentClassDetailScreenState();
 }
 
 class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
-  ParentClassDetailModel? _classDetail;
+  ParentClassDetailModel? _detail;
   bool _isLoading = true;
   Object? _error;
+  ParentTimetableCubit? _timetable;
 
   @override
   void initState() {
     super.initState();
-    _loadClassDetail();
+    final repo =
+        widget.timetableRepository ??
+        (diContainer.isRegistered<ParentScheduleTimetableRepository>()
+            ? diContainer<ParentScheduleTimetableRepository>()
+            : null);
+    // Chưa đăng ký DI (test cũ) => chỉ dùng lịch tóm tắt của lớp
+    if (repo != null) _timetable = ParentTimetableCubit(repo);
+    _load();
   }
 
-  Future<void> _loadClassDetail() async {
+  @override
+  void dispose() {
+    _timetable?.close();
+    super.dispose();
+  }
+
+  void _loadTimetable(ParentClassDetailModel? detail) {
+    final cubit = _timetable;
+    final childId = (detail?.childId.isNotEmpty ?? false)
+        ? detail!.childId
+        : widget.childId;
+    if (cubit == null || detail == null || detail.isPreview) return;
+    if (childId == null || childId.isEmpty) return;
+    cubit.load([childId]);
+  }
+
+  Future<void> _load() async {
     setState(() {
       _isLoading = true;
       _error = null;
     });
-
     try {
       final repo =
           widget.repository ??
@@ -69,291 +101,356 @@ class _ParentClassDetailScreenState extends State<ParentClassDetailScreen> {
                       ? diContainer<ParentHomeApiClient>()
                       : null,
                 ));
-
       final detail = await repo.getClassDetail(
         widget.classId,
         childId: widget.childId,
       );
-
-      if (mounted) {
-        setState(() {
-          _classDetail = detail;
-          _isLoading = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _detail = detail;
+        _isLoading = false;
+      });
+      _loadTimetable(detail);
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e;
-          _isLoading = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _error = e;
+        _isLoading = false;
+      });
     }
-  }
-
-  String get _childName {
-    final name = _classDetail?.childName ?? '';
-    return name.isNotEmpty ? name : widget.childName;
-  }
-
-  // Preview có semester; API thật dùng lịch tóm tắt (nếu có)
-  String? get _subtitle {
-    final detail = _classDetail;
-    if (detail == null) return AppLocalizations.of(context)!.parentClassNoData;
-    if (detail.semester.isNotEmpty) return detail.semester;
-    return detail.scheduleFixed.isNotEmpty ? detail.scheduleFixed : null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final surfaceBg = Color.alphaBlend(
-      cs.primary.withValues(
-        alpha: Theme.of(context).brightness == Brightness.light ? 0.045 : 0.065,
-      ),
-      cs.surfaceContainer,
-    );
-
     return Scaffold(
-      backgroundColor: surfaceBg,
-      appBar: AppBar(
-        backgroundColor: surfaceBg,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        leading: const BackButton(color: Color(0xFF0F172A)),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _classDetail != null
-                  ? '${_classDetail!.className} · $_childName'
-                  : l10n.parentClassTitleFallback(widget.childName),
-              style: textTheme.titleMedium?.copyWith(
-                color: const Color(0xFF0F172A),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (_subtitle case final subtitle?) ...[
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: textTheme.bodySmall?.copyWith(
-                  color: const Color(0xFF64748B),
-                ),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          if (_classDetail != null) ...[
-            // Chưa có link chia sẻ / trang quy chế => disable, không báo giả
-            IconButton(
-              icon: const Icon(Icons.share_outlined, color: Color(0xFF64748B)),
-              tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
-                AppLocalizations.of(context)!.parentClassShare,
-              ),
-              onPressed: null,
-            ),
-            IconButton(
-              icon: const Icon(
-                Icons.info_outline_rounded,
-                color: Color(0xFF64748B),
-              ),
-              tooltip: AppLocalizations.of(context)!.parentLabelUnavailable(
-                AppLocalizations.of(context)!.parentClassRules,
-              ),
-              onPressed: null,
-            ),
-          ],
-        ],
-      ),
-      body: _buildBody(),
-      bottomNavigationBar: _classDetail != null
-          ? _buildBottomStickyButton(context)
-          : null,
+      appBar: AppBar(title: Text(l10n.parentClassDefaultName)),
+      body: _buildBody(context, l10n),
     );
   }
 
-  Widget _buildBody() {
-    final textTheme = Theme.of(context).textTheme;
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
+  Widget _buildBody(BuildContext context, AppLocalizations l10n) {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_error case final error?) {
-      return Center(
-        child: Padding(
-          padding: AppSpacing.paddingXl,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                size: 48,
-                color: Color(0xFFDC2626),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                parentApiErrorMessage(AppLocalizations.of(context)!, error),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF0F172A),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: _loadClassDetail,
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(AppLocalizations.of(context)!.tryAgainButton),
-              ),
-            ],
-          ),
-        ),
+      return AppStateView(
+        icon: Icons.cloud_off_rounded,
+        isError: true,
+        title: parentApiErrorMessage(l10n, error),
+        actionLabel: l10n.tryAgainButton,
+        onAction: _load,
       );
     }
-
-    if (_classDetail == null) {
-      final l10n = AppLocalizations.of(context)!;
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF1F5F9),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.school_outlined,
-                  size: 36,
-                  color: Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                widget.classId.isEmpty
-                    ? l10n.parentLearningNoClasses
-                    : l10n.parentClassNotFound,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                // classId rỗng = con chưa có lớp; còn lại = 404
-                widget.classId.isEmpty
-                    ? l10n.parentClassNoClassesMessage(widget.childName)
-                    : l10n.parentClassNotFoundMessage,
-                textAlign: TextAlign.center,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF64748B),
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                label: Text(l10n.goBack),
-              ),
-            ],
-          ),
-        ),
+    final detail = _detail;
+    if (detail == null) {
+      // classId rỗng = con chưa có lớp; còn lại = 404
+      return AppStateView(
+        icon: Icons.school_outlined,
+        title: widget.classId.isEmpty
+            ? l10n.parentLearningNoClasses
+            : l10n.parentClassNotFound,
+        message: widget.classId.isEmpty
+            ? l10n.parentClassNoClassesMessage(widget.childName)
+            : l10n.parentClassNotFoundMessage,
       );
     }
-
-    final detail = _classDetail!;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
         children: [
-          if (detail.isPreview) ...[
-            const ParentPreviewDataBanner(),
-            const SizedBox(height: 12),
-          ],
-          // 1. Khối Giáo viên & Lịch học
-          // Preview / thiếu instructorId => disable nút nhắn tin
-          ClassTeacherCard(
-            classDetail: detail,
-            onMessageTeacher:
-                detail.isPreview || (detail.instructorId ?? '').trim().isEmpty
-                ? null
-                : () => openParentTeacherChat(context, detail.instructorId!),
+          if (detail.isPreview)
+            LearningMutedLine(l10n.parentPreviewDataDefault),
+          _header(detail),
+          _TeacherRow(detail: detail),
+          ParentSectionHeader(
+            l10n.parentLearnSectionSessions,
+            actionLabel: l10n.parentClassMetricAttendance,
+            onAction: () => _openAttendance(context, detail),
           ),
-          const SizedBox(height: 16),
-
-          // 2. Khối Tiến độ & Kết quả học tập
-          ClassProgressResultCard(classDetail: detail),
-          const SizedBox(height: 16),
-
-          // 3. Khối Lộ trình & Danh sách buổi học
-          // Chưa có màn chi tiết buổi học theo lớp => không truyền onTapLesson
-          ClassLessonTimelineWidget(lessons: detail.lessons),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomStickyButton(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2563EB),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: AppRadius.borderMd),
-              // Style ở ButtonStyle để giữ màu foreground của nút
-              textStyle: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-              elevation: 0,
-            ),
-            onPressed: () {
-              Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      ParentHomeworkScreen(initialChildId: widget.childId),
-                ),
-              );
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+          if (detail.lessons.isEmpty)
+            LearningMutedLine(l10n.parentClassNoSessions)
+          else
+            ParentStatusRows(
               children: [
-                Text(l10n.parentClassViewHomework),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_rounded, size: 18),
+                for (final lesson in detail.lessons) _LessonRow(item: lesson),
               ],
             ),
-          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(ParentClassDetailModel detail) {
+    final cubit = _timetable;
+    if (cubit == null) return _Header(detail: detail);
+    return BlocBuilder<ParentTimetableCubit, ParentTimetableState>(
+      bloc: cubit,
+      builder: (context, state) => _Header(
+        detail: detail,
+        entries: state.status == ParentTimetableStatus.success
+            ? _classEntries(state, detail.className)
+            : const [],
+      ),
+    );
+  }
+
+  // Lọc TKB của con theo tên lớp (API timetable chưa trả classId)
+  static List<ParentTimetableEntry> _classEntries(
+    ParentTimetableState state,
+    String className,
+  ) {
+    final name = className.trim().toLowerCase();
+    if (name.isEmpty) return const [];
+    final today = ParentSessionTime.vnToday();
+    return [
+      for (final tt in state.timetables)
+        if (!tt.denied)
+          for (final e in tt.entries)
+            if (e.className.trim().toLowerCase() == name && e.isActiveOn(today))
+              e,
+    ];
+  }
+
+  void _openAttendance(BuildContext context, ParentClassDetailModel detail) {
+    final childId = detail.childId.isNotEmpty ? detail.childId : widget.childId;
+    if (childId == null || childId.isEmpty) return;
+    Navigator.of(context).push<void>(
+      parentScopedRoute<void>(
+        context,
+        (_) => ChildAttendanceScreen(
+          childId: childId,
+          childName: detail.childName.isNotEmpty
+              ? detail.childName
+              : widget.childName,
         ),
       ),
     );
+  }
+}
+
+/// Khối tóm tắt (tên lớp + buổi · chuyên cần · điểm TB) + lịch cố định.
+class _Header extends StatelessWidget {
+  const _Header({required this.detail, this.entries = const []});
+
+  final ParentClassDetailModel detail;
+
+  /// Lịch cố định của lớp từ thời khoá biểu; rỗng → dùng tóm tắt của lớp
+  final List<ParentTimetableEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tt = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final schedule = entries.isNotEmpty
+        ? _timetableText(l10n, entries)
+        : detail.scheduleFixed.isNotEmpty
+        ? localizeScheduleSummary(l10n, detail.scheduleFixed)
+        : detail.semester;
+    final average = detail.averageGrade;
+    final attendance = detail.attendanceRatePercent;
+    final semester = detail.semester.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ParentSummaryBlock(
+          title: detail.className.isEmpty
+              ? l10n.parentClassDefaultName
+              : detail.className,
+          // Lịch đã hiện riêng bên dưới → dòng phụ chỉ là học kỳ
+          subtitle: semester.isNotEmpty && semester != schedule
+              ? semester
+              : null,
+          stats: [
+            ParentSummaryStat(
+              value: '${detail.completedSessions}/${detail.totalSessions}',
+              label: l10n.parentLearnStatSessions,
+            ),
+            ParentSummaryStat(
+              value: attendance == null ? null : '$attendance%',
+              label: l10n.parentClassMetricAttendance,
+            ),
+            // Chưa có điểm => '—', không hiện 0.0 như điểm thật
+            ParentSummaryStat(
+              value: average == null ? null : _formatScore(average),
+              label: l10n.parentInsightsAverageScore,
+              tone: average == null ? ParentTone.neutral : _scoreTone(average),
+            ),
+          ],
+        ),
+        if (schedule.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              kParentSectionHPadding,
+              0,
+              kParentSectionHPadding,
+              AppSpacing.sm,
+            ),
+            child: Text(
+              schedule,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // Cùng giờ gộp thành `T2, T4 · 19:00–20:30`, mỗi khung giờ 1 dòng + phòng
+  static String _timetableText(
+    AppLocalizations l10n,
+    List<ParentTimetableEntry> entries,
+  ) {
+    final slots = <String, List<int>>{};
+    final sorted = [...entries]..sort((a, b) => a.weekday - b.weekday);
+    for (final e in sorted) {
+      slots.putIfAbsent('${e.startTime}–${e.endTime}', () => []).add(e.weekday);
+    }
+    final room = entries
+        .map((e) => e.room?.trim() ?? '')
+        .firstWhere((r) => r.isNotEmpty, orElse: () => '');
+    return [
+      for (final s in slots.entries)
+        [
+          s.value.map((d) => parentWeekdayShort(l10n, d)).join(', '),
+          s.key,
+        ].join(' · '),
+      // BE có thể trả sẵn "Phòng 301" => không lặp chữ
+      if (room.isNotEmpty)
+        RegExp(r'^\d').hasMatch(room) ? l10n.parentP1TimetableRoom(room) : room,
+    ].join('\n');
+  }
+
+  static String _formatScore(double v) =>
+      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+  static ParentTone _scoreTone(double v) => v >= 8
+      ? ParentTone.success
+      : v >= 5
+      ? ParentTone.warning
+      : ParentTone.danger;
+}
+
+/// Giáo viên là 1 dòng có nút "Nhắn tin".
+class _TeacherRow extends StatelessWidget {
+  const _TeacherRow({required this.detail});
+
+  final ParentClassDetailModel detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final hasTeacher = detail.teacherName.isNotEmpty;
+    final instructorId = (detail.instructorId ?? '').trim();
+    // Preview / thiếu instructorId => không mở chat
+    final canMessage = !detail.isPreview && instructorId.isNotEmpty;
+    return Column(
+      children: [
+        const Divider(height: 1, thickness: 0.5),
+        AppListRow(
+          leading: CircleAvatar(
+            radius: 18,
+            backgroundColor: cs.secondaryContainer,
+            foregroundColor: cs.onSecondaryContainer,
+            child: Text(
+              detail.teacherInitials,
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+          ),
+          title: hasTeacher ? detail.teacherName : l10n.parentClassNoTeacher,
+          subtitle: detail.teacherTitle.isNotEmpty ? detail.teacherTitle : null,
+          trailing: hasTeacher
+              ? TextButton(
+                  onPressed: canMessage
+                      ? () => openParentTeacherChat(context, instructorId)
+                      : null,
+                  child: Text(
+                    canMessage
+                        ? l10n.parentMessageTeacher
+                        : l10n.parentLabelUnavailable(
+                            l10n.parentMessageTeacher,
+                          ),
+                  ),
+                )
+              : null,
+        ),
+        const Divider(height: 1, thickness: 0.5),
+      ],
+    );
+  }
+}
+
+/// Dòng buổi học: số buổi + giờ, trạng thái chấm màu bên phải.
+class _LessonRow extends StatelessWidget {
+  const _LessonRow({required this.item});
+
+  final ClassLessonItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final (label, tone) = _status(l10n);
+    final parts = [
+      if (item.timeSubtitle.isNotEmpty) item.timeSubtitle,
+      if (item.quizScoreText != null)
+        l10n.parentClassQuizScore(item.quizScoreText!),
+      if (item.hasVideoRecording) l10n.parentClassHasRecording,
+      if (item.noteText != null) item.noteText!,
+    ];
+    return ParentStatusRow(
+      title: item.title,
+      subtitle: parts.isEmpty ? null : parts.join(' · '),
+      tone: tone,
+      trailingLabel: label,
+    );
+  }
+
+  // Ưu tiên điểm danh của con; chưa điểm danh → trạng thái buổi
+  (String, ParentTone) _status(AppLocalizations l10n) {
+    if (item.attendance case final a?) {
+      return switch (a) {
+        ClassAttendanceStatus.present => (
+          l10n.parentClassAttendancePresent,
+          ParentTone.success,
+        ),
+        // Vắng/muộn cam; đỏ chỉ cho quá hạn/lỗi
+        ClassAttendanceStatus.absent => (
+          l10n.parentClassAttendanceAbsent,
+          ParentTone.warning,
+        ),
+        ClassAttendanceStatus.late => (
+          l10n.parentClassAttendanceLate,
+          ParentTone.warning,
+        ),
+        ClassAttendanceStatus.excused => (
+          l10n.parentClassAttendanceExcused,
+          ParentTone.info,
+        ),
+      };
+    }
+    final label = item.statusLabel.isNotEmpty ? item.statusLabel : null;
+    return switch (item.status) {
+      ClassLessonStatus.completedToday => (
+        label ?? l10n.parentClassSessionToday,
+        ParentTone.info,
+      ),
+      ClassLessonStatus.completed => (
+        label ?? l10n.parentClassSessionCompleted,
+        ParentTone.neutral,
+      ),
+      ClassLessonStatus.upcoming => (
+        label ?? l10n.parentClassSessionUpcoming,
+        ParentTone.neutral,
+      ),
+      ClassLessonStatus.inProgress => (
+        label ?? l10n.parentClassSessionInProgress,
+        ParentTone.info,
+      ),
+      ClassLessonStatus.cancelled => (
+        label ?? l10n.parentClassSessionCancelled,
+        ParentTone.neutral,
+      ),
+    };
   }
 }

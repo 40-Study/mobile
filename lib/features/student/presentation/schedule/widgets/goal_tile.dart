@@ -45,200 +45,145 @@ class GoalTile extends StatelessWidget {
     return 'Học tập';
   }
 
-  Color _categoryColor(String cat) {
-    switch (cat) {
-      case 'Bài tập':
-        return const Color(0xFFF59E0B);
-      case 'Ôn tập':
-        return const Color(0xFF8B5CF6);
-      case 'Khóa học':
-        return const Color(0xFF3D5FC4);
-      case 'Học tập':
-        return const Color(0xFF059669);
-      default:
-        return const Color(
-          0xFF6366F1,
-        ); // Indigo cho các mục 'Khác' hoặc tự nhập
-    }
+  Color _categoryColor(BuildContext context, String cat) {
+    final cs = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    return switch (cat) {
+      'Bài tập' => tokens.streak,
+      'Ôn tập' => cs.tertiary,
+      'Khóa học' => cs.primary,
+      'Học tập' => tokens.success,
+      // Mục 'Khác' hoặc tên tự nhập
+      _ => cs.secondary,
+    };
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
     final isDone = goal.isCompleted;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final category = goal.category.trim().isNotEmpty
         ? goal.category
         : _deriveCategory(goal.title);
-    final catColor = _categoryColor(category);
+    final catColor = _categoryColor(context, category);
     final l10n = AppLocalizations.of(context)!;
+    final duration = AppMotion.of(context, AppMotion.medium);
 
     return Dismissible(
       key: Key(goal.id),
       direction: DismissDirection.endToStart,
       onDismissed: (_) => onDelete(),
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: const Color(0xFFEF4444),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Text(
-              l10n.studentGoalDelete,
-              style: tt.titleSmall?.copyWith(color: Colors.white),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.delete_outline_rounded,
-              size: 20,
-              color: Colors.white,
-            ),
-          ],
+      background: ColoredBox(
+        color: cs.error,
+        child: Padding(
+          padding: const EdgeInsets.only(right: AppSpacing.lg),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.studentGoalDelete,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.titleSmall?.copyWith(color: cs.onError),
+                ),
+              ),
+              AppSpacing.hGap8,
+              Icon(Icons.delete_outline_rounded, color: cs.onError),
+            ],
+          ),
         ),
       ),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: isDone
-              ? (isLight ? const Color(0xFFF8FAFC) : cs.surfaceContainerLow)
-              : cs.surfaceContainerLowest,
-          border: Border.all(
-            color: isDone
-                ? (isLight
-                      ? const Color(0xFFE2E8F0)
-                      : cs.outlineVariant.withValues(alpha: 0.3))
-                : cs.outlineVariant.withValues(alpha: 0.6),
-            width: 0.8,
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          boxShadow: [
-            BoxShadow(
-              color: cs.shadow.withValues(alpha: 0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onToggle,
-            borderRadius: BorderRadius.circular(AppRadius.md),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onToggle,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Row(
                 children: [
-                  // Animated Round Checkbox
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isDone
-                          ? const Color(0xFF3D5FC4)
-                          : Colors.transparent,
-                      border: Border.all(
+                  // Ô tròn đánh dấu xong
+                  Semantics(
+                    checked: isDone,
+                    child: AnimatedContainer(
+                      duration: duration,
+                      curve: AppMotion.standard,
+                      width: AppSpacing.xxl + AppSpacing.xs,
+                      height: AppSpacing.xxl + AppSpacing.xs,
+                      decoration: BoxDecoration(
                         color: isDone
-                            ? const Color(0xFF3D5FC4)
-                            : const Color(0xFF94A3B8),
-                        width: 1.8,
+                            ? tokens.successContainer
+                            : cs.surfaceContainerHigh,
+                        borderRadius: AppRadius.borderMd,
+                      ),
+                      child: Icon(
+                        isDone
+                            ? Icons.check_rounded
+                            : Icons.track_changes_rounded,
+                        size: AppIconSize.md,
+                        color: isDone
+                            ? tokens.onSuccessContainer
+                            : cs.onSurfaceVariant,
                       ),
                     ),
-                    child: isDone
-                        ? const Icon(
-                            Icons.check_rounded,
-                            size: 15,
-                            color: Colors.white,
-                          )
-                        : null,
                   ),
                   AppSpacing.hGap12,
 
-                  // Title and Category Tag
+                  // Tên mục tiêu + phân loại · trạng thái
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           goal.title,
-                          style: tt.bodyMedium?.copyWith(
+                          style: tt.titleSmall?.copyWith(
                             decoration: isDone
                                 ? TextDecoration.lineThrough
                                 : null,
-                            decorationColor: const Color(0xFF94A3B8),
-                            color: isDone
-                                ? const Color(0xFF94A3B8)
-                                : cs.slate900,
-                            fontWeight: isDone
-                                ? FontWeight.w400
-                                : FontWeight.w600,
+                            decorationColor: cs.onSurfaceVariant,
+                            color: isDone ? cs.onSurfaceVariant : cs.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: catColor.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  goalCategoryLabel(l10n, category),
-                                  style: tt.labelSmall?.copyWith(
-                                    color: catColor,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                        const SizedBox(height: 2),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: goalCategoryLabel(l10n, category),
+                                style: TextStyle(
+                                  color: catColor,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                isDone
+                              const TextSpan(text: ' · '),
+                              TextSpan(
+                                text: isDone
                                     ? l10n.studentGoalStatusDone
                                     : l10n.studentGoalStatusInProgress,
-                                style: tt.labelSmall?.copyWith(
-                                  color: isDone
-                                      ? const Color(0xFF059669)
-                                      : cs.slate500,
-                                  fontWeight: isDone
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: tt.bodySmall?.copyWith(
+                            color: isDone
+                                ? tokens.success
+                                : cs.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
                   ),
-
-                  if (isDone)
-                    const Padding(
-                      padding: EdgeInsets.only(left: 8),
-                      child: Icon(
-                        Icons.celebration_rounded,
-                        size: 18,
-                        color: Color(0xFFF59E0B),
-                      ),
-                    ),
+                  IconButton(
+                    tooltip: l10n.studentGoalDelete,
+                    onPressed: onDelete,
+                    color: cs.onSurfaceVariant,
+                    icon: const Icon(Icons.close_rounded, size: AppIconSize.md),
+                  ),
                 ],
               ),
             ),

@@ -7,10 +7,10 @@ import 'package:study/utils/network_failure_text.dart';
 /// Format + map lỗi cho các màn cuộc thi.
 abstract final class ContestFormat {
   static String dateTime(AppLocalizations l10n, DateTime value) =>
-      DateFormat.yMd(l10n.localeName).add_Hm().format(value.toLocal());
+      DateFormat.yMMMd(l10n.localeName).add_Hm().format(value.toLocal());
 
   static String date(AppLocalizations l10n, DateTime value) =>
-      DateFormat.yMd(l10n.localeName).format(value.toLocal());
+      DateFormat.yMMMd(l10n.localeName).format(value.toLocal());
 
   static String number(AppLocalizations l10n, double value) =>
       NumberFormat('#,##0.##', l10n.localeName).format(value);

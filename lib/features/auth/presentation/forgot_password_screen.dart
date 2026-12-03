@@ -5,6 +5,7 @@ import 'package:study/features/auth/bloc/forgot_password/forgot_password_bloc.da
 import 'package:study/features/auth/presentation/utils/validators.dart';
 import 'package:study/features/auth/presentation/widgets/auth_animations.dart';
 import 'package:study/features/auth/presentation/widgets/auth_button.dart';
+import 'package:study/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:study/features/auth/presentation/widgets/auth_form_card.dart';
 import 'package:study/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:study/features/auth/presentation/widgets/login_bear.dart';
@@ -66,8 +67,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         BlocProvider.value(value: _animCubit),
       ],
       child: Scaffold(
-        backgroundColor: cs.surface,
-        appBar: AppBar(
+        backgroundColor: authBackdropColors(context).bg,
+        appBar: AuthAppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => Navigator.of(context).pop(),
@@ -96,96 +97,86 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 break;
             }
           },
-          child: SafeArea(
-            top: false,
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          child: AuthBody(
+            safeTop: false,
+            header: Center(
+              child: Transform.translate(
+                offset: const Offset(0, 40),
+                child: AuthBear(
+                  // Gấu nhỏ hơn vì đã có AppBar
+                  size: 240,
+                  key: _bearKey,
+                  emailFocus: _emailFocus,
+                  emailController: _emailCtrl,
+                ),
+              ),
+            ),
+            sheet: AuthFormCard(
+              child: Form(
+                key: _formKey,
+                child: StaggeredColumn(
+                  animate: _animCubit.state.shouldAnimate,
+                  spacing: 20,
+                  onComplete: _animCubit.entranceComplete,
                   children: [
-                    Transform.translate(
-                      offset: const Offset(0, 40),
-                      child: AuthBear(
-                        key: _bearKey,
-                        emailFocus: _emailFocus,
-                        emailController: _emailCtrl,
-                      ),
-                    ),
-                    AuthFormCard(
-                      child: Form(
-                        key: _formKey,
-                        child: StaggeredColumn(
-                          animate: _animCubit.state.shouldAnimate,
-                          spacing: 20,
-                          onComplete: _animCubit.entranceComplete,
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  l10n.forgotPasswordTitle,
-                                  style: tt.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.onSurface,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: AppSpacing.xs + 2),
-                                Text(
-                                  l10n.forgotPasswordSubtitle,
-                                  style: tt.bodyLarge?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                            AuthTextField(
-                              controller: _emailCtrl,
-                              focusNode: _emailFocus,
-                              label: l10n.emailLabel,
-                              hint: l10n.emailHint,
-                              keyboardType: TextInputType.emailAddress,
-                              textInputAction: TextInputAction.done,
-                              validator: (v) => AuthValidators.email(l10n, v),
-                            ),
-                            AppSpacing.vGap4,
-                            BlocBuilder<
-                              ForgotPasswordBloc,
-                              ForgotPasswordState
-                            >(
-                              builder: (context, state) {
-                                return AuthButton(
-                                  label: l10n.sendResetCode,
-                                  isLoading: state is ForgotPasswordInProgress,
-                                  onPressed: _onSubmit,
-                                );
-                              },
-                            ),
-                            AppSpacing.vGap4,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  '${l10n.cancel} ',
-                                  style: tt.bodyMedium?.copyWith(
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                GestureDetector(
-                                  onTap: () => Navigator.of(context).pop(),
-                                  child: Text(
-                                    l10n.login,
-                                    style: tt.labelLarge?.copyWith(
-                                      color: cs.primary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                    Column(
+                      children: [
+                        Text(
+                          l10n.forgotPasswordTitle,
+                          style: tt.headlineMedium?.copyWith(
+                            color: cs.onSurface,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                      ),
+                        const SizedBox(height: AppSpacing.xs + 2),
+                        Text(
+                          l10n.forgotPasswordSubtitle,
+                          style: tt.bodyLarge?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                    AuthTextField(
+                      key: const Key('forgot_email'),
+                      controller: _emailCtrl,
+                      focusNode: _emailFocus,
+                      label: l10n.emailLabel,
+                      hint: l10n.emailHint,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      validator: (v) => AuthValidators.email(l10n, v),
+                    ),
+                    AppSpacing.vGap4,
+                    BlocBuilder<ForgotPasswordBloc, ForgotPasswordState>(
+                      builder: (context, state) {
+                        return AuthButton(
+                          key: const Key('forgot_submit'),
+                          label: l10n.sendResetCode,
+                          isLoading: state is ForgotPasswordInProgress,
+                          onPressed: _onSubmit,
+                        );
+                      },
+                    ),
+                    AppSpacing.vGap4,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '${l10n.cancel} ',
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).pop(),
+                          child: Text(
+                            l10n.login,
+                            style: tt.labelLarge?.copyWith(color: cs.primary),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

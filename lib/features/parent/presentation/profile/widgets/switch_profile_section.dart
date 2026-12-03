@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/parent/presentation/profile/widgets/settings_section.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -21,25 +22,20 @@ class SwitchProfileSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-          child: Text(
-            l10n.switchProfile,
-            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: SettingsGroupTitle(l10n.switchProfile),
         ),
-        AppSpacing.vGap12,
         SizedBox(
           height: 130,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             itemCount: profiles.length,
             separatorBuilder: (_, __) => AppSpacing.hGap12,
             itemBuilder: (context, index) {
@@ -83,28 +79,17 @@ class ProfileSwitcherCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: AppMotion.of(context, AppMotion.medium),
         curve: Curves.easeOutCubic,
         width: 115,
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: isSelected ? cs.primary.withValues(alpha: 0.05) : cs.surface,
+          color: isSelected ? cs.primaryContainer : cs.surfaceContainerLowest,
           borderRadius: AppRadius.borderLg,
           border: Border.all(
-            color: isSelected
-                ? cs.primary
-                : cs.outlineVariant.withValues(alpha: 0.4),
+            color: isSelected ? cs.primary : cs.outlineVariant,
             width: isSelected ? 1.5 : 1,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: cs.primary.withValues(alpha: 0.12),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -115,9 +100,7 @@ class ProfileSwitcherCard extends StatelessWidget {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? cs.primary.withValues(alpha: 0.1)
-                        : cs.surfaceContainerHighest,
+                    color: isSelected ? cs.surface : cs.surfaceContainerHighest,
                     shape: BoxShape.circle,
                   ),
                   child: isLoading
@@ -146,11 +129,7 @@ class ProfileSwitcherCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: cs.surface, width: 2),
                       ),
-                      child: const Icon(
-                        Icons.check,
-                        size: 10,
-                        color: Colors.white,
-                      ),
+                      child: Icon(Icons.check, size: 10, color: cs.onPrimary),
                     ),
                   ),
               ],

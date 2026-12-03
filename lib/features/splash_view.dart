@@ -1,8 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/role_header_band.dart';
 
-/// Splash màn hình loading với dot-matrix logo animation.
+/// Phần chữ trước logo X, ghép thành tên ForteX (brand, không dịch).
+const _brandPrefix = 'Forte';
+
+/// Splash: chấm bay về ghép chữ X, rồi X thu nhỏ và chữ Forte hiện ra.
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
 
@@ -11,190 +18,149 @@ class SplashView extends StatefulWidget {
 }
 
 class _SplashViewState extends State<SplashView> with TickerProviderStateMixin {
-  late AnimationController _logoAssembleController;
-  late AnimationController _cardController;
-  late AnimationController _footerController;
-
-  late Animation<double> _cardScale;
-  late Animation<double> _cardOpacity;
-  late Animation<double> _footerOpacity;
-  late Animation<double> _footerOffset;
+  late final AnimationController _assemble = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+  late final AnimationController _word = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 550),
+  );
+  late final AnimationController _footer = AnimationController(
+    vsync: this,
+    duration: AppMotion.medium,
+  );
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
-
-    // Logo dots assemble animation - longer duration for visible stagger
-    _logoAssembleController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1600),
-    );
-
-    // Card fade-in / scale animation
-    _cardController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _cardScale = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _cardController, curve: Curves.easeOutBack),
-    );
-    _cardOpacity = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _cardController, curve: Curves.easeOut));
-
-    // Footer fade-in + slide animation
-    _footerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _footerOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _footerController, curve: Curves.easeOut),
-    );
-    _footerOffset = Tween<double>(begin: 20.0, end: 0.0).animate(
-      CurvedAnimation(parent: _footerController, curve: Curves.easeOutCubic),
-    );
-
-    _startAnimation();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    // Giảm chuyển động: hiện ngay trạng thái cuối
+    if (AppMotion.reduced(context)) {
+      _assemble.value = 1;
+      _word.value = 1;
+      _footer.value = 1;
+      return;
+    }
+    _assemble.forward();
+    // Chạy nối tiếp bằng listener, không dùng Future.delayed treo timer
+    _assemble.addStatusListener(_onAssembleStatus);
+    _assemble.addListener(_onAssembleTick);
   }
 
-  Future<void> _startAnimation() async {
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    if (!mounted) return;
+  void _onAssembleTick() {
+    if (_assemble.value >= 0.8 && !_word.isAnimating && _word.value == 0) {
+      _word.forward().whenComplete(() {
+        if (mounted) _footer.forward();
+      });
+    }
+  }
 
-    // Start card animation
-    _cardController.forward();
-
-    // Start logo assemble with slight delay
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    if (!mounted) return;
-    _logoAssembleController.forward();
-
-    // Start footer animation after logo is mostly assembled
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (!mounted) return;
-    _footerController.forward();
+  void _onAssembleStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && _word.value == 0) {
+      _word.forward().whenComplete(() {
+        if (mounted) _footer.forward();
+      });
+    }
   }
 
   @override
   void dispose() {
-    _logoAssembleController.dispose();
-    _cardController.dispose();
-    _footerController.dispose();
+    _assemble.dispose();
+    _word.dispose();
+    _footer.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
+    final dark = cs.brightness == Brightness.dark;
+    final bg = dark ? cs.primaryContainer : cs.primary;
+    final fg = dark ? cs.onPrimaryContainer : cs.onPrimary;
+    final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              colorScheme.surface,
-              colorScheme.primaryContainer.withValues(alpha: 0.35),
-            ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: bg,
+        body: CustomPaint(
+          painter: DotGridPainter(
+            background: bg,
+            dot: fg.withValues(alpha: 0.18),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const Spacer(flex: 3),
-
-              // Logo card with dot-matrix X
-              AnimatedBuilder(
-                animation: _cardController,
-                builder: (context, child) {
-                  return Opacity(
-                    opacity: _cardOpacity.value,
-                    child: Transform.scale(
-                      scale: _cardScale.value,
-                      child: child,
-                    ),
-                  );
-                },
-                child: Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(32),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 32,
-                        offset: const Offset(0, 12),
-                      ),
-                      BoxShadow(
-                        color: colorScheme.primary.withValues(alpha: 0.1),
-                        blurRadius: 48,
-                        offset: const Offset(0, 16),
-                      ),
-                    ],
+          child: SafeArea(
+            child: Column(
+              children: [
+                const Spacer(flex: 3),
+                Semantics(
+                  label: l10n.appTitle,
+                  excludeSemantics: true,
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([_assemble, _word]),
+                    builder: (context, _) {
+                      final w = Curves.easeOutCubic.transform(_word.value);
+                      // X to 112 khi ghép, thu về 48 cạnh chữ
+                      final xSize = 112 - 64 * w;
+                      return SizedBox(
+                        height: 120,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ClipRect(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                widthFactor: w,
+                                child: Opacity(
+                                  opacity: w,
+                                  child: Text(
+                                    _brandPrefix,
+                                    style: tt.displayMedium?.copyWith(
+                                      color: fg,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 2 * w),
+                            CustomPaint(
+                              size: Size.square(xSize),
+                              painter: _DotMatrixLogoPainter(
+                                color: fg,
+                                progress: _assemble.value,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
-                  child: Center(
-                    child: AnimatedBuilder(
-                      animation: _logoAssembleController,
-                      builder: (context, _) {
-                        return _AnimatedDotMatrixLogo(
-                          size: 88,
-                          progress: _logoAssembleController.value,
-                        );
-                      },
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                FadeTransition(
+                  opacity: _footer,
+                  child: _SplashLoadingDots(color: fg),
+                ),
+                const Spacer(flex: 3),
+                FadeTransition(
+                  opacity: _footer,
+                  child: Text(
+                    l10n.splashTagline,
+                    style: tt.labelLarge?.copyWith(
+                      color: fg.withValues(alpha: 0.85),
                     ),
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 28),
-
-              // Loading dots indicator
-              _SplashLoadingDots(color: colorScheme.primary),
-
-              const Spacer(flex: 3),
-
-              // Footer
-              AnimatedBuilder(
-                animation: _footerController,
-                builder: (context, child) {
-                  return Opacity(
-                    opacity: _footerOpacity.value,
-                    child: Transform.translate(
-                      offset: Offset(0, _footerOffset.value),
-                      child: child,
-                    ),
-                  );
-                },
-                child: _SplashFooter(colorScheme: colorScheme),
-              ),
-
-              const SizedBox(height: 48),
-            ],
+                const SizedBox(height: AppSpacing.xxl),
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Animated dot-matrix logo with staggered dot assembly
-class _AnimatedDotMatrixLogo extends StatelessWidget {
-  const _AnimatedDotMatrixLogo({required this.size, required this.progress});
-
-  final double size;
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _DotMatrixLogoPainter(color: Colors.black, progress: progress),
     );
   }
 }
@@ -210,12 +176,11 @@ class _DotMatrixLogoPainter extends CustomPainter {
   // 45 circles extracted from updated logo.svg
   static const List<_SplashDotData> _dots = [
     // ===== LARGE DOTS (core X shape) =====
-    _SplashDotData(x: 0.08, y: 0.02, size: 1.00),     // CENTER
-    _SplashDotData(x: 0.25, y: 0.21, size: 0.78),     // upper-right
-    _SplashDotData(x: -0.11, y: 0.20, size: 0.80),    // upper-left
-    _SplashDotData(x: 0.24, y: -0.17, size: 0.78),    // lower-right
-    _SplashDotData(x: -0.12, y: -0.14, size: 0.76),   // lower-left
-
+    _SplashDotData(x: 0.08, y: 0.02, size: 1.00), // CENTER
+    _SplashDotData(x: 0.25, y: 0.21, size: 0.78), // upper-right
+    _SplashDotData(x: -0.11, y: 0.20, size: 0.80), // upper-left
+    _SplashDotData(x: 0.24, y: -0.17, size: 0.78), // lower-right
+    _SplashDotData(x: -0.12, y: -0.14, size: 0.76), // lower-left
     // ===== MEDIUM DOTS (arms) =====
     _SplashDotData(x: -0.27, y: 0.01, size: 0.62),
     _SplashDotData(x: -0.27, y: 0.40, size: 0.62),
@@ -293,21 +258,29 @@ class _DotMatrixLogoPainter extends CustomPainter {
       // Start position: fly in from outside
       final flyAngle = _flyInAngles[i % _flyInAngles.length];
       final flyDistance = size.width * 1.2;
-      final startOffset = center + Offset(
-        math.cos(flyAngle) * flyDistance,
-        math.sin(flyAngle) * flyDistance,
-      );
+      final startOffset =
+          center +
+          Offset(
+            math.cos(flyAngle) * flyDistance,
+            math.sin(flyAngle) * flyDistance,
+          );
 
       // Apply easeOutBack for bouncy landing
       final curvedProgress = Curves.easeOutBack.transform(dotProgress);
-      final currentOffset = Offset.lerp(startOffset, endOffset, curvedProgress)!;
+      final currentOffset = Offset.lerp(
+        startOffset,
+        endOffset,
+        curvedProgress,
+      )!;
 
       // Radius grows with easeOutCubic
       final radiusProgress = Curves.easeOutCubic.transform(dotProgress);
       final radius = maxRadius * dot.size * radiusProgress;
 
       // Opacity fades in quickly
-      final opacity = Curves.easeOut.transform((dotProgress * 2).clamp(0.0, 1.0));
+      final opacity = Curves.easeOut.transform(
+        (dotProgress * 2).clamp(0.0, 1.0),
+      );
       paint.color = color.withValues(alpha: opacity);
 
       canvas.drawCircle(currentOffset, radius, paint);
@@ -325,7 +298,10 @@ class _DotMatrixLogoPainter extends CustomPainter {
     // Center dots arrive FIRST, outer dots arrive LATER
     final staggerDelay = normalizedDist * 0.6;
     final animationWindow = 0.4;
-    final dotProgress = ((progress - staggerDelay) / animationWindow).clamp(0.0, 1.0);
+    final dotProgress = ((progress - staggerDelay) / animationWindow).clamp(
+      0.0,
+      1.0,
+    );
 
     return dotProgress;
   }
@@ -396,62 +372,6 @@ class _SplashLoadingDotsState extends State<_SplashLoadingDots>
           }),
         );
       },
-    );
-  }
-}
-
-/// Footer with tagline and decorative elements
-class _SplashFooter extends StatelessWidget {
-  const _SplashFooter({required this.colorScheme});
-
-  final ColorScheme colorScheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Main tagline
-        Text(
-          'ELEVATING EDUCATION',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 3,
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Decorative line with dots
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 40,
-              height: 1,
-              color: colorScheme.outline.withValues(alpha: 0.4),
-            ),
-            const SizedBox(width: 12),
-            ...List.generate(3, (i) {
-              return Container(
-                width: 4,
-                height: 4,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  color: colorScheme.outline.withValues(alpha: 0.5),
-                  shape: BoxShape.circle,
-                ),
-              );
-            }),
-            const SizedBox(width: 12),
-            Container(
-              width: 40,
-              height: 1,
-              color: colorScheme.outline.withValues(alpha: 0.4),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

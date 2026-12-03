@@ -1,7 +1,38 @@
 import 'package:equatable/equatable.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/parent_load_error.dart';
+import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
 import 'package:study/features/parent/data/models/models.dart';
+
+/// Buổi vắng chưa có đơn xin phép còn hiệu lực.
+class ParentHomeAbsenceTodo extends Equatable {
+  const ParentHomeAbsenceTodo({required this.childId, required this.record});
+
+  final String childId;
+  final ChildAttendanceRecord record;
+
+  @override
+  List<Object?> get props => [childId, record];
+}
+
+/// Lớp đang học của một con (mục "Lớp đang học" ở Trang chủ).
+class ParentHomeClass extends Equatable {
+  const ParentHomeClass({
+    required this.childId,
+    required this.childName,
+    required this.summary,
+  });
+
+  final String childId;
+  final String childName;
+  final ParentChildClassSummary summary;
+
+  @override
+  List<Object?> get props => [childId, childName, summary];
+}
+
+/// Chuyên cần tuần này: có mặt + trễ / số buổi đã điểm danh.
+typedef ParentWeekAttendance = ({int attended, int total});
 
 /// Trạng thái của từng phân vùng dữ liệu trên Parent Home Screen
 enum HomeSectionStatus { initial, loading, success, failure }
@@ -40,6 +71,12 @@ class ParentHomeSuccess extends ParentHomeState {
     this.analyticsStatus = HomeSectionStatus.initial,
     this.analyticsErrorMessage,
     this.childrenSyncFailure,
+    this.absenceTodos = const [],
+    this.pendingOrders = const [],
+    this.weekAttendance,
+    this.attendanceRate,
+    this.weekRecords,
+    this.classes,
   });
 
   final List<FamilyScopeChild> children;
@@ -63,6 +100,22 @@ class ParentHomeSuccess extends ParentHomeState {
 
   // Lỗi sync list con khi refresh; list cũ vẫn giữ để hiển thị
   final Failure? childrenSyncFailure;
+
+  // Bổ sung Cần xử lý: lỗi từng nguồn → rỗng, không chặn màn
+  final List<ParentHomeAbsenceTodo> absenceTodos;
+  final List<ParentChildOrder> pendingOrders;
+
+  // Tuần này (một con); null = chưa có buổi điểm danh trong tuần
+  final ParentWeekAttendance? weekAttendance;
+
+  // Tỉ lệ chuyên cần 0–100 (một con); null = chưa có buổi điểm danh
+  final double? attendanceRate;
+
+  // Điểm danh từ thứ Hai tới hôm nay (một con); null = chưa tải được
+  final List<ChildAttendanceRecord>? weekRecords;
+
+  // Lớp đang học theo phạm vi con; null = chưa tải/lỗi → ẩn mục
+  final List<ParentHomeClass>? classes;
 
   ParentHomeData get toLegacyData => ParentHomeData(
     children: children,
@@ -88,6 +141,12 @@ class ParentHomeSuccess extends ParentHomeState {
     ParentLoadError? analyticsErrorMessage,
     Failure? childrenSyncFailure,
     bool clearChildrenSyncFailure = false,
+    List<ParentHomeAbsenceTodo>? absenceTodos,
+    List<ParentChildOrder>? pendingOrders,
+    ParentWeekAttendance? Function()? weekAttendance,
+    double? Function()? attendanceRate,
+    List<ChildAttendanceRecord>? Function()? weekRecords,
+    List<ParentHomeClass>? Function()? classes,
   }) {
     return ParentHomeSuccess(
       children: children ?? this.children,
@@ -109,6 +168,20 @@ class ParentHomeSuccess extends ParentHomeState {
       childrenSyncFailure: clearChildrenSyncFailure
           ? null
           : (childrenSyncFailure ?? this.childrenSyncFailure),
+      absenceTodos: absenceTodos == null
+          ? this.absenceTodos
+          : List.unmodifiable(absenceTodos),
+      pendingOrders: pendingOrders == null
+          ? this.pendingOrders
+          : List.unmodifiable(pendingOrders),
+      weekAttendance: weekAttendance == null
+          ? this.weekAttendance
+          : weekAttendance(),
+      attendanceRate: attendanceRate == null
+          ? this.attendanceRate
+          : attendanceRate(),
+      weekRecords: weekRecords == null ? this.weekRecords : weekRecords(),
+      classes: classes == null ? this.classes : classes(),
     );
   }
 
@@ -127,6 +200,12 @@ class ParentHomeSuccess extends ParentHomeState {
     analyticsStatus,
     analyticsErrorMessage,
     childrenSyncFailure,
+    absenceTodos,
+    pendingOrders,
+    weekAttendance,
+    attendanceRate,
+    weekRecords,
+    classes,
   ];
 }
 

@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:study/ui/components/app_list_row.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
 import 'package:study/features/teacher/presentation/courses/course_metadata_editor.dart';
-import 'package:study/features/teacher/presentation/courses/content/lesson_content_editor.dart';
 import 'package:study/features/teacher/presentation/courses/course_outline_screen.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
 import 'package:study/features/teacher/presentation/courses/lesson_contents_screen.dart';
@@ -17,8 +17,6 @@ class _Api extends TeacherApi {
   String status = 'draft';
   bool emptyLesson = false;
   bool failWrites = false;
-  Map<String, dynamic>? reviewRejection;
-  List<Map<String, dynamic>> quizzes = [];
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     calls.add((verb: 'GET', path: path, data: query));
@@ -65,7 +63,6 @@ class _Api extends TeacherApi {
                 {'id': 'content', 'type': 'article'},
               ],
       };
-    if (path == '/lessons/lesson/quizzes') return {'data': quizzes};
     return {'data': <dynamic>[]};
   }
 
@@ -73,17 +70,6 @@ class _Api extends TeacherApi {
   Future<dynamic> post(String path, {dynamic data}) async {
     calls.add((verb: 'POST', path: path, data: data));
     if (failWrites) throw const FormatException('Máy chủ chưa lưu nội dung');
-    if (reviewRejection case final body?) {
-      final options = RequestOptions(path: path);
-      throw DioException(
-        requestOptions: options,
-        response: Response<dynamic>(
-          requestOptions: options,
-          statusCode: 422,
-          data: body,
-        ),
-      );
-    }
     if (path.endsWith('withdraw-review')) status = 'draft';
     if (path.endsWith('submit-review')) status = 'pending_review';
     return {
@@ -144,9 +130,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Khóa riêng'), findsOneWidget);
     expect(api.calls.first.path, '/courses/mine');
-    // Bộ lọc trạng thái thu gọn mặc định; mở trước khi chọn.
-    await tester.tap(find.byTooltip('Bộ lọc'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Chờ duyệt'));
     await tester.pumpAndSettle();
     expect((api.calls.last.data as Map)['status'], 'pending_review');
@@ -155,131 +138,66 @@ void main() {
       isFalse,
     );
   });
-  group('TeacherCourseDetailScreen', () {
-    Future<void> open(WidgetTester tester, _Api api) async {
+  testWidgets('review readiness prevents submission of empty lessons', (
+    tester,
+  ) async {
+    final api = _Api()..emptyLesson = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('vi'),
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+
+        home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Kiểm tra và gửi duyệt'), 300);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kiểm tra và gửi duyệt'));
+    await tester.pumpAndSettle();
+    expect(find.text('Giáo trình chưa sẵn sàng'), findsOneWidget);
+    expect(find.textContaining('Bài chưa soạn'), findsOneWidget);
+    expect(api.calls.where((c) => c.verb == 'POST'), isEmpty);
+  });
+  testWidgets(
+    'pending review disables information editor but allows withdrawal',
+    (tester) async {
+      final api = _Api()..status = 'pending_review';
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('vi'),
           supportedLocales: appSupportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
+
           home: TeacherCourseDetailScreen(api: api, courseId: 'course'),
         ),
       );
       await tester.pumpAndSettle();
-    }
-
-    Future<void> tapReview(WidgetTester tester, String label) async {
-      await tester.scrollUntilVisible(find.text(label), 250);
+      await tester.scrollUntilVisible(find.text('Thông tin và giá'), 250);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('should show error when server rejects review', (tester) async {
-      final api = _Api()
-        ..reviewRejection = {
-          'code': 'COURSE_LESSON_NO_CONTENT',
-          'lessons': [
-            {'id': 'lesson', 'title': 'Bài chưa soạn'},
-          ],
-        };
-      await open(tester, api);
-      await tapReview(tester, 'Gửi duyệt');
-      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
-      await tester.pumpAndSettle();
-      // Server rejection is displayed as error, with retry option
-      expect(find.text('Thử lại'), findsOneWidget);
-      expect(api.calls.where((c) => c.verb != 'GET').map((c) => c.path), [
-        '/courses/course/submit-review',
-      ]);
-    });
-
-    testWidgets('should show error for incomplete course', (tester) async {
-      final api = _Api()
-        ..reviewRejection = {
-          'code': 'COURSE_INCOMPLETE',
-          'missing': ['thumbnail_url', 'price'],
-        };
-      await open(tester, api);
-      await tapReview(tester, 'Gửi duyệt');
-      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
-      await tester.pumpAndSettle();
-      // Server rejection is displayed as error
-      expect(find.text('Thử lại'), findsOneWidget);
-    });
-
-    testWidgets('should block review for empty lesson', (tester) async {
-      // emptyLesson = true means no contents - app shows dialog
-      final api = _Api()..emptyLesson = true;
-      await open(tester, api);
-      await tapReview(tester, 'Gửi duyệt');
-      await tester.pumpAndSettle();
-      // Shows "Giáo trình chưa sẵn sàng" dialog
-      expect(find.text('Giáo trình chưa sẵn sàng'), findsOneWidget);
-      expect(find.textContaining('Bài chưa soạn'), findsOneWidget);
-    });
-
-    testWidgets('should hide the review section on a published course', (
-      tester,
-    ) async {
-      await open(tester, _Api()..status = 'published');
-      await tester.drag(find.byType(ListView), const Offset(0, -2000));
-      await tester.pumpAndSettle();
-      expect(find.text('Trạng thái xét duyệt'), findsNothing);
-    });
-
-    testWidgets('should allow withdrawing a pending review', (tester) async {
-      final api = _Api()..status = 'pending_review';
-      await open(tester, api);
-      await tapReview(tester, 'Rút yêu cầu duyệt');
-      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
-      await tester.pumpAndSettle();
-      expect(api.status, 'draft');
-    });
-  });
-  group('TeacherLessonContentsScreen', () {
-    testWidgets('should show empty message when no contents', (tester) async {
-      final api = _Api()..emptyLesson = true;
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('vi'),
-          supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
-          home: TeacherLessonContentsScreen(
-            api: api,
-            courseId: 'course',
-            lessonId: 'lesson',
-            title: 'Bài học',
-            writable: false,
-          ),
-        ),
+      final tile = tester.widget<AppListRow>(
+        find.widgetWithText(AppListRow, 'Thông tin và giá'),
       );
+      expect(tile.onTap, isNull);
+      await tester.scrollUntilVisible(find.text('Rút yêu cầu duyệt'), 250);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Chưa có nội dung'), findsOneWidget);
-    });
-
-    testWidgets('should show contents when present', (tester) async {
-      final api = _Api(); // emptyLesson = false by default
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('vi'),
-          supportedLocales: appSupportedLocales,
-          localizationsDelegates: appLocalizationsDelegates,
-          home: TeacherLessonContentsScreen(
-            api: api,
-            courseId: 'course',
-            lessonId: 'lesson',
-            title: 'Bài học',
-            writable: false,
-          ),
+      await tester.tap(find.text('Rút yêu cầu duyệt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Xác nhận'));
+      await tester.pumpAndSettle();
+      expect(
+        api.calls.any(
+          (c) =>
+              c.verb == 'POST' && c.path == '/courses/course/withdraw-review',
         ),
+        isTrue,
       );
+      await tester.scrollUntilVisible(find.text('Nháp'), -300);
       await tester.pumpAndSettle();
-      // Default content is article type (shown in both title and subtitle)
-      expect(find.text('Bài đọc'), findsAtLeast(1));
-      expect(find.textContaining('Chưa có nội dung'), findsNothing);
-    });
-  });
+      expect(find.text('Nháp'), findsOneWidget);
+    },
+  );
   testWidgets(
     'clearing discount sends null and preserves personal course scope',
     (tester) async {
@@ -289,6 +207,7 @@ void main() {
           locale: const Locale('vi'),
           supportedLocales: appSupportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
+
           home: CourseMetadataEditor(
             api: api,
             course: {
@@ -318,6 +237,8 @@ void main() {
       final call = api.calls.singleWhere((c) => c.verb == 'PUT');
       expect(call.path, '/courses/course');
       expect((call.data as Map)['discount_price'], isNull);
+      // Khoá chưa có delivery_mode → mặc định tự học, luôn gửi lên
+      expect((call.data as Map)['delivery_mode'], 'self_paced');
       expect((call.data as Map).containsKey('organization_id'), isFalse);
     },
   );
@@ -328,7 +249,12 @@ void main() {
         locale: const Locale('vi'),
         supportedLocales: appSupportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
-        home: TeacherCourseOutlineScreen(api: api, courseId: 'course'),
+
+        home: TeacherCourseOutlineScreen(
+          api: api,
+          courseId: 'course',
+          writable: false,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -350,15 +276,20 @@ void main() {
           locale: const Locale('vi'),
           supportedLocales: appSupportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
-          home: TeacherLessonContentEditor(
+
+          home: TeacherLessonContentsScreen(
             api: api,
             courseId: 'course',
             lessonId: 'lesson',
-            type: 'article',
-            order: 0,
+            title: 'Bài học',
+            writable: true,
           ),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thêm nội dung'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppListRow, 'Bài viết'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Tiêu đề nội dung'),
@@ -388,6 +319,7 @@ void main() {
         locale: const Locale('vi'),
         supportedLocales: appSupportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
+
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

@@ -13,6 +13,8 @@ class ScheduleTimelineItemData {
     this.isActive = false,
     this.onTap,
     this.actionLabel,
+    this.cancelled = false,
+    this.badge,
   });
 
   final String time;
@@ -22,6 +24,12 @@ class ScheduleTimelineItemData {
   final bool isActive;
   final VoidCallback? onTap;
   final String? actionLabel;
+
+  /// Buổi đã huỷ: gạch ngang giờ + tên, nhãn "Đã huỷ" đỏ
+  final bool cancelled;
+
+  /// Nhãn thay cho loại (vd "Đột xuất")
+  final String? badge;
 }
 
 class ScheduleTimelineItem extends StatelessWidget {
@@ -40,8 +48,10 @@ class ScheduleTimelineItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final accent = _accentColor(cs);
+    final accent = data.badge != null ? cs.tertiary : _accentColor(cs);
     final times = data.time.split(' - ');
+    final cancelled = data.cancelled;
+    final strike = cancelled ? TextDecoration.lineThrough : null;
 
     return InkWell(
       onTap: data.onTap,
@@ -69,8 +79,13 @@ class ScheduleTimelineItem extends StatelessWidget {
                     Text(
                       times.first,
                       style: tt.labelMedium?.copyWith(
-                        color: data.isActive ? cs.primary : cs.slate900,
+                        color: cancelled
+                            ? cs.onSurfaceVariant
+                            : data.isActive
+                            ? cs.primary
+                            : cs.slate900,
                         fontWeight: FontWeight.w700,
+                        decoration: strike,
                       ),
                     ),
                     if (times.length > 1) ...[
@@ -80,6 +95,7 @@ class ScheduleTimelineItem extends StatelessWidget {
                         style: tt.labelSmall?.copyWith(
                           color: cs.slate400,
                           fontWeight: FontWeight.w500,
+                          decoration: strike,
                         ),
                       ),
                     ],
@@ -127,7 +143,8 @@ class ScheduleTimelineItem extends StatelessWidget {
                       data.title,
                       style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: cs.slate900,
+                        color: cancelled ? cs.onSurfaceVariant : cs.slate900,
+                        decoration: strike,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -158,29 +175,40 @@ class ScheduleTimelineItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3.5,
-                ),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                ),
-                child: Text(
-                  _typeLabel(AppLocalizations.of(context)!),
-                  style: tt.labelSmall?.copyWith(
-                    color: accent,
+              if (cancelled)
+                Text(
+                  AppLocalizations.of(context)!.scheduleSessionCancelled,
+                  style: tt.labelMedium?.copyWith(
+                    color: cs.error,
                     fontWeight: FontWeight.w700,
                   ),
+                )
+              else
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                  ),
+                  child: Text(
+                    data.badge ?? _typeLabel(AppLocalizations.of(context)!),
+                    style: tt.labelSmall?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: Color(0xFF94A3B8),
-              ),
+              if (data.onTap != null) ...[
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: Color(0xFF94A3B8),
+                ),
+              ],
             ],
           ),
         ),

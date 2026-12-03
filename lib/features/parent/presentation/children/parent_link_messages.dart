@@ -54,6 +54,15 @@ extension ParentLinkMessages on AppLocalizations {
                 failure,
                 fallback: parentLinkCancelFailed,
               ),
+      ParentLinkNoticeKind.resendFailed =>
+        failure == null
+            ? parentLinkSendFailed
+            : familyLinkFailureText(
+                this,
+                failure,
+                fallback: parentLinkSendFailed,
+                rateLimitMessage: parentLinkSendRateLimited,
+              ),
       ParentLinkNoticeKind.unlinkFailed =>
         failure == null
             ? parentLinkUnlinkFailed

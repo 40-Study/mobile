@@ -45,6 +45,9 @@ dependencies:
   image_picker: ^1.2.3
   livekit_client: ^2.13.1
   file_picker: ^11.0.3
+  qr_flutter: ^4.1.0
+  path_provider: ^2.1.6
+  share_plus: ^12.0.2
 
 dev_dependencies:
   flutter_test:
@@ -90,6 +93,29 @@ flutter:
       fonts:
         - asset: google_fonts/Roboto-Medium.ttf
           weight: 500
+    # Display font cho tiêu đề, con số (OFL)
+    - family: Nunito
+      fonts:
+        - asset: google_fonts/Nunito-ExtraBold.ttf
+          weight: 800
+        - asset: google_fonts/Nunito-Black.ttf
+          weight: 900
+    # Body font, hỗ trợ đầy đủ dấu tiếng Việt (OFL)
+    - family: BeVietnamPro
+      fonts:
+        - asset: google_fonts/BeVietnamPro-Regular.ttf
+          weight: 400
+        - asset: google_fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: google_fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+    # Serif cho giấy chứng chỉ (OFL, variable font trục wght 400-900;
+    # đậm/nghiêng qua AppFonts.serifStyle)
+    - family: PlayfairDisplay
+      fonts:
+        - asset: google_fonts/PlayfairDisplay-Variable.ttf
+        - asset: google_fonts/PlayfairDisplay-Italic-Variable.ttf
+          style: italic
 
 flutter_gen:
   output: lib/generated/ # Optional (default: lib/gen/)

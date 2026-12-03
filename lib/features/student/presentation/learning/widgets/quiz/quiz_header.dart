@@ -41,8 +41,12 @@ class _QuizHeaderState extends State<QuizHeader> {
     super.initState();
     final remaining = widget.duration * 60 - widget.elapsedSeconds;
     _remainingSeconds = remaining < 0 ? 0 : remaining;
+    // Quiz không giới hạn (duration 0) → không đếm, không tự nộp
+    if (_unlimited) return;
     _startTimer();
   }
+
+  bool get _unlimited => widget.duration <= 0;
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -67,8 +71,8 @@ class _QuizHeaderState extends State<QuizHeader> {
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  bool get _isCriticalTime => _remainingSeconds <= 30;
-  bool get _isWarningTime => _remainingSeconds <= 120;
+  bool get _isCriticalTime => !_unlimited && _remainingSeconds <= 30;
+  bool get _isWarningTime => !_unlimited && _remainingSeconds <= 120;
 
   Color _timerColor(ColorScheme cs) {
     if (_isCriticalTime) return const Color(0xFFDC2626);
@@ -85,6 +89,7 @@ class _QuizHeaderState extends State<QuizHeader> {
   IconData get _timerIcon {
     if (_isCriticalTime) return Icons.alarm_on_rounded;
     if (_isWarningTime) return Icons.hourglass_bottom_rounded;
+    if (_unlimited) return Icons.all_inclusive_rounded;
     return Icons.timer_outlined;
   }
 
@@ -103,6 +108,7 @@ class _QuizHeaderState extends State<QuizHeader> {
           Row(
             children: [
               IconButton(
+                key: const Key('quiz_close'),
                 onPressed: () => _showExitDialog(context),
                 icon: const Icon(Icons.close_rounded, size: 22),
                 tooltip: AppLocalizations.of(context)!.quizExit,
@@ -157,7 +163,9 @@ class _QuizHeaderState extends State<QuizHeader> {
                     Icon(_timerIcon, size: 14, color: timerColor),
                     const SizedBox(width: 4),
                     Text(
-                      _formattedTime,
+                      _unlimited
+                          ? AppLocalizations.of(context)!.quizNoTimeLimit
+                          : _formattedTime,
                       style: tt.labelMedium?.copyWith(
                         color: timerColor,
                         fontWeight: FontWeight.w800,
@@ -224,10 +232,12 @@ class _QuizHeaderState extends State<QuizHeader> {
         ),
         actions: [
           TextButton(
+            key: const Key('quiz_exit_stay'),
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(l10n.quizContinue),
           ),
           FilledButton(
+            key: const Key('quiz_exit_confirm'),
             onPressed: () {
               Navigator.of(ctx).pop();
               Navigator.of(context).pop();

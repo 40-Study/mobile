@@ -137,6 +137,24 @@ void main() {
       );
     });
 
+    testWidgets('should say closed once the late window has passed', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        StudentAssignment(
+          id: 'late-closed',
+          title: 'Bài hết hạn nộp muộn',
+          dueDate: _now.subtract(const Duration(days: 2)),
+          allowLateSubmission: true,
+          maxLateDays: 1,
+        ),
+      );
+
+      expect(find.text('Đã quá hạn nộp.'), findsOneWidget);
+      expect(find.text('Đã quá hạn nhưng vẫn được nộp muộn.'), findsNothing);
+    });
+
     testWidgets('should render English on en', (tester) async {
       await pump(tester, _submitted, locale: const Locale('en'));
 

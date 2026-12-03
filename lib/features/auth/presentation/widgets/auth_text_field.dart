@@ -108,13 +108,7 @@ class _AuthTextFieldState extends State<AuthTextField>
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          widget.label,
-          style: tt.bodyLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: cs.onSurface,
-          ),
-        ),
+        Text(widget.label, style: tt.titleSmall?.copyWith(color: cs.onSurface)),
         AppSpacing.vGap8,
         AnimatedBuilder(
           animation: _shakeController,
@@ -152,9 +146,7 @@ class _AuthTextFieldState extends State<AuthTextField>
               style: tt.bodyLarge?.copyWith(color: cs.onSurface),
               decoration: InputDecoration(
                 hintText: widget.hint,
-                hintStyle: tt.bodyLarge?.copyWith(
-                  color: cs.onSurfaceVariant.withValues(alpha: 0.6),
-                ),
+                hintStyle: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
                 prefixIcon: widget.prefixIcon != null
                     ? Icon(widget.prefixIcon, size: 20)
                     : null,
@@ -170,27 +162,10 @@ class _AuthTextFieldState extends State<AuthTextField>
                         onPressed: widget.onToggleObscure,
                       )
                     : null,
-                filled: true,
-                fillColor: cs.surfaceContainerLow,
+                // Viền, nền, bo góc lấy từ inputDecorationTheme
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
                   vertical: AppSpacing.lg - 2,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: AppRadius.borderMd,
-                  borderSide: BorderSide(color: cs.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.borderMd,
-                  borderSide: BorderSide(color: cs.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.borderMd,
-                  borderSide: BorderSide(color: cs.primary, width: 1.5),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: AppRadius.borderMd,
-                  borderSide: BorderSide(color: cs.error),
                 ),
               ),
             ),

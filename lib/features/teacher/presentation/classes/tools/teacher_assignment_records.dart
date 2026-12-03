@@ -1,24 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
-import 'package:study/theme/app_spacing.dart';
+import 'package:study/features/teacher/data/class_api.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_submission_detail.dart';
+import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-import '../../../data/teacher_api.dart';
-import '../../../data/teacher_preview_api.dart';
-import '../../widgets/teacher_widgets.dart';
-import 'assignment_format.dart';
-import 'tool_form.dart';
-
+/// Bài nộp (gộp theo học sinh, lọc Tất cả/Muộn/Chưa chấm/Chưa nộp) hoặc testcase của bài.
 class TeacherAssignmentRecords extends StatefulWidget {
   const TeacherAssignmentRecords({
+    super.key,
     required this.api,
     required this.id,
     required this.tests,
     required this.canWrite,
-    this.canViewHidden = false,
+    this.classId,
+    this.assignmentTitle = '',
   });
   final TeacherApi api;
   final String id;
-  final bool tests, canWrite, canViewHidden;
+  final bool tests, canWrite;
+
+  /// Lớp của bài: dùng để liệt kê học sinh chưa nộp.
+  final String? classId;
+  final String assignmentTitle;
   @override
   State<TeacherAssignmentRecords> createState() =>
       _TeacherAssignmentRecordsState();
@@ -27,40 +37,37 @@ class TeacherAssignmentRecords extends StatefulWidget {
 class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
   int revision = 0;
   bool busy = false;
-  String query = '';
+  int _filter = 0;
 
-  bool get canWrite =>
-      widget.tests && widget.canWrite && widget.api is! TeacherPreviewApi;
-  String get testPath => '/assignments/${widget.id}/testcases';
-
-  Future<void> _addCase() async {
+  Future<void> _addTest() async {
+    final l10n = AppLocalizations.of(context)!;
+    final hiddenLabel = l10n.teacherTestcaseFieldHidden;
+    final inputLabel = l10n.teacherTestcaseFieldInput;
+    final outputLabel = l10n.teacherTestcaseFieldExpectedOutput;
     final saved = await teacherToolForm(
       context,
-      title: 'Thêm ca kiểm thử',
+      title: l10n.teacherTestcaseNew,
       choices: {
-        'Hiển thị': {
-          'true': context.l10n.teacherTestcaseFieldHidden,
-          'false': context.l10n.teacherTestcasePublic,
+        hiddenLabel: {
+          'true': l10n.teacherTestcaseHidden,
+          'false': l10n.teacherTestcasePublic,
         },
       },
-      fields: {
-        'Dữ liệu đầu vào': '',
-        context.l10n.teacherTestcaseExpected: '',
-        'Hiển thị': 'true',
-      },
-      rawFields: {'Dữ liệu đầu vào', context.l10n.teacherTestcaseExpected},
-      validate: (values) =>
-          values['Dữ liệu đầu vào']!.isEmpty ||
-              values[context.l10n.teacherTestcaseExpected]!.isEmpty
-          ? 'Nhập dữ liệu đầu vào và kết quả mong đợi.'
+      fields: {inputLabel: '', outputLabel: '', hiddenLabel: 'true'},
+      multilineFields: {inputLabel, outputLabel},
+      validate: (v) =>
+          v[inputLabel]!.isEmpty ||
+              v[outputLabel]!.isEmpty ||
+              !['true', 'false'].contains(v[hiddenLabel])
+          ? l10n.teacherTestcaseInvalid
           : null,
-      save: (values) async {
+      save: (v) async {
         await widget.api.post(
-          testPath,
+          '/assignments/${widget.id}/testcases',
           data: {
-            'input': values['Dữ liệu đầu vào'],
-            'expected_output': values[context.l10n.teacherTestcaseExpected],
-            'is_hidden': values['Hiển thị'] == 'true',
+            'input': v[inputLabel],
+            'expected_output': v[outputLabel],
+            'is_hidden': v[hiddenLabel] == 'true',
             'display_order': 0,
           },
         );
@@ -69,301 +76,263 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
     if (saved && mounted) setState(() => revision++);
   }
 
-  Future<void> _removeCase(Map<String, dynamic> row, int index) async {
-    final id = row['id'];
-    if (id == null || busy) return;
-    final confirmed = await teacherToolConfirm(
+  Future<void> _deleteTest(Map<String, dynamic> row) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await teacherConfirmSheet(
       context,
-      'Xóa ca kiểm thử ${index + 1}?',
+      title: l10n.teacherTestcaseDeleteConfirm,
+      confirmLabel: l10n.teacherTestcaseDelete,
+      cancelLabel: l10n.cancel,
+      danger: true,
     );
-    if (!confirmed || !mounted || busy) return;
+    if (!ok || !mounted || busy) return;
     setState(() => busy = true);
     try {
-      await widget.api.delete('$testPath/$id');
+      await widget.api.delete(
+        '/assignments/${widget.id}/testcases/${row['id']}',
+      );
       if (mounted) setState(() => revision++);
-    } catch (error) {
+    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(error))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(teacherErrorMessage(e, l10n: l10n))),
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
-  Future<List<Map<String, dynamic>>> _load() async {
-    if (widget.tests) {
-      return toolPages(
-        widget.api,
-        testPath,
-        keys: const ['testcases'],
-        query: {
-          if (widget.canViewHidden || widget.canWrite) 'include_hidden': true,
-        },
-      );
-    }
-    final rows = await toolPages(
-      widget.api,
-      '/submissions/assignment/${widget.id}',
-      keys: const ['submissions'],
-    );
-    rows.sort((a, b) => _timestamp(b).compareTo(_timestamp(a)));
-    return rows;
-  }
-
-  String _studentName(Map<String, dynamic> row) {
-    final user = teacherMap(row['user']);
-    return (user['full_name'] ??
-            user['username'] ??
-            user['user_name'] ??
-            row['student_name'] ??
-            row['user_name'] ??
-            context.l10n.teacherStudentFallbackName)
-        .toString();
-  }
-
-  Object? _submissionTime(Map<String, dynamic> row) =>
-      row['created_at'] ?? row['submitted_at'];
-
-  int _timestamp(Map<String, dynamic> row) =>
-      DateTime.tryParse('${_submissionTime(row)}')?.millisecondsSinceEpoch ?? 0;
-
-  String _visibility(Map<String, dynamic> row) => row['is_hidden'] == true
-      ? context.l10n.teacherTestcaseFieldHidden
-      : context.l10n.teacherTestcasePublic;
-
-  void _showDetail(String title, List<(String, String)> fields) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: SizedBox(
-          width: 480,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (label, value) in fields) ...[
-                  Text(
-                    label,
-                    style: Theme.of(dialogContext).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  SelectableText(
-                    value,
-                    style:
-                        label == 'Dữ liệu đầu vào' ||
-                            label == context.l10n.teacherTestcaseExpected
-                        ? const TextStyle(fontFamily: 'monospace')
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(context.l10n.close),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _testcaseTile(Map<String, dynamic> row, int index) => ListTile(
-    title: Text('Ca kiểm thử ${index + 1}'),
-    subtitle: Text(_visibility(row)),
-    onTap: () => _showDetail('Ca kiểm thử ${index + 1}', [
-      ('Hiển thị', _visibility(row)),
-      ('Dữ liệu đầu vào', '${row['input'] ?? 'Không được cung cấp'}'),
-      (
-        context.l10n.teacherTestcaseExpected,
-        '${row['expected_output'] ?? 'Không được cung cấp'}',
-      ),
-    ]),
-    trailing: canWrite
-        ? IconButton(
-            tooltip: 'Xóa ca kiểm thử ${index + 1}',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: busy ? null : () => _removeCase(row, index),
-          )
-        : const Icon(Icons.chevron_right),
-  );
-
-  Widget _submissionTile(Map<String, dynamic> row) {
-    final name = _studentName(row);
-    final verdict = teacherAssignmentVerdict(row['verdict']);
-    final submitted = teacherAssignmentLocalTime(_submissionTime(row));
-    return ListTile(
-      title: Text(name),
-      subtitle: Text(
-        [
-          verdict,
-          if (row['language'] != null) '${row['language']}',
-          if (row['test_cases_passed'] != null &&
-              row['total_test_cases'] != null)
-            '${row['test_cases_passed']}/${row['total_test_cases']} ca kiểm thử',
-          if (submitted != 'Chưa đặt') submitted,
-        ].join(' · '),
-      ),
-      onTap: () => teacherPush<void>(
-        context,
-        _SubmissionDetail(
-          row: row,
-          studentName: name,
-          verdict: verdict,
-          submittedAt: submitted,
-        ),
-      ),
-      trailing: const Icon(Icons.chevron_right),
-    );
-  }
-
-  Widget _buildRows(List<Map<String, dynamic>> rows) {
-    if (rows.isEmpty) {
-      return Center(
-        child: Text(
-          widget.tests
-              ? 'Chưa có ca kiểm thử.'
-              : context.l10n.teacherSubmissionEmpty,
-        ),
-      );
-    }
-    if (widget.tests) {
-      return ListView.separated(
-        itemCount: rows.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, index) => _testcaseTile(rows[index], index),
-      );
-    }
-    final shown = rows.where((row) {
-      final user = teacherMap(row['user']);
-      return '${_studentName(row)} ${user['username'] ?? user['user_name'] ?? row['user_name'] ?? ''}'
-          .toLowerCase()
-          .contains(query);
-    }).toList();
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: TextField(
-            decoration: const InputDecoration(
-              labelText: 'Tìm theo học viên',
-              prefixIcon: Icon(Icons.search),
-            ),
-            onChanged: (value) =>
-                setState(() => query = value.trim().toLowerCase()),
-          ),
-        ),
-        Expanded(
-          child: shown.isEmpty
-              ? const Center(child: Text('Không tìm thấy lần nộp phù hợp.'))
-              : ListView.separated(
-                  itemCount: shown.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) =>
-                      _submissionTile(shown[index]),
-                ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(
-        widget.tests
-            ? 'Bộ kiểm thử'
-            : context.l10n.teacherAssignmentSubmissionList,
-      ),
-      actions: [
-        if (canWrite)
-          IconButton(
-            tooltip: 'Thêm ca kiểm thử',
-            icon: const Icon(Icons.add),
-            onPressed: busy ? null : _addCase,
-          ),
-      ],
-    ),
-    body: TeacherAsyncView<List<Map<String, dynamic>>>(
-      key: ValueKey(revision),
-      load: _load,
-      builder: (context, rows) => _buildRows(rows),
-    ),
-  );
-}
-
-class _SubmissionDetail extends StatelessWidget {
-  const _SubmissionDetail({
-    required this.row,
-    required this.studentName,
-    required this.verdict,
-    required this.submittedAt,
-  });
-
-  final Map<String, dynamic> row;
-  final String studentName;
-  final String verdict;
-  final String submittedAt;
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final runTime = row['execution_time'] ?? row['execution_time_ms'];
-    final memory = row['memory_used'] ?? row['memory_used_kb'];
-    final passedTests = row['test_cases_passed'];
-    final allTests = row['total_test_cases'];
-    final details = [
-      if (passedTests != null && allTests != null)
-        'Ca kiểm thử: $passedTests/$allTests',
-      if (runTime != null) 'Thời gian chạy: $runTime ms',
-      if (memory != null) 'Bộ nhớ: $memory KB',
-    ];
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Chi tiết bài nộp')),
-      body: ListView(
-        padding: AppSpacing.paddingLg,
-        children: [
-          Text(studentName, style: theme.textTheme.headlineSmall),
-          if (submittedAt != 'Chưa đặt') Text(submittedAt),
-          AppSpacing.vGap16,
-          Text('Kết quả', style: theme.textTheme.titleMedium),
-          Text(
-            verdict,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.primary,
+      appBar: AppBar(
+        title: Text(
+          widget.tests
+              ? l10n.teacherAssignmentTestcases
+              : l10n.teacherAssignmentSubmissions,
+        ),
+        actions: [
+          if (widget.tests && widget.canWrite)
+            IconButton(
+              tooltip: l10n.teacherTestcaseAdd,
+              icon: const Icon(Icons.add),
+              onPressed: busy ? null : _addTest,
             ),
-          ),
-          if (row['score'] != null) Text('Điểm: ${row['score']}'),
-          if (details.isNotEmpty) ...[
-            AppSpacing.vGap16,
-            Text('Chi tiết chấm', style: theme.textTheme.titleMedium),
-            for (final detail in details) Text(detail),
-          ],
-          AppSpacing.vGap16,
-          Text('Mã bài nộp', style: theme.textTheme.titleMedium),
-          if (row['language'] != null) Text('${row['language']}'),
-          AppSpacing.vGap8,
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerLow,
-            ),
-            child: Padding(
-              padding: AppSpacing.paddingMd,
-              child: SelectableText(
-                '${row['code'] ?? 'Không được cung cấp'}',
-                style: const TextStyle(fontFamily: 'monospace'),
-              ),
-            ),
-          ),
         ],
       ),
+      body:
+          TeacherAsyncView<
+            (List<Map<String, dynamic>>, List<Map<String, dynamic>>?)
+          >(
+            refreshToken: revision,
+            load: _load,
+            builder: (context, data) => widget.tests
+                ? _tests(context, data.$1)
+                : _submissions(context, data.$1, data.$2),
+          ),
+    );
+  }
+
+  Future<(List<Map<String, dynamic>>, List<Map<String, dynamic>>?)>
+  _load() async {
+    if (widget.tests) {
+      return (
+        await toolPages(widget.api, '/assignments/${widget.id}/testcases'),
+        null,
+      );
+    }
+    final classId = widget.classId;
+    final (rows, roster) = await (
+      toolPages(widget.api, '/submissions/assignment/${widget.id}'),
+      classId == null || classId.isEmpty
+          ? Future<List<Map<String, dynamic>>?>.value()
+          : teacherAllPages(
+                  widget.api,
+                  '/classes/$classId/students',
+                  'students',
+                )
+                .then<List<Map<String, dynamic>>?>((r) => r)
+                // Sĩ số lỗi thì vẫn hiện bài nộp
+                .catchError((_) => null),
+    ).wait;
+    return (rows, roster);
+  }
+
+  void _open(TeacherStudentSubmissions g, Map<String, int> attempts) {
+    void open(TeacherSubmission s) => teacherPush<void>(
+      context,
+      TeacherSubmissionDetail(
+        api: widget.api,
+        submissionId: s.id,
+        assignmentTitle: widget.assignmentTitle,
+        attempt: attempts[s.id],
+        studentName: g.studentName,
+      ),
+    );
+    if (g.count == 1) return open(g.latest);
+    // Nhiều lần nộp → chọn lần cần xem
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          children: [
+            for (final s in g.attempts)
+              TeacherSubmissionRow(
+                submission: s,
+                attempt: attempts[s.id] ?? 1,
+                onTap: () {
+                  Navigator.pop(sheet);
+                  open(s);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tests(BuildContext context, List<Map<String, dynamic>> rows) {
+    final l10n = AppLocalizations.of(context)!;
+    if (rows.isEmpty) {
+      return AppStateView(
+        icon: Icons.rule_rounded,
+        title: l10n.teacherTestcaseEmpty,
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      children: [
+        TeacherSection(
+          children: [
+            for (var i = 0; i < rows.length; i++)
+              AppListRow(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                title:
+                    '${l10n.teacherTestcaseTitle(i + 1)} · ${rows[i]['is_hidden'] == true ? l10n.teacherTestcaseHidden : l10n.teacherTestcasePublic}',
+                subtitle: l10n.teacherTestcaseInputOutput(
+                  '${rows[i]['input']}',
+                  '${rows[i]['expected_output'] ?? l10n.teacherTestcaseOutputNotProvided}',
+                ),
+                trailing: widget.canWrite
+                    ? IconButton(
+                        tooltip: l10n.teacherTestcaseDelete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: busy ? null : () => _deleteTest(rows[i]),
+                      )
+                    : null,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _submissions(
+    BuildContext context,
+    List<Map<String, dynamic>> rows,
+    List<Map<String, dynamic>>? roster,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final all = rows.map(TeacherSubmission.new).toList();
+    final groups = teacherGroupSubmissions(all);
+    final missing = roster == null
+        ? const <Map<String, dynamic>>[]
+        : teacherStudentsWithoutSubmission(roster, groups);
+    if (groups.isEmpty && missing.isEmpty) {
+      return AppStateView(
+        icon: Icons.inbox_outlined,
+        title: l10n.teacherSubmissionEmpty,
+      );
+    }
+    final attempts = teacherSubmissionAttempts(all);
+    final shown = switch (_filter) {
+      1 => groups.where((g) => g.latest.late).toList(),
+      2 => groups.where((g) => g.latest.pending).toList(),
+      3 => const <TeacherStudentSubmissions>[],
+      _ => groups,
+    };
+    final showMissing = _filter == 0 || _filter == 3;
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      children: [
+        TeacherFilterChips(
+          labels: [
+            l10n.all,
+            l10n.teacherSubmissionLate,
+            l10n.teacherSubmissionUngraded,
+            if (roster != null) l10n.teacherAssignmentNotSubmittedLabel,
+          ],
+          selected: _filter,
+          onSelected: (i) => setState(() => _filter = i),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          child: Text(
+            roster == null
+                ? l10n.teacherSubmissionPerStudent(groups.length)
+                : l10n.teacherSubmissionPerStudentOf(
+                    groups.length,
+                    roster.length,
+                  ),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        TeacherSection(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xs,
+            AppSpacing.lg,
+            0,
+          ),
+          children: [
+            for (final g in shown)
+              TeacherSubmissionRow(
+                submission: g.latest,
+                attempt: attempts[g.latest.id] ?? 1,
+                attemptCount: g.count,
+                bestScore: g.best,
+                onTap: () => _open(g, attempts),
+              ),
+            if (showMissing)
+              for (final m in missing)
+                Builder(
+                  builder: (context) {
+                    final raw =
+                        '${m['full_name'] ?? m['user_name'] ?? m['name'] ?? ''}';
+                    final name = raw.trim().isEmpty
+                        ? l10n.teacherStudentFallbackName
+                        : raw;
+                    return AppListRow(
+                      key: Key(
+                        'teacher_submission_missing_${m['student_id'] ?? m['id']}',
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      leading: TeacherClassAvatar(name),
+                      title: name,
+                      trailing: TeacherStatus(
+                        l10n.teacherAssignmentNotSubmittedLabel,
+                        tone: TeacherTone.warning,
+                      ),
+                    );
+                  },
+                ),
+          ],
+        ),
+      ],
     );
   }
 }

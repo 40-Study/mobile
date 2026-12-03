@@ -1,14 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
-import 'package:study/theme/app_spacing.dart';
+import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/class_api.dart';
+import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/classes/tools/assignment_format.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_editor.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_records.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_screen.dart'
+    show teacherAssignmentState;
+import 'package:study/features/teacher/presentation/classes/tools/teacher_submission_detail.dart';
+import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
+import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
-import '../../../data/teacher_api.dart';
-import '../../../data/teacher_preview_api.dart';
-import '../../widgets/teacher_widgets.dart';
-import 'assignment_format.dart';
-import 'teacher_assignment_records.dart';
-import 'tool_form.dart';
+class _Detail {
+  _Detail(this.a, this.submissions, this.error, this.roster);
+  final Map<String, dynamic> a;
 
+  /// null = không tải được bài nộp (xem [error]).
+  final List<TeacherSubmission>? submissions;
+  final Object? error;
+
+  /// Sĩ số lớp; null = bài không gắn lớp hoặc tải lỗi.
+  final List<Map<String, dynamic>>? roster;
+  List<TeacherStudentSubmissions> get groups =>
+      teacherGroupSubmissions(submissions ?? const []);
+}
+
+/// Chi tiết bài tập: nhãn–giá trị, đề bài, 3 bài nộp gần nhất; sửa/thu hồi trong ⋯.
 class TeacherAssignmentDetail extends StatefulWidget {
   const TeacherAssignmentDetail({
     super.key,
@@ -24,594 +46,293 @@ class TeacherAssignmentDetail extends StatefulWidget {
       _TeacherAssignmentDetailState();
 }
 
-/// Pager to swipe between assignments in a list.
-class TeacherAssignmentPager extends StatefulWidget {
-  const TeacherAssignmentPager({
-    super.key,
-    required this.api,
-    required this.assignmentIds,
-    required this.initialIndex,
-    required this.canWrite,
-  });
-  final TeacherApi api;
-  final List<String> assignmentIds;
-  final int initialIndex;
-  final bool canWrite;
-
-  @override
-  State<TeacherAssignmentPager> createState() => _TeacherAssignmentPagerState();
-}
-
-class _TeacherAssignmentPagerState extends State<TeacherAssignmentPager> {
-  late final PageController _controller;
-  late int _currentIndex;
-  bool _anyChanged = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = widget.initialIndex;
-    _controller = PageController(initialPage: widget.initialIndex);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope<bool>(
-    canPop: !_anyChanged,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && _anyChanged) Navigator.of(context).pop(true);
-    },
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Bài tập ${_currentIndex + 1}/${widget.assignmentIds.length}',
-        ),
-      ),
-      body: PageView.builder(
-        controller: _controller,
-        itemCount: widget.assignmentIds.length,
-        onPageChanged: (index) => setState(() => _currentIndex = index),
-        itemBuilder: (context, index) {
-          final id = widget.assignmentIds[index];
-          return _AssignmentDetailContent(
-            key: ValueKey(id),
-            api: widget.api,
-            id: id,
-            canWrite: widget.canWrite,
-            onChanged: () => _anyChanged = true,
-          );
-        },
-      ),
-    ),
-  );
-}
-
-/// Internal content widget for assignment detail, used by both single and pager.
-class _AssignmentDetailContent extends StatefulWidget {
-  const _AssignmentDetailContent({
-    super.key,
-    required this.api,
-    required this.id,
-    required this.canWrite,
-    this.onChanged,
-  });
-  final TeacherApi api;
-  final String id;
-  final bool canWrite;
-  final VoidCallback? onChanged;
-
-  @override
-  State<_AssignmentDetailContent> createState() =>
-      _AssignmentDetailContentState();
-}
-
 class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
   int revision = 0;
   bool busy = false;
-  bool changed = false;
-  bool get canWrite => widget.canWrite && widget.api is! TeacherPreviewApi;
+  _Detail? _data;
 
-  void _markChanged() {
-    if (!mounted) return;
-    setState(() {
-      changed = true;
-      revision++;
-    });
+  Future<_Detail> _load() async {
+    final a = toolPayload(await widget.api.get('/assignments/${widget.id}'));
+    List<TeacherSubmission>? subs;
+    Object? error;
+    List<Map<String, dynamic>>? roster;
+    final classId = a['class_id']?.toString();
+    // Lỗi tải bài nộp phải hiện ra, không giả làm "chưa có bài nộp"
+    try {
+      subs = (await toolPages(
+        widget.api,
+        '/submissions/assignment/${widget.id}',
+        keys: const ['submissions'],
+      )).map(TeacherSubmission.new).toList();
+    } catch (e) {
+      error = e;
+    }
+    if (classId != null && classId.isNotEmpty) {
+      try {
+        roster = await teacherAllPages(
+          widget.api,
+          '/classes/$classId/students',
+          'students',
+        );
+      } catch (_) {}
+    }
+    final data = _Detail(a, subs, error, roster);
+    if (mounted) setState(() => _data = data);
+    return data;
   }
 
   Future<void> mutate(String action) async {
-    if (!await teacherToolConfirm(
+    final l10n = AppLocalizations.of(context)!;
+    final publish = action == 'publish';
+    final ok = await teacherConfirmSheet(
       context,
-      action == 'publish'
-          ? context.l10n.teacherAssignmentPublishConfirm
-          : context.l10n.teacherAssignmentUnpublishConfirm,
-    )) {
-      return;
-    }
-    if (!mounted || busy) return;
+      title: publish
+          ? l10n.teacherAssignmentPublishConfirm
+          : l10n.teacherAssignmentUnpublishConfirm,
+      message: publish ? null : l10n.teacherAssignmentUnpublishMessage,
+      confirmLabel: publish
+          ? l10n.teacherAssignmentPublish
+          : l10n.teacherAssignmentUnpublishAction,
+      cancelLabel: l10n.cancel,
+      danger: !publish,
+    );
+    if (!ok || !mounted || busy) return;
     setState(() => busy = true);
     try {
       await widget.api.post('/assignments/${widget.id}/$action');
-      _markChanged();
-    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(e))));
+        if (publish) {
+          teacherClassSnack(context, l10n.teacherAssignmentPublishedToast);
+        }
+        setState(() => revision++);
       }
+    } catch (e) {
+      if (mounted)
+        teacherClassSnack(context, teacherErrorMessage(e, l10n: l10n));
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
-  Future<void> _edit(Map<String, dynamic> assignment) async {
-    final startsAt = DateTime.tryParse('${assignment['start_time']}');
-    final endsAt = DateTime.tryParse('${assignment['end_time']}');
-    final saved = await teacherToolForm(
-      context,
-      title: 'Chỉnh sửa bài tập',
-      sectionTitles: {
-        context.l10n.teacherAssignmentFieldTitle:
-            context.l10n.teacherAssignmentFieldContent,
-        context.l10n.teacherAssignmentFieldStarterCode:
-            context.l10n.teacherExerciseFieldStarter,
-        context.l10n.teacherClassStart: 'Thời gian nộp',
-      },
-      rawFields: {context.l10n.teacherAssignmentFieldStarterCode},
-      multilineFields: {
-        context.l10n.teacherAssignmentFieldContent,
-        context.l10n.teacherAssignmentFieldStarterCode,
-      },
-      dateFields: {
-        context.l10n.teacherClassStart,
-        context.l10n.teacherAssignmentFieldDeadline,
-      },
-      requiredExistingDates: {
-        if (startsAt != null) context.l10n.teacherClassStart,
-        if (endsAt != null) context.l10n.teacherAssignmentFieldDeadline,
-      },
-      fields: {
-        context.l10n.teacherAssignmentFieldTitle:
-            '${assignment['title'] ?? ''}',
-        context.l10n.teacherAssignmentFieldContent:
-            '${assignment['description'] ?? ''}',
-        context.l10n.teacherAssignmentFieldStarterCode:
-            '${assignment['starter_code'] ?? ''}',
-        context.l10n.teacherClassStart: startsAt?.toIso8601String() ?? '',
-        context.l10n.teacherAssignmentFieldDeadline:
-            endsAt?.toIso8601String() ?? '',
-      },
-      validate: (values) {
-        if (values[context.l10n.teacherAssignmentFieldTitle]!.length < 3 ||
-            values[context.l10n.teacherAssignmentFieldContent]!.isEmpty) {
-          return context.l10n.teacherAssignmentEditInvalid;
-        }
-        return teacherAssignmentDateError(
-          values[context.l10n.teacherClassStart]!,
-          values[context.l10n.teacherAssignmentFieldDeadline]!,
-          l10n: context.l10n,
-        );
-      },
-      save: (values) async {
-        final start = DateTime.tryParse(
-          values[context.l10n.teacherClassStart]!,
-        );
-        final end = DateTime.tryParse(
-          values[context.l10n.teacherAssignmentFieldDeadline]!,
-        );
-        await widget.api.put(
-          '/assignments/${widget.id}',
-          data: {
-            'title': values[context.l10n.teacherAssignmentFieldTitle],
-            'description': values[context.l10n.teacherAssignmentFieldContent],
-            'starter_code':
-                values[context.l10n.teacherAssignmentFieldStarterCode],
-            if (start != null &&
-                (startsAt == null || !start.isAtSameMomentAs(startsAt)))
-              'start_time': start.toUtc().toIso8601String(),
-            if (end != null &&
-                (endsAt == null || !end.isAtSameMomentAs(endsAt)))
-              'end_time': end.toUtc().toIso8601String(),
-          },
-        );
-      },
-    );
-    if (saved) _markChanged();
+  Future<void> _push(Widget screen) async {
+    await teacherPush<Object?>(context, screen);
+    if (mounted) setState(() => revision++);
   }
 
-  @override
-  Widget build(BuildContext context) => PopScope<bool>(
-    canPop: !changed && !busy,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && changed && !busy) Navigator.of(context).pop(true);
-    },
-    child: Scaffold(
-      appBar: AppBar(title: Text(context.l10n.teacherAssignmentDetailTitle)),
-      body: TeacherAsyncView<Map<String, dynamic>>(
-        key: ValueKey(revision),
-        load: () async =>
-            toolPayload(await widget.api.get('/assignments/${widget.id}')),
-        builder: (context, a) {
-          final theme = Theme.of(context);
-          final languages = a['language'];
-          final published = a['is_published'] == true;
-          return ListView(
-            padding: AppSpacing.paddingLg,
-            children: [
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: AppSpacing.paddingLg,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${a['title'] ?? 'Bài tập'}',
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      AppSpacing.vGap8,
-                      Text(
-                        published
-                            ? context.l10n.teacherAssignmentPublished
-                            : context.l10n.teacherAssignmentDraft,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: published
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        teacherAssignmentDeadline(context.l10n, a['end_time']),
-                      ),
-                      if (a['start_time'] != null)
-                        Text(
-                          context.l10n.teacherContestStart(
-                            '${teacherAssignmentLocalTime(a['start_time'])}',
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              if (!canWrite)
-                Text(
-                  widget.api is TeacherPreviewApi
-                      ? 'Dữ liệu mẫu · Chỉ xem'
-                      : context.l10n.teacherClassReadOnly,
-                ),
-              if (canWrite) ...[
-                AppSpacing.vGap12,
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    FilledButton(
-                      onPressed: busy
-                          ? null
-                          : () => mutate(published ? 'unpublish' : 'publish'),
-                      child: Text(
-                        published
-                            ? context.l10n.teacherAssignmentUnpublish
-                            : context.l10n.teacherAssignmentPublish,
-                      ),
-                    ),
-                    OutlinedButton(
-                      onPressed: busy ? null : () => _edit(a),
-                      child: Text(context.l10n.teacherAssignmentEdit),
-                    ),
-                  ],
-                ),
-              ],
-              AppSpacing.vGap12,
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.inbox_outlined),
-                title: Text(context.l10n.teacherAssignmentSubmissionList),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => teacherPush<void>(
-                  context,
-                  TeacherAssignmentRecords(
-                    api: widget.api,
-                    id: widget.id,
-                    tests: false,
-                    canWrite: false,
-                  ),
-                ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.rule_outlined),
-                title: const Text('Bộ kiểm thử'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => teacherPush<void>(
-                  context,
-                  TeacherAssignmentRecords(
-                    api: widget.api,
-                    id: widget.id,
-                    tests: true,
-                    canWrite: canWrite,
-                    canViewHidden:
-                        widget.canWrite || widget.api is TeacherPreviewApi,
-                  ),
-                ),
-              ),
-              const Divider(),
-              AppSpacing.vGap12,
-              Text(
-                context.l10n.teacherAssignmentFieldContent,
-                style: theme.textTheme.titleMedium,
-              ),
-              AppSpacing.vGap8,
-              if (a['difficulty'] != null)
-                Text(
-                  'Độ khó: ${teacherAssignmentDifficulty(context.l10n, a['difficulty'])}',
-                ),
-              if (languages is List && languages.isNotEmpty)
-                Text(
-                  context.l10n.teacherAssignmentLanguages(
-                    '${languages.join(', ')}',
-                  ),
-                ),
-              if (a['description'] case final String description
-                  when description.trim().isNotEmpty)
-                SelectableText(description)
-              else
-                const Text('Chưa có mô tả bài tập.'),
-            ],
-          );
-        },
-      ),
+  void _records({required bool tests}) => _push(
+    TeacherAssignmentRecords(
+      api: widget.api,
+      id: widget.id,
+      tests: tests,
+      canWrite: tests && widget.canWrite,
+      classId: _data?.a['class_id']?.toString(),
+      assignmentTitle: '${_data?.a['title'] ?? ''}',
     ),
   );
-}
 
-class _AssignmentDetailContentState extends State<_AssignmentDetailContent> {
-  int revision = 0;
-  bool busy = false;
-  bool get canWrite => widget.canWrite && widget.api is! TeacherPreviewApi;
-
-  void _markChanged() {
-    if (!mounted) return;
-    setState(() => revision++);
-    widget.onChanged?.call();
-  }
-
-  Future<void> mutate(String action) async {
-    if (!await teacherToolConfirm(
-      context,
-      action == 'publish'
-          ? context.l10n.teacherAssignmentPublishConfirm
-          : context.l10n.teacherAssignmentUnpublishConfirm,
-    )) {
-      return;
-    }
-    if (!mounted || busy) return;
-    setState(() => busy = true);
-    try {
-      await widget.api.post('/assignments/${widget.id}/$action');
-      _markChanged();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(teacherErrorMessage(e))));
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  Future<void> _edit(Map<String, dynamic> assignment) async {
-    final startsAt = DateTime.tryParse('${assignment['start_time']}');
-    final endsAt = DateTime.tryParse('${assignment['end_time']}');
-    final saved = await teacherToolForm(
-      context,
-      title: 'Chỉnh sửa bài tập',
-      sectionTitles: {
-        context.l10n.teacherAssignmentFieldTitle:
-            context.l10n.teacherAssignmentFieldContent,
-        context.l10n.teacherAssignmentFieldStarterCode:
-            context.l10n.teacherExerciseFieldStarter,
-        context.l10n.teacherClassStart: 'Thời gian nộp',
-      },
-      rawFields: {context.l10n.teacherAssignmentFieldStarterCode},
-      multilineFields: {
-        context.l10n.teacherAssignmentFieldContent,
-        context.l10n.teacherAssignmentFieldStarterCode,
-      },
-      dateFields: {
-        context.l10n.teacherClassStart,
-        context.l10n.teacherAssignmentFieldDeadline,
-      },
-      requiredExistingDates: {
-        if (startsAt != null) context.l10n.teacherClassStart,
-        if (endsAt != null) context.l10n.teacherAssignmentFieldDeadline,
-      },
-      fields: {
-        context.l10n.teacherAssignmentFieldTitle:
-            '${assignment['title'] ?? ''}',
-        context.l10n.teacherAssignmentFieldContent:
-            '${assignment['description'] ?? ''}',
-        context.l10n.teacherAssignmentFieldStarterCode:
-            '${assignment['starter_code'] ?? ''}',
-        context.l10n.teacherClassStart: startsAt?.toIso8601String() ?? '',
-        context.l10n.teacherAssignmentFieldDeadline:
-            endsAt?.toIso8601String() ?? '',
-      },
-      validate: (values) {
-        if (values[context.l10n.teacherAssignmentFieldTitle]!.length < 3 ||
-            values[context.l10n.teacherAssignmentFieldContent]!.isEmpty) {
-          return context.l10n.teacherAssignmentEditInvalid;
-        }
-        return teacherAssignmentDateError(
-          values[context.l10n.teacherClassStart]!,
-          values[context.l10n.teacherAssignmentFieldDeadline]!,
-          l10n: context.l10n,
-        );
-      },
-      save: (values) async {
-        final start = DateTime.tryParse(
-          values[context.l10n.teacherClassStart]!,
-        );
-        final end = DateTime.tryParse(
-          values[context.l10n.teacherAssignmentFieldDeadline]!,
-        );
-        await widget.api.put(
-          '/assignments/${widget.id}',
-          data: {
-            'title': values[context.l10n.teacherAssignmentFieldTitle],
-            'description': values[context.l10n.teacherAssignmentFieldContent],
-            'starter_code':
-                values[context.l10n.teacherAssignmentFieldStarterCode],
-            if (start != null &&
-                (startsAt == null || !start.isAtSameMomentAs(startsAt)))
-              'start_time': start.toUtc().toIso8601String(),
-            if (end != null &&
-                (endsAt == null || !end.isAtSameMomentAs(endsAt)))
-              'end_time': end.toUtc().toIso8601String(),
-          },
-        );
-      },
+  void _openSubmission(Map<String, dynamic> a, TeacherStudentSubmissions g) {
+    final attempts = teacherSubmissionAttempts(g.attempts);
+    _push(
+      TeacherSubmissionDetail(
+        api: widget.api,
+        submissionId: g.latest.id,
+        assignmentTitle: '${a['title'] ?? ''}',
+        attempt: attempts[g.latest.id],
+        studentName: g.studentName,
+      ),
     );
-    if (saved) _markChanged();
   }
+
+  void _menu(String action) => switch (action) {
+    'edit' => _push(
+      TeacherAssignmentEditor(api: widget.api, initial: _data?.a),
+    ),
+    'tests' => _records(tests: true),
+    _ => mutate('unpublish'),
+  };
 
   @override
-  Widget build(BuildContext context) => TeacherAsyncView<Map<String, dynamic>>(
-    key: ValueKey(revision),
-    load: () async =>
-        toolPayload(await widget.api.get('/assignments/${widget.id}')),
-    builder: (context, a) {
-      final theme = Theme.of(context);
-      final languages = a['language'];
-      final published = a['is_published'] == true;
-      return ListView(
-        padding: AppSpacing.paddingLg,
-        children: [
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: AppSpacing.paddingLg,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${a['title'] ?? 'Bài tập'}',
-                    style: theme.textTheme.headlineSmall,
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final data = _data;
+    final published = data?.a['is_published'] == true;
+    final subs = data?.submissions;
+    // Chỉ cho thu hồi khi chưa ai nộp (tránh ẩn bài đã làm)
+    final canUnpublish =
+        widget.canWrite && published && subs != null && subs.isEmpty;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.teacherAssignmentDetailTitle),
+        actions: [
+          if (data != null)
+            PopupMenuButton<String>(
+              tooltip: l10n.teacherClassMoreActions,
+              enabled: !busy,
+              icon: const Icon(Icons.more_horiz_rounded),
+              onSelected: _menu,
+              itemBuilder: (context) => [
+                if (widget.canWrite)
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Text(l10n.teacherAssignmentEdit),
                   ),
-                  AppSpacing.vGap8,
-                  Text(
-                    published
-                        ? context.l10n.teacherAssignmentPublished
-                        : context.l10n.teacherAssignmentDraft,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: published
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  Text(teacherAssignmentDeadline(context.l10n, a['end_time'])),
-                  if (a['start_time'] != null)
-                    Text(
-                      context.l10n.teacherContestStart(
-                        '${teacherAssignmentLocalTime(a['start_time'])}',
+                PopupMenuItem(
+                  value: 'tests',
+                  child: Text(l10n.teacherAssignmentTestcases),
+                ),
+                if (canUnpublish)
+                  PopupMenuItem(
+                    value: 'unpublish',
+                    child: Text(
+                      l10n.teacherAssignmentUnpublishAction,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
-                ],
-              ),
-            ),
-          ),
-          if (!canWrite)
-            Text(
-              widget.api is TeacherPreviewApi
-                  ? 'Dữ liệu mẫu · Chỉ xem'
-                  : context.l10n.teacherClassReadOnly,
-            ),
-          if (canWrite) ...[
-            AppSpacing.vGap12,
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              children: [
-                FilledButton(
-                  onPressed: busy
-                      ? null
-                      : () => mutate(published ? 'unpublish' : 'publish'),
-                  child: Text(
-                    published
-                        ? context.l10n.teacherAssignmentUnpublish
-                        : context.l10n.teacherAssignmentPublish,
                   ),
-                ),
-                OutlinedButton(
-                  onPressed: busy ? null : () => _edit(a),
-                  child: Text(context.l10n.teacherAssignmentEdit),
-                ),
               ],
             ),
-          ],
-          AppSpacing.vGap12,
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.inbox_outlined),
-            title: Text(context.l10n.teacherAssignmentSubmissionList),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => teacherPush<void>(
-              context,
-              TeacherAssignmentRecords(
-                api: widget.api,
-                id: widget.id,
-                tests: false,
-                canWrite: false,
-              ),
-            ),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.rule_outlined),
-            title: const Text('Bộ kiểm thử'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => teacherPush<void>(
-              context,
-              TeacherAssignmentRecords(
-                api: widget.api,
-                id: widget.id,
-                tests: true,
-                canWrite: canWrite,
-                canViewHidden:
-                    widget.canWrite || widget.api is TeacherPreviewApi,
-              ),
-            ),
-          ),
-          const Divider(),
-          AppSpacing.vGap12,
-          Text(
-            context.l10n.teacherAssignmentFieldContent,
-            style: theme.textTheme.titleMedium,
-          ),
-          AppSpacing.vGap8,
-          if (a['difficulty'] != null)
-            Text(
-              'Độ khó: ${teacherAssignmentDifficulty(context.l10n, a['difficulty'])}',
-            ),
-          if (languages is List && languages.isNotEmpty)
-            Text(
-              context.l10n.teacherAssignmentLanguages(
-                '${languages.join(', ')}',
-              ),
-            ),
-          if (a['description'] case final String description
-              when description.trim().isNotEmpty)
-            SelectableText(description)
-          else
-            const Text('Chưa có mô tả bài tập.'),
         ],
-      );
-    },
+      ),
+      body: TeacherAsyncView<_Detail>(
+        refreshToken: revision,
+        load: _load,
+        builder: (context, d) => _body(context, d),
+      ),
+      bottomNavigationBar: data == null
+          ? null
+          : !published
+          ? (widget.canWrite
+                ? _bottom(
+                    FilledButton(
+                      onPressed: busy ? null : () => mutate('publish'),
+                      child: Text(l10n.teacherAssignmentPublish),
+                    ),
+                  )
+                : null)
+          : subs == null
+          ? null
+          : _bottom(
+              FilledButton(
+                onPressed: () => _records(tests: false),
+                child: Text(
+                  l10n.teacherAssignmentViewSubmissions(data.groups.length),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Widget _bottom(Widget child) => SafeArea(
+    top: false,
+    child: Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: child),
   );
+
+  Widget _body(BuildContext context, _Detail d) {
+    final l10n = AppLocalizations.of(context)!;
+    final a = d.a;
+    final (label, tone) = teacherAssignmentState(l10n, a);
+    final end = DateTime.tryParse('${a['end_time']}');
+    final subs = d.submissions;
+    final groups = d.groups;
+    // Điểm TB theo lần nộp mới nhất của mỗi học sinh
+    final graded = groups
+        .map((g) => g.latest)
+        .where((s) => !s.pending)
+        .toList();
+    final avg = graded.isEmpty
+        ? null
+        : graded.map((s) => s.score).reduce((x, y) => x + y) / graded.length;
+    final missing = d.roster == null
+        ? null
+        : teacherStudentsWithoutSubmission(d.roster!, groups);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      children: [
+        TeacherDetailHeader(
+          title: '${a['title'] ?? ''}',
+          status: TeacherStatus(label, tone: tone),
+        ),
+        TeacherSection(
+          children: [
+            TeacherKeyValue(
+              l10n.teacherAssignmentFieldDeadline,
+              end == null
+                  ? l10n.teacherAssignmentNoDeadline
+                  : DateFormat('dd/MM/yyyy · HH:mm').format(end.toLocal()),
+            ),
+            TeacherKeyValue(
+              l10n.teacherAssignmentLate,
+              a['allow_late_submission'] == true
+                  ? l10n.teacherAssignmentLateValue(
+                      '${a['late_penalty_percent'] ?? 0}',
+                    )
+                  : l10n.teacherAssignmentDisallow,
+            ),
+            TeacherKeyValue(
+              l10n.teacherAssignmentLanguage,
+              (a['language'] as List? ?? const [])
+                  .map((e) => teacherLanguageLabel('$e'))
+                  .join(', '),
+            ),
+            TeacherKeyValue(
+              l10n.teacherAssignmentFieldDifficulty,
+              teacherAssignmentDifficulty(l10n, a['difficulty']),
+            ),
+          ],
+        ),
+        TeacherSection(
+          title: l10n.teacherAssignmentStatement,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: SelectableText('${a['description'] ?? ''}'),
+            ),
+          ],
+        ),
+        if (a['is_published'] == true && subs == null)
+          TeacherSection(
+            title: l10n.teacherAssignmentSubmissions,
+            children: [
+              TeacherErrorView(
+                error: d.error!,
+                onRetry: () => setState(() => revision++),
+              ),
+            ],
+          ),
+        if (a['is_published'] == true && subs != null)
+          TeacherSection(
+            title: l10n.teacherAssignmentSubmissions,
+            actionLabel: subs.isEmpty && (missing ?? const []).isEmpty
+                ? null
+                : l10n.all,
+            onAction: () => _records(tests: false),
+            children: [
+              TeacherInlineStats(
+                items: [
+                  (
+                    d.roster == null
+                        ? '${groups.length}'
+                        : '${groups.length}/${d.roster!.length}',
+                    l10n.teacherAssignmentSubmitted,
+                  ),
+                  if (missing != null)
+                    ('${missing.length}', l10n.teacherAssignmentNotSubmitted),
+                  if (avg != null)
+                    ('${avg.round()}', l10n.teacherAssignmentAvgScore),
+                ],
+              ),
+              for (final g in groups.take(3))
+                TeacherSubmissionRow(
+                  submission: g.latest,
+                  attempt: g.count,
+                  attemptCount: g.count,
+                  bestScore: g.best,
+                  onTap: () => _openSubmission(a, g),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
 }

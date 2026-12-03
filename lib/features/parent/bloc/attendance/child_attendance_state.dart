@@ -17,6 +17,7 @@ class ChildAttendanceState extends Equatable {
     this.loadingMore = false,
     this.failure,
     this.failedOnLoadMore = false,
+    this.requestCount,
   });
 
   final ChildAttendanceLoadStatus status;
@@ -30,6 +31,9 @@ class ChildAttendanceState extends Equatable {
 
   /// true khi [failure] đến từ loadMore (vẫn giữ danh sách cũ).
   final bool failedOnLoadMore;
+
+  /// Tổng đơn xin phép đã gửi; null = chưa biết.
+  final int? requestCount;
 
   bool get isLoading =>
       status == ChildAttendanceLoadStatus.initial ||
@@ -45,6 +49,7 @@ class ChildAttendanceState extends Equatable {
     bool? loadingMore,
     Failure? Function()? failure,
     bool? failedOnLoadMore,
+    int? Function()? requestCount,
   }) => ChildAttendanceState(
     status: status ?? this.status,
     records: records == null ? this.records : List.unmodifiable(records),
@@ -55,6 +60,7 @@ class ChildAttendanceState extends Equatable {
     loadingMore: loadingMore ?? this.loadingMore,
     failure: failure == null ? this.failure : failure(),
     failedOnLoadMore: failedOnLoadMore ?? this.failedOnLoadMore,
+    requestCount: requestCount == null ? this.requestCount : requestCount(),
   );
 
   @override
@@ -68,5 +74,6 @@ class ChildAttendanceState extends Equatable {
     loadingMore,
     failure,
     failedOnLoadMore,
+    requestCount,
   ];
 }

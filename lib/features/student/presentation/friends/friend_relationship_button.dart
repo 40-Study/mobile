@@ -22,6 +22,7 @@ class FriendRelationshipButton extends StatelessWidget {
     this.displayName,
     this.initialRelationship,
     this.onMessageTap,
+    this.onGiftTap,
     this.onChanged,
     this.repository,
     this.changes,
@@ -37,6 +38,9 @@ class FriendRelationshipButton extends StatelessWidget {
 
   /// Có giá trị → hiện "Nhắn tin" khi đã là bạn bè.
   final VoidCallback? onMessageTap;
+
+  /// Có giá trị → menu "Bạn bè" có thêm "Tặng xu".
+  final VoidCallback? onGiftTap;
 
   /// Gọi sau mỗi action thành công (đồng bộ list/tóm tắt bên ngoài).
   final ValueChanged<FriendRelationship>? onChanged;
@@ -76,6 +80,7 @@ class FriendRelationshipButton extends StatelessWidget {
       child: _RelationshipView(
         displayName: displayName,
         onMessageTap: onMessageTap,
+        onGiftTap: onGiftTap,
         onChanged: onChanged,
       ),
     );
@@ -86,11 +91,13 @@ class _RelationshipView extends StatelessWidget {
   const _RelationshipView({
     this.displayName,
     this.onMessageTap,
+    this.onGiftTap,
     this.onChanged,
   });
 
   final String? displayName;
   final VoidCallback? onMessageTap;
+  final VoidCallback? onGiftTap;
   final ValueChanged<FriendRelationship>? onChanged;
 
   @override
@@ -245,6 +252,13 @@ class _RelationshipView extends StatelessWidget {
         return [
           MenuAnchor(
             menuChildren: [
+              if (onGiftTap != null)
+                MenuItemButton(
+                  key: const ValueKey('friend-rel-gift'),
+                  leadingIcon: const Icon(Icons.card_giftcard_rounded),
+                  onPressed: onGiftTap,
+                  child: Text(l10n.studentCoinGiftTitle),
+                ),
               MenuItemButton(
                 key: const ValueKey('friend-rel-unfriend'),
                 leadingIcon: const Icon(Icons.person_remove_alt_1_outlined),

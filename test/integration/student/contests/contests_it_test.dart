@@ -146,8 +146,9 @@ void _expectSuccess(WidgetTester tester, String mode) {
     case 'detail':
       expect(find.text('Thử thách JavaScript ES6+'), findsOneWidget);
     case 'coding':
-      expect(find.text(l10n.studentContestCodingOnWeb), findsOneWidget);
-      expect(find.byKey(const Key('contest_join')), findsNothing);
+      // Coding làm trên app: đăng ký như quiz, không còn ghi chú "làm trên web"
+      expect(find.text(l10n.studentContestCodingOnWeb), findsNothing);
+      expect(find.byKey(const Key('contest_join')), findsOneWidget);
       expect(find.byKey(const Key('contest_start')), findsNothing);
     case 'play':
       expect(find.byKey(const Key('contest_timer')), findsOneWidget);

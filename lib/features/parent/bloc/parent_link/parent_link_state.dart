@@ -22,6 +22,7 @@ enum ParentLinkNoticeKind {
   cancelFailed,
   childUnlinked,
   unlinkFailed,
+  resendFailed,
 }
 
 /// Thông báo one-shot cho SnackBar; [id] tăng dần để state luôn khác nhau.
@@ -37,7 +38,8 @@ class ParentLinkNotice extends Equatable {
 
   bool get isError =>
       kind == ParentLinkNoticeKind.cancelFailed ||
-      kind == ParentLinkNoticeKind.unlinkFailed;
+      kind == ParentLinkNoticeKind.unlinkFailed ||
+      kind == ParentLinkNoticeKind.resendFailed;
 
   @override
   List<Object?> get props => [id, kind, failure];
@@ -54,6 +56,7 @@ class ParentLinkState extends Equatable {
     this.submitFailure,
     this.cancellingRequestId,
     this.unlinkingChildId,
+    this.resendingRequestId,
     this.childrenSyncSeq = 0,
     this.notice,
   });
@@ -76,6 +79,9 @@ class ParentLinkState extends Equatable {
   final String? cancellingRequestId;
   final String? unlinkingChildId;
 
+  /// Yêu cầu bị từ chối/đã huỷ đang được gửi lại.
+  final String? resendingRequestId;
+
   /// Tăng khi danh sách con local đã cũ → UI reload `/me/children` từ server.
   final int childrenSyncSeq;
   final ParentLinkNotice? notice;
@@ -84,7 +90,10 @@ class ParentLinkState extends Equatable {
 
   // Một thao tác ghi tại một thời điểm
   bool get isBusy =>
-      isSubmitting || cancellingRequestId != null || unlinkingChildId != null;
+      isSubmitting ||
+      cancellingRequestId != null ||
+      unlinkingChildId != null ||
+      resendingRequestId != null;
 
   ParentLinkState copyWith({
     ParentLinkStatus? status,
@@ -95,6 +104,7 @@ class ParentLinkState extends Equatable {
     Failure? Function()? submitFailure,
     String? Function()? cancellingRequestId,
     String? Function()? unlinkingChildId,
+    String? Function()? resendingRequestId,
     int? childrenSyncSeq,
     ParentLinkNotice? Function()? notice,
   }) {
@@ -117,6 +127,9 @@ class ParentLinkState extends Equatable {
       unlinkingChildId: unlinkingChildId != null
           ? unlinkingChildId()
           : this.unlinkingChildId,
+      resendingRequestId: resendingRequestId != null
+          ? resendingRequestId()
+          : this.resendingRequestId,
       childrenSyncSeq: childrenSyncSeq ?? this.childrenSyncSeq,
       notice: notice != null ? notice() : this.notice,
     );
@@ -132,6 +145,7 @@ class ParentLinkState extends Equatable {
     submitFailure,
     cancellingRequestId,
     unlinkingChildId,
+    resendingRequestId,
     childrenSyncSeq,
     notice,
   ];

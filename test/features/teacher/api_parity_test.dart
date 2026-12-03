@@ -85,7 +85,8 @@ void main() {
       await tester.pumpAndSettle();
       final first = api.calls.first;
       expect(first.$1, '/lessons/lesson-1/discussions');
-      expect(first.$2['limit'], 20);
+      // Mặc định lọc "chưa trả lời" → tải mọi trang với page size tối đa
+      expect(first.$2['limit'], 50);
       expect(first.$2.containsKey('page_size'), isFalse);
     });
 
@@ -106,7 +107,7 @@ void main() {
       await tester.pumpAndSettle();
       final first = api.calls.first;
       expect(first.$1, '/discussions');
-      expect(first.$2['page_size'], 20);
+      expect(first.$2['page_size'], 50);
     });
   });
 }

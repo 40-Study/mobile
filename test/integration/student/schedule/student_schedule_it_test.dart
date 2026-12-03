@@ -105,10 +105,16 @@ void main() {
           fixture.backend.callsTo('GET', '/api/me/timetable'),
           hasLength(2),
         );
+        // Lịch gửi khoảng ngày để nhận buổi cụ thể và ngày bị huỷ (S5)
+        final dateParam = RegExp(r'^\d{4}-\d{2}-\d{2}$');
         expect(
-          fixture.backend
-              .callsTo('GET', '/api/me/timetable')
-              .every((r) => r.queryParameters.isEmpty),
+          fixture.backend.callsTo('GET', '/api/me/timetable').every((r) {
+            final from = '${r.queryParameters['sessions_from'] ?? ''}';
+            final to = '${r.queryParameters['sessions_to'] ?? ''}';
+            return dateParam.hasMatch(from) &&
+                dateParam.hasMatch(to) &&
+                from.compareTo(to) <= 0;
+          }),
           isTrue,
         );
         expectNoRenderErrors(tester);

@@ -155,7 +155,7 @@ void main() {
       expect(uri.queryParameters, {
         'startTask': 'CERTIFICATION_NAME',
         'name': 'Toán 10',
-        'organizationName': '40Study',
+        'organizationName': 'ForteX',
         'issueYear': '2026',
         'issueMonth': '3',
         'certUrl': 'https://40study.example/certificates/verify/CERT-2026-001',

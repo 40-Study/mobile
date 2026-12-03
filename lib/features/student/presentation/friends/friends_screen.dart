@@ -10,11 +10,13 @@ import 'package:study/features/student/bloc/friends/friends_live_refresh.dart';
 import 'package:study/features/student/data/friends/friend_models.dart';
 import 'package:study/features/student/data/friends/friends_realtime.dart';
 import 'package:study/features/student/data/friends/friends_repository.dart';
+import 'package:study/features/student/presentation/friends/community_ui.dart';
 import 'package:study/features/student/presentation/friends/friend_relationship_button.dart';
 import 'package:study/features/student/presentation/friends/friend_widgets.dart';
 import 'package:study/features/student/presentation/friends/open_friends.dart';
 import 'package:study/features/student/presentation/public_profile/open_public_profile.dart';
 import 'package:study/l10n/app_localizations.dart';
+import 'package:study/theme/theme.dart';
 
 /// Màn Bạn bè: Bạn bè · Lời mời · Tìm người · Đã chặn (giống web `/friends`).
 class FriendsScreen extends StatefulWidget {
@@ -324,6 +326,7 @@ class _FriendsScaffold extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.studentFriendsTitle),
         bottom: TabBar(
+          dividerColor: Theme.of(context).colorScheme.outlineVariant,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           tabs: [
@@ -401,7 +404,12 @@ class _FriendsTab extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xs,
+            ),
             child: TextField(
               key: const ValueKey('friend-filter'),
               onChanged: cubit.keywordChanged,
@@ -444,7 +452,7 @@ class _FriendsTab extends StatelessWidget {
                 onTap: () => _openProfile(context, item.user),
                 trailing: busy
                     ? const Padding(
-                        padding: EdgeInsets.all(12),
+                        padding: EdgeInsets.all(AppSpacing.md),
                         child: SizedBox.square(
                           dimension: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
@@ -529,7 +537,12 @@ class _RequestsTabState extends State<_RequestsTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
           child: SizedBox(
             width: double.infinity,
             child: SegmentedButton<FriendRequestDirection>(
@@ -621,7 +634,12 @@ class _SearchTab extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
           child: TextField(
             key: const ValueKey('friend-search'),
             onChanged: cubit.queryChanged,
@@ -646,13 +664,7 @@ class _SearchTab extends StatelessWidget {
                     ),
                   );
                 case FriendSearchStatus.loading:
-                  return const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
+                  return const CommunitySkeletonList(count: 4);
                 case FriendSearchStatus.failure:
                   return FriendFailureView(
                     failure: failure!,
@@ -666,9 +678,12 @@ class _SearchTab extends StatelessWidget {
                     );
                   }
                   return ListView(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
                     children: [
-                      for (final result in state.results)
+                      for (final (i, result) in state.results.indexed) ...[
+                        if (i > 0) const CommunityRowDivider(indent: 72),
                         FriendUserTile(
                           key: ValueKey('search-${result.user.id}'),
                           user: result.user,
@@ -695,6 +710,7 @@ class _SearchTab extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ],
                     ],
                   );
               }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:study/utils/string_resources.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/features/teacher/data/teacher_preview_workplace.dart';
 import 'package:flutter/services.dart';
@@ -16,8 +16,30 @@ import 'package:study/features/teacher/presentation/schedule/teacher_schedule_sc
 import 'package:study/features/teacher/presentation/widgets/teacher_preview_banner.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
-import 'package:study/theme/theme.dart';
-import 'package:study/widgets/role_app_header.dart';
+import 'package:study/di/di_container.dart';
+import 'package:study/features/student/bloc/messages/messages_unread_cubit.dart';
+import 'package:study/features/student/bloc/notification/notification_badge_cubit.dart';
+import 'package:study/features/student/presentation/messages/messages_unread_badge.dart';
+import 'package:study/features/student/presentation/settings/settings_screen.dart';
+import 'package:study/features/student/presentation/notification/notification_screen.dart';
+import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/teacher/data/teacher_requests_api.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_contests_screen.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignments_screen.dart';
+import 'package:study/features/teacher/presentation/stats/teacher_analytics_screen.dart';
+import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
+import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_drawer.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_top_bar.dart';
+import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+
+// Lời chào dùng full_name; trống thì fallback username
+String? _displayName(String? fullName, String? username) {
+  final name = fullName?.trim() ?? '';
+  return name.isNotEmpty ? name : username;
+}
 
 class TeacherShell extends StatefulWidget {
   const TeacherShell({super.key, this.api, this.workplace, this.onAdvanced});
@@ -39,14 +61,21 @@ class _TeacherShellState extends State<TeacherShell> {
           : TeacherWorkplaceController(api: _api));
   int _index = 0;
   final Set<int> _visited = {0};
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  // Badge chuông dùng chung NotificationScreen; test không có repo thì bỏ qua
+  late final NotificationBadgeCubit? _badge =
+      diContainer.isRegistered<StudentRepository>()
+      ? (NotificationBadgeCubit(diContainer<StudentRepository>())..refresh())
+      : null;
+  int _pendingAbsence = 0;
   int _seenRevision = 0;
   bool _scopeLoaded = false;
-  List<String> get _labels => [
-    context.l10n.teacherNavToday,
-    context.l10n.teacherNavSchedule,
-    context.l10n.teacherNavClasses,
-    context.l10n.teacherNavCourses,
-    context.l10n.teacherNavAccount,
+  static List<String> _labels(AppLocalizations l10n) => [
+    l10n.teacherNavToday,
+    l10n.teacherNavSchedule,
+    l10n.teacherNavClasses,
+    l10n.teacherNavCourses,
+    l10n.teacherNavAccount,
   ];
   static const _icons = [
     Icons.today_outlined,
@@ -66,17 +95,70 @@ class _TeacherShellState extends State<TeacherShell> {
   void initState() {
     super.initState();
     _initialize();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFullName());
+  }
+
+  // Login response của BE thiếu full_name → lấy /auth/me để hiện đúng tên
+  Future<void> _refreshFullName() async {
+    if (!mounted) return;
+    final auth = context.read<AuthBloc?>();
+    final repo = context.read<AuthRepository?>();
+    final state = auth?.state;
+    if (repo == null ||
+        state is! AuthAuthenticated ||
+        (state.user.fullName ?? '').trim().isNotEmpty) {
+      return;
+    }
+    try {
+      final user = await repo.getMe();
+      if (mounted && (user.fullName ?? '').trim().isNotEmpty) {
+        auth!.add(AuthUserUpdated(user));
+      }
+    } catch (_) {
+      // Giữ username làm fallback nếu /auth/me lỗi
+    }
   }
 
   Future<void> _initialize() async {
     await _workplace.initialize();
     if (mounted && _workplace.error == null) {
       setState(() => _scopeLoaded = true);
+      _loadPendingAbsence();
     }
   }
 
+  /// Số đơn xin vắng chờ duyệt cho badge drawer; lỗi thì để 0.
+  Future<void> _loadPendingAbsence() async {
+    try {
+      final rows = await teacherAbsenceRequests(_api, status: 'pending');
+      if (mounted) setState(() => _pendingAbsence = rows.length);
+    } catch (_) {
+      if (mounted) setState(() => _pendingAbsence = 0);
+    }
+  }
+
+  Future<void> _openNotifications() async {
+    await Navigator.of(context).push(
+      teacherRoute<void>(
+        context,
+        builder: (context) => NotificationScreen(
+          onSettings: () => Navigator.of(context).push(
+            teacherRoute<void>(
+              context,
+              builder: (_) => const NotificationSettingsScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _badge?.refresh();
+  }
+
+  void _push(Widget screen) => teacherPush<void>(context, screen);
+
   @override
   void dispose() {
+    _badge?.close();
     if (widget.workplace == null) _workplace.dispose();
     super.dispose();
   }
@@ -94,67 +176,68 @@ class _TeacherShellState extends State<TeacherShell> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => StatefulBuilder(
-        builder: (context, update) => SafeArea(
-          child: SizedBox(
-            height: MediaQuery.sizeOf(context).height * .65,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        context.l10n.teacherWorkplaceTitle,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      Text(context.l10n.teacherWorkplaceScopeHint),
-                      if (_workplace.organizations.length > 5)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: TextField(
-                            decoration: InputDecoration(
-                              labelText:
-                                  context.l10n.teacherWorkplaceSearchLabel,
+        builder: (context, update) {
+          final l10n = AppLocalizations.of(context)!;
+          return SafeArea(
+            child: SizedBox(
+              height: MediaQuery.sizeOf(context).height * .65,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.teacherWorkplaceTitle,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        Text(l10n.teacherWorkplaceScopeHint),
+                        if (_workplace.organizations.length > 5)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: TextField(
+                              decoration: InputDecoration(
+                                labelText: l10n.teacherWorkplaceSearchLabel,
+                              ),
+                              onChanged: (text) => update(() => search = text),
                             ),
-                            onChanged: (text) => update(() => search = text),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      if ('cá nhân'.contains(search.toLowerCase()))
-                        ListTile(
-                          title: Text(context.l10n.teacherWorkplacePersonal),
-                          leading: const Icon(Icons.person_outline),
-                          trailing: _workplace.activeOrg == null
-                              ? const Icon(Icons.check)
-                              : null,
-                          onTap: () => Navigator.pop(context, (null,)),
-                        ),
-                      for (final org in _workplace.organizations.where(
-                        (org) => org.name.toLowerCase().contains(
-                          search.toLowerCase(),
-                        ),
-                      ))
-                        ListTile(
-                          title: Text(org.name),
-                          leading: const Icon(Icons.business_outlined),
-                          trailing: _workplace.activeOrg?.id == org.id
-                              ? const Icon(Icons.check)
-                              : null,
-                          onTap: () => Navigator.pop(context, (org,)),
-                        ),
-                    ],
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: teacherDivided(context, [
+                        if (l10n.teacherWorkplacePersonal
+                            .toLowerCase()
+                            .contains(search.toLowerCase()))
+                          _WorkplaceRow(
+                            icon: Icons.person_outline_rounded,
+                            title: l10n.teacherWorkplacePersonal,
+                            selected: _workplace.activeOrg == null,
+                            onTap: () => Navigator.pop(context, (null,)),
+                          ),
+                        for (final org in _workplace.organizations.where(
+                          (org) => org.name.toLowerCase().contains(
+                            search.toLowerCase(),
+                          ),
+                        ))
+                          _WorkplaceRow(
+                            icon: Icons.business_outlined,
+                            title: org.name,
+                            selected: _workplace.activeOrg?.id == org.id,
+                            onTap: () => Navigator.pop(context, (org,)),
+                          ),
+                      ]),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     if (selection == null || !mounted) return;
@@ -162,14 +245,15 @@ class _TeacherShellState extends State<TeacherShell> {
       await _workplace.select(selection.$1);
       if (mounted && _workplace.error == null) {
         setState(() => _scopeLoaded = true);
+        _loadPendingAbsence();
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              context.l10n.teacherWorkplaceSwitchFailed(
-                '${teacherErrorMessage(error)}',
+              AppLocalizations.of(context)!.teacherWorkplaceSwitchFailed(
+                teacherErrorMessage(error, l10n: AppLocalizations.of(context)),
               ),
             ),
           ),
@@ -183,24 +267,22 @@ class _TeacherShellState extends State<TeacherShell> {
       return const Center(child: CircularProgressIndicator());
     }
     if (!_scopeLoaded) {
+      final l10n = AppLocalizations.of(context)!;
       return ListView(
         padding: const EdgeInsets.all(24),
         children: [
           TeacherErrorView(
-            error: FormatException(
-              _workplace.error ?? context.l10n.teacherWorkplaceLoadFailed,
-            ),
+            error:
+                _workplace.failure ??
+                FormatException(l10n.teacherWorkplaceLoadFailed),
             onRetry: _initialize,
           ),
           if (_workplace.activeOrg != null)
             OutlinedButton(
               onPressed: _workplace.busy ? null : _selectWorkplace,
-              child: Text(context.l10n.teacherWorkplaceReselect),
+              child: Text(l10n.teacherWorkplaceReselect),
             ),
-          Text(
-            context.l10n.teacherWorkplaceErrorHint,
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.teacherWorkplaceErrorHint, textAlign: TextAlign.center),
         ],
       );
     }
@@ -221,7 +303,7 @@ class _TeacherShellState extends State<TeacherShell> {
                 organizationId: organizationId,
                 workplaceLabel: label,
                 greetingName: auth is AuthAuthenticated
-                    ? auth.user.fullName ?? auth.user.username
+                    ? _displayName(auth.user.fullName, auth.user.username)
                     : null,
                 onSchedule: () => _tab(1),
                 onClasses: () => _tab(2),
@@ -255,12 +337,77 @@ class _TeacherShellState extends State<TeacherShell> {
     );
   }
 
+  List<TeacherDrawerGroup> _drawerGroups(AppLocalizations l10n) => [
+    TeacherDrawerGroup(l10n.teacherDrawerTeaching, [
+      TeacherDrawerItem(
+        key: const Key('teacher_drawer_assignments'),
+        icon: Icons.assignment_outlined,
+        label: l10n.teacherDrawerAssignments,
+        onTap: () => _push(
+          TeacherAssignmentsScreen(
+            api: _api,
+            organizationId: _workplace.activeOrg?.id,
+          ),
+        ),
+      ),
+      TeacherDrawerItem(
+        key: const Key('teacher_drawer_live'),
+        icon: Icons.videocam_outlined,
+        label: l10n.teacherDrawerLive,
+        onTap: () => _push(TeacherLiveSessionsScreen(api: _api)),
+      ),
+      TeacherDrawerItem(
+        key: const Key('teacher_drawer_contests'),
+        icon: Icons.emoji_events_outlined,
+        label: l10n.teacherDrawerContests,
+        onTap: () => _push(TeacherContestsScreen(api: _api)),
+      ),
+    ]),
+    TeacherDrawerGroup(l10n.teacherDrawerStudents, [
+      TeacherDrawerItem(
+        key: const Key('teacher_drawer_students'),
+        icon: Icons.school_outlined,
+        label: l10n.teacherDrawerManageStudents,
+        onTap: () => _push(TeacherStudentsScreen(api: _api)),
+      ),
+      TeacherDrawerItem(
+        key: const Key('teacher_drawer_absence'),
+        icon: Icons.event_note_outlined,
+        label: l10n.teacherDrawerAbsence,
+        badge: _pendingAbsence,
+        onTap: () async {
+          await teacherPush<void>(
+            context,
+            TeacherAbsenceRequestsScreen(api: _api),
+          );
+          // Duyệt xong → cập nhật badge
+          if (mounted) _loadPendingAbsence();
+        },
+      ),
+    ]),
+    TeacherDrawerGroup(l10n.teacherDrawerReports, [
+      TeacherDrawerItem(
+        key: const Key('teacher_drawer_stats'),
+        icon: Icons.insights_outlined,
+        label: l10n.teacherDrawerStats,
+        onTap: () => _push(
+          TeacherAnalyticsScreen(
+            api: _api,
+            organizationId: _workplace.activeOrg?.id,
+          ),
+        ),
+      ),
+    ]),
+  ];
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _workplace,
     builder: (context, _) {
-      final label =
-          _workplace.activeOrg?.name ?? context.l10n.teacherWorkplacePersonal;
+      final l10n = AppLocalizations.of(context)!;
+      final labels = _labels(l10n);
+      final label = _workplace.activeOrg?.name ?? l10n.teacherWorkplacePersonal;
+      final now = DateTime.now();
       // The account subtree has a stable position outside organization revision:
       // scope changes never recreate ProfileCubit or reset account scroll.
       final content = IndexedStack(
@@ -268,7 +415,7 @@ class _TeacherShellState extends State<TeacherShell> {
         children: [
           Column(
             children: [
-              if (_workplace.busy) const LinearProgressIndicator(),
+              if (_workplace.busy) const LinearProgressIndicator(minHeight: 3),
               Expanded(
                 child: AbsorbPointer(
                   absorbing: _workplace.busy,
@@ -284,144 +431,138 @@ class _TeacherShellState extends State<TeacherShell> {
         ],
       );
       final wide = MediaQuery.sizeOf(context).width >= 840;
-      // Scope cho teacherRoute biết mà gắn banner ở màn push sâu
-      return TeacherPreviewScope(
-        enabled: _api is TeacherPreviewApi,
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: Theme.of(context).brightness == Brightness.dark
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark,
-          child: Scaffold(
-            body: SafeArea(
-              bottom: wide,
-              child: Column(
-                children: [
-                  // Header area with swipe gesture for tab navigation (mobile only)
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onHorizontalDragEnd: wide
-                        ? null
-                        : (details) {
-                            final velocity = details.primaryVelocity ?? 0;
-                            if (velocity > 300 && _index > 0) {
-                              _tab(_index - 1);
-                            } else if (velocity < -300 && _index < 4) {
-                              _tab(_index + 1);
-                            }
-                          },
-                    child: Column(
-                      children: [
-                        RoleAppHeader(
-                          icon: _selectedIcons[_index],
-                          categoryLabel: AppLocalizations.of(
-                            context,
-                          )!.teacherCategoryLabel,
-                          title: _labels[_index],
-                          showNotification: false,
-                          onAvatarTap: () => _tab(4),
-                        ),
-                        if (_api is TeacherPreviewApi && _index != 4)
-                          const TeacherPreviewBanner(),
-                        if (_index < 3)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                            child: Material(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainerLow,
-                              borderRadius: AppRadius.borderMd,
-                              child: InkWell(
-                                borderRadius: AppRadius.borderMd,
-                                onTap:
-                                    !_workplace.initialized || _workplace.busy
-                                    ? null
-                                    : _selectWorkplace,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        _workplace.activeOrg == null
-                                            ? Icons.person_outline_rounded
-                                            : Icons.business_outlined,
-                                        size: 20,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
-                                      ),
-                                      AppSpacing.hGap8,
-                                      Expanded(
-                                        child: Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.teacherWorkplaceWithLabel(label),
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.labelLarge,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      AppSpacing.hGap8,
-                                      const Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        size: 20,
-                                      ),
-                                    ],
-                                  ),
+      final greetingName = context.select<AuthBloc, String?>(
+        (bloc) => switch (bloc.state) {
+          AuthAuthenticated(:final user) => _displayName(
+            user.fullName,
+            user.username,
+          ),
+          _ => null,
+        },
+      );
+      // Hôm nay: tiêu đề là lời chào, dòng nhỏ là thứ · ngày
+      final title = _index == 0 && (greetingName ?? '').trim().isNotEmpty
+          ? l10n.teacherHomeGreetingName(greetingName!.trim())
+          : labels[_index];
+      final scaffold = Scaffold(
+        key: _scaffoldKey,
+        drawer: TeacherDrawer(
+          name: greetingName ?? '',
+          subtitle: l10n.teacherDrawerRole(label),
+          groups: _drawerGroups(l10n),
+        ),
+        body: Column(
+          children: [
+            TeacherTopBar(
+              title: title,
+              eyebrow: _index == 0 ? teacherShortDay(now) : null,
+              // Nơi làm việc chỉ ở 3 tab phụ thuộc phạm vi
+              workplaceLabel: _index < 3 ? label : null,
+              onWorkplaceTap: !_workplace.initialized || _workplace.busy
+                  ? null
+                  : _selectWorkplace,
+              onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
+              onMessagesTap: () => _push(TeacherMessagesScreen(api: _api)),
+              onNotificationsTap: _openNotifications,
+            ),
+            if (_api is TeacherPreviewApi && _index != 4)
+              const TeacherPreviewBanner(),
+            // TopBar đã nhận inset trên → bỏ padding top để màn con
+            // (Scaffold/AppBar/SafeArea) không chừa thêm dải trống
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: SafeArea(
+                  top: false,
+                  bottom: wide,
+                  child: wide
+                      ? Row(
+                          children: [
+                            NavigationRail(
+                              selectedIndex: _index,
+                              labelType: NavigationRailLabelType.all,
+                              onDestinationSelected: _tab,
+                              destinations: List.generate(
+                                5,
+                                (i) => NavigationRailDestination(
+                                  icon: Icon(_icons[i]),
+                                  selectedIcon: Icon(_selectedIcons[i]),
+                                  label: Text(labels[i]),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: wide
-                        ? Row(
-                            children: [
-                              NavigationRail(
-                                selectedIndex: _index,
-                                labelType: NavigationRailLabelType.all,
-                                onDestinationSelected: _tab,
-                                destinations: List.generate(
-                                  5,
-                                  (i) => NavigationRailDestination(
-                                    icon: Icon(_icons[i]),
-                                    selectedIcon: Icon(_selectedIcons[i]),
-                                    label: Text(_labels[i]),
-                                  ),
-                                ),
-                              ),
-                              const VerticalDivider(width: 1),
-                              Expanded(child: content),
-                            ],
-                          )
-                        : content,
-                  ),
-                ],
+                            const VerticalDivider(width: 1),
+                            Expanded(child: content),
+                          ],
+                        )
+                      : content,
+                ),
               ),
             ),
-            bottomNavigationBar: wide
-                ? null
-                : NavigationBar(
-                    selectedIndex: _index,
-                    onDestinationSelected: _tab,
-                    destinations: List.generate(
-                      5,
-                      (i) => NavigationDestination(
-                        icon: Icon(_icons[i]),
-                        selectedIcon: Icon(_selectedIcons[i]),
-                        label: _labels[i],
-                      ),
-                    ),
-                  ),
-          ),
+          ],
         ),
+        bottomNavigationBar: wide
+            ? null
+            : NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: _tab,
+                destinations: List.generate(
+                  5,
+                  (i) => NavigationDestination(
+                    key: Key('teacher_nav_$i'),
+                    icon: Icon(_icons[i]),
+                    selectedIcon: Icon(_selectedIcons[i]),
+                    label: labels[i],
+                  ),
+                ),
+              ),
       );
+      // Scope cho teacherRoute biết mà gắn banner ở màn push sâu
+      Widget shell = TeacherPreviewScope(
+        enabled: _api is TeacherPreviewApi,
+        child: scaffold,
+      );
+      if (_badge != null) {
+        shell = BlocProvider<NotificationBadgeCubit>.value(
+          value: _badge,
+          child: shell,
+        );
+      }
+      return diContainer.isRegistered<MessagesUnreadCubit>()
+          ? MessagesUnreadScope(child: shell)
+          : shell;
     },
   );
+}
+
+/// Dòng chọn nơi làm việc: icon · tên · ✓ khi đang chọn.
+class _WorkplaceRow extends StatelessWidget {
+  const _WorkplaceRow({
+    required this.icon,
+    required this.title,
+    required this.selected,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      minTileHeight: 56,
+      leading: Icon(icon, color: cs.onSurfaceVariant),
+      title: Text(
+        title,
+        style: selected ? const TextStyle(fontWeight: FontWeight.w700) : null,
+      ),
+      trailing: selected ? Icon(Icons.check_rounded, color: cs.primary) : null,
+      selected: selected,
+      onTap: onTap,
+    );
+  }
 }

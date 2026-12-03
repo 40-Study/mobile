@@ -173,10 +173,10 @@ class RoleRegistrationCubit extends Cubit<RoleRegistrationState> {
     final errors = data['errors'];
     if (errors is List && errors.isNotEmpty) {
       final first = errors.first;
-      final text = first is Map ? (first['error'] ?? first['message']) : first;
+      final text = first is Map ? (first['message'] ?? first['error']) : first;
       if (text is String && text.isNotEmpty) return text;
     }
-    for (final value in [data['error'], data['message']]) {
+    for (final value in [data['message'], data['error']]) {
       if (value is String && value.isNotEmpty) return value;
     }
     return null;
@@ -186,6 +186,11 @@ class RoleRegistrationCubit extends Cubit<RoleRegistrationState> {
     if (e.response?.statusCode == 401 || e.error is UnauthorizedFailure) {
       return true;
     }
-    return _sessionExpiredPattern.hasMatch(AuthErrorHandler.extractMessage(e));
+    // Backend chỉ báo hết phiên chờ bằng câu `error` (không có mã riêng)
+    final data = e.response?.data;
+    final raw = data is Map ? '${data['error'] ?? ''}' : '';
+    return _sessionExpiredPattern.hasMatch(
+      '$raw ${AuthErrorHandler.extractMessage(e)}',
+    );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
+import 'package:study/features/parent/presentation/widgets/parent_theme.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
@@ -19,6 +20,30 @@ String formatVnd(num amount) {
   return '${isNegative ? '-' : ''}${buffer.toString()} đ';
 }
 
+/// Số tiền rút gọn cho vùng đầu: "850k", "1,2tr", "2 tỷ" (vi) / "1.2M" (en).
+String formatVndShort(BuildContext context, num amount) {
+  final l10n = AppLocalizations.of(context)!;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final abs = amount.abs();
+  final sign = amount < 0 ? '-' : '';
+  String fmt(num v) => NumberFormat('#,##0.#', locale).format(v);
+  if (abs >= 1e9) return '$sign${l10n.parentPayAmountBillions(fmt(abs / 1e9))}';
+  if (abs >= 1e6) return '$sign${l10n.parentPayAmountMillions(fmt(abs / 1e6))}';
+  if (abs >= 1e3) {
+    return '$sign${l10n.parentPayAmountThousands(fmt((abs / 1e3).round()))}';
+  }
+  return '$sign${fmt(abs.round())}';
+}
+
+// Tháng ngắn: vi giữ "Th11" (MMM vi ra "Tháng 11", quá dài), còn lại MMM
+String formatMonthShort(BuildContext context, DateTime date) {
+  final locale = Localizations.localeOf(context);
+  if (locale.languageCode == 'vi') {
+    return AppLocalizations.of(context)!.parentPayMonthShort(date.month);
+  }
+  return DateFormat.MMM(locale.toLanguageTag()).format(date);
+}
+
 /// "28/09/2026 14:05" giống web (ngày trước giờ sau)
 String formatOrderDateTime(DateTime value) =>
     DateFormat('dd/MM/yyyy HH:mm').format(value);
@@ -28,6 +53,7 @@ String orderStatusLabel(AppLocalizations l10n, ParentOrderStatus status) =>
       ParentOrderStatus.pending => l10n.parentP4StatusPending,
       ParentOrderStatus.processing => l10n.parentP4StatusProcessing,
       ParentOrderStatus.completed => l10n.parentP4StatusCompleted,
+      ParentOrderStatus.failed => l10n.parentP4StateFailed,
       ParentOrderStatus.cancelled => l10n.parentP4StatusCancelled,
       ParentOrderStatus.refunded => l10n.parentP4StatusRefunded,
       ParentOrderStatus.expired => l10n.parentP4StatusExpired,
@@ -42,72 +68,126 @@ String paymentStateLabel(AppLocalizations l10n, ParentPaymentState state) =>
       ParentPaymentState.unknown => l10n.parentP4StateUnknown,
     };
 
-String paymentStateHint(AppLocalizations l10n, ParentPaymentState state) =>
-    switch (state) {
-      ParentPaymentState.pending => l10n.parentP4HintPending,
-      ParentPaymentState.success => l10n.parentP4HintSuccess,
-      ParentPaymentState.failed => l10n.parentP4HintFailed,
-      ParentPaymentState.unknown => l10n.parentP4HintUnknown,
-    };
+enum OrderTone { success, warning, info, neutral, error }
 
-enum TuitionTone { success, warning, error, info }
-
-/// Màu semantic theo theme: chữ đậm/nhạt theo sáng-tối để đủ tương phản
-({Color foreground, Color background, Color border}) tuitionTone(
-  BuildContext context,
-  TuitionTone tone,
-) {
+/// Màu chữ/chấm theo tone — chỉ tô chữ, không tô nền
+Color orderToneColor(BuildContext context, OrderTone tone) {
   final cs = Theme.of(context).colorScheme;
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  final base = switch (tone) {
-    TuitionTone.success => TogetherSemanticColors.success,
-    TuitionTone.warning => TogetherSemanticColors.warning,
-    TuitionTone.error => cs.error,
-    TuitionTone.info => TogetherSemanticColors.info,
+  final tokens = context.tokens;
+  return switch (tone) {
+    OrderTone.success => tokens.success,
+    OrderTone.warning => tokens.warningText,
+    OrderTone.info => cs.primary,
+    OrderTone.neutral => cs.onSurfaceVariant,
+    OrderTone.error => cs.error,
   };
-  final foreground = tone == TuitionTone.error
-      ? (isDark ? Color.lerp(cs.error, Colors.white, 0.35)! : cs.error)
-      : Color.lerp(base, isDark ? Colors.white : Colors.black, 0.5)!;
-  return (
-    foreground: foreground,
-    background: Color.alphaBlend(
-      base.withValues(alpha: isDark ? 0.22 : 0.12),
-      cs.surface,
-    ),
-    border: base.withValues(alpha: isDark ? 0.5 : 0.4),
+}
+
+/// Mức màu dòng v7 theo tone đơn
+ParentTone orderParentTone(OrderTone tone) => switch (tone) {
+  OrderTone.success => ParentTone.success,
+  OrderTone.warning => ParentTone.warning,
+  OrderTone.info => ParentTone.info,
+  OrderTone.neutral => ParentTone.neutral,
+  OrderTone.error => ParentTone.danger,
+};
+
+/// "Giữ chỗ hôm nay" / "Giữ chỗ đến 23:59" / "Giữ chỗ đến 05/12 23:59"
+String holdLabel(
+  AppLocalizations l10n,
+  DateTime expiresAt,
+  DateTime now, {
+  bool compact = false,
+}) {
+  final sameDay =
+      expiresAt.year == now.year &&
+      expiresAt.month == now.month &&
+      expiresAt.day == now.day;
+  if (sameDay && compact) return l10n.parentPayHoldToday;
+  return l10n.parentPayHoldUntil(
+    DateFormat(sameDay ? 'HH:mm' : 'dd/MM HH:mm').format(expiresAt),
   );
 }
 
-TuitionTone paymentStateTone(ParentPaymentState state) => switch (state) {
-  ParentPaymentState.pending => TuitionTone.warning,
-  ParentPaymentState.success => TuitionTone.success,
-  ParentPaymentState.failed => TuitionTone.error,
-  ParentPaymentState.unknown => TuitionTone.info,
-};
+/// Nhãn + tone trạng thái hiển thị cho phụ huynh
+({String label, OrderTone tone}) orderDisplayStatus(
+  AppLocalizations l10n,
+  ParentChildOrder order,
+  DateTime now, {
+  bool compact = false,
+}) {
+  if (order.status == ParentOrderStatus.refunded) {
+    return (label: l10n.parentP4StatusRefunded, tone: OrderTone.neutral);
+  }
+  if (order.isPaid) {
+    return (
+      label: compact ? l10n.parentP4StatusCompleted : l10n.parentP4StateSuccess,
+      tone: OrderTone.success,
+    );
+  }
+  if (order.status == ParentOrderStatus.cancelled) {
+    return (label: l10n.parentP4StatusCancelled, tone: OrderTone.neutral);
+  }
+  if (order.status == ParentOrderStatus.expired || order.isOverdue(now)) {
+    return (label: l10n.parentP4StatusExpired, tone: OrderTone.neutral);
+  }
+  if (order.isReconciling ||
+      (order.status == ParentOrderStatus.processing && order.isPayable(now))) {
+    // Warning: còn chờ xử lý, phân biệt rõ với xanh "Hoàn tất"
+    return (label: l10n.parentPayReconciling, tone: OrderTone.warning);
+  }
+  if (order.isPayable(now)) {
+    final expiresAt = order.expiresAt;
+    return (
+      label: expiresAt == null
+          ? l10n.parentP4StatusPending
+          : holdLabel(l10n, expiresAt, now, compact: compact),
+      tone: OrderTone.warning,
+    );
+  }
+  if (order.paymentState == ParentPaymentState.failed) {
+    return (label: l10n.parentP4StateFailed, tone: OrderTone.error);
+  }
+  return (label: orderStatusLabel(l10n, order.status), tone: OrderTone.neutral);
+}
 
-/// Badge trạng thái thanh toán
-class PaymentStateBadge extends StatelessWidget {
-  const PaymentStateBadge({super.key, required this.state});
+/// Chấm màu + chữ trạng thái (không badge nền)
+class OrderStatusText extends StatelessWidget {
+  const OrderStatusText({
+    super.key,
+    required this.label,
+    required this.tone,
+    this.style,
+  });
 
-  final ParentPaymentState state;
+  final String label;
+  final OrderTone tone;
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final tone = tuitionTone(context, paymentStateTone(state));
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.background,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        paymentStateLabel(AppLocalizations.of(context)!, state),
-        style: tt.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: tone.foreground,
+    final color = orderToneColor(context, tone);
+    // Chấm cam dùng tokens.warning, chữ dùng warningText
+    final dot = tone == OrderTone.warning ? context.tokens.warning : color;
+    final base = style ?? Theme.of(context).textTheme.labelMedium;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
         ),
-      ),
+        const SizedBox(width: AppSpacing.xs + 2),
+        Flexible(
+          child: Text(
+            label,
+            style: base?.copyWith(color: color, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }

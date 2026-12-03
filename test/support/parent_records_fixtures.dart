@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/bloc/ai_report/child_ai_report_cubit.dart';
 import 'package:study/features/parent/bloc/analytics/child_focus_cubit.dart';
@@ -12,9 +13,8 @@ import 'package:study/features/parent/data/attendance/child_attendance_models.da
 import 'package:study/features/parent/data/models/parent_teacher_contact.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_form_screen.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
-import 'package:study/features/parent/presentation/ai_report/child_ai_report_screen.dart';
-import 'package:study/features/parent/presentation/analytics/child_analytics_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
+import 'package:study/features/parent/presentation/insights/parent_insights_screen.dart';
 import 'package:study/features/parent/presentation/messages/parent_teacher_contacts_screen.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/ai_report/child_ai_report_repository.dart';
@@ -46,10 +46,18 @@ List<Widget> createParentRecordsFixtures() => [
     childName: 'Minh',
     repository: _attendanceRepo,
   ),
-  const ChildAnalyticsScreen(childName: 'Minh'),
-  const ChildAiReportScreen(childName: 'Minh'),
+  const ParentInsightsScreen(childId: 'child', childName: 'Minh'),
   ParentTeacherContactsScreen(onContactTap: (_) {}),
 ];
+
+/// Cubit màn Phân tích tạo qua `diContainer<...>(param1: childId)`.
+void registerParentRecordsCubits(GetIt di) => di
+  ..registerFactoryParam<ChildFocusCubit, String, dynamic>(
+    (id, _) => ChildFocusCubit(_FixtureFocusRepository(), id),
+  )
+  ..registerFactoryParam<ChildAiReportCubit, String, dynamic>(
+    (id, _) => ChildAiReportCubit(_FixtureAiReportRepository(), id),
+  );
 
 /// Cubit lấy từ context cho các màn được mở qua `open*` (bọc BlocProvider).
 List<BlocProvider> createParentRecordsBlocProviders() => [
@@ -117,6 +125,12 @@ class _FixtureAbsenceRepository implements ChildAbsenceRepository {
       topic: 'Hàm số',
     ),
   ]);
+
+  @override
+  Future<ApiResult<List<AbsenceSessionOption>>> getClassSessions(
+    String childId,
+    String classId,
+  ) async => const Result.success([]);
 }
 
 class _FixtureAttendanceRepository implements ChildAttendanceRepository {

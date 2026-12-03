@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/student/data/models/models.dart';
 import 'package:study/features/student/presentation/assignments/assignment_text.dart';
+import 'package:study/features/student/presentation/code_editor/open_code_editor.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
-/// Chi tiết bài tập lớp. Học sinh nộp bài trên web nên màn này chỉ hiển thị
-/// trạng thái nộp/chấm từ server, không có nút nộp.
+/// Chi tiết bài tập lớp. Bài code làm ngay trên app (editor); bài khác
+/// (tự luận, trắc nghiệm) vẫn nộp trên web nên chỉ hiển thị trạng thái.
 class StudentAssignmentDetailScreen extends StatelessWidget {
   const StudentAssignmentDetailScreen({
     super.key,
@@ -33,13 +35,20 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
     final due = assignment.dueDate;
 
     return Scaffold(
+      backgroundColor: context.surfaceBg,
       appBar: AppBar(title: Text(l10n.studentAssignmentDetailTitle)),
       body: ListView(
-        padding: AppSpacing.paddingScreenAll,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
         children: [
+          // Đầu màn: tên bài + chip trạng thái/loại
           Text(
             assignment.title,
-            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900),
           ),
           AppSpacing.vGap8,
           Wrap(
@@ -57,7 +66,8 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          AppSpacing.vGap16,
+          AppSpacing.vGap12,
+          // Hạn nộp · khoá · lớp thành dòng phẳng kẻ mảnh
           _InfoRow(
             icon: Icons.event_outlined,
             text: due == null
@@ -76,31 +86,111 @@ class StudentAssignmentDetailScreen extends StatelessWidget {
               text: assignment.className!,
             ),
           AppSpacing.vGap16,
-          _StatusCard(assignment: assignment, status: status, color: color),
+          _StatusCard(
+            assignment: assignment,
+            status: status,
+            color: color,
+            now: current,
+          ),
           AppSpacing.vGap24,
-          Text(
-            l10n.studentAssignmentDescription,
-            style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.studentAssignmentDescription,
+              style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
           ),
           AppSpacing.vGap8,
           SelectableText(
             assignment.description ?? l10n.studentAssignmentNoDescription,
             style: tt.bodyMedium?.copyWith(
+              height: 1.55,
               color: assignment.description == null
                   ? cs.onSurfaceVariant
                   : null,
             ),
           ),
-          if (onOpenCourse != null) ...[
-            AppSpacing.vGap24,
-            OutlinedButton.icon(
-              key: const Key('assignment_detail_open_course'),
-              onPressed: onOpenCourse,
-              icon: const Icon(Icons.open_in_new_rounded),
-              label: Text(l10n.studentAssignmentOpenCourse),
-            ),
-          ],
         ],
+      ),
+      // "Làm bài" (bài code) + "Mở khoá học" dính đáy
+      bottomNavigationBar: _footer(context, status, current),
+    );
+  }
+
+  Widget? _footer(
+    BuildContext context,
+    StudentAssignmentStatus status,
+    DateTime now,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final code = assignment.isCode;
+    // Quá hạn mà hết cửa sổ nộp muộn → server từ chối, ẩn "Làm bài"
+    final canWork =
+        code &&
+        (status != StudentAssignmentStatus.overdue ||
+            assignment.acceptsLateAt(now));
+    final buttons = <Widget>[
+      if (canWork)
+        AppButton(
+          key: const Key('assignment_detail_solve'),
+          label: l10n.studentCodeStartWork,
+          icon: Icons.code_rounded,
+          onPressed: () => openAssignmentCodeEditor(context, assignment),
+        ),
+      if (code && assignment.submission != null)
+        AppButton(
+          key: const Key('assignment_detail_history'),
+          label: l10n.studentCodeHistoryTitle,
+          variant: AppButtonVariant.secondary,
+          onPressed: () async {
+            final picked = await openSubmissionHistory(
+              context,
+              assignmentId: assignment.id,
+            );
+            if (picked == null || !context.mounted) return;
+            await openAssignmentCodeEditor(
+              context,
+              assignment,
+              initialSubmission: picked,
+            );
+          },
+        ),
+      if (onOpenCourse != null)
+        AppButton(
+          key: const Key('assignment_detail_open_course'),
+          label: l10n.studentAssignmentOpenCourse,
+          onPressed: onOpenCourse,
+          icon: Icons.open_in_new_rounded,
+          variant: AppButtonVariant.secondary,
+        ),
+    ];
+    if (buttons.isEmpty) return null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, b) in buttons.indexed) ...[
+                if (i > 0) AppSpacing.vGap8,
+                b,
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -111,11 +201,13 @@ class _StatusCard extends StatelessWidget {
     required this.assignment,
     required this.status,
     required this.color,
+    required this.now,
   });
 
   final StudentAssignment assignment;
   final StudentAssignmentStatus status;
   final Color color;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +218,17 @@ class _StatusCard extends StatelessWidget {
 
     final lines = <String>[
       switch (status) {
+        // Bài code nộp trên app → bỏ chữ "trên web"
+        StudentAssignmentStatus.graded || StudentAssignmentStatus.submitted
+            when assignment.isCode =>
+          submittedAt == null
+              ? l10n.studentCodeAssignmentNotSubmitted
+              : l10n.studentCodeAssignmentSubmittedAt(
+                  formatAssignmentDateTime(submittedAt),
+                ),
+        StudentAssignmentStatus.todo || StudentAssignmentStatus.overdue
+            when assignment.isCode =>
+          l10n.studentCodeAssignmentNotSubmitted,
         StudentAssignmentStatus.graded || StudentAssignmentStatus.submitted =>
           submittedAt == null
               ? l10n.studentAssignmentSubmittedOnWeb
@@ -145,18 +248,18 @@ class _StatusCard extends StatelessWidget {
               )
             : l10n.studentAssignmentGradedMessage,
       if (status == StudentAssignmentStatus.overdue)
-        assignment.allowLateSubmission
+        assignment.acceptsLateAt(now)
             ? l10n.studentAssignmentLateAllowed
             : l10n.studentAssignmentLateClosed,
     ];
 
     return Container(
       key: const Key('assignment_detail_status_card'),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppSpacing.paddingMd,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        borderRadius: AppRadius.borderLg,
+        border: BorderDirectional(start: BorderSide(color: color, width: 3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,12 +276,16 @@ class _StatusCard extends StatelessWidget {
               children: [
                 for (final (i, line) in lines.indexed)
                   Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 4),
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.xs),
                     child: Text(
                       line,
                       style: i == 0
-                          ? tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)
-                          : tt.bodyMedium,
+                          ? tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700)
+                          : tt.bodyMedium?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
                     ),
                   ),
               ],
@@ -199,16 +306,19 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: AppRadius.borderFull,
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: color,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -224,16 +334,27 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: cs.onSurfaceVariant),
-          AppSpacing.hGap8,
-          Expanded(
-            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: cs.onSurfaceVariant),
+              AppSpacing.hGap12,
+              Expanded(
+                child: Text(
+                  text,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

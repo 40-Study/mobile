@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
-import 'package:study/features/parent/data/models/parent_session_detail_model.dart';
 import 'package:study/features/parent/presentation/schedule/widgets/session_detail_dialogs.dart';
 
 Widget _host(Widget child, {Locale locale = const Locale('vi')}) => MaterialApp(
@@ -13,67 +12,6 @@ Widget _host(Widget child, {Locale locale = const Locale('vi')}) => MaterialApp(
 );
 
 void main() {
-  group('TeacherChatBottomSheet', () {
-    testWidgets('should disable chat and not show fake opening message', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          const TeacherChatBottomSheet(
-            teacher: TeacherDetailInfo(fullName: 'Cô Lan'),
-          ),
-        ),
-      );
-
-      expect(find.text('Trò chuyện (Chưa khả dụng)'), findsOneWidget);
-      await tester.tap(
-        find.text('Trò chuyện (Chưa khả dụng)'),
-        warnIfMissed: false,
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Đang mở hộp thoại chat'), findsNothing);
-    });
-
-    testWidgets('should call onMessage when teacher can be messaged', (
-      tester,
-    ) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        _host(
-          TeacherChatBottomSheet(
-            teacher: const TeacherDetailInfo(fullName: 'Cô Lan'),
-            onMessage: () => taps++,
-          ),
-        ),
-      );
-
-      expect(find.text('Trò chuyện (Chưa khả dụng)'), findsNothing);
-      await tester.tap(find.text('Trò chuyện'));
-      expect(taps, 1);
-    });
-  });
-
-  group('SessionFeedbackBottomSheet', () {
-    testWidgets('should disable submit and not thank for fake feedback', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          const SessionFeedbackBottomSheet(
-            subjectName: 'Toán',
-            instructorName: 'Cô Lan',
-          ),
-        ),
-      );
-
-      final button = tester.widget<FilledButton>(find.byType(FilledButton));
-      expect(button.onPressed, isNull);
-      await tester.tap(find.byType(FilledButton), warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Cảm ơn'), findsNothing);
-    });
-  });
-
   group('showShareSessionSheet', () {
     Future<String?> copySummary(WidgetTester tester, Locale locale) async {
       String? copied;

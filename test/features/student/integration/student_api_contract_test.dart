@@ -539,6 +539,7 @@ void main() {
     for (final url in [
       'javascript:alert(1)',
       'file:///private/file',
+      'http://user:pass@files.example/file',
       'ftp://files.example/file',
     ]) {
       test('should reject unsafe attachment URL $url', () async {
@@ -566,6 +567,35 @@ void main() {
         expect(cubit.state.failure?.code, 'ATTACHMENT_OPEN_FAILED');
       });
     }
+
+    // Release chặn http: xem server_file_url_test (allowInsecure: false)
+    test(
+      'should open http attachment URL outside release (dev MinIO)',
+      () async {
+        adapter.respond = (_) => (
+          200,
+          {
+            'data': {
+              'items': [_attachment(url: 'http://files.example/file')],
+            },
+          },
+        );
+        var launches = 0;
+        final cubit = LessonDocumentsCubit(
+          repository,
+          'lesson-1',
+          openUrl: (_) async {
+            launches++;
+            return true;
+          },
+        );
+        addTearDown(cubit.close);
+        await cubit.load();
+        await cubit.open('attachment-1');
+        expect(launches, 1);
+        expect(cubit.state.failure, isNull);
+      },
+    );
 
     for (final (status, code) in [
       (403, 'LESSON_LOCKED'),

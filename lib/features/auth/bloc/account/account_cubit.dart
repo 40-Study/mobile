@@ -25,10 +25,12 @@ class AccountCubit extends Cubit<AccountState> {
     }
   }
 
+  /// Lưu hồ sơ; [avatarPath] = ảnh local mới chọn, chỉ upload khi bấm Lưu
   Future<void> updateAccount({
     String? fullName,
     String? phone,
     String? dateOfBirth,
+    String? avatarPath,
   }) async {
     final currentUser = switch (state) {
       AccountLoaded(:final user) => user,
@@ -41,32 +43,17 @@ class AccountCubit extends Cubit<AccountState> {
 
     emit(AccountUpdating(user: currentUser));
     try {
+      String? avatarUrl;
+      if (avatarPath != null) {
+        avatarUrl = await _authRepository.uploadFile(avatarPath);
+        if (avatarUrl.isEmpty) throw Exception('Upload failed');
+      }
       final updatedUser = await _authRepository.updateMe(
         fullName: fullName,
         phone: phone,
         dateOfBirth: dateOfBirth,
+        avatarUrl: avatarUrl,
       );
-      emit(AccountUpdateSuccess(user: updatedUser));
-    } catch (e) {
-      emit(AccountFailure(reason: _parseError(e), user: currentUser));
-    }
-  }
-
-  Future<void> updateAvatar(String filePath) async {
-    final currentUser = switch (state) {
-      AccountLoaded(:final user) => user,
-      AccountUpdateSuccess(:final user) => user,
-      AccountFailure(:final user) => user,
-      _ => null,
-    };
-
-    if (currentUser == null) return;
-
-    emit(AccountUpdating(user: currentUser));
-    try {
-      final avatarUrl = await _authRepository.uploadFile(filePath);
-      if (avatarUrl.isEmpty) throw Exception('Upload failed');
-      final updatedUser = await _authRepository.updateMe(avatarUrl: avatarUrl);
       emit(AccountUpdateSuccess(user: updatedUser));
     } catch (e) {
       emit(AccountFailure(reason: _parseError(e), user: currentUser));

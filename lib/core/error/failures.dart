@@ -38,10 +38,15 @@ final class ServerFailure extends Failure {
     super.code,
     this.statusCode,
     this.errors,
+    this.detail,
   });
 
   final int? statusCode;
   final List<ValidationError>? errors;
+
+  /// Câu `error` thô (tiếng Anh cũ) để nhận diện lỗi chưa có mã riêng.
+  /// Không hiện ra UI, không nằm trong props.
+  final String? detail;
 
   @override
   List<Object?> get props => [message, code, statusCode, errors];

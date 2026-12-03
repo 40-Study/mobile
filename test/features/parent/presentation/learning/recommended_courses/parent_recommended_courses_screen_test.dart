@@ -37,38 +37,18 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('should disable advanced filter without fake notice', (
+    testWidgets('should drop unavailable filter and consultation blocks', (
       tester,
     ) async {
       await pump(tester);
 
-      final filter = find.widgetWithIcon(IconButton, Icons.tune_rounded);
-      expect(tester.widget<IconButton>(filter).onPressed, isNull);
-      expect(
-        tester.widget<IconButton>(filter).tooltip,
-        'Bộ lọc nâng cao (Chưa khả dụng)',
-      );
-      await tester.tap(filter, warnIfMissed: false);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(SnackBar), findsNothing);
-    });
-
-    testWidgets('should not claim consultation booked or hotline calling', (
-      tester,
-    ) async {
-      await pump(tester);
-
-      final book = find.text('Tư vấn lộ trình (Chưa khả dụng)');
-      expect(book, findsOneWidget);
-      expect(find.byTooltip('Gọi Hotline (Chưa khả dụng)'), findsOneWidget);
-
-      await tester.tap(book, warnIfMissed: false);
-      await tester.tap(find.byIcon(Icons.phone_outlined), warnIfMissed: false);
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Đã đặt lịch tư vấn'), findsNothing);
-      expect(find.textContaining('Đang kết nối Hotline'), findsNothing);
+      expect(find.text('Khoá học gợi ý'), findsOneWidget);
+      // Bỏ placeholder "Chưa khả dụng": bộ lọc nâng cao, tư vấn, hotline
+      expect(find.byIcon(Icons.tune_rounded), findsNothing);
+      expect(find.textContaining('Chưa khả dụng'), findsNothing);
+      expect(find.textContaining('Đăng ký'), findsNothing);
+      // Dữ liệu preview vẫn gắn nhãn demo
+      expect(find.textContaining('DỮ LIỆU DEMO'), findsOneWidget);
     });
   });
 }

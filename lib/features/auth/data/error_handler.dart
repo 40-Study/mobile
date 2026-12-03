@@ -27,15 +27,15 @@ class AuthErrorHandler {
       if (errors is List && errors.isNotEmpty) {
         final firstError = errors.first;
         if (firstError is Map<String, dynamic>) {
-          return firstError['error'] as String? ??
-              firstError['message'] as String? ??
+          return firstError['message'] as String? ??
+              firstError['error'] as String? ??
               'Validation error';
         }
         if (firstError is String) return firstError;
       }
 
-      // Prefer the specific backend error over the generic response message.
-      final message = data['error'] ?? data['message'];
+      // `message` cho người dùng; `error` chỉ là câu cũ
+      final message = data['message'] ?? data['error'];
       if (message is String && message.isNotEmpty) {
         return message;
       }

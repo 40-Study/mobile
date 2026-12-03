@@ -46,31 +46,43 @@ void main() {
             ),
           ),
         );
+        final handle = tester.ensureSemantics();
         await tester.pumpAndSettle();
         expect(find.text('Learner Name'), findsOneWidget);
+        expect(find.text(locale == 'vi' ? 'Cấp 4' : 'Level 4'), findsOneWidget);
         expect(
-          find.text(locale == 'vi' ? 'Cấp độ: 4' : 'Level: 4'),
+          find.text(locale == 'vi' ? '120 điểm' : '120 points'),
           findsOneWidget,
         );
         expect(
-          find.text(locale == 'vi' ? 'Điểm: 120' : 'Points: 120'),
+          find.text(locale == 'vi' ? '3 ngày liên tiếp' : '3-day streak'),
           findsOneWidget,
         );
         expect(
-          find.text(locale == 'vi' ? 'Chuỗi ngày học: 3' : 'Daily streak: 3'),
+          find.text(locale == 'vi' ? '2 khoá học' : '2 courses'),
           findsOneWidget,
         );
+        // Tab Thành tích mặc định
         expect(find.text('First milestone'), findsOneWidget);
+        expect(find.text('Algebra'), findsNothing);
+        await tester.tap(find.text(locale == 'vi' ? 'Khoá học' : 'Courses'));
+        await tester.pumpAndSettle();
         expect(find.text('Algebra'), findsOneWidget);
+        expect(find.text('First milestone'), findsNothing);
+        await tester.tap(find.text(locale == 'vi' ? 'Hoạt động' : 'Activity'));
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.text(locale == 'vi' ? '5 hoạt động' : '5 activities'),
+          find.byKey(const ValueKey('public_profile_activity_heatmap')),
           150,
         );
         expect(
-          find.text(locale == 'vi' ? '5 hoạt động' : '5 activities'),
+          find.bySemanticsLabel(
+            RegExp(locale == 'vi' ? r': 5 hoạt động$' : r': 5 activities$'),
+          ),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
+        handle.dispose();
       });
 
       testWidgets(
@@ -110,6 +122,7 @@ void main() {
             find.textContaining(locale == 'vi' ? 'Ngày tham gia' : 'Joined:'),
             findsNothing,
           );
+          expect(find.byType(TabBar), findsNothing);
         },
       );
 
@@ -134,12 +147,22 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        final empty = find.text(
+          locale == 'vi' ? 'Chưa có dữ liệu.' : 'No data yet.',
+        );
+        expect(empty, findsOneWidget);
+        await tester.tap(find.text(locale == 'vi' ? 'Khoá học' : 'Courses'));
+        await tester.pumpAndSettle();
+        expect(empty, findsOneWidget);
+        await tester.tap(find.text(locale == 'vi' ? 'Hoạt động' : 'Activity'));
+        await tester.pumpAndSettle();
+        expect(empty, findsOneWidget);
         expect(
-          find.text(locale == 'vi' ? 'Chưa có dữ liệu.' : 'No data yet.'),
-          findsNWidgets(2),
+          find.byKey(const ValueKey('public_profile_activity_heatmap')),
+          findsNothing,
         );
         expect(
-          find.text(locale == 'vi' ? 'Hoạt động học tập' : 'Learning activity'),
+          find.byKey(const ValueKey('public_profile_weekly_minutes')),
           findsNothing,
         );
       });
@@ -174,7 +197,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        await tester.tap(find.byType(OutlinedButton));
+        await tester.tap(find.text(locale == 'vi' ? 'Thử lại' : 'Try Again'));
         await tester.pumpAndSettle();
         expect(find.text('Learner Name'), findsOneWidget);
         expect(calls, 2);

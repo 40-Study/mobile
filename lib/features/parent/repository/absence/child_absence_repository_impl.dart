@@ -117,6 +117,32 @@ class ChildAbsenceRepositoryImpl implements ChildAbsenceRepository {
     return Result.success(List.unmodifiable(options));
   }
 
+  @override
+  Future<ApiResult<List<AbsenceSessionOption>>> getClassSessions(
+    String childId,
+    String classId,
+  ) async {
+    try {
+      final data = _data((await _api.getClassDetail(childId, classId)).data);
+      if (data is! Map) return const Result.failure(UnknownFailure());
+      final className = data['name'] is String ? data['name'] as String : null;
+      final raw = data['sessions'];
+      return Result.success(
+        List.unmodifiable(<AbsenceSessionOption>[
+          if (raw is List)
+            for (final item in raw)
+              ?AbsenceSessionOption.tryParseClassSession(
+                item,
+                classId: classId,
+                className: className,
+              ),
+        ]),
+      );
+    } catch (error) {
+      return Result.failure(mapParentFailure(error));
+    }
+  }
+
   Future<(List<AbsenceSessionOption>?, Failure?)> _load(
     Future<HttpResponse<dynamic>> Function() call,
     String key,

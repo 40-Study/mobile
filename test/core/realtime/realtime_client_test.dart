@@ -353,6 +353,8 @@ void main() {
     test('should drop events of old socket after disconnectAndClear', () async {
       final ws = await connectBoth();
       client.subscribe('conversation:1');
+      // Chờ server nhận subscribe trước khi ngắt, tránh race mất gói
+      await _next(server.onReceived, (m) => m['event'] == 'subscribe');
       final events = <RealtimeEvent>[];
       final sub = client.events.listen(events.add);
       await client.disconnectAndClear();

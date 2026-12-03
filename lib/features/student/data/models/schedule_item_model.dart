@@ -18,6 +18,14 @@ abstract class ScheduleItemModel with _$ScheduleItemModel {
     @JsonKey(name: 'instructor_name') String? instructorName,
     String? location,
     @JsonKey(name: 'livestream_id') String? livestreamId,
+    // Buổi cụ thể (class_sessions); null = mục lịch lặp chưa sinh buổi
+    @JsonKey(name: 'session_id') String? sessionId,
+    String? topic,
+    String? notes,
+    // Ngày này của lịch lặp đã bị huỷ (cancelled_occurrences)
+    @Default(false) bool cancelled,
+    // Buổi ngoài lịch lặp (không schedule_id)
+    @Default(false) bool extra,
   }) = _ScheduleItemModel;
 
   factory ScheduleItemModel.fromJson(Map<String, dynamic> json) =>

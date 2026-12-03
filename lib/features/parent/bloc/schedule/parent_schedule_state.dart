@@ -15,6 +15,7 @@ class ParentScheduleState {
     this.eventsMap = const {},
     this.totalSessionsInWeek = 0,
     this.sessions = const [],
+    this.weekSessions = const [],
     this.errorMessage,
   });
 
@@ -27,6 +28,9 @@ class ParentScheduleState {
   final Map<DateTime, List<String>> eventsMap;
   final int totalSessionsInWeek;
   final List<ParentScheduleSession> sessions;
+
+  /// Buổi từ ngày chọn tới hết tuần (danh sách theo ngày ở tab Lịch).
+  final List<ParentScheduleSession> weekSessions;
   final ParentLoadError? errorMessage;
 
   bool get isLoading => status == ParentScheduleStatus.loading;
@@ -57,6 +61,7 @@ class ParentScheduleState {
     Map<DateTime, List<String>>? eventsMap,
     int? totalSessionsInWeek,
     List<ParentScheduleSession>? sessions,
+    List<ParentScheduleSession>? weekSessions,
     ParentLoadError? errorMessage,
   }) {
     return ParentScheduleState(
@@ -71,6 +76,7 @@ class ParentScheduleState {
       eventsMap: eventsMap ?? this.eventsMap,
       totalSessionsInWeek: totalSessionsInWeek ?? this.totalSessionsInWeek,
       sessions: sessions ?? this.sessions,
+      weekSessions: weekSessions ?? this.weekSessions,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }

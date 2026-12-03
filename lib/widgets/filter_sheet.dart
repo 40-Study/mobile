@@ -60,7 +60,8 @@ class _FilterSheetState extends State<FilterSheet> {
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
 
-    return Padding(
+    // Scroll được để màn thấp / chữ lớn không overflow
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -77,24 +78,34 @@ class _FilterSheetState extends State<FilterSheet> {
             ),
           ),
           AppSpacing.vGap16,
-          Text(l10n.filter,
-              style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            l10n.filter,
+            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
           AppSpacing.vGap24,
           Text(l10n.status, style: tt.titleSmall),
           AppSpacing.vGap12,
-          _buildOptions(widget.statusOptions, _selectedStatus,
-              (v) => setState(() => _selectedStatus = v)),
+          _buildOptions(
+            widget.statusOptions,
+            _selectedStatus,
+            (v) => setState(() => _selectedStatus = v),
+          ),
           AppSpacing.vGap24,
           Text(l10n.category, style: tt.titleSmall),
           AppSpacing.vGap12,
-          _buildOptions(widget.categoryOptions, _selectedCategory,
-              (v) => setState(() => _selectedCategory = v)),
+          _buildOptions(
+            widget.categoryOptions,
+            _selectedCategory,
+            (v) => setState(() => _selectedCategory = v),
+          ),
           AppSpacing.vGap32,
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              onPressed: () => Navigator.pop(
-                  context, (status: _selectedStatus, category: _selectedCategory)),
+              onPressed: () => Navigator.pop(context, (
+                status: _selectedStatus,
+                category: _selectedCategory,
+              )),
               child: Text(l10n.apply),
             ),
           ),
@@ -105,16 +116,21 @@ class _FilterSheetState extends State<FilterSheet> {
   }
 
   Widget _buildOptions(
-      Map<String, String> options, String selected, ValueChanged<String> onTap) {
+    Map<String, String> options,
+    String selected,
+    ValueChanged<String> onTap,
+  ) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: options.entries
-          .map((e) => _FilterChip(
-                label: e.value,
-                isSelected: selected == e.key,
-                onTap: () => onTap(e.key),
-              ))
+          .map(
+            (e) => _FilterChip(
+              label: e.value,
+              isSelected: selected == e.key,
+              onTap: () => onTap(e.key),
+            ),
+          )
           .toList(),
     );
   }
@@ -151,9 +167,15 @@ class _FilterChip extends StatelessWidget {
               Icon(Icons.check_rounded, size: 16, color: cs.onPrimary),
               AppSpacing.hGap4,
             ],
-            Text(label,
-                style: tt.labelMedium
-                    ?.copyWith(color: isSelected ? cs.onPrimary : cs.onSurface)),
+            // Flexible để label dài / chữ lớn xuống dòng thay vì overflow
+            Flexible(
+              child: Text(
+                label,
+                style: tt.labelMedium?.copyWith(
+                  color: isSelected ? cs.onPrimary : cs.onSurface,
+                ),
+              ),
+            ),
           ],
         ),
       ),

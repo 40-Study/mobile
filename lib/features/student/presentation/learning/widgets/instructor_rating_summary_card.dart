@@ -4,7 +4,7 @@ import 'package:study/theme/theme.dart';
 
 import 'instructor_format.dart';
 
-/// Điểm trung bình + tổng lượt đánh giá từ `stats` (backend không trả phân bố sao).
+/// Điểm TB + tổng lượt đánh giá (backend không trả phân bố sao).
 class InstructorRatingSummaryCard extends StatelessWidget {
   const InstructorRatingSummaryCard({
     super.key,
@@ -22,41 +22,41 @@ class InstructorRatingSummaryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final full = averageRating.round().clamp(0, 5);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         children: [
           Text(
             reviewCount > 0
                 ? InstructorFormat.rating(l10n, averageRating)
                 : l10n.studentInstructorNoRating,
-            style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: tt.displaySmall?.copyWith(fontWeight: FontWeight.w900),
           ),
           AppSpacing.hGap16,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: List.generate(
-                  5,
-                  (i) => Icon(
-                    i < full ? Icons.star_rounded : Icons.star_outline_rounded,
-                    size: 16,
-                    color: Colors.amber,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(
+                    5,
+                    (i) => Icon(
+                      i < full
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      size: AppIconSize.sm,
+                      color: context.tokens.streak,
+                    ),
                   ),
                 ),
-              ),
-              AppSpacing.vGap4,
-              Text(
-                l10n.studentInstructorReviewCount(reviewCount),
-                style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ],
+                AppSpacing.vGap4,
+                Text(
+                  l10n.studentInstructorReviewCount(reviewCount),
+                  style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
         ],
       ),

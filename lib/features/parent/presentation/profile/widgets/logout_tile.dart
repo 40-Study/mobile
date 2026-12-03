@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/parent/presentation/profile/widgets/settings_section.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
+import 'package:study/ui/components/components.dart';
 
+/// Dòng Đăng xuất chữ đỏ, nằm riêng một nhóm cuối màn Tài khoản.
 class LogoutTile extends StatelessWidget {
   const LogoutTile({super.key, required this.onTap});
 
@@ -14,55 +17,45 @@ class LogoutTile extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final errorColor = cs.onErrorContainer;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadius.borderLg,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: cs.errorContainer,
-          borderRadius: AppRadius.borderLg,
-          border: Border.all(color: cs.error.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: cs.errorContainer,
-                borderRadius: AppRadius.borderSm,
-              ),
-              child: Icon(Icons.logout_rounded, size: 20, color: errorColor),
-            ),
-            AppSpacing.hGap12,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.logout,
-                    style: tt.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: errorColor,
+    return SettingsGroup(
+      children: [
+        Semantics(
+          button: true,
+          child: InkWell(
+            key: const Key('logout_tile'),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    AppIconBadge(
+                      Icons.logout_rounded,
+                      color: cs.onErrorContainer,
+                      background: cs.errorContainer,
                     ),
-                  ),
-                  Text(
-                    l10n.signOutHint,
-                    style: tt.bodySmall?.copyWith(color: errorColor),
-                  ),
-                ],
+                    AppSpacing.hGap12,
+                    Expanded(
+                      child: Text(
+                        l10n.logout,
+                        style: tt.titleSmall?.copyWith(
+                          color: cs.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            Icon(Icons.chevron_right_rounded, size: 20, color: errorColor),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -74,62 +67,64 @@ void showLogoutConfirmation(BuildContext context) {
 
   showModalBottomSheet<void>(
     context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppRadius.sheet),
+      ),
     ),
-    builder: (ctx) => Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: cs.outlineVariant,
-              borderRadius: BorderRadius.circular(2),
+    builder: (ctx) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          0,
+          AppSpacing.xl,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: AppIconBadge(
+                Icons.logout_rounded,
+                size: 56,
+                color: cs.onErrorContainer,
+                background: cs.errorContainer,
+              ),
             ),
-          ),
-          AppSpacing.vGap24,
-          Icon(Icons.logout_rounded, size: 48, color: cs.error),
-          AppSpacing.vGap16,
-          Text(
-            l10n.logout,
-            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          AppSpacing.vGap8,
-          Text(
-            l10n.logoutConfirm,
-            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-            textAlign: TextAlign.center,
-          ),
-          AppSpacing.vGap24,
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(l10n.cancel),
-                ),
-              ),
-              AppSpacing.hGap12,
-              Expanded(
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    context.read<AuthBloc>().add(AuthLoggedOut());
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: cs.error,
-                    foregroundColor: cs.onError,
-                  ),
-                  child: Text(l10n.logout),
-                ),
-              ),
-            ],
-          ),
-          AppSpacing.vGap16,
-        ],
+            AppSpacing.vGap16,
+            Text(
+              l10n.logout,
+              textAlign: TextAlign.center,
+              style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            AppSpacing.vGap8,
+            Text(
+              l10n.logoutConfirm,
+              style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
+            AppSpacing.vGap24,
+            AppButton(
+              key: const Key('logout_confirm'),
+              label: l10n.logout,
+              variant: AppButtonVariant.danger,
+              onPressed: () {
+                Navigator.pop(ctx);
+                context.read<AuthBloc>().add(AuthLoggedOut());
+              },
+            ),
+            AppSpacing.vGap12,
+            AppButton(
+              key: const Key('logout_cancel'),
+              label: l10n.cancel,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => Navigator.pop(ctx),
+            ),
+          ],
+        ),
       ),
     ),
   );

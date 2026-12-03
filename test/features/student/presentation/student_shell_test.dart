@@ -1,5 +1,6 @@
 // test/features/student/presentation/student_shell_test.dart
 import 'package:flutter/material.dart';
+import 'package:study/features/student/presentation/home/home_screen.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
@@ -117,9 +118,9 @@ void main() {
       di.registerFactory<HomeBloc>(() => HomeBloc(_mockStudentRepo));
       // Lịch học có section "Đang học trực tiếp" lấy cubit từ DI
       final liveRepo = _MockLiveRepo();
-      when(() => liveRepo.getLiveSessions(page: any(named: 'page'))).thenAnswer(
-        (_) async => const Result.failure(UnknownFailure()),
-      );
+      when(
+        () => liveRepo.getLiveSessions(page: any(named: 'page')),
+      ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
       di.registerFactory<StudentLiveSessionsCubit>(
         () => StudentLiveSessionsCubit(liveRepo),
       );
@@ -146,20 +147,20 @@ void main() {
     ) async {
       await _pumpShell(tester);
 
-      expect(find.text('ForteX'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.text('Trang chủ'), findsOneWidget);
     });
 
     testWidgets('should switch tab khi tap navigation item', (tester) async {
       await _pumpShell(tester);
 
-      expect(find.text('ForteX'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
 
       await tester.tap(find.text('Học tập'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LearningScreen), findsOneWidget);
-      expect(find.text('ForteX'), findsNothing);
+      expect(find.byType(HomeScreen), findsNothing);
     });
 
     testWidgets('should start on given initialTab', (tester) async {

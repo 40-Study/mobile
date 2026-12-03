@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
-import 'package:study/features/teacher/data/teacher_notification_api.dart';
 
 void main() {
   test('preview reads through the real timetable and course filters', () async {
@@ -32,37 +31,6 @@ void main() {
       await api.get('/courses/mine', query: {'keyword': 'không tìm thấy'}),
     );
     expect(teacherList(empty, keys: ['courses']), isEmpty);
-  });
-
-  test('preview links organization feedback to the correct session', () async {
-    final api = TeacherPreviewApi();
-    final notifications = await TeacherNotificationApi(api).list(1);
-    final feedback = notifications.items.firstWhere(
-      (row) => row.id == 'notif-org-feedback',
-    );
-    final classId = feedback.payload['class_id'];
-    final sessionId = feedback.payload['session_id'];
-    final detail = teacherPayload(await api.get('/classes/$classId'));
-    expect(detail['organization_id'], TeacherPreviewApi.organizationId);
-    final session = teacherPayload(
-      await api.get('/classes/$classId/sessions/$sessionId'),
-    );
-    expect(session['id'], sessionId);
-    expect(session['hour_confirmation_status'], 'needs_info');
-    expect(session['rejection_reason'], isNotEmpty);
-    await expectLater(
-      api.get('/classes/$classId/sessions/session-missing'),
-      throwsFormatException,
-    );
-    final leaves = await teacherAllPages(
-      api,
-      '/me/leave-requests',
-      'leave_requests',
-    );
-    expect(
-      leaves.map((row) => row['status']),
-      unorderedEquals(['pending', 'approved', 'rejected', 'withdrawn']),
-    );
   });
 
   test(

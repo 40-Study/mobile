@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -45,7 +46,13 @@ class _CourseEnrollmentsState extends State<CourseEnrollments> {
                   subtitle: Text(
                     l10n.teacherEnrollmentsSubtitle(
                       '${item['progress_percentage'] ?? 0}',
-                      '${item['enrolled_at'] ?? ''}',
+                      DateTime.tryParse('${item['enrolled_at']}') == null
+                          ? '—'
+                          : DateFormat('dd/MM/yyyy').format(
+                              DateTime.parse(
+                                '${item['enrolled_at']}',
+                              ).toLocal(),
+                            ),
                     ),
                   ),
                   isThreeLine: true,

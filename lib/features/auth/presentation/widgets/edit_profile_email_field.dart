@@ -23,11 +23,11 @@ class EditProfileEmailField extends StatelessWidget {
           decoration: BoxDecoration(
             color: cs.surfaceContainerLowest,
             borderRadius: AppRadius.borderMd,
-            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
+            border: Border.all(color: cs.outlineVariant),
           ),
           child: Row(
             children: [
-              Icon(Icons.email_outlined, color: cs.primary),
+              Icon(Icons.email_outlined, color: cs.onSurfaceVariant),
               AppSpacing.hGap16,
               Expanded(
                 child: Column(
@@ -61,23 +61,23 @@ class EditProfileEmailField extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: AchievementColors.green.withValues(alpha: 0.1),
+                    color: context.tokens.successContainer,
                     borderRadius: AppRadius.borderMd,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle,
-                        size: 14,
-                        color: AchievementColors.green,
+                        size: AppIconSize.xs,
+                        color: context.tokens.onSuccessContainer,
                       ),
                       AppSpacing.hGap4,
                       Flexible(
                         child: Text(
                           l10n.authEditProfileEmailVerified,
                           style: tt.labelSmall?.copyWith(
-                            color: AchievementColors.green,
+                            color: context.tokens.onSuccessContainer,
                             fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
