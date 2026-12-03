@@ -558,6 +558,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const CertificateDetailScreen(certificate: _certificate),
   DailyGoalsScreen(date: DateTime(2026, 9, 27)),
   const SettingsScreen(),
+  const NotificationSettingsScreen(),
   const StudentAssignmentsScreen(),
   const LeaderboardScreen(),
   const CoinsScreen(),
