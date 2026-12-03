@@ -125,6 +125,7 @@ import 'package:study/features/student/data/discussions/discussions_repository.d
 import 'package:study/features/student/data/leaderboard/leaderboard_models.dart';
 import 'package:study/features/student/data/leaderboard/leaderboard_repository.dart';
 import 'package:study/features/student/data/live/student_live_repository.dart';
+import 'package:study/features/student/data/portfolio/portfolio_repository.dart';
 import 'package:study/features/student/data/reports/reports_repository.dart';
 import 'package:study/features/student/data/public_profile/public_profile_repository.dart';
 import 'package:study/features/student/data/wallet/wallet_repository.dart';
@@ -175,9 +176,6 @@ import 'package:study/features/student/presentation/learning/lesson_detail_scree
 import 'package:study/features/student/presentation/learning/quiz_result_screen.dart';
 import 'package:study/features/student/presentation/learning/quiz_screen.dart';
 import 'package:study/features/student/presentation/notification/notification_screen.dart';
-import 'package:study/features/student/presentation/portfolio/mock_portfolio_data.dart';
-import 'package:study/features/student/presentation/portfolio/portfolio_screen.dart';
-import 'package:study/features/student/presentation/portfolio/widgets/portfolio_preview_screen.dart';
 import 'package:study/features/student/presentation/profile/profile_screen.dart';
 import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
@@ -201,6 +199,7 @@ import 'package:study/routes/router.dart';
 import 'package:study/theme/style.dart';
 import 'package:study/theme/util.dart';
 
+import 'student_portfolio_fixtures.dart';
 import 'student_reports_fixtures.dart';
 
 class _AuthRepository extends Mock implements AuthRepository {}
@@ -664,15 +663,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   GroupInviteScreen(deps: _groupsDeps, friends: _friendsRepo, group: _group),
   GroupBannedScreen(deps: _groupsDeps, group: _group),
   const HelpCenterScreen(),
-  const PortfolioScreen(),
-  const PortfolioPreviewScreen(
-    profile: kMockProfile,
-    stats: kMockStats,
-    sections: [],
-    projects: kMockProjects,
-    skills: kMockSkills,
-    experiences: kMockExperiences,
-  ),
+  ...createStudentPortfolioFixtures(),
 ];
 
 late AuthRepository auth;
@@ -798,6 +789,7 @@ Future<void> setUpScreenFixtures({int itemCount = 0}) async {
   );
   final di = GetIt.instance..registerSingleton<StudentRepository>(student);
   di.registerSingleton<ReportsRepository>(FakeReportsRepository());
+  di.registerSingleton<PortfolioRepository>(FakePortfolioRepository());
   // Học phí phụ huynh: repo thật không API → không con, không dữ liệu mẫu
   di.registerLazySingleton<ParentPaymentRepository>(
     () => ParentPaymentRepositoryImpl(enablePreviewFallback: false),

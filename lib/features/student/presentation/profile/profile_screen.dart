@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/config/preview_flags.dart';
 import 'package:study/features/account/presentation/shared_account_content.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/data/models/models.dart';
@@ -44,16 +43,15 @@ class ProfileScreen extends StatelessWidget {
         subtitle: AppLocalizations.of(context)!.studentEvalEntryHint,
         onTap: () => openSessionEvaluations(context),
       ),
-      if (kPreviewDataEnabled)
-        SettingItem(
-          icon: Icons.web_rounded,
-          iconColor: Theme.of(context).colorScheme.primary,
-          title: AppLocalizations.of(context)!.portfolio,
-          subtitle: AppLocalizations.of(context)!.viewPortfolio,
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(builder: (_) => const PortfolioScreen()),
-          ),
+      SettingItem(
+        icon: Icons.web_rounded,
+        iconColor: Theme.of(context).colorScheme.primary,
+        title: AppLocalizations.of(context)!.portfolio,
+        subtitle: AppLocalizations.of(context)!.viewPortfolio,
+        onTap: () => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(builder: (_) => const PortfolioScreen()),
         ),
+      ),
     ],
     roleSections: (context) => [_communitySection(context)],
   );
