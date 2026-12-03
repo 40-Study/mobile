@@ -11,19 +11,22 @@ class ProfileCard extends StatelessWidget {
     super.key,
     required this.user,
     this.activeProfile,
-    required this.onEditProfile,
+    this.onEditProfile,
   });
 
   final UserModel user;
   final ProfileModel? activeProfile;
-  final VoidCallback onEditProfile;
+
+  /// Null = ẩn nút sửa (đã có dòng "Hồ sơ" trong nhóm Tài khoản)
+  final VoidCallback? onEditProfile;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
-    final name = user.fullName ?? 'User';
+    final fullName = user.fullName?.trim() ?? '';
+    final name = fullName.isNotEmpty ? fullName : (user.username ?? user.email);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -67,27 +70,43 @@ class ProfileCard extends StatelessWidget {
                       ),
                       if (activeProfile != null) ...[
                         AppSpacing.vGap4,
-                        _RolePill(
-                          activeProfile!.displayName ?? activeProfile!.roleName,
-                        ),
+                        _RolePill(profileRoleLabel(l10n, activeProfile!)),
                       ],
                     ],
                   ),
                 ),
               ],
             ),
-            AppSpacing.vGap12,
-            AppButton(
-              label: l10n.editProfile,
-              icon: Icons.edit_outlined,
-              variant: AppButtonVariant.secondary,
-              onPressed: onEditProfile,
-            ),
+            if (onEditProfile != null) ...[
+              AppSpacing.vGap12,
+              AppButton(
+                label: l10n.editProfile,
+                icon: Icons.edit_outlined,
+                variant: AppButtonVariant.secondary,
+                onPressed: onEditProfile,
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+/// Nhãn vai trò: display_name của BE, rỗng thì dịch role_name.
+String profileRoleLabel(AppLocalizations l10n, ProfileModel profile) {
+  final display = profile.displayName?.trim() ?? '';
+  if (display.isNotEmpty &&
+      display.toUpperCase() != profile.roleName.toUpperCase()) {
+    return display;
+  }
+  return switch (profile.roleName.toUpperCase()) {
+    'STUDENT' => l10n.roleStudent,
+    'TEACHER' => l10n.roleTeacher,
+    'PARENT' => l10n.roleParent,
+    'ORG_OWNER' || 'ORGANIZATION' => l10n.roleOrganization,
+    _ => profile.roleName,
+  };
 }
 
 class _RolePill extends StatelessWidget {

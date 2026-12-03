@@ -104,7 +104,9 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                               resourceId: courseId!,
                               resumeId:
                                   resumeId ??
-                                  controller.session?['upload_id']?.toString(),
+                                  TeacherVideoUploadController.uploadIdOf(
+                                    controller.session,
+                                  ),
                             );
                             if (mounted) setState(() => revision++);
                           },
@@ -179,7 +181,7 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                   try {
                     final status = teacherMap(
                       await api.get(
-                        '/videos/upload/${controller.result!['upload_id']}/status',
+                        '/videos/upload/${TeacherVideoUploadController.uploadIdOf(controller.result)}/status',
                       ),
                     );
                     if (mounted) {
@@ -217,7 +219,7 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                   onPressed: () async {
                     try {
                       await api.post(
-                        '/videos/upload/${controller.result!['upload_id']}/reprocess',
+                        '/videos/upload/${TeacherVideoUploadController.uploadIdOf(controller.result)}/reprocess',
                       );
                       if (mounted) {
                         setState(
@@ -283,11 +285,7 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                           trailing: SizedBox(
                             width: 104,
                             child: TeacherStatus(
-                              switch (e['status']) {
-                                'ready' => l10n.teacherVideoReady,
-                                'failed' => l10n.teacherVideoFailed,
-                                _ => l10n.teacherVideoProcessing,
-                              },
+                              teacherVideoUploadStatusLabel(e, l10n),
                               tone: e['status'] == 'failed'
                                   ? TeacherTone.danger
                                   : TeacherTone.neutral,
@@ -308,7 +306,10 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
                                     });
                                   } else {
                                     setState(() {
-                                      resumeId = '${e['upload_id']}';
+                                      resumeId =
+                                          TeacherVideoUploadController.uploadIdOf(
+                                            e,
+                                          );
                                       controller.result = null;
                                     });
                                     pick();
@@ -328,3 +329,18 @@ class _TeacherVideoUploadScreenState extends State<TeacherVideoUploadScreen> {
     );
   }
 }
+
+/// Label theo status thật của upload session (không gom hết thành "processing")
+String teacherVideoUploadStatusLabel(
+  Map<String, dynamic> upload,
+  AppLocalizations l10n,
+) => switch (upload['status']) {
+  'initialized' => l10n.teacherVideoStatusInitialized,
+  'uploading' => l10n.teacherVideoStatusUploading(
+    '${((upload['progress'] as num?) ?? 0).round()}',
+  ),
+  'aborted' => l10n.teacherVideoStatusAborted,
+  'ready' => l10n.teacherVideoReady,
+  'failed' => l10n.teacherVideoFailed,
+  _ => l10n.teacherVideoProcessing,
+};

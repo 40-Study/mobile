@@ -31,30 +31,58 @@ import 'package:study/ui/components/components.dart';
   return (l10n.teacherSubmissionTestSkipped, TeacherTone.neutral);
 }
 
-/// Dòng bài nộp: học sinh, giờ nộp · lần n, điểm hoặc trạng thái chữ.
+/// Tên học sinh của bài nộp, fallback tên mặc định (không hiện UUID).
+String teacherSubmissionStudentName(
+  AppLocalizations l10n,
+  TeacherSubmission s, {
+  String? fallback,
+}) {
+  if (s.studentName.isNotEmpty) return s.studentName;
+  if ((fallback ?? '').trim().isNotEmpty) return fallback!;
+  return l10n.teacherStudentFallbackName;
+}
+
+/// Dòng bài nộp: học sinh, giờ nộp · lần n / số lần, điểm hoặc trạng thái.
 class TeacherSubmissionRow extends StatelessWidget {
   const TeacherSubmissionRow({
     super.key,
     required this.submission,
     required this.attempt,
     required this.onTap,
+    this.attemptCount,
+    this.bestScore,
   });
   final TeacherSubmission submission;
   final int attempt;
   final VoidCallback onTap;
+
+  /// Khi gộp theo học sinh: tổng số lần nộp + điểm cao nhất.
+  final int? attemptCount;
+  final num? bestScore;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final s = submission;
     final at = s.createdAt;
+    final name = teacherSubmissionStudentName(l10n, s);
+    final count = attemptCount;
     return AppListRow(
       key: Key('teacher_submission_${s.id}'),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      leading: TeacherClassAvatar(s.studentName),
-      title: s.studentName,
+      leading: TeacherClassAvatar(name),
+      title: name,
       subtitle: [
         if (at != null) DateFormat('dd/MM HH:mm').format(at),
-        if (attempt > 1) l10n.teacherSubmissionAttempt(attempt),
+        if (count != null && count > 1)
+          l10n.teacherSubmissionAttemptCount(count)
+        else if (count == null && attempt > 1)
+          l10n.teacherSubmissionAttempt(attempt),
+        if (count != null &&
+            count > 1 &&
+            bestScore != null &&
+            (s.pending || bestScore != s.score))
+          l10n.teacherSubmissionBestScore('$bestScore'),
+        if (s.language.isNotEmpty) teacherLanguageLabel(s.language),
         if (s.late) l10n.teacherSubmissionLateBy,
       ].join(' · '),
       trailing: s.pending
@@ -76,11 +104,15 @@ class TeacherSubmissionDetail extends StatelessWidget {
     required this.submissionId,
     this.assignmentTitle = '',
     this.attempt,
+    this.studentName,
   });
   final TeacherApi? api;
   final String submissionId;
   final String assignmentTitle;
   final int? attempt;
+
+  /// Tên từ danh sách bài nộp: GET /submissions/:id có thể không kèm user
+  final String? studentName;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -110,12 +142,12 @@ class TeacherSubmissionDetail extends StatelessWidget {
       children: [
         TeacherDetailHeader(
           overline: assignmentTitle,
-          title: s.studentName,
+          title: teacherSubmissionStudentName(l10n, s, fallback: studentName),
           status: Text(
             l10n.teacherSubmissionHeader(
               attempt ?? 1,
               at == null ? '–' : DateFormat('dd/MM HH:mm').format(at),
-              s.language,
+              teacherLanguageLabel(s.language),
             ),
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
@@ -191,69 +223,89 @@ class TeacherSubmissionDetail extends StatelessWidget {
             title: l10n.teacherSubmissionCompile,
             children: [_code(context, s.compileOutput!)],
           ),
-        TeacherSection(
-          title: l10n.teacherTestcase,
-          children: [
-            if (s.tests.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Text(
-                  l10n.teacherSubmissionNoTests,
-                  style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ),
-            for (final t in s.tests)
-              Builder(
-                builder: (context) {
-                  final (label, tone) = teacherTestStatus(
-                    l10n,
-                    '${t['status'] ?? ''}',
-                  );
-                  final ms = (t['execution_time_ms'] as num?)?.toInt();
-                  return AppListRow(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    title: [
-                      l10n.teacherTestcaseTitle(
-                        (t['number'] as num?)?.toInt() ?? 0,
+        // Không có chi tiết từng test → chỉ giữ tóm tắt passed/total ở trên
+        if (s.tests.isNotEmpty)
+          TeacherSection(
+            title: l10n.teacherTestcase,
+            children: [
+              for (final t in s.tests)
+                Builder(
+                  builder: (context) {
+                    final (label, tone) = teacherTestStatus(
+                      l10n,
+                      '${t['status'] ?? ''}',
+                    );
+                    final ms = (t['execution_time_ms'] as num?)?.toInt();
+                    return AppListRow(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
                       ),
-                      if (t['hidden'] == true) l10n.teacherSubmissionHiddenTest,
-                    ].join(' '),
-                    subtitle: [
-                      if (ms != null) '${ms}ms',
-                      if ('${t['error'] ?? ''}'.isNotEmpty) '${t['error']}',
-                    ].join(' · '),
-                    trailing: TeacherStatus(label, tone: tone),
-                  );
-                },
-              ),
-          ],
-        ),
+                      title: [
+                        l10n.teacherTestcaseTitle(
+                          (t['number'] as num?)?.toInt() ?? 0,
+                        ),
+                        if (t['hidden'] == true)
+                          l10n.teacherSubmissionHiddenTest,
+                      ].join(' '),
+                      subtitle: [
+                        if (ms != null) '${ms}ms',
+                        if ('${t['error'] ?? ''}'.isNotEmpty) '${t['error']}',
+                      ].join(' · '),
+                      trailing: TeacherStatus(label, tone: tone),
+                    );
+                  },
+                ),
+            ],
+          ),
         if (s.code.isNotEmpty)
           TeacherSection(
             title: l10n.teacherSubmissionCode,
-            children: [_code(context, s.code)],
+            children: [_code(context, s.code, lineNumbers: true)],
           ),
       ],
     );
   }
 
-  Widget _code(BuildContext context, String text) => Container(
-    margin: const EdgeInsets.only(top: AppSpacing.xs),
-    padding: const EdgeInsets.all(AppSpacing.md),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: AppRadius.borderMd,
-    ),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: SelectableText(
-        text,
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+  Widget _code(BuildContext context, String text, {bool lineNumbers = false}) {
+    final cs = Theme.of(context).colorScheme;
+    // 'monospace' không có trên iOS → fallback font mono của hệ thống
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
+      fontFamily: 'monospace',
+      fontFamilyFallback: const [
+        'Menlo',
+        'Roboto Mono',
+        'Courier New',
+        'Courier',
+      ],
+      height: 1.4,
+    );
+    final lines = '\n'.allMatches(text).length + 1;
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        borderRadius: AppRadius.borderMd,
       ),
-    ),
-  );
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (lineNumbers) ...[
+            Text(
+              [for (var i = 1; i <= lines; i++) '$i'].join('\n'),
+              textAlign: TextAlign.end,
+              style: style?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(width: AppSpacing.md),
+          ],
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SelectableText(text, style: style),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -114,6 +114,9 @@ class _TeacherContestEditorState extends State<TeacherContestEditor> {
         'duration_minutes': int.parse(duration.text),
         'max_participants': int.parse(capacity.text),
         'is_public': isPublic,
+        // Giữ banner cũ: backend update ghi đè cả field rỗng
+        if ('${widget.initial?['banner_url'] ?? ''}'.isNotEmpty)
+          'banner_url': widget.initial!['banner_url'],
         if (widget.initial?['course_id'] != null)
           'course_id': widget.initial!['course_id'],
         if (widget.initial?['certificate_min_percentage'] != null)

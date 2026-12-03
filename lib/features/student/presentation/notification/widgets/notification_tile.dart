@@ -189,13 +189,16 @@ class NotificationTile extends StatelessWidget {
       NotificationType.childAbsent => Icons.person_off_rounded,
       NotificationType.childLate => Icons.schedule_rounded,
       NotificationType.childAchievement => Icons.emoji_events_rounded,
+      NotificationType.liveRoomOpened => Icons.videocam_rounded,
       NotificationType.unknown => Icons.notifications_rounded,
     };
   }
 
   Color _getTypeColor(NotificationType type, ColorScheme cs, AppTokens t) {
     return switch (type) {
-      NotificationType.courseUpdate || NotificationType.newLesson => cs.primary,
+      NotificationType.courseUpdate ||
+      NotificationType.newLesson ||
+      NotificationType.liveRoomOpened => cs.primary,
       NotificationType.quizReminder => cs.tertiary,
       NotificationType.lessonReminder ||
       NotificationType.eventReminder ||

@@ -23,7 +23,8 @@ class TeacherWalletHistory extends StatefulWidget {
 
 class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
   int page = 1, revision = 0;
-  String filter = '';
+  // Mặc định chỉ đơn đã hoàn tất (vào số dư); "Tất cả" gồm cả đơn chờ/huỷ
+  String filter = 'income';
   late bool withdrawals = widget.withdrawals;
 
   // Backend filter nhận income/refund, giá trị khác trả mọi giao dịch
@@ -77,6 +78,21 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
                   page = 1;
                 }),
               ),
+            if (!withdrawals)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.xs,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: Text(
+                  l10n.teacherWalletGrossNote,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             Expanded(
               child: TeacherAsyncView<Map<String, dynamic>>(
                 key: ValueKey('$withdrawals/$page/$filter/$revision'),
@@ -126,9 +142,12 @@ class _TeacherWalletHistoryState extends State<TeacherWalletHistory> {
                                   0,
                                 ),
                                 children: [
-                                  for (final row in rows)
+                                  for (final (i, row) in rows.indexed)
                                     TeacherWalletRow(
-                                      key: Key('teacher_wallet_${row['id']}'),
+                                      // Không có id; 1 đơn nhiều khoá
+                                      key: Key(
+                                        'teacher_wallet_${row['id'] ?? row['order_id']}_$i',
+                                      ),
                                       row: row,
                                       withdrawal: withdrawals,
                                       hidden: hidden,

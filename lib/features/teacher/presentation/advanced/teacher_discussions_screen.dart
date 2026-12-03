@@ -155,35 +155,53 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
               },
             };
           }
-          return api.get(
-            widget.lessonId == null
-                ? '/discussions'
-                : '/lessons/${widget.lessonId}/discussions',
-            // Route theo bài học đọc `limit`, route chung đọc `page_size`
-            query: {
-              'page': page,
-              widget.lessonId == null ? 'page_size' : 'limit': 20,
-            },
-          );
+          final path = widget.lessonId == null
+              ? '/discussions'
+              : '/lessons/${widget.lessonId}/discussions';
+          // Route theo bài học đọc `limit`, route chung đọc `page_size`
+          final sizeKey = widget.lessonId == null ? 'page_size' : 'limit';
+          // BE không lọc "chưa trả lời" → tải hết rồi lọc + phân trang ở client
+          if (unanswered) {
+            return {
+              'data': {
+                'posts': await teacherAllDiscussionPosts(
+                  api,
+                  path,
+                  sizeKey: sizeKey,
+                ),
+              },
+            };
+          }
+          return api.get(path, query: {'page': page, sizeKey: 20});
         },
         builder: (context, raw) {
           final all = teacherList(raw, keys: const ['posts']);
-          final posts = all
+          final filtered = all
               .where(
                 (post) =>
                     !unanswered ||
                     (int.tryParse('${post['reply_count']}') ?? 0) == 0,
               )
               .toList();
-          final total =
-              (teacherMap(raw)['total'] as num?)?.toInt() ?? posts.length;
+          // Đã tải đủ (lọc/khoá học) → cắt trang ở client
+          final local = unanswered || widget.courseId != null;
+          final total = local
+              ? filtered.length
+              : (teacherMap(raw)['total'] as num?)?.toInt() ?? filtered.length;
+          final posts = local
+              ? filtered.skip((page - 1) * 20).take(20).toList()
+              : filtered;
           return ListView(
             padding: const EdgeInsets.only(bottom: 90),
             children: [
               TeacherFilterChips(
                 labels: [l10n.teacherCourseUnanswered, l10n.teacherFilterAll],
                 selected: unanswered ? 0 : 1,
-                onSelected: (i) => setState(() => unanswered = i == 0),
+                onSelected: (i) => setState(() {
+                  unanswered = i == 0;
+                  page = 1;
+                  revision++;
+                }),
               ),
               if (posts.isEmpty)
                 EmptyState(
@@ -232,7 +250,7 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
                   ],
                 ),
               ),
-              if (widget.courseId == null)
+              if (total > 20)
                 Wrap(
                   alignment: WrapAlignment.center,
                   children: [
@@ -240,7 +258,7 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
                       onPressed: page > 1
                           ? () => setState(() {
                               page--;
-                              revision++;
+                              if (!local) revision++;
                             })
                           : null,
                       child: Text(l10n.teacherPrevious),
@@ -250,7 +268,7 @@ class _TeacherDiscussionsScreenState extends State<TeacherDiscussionsScreen> {
                       onPressed: page * 20 < total
                           ? () => setState(() {
                               page++;
-                              revision++;
+                              if (!local) revision++;
                             })
                           : null,
                       child: Text(l10n.teacherNext),

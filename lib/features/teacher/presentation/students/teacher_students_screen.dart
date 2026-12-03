@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_conversation_screen.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -207,11 +209,33 @@ class _TeacherStudentDetailScreenState
     final l10n = AppLocalizations.of(context)!;
     final s = widget.student;
     final phone = s.json['parent_phone']?.toString() ?? '';
+    // Chỉ hiện số liệu màn trước đã có sẵn (không gọi thêm API)
+    final average = num.tryParse('${s.json['grade_average']}');
+    final joined = DateTime.tryParse('${s.json['enrolled_at']}')?.toLocal();
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.teacherStudentsTitle)),
+      appBar: AppBar(title: Text(l10n.teacherStudentDetailTitle)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              0,
+            ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Transform.scale(
+                scale: 1.6,
+                alignment: Alignment.centerLeft,
+                child: TeacherClassAvatar(
+                  s.name.isEmpty ? l10n.teacherStudentFallbackName : s.name,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           TeacherDetailHeader(
             title: s.name,
             status: Row(
@@ -226,6 +250,21 @@ class _TeacherStudentDetailScreenState
               ],
             ),
           ),
+          if (average != null || joined != null)
+            TeacherSection(
+              children: [
+                if (average != null)
+                  TeacherKeyValue(
+                    l10n.teacherStudentGradeAverage,
+                    teacherScore(average),
+                  ),
+                if (joined != null)
+                  TeacherKeyValue(
+                    l10n.teacherStudentJoinedClass,
+                    DateFormat('dd/MM/yyyy').format(joined),
+                  ),
+              ],
+            ),
           if (s.groupNames.isNotEmpty)
             TeacherSection(
               title: l10n.teacherStudentClasses,

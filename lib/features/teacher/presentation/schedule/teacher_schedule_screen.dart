@@ -36,8 +36,7 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _selected = DateTime(now.year, now.month, now.day);
+    _selected = teacherVnToday();
     _future = _load();
   }
 
@@ -122,6 +121,15 @@ class _TeacherScheduleScreenState extends State<TeacherScheduleScreen> {
                   alignment: Alignment.centerLeft,
                   child: SegmentedButton<bool>(
                     showSelectedIcon: false,
+                    // primaryContainer giống chip lọc (M3 mặc định secondary)
+                    style: SegmentedButton.styleFrom(
+                      selectedBackgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.primaryContainer,
+                      selectedForegroundColor: Theme.of(
+                        context,
+                      ).colorScheme.onPrimaryContainer,
+                    ),
                     segments: [
                       ButtonSegment(
                         value: false,
@@ -262,7 +270,7 @@ class _Agenda extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final conflicts = teacherSessionConflicts(sessions);
-    final today = teacherDate(DateTime.now());
+    final today = teacherDate(teacherVnToday());
     final days = <String, List<TeacherOccurrence>>{};
     for (final s in sessions) {
       if (s.date.isBefore(from) || s.date.isAfter(to)) continue;
@@ -347,7 +355,7 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final today = teacherDate(day) == teacherDate(DateTime.now());
+    final today = teacherDate(day) == teacherDate(teacherVnToday());
     final fg = selected ? cs.onPrimary : cs.onSurface;
     return Semantics(
       selected: selected,

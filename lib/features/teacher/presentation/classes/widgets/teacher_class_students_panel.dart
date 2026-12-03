@@ -11,7 +11,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Tab Học sinh: chạm mở Chi tiết học viên, ⋯ xoá khỏi lớp (chỉ khi được quản lý).
+/// Tab Học sinh: chạm mở Chi tiết học sinh, ⋯ xoá khỏi lớp (chỉ khi được quản lý).
 class TeacherClassStudentsPanel extends StatefulWidget {
   const TeacherClassStudentsPanel({
     super.key,
@@ -155,6 +155,7 @@ class _TeacherClassStudentsPanelState extends State<TeacherClassStudentsPanel>
                               'avatar': s['avatar_url'],
                               'class_name': widget.detail.name,
                               'status': s['status'],
+                              'enrolled_at': s['enrolled_at'],
                             },
                           ]),
                         ),

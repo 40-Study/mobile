@@ -57,6 +57,9 @@ enum NotificationType {
   childLate,
   @JsonValue('child_achievement')
   childAchievement,
+  // Phòng live của buổi học đã tự mở (ref livestream = id phiên live)
+  @JsonValue('live_room_opened')
+  liveRoomOpened,
   unknown, // Fallback cho type mới từ backend
 }
 

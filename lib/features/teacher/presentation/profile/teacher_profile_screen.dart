@@ -47,6 +47,12 @@ class _TeachingSection extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     void open(Widget Function(TeacherApi) screen) =>
         teacherPush<void>(context, screen(_api));
+    // Icon đầu dòng giống các nhóm Tài khoản / Chung
+    Widget icon(IconData data) => AppIconBadge(
+      data,
+      color: cs.primary,
+      background: cs.primary.withValues(alpha: 0.12),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: SettingsGroup(
@@ -54,17 +60,20 @@ class _TeachingSection extends StatelessWidget {
         children: [
           AppListRow(
             key: const Key('teacher_account_professional'),
+            leading: icon(Icons.workspace_premium_outlined),
             title: l10n.teacherAccountProfessional,
             onTap: () => open((a) => TeacherProfessionalScreen(api: a)),
           ),
           AppListRow(
             key: const Key('teacher_account_public_profile'),
+            leading: icon(Icons.public_rounded),
             title: l10n.teacherAccountPublicProfile,
             subtitle: l10n.teacherAccountPublicProfileSub,
             onTap: () => open((a) => TeacherPublicProfileScreen(api: a)),
           ),
           AppListRow(
             key: const Key('teacher_account_earnings'),
+            leading: icon(Icons.account_balance_wallet_outlined),
             title: l10n.teacherAccountEarnings,
             showChevron: true,
             // Số dư không tải ở tab này: luôn hiện dạng che
@@ -78,11 +87,13 @@ class _TeachingSection extends StatelessWidget {
           ),
           AppListRow(
             key: const Key('teacher_account_leave'),
+            leading: icon(Icons.event_busy_outlined),
             title: l10n.teacherLeaveTitle,
             onTap: () => open((a) => TeacherLeaveRequestsScreen(api: a)),
           ),
           AppListRow(
             key: const Key('teacher_account_reminders'),
+            leading: icon(Icons.notifications_active_outlined),
             title: l10n.teacherRemindersTitle,
             onTap: () => open((a) => TeacherRemindersScreen(api: a)),
           ),

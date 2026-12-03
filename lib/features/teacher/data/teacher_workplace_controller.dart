@@ -50,12 +50,13 @@ class TeacherWorkplaceController extends ChangeNotifier {
       }
       if (_disposed) return;
       activeOrg = saved;
+      final fallbackName = teacherL10n().roleOrganization;
       organizations = memberships
           .where((e) => e['status'] == 'active')
           .map(
             (e) => OrganizationModel(
               id: '${e['id'] ?? e['organization_id']}',
-              name: '${e['name'] ?? e['organization_name'] ?? 'Tổ chức'}',
+              name: '${e['name'] ?? e['organization_name'] ?? fallbackName}',
             ),
           )
           .toList();

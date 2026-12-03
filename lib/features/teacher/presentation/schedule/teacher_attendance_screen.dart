@@ -63,6 +63,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   bool _touched = false;
   _Sync _sync = _Sync.idle;
   DateTime? _startsAt;
+  // "HH:mm" theo giờ VN để hiện banner (không đổi theo múi giờ máy)
+  String _startLabel = '';
   bool _notStarted = false;
   Object? _error;
   String _search = '';
@@ -86,8 +88,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     final detail = TeacherClassData(
       teacherPayload(await widget.api.get('/classes/${widget.classId}')),
     );
-    if (!detail.canManage) {
-      throw StateError('Lớp chỉ đọc hoặc bạn không có quyền điểm danh.');
+    final session = await _loadSession();
+    // Quyền theo buổi (GV chính, dạy thay, quản lý), không theo can_manage
+    if (!teacherCanMarkAttendance(session ?? const {}, detail)) {
+      throw const TeacherAttendanceForbidden();
     }
     final students = await teacherAllPages(
       widget.api,
@@ -95,7 +99,6 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       'students',
     );
     final saved = await teacherSessionAttendances(widget.api, widget.sessionId);
-    await _loadSessionStart();
     final excused = await _loadExcused();
     // Nháp lưu tạm từ lần mất mạng trước → khôi phục rồi gửi lại
     final local = await widget.draftStore.read(widget.sessionId);
@@ -127,7 +130,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     return students;
   }
 
-  Future<void> _loadSessionStart() async {
+  // Chi tiết buổi: giờ bắt đầu (giờ VN) + viewer; lỗi → null, không chặn
+  Future<Map<String, dynamic>?> _loadSession() async {
     try {
       final s = teacherPayload(
         await widget.api.get(
@@ -137,9 +141,12 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       final date = DateTime.tryParse('${s['date']}');
       final start = teacherTime(s['start_time']);
       _startsAt = date == null || start.isEmpty ? null : teacherAt(date, start);
+      _startLabel = start;
       _notStarted = _startsAt != null && DateTime.now().isBefore(_startsAt!);
+      return s;
     } catch (_) {
       _startsAt = null;
+      return null;
     }
   }
 
@@ -613,7 +620,9 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
             builder: (context) {
               if (snapshot.hasError) {
                 return TeacherErrorView(
-                  error: snapshot.error!,
+                  error: snapshot.error is TeacherAttendanceForbidden
+                      ? FormatException(l10n.teacherAttNoPermission)
+                      : snapshot.error!,
                   onRetry: () => setState(() {
                     _future = _load();
                   }),
@@ -783,15 +792,10 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   Widget? _banner(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (_notStarted) {
-      final t = _startsAt;
       return TeacherNote(
         icon: Icons.schedule_rounded,
         tone: TeacherTone.warning,
-        text: l10n.teacherAttNotStarted(
-          t == null
-              ? ''
-              : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
-        ),
+        text: l10n.teacherAttNotStarted(_startLabel),
       );
     }
     return switch (_sync) {

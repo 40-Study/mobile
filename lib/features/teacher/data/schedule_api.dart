@@ -21,7 +21,6 @@ Future<(List<TeacherClassData>, List<TeacherOccurrence>)> teacherScheduleLoad(
   DateTime to, {
   bool anyScope = false,
 }) async {
-  final classes = await teacherAssignedClasses(api);
   final raw = teacherPayload(
     await api.get(
       '/me/timetable',
@@ -31,14 +30,12 @@ Future<(List<TeacherClassData>, List<TeacherOccurrence>)> teacherScheduleLoad(
       },
     ),
   );
-  final ids = {for (final c in classes) c.id};
+  // Lớp dạy thay không có trong /classes/me → dựng từ dòng lịch
+  final classes = teacherTimetableClasses(
+    await teacherAssignedClasses(api),
+    raw,
+  );
   final entries = teacherList(raw, keys: const ['entries']).map(teacherMap);
-  // Chặn khi BE trả lớp ngoài danh sách → tránh hiện sai phạm vi
-  if (entries.any((row) => !ids.contains(row['class_id']))) {
-    throw StateError(
-      'Chưa xác định được phạm vi của lịch dạy. Vui lòng tải lại.',
-    );
-  }
   final scoped = anyScope
       ? classes
       : classes.where((c) => c.inScope(organizationId)).toList();
@@ -72,7 +69,7 @@ Future<List<TeacherOccurrence>> teacherUpcomingSessions(
   DateTime? now,
 }) async {
   final clock = now ?? DateTime.now();
-  final from = DateTime(clock.year, clock.month, clock.day);
+  final from = teacherVnToday(clock);
   final (_, rows) = await teacherScheduleLoad(
     api,
     null,
@@ -95,16 +92,16 @@ DateTime teacherOccurrenceStart(TeacherOccurrence s) =>
 
 DateTime teacherOccurrenceEnd(TeacherOccurrence s) => teacherAt(s.date, s.end);
 
-/// Ghép ngày + "HH:mm" thành DateTime local.
+/// Ghép ngày + "HH:mm" (giờ VN) thành mốc tuyệt đối, so với DateTime.now().
 DateTime teacherAt(DateTime date, String time) {
   final parts = time.split(':');
-  return DateTime(
+  return DateTime.utc(
     date.year,
     date.month,
     date.day,
     int.tryParse(parts.first) ?? 0,
     parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0,
-  );
+  ).subtract(teacherVnOffset);
 }
 
 /// Bản ghi điểm danh hiện có của buổi: student_id → (id bản ghi, status, note).
@@ -154,6 +151,21 @@ Future<void> teacherSaveAttendances(
   }
 }
 
+/// Tạo buổi thật cho một ngày của lịch lặp (giờ theo lịch); trả id buổi.
+/// BE idempotent: ngày đó đã có buổi thì trả lại buổi cũ.
+Future<String?> teacherCreateSessionFromSchedule(
+  TeacherApi api, {
+  required String classId,
+  required String scheduleId,
+  required DateTime date,
+}) async {
+  final response = await api.post(
+    '/classes/$classId/sessions/from-schedule',
+    data: {'schedule_id': scheduleId, 'date': teacherDate(date)},
+  );
+  return teacherPayload(response)['id']?.toString();
+}
+
 /// HS có đơn xin vắng đã duyệt cho buổi này → mặc định "Có phép".
 Future<Set<String>> teacherExcusedStudentIds(
   TeacherApi api, {
@@ -182,11 +194,12 @@ Future<List<TeacherAbsenceRequest>> teacherSessionAbsences(
   classId: classId,
 )).where((r) => r.sessionId == sessionId).toList();
 
-/// Giáo viên của lớp (ứng viên dạy thay): (teacher_id, tên).
+/// GV của lớp (ứng viên dạy thay): (teacher_id, tên); bỏ [excludeId].
 Future<List<(String, String)>> teacherClassTeachers(
   TeacherApi api,
-  String classId,
-) async {
+  String classId, {
+  String? excludeId,
+}) async {
   final rows = await teacherAllPages(
     api,
     '/classes/$classId/teachers',
@@ -194,7 +207,8 @@ Future<List<(String, String)>> teacherClassTeachers(
   );
   return [
     for (final r in rows)
-      if (r['teacher_id'] != null)
+      if (r['teacher_id'] != null &&
+          (excludeId == null || '${r['teacher_id']}' != excludeId))
         (
           '${r['teacher_id']}',
           '${teacherMap(r['teacher'])['full_name'] ?? teacherMap(r['teacher'])['user_name'] ?? r['teacher_id']}',
@@ -228,6 +242,41 @@ Future<String?> teacherCreateLive(
   return teacherPayload(response)['id']?.toString();
 }
 
+/// Id user đang đăng nhập (rỗng nếu chưa rõ / chưa đăng ký DI).
+Future<String> teacherCurrentUserId() async {
+  try {
+    if (!diContainer.isRegistered<AuthStorage>()) return '';
+    final user = await diContainer<AuthStorage>().getUser().timeout(
+      const Duration(seconds: 2),
+    );
+    return user?.id ?? '';
+  } catch (_) {
+    return '';
+  }
+}
+
+/// Quyền ghi điểm danh: ưu tiên viewer.can_mark_attendance của BE,
+/// rồi teacher_role của dòng lịch, cuối cùng fallback can_manage của lớp.
+bool teacherCanMarkAttendance(
+  Map<String, dynamic> session,
+  TeacherClassData detail,
+) {
+  final viewer = session['viewer'];
+  if (viewer is Map && viewer['can_mark_attendance'] is bool) {
+    return viewer['can_mark_attendance'] as bool;
+  }
+  return switch (session['teacher_role']) {
+    'primary' || 'substitute' => !detail.archived,
+    'assistant' => false,
+    _ => detail.canManage,
+  };
+}
+
+/// Không có quyền ghi điểm danh buổi này (UI map sang text l10n).
+class TeacherAttendanceForbidden implements Exception {
+  const TeacherAttendanceForbidden();
+}
+
 /// Lỗi do mất mạng (không có phản hồi từ server).
 bool teacherIsNetworkError(Object error) {
   if (error is SocketException) return true;
@@ -249,10 +298,13 @@ String _errorText(Object error) {
 }
 
 /// BE báo đã có bản ghi điểm danh (người khác vừa lưu).
-bool teacherIsAttendanceConflict(Object error) =>
-    error is DioException &&
-    (error.response?.statusCode == 409 ||
-        _errorText(error).contains('already recorded'));
+bool teacherIsAttendanceConflict(Object error) {
+  if (error is! DioException) return false;
+  // CLASS_ARCHIVED cũng là 409 nhưng không phải conflict ghi đè
+  if (teacherErrorCode(error) == 'CLASS_ARCHIVED') return false;
+  return error.response?.statusCode == 409 ||
+      _errorText(error).contains('already recorded');
+}
 
 /// BE từ chối vì buổi chưa tới giờ (ErrSessionNotStarted, 422).
 bool teacherIsSessionNotStarted(Object error) =>
@@ -277,15 +329,7 @@ class TeacherAttendanceDraftStore {
   static const _timeout = Duration(seconds: 2);
 
   // Gắn nháp theo user → máy dùng chung không thấy nháp người khác
-  Future<String> _owner() async {
-    try {
-      if (!diContainer.isRegistered<AuthStorage>()) return '';
-      final user = await diContainer<AuthStorage>().getUser().timeout(_timeout);
-      return user?.id ?? '';
-    } catch (_) {
-      return '';
-    }
-  }
+  Future<String> _owner() => teacherCurrentUserId();
 
   String _key(String owner, String sessionId) =>
       'teacher_attendance_draft_v2_${owner}_$sessionId';

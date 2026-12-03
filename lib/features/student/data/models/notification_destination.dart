@@ -115,6 +115,49 @@ final class NotificationTeacherCourseDestination
   int get hashCode => Object.hash('teacher_course', courseId);
 }
 
+/// Học sinh: vào phòng live [sessionId] (live_room_opened, buổi đang live).
+final class NotificationStudentLiveDestination extends NotificationDestination {
+  const NotificationStudentLiveDestination(this.sessionId);
+
+  final String sessionId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationStudentLiveDestination &&
+      other.sessionId == sessionId;
+
+  @override
+  int get hashCode => Object.hash('student_live', sessionId);
+}
+
+/// Giáo viên: chi tiết buổi live [sessionId] (vào phòng / bắt đầu).
+final class NotificationTeacherLiveDestination extends NotificationDestination {
+  const NotificationTeacherLiveDestination(this.sessionId);
+
+  final String sessionId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherLiveDestination &&
+      other.sessionId == sessionId;
+
+  @override
+  int get hashCode => Object.hash('teacher_live', sessionId);
+}
+
+/// Giáo viên: lịch dạy (lesson_reminder, ref teacher_schedule).
+final class NotificationTeacherScheduleDestination
+    extends NotificationDestination {
+  const NotificationTeacherScheduleDestination();
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherScheduleDestination;
+
+  @override
+  int get hashCode => 3;
+}
+
 final _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
@@ -148,8 +191,10 @@ NotificationDestination? resolveNotificationDestination(
   final refType = n.referenceType;
   final refId = n.referenceId;
 
+  // BE chỉ gắn ref livestream khi phòng đã mở → vào thẳng phòng live
+  if (_isLiveRef(n)) return NotificationStudentLiveDestination(refId!);
+
   if (n.type == NotificationType.lessonReminder) {
-    // Mobile chưa có phòng livestream học viên → mở lịch học chứa buổi đó
     if (refType == 'student_schedule' || refType == 'livestream') {
       return const NotificationScheduleDestination();
     }
@@ -214,9 +259,21 @@ String? _childIdOf(NotificationModel n) {
 
 bool _isUuid(String? id) => id != null && _uuidPattern.hasMatch(id);
 
-// Giáo viên: BE chỉ gửi đơn xin vắng mới (ref absence_request) và kết quả
-// duyệt khoá (course_update + ref course_review = id khoá)
+// live_room_opened / lesson_reminder trỏ tới phiên live (ref livestream)
+bool _isLiveRef(NotificationModel n) =>
+    (n.type == NotificationType.liveRoomOpened ||
+        n.type == NotificationType.lessonReminder) &&
+    n.referenceType == 'livestream' &&
+    _isUuid(n.referenceId);
+
+// Giáo viên: đơn xin vắng mới (ref absence_request), kết quả duyệt khoá
+// (course_update + ref course_review = id khoá), phòng live đã mở / nhắc lịch
 NotificationDestination? _teacherDestination(NotificationModel n) {
+  if (_isLiveRef(n)) return NotificationTeacherLiveDestination(n.referenceId!);
+  if (n.type == NotificationType.lessonReminder &&
+      n.referenceType == 'teacher_schedule') {
+    return const NotificationTeacherScheduleDestination();
+  }
   if (n.type == NotificationType.absenceRequestCreated ||
       (n.type == NotificationType.unknown &&
           n.referenceType == 'absence_request')) {

@@ -7060,7 +7060,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherWalletStatusRejected => 'Bị từ chối';
 
   @override
-  String get teacherWalletStatusCancelled => 'Đã hủy';
+  String get teacherWalletStatusCancelled => 'Đã huỷ';
 
   @override
   String get teacherWalletTransactionsTitle => 'Giao dịch cá nhân';
@@ -7139,12 +7139,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String teacherWalletCancelConfirm(String amount) {
-    return 'Hủy yêu cầu rút $amount ₫?';
+    return 'Huỷ yêu cầu rút $amount?';
   }
 
   @override
   String teacherWalletCancelFailed(String error) {
-    return 'Không hủy được: $error';
+    return 'Không huỷ được: $error';
   }
 
   @override
@@ -7176,7 +7176,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherStudentFallbackName => 'Học viên';
+  String get teacherStudentFallbackName => 'Học sinh';
 
   @override
   String get teacherTeacherFallbackName => 'Giáo viên';
@@ -7436,7 +7436,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherClassDeleteScheduleMessage =>
-      'Các buổi đã tạo được quản lý riêng. Kiểm tra và hủy từng buổi nếu cần.';
+      'Các buổi đã tạo được quản lý riêng. Kiểm tra và huỷ từng buổi nếu cần.';
 
   @override
   String get teacherClassDeleteSchedule => 'Xóa lịch';
@@ -9528,7 +9528,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherSessionCancelTitle => 'Hủy buổi học?';
 
   @override
-  String get teacherSessionCancelReason => 'Lý do hủy';
+  String get teacherSessionCancelReason => 'Lý do huỷ';
 
   @override
   String get teacherSessionCancel => 'Hủy buổi học';
@@ -9660,7 +9660,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAttendanceNoStudents => 'Lớp chưa có học viên.';
 
   @override
-  String get teacherStudentFallback => 'Học viên';
+  String get teacherStudentFallback => 'Học sinh';
 
   @override
   String get teacherAttendanceAddNote => 'Thêm ghi chú';
@@ -12037,16 +12037,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get teacherStudentsTitle => 'Học viên';
+  String get teacherStudentsTitle => 'Học sinh';
 
   @override
-  String get teacherStudentsEmpty => 'Chưa có học viên';
+  String get teacherStudentsEmpty => 'Chưa có học sinh';
 
   @override
-  String get teacherStudentsSearch => 'Tìm học viên';
+  String get teacherStudentsSearch => 'Tìm học sinh';
 
   @override
-  String get teacherStudentsNoMatch => 'Không tìm thấy học viên';
+  String get teacherStudentsNoMatch => 'Không tìm thấy học sinh';
 
   @override
   String get teacherFilterAll => 'Tất cả';
@@ -12064,7 +12064,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherStudentParent => 'Phụ huynh liên hệ';
 
   @override
-  String get teacherStudentMessage => 'Nhắn học viên';
+  String get teacherStudentMessage => 'Nhắn học sinh';
 
   @override
   String get teacherAssignmentsTitle => 'Bài tập';
@@ -13048,7 +13048,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherAccountPublicProfile => 'Hồ sơ công khai';
 
   @override
-  String get teacherAccountPublicProfileSub => 'Học viên thấy gì';
+  String get teacherAccountPublicProfileSub => 'Học sinh thấy gì';
 
   @override
   String get teacherAccountEarnings => 'Thu nhập';
@@ -13457,4 +13457,131 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherCourseSettings => 'Cài đặt';
+
+  @override
+  String get teacherAttNoPermission =>
+      'Bạn chỉ có quyền xem điểm danh của buổi này.';
+
+  @override
+  String teacherLeaveReviewNote(String note) {
+    return 'Phản hồi: $note';
+  }
+
+  @override
+  String get teacherReminderPickBefore => 'Nhắc trước';
+
+  @override
+  String get teacherErrorPlatformFeeExpired =>
+      'Phí sàn đã hết hạn nên tài khoản tạm khoá. Vui lòng gia hạn phí sàn trên web để tiếp tục.';
+
+  @override
+  String get teacherErrorClassArchived =>
+      'Lớp đã lưu trữ, chỉ được xem. Hãy mở lại lớp để thay đổi.';
+
+  @override
+  String get teacherErrorLiveStateConflict =>
+      'Buổi live đã bắt đầu hoặc đã kết thúc. Tải lại để xem trạng thái mới.';
+
+  @override
+  String get teacherErrorValidation =>
+      'Thông tin chưa hợp lệ. Vui lòng kiểm tra rồi thử lại.';
+
+  @override
+  String teacherErrorValidationField(String field) {
+    return 'Trường \"$field\" chưa hợp lệ. Vui lòng kiểm tra rồi thử lại.';
+  }
+
+  @override
+  String get teacherWalletOrderNotCompleted => 'Chưa hoàn tất';
+
+  @override
+  String get teacherWalletGrossPrice => 'Giá bán (chưa trừ phí sàn)';
+
+  @override
+  String get teacherWalletGrossNote =>
+      'Số tiền là giá bán, chưa trừ phí sàn; số dư đã trừ phí.';
+
+  @override
+  String get teacherWalletCancelShort => 'Huỷ';
+
+  @override
+  String get teacherCourseFieldDeliveryMode => 'Hình thức học';
+
+  @override
+  String get teacherCourseDeliveryModeHint =>
+      'Chỉ khoá học theo lớp mới tạo được lớp. Khoá tự học: học sinh mua là học ngay.';
+
+  @override
+  String get teacherVideoStatusInitialized => 'Chưa tải';
+
+  @override
+  String teacherVideoStatusUploading(String percent) {
+    return 'Tải dở $percent%';
+  }
+
+  @override
+  String teacherExerciseTimeLimitRange(int min, int max) {
+    return 'Nhập số nguyên từ $min đến $max giây';
+  }
+
+  @override
+  String teacherExerciseMemoryLimitRange(int min, int max) {
+    return 'Nhập số nguyên từ $min đến $max MB';
+  }
+
+  @override
+  String get teacherFinalExplain =>
+      'Tính tổng kết: lấy trung bình có trọng số (thang 10) các điểm đã nhập của từng học sinh, rồi xếp hạng và xếp loại. Học sinh chưa có điểm nào chưa được tính. Chốt kết quả sẽ tính lại trước khi chốt.';
+
+  @override
+  String get teacherFinalNeedColumns =>
+      'Sổ điểm chưa có cột điểm nào. Hãy thêm cột và nhập điểm trước khi tính tổng kết.';
+
+  @override
+  String get teacherGradeFinalizeNeedColumns => 'Cần ít nhất một cột điểm';
+
+  @override
+  String get teacherGradeGradedStudents => 'HS có điểm';
+
+  @override
+  String get teacherGradePartialSave =>
+      'Đã lưu điểm mới nhưng một số điểm sửa chưa lưu được. Đã tải lại sổ điểm, bản nháp còn lại được giữ — hãy lưu lại.';
+
+  @override
+  String teacherSubmissionAttemptCount(int count) {
+    return '$count lần nộp';
+  }
+
+  @override
+  String teacherSubmissionBestScore(String score) {
+    return 'cao nhất $score';
+  }
+
+  @override
+  String get teacherAssignmentNotSubmitted => 'chưa nộp';
+
+  @override
+  String get teacherAssignmentNotSubmittedLabel => 'Chưa nộp';
+
+  @override
+  String teacherSubmissionPerStudent(int count) {
+    return 'Mỗi dòng là một học sinh, hiện lần nộp mới nhất. $count học sinh đã nộp.';
+  }
+
+  @override
+  String teacherSubmissionPerStudentOf(int submitted, int total) {
+    return 'Mỗi dòng là một học sinh, hiện lần nộp mới nhất. $submitted/$total học sinh đã nộp.';
+  }
+
+  @override
+  String get teacherVideoStatusAborted => 'Đã huỷ';
+
+  @override
+  String get teacherStudentDetailTitle => 'Học sinh';
+
+  @override
+  String get teacherStudentGradeAverage => 'Điểm TB trong sổ điểm';
+
+  @override
+  String get teacherStudentJoinedClass => 'Vào lớp';
 }

@@ -7719,7 +7719,7 @@
       }
     }
   },
-  "teacherWalletCancelConfirm": "Cancel the {amount} ₫ withdrawal request?",
+  "teacherWalletCancelConfirm": "Cancel the {amount} withdrawal request?",
   "@teacherWalletCancelConfirm": {
     "description": "teacherWalletCancelConfirm",
     "placeholders": {
@@ -14973,5 +14973,105 @@
   "teacherCourseQuizPass": "Passing score",
   "teacherCourseQuizAttempts": "Attempts",
   "teacherCourseExerciseStatement": "Statement",
-  "teacherCourseSettings": "Settings"
+  "teacherCourseSettings": "Settings",
+  "teacherAttNoPermission": "You can only view attendance for this session.",
+  "@teacherAttNoPermission": {
+    "description": "teacherAttNoPermission"
+  },
+  "teacherLeaveReviewNote": "Reviewer note: {note}",
+  "@teacherLeaveReviewNote": {
+    "description": "teacherLeaveReviewNote",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherReminderPickBefore": "Remind before",
+  "@teacherReminderPickBefore": {
+    "description": "teacherReminderPickBefore"
+  },
+  "teacherErrorPlatformFeeExpired": "Your platform fee has expired, so the account is temporarily locked. Please renew the platform fee on the web to continue.",
+  "@teacherErrorPlatformFeeExpired": {
+    "description": "teacherErrorPlatformFeeExpired"
+  },
+  "teacherErrorClassArchived": "This class is archived and read-only. Reopen the class to make changes.",
+  "@teacherErrorClassArchived": {
+    "description": "teacherErrorClassArchived"
+  },
+  "teacherErrorLiveStateConflict": "The live session has already started or ended. Reload to see its latest status.",
+  "@teacherErrorLiveStateConflict": {
+    "description": "teacherErrorLiveStateConflict"
+  },
+  "teacherErrorValidation": "Some information is invalid. Please check and try again.",
+  "@teacherErrorValidation": {
+    "description": "teacherErrorValidation"
+  },
+  "teacherErrorValidationField": "The field \"{field}\" is invalid. Please check and try again.",
+  "@teacherErrorValidationField": {
+    "description": "teacherErrorValidationField",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherWalletOrderNotCompleted": "Not completed",
+  "@teacherWalletOrderNotCompleted": {
+    "description": "teacherWalletOrderNotCompleted"
+  },
+  "teacherWalletGrossPrice": "Sale price (before platform fee)",
+  "@teacherWalletGrossPrice": {
+    "description": "teacherWalletGrossPrice"
+  },
+  "teacherWalletGrossNote": "Amounts are sale prices before the platform fee; your balance is net of the fee.",
+  "@teacherWalletGrossNote": {
+    "description": "teacherWalletGrossNote"
+  },
+  "teacherWalletCancelShort": "Cancel",
+  "@teacherWalletCancelShort": {
+    "description": "teacherWalletCancelShort"
+  },
+  "teacherCourseFieldDeliveryMode": "Delivery mode",
+  "@teacherCourseFieldDeliveryMode": {"description": "Course delivery_mode field label"},
+  "teacherCourseDeliveryModeHint": "Only class-based courses can have classes. Self-paced: students start right after buying.",
+  "@teacherCourseDeliveryModeHint": {"description": "Helper under delivery mode field"},
+  "teacherVideoStatusInitialized": "Not started",
+  "@teacherVideoStatusInitialized": {"description": "Incomplete upload status initialized"},
+  "teacherVideoStatusUploading": "Paused at {percent}%",
+  "@teacherVideoStatusUploading": {"description": "Incomplete upload status uploading", "placeholders": {"percent": {"type": "String"}}},
+  "teacherExerciseTimeLimitRange": "Enter a whole number from {min} to {max} seconds",
+  "@teacherExerciseTimeLimitRange": {"description": "Exercise time limit range", "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "teacherExerciseMemoryLimitRange": "Enter a whole number from {min} to {max} MB",
+  "@teacherExerciseMemoryLimitRange": {"description": "Exercise memory limit range", "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "teacherFinalExplain": "Calculate: takes each student's weighted average (10-point scale) of entered scores, then ranks and assigns letter grades. Students without any score are not included. Finalizing recalculates first.",
+  "@teacherFinalExplain": {"description": "Explanation on class final grades screen"},
+  "teacherFinalNeedColumns": "The gradebook has no columns yet. Add columns and enter scores before calculating.",
+  "@teacherFinalNeedColumns": {"description": "Final grades disabled because no grade columns"},
+  "teacherGradeFinalizeNeedColumns": "Needs at least one grade column",
+  "@teacherGradeFinalizeNeedColumns": {"description": "Subtitle of disabled finalize menu item"},
+  "teacherGradeGradedStudents": "graded students",
+  "@teacherGradeGradedStudents": {"description": "Gradebook stat: students with at least one score, shown as N/M"},
+  "teacherGradePartialSave": "New scores were saved but some edits failed. The gradebook was reloaded and remaining drafts kept; save again.",
+  "@teacherGradePartialSave": {"description": "Grade entry: bulk insert ok, later update failed"},
+  "teacherSubmissionAttemptCount": "{count} attempts",
+  "@teacherSubmissionAttemptCount": {"description": "Number of attempts by one student", "placeholders": {"count": {"type": "int"}}},
+  "teacherSubmissionBestScore": "best {score}",
+  "@teacherSubmissionBestScore": {"description": "Best score across attempts", "placeholders": {"score": {"type": "String"}}},
+  "teacherAssignmentNotSubmitted": "not submitted",
+  "@teacherAssignmentNotSubmitted": {"description": "Assignment stat label: students without submission"},
+  "teacherAssignmentNotSubmittedLabel": "Not submitted",
+  "@teacherAssignmentNotSubmittedLabel": {"description": "Status/filter for students without submission"},
+  "teacherSubmissionPerStudent": "One row per student, showing the latest attempt. {count} students submitted.",
+  "@teacherSubmissionPerStudent": {"description": "Submissions list hint without roster", "placeholders": {"count": {"type": "int"}}},
+  "teacherSubmissionPerStudentOf": "One row per student, showing the latest attempt. {submitted}/{total} students submitted.",
+  "@teacherSubmissionPerStudentOf": {"description": "Submissions list hint with class roster", "placeholders": {"submitted": {"type": "int"}, "total": {"type": "int"}}},
+  "teacherVideoStatusAborted": "Cancelled",
+  "@teacherVideoStatusAborted": {"description": "Upload status aborted"},
+  "teacherStudentDetailTitle": "Student",
+  "@teacherStudentDetailTitle": {"description": "Student detail screen title"},
+  "teacherStudentGradeAverage": "Gradebook average",
+  "@teacherStudentGradeAverage": {"description": "Student detail: weighted average from the class gradebook"},
+  "teacherStudentJoinedClass": "Joined class",
+  "@teacherStudentJoinedClass": {"description": "Student detail: date joined the class"}
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
+import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/teacher/data/teacher_preview_api.dart';
 import 'package:study/features/teacher/data/teacher_preview_workplace.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,12 @@ import 'package:study/features/teacher/presentation/students/teacher_students_sc
 import 'package:study/features/teacher/presentation/widgets/teacher_drawer.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_top_bar.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
+
+// Lời chào dùng full_name; trống thì fallback username
+String? _displayName(String? fullName, String? username) {
+  final name = fullName?.trim() ?? '';
+  return name.isNotEmpty ? name : username;
+}
 
 class TeacherShell extends StatefulWidget {
   const TeacherShell({super.key, this.api, this.workplace, this.onAdvanced});
@@ -88,6 +95,28 @@ class _TeacherShellState extends State<TeacherShell> {
   void initState() {
     super.initState();
     _initialize();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFullName());
+  }
+
+  // Login response của BE thiếu full_name → lấy /auth/me để hiện đúng tên
+  Future<void> _refreshFullName() async {
+    if (!mounted) return;
+    final auth = context.read<AuthBloc?>();
+    final repo = context.read<AuthRepository?>();
+    final state = auth?.state;
+    if (repo == null ||
+        state is! AuthAuthenticated ||
+        (state.user.fullName ?? '').trim().isNotEmpty) {
+      return;
+    }
+    try {
+      final user = await repo.getMe();
+      if (mounted && (user.fullName ?? '').trim().isNotEmpty) {
+        auth!.add(AuthUserUpdated(user));
+      }
+    } catch (_) {
+      // Giữ username làm fallback nếu /auth/me lỗi
+    }
   }
 
   Future<void> _initialize() async {
@@ -274,7 +303,7 @@ class _TeacherShellState extends State<TeacherShell> {
                 organizationId: organizationId,
                 workplaceLabel: label,
                 greetingName: auth is AuthAuthenticated
-                    ? auth.user.fullName ?? auth.user.username
+                    ? _displayName(auth.user.fullName, auth.user.username)
                     : null,
                 onSchedule: () => _tab(1),
                 onClasses: () => _tab(2),
@@ -404,7 +433,10 @@ class _TeacherShellState extends State<TeacherShell> {
       final wide = MediaQuery.sizeOf(context).width >= 840;
       final greetingName = context.select<AuthBloc, String?>(
         (bloc) => switch (bloc.state) {
-          AuthAuthenticated(:final user) => user.fullName ?? user.username,
+          AuthAuthenticated(:final user) => _displayName(
+            user.fullName,
+            user.username,
+          ),
           _ => null,
         },
       );
@@ -435,31 +467,37 @@ class _TeacherShellState extends State<TeacherShell> {
             ),
             if (_api is TeacherPreviewApi && _index != 4)
               const TeacherPreviewBanner(),
+            // TopBar đã nhận inset trên → bỏ padding top để màn con
+            // (Scaffold/AppBar/SafeArea) không chừa thêm dải trống
             Expanded(
-              child: SafeArea(
-                top: false,
-                bottom: wide,
-                child: wide
-                    ? Row(
-                        children: [
-                          NavigationRail(
-                            selectedIndex: _index,
-                            labelType: NavigationRailLabelType.all,
-                            onDestinationSelected: _tab,
-                            destinations: List.generate(
-                              5,
-                              (i) => NavigationRailDestination(
-                                icon: Icon(_icons[i]),
-                                selectedIcon: Icon(_selectedIcons[i]),
-                                label: Text(labels[i]),
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: SafeArea(
+                  top: false,
+                  bottom: wide,
+                  child: wide
+                      ? Row(
+                          children: [
+                            NavigationRail(
+                              selectedIndex: _index,
+                              labelType: NavigationRailLabelType.all,
+                              onDestinationSelected: _tab,
+                              destinations: List.generate(
+                                5,
+                                (i) => NavigationRailDestination(
+                                  icon: Icon(_icons[i]),
+                                  selectedIcon: Icon(_selectedIcons[i]),
+                                  label: Text(labels[i]),
+                                ),
                               ),
                             ),
-                          ),
-                          const VerticalDivider(width: 1),
-                          Expanded(child: content),
-                        ],
-                      )
-                    : content,
+                            const VerticalDivider(width: 1),
+                            Expanded(child: content),
+                          ],
+                        )
+                      : content,
+                ),
               ),
             ),
           ],

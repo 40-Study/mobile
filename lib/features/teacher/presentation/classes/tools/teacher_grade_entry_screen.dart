@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/grade_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
-import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -55,6 +54,9 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
   bool _busy = false, _uncertain = false;
   String? _error;
 
+  /// Nháp giữ lại khi reload sau lần lưu dở (studentId → text)
+  Map<String, String> _drafts = const {};
+
   String get _path => '/classes/${widget.classId}';
   bool get _dirty => _rows.any((r) => r.changed);
 
@@ -67,22 +69,35 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
   }
 
   Future<List<_EntryRow>> _load() async {
-    final book = toolPayload(await _api.get('$_path/grades'));
-    final column = teacherList(
-      book['columns'],
-    ).where((c) => c['id'] == widget.column['id']).firstOrNull;
+    // Ghép sĩ số lớp: học sinh chưa có điểm vẫn có ô nhập
+    final book = await teacherLoadGradebook(_api, widget.classId);
+    final column = book.columns
+        .where((c) => c['id'] == widget.column['id'])
+        .firstOrNull;
+    final drafts = _drafts;
     final rows = [
-      for (final s in teacherList(book['students']))
+      for (final s in book.students)
         () {
           final g = teacherGradeFor(s, column ?? _column);
           final score = num.tryParse('${g?['score']}');
-          return _EntryRow(s, g, score == null ? '' : teacherScore(score));
+          final row = _EntryRow(s, g, score == null ? '' : teacherScore(score));
+          // Giữ nháp chưa lưu sau khi reload do lưu dở
+          final draft = drafts[row.id];
+          if (draft != null &&
+              draft != row.initial &&
+              num.tryParse(draft.replaceAll(',', '.')) !=
+                  num.tryParse(row.initial)) {
+            row.controller.text = draft;
+          }
+          return row;
         }(),
     ];
     final old = _rows;
     if (mounted) {
       setState(() {
         _rows = rows;
+        _drafts = const {};
+        _uncertain = false;
         if (column != null) _column = column;
       });
     }
@@ -124,10 +139,12 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
       _busy = true;
       _error = null;
     });
+    var inserted = false;
     try {
       final values = teacherDraftGrades(fresh, _column);
       if (values.isNotEmpty) {
         await _api.post('$_path/grades/bulk', data: {'grades': values});
+        inserted = true;
       }
       for (final r in edited) {
         await _api.put(
@@ -139,19 +156,26 @@ class _TeacherGradeEntryScreenState extends State<TeacherGradeEntryScreen> {
         teacherClassSnack(context, l10n.teacherGradeSaved);
         setState(() => _revision++);
       }
-    } on DioException catch (e) {
-      if (mounted) {
-        setState(() {
-          // Không rõ lô đã ghi chưa → khoá lưu, giữ bản nháp
-          _uncertain =
-              e.response == null || (e.response?.statusCode ?? 0) >= 500;
-          _error = _uncertain
-              ? l10n.teacherGradeUncertainSave
-              : teacherErrorMessage(e, l10n: l10n);
-        });
-      }
     } catch (e) {
-      if (mounted) setState(() => _error = teacherErrorMessage(e, l10n: l10n));
+      if (!mounted) return;
+      final unknown =
+          e is DioException &&
+          (e.response == null || (e.response?.statusCode ?? 0) >= 500);
+      setState(() {
+        if (inserted) {
+          // Bulk đã ghi, PUT lỗi → reload để không insert lần 2
+          _error = l10n.teacherGradePartialSave;
+          _uncertain = true;
+          _drafts = {for (final r in _rows) r.id: r.controller.text.trim()};
+          _revision++;
+        } else if (unknown) {
+          // Không rõ lô đã ghi chưa → khoá lưu, giữ bản nháp
+          _uncertain = true;
+          _error = l10n.teacherGradeUncertainSave;
+        } else {
+          _error = teacherErrorMessage(e, l10n: l10n);
+        }
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }

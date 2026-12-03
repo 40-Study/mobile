@@ -9,7 +9,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Điểm tổng kết: tính lại / chốt qua sheet; BE vẫn cho sửa sau khi chốt.
+/// Điểm tổng kết: tính lại / chốt (chốt = tính lại + finalize); BE vẫn cho sửa sau khi chốt.
 class TeacherFinalGrades extends StatefulWidget {
   const TeacherFinalGrades({
     super.key,
@@ -27,6 +27,16 @@ class TeacherFinalGrades extends StatefulWidget {
 class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
   int revision = 0;
   bool busy = false;
+
+  /// Tải tổng kết + số cột điểm (0 cột thì không có gì để tính)
+  Future<({List<Map<String, dynamic>> rows, int columns})> _load() async {
+    final (rows, columns) = await (
+      toolPages(widget.api, '/classes/${widget.classId}/final-grades'),
+      widget.api.get('/classes/${widget.classId}/grade-columns'),
+    ).wait;
+    return (rows: rows, columns: teacherList(columns).length);
+  }
+
   Future<void> action(String action) async {
     final l10n = AppLocalizations.of(context)!;
     final ok = await teacherConfirmSheet(
@@ -43,7 +53,10 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
     if (!ok || !mounted || busy) return;
     setState(() => busy = true);
     try {
-      await widget.api.post('/classes/${widget.classId}/final-grades/$action');
+      final path = '/classes/${widget.classId}/final-grades';
+      // Chốt luôn tính lại trước để không chốt số liệu cũ
+      await widget.api.post('$path/calculate');
+      if (action == 'finalize') await widget.api.post('$path/finalize');
       if (mounted) setState(() => revision++);
     } catch (e) {
       if (mounted) {
@@ -75,11 +88,12 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherFinalTitle)),
-      body: TeacherAsyncView<List<Map<String, dynamic>>>(
+      body: TeacherAsyncView<({List<Map<String, dynamic>> rows, int columns})>(
         key: ValueKey(revision),
-        load: () =>
-            toolPages(widget.api, '/classes/${widget.classId}/final-grades'),
-        builder: (context, rows) {
+        load: _load,
+        builder: (context, data) {
+          final rows = data.rows;
+          final noColumns = data.columns == 0;
           final finalized = rows
               .map((r) => DateTime.tryParse('${r['finalized_at']}'))
               .nonNulls
@@ -109,6 +123,26 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
                       : TeacherTone.success,
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: Text(
+                  l10n.teacherFinalExplain,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (widget.canWrite && noColumns)
+                TeacherNote(
+                  text: l10n.teacherFinalNeedColumns,
+                  tone: TeacherTone.warning,
+                  icon: Icons.info_outline_rounded,
+                ),
               if (widget.canWrite)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -122,11 +156,15 @@ class _TeacherFinalGradesState extends State<TeacherFinalGrades> {
                     runSpacing: AppSpacing.sm,
                     children: [
                       OutlinedButton(
-                        onPressed: busy ? null : () => action('calculate'),
+                        key: const Key('teacher_final_calculate'),
+                        onPressed: busy || noColumns
+                            ? null
+                            : () => action('calculate'),
                         child: Text(l10n.teacherFinalCalculate),
                       ),
                       OutlinedButton(
-                        onPressed: busy || rows.isEmpty
+                        key: const Key('teacher_final_finalize'),
+                        onPressed: busy || noColumns || rows.isEmpty
                             ? null
                             : () => action('finalize'),
                         child: Text(l10n.teacherFinalFinalize),

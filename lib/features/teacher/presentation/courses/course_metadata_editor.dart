@@ -22,6 +22,11 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
   late bool _free = widget.course?['is_free'] == true;
   late bool _sequential = widget.course?['sequential'] == true;
   late String _level = widget.course?['level']?.toString() ?? 'beginner';
+  // delivery_mode: chỉ khoá cohort mới tạo được lớp
+  late String _deliveryMode =
+      widget.course?['delivery_mode']?.toString() == 'cohort'
+      ? 'cohort'
+      : 'self_paced';
   late String? _category = widget.course?['category_id']?.toString();
   late Future<dynamic> _categories = widget.api.get('/categories');
   TextEditingController _field(String key, {String fallback = ''}) =>
@@ -112,6 +117,7 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
             .toList(),
       'tag_ids': _tags.map((tag) => tag['id']).toList(),
       'level': _level, 'is_free': _free,
+      'delivery_mode': _deliveryMode,
       'price': _free ? 0 : double.parse(_field('price').text.trim()),
       'discount_price': _free || _field('discount_price').text.trim().isEmpty
           ? null
@@ -195,6 +201,25 @@ class _CourseMetadataEditorState extends State<CourseMetadataEditor> {
             ),
           ],
           onChanged: (v) => setState(() => _level = v!),
+        ),
+        DropdownButtonFormField<String>(
+          initialValue: _deliveryMode,
+          decoration: InputDecoration(
+            labelText: l10n.teacherCourseFieldDeliveryMode,
+            helperText: l10n.teacherCourseDeliveryModeHint,
+            helperMaxLines: 3,
+          ),
+          items: [
+            DropdownMenuItem(
+              value: 'self_paced',
+              child: Text(l10n.courseDeliverySelfPaced),
+            ),
+            DropdownMenuItem(
+              value: 'cohort',
+              child: Text(l10n.courseDeliveryCohort),
+            ),
+          ],
+          onChanged: (v) => setState(() => _deliveryMode = v!),
         ),
         courseField(
           _field('language', fallback: 'vi'),

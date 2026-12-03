@@ -7,6 +7,7 @@ import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/teacher/data/live_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_tools.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -673,15 +674,17 @@ class _TeacherLiveParticipantsScreenState
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.teacherLiveParticipantsTitle)),
-      body: TeacherAsyncView<dynamic>(
+      body: TeacherAsyncView<List<Map<String, dynamic>>>(
         refreshToken: revision,
         loading: const TeacherListPlaceholder(),
-        load: () => api.get('/livestream/${widget.sessionId}/participants'),
+        // BE mặc định 50 người/trang → tải hết các trang
+        load: () => teacherAllPages(
+          api,
+          '/livestream/${widget.sessionId}/participants',
+          'participants',
+        ),
         builder: (context, raw) {
-          final all = teacherList(
-            raw,
-            keys: const ['participants'],
-          ).where((e) => e['is_active'] != false).toList();
+          final all = raw.where((e) => e['is_active'] != false).toList();
           final q = query.trim().toLowerCase();
           final items = q.isEmpty
               ? all

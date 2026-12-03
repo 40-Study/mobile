@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/l10n/app_localizations.dart';
 import '../course_status_badge.dart';
@@ -16,7 +16,11 @@ class CourseDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final price = num.tryParse('${course['price']}');
+    final price = teacherCoursePriceLabel(
+      course,
+      hidden: moneyHidden,
+      l10n: l10n,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -37,14 +41,7 @@ class CourseDetailHeader extends StatelessWidget {
                     ),
                   if (course['average_rating'] != null)
                     ('${course['average_rating']} ★', ''),
-                  if (price != null && price.isFinite)
-                    (
-                      teacherMaskMoney(
-                        '${NumberFormat.decimalPattern('vi').format(price)} ₫',
-                        hidden: moneyHidden,
-                      ),
-                      '',
-                    ),
+                  if (price != null) (price, ''),
                 ],
               ),
             ],

@@ -72,6 +72,8 @@ class TeacherRealtime {
                 onStatus(false);
               } else if (const [
                 'conversation_message',
+                // BE phát `message_edited`; giữ alias cũ
+                'message_edited',
                 'message_updated',
                 'message_deleted',
                 'conversation_blocked_changed',

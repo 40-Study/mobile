@@ -14,9 +14,12 @@ import 'package:study/features/student/data/models/notification_destination.dart
 import 'package:study/features/student/data/models/notification_model.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
+import 'package:study/features/student/presentation/live/open_live.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_schedule_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -48,6 +51,10 @@ Future<void> openNotificationDestination(
   BuildContext context,
   NotificationDestination destination,
 ) {
+  // Phòng live học sinh tự push route riêng (scope LiveKit)
+  if (destination case NotificationStudentLiveDestination(:final sessionId)) {
+    return openStudentLiveRoom(context, sessionId: sessionId);
+  }
   final Widget page = switch (destination) {
     NotificationCourseDestination(:final courseId) => BlocProvider(
       create: (_) =>
@@ -77,6 +84,20 @@ Future<void> openNotificationDestination(
       const TeacherAbsenceRequestsScreen(),
     NotificationTeacherCourseDestination(:final courseId) =>
       TeacherCourseDetailScreen(api: TeacherApi(), courseId: courseId),
+    NotificationTeacherLiveDestination(:final sessionId) =>
+      TeacherLiveSessionScreen(api: TeacherApi(), sessionId: sessionId),
+    NotificationTeacherScheduleDestination() => Scaffold(
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.teacherNavSchedule),
+      ),
+      // Thông báo không kèm tổ chức → mở lịch phạm vi cá nhân
+      body: TeacherScheduleScreen(
+        api: TeacherApi(),
+        organizationId: null,
+        workplaceLabel: AppLocalizations.of(context)!.teacherWorkplacePersonal,
+      ),
+    ),
+    NotificationStudentLiveDestination() => const SizedBox.shrink(),
   };
   // Mang scope con đang xem theo route (nếu mở từ shell phụ huynh)
   return Navigator.of(

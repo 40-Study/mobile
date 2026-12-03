@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/teacher/data/live_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_recording_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_room_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
@@ -31,6 +32,29 @@ bool _ownsLive(BuildContext context, Map<String, dynamic> item) {
   final auth = context.read<AuthBloc?>()?.state;
   return auth is AuthAuthenticated && auth.user.id == item['host_id'];
 }
+
+/// Id lớp GV đang dạy (chưa lưu trữ); lỗi thì rỗng → chỉ host được start/end.
+Future<Set<String>> teacherLiveClassIds(TeacherApi api) async {
+  try {
+    return {
+      for (final c in await teacherAssignedClasses(api))
+        if (!c.archived) c.id,
+    };
+  } catch (_) {
+    return {};
+  }
+}
+
+// Khớp BE canManageSession: host HOẶC GV của lớp (đồng dạy) được start/end
+bool _canRunLive(
+  BuildContext context,
+  Map<String, dynamic> item,
+  Set<String> classIds,
+) => _ownsLive(context, item) || classIds.contains('${item['class_id']}');
+
+/// RFC3339 (giây, UTC) cho `scheduled_at` của BE.
+String teacherLiveNow([DateTime? now]) =>
+    '${(now ?? DateTime.now()).toUtc().toIso8601String().split('.').first}Z';
 
 /// Thời lượng buổi đã xong từ started_at/ended_at; null nếu thiếu.
 String? _liveLength(Map<String, dynamic> item) {
@@ -109,6 +133,15 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
   int revision = 0, page = 1;
   bool busy = false;
   String? className;
+  Set<String> classIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    teacherLiveClassIds(api).then((ids) {
+      if (mounted) setState(() => classIds = ids);
+    });
+  }
 
   Future<void> create() async {
     final title = TextEditingController();
@@ -198,6 +231,9 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
                               'class_id': classId,
                               'max_viewers': 100,
                               'is_recorded': false,
+                              // Có giờ → BE gắn phiên này vào buổi học trùng
+                              // giờ thay vì tự mở phòng thứ hai lúc T-15
+                              'scheduled_at': teacherLiveNow(),
                             },
                           );
                           if (dialog.mounted) Navigator.pop(dialog);
@@ -250,7 +286,7 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
     final (status, tone) = teacherLiveStatus(l10n, e);
     final length = _liveLength(e);
     final Widget trailing = switch (e['status']) {
-      'scheduled' when _ownsLive(context, e) => FilledButton(
+      'scheduled' when _canRunLive(context, e, classIds) => FilledButton(
         key: Key('teacher_live_start_$id'),
         style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
         onPressed: busy ? null : () => _start(e),
@@ -306,15 +342,19 @@ class _TeacherLiveSessionsScreenState extends State<TeacherLiveSessionsScreen> {
       body: TeacherAsyncView<dynamic>(
         refreshToken: revision,
         loading: const TeacherListPlaceholder(),
-        load: () =>
-            api.get('/livestream', query: {'page': page, 'page_size': 20}),
+        // Lọc lớp ở server (class_id) để phân trang đúng
+        load: () => api.get(
+          '/livestream',
+          query: {
+            'page': page,
+            'page_size': 20,
+            if (widget.classId != null) 'class_id': widget.classId,
+          },
+        ),
         builder: (context, raw) {
-          final all = teacherList(raw);
-          final items = widget.classId == null
-              ? all
-              : all.where((e) => e['class_id'] == widget.classId).toList();
+          final items = teacherList(raw);
           final total =
-              (teacherMap(raw)['total'] as num?)?.toInt() ?? all.length;
+              (teacherMap(raw)['total'] as num?)?.toInt() ?? items.length;
           // Lấy tên lớp từ dòng đầu để làm tiêu đề "Live · <lớp>"
           final name = widget.classId == null || items.isEmpty
               ? null
@@ -439,6 +479,15 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
   int revision = 0;
   bool busy = false;
   Object? error;
+  Set<String> classIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    teacherLiveClassIds(api).then((ids) {
+      if (mounted) setState(() => classIds = ids);
+    });
+  }
 
   Future<void> action(String action) async {
     if (busy) return;
@@ -502,7 +551,7 @@ class _TeacherLiveSessionScreenState extends State<TeacherLiveSessionScreen> {
         load: () => api.get('/livestream/${widget.sessionId}'),
         builder: (context, raw) {
           final item = teacherMap(raw);
-          final own = _ownsLive(context, item);
+          final own = _canRunLive(context, item, classIds);
           final (status, tone) = teacherLiveStatus(l10n, item);
           final length = _liveLength(item);
           final cs = Theme.of(context).colorScheme;

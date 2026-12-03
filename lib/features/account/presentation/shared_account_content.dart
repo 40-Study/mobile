@@ -171,10 +171,10 @@ class _AccountBody extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.lg,
                             ),
+                            // Sửa qua dòng "Hồ sơ" bên dưới
                             child: ProfileCard(
                               user: user,
                               activeProfile: activeProfile,
-                              onEditProfile: () => _edit(context),
                             ),
                           ),
                         if (state is ProfileLoading)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_editor.dart';
@@ -76,7 +77,8 @@ class _TeacherAssignmentScreenState extends State<TeacherAssignmentScreen> {
                     ),
                     child: Text(l10n.teacherAssignmentEmpty),
                   ),
-                for (final a in rows) _row(context, a),
+                for (final a in teacherSortAssignments(rows, DateTime.now()))
+                  _row(context, a),
                 if (widget.canWrite)
                   TeacherAddRow(
                     label: l10n.teacherAssignmentCreate,

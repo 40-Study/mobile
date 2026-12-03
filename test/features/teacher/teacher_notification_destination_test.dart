@@ -50,6 +50,57 @@ void main() {
       );
     });
 
+    test('should open live detail for live_room_opened', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.liveRoomOpened,
+            refType: 'livestream',
+            refId: _id,
+          ),
+          role: 'TEACHER',
+        ),
+        const NotificationTeacherLiveDestination(_id),
+      );
+    });
+
+    test('should route teacher lesson reminders to schedule or live', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.lessonReminder,
+            refType: 'teacher_schedule',
+            refId: _id,
+          ),
+          role: 'TEACHER',
+        ),
+        const NotificationTeacherScheduleDestination(),
+      );
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.lessonReminder,
+            refType: 'livestream',
+            refId: _id,
+          ),
+          role: 'TEACHER',
+        ),
+        const NotificationTeacherLiveDestination(_id),
+      );
+    });
+
+    test('should parse live_room_opened from backend json', () {
+      final n = NotificationModel.fromJson({
+        'id': 'n1',
+        'title': 't',
+        'notification_type': 'live_room_opened',
+        'created_at': '2026-12-03T00:00:00Z',
+        'reference_type': 'livestream',
+        'reference_id': _id,
+      });
+      expect(n.type, NotificationType.liveRoomOpened);
+    });
+
     test('should not route teacher types for students or bad ids', () {
       expect(
         resolveNotificationDestination(

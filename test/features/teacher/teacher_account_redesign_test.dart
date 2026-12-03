@@ -89,7 +89,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('teacher_money_eye')));
       await tester.pumpAndSettle();
-      expect(find.text('4.850.000 ₫'), findsOneWidget);
+      expect(find.text('4.850.000 đ'), findsOneWidget);
       expect(find.textContaining('840.000'), findsOneWidget);
     });
 

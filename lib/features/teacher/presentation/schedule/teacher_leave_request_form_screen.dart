@@ -14,8 +14,12 @@ class TeacherLeaveRequestFormScreen extends StatefulWidget {
     super.key,
     TeacherApi? api,
     this.sessionId,
+    this.currentUserId,
   }) : _api = api;
   final TeacherApi? _api;
+
+  /// Id của chính GV (bỏ khỏi danh sách dạy thay); null → đọc từ AuthStorage.
+  final Future<String> Function()? currentUserId;
 
   /// Mở từ Chi tiết buổi thì buổi được chọn sẵn.
   final String? sessionId;
@@ -52,16 +56,24 @@ class _TeacherLeaveRequestFormScreenState
     super.dispose();
   }
 
-  // Ứng viên dạy thay: giáo viên khác của lớp (BE kiểm theo tổ chức)
+  // Ứng viên dạy thay: GV khác của lớp, bỏ chính mình (BE từ chối)
   Future<List<(String, String)>> _teachersFor(String classId) {
     if (_teachersClassId != classId || _teachers == null) {
       _teachersClassId = classId;
-      _teachers = teacherClassTeachers(
-        _api,
+      _teachers = _loadTeachers(
         classId,
       ).catchError((_) => const <(String, String)>[]);
     }
     return _teachers!;
+  }
+
+  Future<List<(String, String)>> _loadTeachers(String classId) async {
+    final self = await (widget.currentUserId ?? teacherCurrentUserId)();
+    return teacherClassTeachers(
+      _api,
+      classId,
+      excludeId: self.isEmpty ? null : self,
+    );
   }
 
   Future<void> _submit() async {

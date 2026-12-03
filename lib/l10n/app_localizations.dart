@@ -12653,7 +12653,7 @@ abstract class AppLocalizations {
   /// teacherWalletCancelConfirm
   ///
   /// In en, this message translates to:
-  /// **'Cancel the {amount} ₫ withdrawal request?'**
+  /// **'Cancel the {amount} withdrawal request?'**
   String teacherWalletCancelConfirm(String amount);
 
   /// teacherWalletCancelFailed
@@ -23818,6 +23818,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get teacherCourseSettings;
+
+  /// teacherAttNoPermission
+  ///
+  /// In en, this message translates to:
+  /// **'You can only view attendance for this session.'**
+  String get teacherAttNoPermission;
+
+  /// teacherLeaveReviewNote
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer note: {note}'**
+  String teacherLeaveReviewNote(String note);
+
+  /// teacherReminderPickBefore
+  ///
+  /// In en, this message translates to:
+  /// **'Remind before'**
+  String get teacherReminderPickBefore;
+
+  /// teacherErrorPlatformFeeExpired
+  ///
+  /// In en, this message translates to:
+  /// **'Your platform fee has expired, so the account is temporarily locked. Please renew the platform fee on the web to continue.'**
+  String get teacherErrorPlatformFeeExpired;
+
+  /// teacherErrorClassArchived
+  ///
+  /// In en, this message translates to:
+  /// **'This class is archived and read-only. Reopen the class to make changes.'**
+  String get teacherErrorClassArchived;
+
+  /// teacherErrorLiveStateConflict
+  ///
+  /// In en, this message translates to:
+  /// **'The live session has already started or ended. Reload to see its latest status.'**
+  String get teacherErrorLiveStateConflict;
+
+  /// teacherErrorValidation
+  ///
+  /// In en, this message translates to:
+  /// **'Some information is invalid. Please check and try again.'**
+  String get teacherErrorValidation;
+
+  /// teacherErrorValidationField
+  ///
+  /// In en, this message translates to:
+  /// **'The field \"{field}\" is invalid. Please check and try again.'**
+  String teacherErrorValidationField(String field);
+
+  /// teacherWalletOrderNotCompleted
+  ///
+  /// In en, this message translates to:
+  /// **'Not completed'**
+  String get teacherWalletOrderNotCompleted;
+
+  /// teacherWalletGrossPrice
+  ///
+  /// In en, this message translates to:
+  /// **'Sale price (before platform fee)'**
+  String get teacherWalletGrossPrice;
+
+  /// teacherWalletGrossNote
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts are sale prices before the platform fee; your balance is net of the fee.'**
+  String get teacherWalletGrossNote;
+
+  /// teacherWalletCancelShort
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get teacherWalletCancelShort;
+
+  /// Course delivery_mode field label
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery mode'**
+  String get teacherCourseFieldDeliveryMode;
+
+  /// Helper under delivery mode field
+  ///
+  /// In en, this message translates to:
+  /// **'Only class-based courses can have classes. Self-paced: students start right after buying.'**
+  String get teacherCourseDeliveryModeHint;
+
+  /// Incomplete upload status initialized
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get teacherVideoStatusInitialized;
+
+  /// Incomplete upload status uploading
+  ///
+  /// In en, this message translates to:
+  /// **'Paused at {percent}%'**
+  String teacherVideoStatusUploading(String percent);
+
+  /// Exercise time limit range
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from {min} to {max} seconds'**
+  String teacherExerciseTimeLimitRange(int min, int max);
+
+  /// Exercise memory limit range
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from {min} to {max} MB'**
+  String teacherExerciseMemoryLimitRange(int min, int max);
+
+  /// Explanation on class final grades screen
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate: takes each student\'s weighted average (10-point scale) of entered scores, then ranks and assigns letter grades. Students without any score are not included. Finalizing recalculates first.'**
+  String get teacherFinalExplain;
+
+  /// Final grades disabled because no grade columns
+  ///
+  /// In en, this message translates to:
+  /// **'The gradebook has no columns yet. Add columns and enter scores before calculating.'**
+  String get teacherFinalNeedColumns;
+
+  /// Subtitle of disabled finalize menu item
+  ///
+  /// In en, this message translates to:
+  /// **'Needs at least one grade column'**
+  String get teacherGradeFinalizeNeedColumns;
+
+  /// Gradebook stat: students with at least one score, shown as N/M
+  ///
+  /// In en, this message translates to:
+  /// **'graded students'**
+  String get teacherGradeGradedStudents;
+
+  /// Grade entry: bulk insert ok, later update failed
+  ///
+  /// In en, this message translates to:
+  /// **'New scores were saved but some edits failed. The gradebook was reloaded and remaining drafts kept; save again.'**
+  String get teacherGradePartialSave;
+
+  /// Number of attempts by one student
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attempts'**
+  String teacherSubmissionAttemptCount(int count);
+
+  /// Best score across attempts
+  ///
+  /// In en, this message translates to:
+  /// **'best {score}'**
+  String teacherSubmissionBestScore(String score);
+
+  /// Assignment stat label: students without submission
+  ///
+  /// In en, this message translates to:
+  /// **'not submitted'**
+  String get teacherAssignmentNotSubmitted;
+
+  /// Status/filter for students without submission
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get teacherAssignmentNotSubmittedLabel;
+
+  /// Submissions list hint without roster
+  ///
+  /// In en, this message translates to:
+  /// **'One row per student, showing the latest attempt. {count} students submitted.'**
+  String teacherSubmissionPerStudent(int count);
+
+  /// Submissions list hint with class roster
+  ///
+  /// In en, this message translates to:
+  /// **'One row per student, showing the latest attempt. {submitted}/{total} students submitted.'**
+  String teacherSubmissionPerStudentOf(int submitted, int total);
+
+  /// Upload status aborted
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get teacherVideoStatusAborted;
+
+  /// Student detail screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get teacherStudentDetailTitle;
+
+  /// Student detail: weighted average from the class gradebook
+  ///
+  /// In en, this message translates to:
+  /// **'Gradebook average'**
+  String get teacherStudentGradeAverage;
+
+  /// Student detail: date joined the class
+  ///
+  /// In en, this message translates to:
+  /// **'Joined class'**
+  String get teacherStudentJoinedClass;
 }
 
 class _AppLocalizationsDelegate

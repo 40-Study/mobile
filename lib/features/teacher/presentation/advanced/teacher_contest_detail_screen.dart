@@ -197,7 +197,9 @@ class _TeacherContestScreenState extends State<TeacherContestScreen> {
                     ),
                     TeacherKeyValue(
                       l10n.teacherContestDurationLabel,
-                      '${item['duration_minutes'] ?? 0}',
+                      l10n.teacherLessonMinutes(
+                        '${item['duration_minutes'] ?? 0}',
+                      ),
                     ),
                     TeacherKeyValue(
                       l10n.teacherQuizEditorTitle,

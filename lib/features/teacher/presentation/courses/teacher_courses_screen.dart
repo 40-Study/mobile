@@ -25,6 +25,14 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   String _status = '';
+  static const _statuses = [
+    '',
+    'draft',
+    'pending_review',
+    'published',
+    'rejected',
+    'archived',
+  ];
   bool _moneyHidden = true;
   int _page = 1;
   int _generation = 0;
@@ -90,28 +98,8 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    // Tiêu đề "Khoá học" đã có ở TeacherTopBar của shell → không lặp AppBar
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.teacherNavCourses, style: theme.textTheme.titleMedium),
-        actions: [
-          IconButton(
-            tooltip: _moneyHidden
-                ? l10n.teacherMoneyShow
-                : l10n.teacherMoneyHide,
-            onPressed: () => setState(() => _moneyHidden = !_moneyHidden),
-            icon: Icon(
-              _moneyHidden
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.reload,
-            onPressed: _reload,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
       body: Column(
         children: [
           Padding(
@@ -151,50 +139,56 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                TextField(
-                  controller: _search,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _reload(reset: true),
-                  decoration: InputDecoration(
-                    labelText: l10n.teacherCoursesSearchLabel,
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: IconButton(
-                      tooltip: l10n.drawerSearch,
-                      onPressed: () => _reload(reset: true),
-                      icon: const Icon(Icons.arrow_forward),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _search,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _reload(reset: true),
+                        decoration: InputDecoration(
+                          labelText: l10n.teacherCoursesSearchLabel,
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: IconButton(
+                            tooltip: l10n.drawerSearch,
+                            onPressed: () => _reload(reset: true),
+                            icon: const Icon(Icons.arrow_forward),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    IconButton(
+                      tooltip: _moneyHidden
+                          ? l10n.teacherMoneyShow
+                          : l10n.teacherMoneyHide,
+                      onPressed: () =>
+                          setState(() => _moneyHidden = !_moneyHidden),
+                      icon: Icon(
+                        _moneyHidden
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.reload,
+                      onPressed: _reload,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
+          // Chip đầu "Tất cả" = không lọc status
           TeacherFilterChips(
             labels: [
-              for (final status in [
-                'draft',
-                'pending_review',
-                'published',
-                'rejected',
-                'archived',
-              ])
+              l10n.all,
+              for (final status in _statuses.skip(1))
                 teacherCourseStatus(status, l10n: l10n),
             ],
-            selected: [
-              'draft',
-              'pending_review',
-              'published',
-              'rejected',
-              'archived',
-            ].indexOf(_status),
+            selected: _statuses.indexOf(_status),
             onSelected: (index) {
-              final status = [
-                'draft',
-                'pending_review',
-                'published',
-                'rejected',
-                'archived',
-              ][index];
-              _status = _status == status ? '' : status;
+              _status = _statuses[index];
               _reload(reset: true);
             },
           ),

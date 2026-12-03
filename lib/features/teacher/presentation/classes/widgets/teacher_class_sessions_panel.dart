@@ -10,10 +10,8 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-DateTime _today() {
-  final n = DateTime.now();
-  return DateTime(n.year, n.month, n.day);
-}
+// Hôm nay theo giờ VN (khớp BE), không theo múi giờ máy
+DateTime _today() => teacherVnToday();
 
 DateTime? _date(Map<String, dynamic> s) {
   final d = DateTime.tryParse('${s['date']}');
@@ -47,11 +45,13 @@ class TeacherClassSessionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final s = session;
-    final number = '${s['session_number'] ?? ''}';
-    final topic = '${s['topic'] ?? ''}'.trim();
-    final base = number.isEmpty || number == '0'
-        ? l10n.teacherClassSessionFallback
-        : l10n.teacherClassSessionTitle(number);
+    // Chủ đề đã có "Buổi N" thì không lặp tiền tố
+    final title = teacherSessionTitle(
+      l10n,
+      number: (s['session_number'] as num?)?.toInt(),
+      topic: '${s['topic'] ?? ''}',
+      fallback: l10n.teacherClassSessionFallback,
+    );
     final date = _date(s);
     final status = '${s['status'] ?? 'scheduled'}';
     final today = date != null && date == _today();
@@ -70,7 +70,7 @@ class TeacherClassSessionRow extends StatelessWidget {
       key: Key('teacher_session_${s['id']}'),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       leading: TeacherDateLead(date),
-      title: topic.isEmpty ? base : '$base – $topic',
+      title: title,
       subtitle: [
         '${teacherTime(s['start_time'])}–${teacherTime(s['end_time'])}',
         if ('${s['room'] ?? ''}'.isNotEmpty) '${s['room']}',

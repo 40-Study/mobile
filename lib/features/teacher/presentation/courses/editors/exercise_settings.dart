@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/l10n/app_localizations.dart';
 import '../course_form_widgets.dart';
@@ -53,9 +54,6 @@ class _TeacherExerciseSettingsState extends State<TeacherExerciseSettings> {
     super.dispose();
   }
 
-  String? _positive(String? value) => (int.tryParse(value ?? '') ?? 0) > 0
-      ? null
-      : AppLocalizations.of(context)!.teacherExercisePositiveInt;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -111,13 +109,21 @@ class _TeacherExerciseSettingsState extends State<TeacherExerciseSettings> {
           _time,
           l10n.teacherExerciseFieldTimeLimit,
           keyboard: TextInputType.number,
-          validator: _positive,
+          helper: l10n.teacherExerciseTimeLimitRange(
+            teacherExerciseTimeLimitRange.min,
+            teacherExerciseTimeLimitRange.max,
+          ),
+          validator: (v) => teacherExerciseTimeLimitError(v, l10n: l10n),
         ),
         courseField(
           _memory,
           l10n.teacherExerciseFieldMemory,
           keyboard: TextInputType.number,
-          validator: _positive,
+          helper: l10n.teacherExerciseMemoryLimitRange(
+            teacherExerciseMemoryLimitRange.min,
+            teacherExerciseMemoryLimitRange.max,
+          ),
+          validator: (v) => teacherExerciseMemoryLimitError(v, l10n: l10n),
         ),
         courseField(
           _pass,
@@ -138,8 +144,8 @@ class _TeacherExerciseSettingsState extends State<TeacherExerciseSettings> {
           'language': _language.text.split(',').map((s) => s.trim()).toList(),
           'starter_code': _starter.text,
           'difficulty': _difficulty,
-          'time_limit': int.parse(_time.text),
-          'memory_limit': int.parse(_memory.text),
+          'time_limit': int.parse(_time.text.trim()),
+          'memory_limit': int.parse(_memory.text.trim()),
           'pass_percentage': int.parse(_pass.text),
         };
         return widget.initial == null

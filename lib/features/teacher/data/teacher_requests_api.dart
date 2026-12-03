@@ -38,10 +38,11 @@ class TeacherLeaveRequest {
   String get reason => '${json['reason'] ?? ''}';
   String get status => '${json['status'] ?? 'pending'}';
   String? get substituteName => json['substitute_teacher_name']?.toString();
+  String? get reviewNote => json['review_note']?.toString();
   bool get pending => status == 'pending';
 }
 
-/// Học viên của giáo viên — GET /teachers/me/students; BE trả 1 dòng/(học viên, lớp|khoá) nên gộp theo id.
+/// Học sinh của giáo viên — GET /teachers/me/students; BE trả 1 dòng/(học sinh, lớp|khoá) nên gộp theo id.
 class TeacherStudent {
   TeacherStudent(this.rows);
   final List<Map<String, dynamic>> rows;
@@ -59,27 +60,41 @@ class TeacherStudent {
   }.where((e) => e.isNotEmpty).toList();
 }
 
+/// BE giới hạn page_size ≤ 50 (lớn hơn bị ép về 20) → tải đủ mọi trang.
+const teacherRequestsPageSize = 50;
+
+Future<List<Map<String, dynamic>>> _allItems(
+  TeacherApi api,
+  String path, [
+  Map<String, dynamic> query = const {},
+]) async {
+  final result = <Map<String, dynamic>>[];
+  for (var page = 1; ; page++) {
+    final payload = teacherPayload(
+      await api.get(
+        path,
+        query: {...query, 'page': page, 'page_size': teacherRequestsPageSize},
+      ),
+    );
+    final rows = teacherList(payload, keys: const ['items']);
+    result.addAll(rows.map(teacherMap));
+    final total = payload['total'];
+    if (rows.isEmpty ||
+        (total is num && result.length >= total) ||
+        (total is! num && rows.length < teacherRequestsPageSize)) {
+      return result;
+    }
+  }
+}
+
 Future<List<TeacherAbsenceRequest>> teacherAbsenceRequests(
   TeacherApi api, {
   String? status,
   String? classId,
-}) async {
-  final payload = teacherPayload(
-    await api.get(
-      '/absence-requests',
-      query: {
-        'page': 1,
-        'page_size': 100,
-        if (status != null) 'status': status,
-        if (classId != null) 'class_id': classId,
-      },
-    ),
-  );
-  return teacherList(
-    payload,
-    keys: const ['items'],
-  ).map((e) => TeacherAbsenceRequest(teacherMap(e))).toList();
-}
+}) async => (await _allItems(api, '/absence-requests', {
+  'status': ?status,
+  'class_id': ?classId,
+})).map(TeacherAbsenceRequest.new).toList();
 
 Future<void> teacherReviewAbsence(
   TeacherApi api,
@@ -91,15 +106,11 @@ Future<void> teacherReviewAbsence(
   data: {'note': note},
 );
 
-Future<List<TeacherLeaveRequest>> teacherLeaveRequests(TeacherApi api) async {
-  final payload = teacherPayload(
-    await api.get('/me/leave-requests', query: {'page': 1, 'page_size': 100}),
-  );
-  return teacherList(
-    payload,
-    keys: const ['items'],
-  ).map((e) => TeacherLeaveRequest(teacherMap(e))).toList();
-}
+Future<List<TeacherLeaveRequest>> teacherLeaveRequests(TeacherApi api) async =>
+    (await _allItems(
+      api,
+      '/me/leave-requests',
+    )).map(TeacherLeaveRequest.new).toList();
 
 Future<void> teacherCreateLeaveRequest(
   TeacherApi api, {

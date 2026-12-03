@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
@@ -76,16 +76,18 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   }
 
   Future<_HomeData> _load(DateTime today) async {
-    final sessions = await teacherLoadTimetable(
+    final (classes, rows) = await teacherScheduleLoad(
       widget.api,
       widget.organizationId,
       today,
       today,
     );
+    final sessions = rows.where((s) => s.status != 'cancelled').toList();
     // Đơn chờ duyệt là phụ: lỗi thì vẫn hiện lịch
     List<TeacherAbsenceRequest> pending = const [];
     try {
-      final scope = {for (final s in sessions) s.classId};
+      // Đếm mọi đơn chờ của lớp trong workplace, không chỉ lớp hôm nay
+      final scope = {for (final c in classes) c.id};
       pending = (await teacherAbsenceRequests(widget.api, status: 'pending'))
           .where(
             (r) => widget.organizationId == null || scope.contains(r.classId),
@@ -98,9 +100,9 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // Ngày/giờ theo giờ VN (khớp BE), không theo múi giờ máy
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final clock = DateFormat('HH:mm').format(now);
+    final today = teacherVnToday(now);
     return RefreshIndicator(
       onRefresh: () async => _reload(),
       child: TeacherAsyncView<_HomeData>(
@@ -124,17 +126,23 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
           final active = sessions
               .where((s) => s.status != 'cancelled')
               .toList();
-          // Buổi đã qua giờ mà chưa hoàn tất → cần điểm danh
+          // Hết giờ mà chưa đủ điểm danh: BE tự completed lúc hết giờ nên
+          // dựa vào attendance_complete; bỏ buổi mình chỉ là trợ giảng
           final unmarked = active
               .where(
-                (s) => s.status != 'completed' && s.end.compareTo(clock) < 0,
+                (s) =>
+                    teacherOccurrenceEnd(s).isBefore(now) &&
+                    s.json['attendance_complete'] != true &&
+                    s.json['student_count'] != 0 &&
+                    s.json['teacher_role'] != 'assistant',
               )
               .toList();
           final upcoming = active
               .where(
                 (s) =>
                     s.status != 'completed' &&
-                    (s.status == 'in_progress' || s.end.compareTo(clock) >= 0),
+                    (s.status == 'in_progress' ||
+                        !teacherOccurrenceEnd(s).isBefore(now)),
               )
               .toList();
           final next = upcoming.isEmpty ? null : upcoming.first;

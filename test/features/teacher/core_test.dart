@@ -153,7 +153,7 @@ void main() {
   });
 
   test(
-    'scope filters by organization identity and fails on unknown class',
+    'scope filters by organization identity and keeps substitute classes',
     () async {
       final api = apiWith(
         (request) async => request.path.endsWith('/classes/me')
@@ -205,19 +205,37 @@ void main() {
             : {
                 'data': {
                   'entries': [
-                    {'class_id': 'unknown'},
+                    {
+                      'session_id': 'sub',
+                      'class_id': 'unknown',
+                      'class_name': 'Lớp dạy thay',
+                      'organization_id': 'unit',
+                      'teacher_role': 'substitute',
+                      'date': '2026-10-14',
+                      'start_time': '08:00',
+                      'end_time': '09:00',
+                    },
                   ],
                 },
               },
       );
-      await expectLater(
-        teacherLoadTimetable(
+      // Buổi dạy thay (lớp ngoài /classes/me) dựng lớp từ dòng lịch, không throw
+      final substitute = await teacherLoadTimetable(
+        unknown,
+        'unit',
+        DateTime(2026, 10, 14),
+        DateTime(2026, 10, 14),
+      );
+      expect(substitute.single.classData.name, 'Lớp dạy thay');
+      expect(substitute.single.classData.canManage, isFalse);
+      expect(
+        await teacherLoadTimetable(
           unknown,
           null,
           DateTime(2026, 10, 14),
           DateTime(2026, 10, 14),
         ),
-        throwsStateError,
+        isEmpty,
       );
     },
   );

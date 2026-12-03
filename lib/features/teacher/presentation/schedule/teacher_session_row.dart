@@ -175,7 +175,7 @@ class TeacherSessionRow extends StatelessWidget {
                   children: [
                     Text(
                       session.classData.name,
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tt.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
@@ -195,9 +195,13 @@ class TeacherSessionRow extends StatelessWidget {
                   ],
                 ),
               ),
+              // Trạng thái giới hạn bề rộng, tên lớp giữ 1 dòng + ellipsis
               if (status != null) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Flexible(child: status),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  child: status,
+                ),
               ],
             ],
           ),

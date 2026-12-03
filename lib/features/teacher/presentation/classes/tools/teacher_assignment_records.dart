@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_elements.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_submission_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
@@ -9,7 +11,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Bài nộp (mỗi dòng một lần nộp, lọc Tất cả/Muộn/Chưa chấm) hoặc testcase của bài.
+/// Bài nộp (gộp theo học sinh, lọc Tất cả/Muộn/Chưa chấm/Chưa nộp) hoặc testcase của bài.
 class TeacherAssignmentRecords extends StatefulWidget {
   const TeacherAssignmentRecords({
     super.key,
@@ -17,10 +19,16 @@ class TeacherAssignmentRecords extends StatefulWidget {
     required this.id,
     required this.tests,
     required this.canWrite,
+    this.classId,
+    this.assignmentTitle = '',
   });
   final TeacherApi api;
   final String id;
   final bool tests, canWrite;
+
+  /// Lớp của bài: dùng để liệt kê học sinh chưa nộp.
+  final String? classId;
+  final String assignmentTitle;
   @override
   State<TeacherAssignmentRecords> createState() =>
       _TeacherAssignmentRecordsState();
@@ -114,16 +122,76 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
             ),
         ],
       ),
-      body: TeacherAsyncView<List<Map<String, dynamic>>>(
-        refreshToken: revision,
-        load: () => toolPages(
-          widget.api,
-          widget.tests
-              ? '/assignments/${widget.id}/testcases'
-              : '/submissions/assignment/${widget.id}',
+      body:
+          TeacherAsyncView<
+            (List<Map<String, dynamic>>, List<Map<String, dynamic>>?)
+          >(
+            refreshToken: revision,
+            load: _load,
+            builder: (context, data) => widget.tests
+                ? _tests(context, data.$1)
+                : _submissions(context, data.$1, data.$2),
+          ),
+    );
+  }
+
+  Future<(List<Map<String, dynamic>>, List<Map<String, dynamic>>?)>
+  _load() async {
+    if (widget.tests) {
+      return (
+        await toolPages(widget.api, '/assignments/${widget.id}/testcases'),
+        null,
+      );
+    }
+    final classId = widget.classId;
+    final (rows, roster) = await (
+      toolPages(widget.api, '/submissions/assignment/${widget.id}'),
+      classId == null || classId.isEmpty
+          ? Future<List<Map<String, dynamic>>?>.value()
+          : teacherAllPages(
+                  widget.api,
+                  '/classes/$classId/students',
+                  'students',
+                )
+                .then<List<Map<String, dynamic>>?>((r) => r)
+                // Sĩ số lỗi thì vẫn hiện bài nộp
+                .catchError((_) => null),
+    ).wait;
+    return (rows, roster);
+  }
+
+  void _open(TeacherStudentSubmissions g, Map<String, int> attempts) {
+    void open(TeacherSubmission s) => teacherPush<void>(
+      context,
+      TeacherSubmissionDetail(
+        api: widget.api,
+        submissionId: s.id,
+        assignmentTitle: widget.assignmentTitle,
+        attempt: attempts[s.id],
+        studentName: g.studentName,
+      ),
+    );
+    if (g.count == 1) return open(g.latest);
+    // Nhiều lần nộp → chọn lần cần xem
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          children: [
+            for (final s in g.attempts)
+              TeacherSubmissionRow(
+                submission: s,
+                attempt: attempts[s.id] ?? 1,
+                onTap: () {
+                  Navigator.pop(sheet);
+                  open(s);
+                },
+              ),
+          ],
         ),
-        builder: (context, rows) =>
-            widget.tests ? _tests(context, rows) : _submissions(context, rows),
       ),
     );
   }
@@ -164,14 +232,18 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
     );
   }
 
-  Widget _submissions(BuildContext context, List<Map<String, dynamic>> rows) {
+  Widget _submissions(
+    BuildContext context,
+    List<Map<String, dynamic>> rows,
+    List<Map<String, dynamic>>? roster,
+  ) {
     final l10n = AppLocalizations.of(context)!;
-    final all = rows.map(TeacherSubmission.new).toList()
-      ..sort(
-        (a, b) =>
-            (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
-      );
-    if (all.isEmpty) {
+    final all = rows.map(TeacherSubmission.new).toList();
+    final groups = teacherGroupSubmissions(all);
+    final missing = roster == null
+        ? const <Map<String, dynamic>>[]
+        : teacherStudentsWithoutSubmission(roster, groups);
+    if (groups.isEmpty && missing.isEmpty) {
       return AppStateView(
         icon: Icons.inbox_outlined,
         title: l10n.teacherSubmissionEmpty,
@@ -179,10 +251,12 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
     }
     final attempts = teacherSubmissionAttempts(all);
     final shown = switch (_filter) {
-      1 => all.where((s) => s.late).toList(),
-      2 => all.where((s) => s.pending).toList(),
-      _ => all,
+      1 => groups.where((g) => g.latest.late).toList(),
+      2 => groups.where((g) => g.latest.pending).toList(),
+      3 => const <TeacherStudentSubmissions>[],
+      _ => groups,
     };
+    final showMissing = _filter == 0 || _filter == 3;
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
       children: [
@@ -191,6 +265,7 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
             l10n.all,
             l10n.teacherSubmissionLate,
             l10n.teacherSubmissionUngraded,
+            if (roster != null) l10n.teacherAssignmentNotSubmittedLabel,
           ],
           selected: _filter,
           onSelected: (i) => setState(() => _filter = i),
@@ -203,7 +278,12 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
             0,
           ),
           child: Text(
-            l10n.teacherSubmissionPerAttempt,
+            roster == null
+                ? l10n.teacherSubmissionPerStudent(groups.length)
+                : l10n.teacherSubmissionPerStudentOf(
+                    groups.length,
+                    roster.length,
+                  ),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -217,19 +297,39 @@ class _TeacherAssignmentRecordsState extends State<TeacherAssignmentRecords> {
             0,
           ),
           children: [
-            for (final s in shown)
+            for (final g in shown)
               TeacherSubmissionRow(
-                submission: s,
-                attempt: attempts[s.id] ?? 1,
-                onTap: () => teacherPush<void>(
-                  context,
-                  TeacherSubmissionDetail(
-                    api: widget.api,
-                    submissionId: s.id,
-                    attempt: attempts[s.id],
-                  ),
-                ),
+                submission: g.latest,
+                attempt: attempts[g.latest.id] ?? 1,
+                attemptCount: g.count,
+                bestScore: g.best,
+                onTap: () => _open(g, attempts),
               ),
+            if (showMissing)
+              for (final m in missing)
+                Builder(
+                  builder: (context) {
+                    final raw =
+                        '${m['full_name'] ?? m['user_name'] ?? m['name'] ?? ''}';
+                    final name = raw.trim().isEmpty
+                        ? l10n.teacherStudentFallbackName
+                        : raw;
+                    return AppListRow(
+                      key: Key(
+                        'teacher_submission_missing_${m['student_id'] ?? m['id']}',
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.sm,
+                      ),
+                      leading: TeacherClassAvatar(name),
+                      title: name,
+                      trailing: TeacherStatus(
+                        l10n.teacherAssignmentNotSubmittedLabel,
+                        tone: TeacherTone.warning,
+                      ),
+                    );
+                  },
+                ),
           ],
         ),
       ],

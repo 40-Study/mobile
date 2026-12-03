@@ -55,6 +55,60 @@ double? teacherClassAverage(
   return values.reduce((a, b) => a + b) / values.length;
 }
 
+/// BE gradebook chỉ trả học sinh đã có điểm → ghép với sĩ số lớp.
+/// Thứ tự: theo danh sách lớp, rồi học sinh có điểm nhưng đã rời lớp.
+List<Map<String, dynamic>> teacherMergeGradebookStudents(
+  List<Map<String, dynamic>> roster,
+  List<Map<String, dynamic>> graded,
+) {
+  final byId = {for (final g in graded) '${g['student_id']}': g};
+  final seen = <String>{};
+  final result = <Map<String, dynamic>>[];
+  for (final s in roster) {
+    final id = '${s['student_id'] ?? s['id']}';
+    if (!seen.add(id)) continue;
+    final row = byId[id];
+    final name = '${s['full_name'] ?? s['user_name'] ?? s['name'] ?? ''}';
+    result.add({
+      ...?row,
+      'student_id': id,
+      'student_name': '${row?['student_name'] ?? ''}'.isNotEmpty
+          ? row!['student_name']
+          : name,
+      'grades': row?['grades'] ?? const <dynamic>[],
+    });
+  }
+  for (final g in graded) {
+    if (seen.add('${g['student_id']}')) result.add(g);
+  }
+  return result;
+}
+
+/// Sổ điểm đủ sĩ số: GET grades + danh sách học sinh lớp.
+Future<
+  ({List<Map<String, dynamic>> columns, List<Map<String, dynamic>> students})
+>
+teacherLoadGradebook(TeacherApi api, String classId) async {
+  final (raw, roster) = await (
+    api.get('/classes/$classId/grades'),
+    teacherAllPages(api, '/classes/$classId/students', 'students'),
+  ).wait;
+  final book = teacherPayload(raw);
+  return (
+    columns: teacherList(book['columns']),
+    students: teacherMergeGradebookStudents(
+      roster,
+      teacherList(book['students']),
+    ),
+  );
+}
+
+/// Số học sinh có ít nhất một điểm.
+int teacherGradedStudents(
+  List<Map<String, dynamic>> students,
+  List<Map<String, dynamic>> columns,
+) => students.where((s) => teacherStudentAverage(s, columns) != null).length;
+
 /// Số cột chưa nhập đủ cho cả lớp.
 int teacherIncompleteColumns(
   List<Map<String, dynamic>> students,
@@ -212,8 +266,15 @@ class TeacherSubmission {
   final Map<String, dynamic> json;
   String get id => '${json['id'] ?? ''}';
   Map<String, dynamic> get user => teacherMap(json['user']);
-  String get studentName =>
-      '${user['full_name'] ?? user['username'] ?? json['user_id'] ?? ''}';
+
+  /// Họ tên → username; không fallback sang UUID (UI tự dùng tên mặc định).
+  String get studentName {
+    for (final v in [user['full_name'], user['username']]) {
+      if ('${v ?? ''}'.trim().isNotEmpty) return '$v';
+    }
+    return '';
+  }
+
   String get studentId => '${user['id'] ?? json['user_id'] ?? ''}';
   String get verdict => '${json['verdict'] ?? 'pending'}';
   bool get pending => verdict == 'pending';
@@ -263,4 +324,107 @@ Future<bool> teacherAssignmentWriteAccess(
   final user = teacherMap(await api.get('/auth/me'));
   final course = teacherMap(await api.get('/courses/${detail['course_id']}'));
   return user['id'] != null && course['instructor_id'] == user['id'];
+}
+
+/// Tên hiển thị ngôn ngữ lập trình (BE trả lowercase: javascript, cpp…).
+String teacherLanguageLabel(String raw) {
+  final key = raw.trim().toLowerCase();
+  const names = {
+    'javascript': 'JavaScript',
+    'js': 'JavaScript',
+    'nodejs': 'Node.js',
+    'typescript': 'TypeScript',
+    'ts': 'TypeScript',
+    'python': 'Python',
+    'python3': 'Python 3',
+    'cpp': 'C++',
+    'c++': 'C++',
+    'c': 'C',
+    'csharp': 'C#',
+    'c#': 'C#',
+    'java': 'Java',
+    'go': 'Go',
+    'golang': 'Go',
+    'rust': 'Rust',
+    'kotlin': 'Kotlin',
+    'php': 'PHP',
+    'ruby': 'Ruby',
+    'swift': 'Swift',
+    'sql': 'SQL',
+    'dart': 'Dart',
+  };
+  final known = names[key];
+  if (known != null) return known;
+  if (key.isEmpty) return raw;
+  return key[0].toUpperCase() + key.substring(1);
+}
+
+/// Bài nộp gộp theo học sinh: lần mới nhất, điểm cao nhất, số lần nộp.
+class TeacherStudentSubmissions {
+  TeacherStudentSubmissions(this.attempts);
+
+  /// Mới nhất trước.
+  final List<TeacherSubmission> attempts;
+  TeacherSubmission get latest => attempts.first;
+  String get studentId => latest.studentId;
+  String get studentName => latest.studentName;
+  int get count => attempts.length;
+
+  /// Điểm cao nhất trong các lần đã chấm; null = chưa lần nào chấm xong.
+  num? get best {
+    final graded = attempts.where((s) => !s.pending).map((s) => s.score);
+    return graded.isEmpty ? null : graded.reduce((a, b) => a > b ? a : b);
+  }
+}
+
+/// Gộp bài nộp theo học sinh; nhóm có lần nộp mới nhất đứng trước.
+List<TeacherStudentSubmissions> teacherGroupSubmissions(
+  List<TeacherSubmission> rows,
+) {
+  final sorted = [...rows]
+    ..sort(
+      (a, b) =>
+          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+    );
+  final groups = <String, List<TeacherSubmission>>{};
+  for (final s in sorted) {
+    groups.putIfAbsent(s.studentId, () => []).add(s);
+  }
+  return [for (final g in groups.values) TeacherStudentSubmissions(g)];
+}
+
+/// Học sinh trong lớp chưa nộp lần nào.
+List<Map<String, dynamic>> teacherStudentsWithoutSubmission(
+  List<Map<String, dynamic>> roster,
+  List<TeacherStudentSubmissions> groups,
+) {
+  final submitted = {for (final g in groups) g.studentId};
+  return [
+    for (final s in roster)
+      if (!submitted.contains('${s['student_id'] ?? s['id']}')) s,
+  ];
+}
+
+/// Sắp bài tập: đang mở (hạn gần trước) → nháp → đã đóng (mới đóng trước).
+List<Map<String, dynamic>> teacherSortAssignments(
+  List<Map<String, dynamic>> rows,
+  DateTime now,
+) {
+  DateTime? end(Map<String, dynamic> a) =>
+      DateTime.tryParse('${a['end_time']}');
+  int group(Map<String, dynamic> a) {
+    if (a['is_published'] != true) return 1;
+    final e = end(a);
+    return e != null && e.isBefore(now) ? 2 : 0;
+  }
+
+  return [...rows]..sort((a, b) {
+    final g = group(a).compareTo(group(b));
+    if (g != 0) return g;
+    final ea = end(a), eb = end(b);
+    if (ea == null || eb == null) {
+      return ea == null ? (eb == null ? 0 : 1) : -1;
+    }
+    return group(a) == 2 ? eb.compareTo(ea) : ea.compareTo(eb);
+  });
 }

@@ -7462,7 +7462,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String teacherWalletCancelConfirm(String amount) {
-    return 'Cancel the $amount ₫ withdrawal request?';
+    return 'Cancel the $amount withdrawal request?';
   }
 
   @override
@@ -13969,4 +13969,132 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get teacherCourseSettings => 'Settings';
+
+  @override
+  String get teacherAttNoPermission =>
+      'You can only view attendance for this session.';
+
+  @override
+  String teacherLeaveReviewNote(String note) {
+    return 'Reviewer note: $note';
+  }
+
+  @override
+  String get teacherReminderPickBefore => 'Remind before';
+
+  @override
+  String get teacherErrorPlatformFeeExpired =>
+      'Your platform fee has expired, so the account is temporarily locked. Please renew the platform fee on the web to continue.';
+
+  @override
+  String get teacherErrorClassArchived =>
+      'This class is archived and read-only. Reopen the class to make changes.';
+
+  @override
+  String get teacherErrorLiveStateConflict =>
+      'The live session has already started or ended. Reload to see its latest status.';
+
+  @override
+  String get teacherErrorValidation =>
+      'Some information is invalid. Please check and try again.';
+
+  @override
+  String teacherErrorValidationField(String field) {
+    return 'The field \"$field\" is invalid. Please check and try again.';
+  }
+
+  @override
+  String get teacherWalletOrderNotCompleted => 'Not completed';
+
+  @override
+  String get teacherWalletGrossPrice => 'Sale price (before platform fee)';
+
+  @override
+  String get teacherWalletGrossNote =>
+      'Amounts are sale prices before the platform fee; your balance is net of the fee.';
+
+  @override
+  String get teacherWalletCancelShort => 'Cancel';
+
+  @override
+  String get teacherCourseFieldDeliveryMode => 'Delivery mode';
+
+  @override
+  String get teacherCourseDeliveryModeHint =>
+      'Only class-based courses can have classes. Self-paced: students start right after buying.';
+
+  @override
+  String get teacherVideoStatusInitialized => 'Not started';
+
+  @override
+  String teacherVideoStatusUploading(String percent) {
+    return 'Paused at $percent%';
+  }
+
+  @override
+  String teacherExerciseTimeLimitRange(int min, int max) {
+    return 'Enter a whole number from $min to $max seconds';
+  }
+
+  @override
+  String teacherExerciseMemoryLimitRange(int min, int max) {
+    return 'Enter a whole number from $min to $max MB';
+  }
+
+  @override
+  String get teacherFinalExplain =>
+      'Calculate: takes each student\'s weighted average (10-point scale) of entered scores, then ranks and assigns letter grades. Students without any score are not included. Finalizing recalculates first.';
+
+  @override
+  String get teacherFinalNeedColumns =>
+      'The gradebook has no columns yet. Add columns and enter scores before calculating.';
+
+  @override
+  String get teacherGradeFinalizeNeedColumns =>
+      'Needs at least one grade column';
+
+  @override
+  String get teacherGradeGradedStudents => 'graded students';
+
+  @override
+  String get teacherGradePartialSave =>
+      'New scores were saved but some edits failed. The gradebook was reloaded and remaining drafts kept; save again.';
+
+  @override
+  String teacherSubmissionAttemptCount(int count) {
+    return '$count attempts';
+  }
+
+  @override
+  String teacherSubmissionBestScore(String score) {
+    return 'best $score';
+  }
+
+  @override
+  String get teacherAssignmentNotSubmitted => 'not submitted';
+
+  @override
+  String get teacherAssignmentNotSubmittedLabel => 'Not submitted';
+
+  @override
+  String teacherSubmissionPerStudent(int count) {
+    return 'One row per student, showing the latest attempt. $count students submitted.';
+  }
+
+  @override
+  String teacherSubmissionPerStudentOf(int submitted, int total) {
+    return 'One row per student, showing the latest attempt. $submitted/$total students submitted.';
+  }
+
+  @override
+  String get teacherVideoStatusAborted => 'Cancelled';
+
+  @override
+  String get teacherStudentDetailTitle => 'Student';
+
+  @override
+  String get teacherStudentGradeAverage => 'Gradebook average';
+
+  @override
+  String get teacherStudentJoinedClass => 'Joined class';
 }

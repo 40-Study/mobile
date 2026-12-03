@@ -268,6 +268,31 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     TeacherClassData detail,
     Map<String, dynamic> s,
   ) async {
+    final occurrence = widget.occurrence!;
+    final scheduleId = occurrence.json['schedule_id']?.toString();
+    // Buổi chiếu từ lịch lặp → tạo đúng buổi của ngày đó (giữ schedule_id)
+    if (scheduleId != null && scheduleId.isNotEmpty) {
+      setState(() {
+        _saving = true;
+        _error = null;
+      });
+      try {
+        final id = await teacherCreateSessionFromSchedule(
+          widget.api,
+          classId: detail.id,
+          scheduleId: scheduleId,
+          date: occurrence.date,
+        );
+        if (!mounted) return;
+        if (id != null) _sessionId = id;
+        _reload();
+      } catch (error) {
+        if (mounted) setState(() => _error = error);
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
+      return;
+    }
     final result = await teacherPush<Object?>(
       context,
       TeacherScheduleEditor(
@@ -352,16 +377,31 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     TeacherSessionPhase phase,
   ) {
     final l10n = AppLocalizations.of(context)!;
-    if (!detail.canManage || phase == TeacherSessionPhase.cancelled) {
-      return null;
-    }
+    if (phase == TeacherSessionPhase.cancelled) return null;
+    // Tạo buổi / live cần quyền ghi lớp; điểm danh theo quyền của buổi
+    final canMark = teacherCanMarkAttendance(s, detail);
     final List<Widget> buttons;
     if (phase == TeacherSessionPhase.projected) {
+      if (!detail.canManage) return null;
       buttons = [
         Expanded(
           child: FilledButton(
-            onPressed: () => _createForAttendance(detail, s),
+            key: const Key('teacher_session_create'),
+            onPressed: _saving ? null : () => _createForAttendance(detail, s),
             child: Text(l10n.teacherSessionCreateForAttendance),
+          ),
+        ),
+      ];
+    } else if (!canMark) {
+      // Chỉ xem điểm danh (vd. trợ giảng): còn nút Live nếu quản lý được lớp
+      if (!detail.canManage || phase == TeacherSessionPhase.done) return null;
+      buttons = [
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const Key('teacher_session_live'),
+            onPressed: _saving ? null : () => _live(detail, s),
+            icon: const Icon(Icons.videocam_outlined),
+            label: Text(l10n.teacherSchedLiveBtn),
           ),
         ),
       ];
@@ -429,10 +469,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     final topic = '${s['topic'] ?? ''}'.trim();
     final notes = '${s['notes'] ?? ''}'.trim();
     final room = '${s['room'] ?? ''}'.trim();
-    final title = [
-      if (number != null && number > 0) l10n.teacherSchedSessionNo(number),
-      if (topic.isNotEmpty) topic,
-    ].join(' – ');
+    final title = teacherSessionTitle(l10n, number: number, topic: topic);
     final date = _date(s);
     final headcount = s['student_count'];
     final liveId = s['livestream_session_id']?.toString();

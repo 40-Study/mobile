@@ -30,9 +30,22 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
   String? requestError;
   void reload() => setState(() => revision++);
 
+  // Sau timeout/5xx: reload thành công mà không có yêu cầu mở → cho rút lại
+  // (BE chỉ cho 1 yêu cầu mở nên gửi lại không tạo trùng)
+  Future<TeacherEarningsData> _load() async {
+    final data = await teacherLoadEarnings(api);
+    if (mounted && uncertain && data.wallet['has_open_withdrawal'] != true) {
+      // Giữ requestError để GV vẫn thấy cảnh báo kiểm tra trước khi gửi lại
+      setState(() => uncertain = false);
+    }
+    return data;
+  }
+
   Future<void> withdraw(Map<String, dynamic> wallet) async {
     if (sending || uncertain) return;
     final l10n = AppLocalizations.of(context)!;
+    // Form đã gặp timeout/5xx thì không gửi lại từ chính form này
+    var uncertainHere = false;
     await teacherToolForm(
       context,
       sheet: true,
@@ -41,7 +54,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
       fields: {l10n.teacherWithdrawAmountLabel: ''},
       validate: (v) => withdrawalError(wallet, v.values.first, l10n: l10n),
       save: (v) async {
-        if (uncertain) {
+        if (uncertain || uncertainHere) {
           throw StateError(l10n.teacherWithdrawUncertainResend);
         }
         final amount = v.values.first;
@@ -72,6 +85,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
           );
         } on DioException catch (e) {
           if (e.response == null || (e.response?.statusCode ?? 0) >= 500) {
+            uncertainHere = true;
             if (mounted) {
               setState(() {
                 uncertain = true;
@@ -127,9 +141,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final ok = await teacherConfirmSheet(
       context,
-      title: l10n.teacherWalletCancelConfirm(
-        teacherMoney(row['amount']).replaceAll(' ₫', ''),
-      ),
+      title: l10n.teacherWalletCancelConfirm(teacherMoney(row['amount'])),
       confirmLabel: l10n.teacherWalletCancelRequest,
       cancelLabel: l10n.teacherWalletKeep,
       danger: true,
@@ -181,7 +193,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
       body: TeacherAsyncView<TeacherEarningsData>(
         refreshToken: revision,
         loading: const TeacherListPlaceholder(),
-        load: () => teacherLoadEarnings(api),
+        load: _load,
         builder: (context, data) => Column(
           children: [
             Expanded(
@@ -314,7 +326,7 @@ class _TeacherEarningsScreenState extends State<TeacherEarningsScreen> {
                         TextButton(
                           key: const Key('teacher_earnings_cancel_open'),
                           onPressed: sending ? null : () => _cancelOpen(open),
-                          child: Text(l10n.cancel),
+                          child: Text(l10n.teacherWalletCancelShort),
                         ),
                     ],
                   ),

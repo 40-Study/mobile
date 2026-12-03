@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/tools/assignment_format.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_editor.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_records.dart';
@@ -16,11 +17,17 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 class _Detail {
-  _Detail(this.a, this.submissions);
+  _Detail(this.a, this.submissions, this.error, this.roster);
   final Map<String, dynamic> a;
 
-  /// null = không tải được bài nộp (vd không phải người dạy lớp).
+  /// null = không tải được bài nộp (xem [error]).
   final List<TeacherSubmission>? submissions;
+  final Object? error;
+
+  /// Sĩ số lớp; null = bài không gắn lớp hoặc tải lỗi.
+  final List<Map<String, dynamic>>? roster;
+  List<TeacherStudentSubmissions> get groups =>
+      teacherGroupSubmissions(submissions ?? const []);
 }
 
 /// Chi tiết bài tập: nhãn–giá trị, đề bài, 3 bài nộp gần nhất; sửa/thu hồi trong ⋯.
@@ -47,14 +54,29 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
   Future<_Detail> _load() async {
     final a = toolPayload(await widget.api.get('/assignments/${widget.id}'));
     List<TeacherSubmission>? subs;
+    Object? error;
+    List<Map<String, dynamic>>? roster;
+    final classId = a['class_id']?.toString();
+    // Lỗi tải bài nộp phải hiện ra, không giả làm "chưa có bài nộp"
     try {
       subs = (await toolPages(
         widget.api,
         '/submissions/assignment/${widget.id}',
         keys: const ['submissions'],
       )).map(TeacherSubmission.new).toList();
-    } catch (_) {}
-    final data = _Detail(a, subs);
+    } catch (e) {
+      error = e;
+    }
+    if (classId != null && classId.isNotEmpty) {
+      try {
+        roster = await teacherAllPages(
+          widget.api,
+          '/classes/$classId/students',
+          'students',
+        );
+      } catch (_) {}
+    }
+    final data = _Detail(a, subs, error, roster);
     if (mounted) setState(() => _data = data);
     return data;
   }
@@ -103,8 +125,23 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
       id: widget.id,
       tests: tests,
       canWrite: tests && widget.canWrite,
+      classId: _data?.a['class_id']?.toString(),
+      assignmentTitle: '${_data?.a['title'] ?? ''}',
     ),
   );
+
+  void _openSubmission(Map<String, dynamic> a, TeacherStudentSubmissions g) {
+    final attempts = teacherSubmissionAttempts(g.attempts);
+    _push(
+      TeacherSubmissionDetail(
+        api: widget.api,
+        submissionId: g.latest.id,
+        assignmentTitle: '${a['title'] ?? ''}',
+        attempt: attempts[g.latest.id],
+        studentName: g.studentName,
+      ),
+    );
+  }
 
   void _menu(String action) => switch (action) {
     'edit' => _push(
@@ -120,6 +157,9 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
     final data = _data;
     final published = data?.a['is_published'] == true;
     final subs = data?.submissions;
+    // Chỉ cho thu hồi khi chưa ai nộp (tránh ẩn bài đã làm)
+    final canUnpublish =
+        widget.canWrite && published && subs != null && subs.isEmpty;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherAssignmentDetailTitle),
@@ -140,7 +180,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
                   value: 'tests',
                   child: Text(l10n.teacherAssignmentTestcases),
                 ),
-                if (widget.canWrite && published)
+                if (canUnpublish)
                   PopupMenuItem(
                     value: 'unpublish',
                     child: Text(
@@ -175,7 +215,9 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
           : _bottom(
               FilledButton(
                 onPressed: () => _records(tests: false),
-                child: Text(l10n.teacherAssignmentViewSubmissions(subs.length)),
+                child: Text(
+                  l10n.teacherAssignmentViewSubmissions(data.groups.length),
+                ),
               ),
             ),
     );
@@ -192,21 +234,18 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
     final (label, tone) = teacherAssignmentState(l10n, a);
     final end = DateTime.tryParse('${a['end_time']}');
     final subs = d.submissions;
-    final recent = [...?subs]
-      ..sort(
-        (x, y) =>
-            (y.createdAt ?? DateTime(0)).compareTo(x.createdAt ?? DateTime(0)),
-      );
-    final attempts = teacherSubmissionAttempts(subs ?? const []);
+    final groups = d.groups;
     // Điểm TB theo lần nộp mới nhất của mỗi học sinh
-    final latest = <String, TeacherSubmission>{};
-    for (final s in recent) {
-      latest.putIfAbsent(s.studentId, () => s);
-    }
-    final graded = latest.values.where((s) => !s.pending).toList();
+    final graded = groups
+        .map((g) => g.latest)
+        .where((s) => !s.pending)
+        .toList();
     final avg = graded.isEmpty
         ? null
         : graded.map((s) => s.score).reduce((x, y) => x + y) / graded.length;
+    final missing = d.roster == null
+        ? null
+        : teacherStudentsWithoutSubmission(d.roster!, groups);
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
       children: [
@@ -232,7 +271,9 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
             ),
             TeacherKeyValue(
               l10n.teacherAssignmentLanguage,
-              (a['language'] as List? ?? const []).join(', '),
+              (a['language'] as List? ?? const [])
+                  .map((e) => teacherLanguageLabel('$e'))
+                  .join(', '),
             ),
             TeacherKeyValue(
               l10n.teacherAssignmentFieldDifficulty,
@@ -249,31 +290,45 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
             ),
           ],
         ),
+        if (a['is_published'] == true && subs == null)
+          TeacherSection(
+            title: l10n.teacherAssignmentSubmissions,
+            children: [
+              TeacherErrorView(
+                error: d.error!,
+                onRetry: () => setState(() => revision++),
+              ),
+            ],
+          ),
         if (a['is_published'] == true && subs != null)
           TeacherSection(
             title: l10n.teacherAssignmentSubmissions,
-            actionLabel: subs.isEmpty ? null : l10n.all,
+            actionLabel: subs.isEmpty && (missing ?? const []).isEmpty
+                ? null
+                : l10n.all,
             onAction: () => _records(tests: false),
             children: [
               TeacherInlineStats(
                 items: [
-                  ('${latest.length}', l10n.teacherAssignmentSubmitted),
+                  (
+                    d.roster == null
+                        ? '${groups.length}'
+                        : '${groups.length}/${d.roster!.length}',
+                    l10n.teacherAssignmentSubmitted,
+                  ),
+                  if (missing != null)
+                    ('${missing.length}', l10n.teacherAssignmentNotSubmitted),
                   if (avg != null)
                     ('${avg.round()}', l10n.teacherAssignmentAvgScore),
                 ],
               ),
-              for (final s in recent.take(3))
+              for (final g in groups.take(3))
                 TeacherSubmissionRow(
-                  submission: s,
-                  attempt: attempts[s.id] ?? 1,
-                  onTap: () => _push(
-                    TeacherSubmissionDetail(
-                      api: widget.api,
-                      submissionId: s.id,
-                      assignmentTitle: '${a['title'] ?? ''}',
-                      attempt: attempts[s.id],
-                    ),
-                  ),
+                  submission: g.latest,
+                  attempt: g.count,
+                  attemptCount: g.count,
+                  bestScore: g.best,
+                  onTap: () => _openSubmission(a, g),
                 ),
             ],
           ),

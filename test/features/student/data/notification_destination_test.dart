@@ -84,8 +84,23 @@ void main() {
       }
     });
 
+    test('should open live room for live reminders and opened rooms', () {
+      for (final type in [
+        NotificationType.lessonReminder,
+        NotificationType.liveRoomOpened,
+      ]) {
+        expect(
+          resolveNotificationDestination(
+            _n(type, refType: 'livestream', refId: _courseId),
+            role: 'STUDENT',
+          ),
+          const NotificationStudentLiveDestination(_courseId),
+        );
+      }
+    });
+
     test('should open schedule for student lesson reminders only', () {
-      for (final refType in ['student_schedule', 'livestream']) {
+      for (final refType in ['student_schedule']) {
         expect(
           resolveNotificationDestination(
             _n(

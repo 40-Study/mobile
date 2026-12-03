@@ -21,6 +21,33 @@ import 'package:study/ui/components/components.dart';
   _ => (l10n.teacherWalletStatusPending, TeacherTone.warning),
 };
 
+/// Loại dòng giao dịch: BE trả hoàn tiền là `type: expense` (status refunded).
+enum TeacherTxKind { income, refund, pending }
+
+TeacherTxKind teacherTxKind(Map<String, dynamic> row) {
+  final status = row['status'];
+  if (row['type'] == 'expense' ||
+      row['type'] == 'refund' ||
+      status == 'refunded') {
+    return TeacherTxKind.refund;
+  }
+  // Chỉ đơn completed mới vào số dư; dòng cũ không có status coi là thu
+  if (status == 'completed' || (status == null && row['type'] == 'income')) {
+    return TeacherTxKind.income;
+  }
+  return TeacherTxKind.pending;
+}
+
+/// Nhãn trạng thái đơn chưa ghi nhận (pending/cancelled/failed...).
+(String, TeacherTone) teacherOrderStatus(
+  AppLocalizations l10n,
+  String status,
+) => switch (status) {
+  'pending' => (l10n.teacherWalletStatusPending, TeacherTone.warning),
+  'cancelled' => (l10n.teacherWalletStatusCancelled, TeacherTone.neutral),
+  _ => (l10n.teacherWalletOrderNotCompleted, TeacherTone.neutral),
+};
+
 /// Số tiền đã format, che khi đang ẩn.
 String teacherWalletMoney(dynamic value, {required bool hidden}) =>
     teacherMaskMoney(teacherMoney(value), hidden: hidden);
@@ -53,17 +80,27 @@ class TeacherWalletRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tt = Theme.of(context).textTheme;
-    final refund = !withdrawal && row['type'] == 'refund';
+    final kind = withdrawal ? null : teacherTxKind(row);
     final money = teacherWalletMoney(row['amount'], hidden: hidden);
-    // Thu nhập: + xanh; rút / hoàn tiền: − màu chữ thường
+    // Thu: + xanh; hoàn tiền: − đỏ; rút: − thường; đơn chưa xong: không dấu
     final amount = Text(
-      withdrawal || refund ? '−$money' : '+$money',
+      switch (kind) {
+        null || TeacherTxKind.refund => '−$money',
+        TeacherTxKind.income => '+$money',
+        TeacherTxKind.pending => money,
+      },
       style: tt.titleSmall?.copyWith(
         fontWeight: FontWeight.w800,
-        color: withdrawal || refund ? null : context.tokens.success,
+        color: switch (kind) {
+          TeacherTxKind.income => context.tokens.success,
+          TeacherTxKind.refund => Theme.of(context).colorScheme.error,
+          _ => null,
+        },
       ),
     );
-    final (label, tone) = teacherWithdrawalStatus(l10n, '${row['status']}');
+    final (label, tone) = withdrawal
+        ? teacherWithdrawalStatus(l10n, '${row['status']}')
+        : teacherOrderStatus(l10n, '${row['status']}');
     return AppListRow(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       title: withdrawal
@@ -77,7 +114,7 @@ class TeacherWalletRow extends StatelessWidget {
               '${row['order_number'] ?? ''}',
               _short(row['created_at']),
             ),
-      trailing: withdrawal
+      trailing: withdrawal || kind == TeacherTxKind.pending
           ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -119,7 +156,7 @@ class _TeacherWalletDetailScreenState extends State<TeacherWalletDetailScreen> {
     final ok = await teacherConfirmSheet(
       context,
       title: l10n.teacherWalletCancelConfirm(
-        teacherMoney(widget.row['amount']).replaceAll(' ₫', ''),
+        teacherMoney(widget.row['amount']),
       ),
       confirmLabel: l10n.teacherWalletCancelRequest,
       cancelLabel: l10n.teacherWalletKeep,
@@ -154,9 +191,12 @@ class _TeacherWalletDetailScreenState extends State<TeacherWalletDetailScreen> {
     final cs = Theme.of(context).colorScheme;
     final r = widget.row;
     final w = widget.withdrawal;
-    final refund = !w && r['type'] == 'refund';
+    final kind = w ? null : teacherTxKind(r);
+    final refund = kind == TeacherTxKind.refund;
     final status = '${r['status']}';
-    final (label, tone) = teacherWithdrawalStatus(l10n, status);
+    final (label, tone) = w
+        ? teacherWithdrawalStatus(l10n, status)
+        : teacherOrderStatus(l10n, status);
     final reason = '${r['rejection_reason'] ?? ''}'.trim();
     final account = '${r['bank_account_number'] ?? ''}';
     return Scaffold(
@@ -185,7 +225,8 @@ class _TeacherWalletDetailScreenState extends State<TeacherWalletDetailScreen> {
                           ? l10n.teacherWalletWithdrawalKind
                           : refund
                           ? l10n.teacherWalletRefund
-                          : l10n.teacherWalletIncomeKind,
+                          // BE trả giá bán (chưa trừ phí sàn)
+                          : l10n.teacherWalletGrossPrice,
                       style: tt.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -193,14 +234,22 @@ class _TeacherWalletDetailScreenState extends State<TeacherWalletDetailScreen> {
                     const SizedBox(height: 4),
                     Text(
                       key: const Key('teacher_wallet_detail_amount'),
-                      w || refund ? '−$money' : '+$money',
+                      switch (kind) {
+                        null || TeacherTxKind.refund => '−$money',
+                        TeacherTxKind.income => '+$money',
+                        TeacherTxKind.pending => money,
+                      },
                       style: tt.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: w || refund ? null : context.tokens.success,
+                        color: switch (kind) {
+                          TeacherTxKind.income => context.tokens.success,
+                          TeacherTxKind.refund => cs.error,
+                          _ => null,
+                        },
                       ),
                     ),
                     const SizedBox(height: 4),
-                    if (w)
+                    if (w || kind == TeacherTxKind.pending)
                       TeacherStatus(label, tone: tone)
                     else
                       Text(

@@ -62,7 +62,8 @@ void main() {
     final button = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Rút tiền'),
     );
-    expect(button.onPressed, isNull);
+    // Reload thành công không có yêu cầu mở → cho rút lại (BE chặn trùng)
+    expect(button.onPressed, isNotNull);
   });
 
   testWidgets('withdraw and bank forms should open as bottom sheets', (

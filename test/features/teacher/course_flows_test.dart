@@ -237,6 +237,8 @@ void main() {
       final call = api.calls.singleWhere((c) => c.verb == 'PUT');
       expect(call.path, '/courses/course');
       expect((call.data as Map)['discount_price'], isNull);
+      // Khoá chưa có delivery_mode → mặc định tự học, luôn gửi lên
+      expect((call.data as Map)['delivery_mode'], 'self_paced');
       expect((call.data as Map).containsKey('organization_id'), isFalse);
     },
   );

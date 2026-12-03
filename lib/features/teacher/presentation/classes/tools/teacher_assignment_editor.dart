@@ -76,11 +76,16 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
   bool _dirty = false, _busy = false;
   String? _error;
 
+  /// Mốc ban đầu (đã làm tròn phút) để chỉ gửi lại khi user đổi
+  DateTime? _startInitial, _endInitial;
+
   @override
   void initState() {
     super.initState();
     _start.set(DateTime.tryParse('${_a['start_time']}'));
     _end.set(DateTime.tryParse('${_a['end_time']}'));
+    _startInitial = _start.value;
+    _endInitial = _end.value;
   }
 
   @override
@@ -158,9 +163,11 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
           .where((s) => s.isNotEmpty)
           .toList(),
       'starter_code': _code.text,
-      if (_start.value != null)
+      // Khi sửa: không gửi lại mốc chưa đổi (tránh làm tròn giây của hạn cũ)
+      if (_start.value != null && (!_editing || _start.value != _startInitial))
         'start_time': _start.value!.toUtc().toIso8601String(),
-      if (_end.value != null) 'end_time': _end.value!.toUtc().toIso8601String(),
+      if (_end.value != null && (!_editing || _end.value != _endInitial))
+        'end_time': _end.value!.toUtc().toIso8601String(),
       'allow_late_submission': _allowLate,
       'late_penalty_percent': int.parse(_penalty.text.trim()),
       'max_late_days': int.parse(_maxDays.text.trim()),

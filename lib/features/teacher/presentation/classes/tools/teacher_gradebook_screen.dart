@@ -61,7 +61,8 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
   String get path => '/classes/${widget.classId}';
 
   Future<_Book> load() async {
-    final book = toolPayload(await widget.api.get('$path/grades'));
+    // Ghép sĩ số lớp để học sinh chưa có điểm vẫn hiện
+    final book = await teacherLoadGradebook(widget.api, widget.classId);
     // Final grades chỉ để hiện "Đã chốt"; lỗi thì bỏ qua
     DateTime? finalized;
     try {
@@ -72,11 +73,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
         }
       }
     } catch (_) {}
-    final result = _Book(
-      teacherList(book['columns']),
-      teacherList(book['students']),
-      finalized?.toLocal(),
-    );
+    final result = _Book(book.columns, book.students, finalized?.toLocal());
     if (mounted) setState(() => _book = result);
     return result;
   }
@@ -104,9 +101,8 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
   Future<void> _finalize() async {
     final l10n = AppLocalizations.of(context)!;
     final book = _book;
-    final incomplete = book == null
-        ? 0
-        : teacherIncompleteColumns(book.students, book.columns);
+    if (book == null || book.columns.isEmpty) return;
+    final incomplete = teacherIncompleteColumns(book.students, book.columns);
     final ok = await teacherConfirmSheet(
       context,
       title: l10n.teacherGradeFinalizeTitle,
@@ -166,19 +162,21 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
     ),
   );
 
-  void _openStudent(Map<String, dynamic> s) => teacherPush<void>(
-    context,
-    TeacherStudentDetailScreen(
-      api: widget.api,
-      student: TeacherStudent([
-        {
-          'id': s['student_id'],
-          'name': s['student_name'],
-          'class_name': widget.className,
-        },
-      ]),
-    ),
-  );
+  void _openStudent(Map<String, dynamic> s, double? average) =>
+      teacherPush<void>(
+        context,
+        TeacherStudentDetailScreen(
+          api: widget.api,
+          student: TeacherStudent([
+            {
+              'id': s['student_id'],
+              'name': s['student_name'],
+              'class_name': widget.className,
+              'grade_average': average,
+            },
+          ]),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -200,6 +198,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
           book.students,
           book.columns,
         );
+        final graded = teacherGradedStudents(book.students, book.columns);
         final header = Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
@@ -222,6 +221,10 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                   (
                     avg == null ? '–' : teacherScore(avg),
                     l10n.teacherGradeClassAvg,
+                  ),
+                  (
+                    '$graded/${book.students.length}',
+                    l10n.teacherGradeGradedStudents,
                   ),
                   if (book.finalizedAt != null)
                     (
@@ -299,9 +302,18 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                 child: Text(l10n.teacherFinalTitle),
               ),
               if (widget.canWrite)
+                // 0 cột → không có gì để tính, disable kèm lý do
                 PopupMenuItem(
                   value: 'finalize',
-                  child: Text(l10n.teacherGradeFinalizeAction),
+                  enabled: _book?.columns.isNotEmpty ?? false,
+                  child: (_book?.columns.isNotEmpty ?? false)
+                      ? Text(l10n.teacherGradeFinalizeAction)
+                      : ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          enabled: false,
+                          title: Text(l10n.teacherGradeFinalizeAction),
+                          subtitle: Text(l10n.teacherGradeFinalizeNeedColumns),
+                        ),
                 ),
             ],
           ),
@@ -407,7 +419,7 @@ class _TeacherGradebookScreenState extends State<TeacherGradebookScreen> {
                       avg == null ? '–' : teacherScore(avg),
                       tone: teacherScoreTone(avg),
                     ),
-                    onTap: () => _openStudent(s),
+                    onTap: () => _openStudent(s, avg),
                   );
                 },
               ),

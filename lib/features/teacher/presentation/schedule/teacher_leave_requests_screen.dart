@@ -210,6 +210,18 @@ class _TeacherLeaveRequestsScreenState
                           color: cs.onSurfaceVariant,
                         ),
                       ),
+                    // Phản hồi của người duyệt (BE trả review_note)
+                    if (!r.pending && (r.reviewNote ?? '').trim().isNotEmpty)
+                      Text(
+                        l10n.teacherLeaveReviewNote(r.reviewNote!.trim()),
+                        key: Key('teacher_leave_review_${r.id}'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                   ],
                 ),
               ),
