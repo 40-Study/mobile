@@ -46,6 +46,10 @@ import 'package:study/di/modules/reports_module.dart' as _i471;
 import 'package:study/di/modules/student_records_module.dart' as _i551;
 import 'package:study/di/modules/teacher_profile_module.dart' as _i802;
 import 'package:study/di/modules/wallet_module.dart' as _i904;
+import 'package:study/features/account/repository/account_repository.dart'
+    as _i146;
+import 'package:study/features/account/repository/account_repository_impl.dart'
+    as _i849;
 import 'package:study/features/auth/data/auth_api_client.dart' as _i384;
 import 'package:study/features/auth/data/auth_storage.dart' as _i450;
 import 'package:study/features/auth/data/session_expired_notifier.dart'
@@ -293,6 +297,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i354.ThemeRepository>(
       () => repositoryModule.provideThemeRepository(gh<_i1013.ThemeStorage>()),
+    );
+    gh.lazySingleton<_i146.AccountRepository>(
+      () => _i849.AccountRepositoryImpl(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i590.FriendsRealtime>(
       () => friendsModule.provideFriendsRealtime(gh<_i533.RealtimeClient>()),

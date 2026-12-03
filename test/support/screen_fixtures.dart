@@ -8,6 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:study/features/account/bloc/delete_account/delete_account_cubit.dart';
+import 'package:study/features/account/bloc/privacy/privacy_settings_cubit.dart';
+import 'package:study/features/account/data/models/privacy_settings.dart';
+import 'package:study/features/account/presentation/delete_account_screen.dart';
+import 'package:study/features/account/presentation/privacy_settings_screen.dart';
+import 'package:study/features/account/repository/account_repository.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
@@ -198,6 +204,17 @@ import 'package:study/theme/util.dart';
 import 'student_reports_fixtures.dart';
 
 class _AuthRepository extends Mock implements AuthRepository {}
+
+class _FakeAccountRepository implements AccountRepository {
+  @override
+  Future<ApiResult<PrivacySettings>> getPrivacySettings() async =>
+      const Result.success(PrivacySettings());
+
+  @override
+  Future<ApiResult<PrivacySettings>> updatePrivacySettings(
+    PrivacyChange change,
+  ) async => Result.success(change.applyTo(const PrivacySettings()));
+}
 
 class _StudentRepository extends Mock implements StudentRepository {}
 
@@ -566,6 +583,8 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ChangePasswordScreen(),
   const EditProfileScreen(),
   const SecurityScreen(),
+  const DeleteAccountScreen(),
+  const PrivacySettingsScreen(),
   const ParentShell(),
   const ParentHomeScreen(),
   const ParentLearningScreen(),
@@ -1026,6 +1045,11 @@ Future<void> pumpScreenFixture(
           BlocProvider(create: (_) => ContestLeaderboardCubit(_contestRepo)),
           BlocProvider(create: (_) => ContestCertificateCubit(_contestRepo)),
           BlocProvider(create: (_) => StudentAttendanceCubit(records)..load()),
+          BlocProvider(create: (_) => DeleteAccountCubit(authRepository: auth)),
+          BlocProvider(
+            create: (_) =>
+                PrivacySettingsCubit(_FakeAccountRepository())..load(),
+          ),
           BlocProvider(
             create: (_) {
               final bloc = LearningBloc(student);

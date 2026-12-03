@@ -6,6 +6,7 @@ import 'package:study/bloc/theme/app_theme.dart';
 import 'package:study/bloc/theme/theme_cubit.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/account/presentation/privacy_settings_screen.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
 import 'package:study/features/parent/presentation/profile/widgets/settings_section.dart';
@@ -108,6 +109,14 @@ class SettingsScreen extends StatelessWidget {
             _SectionTitle(title: l10n.settingsOther),
             _SettingsCard(
               children: [
+                // Quyền riêng tư: mọi vai trò (GET/PUT /preferences/privacy)
+                _SettingsTile(
+                  key: const Key('settings_privacy'),
+                  icon: Icons.lock_outline_rounded,
+                  title: l10n.privacySettings,
+                  onTap: () => openPrivacySettings(context),
+                ),
+                const _RowDivider(),
                 // Giáo viên: nhắc lịch dạy cấu hình ở màn riêng
                 if (teacher) ...[
                   _SettingsTile(
