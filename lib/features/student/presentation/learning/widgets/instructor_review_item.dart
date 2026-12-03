@@ -13,6 +13,7 @@ class InstructorReviewItem extends StatelessWidget {
     required this.content,
     this.courseLabel,
     this.onCourseTap,
+    this.trailing,
   });
 
   final String name;
@@ -25,6 +26,9 @@ class InstructorReviewItem extends StatelessWidget {
   /// Khoá được đánh giá (đánh giá theo giảng viên gộp nhiều khoá).
   final String? courseLabel;
   final VoidCallback? onCourseTap;
+
+  /// Hành động phụ ở góc phải (vd nút báo cáo).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +136,7 @@ class InstructorReviewItem extends StatelessWidget {
               ],
             ),
           ),
+          ?trailing,
         ],
       ),
     );

@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/student/bloc/instructor/instructor_profile_cubit.dart';
 import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.dart';
 import 'package:study/features/student/data/models/public_teacher_profile.dart';
 import 'package:study/features/student/data/models/teacher_review.dart';
+import 'package:study/features/student/presentation/report/report_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -733,6 +735,12 @@ class InstructorReviewsSection extends StatelessWidget {
   }
 }
 
+// Đánh giá của chính mình → không báo cáo
+bool _isOwnReview(BuildContext context, TeacherReview review) {
+  final auth = context.read<AuthBloc?>()?.state;
+  return auth is AuthAuthenticated && auth.user.id == review.userId;
+}
+
 class _ReviewTile extends StatelessWidget {
   const _ReviewTile({required this.review});
 
@@ -758,6 +766,13 @@ class _ReviewTile extends StatelessWidget {
       onCourseTap: courseId.isEmpty
           ? null
           : () => openInstructorCourse(context, courseId),
+      trailing: review.id.isEmpty || _isOwnReview(context, review)
+          ? null
+          : ReportMenuButton(
+              type: ReportTargetType.review,
+              id: review.id,
+              iconSize: AppIconSize.md,
+            ),
     );
   }
 }

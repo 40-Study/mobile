@@ -4,6 +4,7 @@ import 'package:study/features/student/bloc/discussions/discussion_detail_cubit.
 import 'package:study/features/student/data/discussions/discussion_models.dart';
 import 'package:study/features/student/presentation/discussions/discussion_widgets.dart';
 import 'package:study/features/student/presentation/friends/community_ui.dart';
+import 'package:study/features/student/presentation/report/report_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/cached_avatar.dart';
@@ -64,7 +65,27 @@ class _DiscussionDetailScreenState extends State<DiscussionDetailScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.studentDiscussionDetailTitle)),
+      appBar: AppBar(
+        title: Text(l10n.studentDiscussionDetailTitle),
+        actions: [
+          // Báo cáo bài của người khác
+          BlocSelector<
+            DiscussionDetailCubit,
+            DiscussionDetailState,
+            DiscussionPost?
+          >(
+            selector: (state) => state.detail?.post,
+            builder: (context, post) =>
+                post == null || post.id.isEmpty || _isMine(post.authorId)
+                ? const SizedBox.shrink()
+                : ReportMenuButton(
+                    key: const Key('discussion-report'),
+                    type: ReportTargetType.discussion,
+                    id: post.id,
+                  ),
+          ),
+        ],
+      ),
       body: MultiBlocListener(
         listeners: [
           BlocListener<DiscussionDetailCubit, DiscussionDetailState>(

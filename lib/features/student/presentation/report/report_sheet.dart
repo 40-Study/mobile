@@ -173,3 +173,38 @@ class _ReportSheetState extends State<ReportSheet> {
     );
   }
 }
+
+/// Nút ⋯ có mục "Báo cáo" để gắn vào AppBar/dòng nội dung.
+class ReportMenuButton extends StatelessWidget {
+  const ReportMenuButton({
+    super.key,
+    required this.type,
+    required this.id,
+    this.iconSize,
+  });
+
+  final ReportTargetType type;
+  final String id;
+  final double? iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return PopupMenuButton<void>(
+      tooltip: MaterialLocalizations.of(context).moreButtonTooltip,
+      icon: Icon(Icons.more_horiz_rounded, size: iconSize),
+      itemBuilder: (_) => [
+        PopupMenuItem<void>(
+          onTap: () => showReportSheet(context, type: type, id: id),
+          child: Row(
+            children: [
+              const Icon(Icons.flag_outlined),
+              AppSpacing.hGap12,
+              Text(l10n.studentReportAction),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

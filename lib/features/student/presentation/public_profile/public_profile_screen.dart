@@ -11,6 +11,7 @@ import 'package:study/features/student/presentation/friends/open_friends.dart';
 import 'package:study/features/student/presentation/messages/open_messages.dart';
 import 'package:study/features/student/presentation/public_profile/public_profile_widgets.dart';
 import 'package:study/features/student/presentation/public_profile/weekly_study_chart.dart';
+import 'package:study/features/student/presentation/report/report_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -32,7 +33,17 @@ class PublicProfileScreen extends StatelessWidget {
             ? state.data
             : null;
         return Scaffold(
-          appBar: AppBar(title: Text(l10n.studentPublicProfileTitle)),
+          appBar: AppBar(
+            title: Text(l10n.studentPublicProfileTitle),
+            actions: [
+              if (profile != null && !_isSelf(context, userId))
+                ReportMenuButton(
+                  key: const Key('public-profile-report'),
+                  type: ReportTargetType.user,
+                  id: userId,
+                ),
+            ],
+          ),
           body: switch (state.status) {
             PublicLookupStatus.initial ||
             PublicLookupStatus.loading => const _ProfileSkeleton(),
@@ -70,6 +81,12 @@ class PublicProfileScreen extends StatelessWidget {
       },
     );
   }
+}
+
+// Hồ sơ của chính mình → không báo cáo
+bool _isSelf(BuildContext context, String userId) {
+  final auth = context.read<AuthBloc?>()?.state;
+  return auth is AuthAuthenticated && auth.user.id == userId;
 }
 
 /// Kết bạn / nhắn tin ở foot: chỉ học viên dùng được (khớp web).
