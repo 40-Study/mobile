@@ -109,8 +109,8 @@ void main() {
         final dateParam = RegExp(r'^\d{4}-\d{2}-\d{2}$');
         expect(
           fixture.backend.callsTo('GET', '/api/me/timetable').every((r) {
-            final from = r.queryParameters['sessions_from'] ?? '';
-            final to = r.queryParameters['sessions_to'] ?? '';
+            final from = '${r.queryParameters['sessions_from'] ?? ''}';
+            final to = '${r.queryParameters['sessions_to'] ?? ''}';
             return dateParam.hasMatch(from) &&
                 dateParam.hasMatch(to) &&
                 from.compareTo(to) <= 0;
