@@ -115,21 +115,24 @@ void main() {
   });
 
   group('TeacherClassesScreen', () {
-    testWidgets('should not open a substitute class before its window', (
-      tester,
-    ) async {
+    Map<String, dynamic> lockedRow({String? org}) => {
+      'id': 'ie',
+      'name': 'IELTS · IE-03',
+      'teacher_role': 'substitute',
+      'can_manage': false,
+      'can_assign_teachers': false,
+      'access_opens_at': '2026-12-05T19:00:00+07:00',
+      'organization_id': ?org,
+    };
+
+    Future<void> pumpClasses(
+      WidgetTester tester, {
+      required Map<String, dynamic> row,
+      String? scope,
+    }) async {
       final api = _Api({
         'GET /classes/me': () => {
-          'data': [
-            {
-              'id': 'ie',
-              'name': 'IELTS · IE-03',
-              'teacher_role': 'substitute',
-              'can_manage': false,
-              'can_assign_teachers': false,
-              'access_opens_at': '2026-12-05T19:00:00+07:00',
-            },
-          ],
+          'data': [row],
         },
       });
       await tester.pumpWidget(
@@ -137,12 +140,49 @@ void main() {
           Scaffold(
             body: TeacherClassesScreen(
               api: api,
-              organizationId: 'org',
-              workplaceLabel: 'Org',
+              organizationId: scope,
+              workplaceLabel: scope == null ? 'Cá nhân' : 'Org',
             ),
           ),
         ),
       );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'should hide a locked substitute row without org in org scope',
+      (tester) async {
+        await pumpClasses(tester, row: lockedRow(), scope: 'org');
+        expect(find.text('Mở lúc 19:00 05/12'), findsNothing);
+      },
+    );
+
+    testWidgets('should show a locked substitute row in its own org scope', (
+      tester,
+    ) async {
+      await pumpClasses(
+        tester,
+        row: lockedRow(org: 'org'),
+        scope: 'org',
+      );
+      expect(find.text('Mở lúc 19:00 05/12'), findsOneWidget);
+    });
+
+    testWidgets('should hide a locked substitute row of another org', (
+      tester,
+    ) async {
+      await pumpClasses(
+        tester,
+        row: lockedRow(org: 'other'),
+        scope: 'org',
+      );
+      expect(find.text('Mở lúc 19:00 05/12'), findsNothing);
+    });
+
+    testWidgets('should not open a substitute class before its window', (
+      tester,
+    ) async {
+      await pumpClasses(tester, row: lockedRow(), scope: null);
       await tester.pumpAndSettle();
       expect(find.text('Mở lúc 19:00 05/12'), findsOneWidget);
       await tester.tap(find.byKey(const Key('teacher_class_ie')));

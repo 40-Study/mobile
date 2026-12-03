@@ -75,8 +75,10 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
     } catch (_) {}
     return _ClassesData(
       classes
-          // Dòng dạy thay chưa mở không có organization_id → giữ ở mọi phạm vi
-          .where((c) => c.locked || c.inScope(widget.organizationId))
+          // Dòng dạy thay chưa mở cũng lọc theo phạm vi: BE chưa trả
+          // organization_id cho dòng này thì chỉ hiện ở phạm vi cá nhân,
+          // tránh lộ tên lớp sang tổ chức khác
+          .where((c) => c.inScope(widget.organizationId))
           .toList(),
       pending,
     );
