@@ -5,6 +5,7 @@ import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
+import 'package:study/features/parent/presentation/evaluation/parent_session_evaluation_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
@@ -80,6 +81,11 @@ Future<void> openNotificationDestination(
     ),
     NotificationParentProgressDestination(:final childId) =>
       _parentProgressPage(context, childId),
+    NotificationParentEvaluationDestination(
+      :final childId,
+      :final evaluationId,
+    ) =>
+      _parentEvaluationPage(context, childId, evaluationId),
     NotificationTeacherAbsenceDestination() =>
       const TeacherAbsenceRequestsScreen(),
     NotificationTeacherCourseDestination(:final courseId) =>
@@ -133,6 +139,18 @@ Widget _parentAbsencePage(BuildContext context, String? childId) {
 Widget _parentProgressPage(BuildContext context, String childId) {
   _selectChild(context, childId);
   return ParentProgressScreen(initialChildId: childId);
+}
+
+Widget _parentEvaluationPage(
+  BuildContext context,
+  String childId,
+  String evaluationId,
+) {
+  _selectChild(context, childId);
+  return ParentSessionEvaluationDetailScreen(
+    childId: childId,
+    evaluationId: evaluationId,
+  );
 }
 
 // Thông báo không có đích: mở sheet đọc đủ nội dung

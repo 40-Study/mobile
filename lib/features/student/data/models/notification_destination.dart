@@ -86,6 +86,28 @@ final class NotificationParentProgressDestination
   int get hashCode => Object.hash('progress', childId);
 }
 
+/// Phụ huynh: chi tiết đánh giá buổi [evaluationId] của con [childId]
+/// (child_session_evaluated, ref session_evaluation).
+final class NotificationParentEvaluationDestination
+    extends NotificationDestination {
+  const NotificationParentEvaluationDestination(
+    this.childId,
+    this.evaluationId,
+  );
+
+  final String childId;
+  final String evaluationId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentEvaluationDestination &&
+      other.childId == childId &&
+      other.evaluationId == evaluationId;
+
+  @override
+  int get hashCode => Object.hash('evaluation', childId, evaluationId);
+}
+
 /// Giáo viên: đơn xin vắng mới (absence_request_created) → màn Duyệt đơn.
 final class NotificationTeacherAbsenceDestination
     extends NotificationDestination {
@@ -228,7 +250,12 @@ NotificationDestination? _parentDestination(NotificationModel n) {
       return childId == null
           ? null
           : NotificationParentAttendanceDestination(childId);
-    // Chưa có màn đánh giá AI → mở tiến độ của con
+    // Có id phiếu (ref session_evaluation) → mở chi tiết đánh giá
+    case NotificationType.childSessionEvaluated
+        when childId != null &&
+            n.referenceType == 'session_evaluation' &&
+            _isUuid(n.referenceId):
+      return NotificationParentEvaluationDestination(childId, n.referenceId!);
     case NotificationType.childAchievement ||
         NotificationType.childSessionEvaluated:
       return childId == null
