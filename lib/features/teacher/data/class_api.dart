@@ -246,3 +246,21 @@ Map<String, int> teacherSubmissionAttempts(List<TeacherSubmission> rows) {
       s.id: perUser.update(s.studentId, (n) => n + 1, ifAbsent: () => 1),
   };
 }
+
+/// Quyền ghi bài tập: phải đúng người dạy lớp (hoặc chủ khoá), không chỉ can_manage.
+Future<bool> teacherAssignmentWriteAccess(
+  TeacherApi api,
+  Map<String, dynamic> detail,
+) async {
+  if (detail['status'] == 'archived' || detail['can_manage'] != true)
+    return false;
+  final assigned = teacherList(
+    await api.get('/classes/me'),
+    keys: const ['classes'],
+  );
+  if (assigned.any((row) => row['id'] == detail['id'])) return true;
+  if (detail['course_id'] == null) return false;
+  final user = teacherMap(await api.get('/auth/me'));
+  final course = teacherMap(await api.get('/courses/${detail['course_id']}'));
+  return user['id'] != null && course['instructor_id'] == user['id'];
+}

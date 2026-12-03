@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_class_editor.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_screen.dart';
-import 'package:study/features/teacher/presentation/classes/tools/teacher_class_tools_screen.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_overview.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_sessions_panel.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_students_panel.dart';
