@@ -31,6 +31,7 @@ class CourseContentTab extends StatelessWidget {
     final currentIndex = allLessons.indexWhere(
       (l) => l.progress?.status != 'completed',
     );
+    final enrolled = state.accessStatus == CourseAccessStatus.enrolled;
     final allExpanded =
         state.sections.isNotEmpty &&
         state.sections.every((s) => state.expandedSections.contains(s.id));
@@ -98,16 +99,17 @@ class CourseContentTab extends StatelessWidget {
       for (var i = 0; i < lessons.length; i++) {
         final lesson = lessons[i];
         final g = start + i;
-        // Bài đầu luôn mở, bài sau chờ bài trước hoàn thành
-        final isLocked =
-            g > 0 && allLessons[g - 1].progress?.status != 'completed';
         children.add(
           LessonPreviewItem(
             key: Key('lesson_preview_${lesson.id}'),
             index: i,
             lesson: lesson,
-            isLocked: isLocked,
-            isCurrent: g == currentIndex,
+            // Khoá theo server (học tuần tự / chưa ghi danh)
+            isLocked: lesson.locked,
+            lockReason: lessonLockText(l10n, lesson),
+            isTrial: !enrolled && lesson.isPreview,
+            onLockedTap: () => onLessonTap(lesson),
+            isCurrent: enrolled && g == currentIndex,
             isFirst: i == 0,
             isLast: i == lessons.length - 1,
             title: l10n.studentLessonIndexedTitle(i + 1, lesson.title),
@@ -187,4 +189,14 @@ class _SectionHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Câu lý do khoá theo `lock_reason`; null khi bài mở.
+String? lessonLockText(AppLocalizations l10n, LessonModel lesson) {
+  if (!lesson.locked) return null;
+  return switch (lesson.lockReason) {
+    'not_enrolled' => l10n.studentLessonLockNotEnrolled,
+    'previous_incomplete' => l10n.studentLessonLockPrevious,
+    _ => l10n.lessonLocked,
+  };
 }

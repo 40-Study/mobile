@@ -20,9 +20,12 @@ import 'package:study/features/student/bloc/course_detail/course_detail_state.da
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/lesson/lesson_state.dart';
+import 'package:study/features/student/data/commerce/commerce_repository.dart';
 import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/repository/wishlist_repository.dart';
+
+import '../../../../support/student_commerce_fixtures.dart';
 
 class _LessonBloc extends MockBloc<LessonEvent, LessonState>
     implements LessonBloc {}
@@ -249,44 +252,93 @@ void main() {
       expect(button.onPressed, isNull);
     });
 
-    testWidgets('should not offer enroll CTA for paid course', (tester) async {
+    testWidgets('should offer price, add to cart and buy now for paid course', (
+      tester,
+    ) async {
+      diContainer.registerSingleton<CommerceRepository>(
+        createFixtureCommerceRepository(),
+      );
+      addTearDown(() => diContainer.unregister<CommerceRepository>());
       when(() => bloc.state).thenReturn(
         _preview(
           const CourseModel(
             id: _courseId,
             title: 'Paid',
-            price: 199000,
+            price: 1500000,
+            discountPrice: 1200000,
             isFree: true,
           ),
         ),
       );
 
       await pump(tester);
+      await tester.pump();
 
       expect(find.byKey(const Key('course_enroll_button')), findsNothing);
-      expect(find.text('199.000đ'), findsOneWidget);
-      expect(find.textContaining('mua trên web'), findsOneWidget);
+      expect(find.byKey(const Key('course_buy_now_button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('course_add_to_cart_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('course_detail_header_cart')),
+        findsOneWidget,
+      );
+      expect(find.text('1.200.000 đ'), findsOneWidget);
+      expect(find.textContaining('mua trên web'), findsNothing);
+      // Chờ request giỏ hàng giả xong để không còn timer treo
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('should show paid course notice in English locale', (
+    testWidgets('should show trial chip and lock reason for guest lessons', (
       tester,
     ) async {
       when(() => bloc.state).thenReturn(
         _preview(
-          const CourseModel(id: _courseId, title: 'Paid', price: 199000),
-        ),
+          const CourseModel(
+            id: _courseId,
+            title: 'Paid',
+            price: 199000,
+            sections: [
+              SectionModel(
+                id: 's1',
+                title: 'Chương 1',
+                lessons: [
+                  LessonModel(id: 'l1', title: 'Python là gì', isPreview: true),
+                  LessonModel(
+                    id: 'l2',
+                    title: 'Biến',
+                    locked: true,
+                    lockReason: 'not_enrolled',
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ).copyWith(expandedSections: {'s1'}),
       );
 
-      await pump(tester, locale: const Locale('en'));
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester);
+      await tester.tap(find.widgetWithText(Tab, 'Bài học'));
+      await tester.pumpAndSettle();
 
+      expect(find.text('Học thử'), findsWidgets);
+      expect(find.textContaining('Ghi danh để mở bài'), findsWidgets);
+      final locked = find.byKey(const Key('lesson_preview_l2')).first;
+      await tester.ensureVisible(locked);
+      await tester.tap(locked);
+      await tester.pump();
       expect(
-        find.text(
-          'Paid course: purchase it on the web. '
-          'In-app payment is not supported yet.',
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text('Ghi danh để mở bài'),
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('mua trên web'), findsNothing);
     });
 
     testWidgets('should not offer enroll CTA when server says not for sale', (

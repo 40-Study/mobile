@@ -199,13 +199,15 @@ import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.
 import 'package:study/features/student/data/search/content_search_models.dart';
 import 'package:study/features/student/data/search/content_search_repository.dart';
 import 'package:study/features/student/repository/wishlist_repository.dart';
+import 'package:study/features/student/data/commerce/commerce_repository.dart';
 import 'package:study/repository/theme_repository.dart';
 import 'package:study/routes/router.dart';
 import 'package:study/theme/style.dart';
 import 'package:study/theme/util.dart';
 
-import 'student_portfolio_fixtures.dart';
+import 'student_commerce_fixtures.dart';
 import 'student_payment_fixtures.dart';
+import 'student_portfolio_fixtures.dart';
 import 'student_reports_fixtures.dart';
 
 class _AuthRepository extends Mock implements AuthRepository {}
@@ -283,6 +285,7 @@ class _StudentLiveRepository extends Mock implements StudentLiveRepository {}
 // Phase C: mọi repo trả lỗi chung → màn render trạng thái lỗi, không gọi mạng
 late _LeaderboardRepository _leaderboardRepo;
 late _WalletRepository _walletRepo;
+late CommerceRepository _commerceRepo;
 late _SessionEvaluationRepository _evalRepo;
 late _PublicProfileRepository _publicProfileRepo;
 late _DiscussionsRepository _discussionsRepo;
@@ -325,6 +328,7 @@ void _setUpPhaseCRepositories(GetIt di) {
     () => _leaderboardRepo.getMyRank(any()),
   ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
   _walletRepo = _WalletRepository();
+  _commerceRepo = createFixtureCommerceRepository();
   when(
     () => _walletRepo.balance(),
   ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
@@ -504,6 +508,7 @@ void _setUpSocialRepositories(GetIt di) {
   ).thenAnswer((_) async => const Result.failure(UnknownFailure()));
   di
     ..registerSingleton<AiRepository>(_aiRepo)
+    ..registerSingleton<CommerceRepository>(_commerceRepo)
     ..registerSingleton<MessagesRepository>(_messagesRepo)
     ..registerSingleton<MessagesRealtime>(_messagesRealtime)
     ..registerSingleton<ChatDraftStore>(ChatDraftStore())
@@ -669,6 +674,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const SessionEvaluationDetailScreen(),
   const CoinsScreen(),
   const MyVouchersScreen(),
+  ...studentCommerceScreens(),
   const PublicProfileScreen(userId: 'user-2'),
   const CertificateVerifyScreen(),
   const DiscussionForumScreen(),
@@ -1041,6 +1047,7 @@ Future<void> pumpScreenFixture(
           BlocProvider(
             create: (_) => WalletCubit(_walletRepo, WalletMode.coins),
           ),
+          ...studentCommerceProviders(_commerceRepo),
           BlocProvider(create: (_) => PublicProfileCubit(_publicProfileRepo)),
           BlocProvider(
             create: (_) => CertificateVerifyCubit(_publicProfileRepo),

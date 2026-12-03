@@ -5,6 +5,7 @@ import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/data/models/review_model.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
 import 'package:study/features/student/bloc/course_reviews/course_reviews_cubit.dart';
+import 'package:study/features/student/presentation/report/report_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/utils/network_failure_text.dart';
@@ -527,6 +528,14 @@ class _ReviewItem extends StatelessWidget {
                   ],
                 ),
               ),
+              // Báo cáo đánh giá của người khác (cần đăng nhập)
+              if (!isOwn && canReact)
+                ReportMenuButton(
+                  key: Key('course_review_report_${review.id}'),
+                  type: ReportTargetType.review,
+                  id: review.id,
+                  iconSize: 20,
+                ),
             ],
           ),
           if (comment.isNotEmpty) ...[

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/student/presentation/report/report_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
-/// AppBar trơn của màn chi tiết khoá: ← · lưu · chia sẻ.
+/// AppBar trơn của màn chi tiết khoá: ← · lưu · chia sẻ · giỏ · ⋯.
 class CourseDetailHeader extends StatelessWidget {
   const CourseDetailHeader({
     super.key,
@@ -11,6 +12,8 @@ class CourseDetailHeader extends StatelessWidget {
     required this.onBack,
     required this.onBookmark,
     required this.onShare,
+    this.cart,
+    this.reportCourseId,
   });
 
   final bool isBookmarked;
@@ -18,6 +21,12 @@ class CourseDetailHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback? onBookmark;
   final VoidCallback onShare;
+
+  /// Nút giỏ hàng có badge; null khi không phải học viên
+  final Widget? cart;
+
+  /// Có id → menu ⋯ có mục Báo cáo
+  final String? reportCourseId;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +67,9 @@ class CourseDetailHeader extends StatelessWidget {
               icon: Icon(Icons.ios_share_rounded, color: cs.onSurfaceVariant),
               onPressed: onShare,
             ),
+            ?cart,
+            if (reportCourseId case final id?)
+              ReportMenuButton(type: ReportTargetType.course, id: id),
           ],
         ),
       ),

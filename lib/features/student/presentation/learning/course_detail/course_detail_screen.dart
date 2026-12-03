@@ -8,6 +8,8 @@ import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/course/repository/course_repository.dart';
+import 'package:study/features/student/bloc/commerce/cart_badge_cubit.dart';
+import 'package:study/features/student/bloc/commerce/checkout_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
@@ -16,7 +18,13 @@ import 'package:study/features/student/bloc/course_intake/course_intake_state.da
 import 'package:study/features/student/bloc/course_reviews/course_reviews_cubit.dart';
 import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
+import 'package:study/features/student/data/commerce/commerce_models.dart';
+import 'package:study/features/student/data/commerce/commerce_repository.dart';
 import 'package:study/features/student/presentation/achievement/certificate_detail_screen.dart';
+import 'package:study/features/student/presentation/commerce/cart/cart_screen.dart';
+import 'package:study/features/student/presentation/commerce/cart/class_picker_sheet.dart';
+import 'package:study/features/student/presentation/commerce/cart/commerce_ui.dart';
+import 'package:study/features/student/presentation/commerce/checkout/order_confirm_screen.dart';
 import 'package:study/features/student/presentation/learning/lesson_detail_screen.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_detail/course_detail_widgets.dart';
 import 'package:study/features/student/presentation/learning/widgets/learning_failure_message.dart';
@@ -25,6 +33,7 @@ import 'package:study/routes/router.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
+import 'lesson_trial_screen.dart';
 import 'widgets/widgets.dart';
 
 MaterialPageRoute<void> courseDetailRoute(
@@ -79,19 +88,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
   }) async {
     final index = allLessons.indexWhere((l) => l.id == lesson.id);
 
-    // Check bài trước đã hoàn thành chưa
-    if (index > 0 && !previousCompleted) {
-      final prevLesson = allLessons[index - 1];
-      final prevCompleted = prevLesson.progress?.status == 'completed';
-      if (!prevCompleted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.lessonUnlockError),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        return;
-      }
+    // Bài khoá theo server (học tuần tự); vừa học xong bài trước thì bỏ qua
+    if (lesson.locked && !previousCompleted) {
+      _showLockReason(context, lesson);
+      return;
     }
     // Find section and lesson index within section
     final sectionIndex = sections.indexWhere(
@@ -148,6 +148,97 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
           _onViewCertificate(context, state);
         }
       }
+    }
+  }
+
+  void _showLockReason(BuildContext context, LessonModel lesson) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.lock_rounded, size: 18),
+              AppSpacing.hGap8,
+              Expanded(
+                child: Text(lessonLockText(l10n, lesson) ?? l10n.lessonLocked),
+              ),
+            ],
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  bool _isStudent(AuthState? auth) =>
+      auth is AuthAuthenticated && !auth.isParent && auth.roleName != null;
+
+  // Khách bấm mua/thêm giỏ → đăng nhập trước
+  Future<bool> _ensureStudent(BuildContext context, CourseModel course) async {
+    final auth = context.read<AuthBloc?>();
+    if (_isStudent(auth?.state)) return true;
+    if (auth != null && auth.state is AuthUnauthenticated) {
+      await _signInForCourse(context, auth, course.id);
+    }
+    return false;
+  }
+
+  /// Khoá theo lớp: hỏi lớp trước; null = huỷ
+  Future<({String? id, String? name})?> _pickClassFor(
+    BuildContext context,
+    CourseModel course,
+    String actionLabel,
+  ) async {
+    if (!course.isCohort) return (id: null, name: null);
+    final picked = await showClassPickerSheet(
+      context,
+      courseId: course.id,
+      courseTitle: course.title,
+      actionLabel: actionLabel,
+    );
+    return picked == null ? null : (id: picked.id, name: picked.name);
+  }
+
+  Future<void> _addToCart(BuildContext context, CourseModel course) async {
+    if (!await _ensureStudent(context, course) || !context.mounted) return;
+    final cubit = context.read<CartBadgeCubit>();
+    final cls = await _pickClassFor(
+      context,
+      course,
+      AppLocalizations.of(context)!.studentCourseAddToCart,
+    );
+    if (cls == null) return;
+    await cubit.add(course.id, classId: cls.id);
+  }
+
+  Future<void> _buyNow(BuildContext context, CourseModel course) async {
+    if (!await _ensureStudent(context, course) || !context.mounted) return;
+    final cls = await _pickClassFor(
+      context,
+      course,
+      AppLocalizations.of(context)!.studentClassPickerContinue,
+    );
+    if (cls == null || !context.mounted) return;
+    final price = effectiveCoursePrice(course.price, course.discountPrice);
+    await openOrderConfirm(
+      context,
+      source: OrderSource.buyNow,
+      lines: [
+        CheckoutLine(
+          courseId: course.id,
+          title: course.title,
+          price: price,
+          oldPrice: price < course.price ? course.price : null,
+          thumbnailUrl: course.thumbnailUrl,
+          classId: cls.id,
+          className: cls.name,
+        ),
+      ],
+    );
+    // Có thể đã mua xong → tải lại để hiện nút Học
+    if (context.mounted) {
+      context.read<CourseDetailBloc>().add(const CourseDetailRefreshed());
     }
   }
 
@@ -606,23 +697,106 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
       );
     }
 
-    if (access == CourseAccessStatus.paid && !_isClosed(state, intake)) {
-      return FilledButton.icon(
-        onPressed: () => ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(l10n.studentCoursePaidSubtitle)),
-          ),
-        icon: const Icon(Icons.open_in_new_rounded),
-        label: Text(
-          l10n.studentCourseBuyOnWeb,
+    final course = state.course;
+    if (access == CourseAccessStatus.paid &&
+        !_isClosed(state, intake) &&
+        course != null &&
+        onEnroll != null &&
+        _canBuy(context)) {
+      return FilledButton(
+        key: const Key('course_buy_now_button'),
+        onPressed: () => _buyNow(context, course),
+        style: courseCtaStyle(context),
+        child: Text(
+          l10n.studentCourseBuyNow,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        style: courseCtaStyle(context, secondary: true),
       );
     }
     return null;
+  }
+
+  // Mua trên app cần repo commerce; khách vẫn thấy nút (bấm thì đăng nhập)
+  bool _canBuy(BuildContext context) =>
+      diContainer.isRegistered<CommerceRepository>();
+
+  /// Giá + nút thêm giỏ thay nút tim khi khoá trả phí còn bán
+  Widget? _paidLeading(BuildContext context, CourseDetailSuccess state) {
+    final course = state.course;
+    if (course == null || state.accessStatus != CourseAccessStatus.paid) {
+      return null;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final price = effectiveCoursePrice(course.price, course.discountPrice);
+    final hasCart = _hasCartCubit(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CourseBarPrice(
+          price: formatMoney(price),
+          oldPrice: price < course.price ? formatMoney(course.price) : null,
+        ),
+        AppSpacing.hGap12,
+        if (hasCart)
+          BlocSelector<CartBadgeCubit, CartBadgeState, bool>(
+            selector: (s) => s.adding,
+            builder: (context, adding) => CourseBarIconButton(
+              key: const Key('course_add_to_cart_button'),
+              icon: Icons.add_shopping_cart_rounded,
+              tooltip: l10n.studentCourseAddToCart,
+              busy: adding,
+              onPressed: () => _addToCart(context, course),
+            ),
+          )
+        else
+          CourseBarIconButton(
+            key: const Key('course_add_to_cart_button'),
+            icon: Icons.add_shopping_cart_rounded,
+            tooltip: l10n.studentCourseAddToCart,
+            onPressed: () => _ensureStudent(context, course),
+          ),
+      ],
+    );
+  }
+
+  bool _hasCartCubit(BuildContext context) {
+    try {
+      context.read<CartBadgeCubit>();
+      return true;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  void _onCartChanged(BuildContext context, CartBadgeState cart) {
+    final l10n = AppLocalizations.of(context)!;
+    final failure = cart.failure;
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    if (failure != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            commerceFailureText(
+              l10n,
+              failure,
+              fallback: l10n.studentCartActionFailed,
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    if (!cart.added) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.studentCartAdded),
+        action: SnackBarAction(
+          label: l10n.studentCartView,
+          onPressed: () => openStudentCart(context),
+        ),
+      ),
+    );
   }
 
   String _courseIdOf(CourseDetailSuccess state) =>
@@ -645,6 +819,25 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
   }
 
   Widget _buildContent(BuildContext context, CourseDetailSuccess state) {
+    final auth = context.watch<AuthBloc?>()?.state;
+    if (!_isStudent(auth) || !diContainer.isRegistered<CommerceRepository>()) {
+      return _buildBody(context, state);
+    }
+    final userId = (auth! as AuthAuthenticated).user.id;
+    // Badge giỏ + thêm giỏ theo user đang đăng nhập
+    return BlocProvider<CartBadgeCubit>(
+      key: ValueKey('cart-$userId'),
+      create: (_) =>
+          CartBadgeCubit(diContainer<CommerceRepository>())..refresh(),
+      child: BlocListener<CartBadgeCubit, CartBadgeState>(
+        listenWhen: (p, c) => p.revision != c.revision,
+        listener: _onCartChanged,
+        child: Builder(builder: (context) => _buildBody(context, state)),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, CourseDetailSuccess state) {
     final cs = Theme.of(context).colorScheme;
     final enrolled = state.accessStatus == CourseAccessStatus.enrolled;
     // Tab mặc định theo trạng thái đăng ký lần tải đầu: đã học → Bài học
@@ -678,13 +871,32 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
       }
     }
 
-    void openLesson(LessonModel lesson) => _navigateToLesson(
-      context,
-      lesson,
-      allLessons,
-      state.sections,
-      courseId: _courseIdOf(state),
-    );
+    void openLesson(LessonModel lesson) {
+      if (lesson.locked) {
+        _showLockReason(context, lesson);
+        return;
+      }
+      // Chưa ghi danh: chỉ bài học thử, mở trình xem trước không lưu tiến độ
+      if (!enrolled) {
+        if (lesson.isPreview) {
+          Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => LessonTrialScreen(lesson: lesson),
+            ),
+          );
+        } else {
+          _showLockReason(context, lesson.copyWith(locked: true));
+        }
+        return;
+      }
+      _navigateToLesson(
+        context,
+        lesson,
+        allLessons,
+        state.sections,
+        courseId: _courseIdOf(state),
+      );
+    }
 
     return _withIntake(
       context,
@@ -698,6 +910,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
               onBack: () => Navigator.of(context).pop(),
               onBookmark: toggle,
               isBookmarkKnown: state.isBookmarkKnown,
+              cart: _hasCartCubit(context) ? const CourseCartButton() : null,
+              reportCourseId: auth is AuthAuthenticated
+                  ? state.course?.id
+                  : null,
               // Chưa có web URL/share API → báo rõ thay vì nút im lặng
               onShare: () => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
@@ -759,6 +975,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
             ),
           ),
           CourseEnrollmentBar(
+            leading: allowEnroll && _canBuy(context)
+                ? _paidLeading(context, state)
+                : null,
             isBookmarked: state.isBookmarked,
             isBookmarkUpdating: state.isBookmarkUpdating,
             onBookmark: toggle,

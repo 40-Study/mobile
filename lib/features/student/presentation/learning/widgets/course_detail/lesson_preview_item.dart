@@ -19,6 +19,9 @@ class LessonPreviewItem extends StatelessWidget {
     this.isFirst = false,
     this.isLast = false,
     this.title,
+    this.lockReason,
+    this.isTrial = false,
+    this.onLockedTap,
   });
 
   final int index;
@@ -35,6 +38,15 @@ class LessonPreviewItem extends StatelessWidget {
 
   /// Tiêu đề hiển thị; mặc định "số. tên bài".
   final String? title;
+
+  /// Lý do khoá (đã dịch) hiện ở dòng phụ thay cho "Chưa mở khóa"
+  final String? lockReason;
+
+  /// Bài học thử cho người chưa ghi danh: chip "Học thử"
+  final bool isTrial;
+
+  /// Chạm bài khoá: báo lý do thay vì mở bài
+  final VoidCallback? onLockedTap;
 
   LessonPathState get _state {
     if (lesson.progress?.status == 'completed') return LessonPathState.done;
@@ -80,7 +92,7 @@ class LessonPreviewItem extends StatelessWidget {
       LessonPathState.done => l10n.lessonCompleted,
       LessonPathState.current => l10n.lessonInProgress,
       LessonPathState.open => null,
-      LessonPathState.locked => l10n.lessonLocked,
+      LessonPathState.locked => lockReason ?? l10n.lessonLocked,
     };
     final sub = [
       if (contents > 0) l10n.studentLessonSubContents(contents),
@@ -90,10 +102,10 @@ class LessonPreviewItem extends StatelessWidget {
     final railColor = cs.outlineVariant;
 
     return Semantics(
-      button: !isLocked,
+      button: !isLocked || onLockedTap != null,
       enabled: !isLocked,
       child: InkWell(
-        onTap: isLocked ? null : onTap,
+        onTap: isLocked ? onLockedTap : onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 64),
           child: IntrinsicHeight(
@@ -146,6 +158,11 @@ class LessonPreviewItem extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (isTrial)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: _TrialChip(label: l10n.studentLessonTrial),
+                          ),
                         Text(
                           title ?? '${index + 1}. ${lesson.title}',
                           style: tt.bodyMedium?.copyWith(
@@ -188,6 +205,34 @@ class LessonPreviewItem extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TrialChip extends StatelessWidget {
+  const _TrialChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.full),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: cs.onPrimaryContainer,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

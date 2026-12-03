@@ -6,6 +6,8 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
+import 'course_content_tab.dart';
+
 class CourseOverviewTab extends StatelessWidget {
   const CourseOverviewTab({
     super.key,
@@ -81,9 +83,12 @@ class CourseOverviewTab extends StatelessWidget {
             lesson: preview[index],
             isFirst: index == 0,
             isLast: index == preview.length - 1,
-            isLocked:
-                index > 0 &&
-                allLessons[index - 1].progress?.status != 'completed',
+            isLocked: preview[index].locked,
+            lockReason: lessonLockText(l10n, preview[index]),
+            isTrial:
+                state.accessStatus != CourseAccessStatus.enrolled &&
+                preview[index].isPreview,
+            onLockedTap: () => onLessonTap(preview[index]),
             onTap: () => onLessonTap(preview[index]),
           ),
       ],

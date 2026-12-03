@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:study/features/course/data/models/course_model.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_state.dart';
+import 'package:study/features/student/data/commerce/commerce_models.dart';
 import 'package:study/features/student/presentation/learning/widgets/course_delivery_mode_badge.dart';
 import 'package:study/features/student/presentation/learning/widgets/thumbnail_placeholder.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -93,7 +94,10 @@ class CourseHero extends StatelessWidget {
                   _Chip(
                     label: courseAccessHeadline(
                       access,
-                      course?.price ?? 0,
+                      effectiveCoursePrice(
+                        course?.price ?? 0,
+                        course?.discountPrice,
+                      ).toDouble(),
                       l10n,
                     ),
                     fill: isFree
@@ -309,7 +313,8 @@ String courseAccessHeadline(
 
 String? courseAccessSubtitle(CourseAccessStatus access, AppLocalizations l10n) {
   return switch (access) {
-    CourseAccessStatus.paid => l10n.studentCoursePaidSubtitle,
+    // Khoá trả phí mua ngay trên app (giá + Mua ngay ở đáy)
+    CourseAccessStatus.paid => null,
     CourseAccessStatus.notForSale => l10n.studentCourseNotForSaleSubtitle,
     CourseAccessStatus.unavailable => l10n.studentCourseUnavailableSubtitle,
     CourseAccessStatus.notEligible => l10n.studentCourseNotEligibleSubtitle,

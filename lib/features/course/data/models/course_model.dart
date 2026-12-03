@@ -103,6 +103,9 @@ abstract class LessonModel with _$LessonModel {
     @JsonKey(name: 'duration_minutes') @Default(0) int durationMinutes,
     @JsonKey(name: 'is_preview') @Default(false) bool isPreview,
     @JsonKey(name: 'is_mandatory') @Default(true) bool isMandatory,
+    // Server tính theo người xem (GET /courses/:id): not_enrolled | previous_incomplete
+    @Default(false) bool locked,
+    @JsonKey(name: 'lock_reason') String? lockReason,
     List<LessonContentModel>? contents,
     LessonProgressModel? progress,
     @JsonKey(name: 'created_at') DateTime? createdAt,
