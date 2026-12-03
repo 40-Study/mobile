@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/account/bloc/delete_account/delete_account_cubit.dart';
 import 'package:study/features/account/bloc/delete_account/delete_account_state.dart';
@@ -21,7 +22,8 @@ void openDeleteAccount(BuildContext context) {
   );
 }
 
-/// Xoá tài khoản (DELETE /api/auth/me): cảnh báo, mật khẩu, xác nhận cuối.
+/// Xoá tài khoản (DELETE /api/auth/me): cảnh báo, mật khẩu hoặc OTP email
+/// (tài khoản Google/Facebook chưa có mật khẩu), xác nhận cuối.
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
 
@@ -31,15 +33,17 @@ class DeleteAccountScreen extends StatefulWidget {
 
 class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   final _password = TextEditingController();
+  final _otp = TextEditingController();
   bool _obscure = true;
 
   @override
   void initState() {
     super.initState();
-    _password.addListener(_onPasswordChanged);
+    _password.addListener(_onInputChanged);
+    _otp.addListener(_onInputChanged);
   }
 
-  void _onPasswordChanged() {
+  void _onInputChanged() {
     setState(() {});
     context.read<DeleteAccountCubit>().clearError();
   }
@@ -47,8 +51,23 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   @override
   void dispose() {
     _password.dispose();
+    _otp.dispose();
     super.dispose();
   }
+
+  DeleteAccountMethod _methodOf(DeleteAccountState state) {
+    if (state.method case final method?) return method;
+    final auth = context.read<AuthBloc>().state;
+    // has_password null (cache cũ) → giữ luồng mật khẩu
+    final noPassword =
+        auth is AuthAuthenticated && auth.user.hasPassword == false;
+    return noPassword ? DeleteAccountMethod.otp : DeleteAccountMethod.password;
+  }
+
+  bool _canSubmit(DeleteAccountState state) => switch (_methodOf(state)) {
+    DeleteAccountMethod.password => _password.text.isNotEmpty,
+    DeleteAccountMethod.otp => _otp.text.length == 6,
+  };
 
   Future<void> _confirm() async {
     FocusScope.of(context).unfocus();
@@ -119,7 +138,13 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    await context.read<DeleteAccountCubit>().submit(_password.text);
+    final cubit = context.read<DeleteAccountCubit>();
+    switch (_methodOf(cubit.state)) {
+      case DeleteAccountMethod.password:
+        await cubit.submit(_password.text);
+      case DeleteAccountMethod.otp:
+        await cubit.submitOtp(_otp.text);
+    }
   }
 
   void _onState(BuildContext context, DeleteAccountState state) {
@@ -131,7 +156,16 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       return;
     }
     final message = switch (state.error) {
-      null || DeleteAccountError.wrongPassword => null,
+      null ||
+      DeleteAccountError.wrongPassword ||
+      DeleteAccountError.invalidOtp ||
+      DeleteAccountError.otpExpired ||
+      DeleteAccountError.otpTooManyAttempts => null,
+      DeleteAccountError.passwordRequired ||
+      DeleteAccountError.hasPassword => l10n.accountDeleteUsePassword,
+      DeleteAccountError.otpRequired => l10n.accountDeleteUseOtp,
+      DeleteAccountError.otpRateLimited => l10n.accountDeleteOtpRateLimited,
+      DeleteAccountError.otpUnavailable => l10n.accountDeleteOtpUnavailable,
       DeleteAccountError.hasBalance => l10n.accountDeleteHasBalance,
       DeleteAccountError.network => l10n.errorNetworkError,
       DeleteAccountError.sessionExpired => l10n.notificationSessionExpired,
@@ -158,6 +192,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       listener: _onState,
       builder: (context, state) {
         final wrong = state.error == DeleteAccountError.wrongPassword;
+        final method = _methodOf(state);
+        final otpError = switch (state.error) {
+          DeleteAccountError.invalidOtp => l10n.accountDeleteOtpInvalid,
+          DeleteAccountError.otpExpired => l10n.accountDeleteOtpExpired,
+          DeleteAccountError.otpTooManyAttempts =>
+            l10n.accountDeleteOtpTooManyAttempts,
+          _ => null,
+        };
         final effects = [
           l10n.accountDeleteEffectDisabled,
           l10n.accountDeleteEffectSignedOut,
@@ -226,38 +268,38 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   ),
                 ),
               AppSpacing.vGap16,
-              TextField(
-                key: const Key('delete_account_password'),
-                controller: _password,
-                obscureText: _obscure,
-                enabled: !state.isSubmitting,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) {
-                  if (_password.text.isNotEmpty) _confirm();
-                },
-                decoration: InputDecoration(
-                  labelText: l10n.accountDeletePasswordLabel,
-                  errorText: wrong ? l10n.accountDeleteWrongPassword : null,
-                  border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
-                  suffixIcon: IconButton(
-                    tooltip: _obscure
-                        ? l10n.accountPasswordShow
-                        : l10n.accountPasswordHide,
-                    icon: Icon(
-                      _obscure
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+              if (method == DeleteAccountMethod.password)
+                TextField(
+                  key: const Key('delete_account_password'),
+                  controller: _password,
+                  obscureText: _obscure,
+                  enabled: !state.isSubmitting,
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (_canSubmit(state)) _confirm();
+                  },
+                  decoration: InputDecoration(
+                    labelText: l10n.accountDeletePasswordLabel,
+                    errorText: wrong ? l10n.accountDeleteWrongPassword : null,
+                    border: OutlineInputBorder(
+                      borderRadius: AppRadius.borderMd,
                     ),
-                    onPressed: () => setState(() => _obscure = !_obscure),
+                    suffixIcon: IconButton(
+                      tooltip: _obscure
+                          ? l10n.accountPasswordShow
+                          : l10n.accountPasswordHide,
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
                   ),
                 ),
-              ),
-              AppSpacing.vGap8,
-              Text(
-                l10n.accountDeleteOauthHint,
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
+              if (method == DeleteAccountMethod.otp)
+                ..._otpSection(context, state, otpError),
             ],
           ),
           bottomNavigationBar: SafeArea(
@@ -272,7 +314,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               label: l10n.accountDeleteSubmit,
               variant: AppButtonVariant.danger,
               loading: state.isSubmitting,
-              onPressed: _password.text.isEmpty || state.isSubmitting
+              onPressed: !_canSubmit(state) || state.isSubmitting
                   ? null
                   : _confirm,
             ),
@@ -280,5 +322,63 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         );
       },
     );
+  }
+
+  // Tài khoản không mật khẩu: xin mã qua email rồi nhập 6 số
+  List<Widget> _otpSection(
+    BuildContext context,
+    DeleteAccountState state,
+    String? otpError,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final sent = state.otpStatus == DeleteOtpStatus.sent;
+    final minutes = ((state.otpExpiresInSeconds ?? 300) / 60).ceil();
+    return [
+      Text(
+        l10n.accountDeleteOtpHint,
+        style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+      ),
+      AppSpacing.vGap12,
+      AppButton(
+        key: const Key('delete_account_send_otp'),
+        label: sent ? l10n.accountDeleteOtpResend : l10n.accountDeleteOtpSend,
+        variant: AppButtonVariant.secondary,
+        icon: Icons.mail_outline_rounded,
+        loading: state.isSendingOtp,
+        onPressed: state.isSendingOtp || state.isSubmitting
+            ? null
+            : () => context.read<DeleteAccountCubit>().requestOtp(),
+      ),
+      if (sent) ...[
+        AppSpacing.vGap8,
+        Text(
+          l10n.accountDeleteOtpSent(minutes),
+          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        ),
+      ],
+      AppSpacing.vGap12,
+      TextField(
+        key: const Key('delete_account_otp'),
+        controller: _otp,
+        enabled: !state.isSubmitting,
+        keyboardType: TextInputType.number,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(6),
+        ],
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) {
+          if (_canSubmit(state)) _confirm();
+        },
+        decoration: InputDecoration(
+          labelText: l10n.accountDeleteOtpLabel,
+          errorText: otpError,
+          border: OutlineInputBorder(borderRadius: AppRadius.borderMd),
+        ),
+      ),
+    ];
   }
 }

@@ -62,6 +62,12 @@ abstract class CourseRepository {
     String lessonId,
   );
 
+  /// GET /courses/:slug/preview-lessons/:lesson_id/contents (khách xem thử)
+  Future<ApiResult<List<LessonContentModel>>> getPreviewLessonContents(
+    String courseSlug,
+    String lessonId,
+  );
+
   // ENROLLMENT
 
   Future<EnrollmentModel> enrollCourse(String courseId);

@@ -132,6 +132,11 @@ abstract class AuthApiClient {
     @Body() Map<String, dynamic> body,
   );
 
+  /// Gửi OTP xoá tài khoản tới email (tài khoản không có mật khẩu)
+  /// POST /auth/me/delete-otp
+  @POST('/api/auth/me/delete-otp')
+  Future<HttpResponse<dynamic>> requestDeleteAccountOtp();
+
   /// 2.14 Lấy danh sách tài khoản OAuth đã liên kết
   /// GET /auth/linked-accounts
   @GET('/api/auth/linked-accounts')

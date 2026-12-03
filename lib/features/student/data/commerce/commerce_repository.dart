@@ -54,7 +54,7 @@ class CommerceRepository {
     return cart;
   });
 
-  /// 409 "đã có trong giỏ" coi như thành công
+  /// 409 ERR_CART_ALREADY_ADDED coi như thành công
   Future<ApiResult<void>> addToCart(String courseId, {String? classId}) async {
     final result = await _guard(() async {
       await _api.addToCart({'course_id': courseId, 'class_id': ?classId});
@@ -188,25 +188,13 @@ class CommerceRepository {
   void dispose() => _cartCount.close();
 }
 
-/// 409 ERR_CONFLICT + `error` "course already in cart" (cart_service.go)
+/// 409 ERR_CART_ALREADY_ADDED: khoá đã có trong giỏ (cart_service.go AddToCart)
 bool isAlreadyInCart(Failure f) =>
-    f is ServerFailure &&
-    f.statusCode == 409 &&
-    (f.code == null || f.code == _genericConflictCode) &&
-    _legacyText(f).contains('already in cart');
+    f is ServerFailure && f.code == 'ERR_CART_ALREADY_ADDED';
 
-/// 409 + câu `error` "already enrolled" (`cart_service.go`)
+/// 409 ERR_ALREADY_ENROLLED: đã ghi danh khoá này (cart_service.go AddToCart)
 bool isAlreadyEnrolled(Failure f) =>
-    f is ServerFailure &&
-    f.statusCode == 409 &&
-    _legacyText(f).contains('enrolled');
-
-// Mã middleware tự gắn cho 409 không có mã riêng
-const _genericConflictCode = 'ERR_CONFLICT';
-
-// Câu tiếng Anh cũ nằm ở `error`; backend cũ chỉ có `message`
-String _legacyText(ServerFailure f) =>
-    '${f.detail ?? ''} ${f.message ?? ''}'.toLowerCase();
+    f is ServerFailure && f.code == 'ERR_ALREADY_ENROLLED';
 
 /// Gọi trong clearSession: reset repo singleton nếu đã đăng ký
 Future<void> clearCommerceSession() async {

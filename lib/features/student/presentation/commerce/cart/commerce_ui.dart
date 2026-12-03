@@ -38,6 +38,18 @@ String commerceFailureText(
     'ERR_ORDER_IN_PROGRESS' => l10n.studentCheckoutInProgress,
     'ERR_PAYMENT_VERIFYING' => l10n.studentCheckoutVerifying,
     'VOUCHER_FIRST_ORDER_ONLY' => l10n.studentCheckoutVoucherFirstOrder,
+    // POST /orders từ chối coupon_code (order_service.go newCouponRejection)
+    'ERR_VOUCHER_NOT_FOUND' => l10n.studentCheckoutVoucherNotFound,
+    'ERR_VOUCHER_INACTIVE' => l10n.studentCheckoutVoucherInactive,
+    'ERR_VOUCHER_NOT_STARTED' => l10n.studentCheckoutVoucherNotStarted,
+    'ERR_VOUCHER_EXPIRED' => l10n.studentCheckoutVoucherExpired,
+    'ERR_VOUCHER_MIN_PURCHASE' => l10n.studentCheckoutVoucherMinNotMet,
+    'ERR_VOUCHER_PAYMENT_METHOD' => l10n.studentCheckoutVoucherPaymentMethod,
+    'ERR_VOUCHER_USAGE_LIMIT' => l10n.studentCheckoutVoucherUsedUp,
+    'ERR_VOUCHER_USER_LIMIT' => l10n.studentCheckoutVoucherUserLimit,
+    'ERR_VOUCHER_NOT_MONEY_UNIT' => l10n.studentCheckoutVoucherPoints,
+    'ERR_VOUCHER_NOT_APPLICABLE' => l10n.studentCheckoutVoucherNotApplicable,
+    'ERR_COUPON_INVALID' => l10n.studentCheckoutVoucherInvalid,
     _ => fallback ?? l10n.errorUnknown,
   };
 }

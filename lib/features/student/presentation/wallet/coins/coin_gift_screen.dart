@@ -115,8 +115,7 @@ class _CoinGiftScreenState extends State<CoinGiftScreen> {
                     l10n,
                     f,
                   ),
-                  // API coin trả 400 không mã (vd không đủ xu) → câu chung
-                  _ => l10n.studentCoinGiftFailed,
+                  final f => coinGiftFailureText(l10n, f),
                 }),
               ),
             ),
@@ -445,3 +444,16 @@ class _FriendPickerState extends State<_FriendPicker> {
     );
   }
 }
+
+/// Lỗi POST /coins/gift → câu l10n (coin_service.go SendGift)
+String coinGiftFailureText(AppLocalizations l10n, Failure failure) =>
+    switch (failure) {
+      ServerFailure(code: 'ERR_GIFT_SELF') => l10n.studentCoinGiftSelf,
+      ServerFailure(code: 'ERR_GIFT_INVALID_AMOUNT') =>
+        l10n.studentCoinGiftInvalidAmount,
+      ServerFailure(code: 'ERR_INSUFFICIENT_BALANCE') =>
+        l10n.studentCoinGiftNotEnough,
+      // 404 ERR_NOT_FOUND: người nhận không tồn tại hoặc bị khoá
+      ServerFailure(statusCode: 404) => l10n.studentCoinGiftReceiverNotFound,
+      _ => l10n.studentCoinGiftFailed,
+    };
