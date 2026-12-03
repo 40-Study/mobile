@@ -8,6 +8,8 @@ import 'package:study/features/parent/bloc/learning/parent_learning_event.dart';
 import 'package:study/features/parent/bloc/learning/parent_learning_state.dart';
 import 'package:study/features/parent/data/models/parent_learning_hub_data.dart';
 import 'package:study/features/parent/presentation/children/open_manage_children.dart';
+import 'package:study/features/parent/presentation/evaluation/parent_child_live_sessions_screen.dart';
+import 'package:study/features/parent/presentation/evaluation/parent_session_evaluations_screen.dart';
 import 'package:study/features/parent/presentation/home/widgets/parent_no_child_view.dart';
 import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
 import 'package:study/features/parent/presentation/learning/class_detail/parent_class_detail_screen.dart';
@@ -246,6 +248,34 @@ class _ParentLearningScreenState extends State<ParentLearningScreen> {
                 course: c,
                 onTap: () => _openProgress(context, data),
               ),
+          ],
+        ),
+      ],
+      // Đánh giá AI sau từng buổi + lịch live của con
+      if (hasClass || hasCourses) ...[
+        ParentSectionHeader(l10n.parentLearnSectionSessions),
+        ParentStatusRows(
+          children: [
+            ParentStatusRow(
+              key: const Key('parent_learning_session_evals'),
+              title: l10n.parentEvalListTitle,
+              subtitle: l10n.parentLearnSessionEvalsHint,
+              tone: ParentTone.info,
+              onTap: () => _push(
+                context,
+                (_) => ParentSessionEvaluationsScreen(childId: data.childId),
+              ),
+            ),
+            ParentStatusRow(
+              key: const Key('parent_learning_live_sessions'),
+              title: l10n.parentLiveTitle,
+              subtitle: l10n.parentLearnLiveHint,
+              tone: ParentTone.info,
+              onTap: () => _push(
+                context,
+                (_) => ParentChildLiveSessionsScreen(childId: data.childId),
+              ),
+            ),
           ],
         ),
       ],
