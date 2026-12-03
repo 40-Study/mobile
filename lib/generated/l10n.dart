@@ -41400,6 +41400,5196 @@ class S {
       args: [],
     );
   }
+
+  /// `Show password`
+  String get accountPasswordShow {
+    return Intl.message(
+      'Show password',
+      name: 'accountPasswordShow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hide password`
+  String get accountPasswordHide {
+    return Intl.message(
+      'Hide password',
+      name: 'accountPasswordHide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cart`
+  String get studentCartTitle {
+    return Intl.message(
+      'Cart',
+      name: 'studentCartTitle',
+      desc: 'Cart screen title',
+      args: [],
+    );
+  }
+
+  /// `Cart ({count})`
+  String studentCartTitleCount(int count) {
+    return Intl.message(
+      'Cart ($count)',
+      name: 'studentCartTitleCount',
+      desc: 'Cart title with item count',
+      args: [count],
+    );
+  }
+
+  /// `Clear cart`
+  String get studentCartClearTooltip {
+    return Intl.message(
+      'Clear cart',
+      name: 'studentCartClearTooltip',
+      desc: 'Cart: clear all icon tooltip',
+      args: [],
+    );
+  }
+
+  /// `Remove from cart`
+  String get studentCartRemoveTooltip {
+    return Intl.message(
+      'Remove from cart',
+      name: 'studentCartRemoveTooltip',
+      desc: 'Cart row remove tooltip',
+      args: [],
+    );
+  }
+
+  /// `Change class`
+  String get studentCartChangeClass {
+    return Intl.message(
+      'Change class',
+      name: 'studentCartChangeClass',
+      desc: 'Cart row: change class link',
+      args: [],
+    );
+  }
+
+  /// `Choose class`
+  String get studentCartPickClass {
+    return Intl.message(
+      'Choose class',
+      name: 'studentCartPickClass',
+      desc: 'Cart row: choose class link',
+      args: [],
+    );
+  }
+
+  /// `No class chosen`
+  String get studentCartNoClass {
+    return Intl.message(
+      'No class chosen',
+      name: 'studentCartNoClass',
+      desc: 'Cart row: cohort course without class',
+      args: [],
+    );
+  }
+
+  /// `Self-paced`
+  String get studentCartSelfPaced {
+    return Intl.message(
+      'Self-paced',
+      name: 'studentCartSelfPaced',
+      desc: 'Cart row: self paced course',
+      args: [],
+    );
+  }
+
+  /// `Total · {count} courses`
+  String studentCartTotalCount(int count) {
+    return Intl.message(
+      'Total · $count courses',
+      name: 'studentCartTotalCount',
+      desc: 'Cart footer label',
+      args: [count],
+    );
+  }
+
+  /// `Choose a class for {count} course(s)`
+  String studentCartNeedClass(int count) {
+    return Intl.message(
+      'Choose a class for $count course(s)',
+      name: 'studentCartNeedClass',
+      desc: 'Cart footer when classes missing',
+      args: [count],
+    );
+  }
+
+  /// `Checkout`
+  String get studentCartCheckout {
+    return Intl.message(
+      'Checkout',
+      name: 'studentCartCheckout',
+      desc: 'Cart checkout button',
+      args: [],
+    );
+  }
+
+  /// `Clear the cart?`
+  String get studentCartClearTitle {
+    return Intl.message(
+      'Clear the cart?',
+      name: 'studentCartClearTitle',
+      desc: 'Clear cart confirm title',
+      args: [],
+    );
+  }
+
+  /// `{count} courses will be removed from the cart.`
+  String studentCartClearBody(int count) {
+    return Intl.message(
+      '$count courses will be removed from the cart.',
+      name: 'studentCartClearBody',
+      desc: 'Clear cart confirm body',
+      args: [count],
+    );
+  }
+
+  /// `Clear all`
+  String get studentCartClearConfirm {
+    return Intl.message(
+      'Clear all',
+      name: 'studentCartClearConfirm',
+      desc: 'Clear cart confirm button',
+      args: [],
+    );
+  }
+
+  /// `Your cart is empty`
+  String get studentCartEmptyTitle {
+    return Intl.message(
+      'Your cart is empty',
+      name: 'studentCartEmptyTitle',
+      desc: 'Cart empty title',
+      args: [],
+    );
+  }
+
+  /// `Add courses to pay for them at once.`
+  String get studentCartEmptyBody {
+    return Intl.message(
+      'Add courses to pay for them at once.',
+      name: 'studentCartEmptyBody',
+      desc: 'Cart empty body',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load the cart`
+  String get studentCartLoadError {
+    return Intl.message(
+      'Couldn\'t load the cart',
+      name: 'studentCartLoadError',
+      desc: 'Cart load error',
+      args: [],
+    );
+  }
+
+  /// `Removed from cart`
+  String get studentCartRemoved {
+    return Intl.message(
+      'Removed from cart',
+      name: 'studentCartRemoved',
+      desc: 'Snackbar after removing',
+      args: [],
+    );
+  }
+
+  /// `Couldn't update the cart. Try again.`
+  String get studentCartActionFailed {
+    return Intl.message(
+      'Couldn\'t update the cart. Try again.',
+      name: 'studentCartActionFailed',
+      desc: 'Cart mutation error',
+      args: [],
+    );
+  }
+
+  /// `Added to cart`
+  String get studentCartAdded {
+    return Intl.message(
+      'Added to cart',
+      name: 'studentCartAdded',
+      desc: 'Snackbar after adding to cart',
+      args: [],
+    );
+  }
+
+  /// `View cart`
+  String get studentCartView {
+    return Intl.message(
+      'View cart',
+      name: 'studentCartView',
+      desc: 'Snackbar action: open cart',
+      args: [],
+    );
+  }
+
+  /// `You're already enrolled in this course`
+  String get studentCartAlreadyEnrolled {
+    return Intl.message(
+      'You\'re already enrolled in this course',
+      name: 'studentCartAlreadyEnrolled',
+      desc: 'Add to cart: already enrolled',
+      args: [],
+    );
+  }
+
+  /// `Parent accounts can't buy here`
+  String get studentCartParentBlocked {
+    return Intl.message(
+      'Parent accounts can\'t buy here',
+      name: 'studentCartParentBlocked',
+      desc: 'ERR_PARENT_CANNOT_PURCHASE',
+      args: [],
+    );
+  }
+
+  /// `Cart`
+  String get studentCartTooltip {
+    return Intl.message(
+      'Cart',
+      name: 'studentCartTooltip',
+      desc: 'Cart icon tooltip',
+      args: [],
+    );
+  }
+
+  /// `Cart, {count} courses`
+  String studentCartTooltipCount(int count) {
+    return Intl.message(
+      'Cart, $count courses',
+      name: 'studentCartTooltipCount',
+      desc: 'Cart icon semantics with count',
+      args: [count],
+    );
+  }
+
+  /// `Add to cart`
+  String get studentCourseAddToCart {
+    return Intl.message(
+      'Add to cart',
+      name: 'studentCourseAddToCart',
+      desc: 'Course detail add to cart',
+      args: [],
+    );
+  }
+
+  /// `Buy now`
+  String get studentCourseBuyNow {
+    return Intl.message(
+      'Buy now',
+      name: 'studentCourseBuyNow',
+      desc: 'Course detail buy now',
+      args: [],
+    );
+  }
+
+  /// `Report`
+  String get studentCourseReport {
+    return Intl.message(
+      'Report',
+      name: 'studentCourseReport',
+      desc: 'Course detail more menu: report',
+      args: [],
+    );
+  }
+
+  /// `Choose a class`
+  String get studentClassPickerTitle {
+    return Intl.message(
+      'Choose a class',
+      name: 'studentClassPickerTitle',
+      desc: 'Class picker sheet title',
+      args: [],
+    );
+  }
+
+  /// `{course} · {count} open classes`
+  String studentClassPickerSubtitle(String course, int count) {
+    return Intl.message(
+      '$course · $count open classes',
+      name: 'studentClassPickerSubtitle',
+      desc: 'Class picker subtitle',
+      args: [course, count],
+    );
+  }
+
+  /// `{count} seats left`
+  String studentClassPickerSeats(int count) {
+    return Intl.message(
+      '$count seats left',
+      name: 'studentClassPickerSeats',
+      desc: 'Class seats left',
+      args: [count],
+    );
+  }
+
+  /// `Open`
+  String get studentClassPickerOpen {
+    return Intl.message(
+      'Open',
+      name: 'studentClassPickerOpen',
+      desc: 'Class without seat limit',
+      args: [],
+    );
+  }
+
+  /// `Full`
+  String get studentClassPickerFull {
+    return Intl.message(
+      'Full',
+      name: 'studentClassPickerFull',
+      desc: 'Class full',
+      args: [],
+    );
+  }
+
+  /// `Joined`
+  String get studentClassPickerJoined {
+    return Intl.message(
+      'Joined',
+      name: 'studentClassPickerJoined',
+      desc: 'Viewer already in class',
+      args: [],
+    );
+  }
+
+  /// `from {date}`
+  String studentClassPickerFrom(String date) {
+    return Intl.message(
+      'from $date',
+      name: 'studentClassPickerFrom',
+      desc: 'Class start date',
+      args: [date],
+    );
+  }
+
+  /// `Continue`
+  String get studentClassPickerContinue {
+    return Intl.message(
+      'Continue',
+      name: 'studentClassPickerContinue',
+      desc: 'Class picker buy-now button',
+      args: [],
+    );
+  }
+
+  /// `No open classes`
+  String get studentClassPickerEmptyTitle {
+    return Intl.message(
+      'No open classes',
+      name: 'studentClassPickerEmptyTitle',
+      desc: 'Class picker empty',
+      args: [],
+    );
+  }
+
+  /// `This course isn't taking sign-ups right now.`
+  String get studentClassPickerEmptyBody {
+    return Intl.message(
+      'This course isn\'t taking sign-ups right now.',
+      name: 'studentClassPickerEmptyBody',
+      desc: 'Class picker empty body',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load classes`
+  String get studentClassPickerLoadError {
+    return Intl.message(
+      'Couldn\'t load classes',
+      name: 'studentClassPickerLoadError',
+      desc: 'Class picker error',
+      args: [],
+    );
+  }
+
+  /// `That class is full. Pick another one.`
+  String get studentClassFull {
+    return Intl.message(
+      'That class is full. Pick another one.',
+      name: 'studentClassFull',
+      desc: 'CLASS_FULL',
+      args: [],
+    );
+  }
+
+  /// `That class is no longer open. Pick another one.`
+  String get studentClassNotOpen {
+    return Intl.message(
+      'That class is no longer open. Pick another one.',
+      name: 'studentClassNotOpen',
+      desc: 'CLASS_NOT_OPEN',
+      args: [],
+    );
+  }
+
+  /// `Confirm order`
+  String get studentCheckoutTitle {
+    return Intl.message(
+      'Confirm order',
+      name: 'studentCheckoutTitle',
+      desc: 'Checkout title',
+      args: [],
+    );
+  }
+
+  /// `Courses`
+  String get studentCheckoutCourses {
+    return Intl.message(
+      'Courses',
+      name: 'studentCheckoutCourses',
+      desc: 'Checkout section courses',
+      args: [],
+    );
+  }
+
+  /// `Edit`
+  String get studentCheckoutEdit {
+    return Intl.message(
+      'Edit',
+      name: 'studentCheckoutEdit',
+      desc: 'Checkout: back to cart',
+      args: [],
+    );
+  }
+
+  /// `Class {name}`
+  String studentCheckoutClass(String name) {
+    return Intl.message(
+      'Class $name',
+      name: 'studentCheckoutClass',
+      desc: 'Checkout line class',
+      args: [name],
+    );
+  }
+
+  /// `Discount code`
+  String get studentCheckoutVoucherLabel {
+    return Intl.message(
+      'Discount code',
+      name: 'studentCheckoutVoucherLabel',
+      desc: 'Voucher field label',
+      args: [],
+    );
+  }
+
+  /// `Enter code`
+  String get studentCheckoutVoucherHint {
+    return Intl.message(
+      'Enter code',
+      name: 'studentCheckoutVoucherHint',
+      desc: 'Voucher field hint',
+      args: [],
+    );
+  }
+
+  /// `Apply`
+  String get studentCheckoutVoucherApply {
+    return Intl.message(
+      'Apply',
+      name: 'studentCheckoutVoucherApply',
+      desc: 'Apply voucher',
+      args: [],
+    );
+  }
+
+  /// `Remove`
+  String get studentCheckoutVoucherRemove {
+    return Intl.message(
+      'Remove',
+      name: 'studentCheckoutVoucherRemove',
+      desc: 'Remove applied voucher',
+      args: [],
+    );
+  }
+
+  /// `Choose from your vouchers`
+  String get studentCheckoutVoucherPick {
+    return Intl.message(
+      'Choose from your vouchers',
+      name: 'studentCheckoutVoucherPick',
+      desc: 'Open voucher hub',
+      args: [],
+    );
+  }
+
+  /// `Applied: {amount} off`
+  String studentCheckoutVoucherApplied(String amount) {
+    return Intl.message(
+      'Applied: $amount off',
+      name: 'studentCheckoutVoucherApplied',
+      desc: 'Voucher applied hint',
+      args: [amount],
+    );
+  }
+
+  /// `This code doesn't exist`
+  String get studentCheckoutVoucherNotFound {
+    return Intl.message(
+      'This code doesn\'t exist',
+      name: 'studentCheckoutVoucherNotFound',
+      desc: 'Voucher 404',
+      args: [],
+    );
+  }
+
+  /// `This code has expired`
+  String get studentCheckoutVoucherExpired {
+    return Intl.message(
+      'This code has expired',
+      name: 'studentCheckoutVoucherExpired',
+      desc: 'Voucher expired',
+      args: [],
+    );
+  }
+
+  /// `This code isn't active yet`
+  String get studentCheckoutVoucherNotStarted {
+    return Intl.message(
+      'This code isn\'t active yet',
+      name: 'studentCheckoutVoucherNotStarted',
+      desc: 'Voucher not started',
+      args: [],
+    );
+  }
+
+  /// `This code is turned off`
+  String get studentCheckoutVoucherInactive {
+    return Intl.message(
+      'This code is turned off',
+      name: 'studentCheckoutVoucherInactive',
+      desc: 'Voucher inactive',
+      args: [],
+    );
+  }
+
+  /// `Point vouchers can't be used for courses`
+  String get studentCheckoutVoucherPoints {
+    return Intl.message(
+      'Point vouchers can\'t be used for courses',
+      name: 'studentCheckoutVoucherPoints',
+      desc: 'Voucher POINT unit',
+      args: [],
+    );
+  }
+
+  /// `Minimum order {amount}`
+  String studentCheckoutVoucherMin(String amount) {
+    return Intl.message(
+      'Minimum order $amount',
+      name: 'studentCheckoutVoucherMin',
+      desc: 'Voucher min purchase',
+      args: [amount],
+    );
+  }
+
+  /// `This code has run out`
+  String get studentCheckoutVoucherUsedUp {
+    return Intl.message(
+      'This code has run out',
+      name: 'studentCheckoutVoucherUsedUp',
+      desc: 'Voucher usage limit reached',
+      args: [],
+    );
+  }
+
+  /// `This code is only for your first order`
+  String get studentCheckoutVoucherFirstOrder {
+    return Intl.message(
+      'This code is only for your first order',
+      name: 'studentCheckoutVoucherFirstOrder',
+      desc: 'VOUCHER_FIRST_ORDER_ONLY',
+      args: [],
+    );
+  }
+
+  /// `Note`
+  String get studentCheckoutNote {
+    return Intl.message(
+      'Note',
+      name: 'studentCheckoutNote',
+      desc: 'Order note label',
+      args: [],
+    );
+  }
+
+  /// `Optional`
+  String get studentCheckoutNoteHint {
+    return Intl.message(
+      'Optional',
+      name: 'studentCheckoutNoteHint',
+      desc: 'Order note hint',
+      args: [],
+    );
+  }
+
+  /// `Pay with`
+  String get studentCheckoutPayWith {
+    return Intl.message(
+      'Pay with',
+      name: 'studentCheckoutPayWith',
+      desc: 'Payment method section',
+      args: [],
+    );
+  }
+
+  /// `Scan VietQR`
+  String get studentCheckoutQr {
+    return Intl.message(
+      'Scan VietQR',
+      name: 'studentCheckoutQr',
+      desc: 'Payment method QR',
+      args: [],
+    );
+  }
+
+  /// `Open your bank app and scan`
+  String get studentCheckoutQrSub {
+    return Intl.message(
+      'Open your bank app and scan',
+      name: 'studentCheckoutQrSub',
+      desc: 'Payment method QR subtitle',
+      args: [],
+    );
+  }
+
+  /// `Manual bank transfer`
+  String get studentCheckoutBank {
+    return Intl.message(
+      'Manual bank transfer',
+      name: 'studentCheckoutBank',
+      desc: 'Payment method bank',
+      args: [],
+    );
+  }
+
+  /// `Enter the account number and message`
+  String get studentCheckoutBankSub {
+    return Intl.message(
+      'Enter the account number and message',
+      name: 'studentCheckoutBankSub',
+      desc: 'Payment method bank subtitle',
+      args: [],
+    );
+  }
+
+  /// `Subtotal`
+  String get studentCheckoutSubtotal {
+    return Intl.message(
+      'Subtotal',
+      name: 'studentCheckoutSubtotal',
+      desc: 'Checkout subtotal',
+      args: [],
+    );
+  }
+
+  /// `Discount`
+  String get studentCheckoutDiscount {
+    return Intl.message(
+      'Discount',
+      name: 'studentCheckoutDiscount',
+      desc: 'Checkout discount',
+      args: [],
+    );
+  }
+
+  /// `Total`
+  String get studentCheckoutTotal {
+    return Intl.message(
+      'Total',
+      name: 'studentCheckoutTotal',
+      desc: 'Checkout total',
+      args: [],
+    );
+  }
+
+  /// `Total`
+  String get studentCheckoutTotalShort {
+    return Intl.message(
+      'Total',
+      name: 'studentCheckoutTotalShort',
+      desc: 'Checkout footer label',
+      args: [],
+    );
+  }
+
+  /// `Place order`
+  String get studentCheckoutPlace {
+    return Intl.message(
+      'Place order',
+      name: 'studentCheckoutPlace',
+      desc: 'Place order button',
+      args: [],
+    );
+  }
+
+  /// `Creating order`
+  String get studentCheckoutPlacing {
+    return Intl.message(
+      'Creating order',
+      name: 'studentCheckoutPlacing',
+      desc: 'Place order in progress',
+      args: [],
+    );
+  }
+
+  /// `You already have an unpaid order for this course. Open it in My orders.`
+  String get studentCheckoutInProgress {
+    return Intl.message(
+      'You already have an unpaid order for this course. Open it in My orders.',
+      name: 'studentCheckoutInProgress',
+      desc: 'ERR_ORDER_IN_PROGRESS',
+      args: [],
+    );
+  }
+
+  /// `A previous payment is still being checked. Try again later.`
+  String get studentCheckoutVerifying {
+    return Intl.message(
+      'A previous payment is still being checked. Try again later.',
+      name: 'studentCheckoutVerifying',
+      desc: 'ERR_PAYMENT_VERIFYING',
+      args: [],
+    );
+  }
+
+  /// `A course in this order is no longer for sale`
+  String get studentCheckoutNotForSale {
+    return Intl.message(
+      'A course in this order is no longer for sale',
+      name: 'studentCheckoutNotForSale',
+      desc: 'COURSE_NOT_FOR_SALE',
+      args: [],
+    );
+  }
+
+  /// `Couldn't create the order. Try again.`
+  String get studentCheckoutFailed {
+    return Intl.message(
+      'Couldn\'t create the order. Try again.',
+      name: 'studentCheckoutFailed',
+      desc: 'Generic create order error',
+      args: [],
+    );
+  }
+
+  /// `Vouchers`
+  String get studentVoucherHubTitle {
+    return Intl.message(
+      'Vouchers',
+      name: 'studentVoucherHubTitle',
+      desc: 'Voucher hub title',
+      args: [],
+    );
+  }
+
+  /// `Public`
+  String get studentVoucherHubPublic {
+    return Intl.message(
+      'Public',
+      name: 'studentVoucherHubPublic',
+      desc: 'Voucher hub tab',
+      args: [],
+    );
+  }
+
+  /// `Saved`
+  String get studentVoucherHubSaved {
+    return Intl.message(
+      'Saved',
+      name: 'studentVoucherHubSaved',
+      desc: 'Voucher hub tab',
+      args: [],
+    );
+  }
+
+  /// `Saved ({count})`
+  String studentVoucherHubSavedCount(int count) {
+    return Intl.message(
+      'Saved ($count)',
+      name: 'studentVoucherHubSavedCount',
+      desc: 'Voucher hub tab with count',
+      args: [count],
+    );
+  }
+
+  /// `Save`
+  String get studentVoucherHubSave {
+    return Intl.message(
+      'Save',
+      name: 'studentVoucherHubSave',
+      desc: 'Save voucher',
+      args: [],
+    );
+  }
+
+  /// `Saved`
+  String get studentVoucherHubSavedChip {
+    return Intl.message(
+      'Saved',
+      name: 'studentVoucherHubSavedChip',
+      desc: 'Voucher saved state',
+      args: [],
+    );
+  }
+
+  /// `Remove from saved`
+  String get studentVoucherHubUnsaveTooltip {
+    return Intl.message(
+      'Remove from saved',
+      name: 'studentVoucherHubUnsaveTooltip',
+      desc: 'Unsave voucher tooltip',
+      args: [],
+    );
+  }
+
+  /// `Use now`
+  String get studentVoucherHubUse {
+    return Intl.message(
+      'Use now',
+      name: 'studentVoucherHubUse',
+      desc: 'Use voucher',
+      args: [],
+    );
+  }
+
+  /// `max {amount}`
+  String studentVoucherHubMax(String amount) {
+    return Intl.message(
+      'max $amount',
+      name: 'studentVoucherHubMax',
+      desc: 'Percent voucher cap',
+      args: [amount],
+    );
+  }
+
+  /// `off`
+  String get studentVoucherHubOff {
+    return Intl.message(
+      'off',
+      name: 'studentVoucherHubOff',
+      desc: 'Fixed voucher unit',
+      args: [],
+    );
+  }
+
+  /// `points`
+  String get studentVoucherHubPointsUnit {
+    return Intl.message(
+      'points',
+      name: 'studentVoucherHubPointsUnit',
+      desc: 'Point voucher unit',
+      args: [],
+    );
+  }
+
+  /// `Any order`
+  String get studentVoucherHubAnyOrder {
+    return Intl.message(
+      'Any order',
+      name: 'studentVoucherHubAnyOrder',
+      desc: 'Voucher condition none',
+      args: [],
+    );
+  }
+
+  /// `Orders from {amount}`
+  String studentVoucherHubMinOrder(String amount) {
+    return Intl.message(
+      'Orders from $amount',
+      name: 'studentVoucherHubMinOrder',
+      desc: 'Voucher min condition',
+      args: [amount],
+    );
+  }
+
+  /// `First order only`
+  String get studentVoucherHubFirstOrder {
+    return Intl.message(
+      'First order only',
+      name: 'studentVoucherHubFirstOrder',
+      desc: 'Voucher first order condition',
+      args: [],
+    );
+  }
+
+  /// `{count} left`
+  String studentVoucherHubLeft(int count) {
+    return Intl.message(
+      '$count left',
+      name: 'studentVoucherHubLeft',
+      desc: 'Voucher remaining uses',
+      args: [count],
+    );
+  }
+
+  /// `Ends {date}`
+  String studentVoucherHubEnds(String date) {
+    return Intl.message(
+      'Ends $date',
+      name: 'studentVoucherHubEnds',
+      desc: 'Voucher end date',
+      args: [date],
+    );
+  }
+
+  /// `Voucher no longer exists`
+  String get studentVoucherHubRemoved {
+    return Intl.message(
+      'Voucher no longer exists',
+      name: 'studentVoucherHubRemoved',
+      desc: 'Saved voucher deleted',
+      args: [],
+    );
+  }
+
+  /// `No public vouchers right now`
+  String get studentVoucherHubPublicEmpty {
+    return Intl.message(
+      'No public vouchers right now',
+      name: 'studentVoucherHubPublicEmpty',
+      desc: 'Public tab empty',
+      args: [],
+    );
+  }
+
+  /// `No saved vouchers`
+  String get studentVoucherHubSavedEmpty {
+    return Intl.message(
+      'No saved vouchers',
+      name: 'studentVoucherHubSavedEmpty',
+      desc: 'Saved tab empty',
+      args: [],
+    );
+  }
+
+  /// `Save vouchers in the Public tab to use when buying.`
+  String get studentVoucherHubSavedEmptyBody {
+    return Intl.message(
+      'Save vouchers in the Public tab to use when buying.',
+      name: 'studentVoucherHubSavedEmptyBody',
+      desc: 'Saved tab empty body',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load vouchers`
+  String get studentVoucherHubLoadError {
+    return Intl.message(
+      'Couldn\'t load vouchers',
+      name: 'studentVoucherHubLoadError',
+      desc: 'Voucher hub error',
+      args: [],
+    );
+  }
+
+  /// `Voucher saved`
+  String get studentVoucherHubSavedDone {
+    return Intl.message(
+      'Voucher saved',
+      name: 'studentVoucherHubSavedDone',
+      desc: 'Snackbar save',
+      args: [],
+    );
+  }
+
+  /// `Voucher removed`
+  String get studentVoucherHubUnsavedDone {
+    return Intl.message(
+      'Voucher removed',
+      name: 'studentVoucherHubUnsavedDone',
+      desc: 'Snackbar unsave',
+      args: [],
+    );
+  }
+
+  /// `This voucher was given to you, so it can't be removed.`
+  String get studentVoucherHubNotRemovable {
+    return Intl.message(
+      'This voucher was given to you, so it can\'t be removed.',
+      name: 'studentVoucherHubNotRemovable',
+      desc: 'VOUCHER_HOLDERS_ONLY_NOT_REMOVABLE',
+      args: [],
+    );
+  }
+
+  /// `Couldn't update the voucher. Try again.`
+  String get studentVoucherHubActionFailed {
+    return Intl.message(
+      'Couldn\'t update the voucher. Try again.',
+      name: 'studentVoucherHubActionFailed',
+      desc: 'Voucher save error',
+      args: [],
+    );
+  }
+
+  /// `Free preview`
+  String get studentLessonTrial {
+    return Intl.message(
+      'Free preview',
+      name: 'studentLessonTrial',
+      desc: 'Preview lesson chip',
+      args: [],
+    );
+  }
+
+  /// `Enroll to unlock`
+  String get studentLessonLockNotEnrolled {
+    return Intl.message(
+      'Enroll to unlock',
+      name: 'studentLessonLockNotEnrolled',
+      desc: 'lock_reason not_enrolled',
+      args: [],
+    );
+  }
+
+  /// `Finish the previous lesson to unlock`
+  String get studentLessonLockPrevious {
+    return Intl.message(
+      'Finish the previous lesson to unlock',
+      name: 'studentLessonLockPrevious',
+      desc: 'lock_reason previous_incomplete',
+      args: [],
+    );
+  }
+
+  /// `Preview mode: progress isn't saved.`
+  String get studentLessonPreviewNote {
+    return Intl.message(
+      'Preview mode: progress isn\'t saved.',
+      name: 'studentLessonPreviewNote',
+      desc: 'Preview viewer note',
+      args: [],
+    );
+  }
+
+  /// `This lesson has no preview content.`
+  String get studentLessonPreviewEmpty {
+    return Intl.message(
+      'This lesson has no preview content.',
+      name: 'studentLessonPreviewEmpty',
+      desc: 'Preview viewer empty',
+      args: [],
+    );
+  }
+
+  /// `Problem`
+  String get studentCodeTabProblem {
+    return Intl.message(
+      'Problem',
+      name: 'studentCodeTabProblem',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code`
+  String get studentCodeTabCode {
+    return Intl.message('Code', name: 'studentCodeTabCode', desc: '', args: []);
+  }
+
+  /// `Saved {time}`
+  String studentCodeAutoSaved(String time) {
+    return Intl.message(
+      'Saved $time',
+      name: 'studentCodeAutoSaved',
+      desc: 'Student code editor',
+      args: [time],
+    );
+  }
+
+  /// `Font size`
+  String get studentCodeFontSize {
+    return Intl.message(
+      'Font size',
+      name: 'studentCodeFontSize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Language`
+  String get studentCodeLanguage {
+    return Intl.message(
+      'Language',
+      name: 'studentCodeLanguage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Run`
+  String get studentCodeRunSamples {
+    return Intl.message(
+      'Run',
+      name: 'studentCodeRunSamples',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Running`
+  String get studentCodeRunning {
+    return Intl.message(
+      'Running',
+      name: 'studentCodeRunning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submit`
+  String get studentCodeSubmit {
+    return Intl.message(
+      'Submit',
+      name: 'studentCodeSubmit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Run with custom input`
+  String get studentCodeCustomInput {
+    return Intl.message(
+      'Run with custom input',
+      name: 'studentCodeCustomInput',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Type input…`
+  String get studentCodeCustomInputHint {
+    return Intl.message(
+      'Type input…',
+      name: 'studentCodeCustomInputHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Run`
+  String get studentCodeRunCustom {
+    return Intl.message(
+      'Run',
+      name: 'studentCodeRunCustom',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Run · {passed}/{total} samples correct`
+  String studentCodeSampleSummary(int passed, int total) {
+    return Intl.message(
+      'Run · $passed/$total samples correct',
+      name: 'studentCodeSampleSummary',
+      desc: 'Student code editor',
+      args: [passed, total],
+    );
+  }
+
+  /// `Sample {n}`
+  String studentCodeSampleLabel(int n) {
+    return Intl.message(
+      'Sample $n',
+      name: 'studentCodeSampleLabel',
+      desc: 'Student code editor',
+      args: [n],
+    );
+  }
+
+  /// `Time`
+  String get studentCodeTime {
+    return Intl.message('Time', name: 'studentCodeTime', desc: '', args: []);
+  }
+
+  /// `Memory`
+  String get studentCodeMemory {
+    return Intl.message(
+      'Memory',
+      name: 'studentCodeMemory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Input`
+  String get studentCodeInput {
+    return Intl.message('Input', name: 'studentCodeInput', desc: '', args: []);
+  }
+
+  /// `Expected`
+  String get studentCodeExpected {
+    return Intl.message(
+      'Expected',
+      name: 'studentCodeExpected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Actual`
+  String get studentCodeActual {
+    return Intl.message(
+      'Actual',
+      name: 'studentCodeActual',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Output`
+  String get studentCodeOutput {
+    return Intl.message(
+      'Output',
+      name: 'studentCodeOutput',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `(no output)`
+  String get studentCodeOutputEmpty {
+    return Intl.message(
+      '(no output)',
+      name: 'studentCodeOutputEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compilation error`
+  String get studentCodeCompileError {
+    return Intl.message(
+      'Compilation error',
+      name: 'studentCodeCompileError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leave without submitting?`
+  String get studentCodeLeaveTitle {
+    return Intl.message(
+      'Leave without submitting?',
+      name: 'studentCodeLeaveTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your code is saved on this device but not graded.`
+  String get studentCodeLeaveMessage {
+    return Intl.message(
+      'Your code is saved on this device but not graded.',
+      name: 'studentCodeLeaveMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Stay`
+  String get studentCodeLeaveStay {
+    return Intl.message(
+      'Stay',
+      name: 'studentCodeLeaveStay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Leave`
+  String get studentCodeLeaveExit {
+    return Intl.message(
+      'Leave',
+      name: 'studentCodeLeaveExit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Limit {time} s · {memory} MB`
+  String studentCodeLimits(int time, int memory) {
+    return Intl.message(
+      'Limit $time s · $memory MB',
+      name: 'studentCodeLimits',
+      desc: 'Student code editor',
+      args: [time, memory],
+    );
+  }
+
+  /// `Examples`
+  String get studentCodeExamples {
+    return Intl.message(
+      'Examples',
+      name: 'studentCodeExamples',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Due {time}`
+  String studentCodeDueAt(String time) {
+    return Intl.message(
+      'Due $time',
+      name: 'studentCodeDueAt',
+      desc: 'Student code editor',
+      args: [time],
+    );
+  }
+
+  /// `Solve`
+  String get studentCodeStartWork {
+    return Intl.message(
+      'Solve',
+      name: 'studentCodeStartWork',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This exercise has no auto-graded language.`
+  String get studentCodeNoLanguage {
+    return Intl.message(
+      'This exercise has no auto-graded language.',
+      name: 'studentCodeNoLanguage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load the problem`
+  String get studentCodeLoadFailed {
+    return Intl.message(
+      'Couldn\'t load the problem',
+      name: 'studentCodeLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View last submission`
+  String get studentCodeLastResult {
+    return Intl.message(
+      'View last submission',
+      name: 'studentCodeLastResult',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your previous submission is still being graded. Try again shortly.`
+  String get studentCodeErrJudgeBusy {
+    return Intl.message(
+      'Your previous submission is still being graded. Try again shortly.',
+      name: 'studentCodeErrJudgeBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The judge is unavailable. Nothing was counted, try again later.`
+  String get studentCodeErrJudgeUnavailable {
+    return Intl.message(
+      'The judge is unavailable. Nothing was counted, try again later.',
+      name: 'studentCodeErrJudgeUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The deadline has passed.`
+  String get studentCodeErrDeadline {
+    return Intl.message(
+      'The deadline has passed.',
+      name: 'studentCodeErrDeadline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The late submission window has closed.`
+  String get studentCodeErrLateClosed {
+    return Intl.message(
+      'The late submission window has closed.',
+      name: 'studentCodeErrLateClosed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This language isn't allowed for this exercise.`
+  String get studentCodeErrLanguage {
+    return Intl.message(
+      'This language isn\'t allowed for this exercise.',
+      name: 'studentCodeErrLanguage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This exercise has no tests yet. Tell your teacher.`
+  String get studentCodeErrNoTests {
+    return Intl.message(
+      'This exercise has no tests yet. Tell your teacher.',
+      name: 'studentCodeErrNoTests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code is empty or too long.`
+  String get studentCodeErrInvalidCode {
+    return Intl.message(
+      'Code is empty or too long.',
+      name: 'studentCodeErrInvalidCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The class is archived. No more submissions.`
+  String get studentCodeErrArchived {
+    return Intl.message(
+      'The class is archived. No more submissions.',
+      name: 'studentCodeErrArchived',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This content is temporarily locked.`
+  String get studentCodeErrPartnerLocked {
+    return Intl.message(
+      'This content is temporarily locked.',
+      name: 'studentCodeErrPartnerLocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can't do this exercise yet.`
+  String get studentCodeErrLessonLocked {
+    return Intl.message(
+      'You can\'t do this exercise yet.',
+      name: 'studentCodeErrLessonLocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exercise not found.`
+  String get studentCodeErrNotFound {
+    return Intl.message(
+      'Exercise not found.',
+      name: 'studentCodeErrNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time is up for this contest.`
+  String get studentCodeErrContestEnded {
+    return Intl.message(
+      'Time is up for this contest.',
+      name: 'studentCodeErrContestEnded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You haven't joined this contest.`
+  String get studentCodeErrContestNotJoined {
+    return Intl.message(
+      'You haven\'t joined this contest.',
+      name: 'studentCodeErrContestNotJoined',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The contest isn't open right now.`
+  String get studentCodeErrContestNotActive {
+    return Intl.message(
+      'The contest isn\'t open right now.',
+      name: 'studentCodeErrContestNotActive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too fast. Wait a moment.`
+  String get studentCodeErrRateLimited {
+    return Intl.message(
+      'Too fast. Wait a moment.',
+      name: 'studentCodeErrRateLimited',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No connection. Check your network and try again.`
+  String get studentCodeErrNetwork {
+    return Intl.message(
+      'No connection. Check your network and try again.',
+      name: 'studentCodeErrNetwork',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your session has expired.`
+  String get studentCodeErrSession {
+    return Intl.message(
+      'Your session has expired.',
+      name: 'studentCodeErrSession',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Something went wrong. Try again later.`
+  String get studentCodeErrUnknown {
+    return Intl.message(
+      'Something went wrong. Try again later.',
+      name: 'studentCodeErrUnknown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Accepted`
+  String get studentCodeVerdictAccepted {
+    return Intl.message(
+      'Accepted',
+      name: 'studentCodeVerdictAccepted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wrong Answer`
+  String get studentCodeVerdictWrongAnswer {
+    return Intl.message(
+      'Wrong Answer',
+      name: 'studentCodeVerdictWrongAnswer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time Limit Exceeded`
+  String get studentCodeVerdictTimeLimit {
+    return Intl.message(
+      'Time Limit Exceeded',
+      name: 'studentCodeVerdictTimeLimit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Memory Limit Exceeded`
+  String get studentCodeVerdictMemoryLimit {
+    return Intl.message(
+      'Memory Limit Exceeded',
+      name: 'studentCodeVerdictMemoryLimit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Runtime Error`
+  String get studentCodeVerdictRuntimeError {
+    return Intl.message(
+      'Runtime Error',
+      name: 'studentCodeVerdictRuntimeError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compilation Error`
+  String get studentCodeVerdictCompilationError {
+    return Intl.message(
+      'Compilation Error',
+      name: 'studentCodeVerdictCompilationError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Judging`
+  String get studentCodeVerdictPending {
+    return Intl.message(
+      'Judging',
+      name: 'studentCodeVerdictPending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Judge error`
+  String get studentCodeVerdictJudgeUnavailable {
+    return Intl.message(
+      'Judge error',
+      name: 'studentCodeVerdictJudgeUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No tests`
+  String get studentCodeVerdictNoTests {
+    return Intl.message(
+      'No tests',
+      name: 'studentCodeVerdictNoTests',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unknown`
+  String get studentCodeVerdictUnknown {
+    return Intl.message(
+      'Unknown',
+      name: 'studentCodeVerdictUnknown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passed`
+  String get studentCodeTestPassed {
+    return Intl.message(
+      'Passed',
+      name: 'studentCodeTestPassed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wrong`
+  String get studentCodeTestFailed {
+    return Intl.message(
+      'Wrong',
+      name: 'studentCodeTestFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too slow`
+  String get studentCodeTestTimeout {
+    return Intl.message(
+      'Too slow',
+      name: 'studentCodeTestTimeout',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Out of memory`
+  String get studentCodeTestMemory {
+    return Intl.message(
+      'Out of memory',
+      name: 'studentCodeTestMemory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Crashed`
+  String get studentCodeTestRuntime {
+    return Intl.message(
+      'Crashed',
+      name: 'studentCodeTestRuntime',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not compiled`
+  String get studentCodeTestCompile {
+    return Intl.message(
+      'Not compiled',
+      name: 'studentCodeTestCompile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not run`
+  String get studentCodeTestNotRun {
+    return Intl.message(
+      'Not run',
+      name: 'studentCodeTestNotRun',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submission result`
+  String get studentCodeResultTitle {
+    return Intl.message(
+      'Submission result',
+      name: 'studentCodeResultTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{language} · submitted {time}`
+  String studentCodeResultSubtitle(String language, String time) {
+    return Intl.message(
+      '$language · submitted $time',
+      name: 'studentCodeResultSubtitle',
+      desc: 'Student code editor',
+      args: [language, time],
+    );
+  }
+
+  /// `Score`
+  String get studentCodeStatScore {
+    return Intl.message(
+      'Score',
+      name: 'studentCodeStatScore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tests passed`
+  String get studentCodeStatPassed {
+    return Intl.message(
+      'Tests passed',
+      name: 'studentCodeStatPassed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Slowest`
+  String get studentCodeStatSlowest {
+    return Intl.message(
+      'Slowest',
+      name: 'studentCodeStatSlowest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Late −{percent}%`
+  String studentCodeLatePenalty(int percent) {
+    return Intl.message(
+      'Late −$percent%',
+      name: 'studentCodeLatePenalty',
+      desc: 'Student code editor',
+      args: [percent],
+    );
+  }
+
+  /// `Test cases`
+  String get studentCodeTestcases {
+    return Intl.message(
+      'Test cases',
+      name: 'studentCodeTestcases',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Test {n}`
+  String studentCodeTestTitle(int n) {
+    return Intl.message(
+      'Test $n',
+      name: 'studentCodeTestTitle',
+      desc: 'Student code editor',
+      args: [n],
+    );
+  }
+
+  /// `Hidden test`
+  String get studentCodeTestHidden {
+    return Intl.message(
+      'Hidden test',
+      name: 'studentCodeTestHidden',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{ms} ms`
+  String studentCodeMs(int ms) {
+    return Intl.message(
+      '$ms ms',
+      name: 'studentCodeMs',
+      desc: 'Student code editor',
+      args: [ms],
+    );
+  }
+
+  /// `Compiler output`
+  String get studentCodeCompileOutput {
+    return Intl.message(
+      'Compiler output',
+      name: 'studentCodeCompileOutput',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not graded. Fix the error and submit again.`
+  String get studentCodeCompileNote {
+    return Intl.message(
+      'Not graded. Fix the error and submit again.',
+      name: 'studentCodeCompileNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Judging…`
+  String get studentCodeJudging {
+    return Intl.message(
+      'Judging…',
+      name: 'studentCodeJudging',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Usually done within 10 seconds.`
+  String get studentCodeJudgingHint {
+    return Intl.message(
+      'Usually done within 10 seconds.',
+      name: 'studentCodeJudgingHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No result yet. Check your submission history in a few minutes.`
+  String get studentCodeJudgingSlow {
+    return Intl.message(
+      'No result yet. Check your submission history in a few minutes.',
+      name: 'studentCodeJudgingSlow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The judge failed. This submission wasn't counted, submit again later.`
+  String get studentCodeJudgeUnavailableNote {
+    return Intl.message(
+      'The judge failed. This submission wasn\'t counted, submit again later.',
+      name: 'studentCodeJudgeUnavailableNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit code`
+  String get studentCodeEditCode {
+    return Intl.message(
+      'Edit code',
+      name: 'studentCodeEditCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passed`
+  String get studentCodeLessonPassed {
+    return Intl.message(
+      'Passed',
+      name: 'studentCodeLessonPassed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not passed yet`
+  String get studentCodeLessonNotPassed {
+    return Intl.message(
+      'Not passed yet',
+      name: 'studentCodeLessonNotPassed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submission history`
+  String get studentCodeHistoryTitle {
+    return Intl.message(
+      'Submission history',
+      name: 'studentCodeHistoryTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Best score`
+  String get studentCodeHistoryBest {
+    return Intl.message(
+      'Best score',
+      name: 'studentCodeHistoryBest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submissions`
+  String get studentCodeHistoryCount {
+    return Intl.message(
+      'Submissions',
+      name: 'studentCodeHistoryCount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{passed}/{total} tests`
+  String studentCodeHistoryTests(int passed, int total) {
+    return Intl.message(
+      '$passed/$total tests',
+      name: 'studentCodeHistoryTests',
+      desc: 'Student code editor',
+      args: [passed, total],
+    );
+  }
+
+  /// `late −{percent}%`
+  String studentCodeHistoryLate(int percent) {
+    return Intl.message(
+      'late −$percent%',
+      name: 'studentCodeHistoryLate',
+      desc: 'Student code editor',
+      args: [percent],
+    );
+  }
+
+  /// `No submissions yet`
+  String get studentCodeHistoryEmpty {
+    return Intl.message(
+      'No submissions yet',
+      name: 'studentCodeHistoryEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submission {time}`
+  String studentCodeHistoryItemTitle(String time) {
+    return Intl.message(
+      'Submission $time',
+      name: 'studentCodeHistoryItemTitle',
+      desc: 'Student code editor',
+      args: [time],
+    );
+  }
+
+  /// `View result`
+  String get studentCodeViewResult {
+    return Intl.message(
+      'View result',
+      name: 'studentCodeViewResult',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open in editor`
+  String get studentCodeOpenInEditor {
+    return Intl.message(
+      'Open in editor',
+      name: 'studentCodeOpenInEditor',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy code`
+  String get studentCodeCopy {
+    return Intl.message(
+      'Copy code',
+      name: 'studentCodeCopy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copied`
+  String get studentCodeCopied {
+    return Intl.message(
+      'Copied',
+      name: 'studentCodeCopied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{score} pts`
+  String studentCodePoints(int score) {
+    return Intl.message(
+      '$score pts',
+      name: 'studentCodePoints',
+      desc: 'Student code editor',
+      args: [score],
+    );
+  }
+
+  /// `Duration`
+  String get studentCodeRoomDuration {
+    return Intl.message(
+      'Duration',
+      name: 'studentCodeRoomDuration',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `min`
+  String get studentCodeRoomMinutes {
+    return Intl.message(
+      'min',
+      name: 'studentCodeRoomMinutes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Problems`
+  String get studentCodeRoomProblems {
+    return Intl.message(
+      'Problems',
+      name: 'studentCodeRoomProblems',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Max score`
+  String get studentCodeRoomMaxScore {
+    return Intl.message(
+      'Max score',
+      name: 'studentCodeRoomMaxScore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules`
+  String get studentCodeRoomRules {
+    return Intl.message(
+      'Rules',
+      name: 'studentCodeRoomRules',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The clock starts when you tap Start and never pauses.`
+  String get studentCodeRoomRule1 {
+    return Intl.message(
+      'The clock starts when you tap Start and never pauses.',
+      name: 'studentCodeRoomRule1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submit as often as you like; your best score per problem counts.`
+  String get studentCodeRoomRule2 {
+    return Intl.message(
+      'Submit as often as you like; your best score per problem counts.',
+      name: 'studentCodeRoomRule2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `When time is up the attempt ends automatically.`
+  String get studentCodeRoomRule3 {
+    return Intl.message(
+      'When time is up the attempt ends automatically.',
+      name: 'studentCodeRoomRule3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Start`
+  String get studentCodeRoomStart {
+    return Intl.message(
+      'Start',
+      name: 'studentCodeRoomStart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time left`
+  String get studentCodeRoomTimeLeft {
+    return Intl.message(
+      'Time left',
+      name: 'studentCodeRoomTimeLeft',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current score`
+  String get studentCodeRoomScore {
+    return Intl.message(
+      'Current score',
+      name: 'studentCodeRoomScore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Problems`
+  String get studentCodeRoomProblemList {
+    return Intl.message(
+      'Problems',
+      name: 'studentCodeRoomProblemList',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Solved`
+  String get studentCodeRoomSolved {
+    return Intl.message(
+      'Solved',
+      name: 'studentCodeRoomSolved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not submitted`
+  String get studentCodeRoomNotSubmitted {
+    return Intl.message(
+      'Not submitted',
+      name: 'studentCodeRoomNotSubmitted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{difficulty} · {points} pts · {time} s · {memory} MB`
+  String studentCodeRoomProblemMeta(
+    String difficulty,
+    int points,
+    int time,
+    int memory,
+  ) {
+    return Intl.message(
+      '$difficulty · $points pts · $time s · $memory MB',
+      name: 'studentCodeRoomProblemMeta',
+      desc: 'Student code editor',
+      args: [difficulty, points, time, memory],
+    );
+  }
+
+  /// `Easy`
+  String get studentCodeDifficultyEasy {
+    return Intl.message(
+      'Easy',
+      name: 'studentCodeDifficultyEasy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Medium`
+  String get studentCodeDifficultyMedium {
+    return Intl.message(
+      'Medium',
+      name: 'studentCodeDifficultyMedium',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hard`
+  String get studentCodeDifficultyHard {
+    return Intl.message(
+      'Hard',
+      name: 'studentCodeDifficultyHard',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Finish contest`
+  String get studentCodeRoomFinish {
+    return Intl.message(
+      'Finish contest',
+      name: 'studentCodeRoomFinish',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Finish the contest?`
+  String get studentCodeRoomFinishTitle {
+    return Intl.message(
+      'Finish the contest?',
+      name: 'studentCodeRoomFinishTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{time} left and {count} problems not submitted. You can't submit after finishing.`
+  String studentCodeRoomFinishMessage(String time, int count) {
+    return Intl.message(
+      '$time left and $count problems not submitted. You can\'t submit after finishing.',
+      name: 'studentCodeRoomFinishMessage',
+      desc: 'Student code editor',
+      args: [time, count],
+    );
+  }
+
+  /// `{time} left. You can't submit after finishing.`
+  String studentCodeRoomFinishMessageAll(String time) {
+    return Intl.message(
+      '$time left. You can\'t submit after finishing.',
+      name: 'studentCodeRoomFinishMessageAll',
+      desc: 'Student code editor',
+      args: [time],
+    );
+  }
+
+  /// `Keep going`
+  String get studentCodeRoomContinue {
+    return Intl.message(
+      'Keep going',
+      name: 'studentCodeRoomContinue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Finish`
+  String get studentCodeRoomFinishConfirm {
+    return Intl.message(
+      'Finish',
+      name: 'studentCodeRoomFinishConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Time is up`
+  String get studentCodeRoomTimeUp {
+    return Intl.message(
+      'Time is up',
+      name: 'studentCodeRoomTimeUp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You have finished this contest`
+  String get studentCodeRoomFinished {
+    return Intl.message(
+      'You have finished this contest',
+      name: 'studentCodeRoomFinished',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter contest room`
+  String get studentCodeRoomEnter {
+    return Intl.message(
+      'Enter contest room',
+      name: 'studentCodeRoomEnter',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not submitted yet`
+  String get studentCodeAssignmentNotSubmitted {
+    return Intl.message(
+      'Not submitted yet',
+      name: 'studentCodeAssignmentNotSubmitted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submitted at {time}`
+  String studentCodeAssignmentSubmittedAt(String time) {
+    return Intl.message(
+      'Submitted at $time',
+      name: 'studentCodeAssignmentSubmittedAt',
+      desc: 'Student code editor',
+      args: [time],
+    );
+  }
+
+  /// `Quick keys`
+  String get studentCodeQuickKeys {
+    return Intl.message(
+      'Quick keys',
+      name: 'studentCodeQuickKeys',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Insert {key}`
+  String studentCodeInsertKey(String key) {
+    return Intl.message(
+      'Insert $key',
+      name: 'studentCodeInsertKey',
+      desc: 'Student code editor',
+      args: [key],
+    );
+  }
+
+  /// `Collapse`
+  String get studentCodeOutputCollapse {
+    return Intl.message(
+      'Collapse',
+      name: 'studentCodeOutputCollapse',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Expand`
+  String get studentCodeOutputExpand {
+    return Intl.message(
+      'Expand',
+      name: 'studentCodeOutputExpand',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Close output`
+  String get studentCodeOutputClose {
+    return Intl.message(
+      'Close output',
+      name: 'studentCodeOutputClose',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bold`
+  String get teacherArticleBold {
+    return Intl.message('Bold', name: 'teacherArticleBold', desc: '', args: []);
+  }
+
+  /// `Italic`
+  String get teacherArticleItalic {
+    return Intl.message(
+      'Italic',
+      name: 'teacherArticleItalic',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Heading`
+  String get teacherArticleHeading {
+    return Intl.message(
+      'Heading',
+      name: 'teacherArticleHeading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bulleted list`
+  String get teacherArticleBullets {
+    return Intl.message(
+      'Bulleted list',
+      name: 'teacherArticleBullets',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Numbered list`
+  String get teacherArticleNumbers {
+    return Intl.message(
+      'Numbered list',
+      name: 'teacherArticleNumbers',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Link`
+  String get teacherArticleLink {
+    return Intl.message('Link', name: 'teacherArticleLink', desc: '', args: []);
+  }
+
+  /// `Image`
+  String get teacherArticleImage {
+    return Intl.message(
+      'Image',
+      name: 'teacherArticleImage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code block`
+  String get teacherArticleCode {
+    return Intl.message(
+      'Code block',
+      name: 'teacherArticleCode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Write`
+  String get teacherArticleCompose {
+    return Intl.message(
+      'Write',
+      name: 'teacherArticleCompose',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Preview`
+  String get teacherArticlePreview {
+    return Intl.message(
+      'Preview',
+      name: 'teacherArticlePreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select text, then tap a format button`
+  String get teacherArticleHelper {
+    return Intl.message(
+      'Select text, then tap a format button',
+      name: 'teacherArticleHelper',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Insert`
+  String get teacherArticleInsert {
+    return Intl.message(
+      'Insert',
+      name: 'teacherArticleInsert',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter an http(s) link`
+  String get teacherArticleUrlInvalid {
+    return Intl.message(
+      'Enter an http(s) link',
+      name: 'teacherArticleUrlInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No content yet.`
+  String get teacherArticleEmpty {
+    return Intl.message(
+      'No content yet.',
+      name: 'teacherArticleEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Image can't be shown`
+  String get teacherArticleImageFailed {
+    return Intl.message(
+      'Image can\'t be shown',
+      name: 'teacherArticleImageFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Text with images and code`
+  String get teacherContentArticleHint {
+    return Intl.message(
+      'Text with images and code',
+      name: 'teacherContentArticleHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload a video or paste a link`
+  String get teacherContentVideoHint {
+    return Intl.message(
+      'Upload a video or paste a link',
+      name: 'teacherContentVideoHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Multiple-choice questions`
+  String get teacherContentQuizHint {
+    return Intl.message(
+      'Multiple-choice questions',
+      name: 'teacherContentQuizHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Coding or written task`
+  String get teacherContentExerciseHint {
+    return Intl.message(
+      'Coding or written task',
+      name: 'teacherContentExerciseHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Live class`
+  String get teacherContentLivestreamHint {
+    return Intl.message(
+      'Live class',
+      name: 'teacherContentLivestreamHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Materials`
+  String get teacherAttachTitle {
+    return Intl.message(
+      'Materials',
+      name: 'teacherAttachTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Materials ({count})`
+  String teacherAttachTitleCount(int count) {
+    return Intl.message(
+      'Materials ($count)',
+      name: 'teacherAttachTitleCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `No materials yet.`
+  String get teacherAttachEmpty {
+    return Intl.message(
+      'No materials yet.',
+      name: 'teacherAttachEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upload material`
+  String get teacherAttachUpload {
+    return Intl.message(
+      'Upload material',
+      name: 'teacherAttachUpload',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Uploading…`
+  String get teacherAttachUploading {
+    return Intl.message(
+      'Uploading…',
+      name: 'teacherAttachUploading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Material actions`
+  String get teacherAttachActions {
+    return Intl.message(
+      'Material actions',
+      name: 'teacherAttachActions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open`
+  String get teacherAttachOpen {
+    return Intl.message('Open', name: 'teacherAttachOpen', desc: '', args: []);
+  }
+
+  /// `Couldn't open the file`
+  String get teacherAttachOpenFailed {
+    return Intl.message(
+      'Couldn\'t open the file',
+      name: 'teacherAttachOpenFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Couldn't read the file`
+  String get teacherAttachPickFailed {
+    return Intl.message(
+      'Couldn\'t read the file',
+      name: 'teacherAttachPickFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove`
+  String get teacherAttachDismiss {
+    return Intl.message(
+      'Remove',
+      name: 'teacherAttachDismiss',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete material?`
+  String get teacherAttachDeleteTitle {
+    return Intl.message(
+      'Delete material?',
+      name: 'teacherAttachDeleteTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `"{name}" will be removed from the lesson.`
+  String teacherAttachDeleteBody(String name) {
+    return Intl.message(
+      '"$name" will be removed from the lesson.',
+      name: 'teacherAttachDeleteBody',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Only PDF, docx, xlsx, pptx, zip, txt, png, jpg`
+  String get teacherAttachTypeError {
+    return Intl.message(
+      'Only PDF, docx, xlsx, pptx, zip, txt, png, jpg',
+      name: 'teacherAttachTypeError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `File is larger than 4 MB`
+  String get teacherAttachSizeError {
+    return Intl.message(
+      'File is larger than 4 MB',
+      name: 'teacherAttachSizeError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only the course owner can change materials`
+  String get teacherAttachNotOwner {
+    return Intl.message(
+      'Only the course owner can change materials',
+      name: 'teacherAttachNotOwner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `AI review`
+  String get teacherEvalTitle {
+    return Intl.message(
+      'AI review',
+      name: 'teacherEvalTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scores each student's focus and engagement and alerts parents on risk.`
+  String get teacherEvalIntro {
+    return Intl.message(
+      'Scores each student\'s focus and engagement and alerts parents on risk.',
+      name: 'teacherEvalIntro',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review session`
+  String get teacherEvalRun {
+    return Intl.message(
+      'Review session',
+      name: 'teacherEvalRun',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reviewing students…`
+  String get teacherEvalRunning {
+    return Intl.message(
+      'Reviewing students…',
+      name: 'teacherEvalRunning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This can take a minute.`
+  String get teacherEvalRunningHint {
+    return Intl.message(
+      'This can take a minute.',
+      name: 'teacherEvalRunningHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No student stayed long enough to review.`
+  String get teacherEvalNone {
+    return Intl.message(
+      'No student stayed long enough to review.',
+      name: 'teacherEvalNone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Students`
+  String get teacherEvalStudents {
+    return Intl.message(
+      'Students',
+      name: 'teacherEvalStudents',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `See all {count}`
+  String teacherEvalSeeAll(int count) {
+    return Intl.message(
+      'See all $count',
+      name: 'teacherEvalSeeAll',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `avg score`
+  String get teacherEvalAvg {
+    return Intl.message(
+      'avg score',
+      name: 'teacherEvalAvg',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `high risk`
+  String get teacherEvalHighRisk {
+    return Intl.message(
+      'high risk',
+      name: 'teacherEvalHighRisk',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `parents alerted`
+  String get teacherEvalNotified {
+    return Intl.message(
+      'parents alerted',
+      name: 'teacherEvalNotified',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} parent(s) alerted`
+  String teacherEvalParentsNotified(int count) {
+    return Intl.message(
+      '$count parent(s) alerted',
+      name: 'teacherEvalParentsNotified',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `High risk`
+  String get teacherEvalRiskHigh {
+    return Intl.message(
+      'High risk',
+      name: 'teacherEvalRiskHigh',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Medium`
+  String get teacherEvalRiskMedium {
+    return Intl.message(
+      'Medium',
+      name: 'teacherEvalRiskMedium',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Low`
+  String get teacherEvalRiskLow {
+    return Intl.message('Low', name: 'teacherEvalRiskLow', desc: '', args: []);
+  }
+
+  /// `{score} pts`
+  String teacherEvalScore(int score) {
+    return Intl.message(
+      '$score pts',
+      name: 'teacherEvalScore',
+      desc: '',
+      args: [score],
+    );
+  }
+
+  /// `Strengths`
+  String get teacherEvalStrengths {
+    return Intl.message(
+      'Strengths',
+      name: 'teacherEvalStrengths',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `To improve`
+  String get teacherEvalImprove {
+    return Intl.message(
+      'To improve',
+      name: 'teacherEvalImprove',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The session hasn't ended yet`
+  String get teacherEvalNotEnded {
+    return Intl.message(
+      'The session hasn\'t ended yet',
+      name: 'teacherEvalNotEnded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too many requests, try again shortly`
+  String get teacherErrorRateLimited {
+    return Intl.message(
+      'Too many requests, try again shortly',
+      name: 'teacherErrorRateLimited',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recordings`
+  String get teacherLiveRecSection {
+    return Intl.message(
+      'Recordings',
+      name: 'teacherLiveRecSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Automatic`
+  String get teacherLiveRecAuto {
+    return Intl.message(
+      'Automatic',
+      name: 'teacherLiveRecAuto',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recording actions`
+  String get teacherLiveRecActions {
+    return Intl.message(
+      'Recording actions',
+      name: 'teacherLiveRecActions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save to storage`
+  String get teacherLiveRecImport {
+    return Intl.message(
+      'Save to storage',
+      name: 'teacherLiveRecImport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importing`
+  String get teacherLiveRecImporting {
+    return Intl.message(
+      'Importing',
+      name: 'teacherLiveRecImporting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `In storage`
+  String get teacherLiveRecImportDone {
+    return Intl.message(
+      'In storage',
+      name: 'teacherLiveRecImportDone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Import failed`
+  String get teacherLiveRecImportFailed {
+    return Intl.message(
+      'Import failed',
+      name: 'teacherLiveRecImportFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importing in the background`
+  String get teacherLiveRecImportStarted {
+    return Intl.message(
+      'Importing in the background',
+      name: 'teacherLiveRecImportStarted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Already in storage`
+  String get teacherLiveRecImported {
+    return Intl.message(
+      'Already in storage',
+      name: 'teacherLiveRecImported',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Too many imports running, try later`
+  String get teacherLiveRecImportBusy {
+    return Intl.message(
+      'Too many imports running, try later',
+      name: 'teacherLiveRecImportBusy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Can't delete while importing`
+  String get teacherLiveRecImportPendingError {
+    return Intl.message(
+      'Can\'t delete while importing',
+      name: 'teacherLiveRecImportPendingError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recording limit reached for this session`
+  String get teacherLiveRecLimit {
+    return Intl.message(
+      'Recording limit reached for this session',
+      name: 'teacherLiveRecLimit',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add external link`
+  String get teacherLiveRecAddLink {
+    return Intl.message(
+      'Add external link',
+      name: 'teacherLiveRecAddLink',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add external recording`
+  String get teacherLiveRecAddTitle {
+    return Intl.message(
+      'Add external recording',
+      name: 'teacherLiveRecAddTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Video link`
+  String get teacherLiveRecUrl {
+    return Intl.message(
+      'Video link',
+      name: 'teacherLiveRecUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Part (optional)`
+  String get teacherLiveRecPartField {
+    return Intl.message(
+      'Part (optional)',
+      name: 'teacherLiveRecPartField',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Part must be 1–100`
+  String get teacherLiveRecPartError {
+    return Intl.message(
+      'Part must be 1–100',
+      name: 'teacherLiveRecPartError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add`
+  String get teacherLiveRecAddAction {
+    return Intl.message(
+      'Add',
+      name: 'teacherLiveRecAddAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete recording?`
+  String get teacherLiveRecDeleteTitle {
+    return Intl.message(
+      'Delete recording?',
+      name: 'teacherLiveRecDeleteTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `"{name}" will be removed from this session.`
+  String teacherLiveRecDeleteBody(String name) {
+    return Intl.message(
+      '"$name" will be removed from this session.',
+      name: 'teacherLiveRecDeleteBody',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Grades finalized`
+  String get teacherGradeLockedTitle {
+    return Intl.message(
+      'Grades finalized',
+      name: 'teacherGradeLockedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Grades and columns can't be edited.`
+  String get teacherGradeLockedHint {
+    return Intl.message(
+      'Grades and columns can\'t be edited.',
+      name: 'teacherGradeLockedHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{time} · can't be edited`
+  String teacherGradeLockedAt(String time) {
+    return Intl.message(
+      '$time · can\'t be edited',
+      name: 'teacherGradeLockedAt',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `Gradebook is finalized and can't be edited`
+  String get teacherGradeLockedError {
+    return Intl.message(
+      'Gradebook is finalized and can\'t be edited',
+      name: 'teacherGradeLockedError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Substitute`
+  String get teacherClassSubstitute {
+    return Intl.message(
+      'Substitute',
+      name: 'teacherClassSubstitute',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Substitute teaching`
+  String get teacherClassSubstituteSection {
+    return Intl.message(
+      'Substitute teaching',
+      name: 'teacherClassSubstituteSection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Opens at {time}`
+  String teacherClassOpensAt(String time) {
+    return Intl.message(
+      'Opens at $time',
+      name: 'teacherClassOpensAt',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `Pending`
+  String get teacherWalletTabPending {
+    return Intl.message(
+      'Pending',
+      name: 'teacherWalletTabPending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pending ({count})`
+  String teacherWalletTabPendingCount(int count) {
+    return Intl.message(
+      'Pending ($count)',
+      name: 'teacherWalletTabPendingCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `No pending orders`
+  String get teacherWalletNoPending {
+    return Intl.message(
+      'No pending orders',
+      name: 'teacherWalletNoPending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Orders not yet paid show here.`
+  String get teacherWalletNoPendingMessage {
+    return Intl.message(
+      'Orders not yet paid show here.',
+      name: 'teacherWalletNoPendingMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not yet added to your balance.`
+  String get teacherWalletPendingNote {
+    return Intl.message(
+      'Not yet added to your balance.',
+      name: 'teacherWalletPendingNote',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verifying`
+  String get teacherWalletStatusProcessing {
+    return Intl.message(
+      'Verifying',
+      name: 'teacherWalletStatusProcessing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Income`
+  String get teacherWalletDirIn {
+    return Intl.message(
+      'Income',
+      name: 'teacherWalletDirIn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `fee {amount}`
+  String teacherWalletFeeLine(String amount) {
+    return Intl.message(
+      'fee $amount',
+      name: 'teacherWalletFeeLine',
+      desc: '',
+      args: [amount],
+    );
+  }
+
+  /// `fee returned {amount}`
+  String teacherWalletFeeBackLine(String amount) {
+    return Intl.message(
+      'fee returned $amount',
+      name: 'teacherWalletFeeBackLine',
+      desc: '',
+      args: [amount],
+    );
+  }
+
+  /// `{count} courses`
+  String studentPayOrderCourses(String count) {
+    return Intl.message(
+      '$count courses',
+      name: 'studentPayOrderCourses',
+      desc: 'studentPayOrderCourses',
+      args: [count],
+    );
+  }
+
+  /// `Buy courses for child`
+  String get parentBuyTitle {
+    return Intl.message(
+      'Buy courses for child',
+      name: 'parentBuyTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Buy for child`
+  String get parentBuyForChildCta {
+    return Intl.message(
+      'Buy for child',
+      name: 'parentBuyForChildCta',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Buying for {name}`
+  String parentBuyFor(String name) {
+    return Intl.message(
+      'Buying for $name',
+      name: 'parentBuyFor',
+      desc: '',
+      args: [name],
+    );
+  }
+
+  /// `Choose a child`
+  String get parentBuyPickChild {
+    return Intl.message(
+      'Choose a child',
+      name: 'parentBuyPickChild',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change`
+  String get parentBuyChange {
+    return Intl.message('Change', name: 'parentBuyChange', desc: '', args: []);
+  }
+
+  /// `Selected courses ({count}/{max})`
+  String parentBuySelectedCourses(int count, int max) {
+    return Intl.message(
+      'Selected courses ($count/$max)',
+      name: 'parentBuySelectedCourses',
+      desc: '',
+      args: [count, max],
+    );
+  }
+
+  /// `No course selected yet.`
+  String get parentBuyNoCourse {
+    return Intl.message(
+      'No course selected yet.',
+      name: 'parentBuyNoCourse',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add course`
+  String get parentBuyAddCourse {
+    return Intl.message(
+      'Add course',
+      name: 'parentBuyAddCourse',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Already added`
+  String get parentBuyAlreadyAdded {
+    return Intl.message(
+      'Already added',
+      name: 'parentBuyAlreadyAdded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search course name`
+  String get parentBuySearchHint {
+    return Intl.message(
+      'Search course name',
+      name: 'parentBuySearchHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Type to search courses`
+  String get parentBuySearchIdle {
+    return Intl.message(
+      'Type to search courses',
+      name: 'parentBuySearchIdle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No matching course`
+  String get parentBuySearchEmpty {
+    return Intl.message(
+      'No matching course',
+      name: 'parentBuySearchEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove course`
+  String get parentBuyRemoveCourse {
+    return Intl.message(
+      'Remove course',
+      name: 'parentBuyRemoveCourse',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Self-paced`
+  String get parentBuySelfPaced {
+    return Intl.message(
+      'Self-paced',
+      name: 'parentBuySelfPaced',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Class not chosen`
+  String get parentBuyClassMissing {
+    return Intl.message(
+      'Class not chosen',
+      name: 'parentBuyClassMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose class`
+  String get parentBuyPickClass {
+    return Intl.message(
+      'Choose class',
+      name: 'parentBuyPickClass',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Change class`
+  String get parentBuyChangeClass {
+    return Intl.message(
+      'Change class',
+      name: 'parentBuyChangeClass',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a class`
+  String get parentBuyPickClassTitle {
+    return Intl.message(
+      'Choose a class',
+      name: 'parentBuyPickClassTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose`
+  String get parentBuyPickClassConfirm {
+    return Intl.message(
+      'Choose',
+      name: 'parentBuyPickClassConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Close`
+  String get parentBuyClose {
+    return Intl.message('Close', name: 'parentBuyClose', desc: '', args: []);
+  }
+
+  /// `No open class`
+  String get parentBuyNoOpenClass {
+    return Intl.message(
+      'No open class',
+      name: 'parentBuyNoOpenClass',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This course is not taking enrolments right now.`
+  String get parentBuyNoOpenClassHint {
+    return Intl.message(
+      'This course is not taking enrolments right now.',
+      name: 'parentBuyNoOpenClassHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `from {date}`
+  String parentBuyClassFrom(String date) {
+    return Intl.message(
+      'from $date',
+      name: 'parentBuyClassFrom',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Full`
+  String get parentBuyClassFull {
+    return Intl.message('Full', name: 'parentBuyClassFull', desc: '', args: []);
+  }
+
+  /// `{count} seats left`
+  String parentBuyClassSeats(int count) {
+    return Intl.message(
+      '$count seats left',
+      name: 'parentBuyClassSeats',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Discount code`
+  String get parentBuyCouponLabel {
+    return Intl.message(
+      'Discount code',
+      name: 'parentBuyCouponLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter code`
+  String get parentBuyCouponPlaceholder {
+    return Intl.message(
+      'Enter code',
+      name: 'parentBuyCouponPlaceholder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apply`
+  String get parentBuyCouponApply {
+    return Intl.message(
+      'Apply',
+      name: 'parentBuyCouponApply',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Code {code}`
+  String parentBuyCouponApplied(String code) {
+    return Intl.message(
+      'Code $code',
+      name: 'parentBuyCouponApplied',
+      desc: '',
+      args: [code],
+    );
+  }
+
+  /// `Checked against your child's account when ordering`
+  String get parentBuyCouponHint {
+    return Intl.message(
+      'Checked against your child\'s account when ordering',
+      name: 'parentBuyCouponHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remove`
+  String get parentBuyCouponRemove {
+    return Intl.message(
+      'Remove',
+      name: 'parentBuyCouponRemove',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Applied when ordering`
+  String get parentBuyDiscountAtCheckout {
+    return Intl.message(
+      'Applied when ordering',
+      name: 'parentBuyDiscountAtCheckout',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Note`
+  String get parentBuyNoteLabel {
+    return Intl.message('Note', name: 'parentBuyNoteLabel', desc: '', args: []);
+  }
+
+  /// `Optional`
+  String get parentBuyNoteHint {
+    return Intl.message(
+      'Optional',
+      name: 'parentBuyNoteHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a class for {count} course(s)`
+  String parentBuyMissingClass(int count) {
+    return Intl.message(
+      'Choose a class for $count course(s)',
+      name: 'parentBuyMissingClass',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Total of {count} course(s)`
+  String parentBuyTotalCourses(int count) {
+    return Intl.message(
+      'Total of $count course(s)',
+      name: 'parentBuyTotalCourses',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Create order`
+  String get parentBuyCreateOrder {
+    return Intl.message(
+      'Create order',
+      name: 'parentBuyCreateOrder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your child has been enrolled.`
+  String get parentBuyEnrolledFree {
+    return Intl.message(
+      'Your child has been enrolled.',
+      name: 'parentBuyEnrolledFree',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel order`
+  String get parentBuyCancelOrder {
+    return Intl.message(
+      'Cancel order',
+      name: 'parentBuyCancelOrder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel this order?`
+  String get parentBuyCancelOrderTitle {
+    return Intl.message(
+      'Cancel this order?',
+      name: 'parentBuyCancelOrderTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Order {orderNumber} will be cancelled. You can buy again later.`
+  String parentBuyCancelOrderContent(String orderNumber) {
+    return Intl.message(
+      'Order $orderNumber will be cancelled. You can buy again later.',
+      name: 'parentBuyCancelOrderContent',
+      desc: '',
+      args: [orderNumber],
+    );
+  }
+
+  /// `Order cancelled.`
+  String get parentBuyOrderCancelled {
+    return Intl.message(
+      'Order cancelled.',
+      name: 'parentBuyOrderCancelled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ordered by parent · {date}`
+  String parentBuyOrderedByParent(String date) {
+    return Intl.message(
+      'Ordered by parent · $date',
+      name: 'parentBuyOrderedByParent',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Your child has not allowed you to pay. Ask them to turn on "Payment" for parents.`
+  String get parentBuyErrorNoPermission {
+    return Intl.message(
+      'Your child has not allowed you to pay. Ask them to turn on "Payment" for parents.',
+      name: 'parentBuyErrorNoPermission',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your child already takes this course.`
+  String get parentBuyErrorEnrolled {
+    return Intl.message(
+      'Your child already takes this course.',
+      name: 'parentBuyErrorEnrolled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your child already has an unpaid order for this course. Pay it in the Tuition tab.`
+  String get parentBuyErrorOrderOpen {
+    return Intl.message(
+      'Your child already has an unpaid order for this course. Pay it in the Tuition tab.',
+      name: 'parentBuyErrorOrderOpen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This course is class-based. Choose a class for your child.`
+  String get parentBuyErrorClassRequired {
+    return Intl.message(
+      'This course is class-based. Choose a class for your child.',
+      name: 'parentBuyErrorClassRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The chosen class just filled up. Choose another class.`
+  String get parentBuyErrorClassFull {
+    return Intl.message(
+      'The chosen class just filled up. Choose another class.',
+      name: 'parentBuyErrorClassFull',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The chosen class is no longer open. Choose another class.`
+  String get parentBuyErrorClassNotOpen {
+    return Intl.message(
+      'The chosen class is no longer open. Choose another class.',
+      name: 'parentBuyErrorClassNotOpen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This class clashes with your child's schedule. Choose another class.`
+  String get parentBuyErrorScheduleConflict {
+    return Intl.message(
+      'This class clashes with your child\'s schedule. Choose another class.',
+      name: 'parentBuyErrorScheduleConflict',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The code is invalid or your child cannot use it.`
+  String get parentBuyErrorCoupon {
+    return Intl.message(
+      'The code is invalid or your child cannot use it.',
+      name: 'parentBuyErrorCoupon',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your child has used up this code.`
+  String get parentBuyErrorCouponUsed {
+    return Intl.message(
+      'Your child has used up this code.',
+      name: 'parentBuyErrorCouponUsed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This code is only for your child's first order.`
+  String get parentBuyErrorCouponFirstOrder {
+    return Intl.message(
+      'This code is only for your child\'s first order.',
+      name: 'parentBuyErrorCouponFirstOrder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A course in the order is no longer for sale.`
+  String get parentBuyErrorNotForSale {
+    return Intl.message(
+      'A course in the order is no longer for sale.',
+      name: 'parentBuyErrorNotForSale',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The previous order is still being created. Please wait a moment.`
+  String get parentBuyErrorInProgress {
+    return Intl.message(
+      'The previous order is still being created. Please wait a moment.',
+      name: 'parentBuyErrorInProgress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A payment is being verified with the bank. Please check again in a few minutes.`
+  String get parentBuyErrorVerifying {
+    return Intl.message(
+      'A payment is being verified with the bank. Please check again in a few minutes.',
+      name: 'parentBuyErrorVerifying',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can only cancel orders you bought for your child.`
+  String get parentBuyErrorNotPurchaser {
+    return Intl.message(
+      'You can only cancel orders you bought for your child.',
+      name: 'parentBuyErrorNotPurchaser',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This order can no longer be cancelled.`
+  String get parentBuyErrorNotCancellable {
+    return Intl.message(
+      'This order can no longer be cancelled.',
+      name: 'parentBuyErrorNotCancellable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose 1 to 10 valid courses.`
+  String get parentBuyErrorValidation {
+    return Intl.message(
+      'Choose 1 to 10 valid courses.',
+      name: 'parentBuyErrorValidation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not complete the order. Please try again.`
+  String get parentBuyErrorGeneric {
+    return Intl.message(
+      'Could not complete the order. Please try again.',
+      name: 'parentBuyErrorGeneric',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Requests`
+  String get parentChildrenRequestsTitle {
+    return Intl.message(
+      'Requests',
+      name: 'parentChildrenRequestsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sent {date} · waiting for your child`
+  String parentLinkPendingSentOn(String date) {
+    return Intl.message(
+      'Sent $date · waiting for your child',
+      name: 'parentLinkPendingSentOn',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Declined {date}`
+  String parentLinkRejectedOn(String date) {
+    return Intl.message(
+      'Declined $date',
+      name: 'parentLinkRejectedOn',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Cancelled {date}`
+  String parentLinkCancelledOn(String date) {
+    return Intl.message(
+      'Cancelled $date',
+      name: 'parentLinkCancelledOn',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Declined`
+  String get parentLinkStatusRejected {
+    return Intl.message(
+      'Declined',
+      name: 'parentLinkStatusRejected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancelled`
+  String get parentLinkStatusCancelled {
+    return Intl.message(
+      'Cancelled',
+      name: 'parentLinkStatusCancelled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resend`
+  String get parentLinkResend {
+    return Intl.message('Resend', name: 'parentLinkResend', desc: '', args: []);
+  }
+
+  /// `AI review after each lesson`
+  String get parentLearnSessionEvalsHint {
+    return Intl.message(
+      'AI review after each lesson',
+      name: 'parentLearnSessionEvalsHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Live, upcoming and past`
+  String get parentLearnLiveHint {
+    return Intl.message(
+      'Live, upcoming and past',
+      name: 'parentLearnLiveHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Session reviews`
+  String get parentEvalListTitle {
+    return Intl.message(
+      'Session reviews',
+      name: 'parentEvalListTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Session review`
+  String get parentEvalDetailTitle {
+    return Intl.message(
+      'Session review',
+      name: 'parentEvalDetailTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} sessions reviewed`
+  String parentEvalTotal(int count) {
+    return Intl.message(
+      '$count sessions reviewed',
+      name: 'parentEvalTotal',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Avg score`
+  String get parentEvalAverage {
+    return Intl.message(
+      'Avg score',
+      name: 'parentEvalAverage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `High risk`
+  String get parentEvalNeedsAttention {
+    return Intl.message(
+      'High risk',
+      name: 'parentEvalNeedsAttention',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not viewed`
+  String get parentEvalUnread {
+    return Intl.message(
+      'Not viewed',
+      name: 'parentEvalUnread',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recent`
+  String get parentEvalRecent {
+    return Intl.message('Recent', name: 'parentEvalRecent', desc: '', args: []);
+  }
+
+  /// `No reviews yet. A review appears after your child finishes a video or live session.`
+  String get parentEvalEmpty {
+    return Intl.message(
+      'No reviews yet. A review appears after your child finishes a video or live session.',
+      name: 'parentEvalEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Load more`
+  String get parentEvalLoadMore {
+    return Intl.message(
+      'Load more',
+      name: 'parentEvalLoadMore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Session`
+  String get parentEvalUntitled {
+    return Intl.message(
+      'Session',
+      name: 'parentEvalUntitled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Video`
+  String get parentEvalSourceVideo {
+    return Intl.message(
+      'Video',
+      name: 'parentEvalSourceVideo',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Livestream`
+  String get parentEvalSourceLive {
+    return Intl.message(
+      'Livestream',
+      name: 'parentEvalSourceLive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `High risk`
+  String get parentEvalRiskHigh {
+    return Intl.message(
+      'High risk',
+      name: 'parentEvalRiskHigh',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Medium`
+  String get parentEvalRiskMedium {
+    return Intl.message(
+      'Medium',
+      name: 'parentEvalRiskMedium',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Low`
+  String get parentEvalRiskLow {
+    return Intl.message('Low', name: 'parentEvalRiskLow', desc: '', args: []);
+  }
+
+  /// `High`
+  String get parentEvalRiskShortHigh {
+    return Intl.message(
+      'High',
+      name: 'parentEvalRiskShortHigh',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Medium`
+  String get parentEvalRiskShortMedium {
+    return Intl.message(
+      'Medium',
+      name: 'parentEvalRiskShortMedium',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Overall`
+  String get parentEvalOverall {
+    return Intl.message(
+      'Overall',
+      name: 'parentEvalOverall',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Risk`
+  String get parentEvalRisk {
+    return Intl.message('Risk', name: 'parentEvalRisk', desc: '', args: []);
+  }
+
+  /// `Active min`
+  String get parentEvalMinutes {
+    return Intl.message(
+      'Active min',
+      name: 'parentEvalMinutes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Breakdown`
+  String get parentEvalComponents {
+    return Intl.message(
+      'Breakdown',
+      name: 'parentEvalComponents',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Focus`
+  String get parentEvalFocus {
+    return Intl.message('Focus', name: 'parentEvalFocus', desc: '', args: []);
+  }
+
+  /// `Engagement`
+  String get parentEvalEngagement {
+    return Intl.message(
+      'Engagement',
+      name: 'parentEvalEngagement',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Understanding`
+  String get parentEvalComprehension {
+    return Intl.message(
+      'Understanding',
+      name: 'parentEvalComprehension',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Discipline`
+  String get parentEvalDiscipline {
+    return Intl.message(
+      'Discipline',
+      name: 'parentEvalDiscipline',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hidden`
+  String get parentEvalHidden {
+    return Intl.message('Hidden', name: 'parentEvalHidden', desc: '', args: []);
+  }
+
+  /// `Comments`
+  String get parentEvalComment {
+    return Intl.message(
+      'Comments',
+      name: 'parentEvalComment',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Suggestions for you`
+  String get parentEvalParentActions {
+    return Intl.message(
+      'Suggestions for you',
+      name: 'parentEvalParentActions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Metrics`
+  String get parentEvalMetrics {
+    return Intl.message(
+      'Metrics',
+      name: 'parentEvalMetrics',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Late / left early`
+  String get parentEvalLateEarly {
+    return Intl.message(
+      'Late / left early',
+      name: 'parentEvalLateEarly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{late} / {early} min`
+  String parentEvalLateEarlyValue(int late, int early) {
+    return Intl.message(
+      '$late / $early min',
+      name: 'parentEvalLateEarlyValue',
+      desc: '',
+      args: [late, early],
+    );
+  }
+
+  /// `Chat messages`
+  String get parentEvalChatMessages {
+    return Intl.message(
+      'Chat messages',
+      name: 'parentEvalChatMessages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rewinds`
+  String get parentEvalRewinds {
+    return Intl.message(
+      'Rewinds',
+      name: 'parentEvalRewinds',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Pauses`
+  String get parentEvalPauses {
+    return Intl.message('Pauses', name: 'parentEvalPauses', desc: '', args: []);
+  }
+
+  /// `Tab switches`
+  String get parentEvalTabSwitches {
+    return Intl.message(
+      'Tab switches',
+      name: 'parentEvalTabSwitches',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Message to your child`
+  String get parentEvalNoteLabel {
+    return Intl.message(
+      'Message to your child',
+      name: 'parentEvalNoteLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Encourage or remind your child`
+  String get parentEvalNotePlaceholder {
+    return Intl.message(
+      'Encourage or remind your child',
+      name: 'parentEvalNotePlaceholder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your child is notified when you save`
+  String get parentEvalNoteHint {
+    return Intl.message(
+      'Your child is notified when you save',
+      name: 'parentEvalNoteHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saving…`
+  String get parentEvalNoteSaving {
+    return Intl.message(
+      'Saving…',
+      name: 'parentEvalNoteSaving',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saved {time}`
+  String parentEvalNoteSavedAt(String time) {
+    return Intl.message(
+      'Saved $time',
+      name: 'parentEvalNoteSavedAt',
+      desc: '',
+      args: [time],
+    );
+  }
+
+  /// `Message is at most {max} characters.`
+  String parentEvalNoteTooLong(int max) {
+    return Intl.message(
+      'Message is at most $max characters.',
+      name: 'parentEvalNoteTooLong',
+      desc: '',
+      args: [max],
+    );
+  }
+
+  /// `Regenerate review`
+  String get parentEvalRegenerate {
+    return Intl.message(
+      'Regenerate review',
+      name: 'parentEvalRegenerate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Try again later`
+  String get parentEvalRegenerateLimitedButton {
+    return Intl.message(
+      'Try again later',
+      name: 'parentEvalRegenerateLimitedButton',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This review was just regenerated. Please wait a few minutes.`
+  String get parentEvalRegenerateLimited {
+    return Intl.message(
+      'This review was just regenerated. Please wait a few minutes.',
+      name: 'parentEvalRegenerateLimited',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review regenerated.`
+  String get parentEvalRegenerated {
+    return Intl.message(
+      'Review regenerated.',
+      name: 'parentEvalRegenerated',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This review was not found.`
+  String get parentEvalNotFound {
+    return Intl.message(
+      'This review was not found.',
+      name: 'parentEvalNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Live sessions`
+  String get parentLiveTitle {
+    return Intl.message(
+      'Live sessions',
+      name: 'parentLiveTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your child has no live sessions yet.`
+  String get parentLiveEmpty {
+    return Intl.message(
+      'Your child has no live sessions yet.',
+      name: 'parentLiveEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} recent sessions`
+  String parentLiveSummarySubtitle(int count) {
+    return Intl.message(
+      '$count recent sessions',
+      name: 'parentLiveSummarySubtitle',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Live now`
+  String get parentLiveStatusLive {
+    return Intl.message(
+      'Live now',
+      name: 'parentLiveStatusLive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upcoming`
+  String get parentLiveStatusUpcoming {
+    return Intl.message(
+      'Upcoming',
+      name: 'parentLiveStatusUpcoming',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Attended`
+  String get parentLiveStatusDone {
+    return Intl.message(
+      'Attended',
+      name: 'parentLiveStatusDone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ended`
+  String get parentLiveStatusEnded {
+    return Intl.message(
+      'Ended',
+      name: 'parentLiveStatusEnded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancelled`
+  String get parentLiveStatusCancelled {
+    return Intl.message(
+      'Cancelled',
+      name: 'parentLiveStatusCancelled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `View`
+  String get parentLiveViewEval {
+    return Intl.message('View', name: 'parentLiveViewEval', desc: '', args: []);
+  }
+
+  /// `Now`
+  String get parentLiveSectionNow {
+    return Intl.message(
+      'Now',
+      name: 'parentLiveSectionNow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Upcoming`
+  String get parentLiveSectionUpcoming {
+    return Intl.message(
+      'Upcoming',
+      name: 'parentLiveSectionUpcoming',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ended`
+  String get parentLiveSectionEnded {
+    return Intl.message(
+      'Ended',
+      name: 'parentLiveSectionEnded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reviewed`
+  String get parentLiveHasEvaluation {
+    return Intl.message(
+      'Reviewed',
+      name: 'parentLiveHasEvaluation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recording`
+  String get parentLiveHasRecording {
+    return Intl.message(
+      'Recording',
+      name: 'parentLiveHasRecording',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Live session`
+  String get parentLiveUntitled {
+    return Intl.message(
+      'Live session',
+      name: 'parentLiveUntitled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No portfolio yet`
+  String get studentPortfolioEmptyTitle {
+    return Intl.message(
+      'No portfolio yet',
+      name: 'studentPortfolioEmptyTitle',
+      desc: 'Portfolio empty',
+      args: [],
+    );
+  }
+
+  /// `Build one from your courses and coding work.`
+  String get studentPortfolioEmptyMessage {
+    return Intl.message(
+      'Build one from your courses and coding work.',
+      name: 'studentPortfolioEmptyMessage',
+      desc: 'Portfolio empty hint',
+      args: [],
+    );
+  }
+
+  /// `Create portfolio`
+  String get studentPortfolioCreate {
+    return Intl.message(
+      'Create portfolio',
+      name: 'studentPortfolioCreate',
+      desc: 'Portfolio create button',
+      args: [],
+    );
+  }
+
+  /// `Edit portfolio`
+  String get studentPortfolioEdit {
+    return Intl.message(
+      'Edit portfolio',
+      name: 'studentPortfolioEdit',
+      desc: 'Portfolio edit title/tooltip',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load portfolio`
+  String get studentPortfolioLoadFailed {
+    return Intl.message(
+      'Couldn\'t load portfolio',
+      name: 'studentPortfolioLoadFailed',
+      desc: 'Portfolio load failed',
+      args: [],
+    );
+  }
+
+  /// `About`
+  String get studentPortfolioSectionSummary {
+    return Intl.message(
+      'About',
+      name: 'studentPortfolioSectionSummary',
+      desc: 'Portfolio section',
+      args: [],
+    );
+  }
+
+  /// `Contact`
+  String get studentPortfolioSectionContact {
+    return Intl.message(
+      'Contact',
+      name: 'studentPortfolioSectionContact',
+      desc: 'Portfolio section',
+      args: [],
+    );
+  }
+
+  /// `Projects`
+  String get studentPortfolioSectionProjects {
+    return Intl.message(
+      'Projects',
+      name: 'studentPortfolioSectionProjects',
+      desc: 'Portfolio section/tab',
+      args: [],
+    );
+  }
+
+  /// `Skills`
+  String get studentPortfolioSectionSkills {
+    return Intl.message(
+      'Skills',
+      name: 'studentPortfolioSectionSkills',
+      desc: 'Portfolio section/tab',
+      args: [],
+    );
+  }
+
+  /// `Experience`
+  String get studentPortfolioSectionExperience {
+    return Intl.message(
+      'Experience',
+      name: 'studentPortfolioSectionExperience',
+      desc: 'Portfolio section/tab',
+      args: [],
+    );
+  }
+
+  /// `Courses`
+  String get studentPortfolioSectionCourses {
+    return Intl.message(
+      'Courses',
+      name: 'studentPortfolioSectionCourses',
+      desc: 'Portfolio section',
+      args: [],
+    );
+  }
+
+  /// `Certificates`
+  String get studentPortfolioSectionCertificates {
+    return Intl.message(
+      'Certificates',
+      name: 'studentPortfolioSectionCertificates',
+      desc: 'Portfolio section',
+      args: [],
+    );
+  }
+
+  /// `Updated {date}`
+  String studentPortfolioUpdatedAt(String date) {
+    return Intl.message(
+      'Updated $date',
+      name: 'studentPortfolioUpdatedAt',
+      desc: 'Portfolio updated date',
+      args: [date],
+    );
+  }
+
+  /// `Info`
+  String get studentPortfolioTabInfo {
+    return Intl.message(
+      'Info',
+      name: 'studentPortfolioTabInfo',
+      desc: 'Portfolio edit tab',
+      args: [],
+    );
+  }
+
+  /// `Headline`
+  String get studentPortfolioFieldHeadline {
+    return Intl.message(
+      'Headline',
+      name: 'studentPortfolioFieldHeadline',
+      desc: 'Portfolio field',
+      args: [],
+    );
+  }
+
+  /// `About you`
+  String get studentPortfolioFieldSummary {
+    return Intl.message(
+      'About you',
+      name: 'studentPortfolioFieldSummary',
+      desc: 'Portfolio field',
+      args: [],
+    );
+  }
+
+  /// `Full name`
+  String get studentPortfolioFieldFullName {
+    return Intl.message(
+      'Full name',
+      name: 'studentPortfolioFieldFullName',
+      desc: 'Portfolio field',
+      args: [],
+    );
+  }
+
+  /// `Contact email`
+  String get studentPortfolioFieldEmail {
+    return Intl.message(
+      'Contact email',
+      name: 'studentPortfolioFieldEmail',
+      desc: 'Portfolio field',
+      args: [],
+    );
+  }
+
+  /// `Links (one per line)`
+  String get studentPortfolioFieldLinks {
+    return Intl.message(
+      'Links (one per line)',
+      name: 'studentPortfolioFieldLinks',
+      desc: 'Portfolio field',
+      args: [],
+    );
+  }
+
+  /// `Required`
+  String get studentPortfolioFieldRequired {
+    return Intl.message(
+      'Required',
+      name: 'studentPortfolioFieldRequired',
+      desc: 'Field error',
+      args: [],
+    );
+  }
+
+  /// `At most {max} characters`
+  String studentPortfolioFieldTooLong(String max) {
+    return Intl.message(
+      'At most $max characters',
+      name: 'studentPortfolioFieldTooLong',
+      desc: 'Field error',
+      args: [max],
+    );
+  }
+
+  /// `Optional`
+  String get studentPortfolioOptional {
+    return Intl.message(
+      'Optional',
+      name: 'studentPortfolioOptional',
+      desc: 'Field hint',
+      args: [],
+    );
+  }
+
+  /// `Add project`
+  String get studentPortfolioAddProject {
+    return Intl.message(
+      'Add project',
+      name: 'studentPortfolioAddProject',
+      desc: 'Portfolio add project',
+      args: [],
+    );
+  }
+
+  /// `Edit project`
+  String get studentPortfolioEditProject {
+    return Intl.message(
+      'Edit project',
+      name: 'studentPortfolioEditProject',
+      desc: 'Portfolio edit project',
+      args: [],
+    );
+  }
+
+  /// `Project name`
+  String get studentPortfolioProjectTitle {
+    return Intl.message(
+      'Project name',
+      name: 'studentPortfolioProjectTitle',
+      desc: 'Project field',
+      args: [],
+    );
+  }
+
+  /// `Role`
+  String get studentPortfolioProjectRole {
+    return Intl.message(
+      'Role',
+      name: 'studentPortfolioProjectRole',
+      desc: 'Project field',
+      args: [],
+    );
+  }
+
+  /// `Tech stack (comma separated)`
+  String get studentPortfolioProjectTech {
+    return Intl.message(
+      'Tech stack (comma separated)',
+      name: 'studentPortfolioProjectTech',
+      desc: 'Project field',
+      args: [],
+    );
+  }
+
+  /// `Highlights (one per line)`
+  String get studentPortfolioProjectHighlights {
+    return Intl.message(
+      'Highlights (one per line)',
+      name: 'studentPortfolioProjectHighlights',
+      desc: 'Project field',
+      args: [],
+    );
+  }
+
+  /// `Add skill`
+  String get studentPortfolioAddSkill {
+    return Intl.message(
+      'Add skill',
+      name: 'studentPortfolioAddSkill',
+      desc: 'Skill field label',
+      args: [],
+    );
+  }
+
+  /// `e.g. SQL`
+  String get studentPortfolioSkillHint {
+    return Intl.message(
+      'e.g. SQL',
+      name: 'studentPortfolioSkillHint',
+      desc: 'Skill field hint',
+      args: [],
+    );
+  }
+
+  /// `Add`
+  String get studentPortfolioAdd {
+    return Intl.message(
+      'Add',
+      name: 'studentPortfolioAdd',
+      desc: 'Add button',
+      args: [],
+    );
+  }
+
+  /// `Skills`
+  String get studentPortfolioSkillsDefaultGroup {
+    return Intl.message(
+      'Skills',
+      name: 'studentPortfolioSkillsDefaultGroup',
+      desc: 'Default skill group name saved in CV',
+      args: [],
+    );
+  }
+
+  /// `Add experience`
+  String get studentPortfolioAddExperience {
+    return Intl.message(
+      'Add experience',
+      name: 'studentPortfolioAddExperience',
+      desc: 'Portfolio add experience',
+      args: [],
+    );
+  }
+
+  /// `Edit experience`
+  String get studentPortfolioEditExperience {
+    return Intl.message(
+      'Edit experience',
+      name: 'studentPortfolioEditExperience',
+      desc: 'Portfolio edit experience',
+      args: [],
+    );
+  }
+
+  /// `Title`
+  String get studentPortfolioExperienceTitle {
+    return Intl.message(
+      'Title',
+      name: 'studentPortfolioExperienceTitle',
+      desc: 'Experience field',
+      args: [],
+    );
+  }
+
+  /// `Details`
+  String get studentPortfolioExperienceDetail {
+    return Intl.message(
+      'Details',
+      name: 'studentPortfolioExperienceDetail',
+      desc: 'Experience field',
+      args: [],
+    );
+  }
+
+  /// `No projects yet`
+  String get studentPortfolioEmptyProjects {
+    return Intl.message(
+      'No projects yet',
+      name: 'studentPortfolioEmptyProjects',
+      desc: 'Empty tab',
+      args: [],
+    );
+  }
+
+  /// `No skills yet`
+  String get studentPortfolioEmptySkills {
+    return Intl.message(
+      'No skills yet',
+      name: 'studentPortfolioEmptySkills',
+      desc: 'Empty tab',
+      args: [],
+    );
+  }
+
+  /// `No experience yet`
+  String get studentPortfolioEmptyExperience {
+    return Intl.message(
+      'No experience yet',
+      name: 'studentPortfolioEmptyExperience',
+      desc: 'Empty tab',
+      args: [],
+    );
+  }
+
+  /// `Limit of {max} reached`
+  String studentPortfolioLimitReached(String max) {
+    return Intl.message(
+      'Limit of $max reached',
+      name: 'studentPortfolioLimitReached',
+      desc: 'List limit',
+      args: [max],
+    );
+  }
+
+  /// `Edit`
+  String get studentPortfolioItemEdit {
+    return Intl.message(
+      'Edit',
+      name: 'studentPortfolioItemEdit',
+      desc: 'Row menu',
+      args: [],
+    );
+  }
+
+  /// `Delete`
+  String get studentPortfolioItemDelete {
+    return Intl.message(
+      'Delete',
+      name: 'studentPortfolioItemDelete',
+      desc: 'Row menu',
+      args: [],
+    );
+  }
+
+  /// `Portfolio saved`
+  String get studentPortfolioSaved {
+    return Intl.message(
+      'Portfolio saved',
+      name: 'studentPortfolioSaved',
+      desc: 'Saved toast',
+      args: [],
+    );
+  }
+
+  /// `Couldn't save portfolio`
+  String get studentPortfolioSaveFailed {
+    return Intl.message(
+      'Couldn\'t save portfolio',
+      name: 'studentPortfolioSaveFailed',
+      desc: 'Save failed',
+      args: [],
+    );
+  }
+
+  /// `Fill in headline, about and full name`
+  String get studentPortfolioFixErrors {
+    return Intl.message(
+      'Fill in headline, about and full name',
+      name: 'studentPortfolioFixErrors',
+      desc: 'Validation toast',
+      args: [],
+    );
+  }
+
+  /// `Discard changes?`
+  String get studentPortfolioDiscardTitle {
+    return Intl.message(
+      'Discard changes?',
+      name: 'studentPortfolioDiscardTitle',
+      desc: 'Leave dialog title',
+      args: [],
+    );
+  }
+
+  /// `Unsaved changes will be lost.`
+  String get studentPortfolioDiscardMessage {
+    return Intl.message(
+      'Unsaved changes will be lost.',
+      name: 'studentPortfolioDiscardMessage',
+      desc: 'Leave dialog message',
+      args: [],
+    );
+  }
+
+  /// `Discard`
+  String get studentPortfolioDiscard {
+    return Intl.message(
+      'Discard',
+      name: 'studentPortfolioDiscard',
+      desc: 'Leave dialog confirm',
+      args: [],
+    );
+  }
+
+  /// `Keep editing`
+  String get studentPortfolioKeepEditing {
+    return Intl.message(
+      'Keep editing',
+      name: 'studentPortfolioKeepEditing',
+      desc: 'Leave dialog cancel',
+      args: [],
+    );
+  }
+
+  /// `Portfolio assistant`
+  String get studentPortfolioAssistantTitle {
+    return Intl.message(
+      'Portfolio assistant',
+      name: 'studentPortfolioAssistantTitle',
+      desc: 'Assistant title',
+      args: [],
+    );
+  }
+
+  /// `AI assistant`
+  String get studentPortfolioAssistantOpen {
+    return Intl.message(
+      'AI assistant',
+      name: 'studentPortfolioAssistantOpen',
+      desc: 'Assistant tooltip',
+      args: [],
+    );
+  }
+
+  /// `Portfolio writing assistant`
+  String get studentPortfolioAssistantIntroTitle {
+    return Intl.message(
+      'Portfolio writing assistant',
+      name: 'studentPortfolioAssistantIntroTitle',
+      desc: 'Assistant empty title',
+      args: [],
+    );
+  }
+
+  /// `Ask for help with your intro, projects and skills.`
+  String get studentPortfolioAssistantIntroText {
+    return Intl.message(
+      'Ask for help with your intro, projects and skills.',
+      name: 'studentPortfolioAssistantIntroText',
+      desc: 'Assistant empty text',
+      args: [],
+    );
+  }
+
+  /// `Write my intro`
+  String get studentPortfolioAssistantPromptIntro {
+    return Intl.message(
+      'Write my intro',
+      name: 'studentPortfolioAssistantPromptIntro',
+      desc: 'Assistant quick prompt',
+      args: [],
+    );
+  }
+
+  /// `Describe my projects`
+  String get studentPortfolioAssistantPromptProjects {
+    return Intl.message(
+      'Describe my projects',
+      name: 'studentPortfolioAssistantPromptProjects',
+      desc: 'Assistant quick prompt',
+      args: [],
+    );
+  }
+
+  /// `Suggest skills`
+  String get studentPortfolioAssistantPromptSkills {
+    return Intl.message(
+      'Suggest skills',
+      name: 'studentPortfolioAssistantPromptSkills',
+      desc: 'Assistant quick prompt',
+      args: [],
+    );
+  }
+
+  /// `Ask the assistant…`
+  String get studentPortfolioAssistantInputHint {
+    return Intl.message(
+      'Ask the assistant…',
+      name: 'studentPortfolioAssistantInputHint',
+      desc: 'Assistant input hint',
+      args: [],
+    );
+  }
+
+  /// `Send`
+  String get studentPortfolioAssistantSend {
+    return Intl.message(
+      'Send',
+      name: 'studentPortfolioAssistantSend',
+      desc: 'Assistant send tooltip',
+      args: [],
+    );
+  }
+
+  /// `Apply to draft`
+  String get studentPortfolioAssistantApply {
+    return Intl.message(
+      'Apply to draft',
+      name: 'studentPortfolioAssistantApply',
+      desc: 'Apply suggestion',
+      args: [],
+    );
+  }
+
+  /// `Suggested portfolio`
+  String get studentPortfolioAssistantSuggestion {
+    return Intl.message(
+      'Suggested portfolio',
+      name: 'studentPortfolioAssistantSuggestion',
+      desc: 'Suggestion label',
+      args: [],
+    );
+  }
+
+  /// `{remaining}/{limit} requests left`
+  String studentPortfolioAssistantQuota(String remaining, String limit) {
+    return Intl.message(
+      '$remaining/$limit requests left',
+      name: 'studentPortfolioAssistantQuota',
+      desc: 'Quota banner',
+      args: [remaining, limit],
+    );
+  }
+
+  /// `Resets at {time}`
+  String studentPortfolioAssistantResetAt(String time) {
+    return Intl.message(
+      'Resets at $time',
+      name: 'studentPortfolioAssistantResetAt',
+      desc: 'Quota reset',
+      args: [time],
+    );
+  }
+
+  /// `Out of requests`
+  String get studentPortfolioAssistantLimited {
+    return Intl.message(
+      'Out of requests',
+      name: 'studentPortfolioAssistantLimited',
+      desc: 'Quota exhausted',
+      args: [],
+    );
+  }
+
+  /// `Available again at {time}`
+  String studentPortfolioAssistantLimitedUntil(String time) {
+    return Intl.message(
+      'Available again at $time',
+      name: 'studentPortfolioAssistantLimitedUntil',
+      desc: 'Quota exhausted until',
+      args: [time],
+    );
+  }
+
+  /// `AI assistant is unavailable right now`
+  String get studentPortfolioAssistantUnavailable {
+    return Intl.message(
+      'AI assistant is unavailable right now',
+      name: 'studentPortfolioAssistantUnavailable',
+      desc: 'AI unavailable',
+      args: [],
+    );
+  }
+
+  /// `Couldn't send, try again`
+  String get studentPortfolioAssistantFailed {
+    return Intl.message(
+      'Couldn\'t send, try again',
+      name: 'studentPortfolioAssistantFailed',
+      desc: 'Chat failed',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

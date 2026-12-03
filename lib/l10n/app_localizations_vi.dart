@@ -8605,7 +8605,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có nội dung. Thêm bài đọc, video, quiz hoặc bài lập trình.';
 
   @override
-  String get teacherContentArticle => 'Bài đọc';
+  String get teacherContentArticle => 'Bài viết';
 
   @override
   String get teacherContentVideo => 'Video';
@@ -14746,4 +14746,1410 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentLessonPreviewEmpty => 'Bài này chưa có nội dung xem thử.';
+
+  @override
+  String get studentCodeTabProblem => 'Đề bài';
+
+  @override
+  String get studentCodeTabCode => 'Code';
+
+  @override
+  String studentCodeAutoSaved(String time) {
+    return 'Tự lưu $time';
+  }
+
+  @override
+  String get studentCodeFontSize => 'Cỡ chữ';
+
+  @override
+  String get studentCodeLanguage => 'Ngôn ngữ';
+
+  @override
+  String get studentCodeRunSamples => 'Chạy thử';
+
+  @override
+  String get studentCodeRunning => 'Đang chạy';
+
+  @override
+  String get studentCodeSubmit => 'Nộp bài';
+
+  @override
+  String get studentCodeCustomInput => 'Chạy với input riêng';
+
+  @override
+  String get studentCodeCustomInputHint => 'Nhập input…';
+
+  @override
+  String get studentCodeRunCustom => 'Chạy';
+
+  @override
+  String studentCodeSampleSummary(int passed, int total) {
+    return 'Chạy thử · $passed/$total mẫu đúng';
+  }
+
+  @override
+  String studentCodeSampleLabel(int n) {
+    return 'Mẫu $n';
+  }
+
+  @override
+  String get studentCodeTime => 'Thời gian';
+
+  @override
+  String get studentCodeMemory => 'Bộ nhớ';
+
+  @override
+  String get studentCodeInput => 'Input';
+
+  @override
+  String get studentCodeExpected => 'Mong đợi';
+
+  @override
+  String get studentCodeActual => 'Thực tế';
+
+  @override
+  String get studentCodeOutput => 'Output';
+
+  @override
+  String get studentCodeOutputEmpty => '(không có output)';
+
+  @override
+  String get studentCodeCompileError => 'Lỗi biên dịch';
+
+  @override
+  String get studentCodeLeaveTitle => 'Thoát khi chưa nộp?';
+
+  @override
+  String get studentCodeLeaveMessage =>
+      'Code được lưu trên máy này, chưa được chấm.';
+
+  @override
+  String get studentCodeLeaveStay => 'Ở lại';
+
+  @override
+  String get studentCodeLeaveExit => 'Thoát';
+
+  @override
+  String studentCodeLimits(int time, int memory) {
+    return 'Giới hạn $time giây · $memory MB';
+  }
+
+  @override
+  String get studentCodeExamples => 'Ví dụ';
+
+  @override
+  String studentCodeDueAt(String time) {
+    return 'Hạn $time';
+  }
+
+  @override
+  String get studentCodeStartWork => 'Làm bài';
+
+  @override
+  String get studentCodeNoLanguage => 'Bài này không có ngôn ngữ chấm tự động.';
+
+  @override
+  String get studentCodeLoadFailed => 'Không tải được đề bài';
+
+  @override
+  String get studentCodeLastResult => 'Xem lần nộp gần nhất';
+
+  @override
+  String get studentCodeErrJudgeBusy =>
+      'Bài trước đang được chấm, chờ chút rồi gửi lại.';
+
+  @override
+  String get studentCodeErrJudgeUnavailable =>
+      'Máy chấm đang bận, bài chưa được tính. Thử lại sau.';
+
+  @override
+  String get studentCodeErrDeadline => 'Bài tập đã quá hạn nộp.';
+
+  @override
+  String get studentCodeErrLateClosed => 'Đã hết thời gian nộp muộn.';
+
+  @override
+  String get studentCodeErrLanguage =>
+      'Ngôn ngữ này không được phép cho bài này.';
+
+  @override
+  String get studentCodeErrNoTests =>
+      'Bài chưa có test để chấm, hãy báo giáo viên.';
+
+  @override
+  String get studentCodeErrInvalidCode => 'Code trống hoặc quá dài.';
+
+  @override
+  String get studentCodeErrArchived => 'Lớp đã lưu trữ, không nộp thêm được.';
+
+  @override
+  String get studentCodeErrPartnerLocked => 'Nội dung đang tạm khoá.';
+
+  @override
+  String get studentCodeErrLessonLocked => 'Bạn chưa được làm bài này.';
+
+  @override
+  String get studentCodeErrNotFound => 'Không tìm thấy bài.';
+
+  @override
+  String get studentCodeErrContestEnded => 'Đã hết thời gian làm bài.';
+
+  @override
+  String get studentCodeErrContestNotJoined => 'Bạn chưa đăng ký cuộc thi.';
+
+  @override
+  String get studentCodeErrContestNotActive =>
+      'Cuộc thi không trong thời gian làm bài.';
+
+  @override
+  String get studentCodeErrRateLimited => 'Thao tác quá nhanh, chờ một lát.';
+
+  @override
+  String get studentCodeErrNetwork => 'Mất kết nối, kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get studentCodeErrSession => 'Phiên đăng nhập hết hạn.';
+
+  @override
+  String get studentCodeErrUnknown => 'Có lỗi xảy ra, thử lại sau.';
+
+  @override
+  String get studentCodeVerdictAccepted => 'Accepted';
+
+  @override
+  String get studentCodeVerdictWrongAnswer => 'Wrong Answer';
+
+  @override
+  String get studentCodeVerdictTimeLimit => 'Time Limit Exceeded';
+
+  @override
+  String get studentCodeVerdictMemoryLimit => 'Memory Limit Exceeded';
+
+  @override
+  String get studentCodeVerdictRuntimeError => 'Runtime Error';
+
+  @override
+  String get studentCodeVerdictCompilationError => 'Compilation Error';
+
+  @override
+  String get studentCodeVerdictPending => 'Đang chấm';
+
+  @override
+  String get studentCodeVerdictJudgeUnavailable => 'Máy chấm lỗi';
+
+  @override
+  String get studentCodeVerdictNoTests => 'Chưa có test';
+
+  @override
+  String get studentCodeVerdictUnknown => 'Không rõ';
+
+  @override
+  String get studentCodeTestPassed => 'Đạt';
+
+  @override
+  String get studentCodeTestFailed => 'Sai';
+
+  @override
+  String get studentCodeTestTimeout => 'Quá giờ';
+
+  @override
+  String get studentCodeTestMemory => 'Quá bộ nhớ';
+
+  @override
+  String get studentCodeTestRuntime => 'Lỗi chạy';
+
+  @override
+  String get studentCodeTestCompile => 'Lỗi biên dịch';
+
+  @override
+  String get studentCodeTestNotRun => 'Chưa chạy';
+
+  @override
+  String get studentCodeResultTitle => 'Kết quả nộp';
+
+  @override
+  String studentCodeResultSubtitle(String language, String time) {
+    return '$language · nộp lúc $time';
+  }
+
+  @override
+  String get studentCodeStatScore => 'Điểm';
+
+  @override
+  String get studentCodeStatPassed => 'Test đạt';
+
+  @override
+  String get studentCodeStatSlowest => 'Lâu nhất';
+
+  @override
+  String studentCodeLatePenalty(int percent) {
+    return 'Nộp trễ −$percent%';
+  }
+
+  @override
+  String get studentCodeTestcases => 'Testcase';
+
+  @override
+  String studentCodeTestTitle(int n) {
+    return 'Test $n';
+  }
+
+  @override
+  String get studentCodeTestHidden => 'Test ẩn';
+
+  @override
+  String studentCodeMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get studentCodeCompileOutput => 'Compile output';
+
+  @override
+  String get studentCodeCompileNote => 'Không chấm được, sửa lỗi rồi nộp lại.';
+
+  @override
+  String get studentCodeJudging => 'Đang chấm…';
+
+  @override
+  String get studentCodeJudgingHint => 'Thường xong dưới 10 giây.';
+
+  @override
+  String get studentCodeJudgingSlow =>
+      'Chưa có kết quả. Xem lại trong lịch sử nộp sau ít phút.';
+
+  @override
+  String get studentCodeJudgeUnavailableNote =>
+      'Máy chấm lỗi, bài chưa được tính. Nộp lại sau.';
+
+  @override
+  String get studentCodeEditCode => 'Sửa code';
+
+  @override
+  String get studentCodeLessonPassed => 'Đạt yêu cầu';
+
+  @override
+  String get studentCodeLessonNotPassed => 'Chưa đạt yêu cầu';
+
+  @override
+  String get studentCodeHistoryTitle => 'Lịch sử nộp';
+
+  @override
+  String get studentCodeHistoryBest => 'Điểm cao nhất';
+
+  @override
+  String get studentCodeHistoryCount => 'Lần nộp';
+
+  @override
+  String studentCodeHistoryTests(int passed, int total) {
+    return '$passed/$total test';
+  }
+
+  @override
+  String studentCodeHistoryLate(int percent) {
+    return 'trễ −$percent%';
+  }
+
+  @override
+  String get studentCodeHistoryEmpty => 'Chưa nộp lần nào';
+
+  @override
+  String studentCodeHistoryItemTitle(String time) {
+    return 'Lần nộp $time';
+  }
+
+  @override
+  String get studentCodeViewResult => 'Xem kết quả';
+
+  @override
+  String get studentCodeOpenInEditor => 'Mở trong editor';
+
+  @override
+  String get studentCodeCopy => 'Sao chép code';
+
+  @override
+  String get studentCodeCopied => 'Đã sao chép';
+
+  @override
+  String studentCodePoints(int score) {
+    return '$score điểm';
+  }
+
+  @override
+  String get studentCodeRoomDuration => 'Thời gian làm';
+
+  @override
+  String get studentCodeRoomMinutes => 'phút';
+
+  @override
+  String get studentCodeRoomProblems => 'Đề';
+
+  @override
+  String get studentCodeRoomMaxScore => 'Điểm tối đa';
+
+  @override
+  String get studentCodeRoomRules => 'Luật thi';
+
+  @override
+  String get studentCodeRoomRule1 =>
+      'Đồng hồ chạy từ lúc bấm Bắt đầu, không tạm dừng.';
+
+  @override
+  String get studentCodeRoomRule2 =>
+      'Nộp nhiều lần, lấy lần điểm cao nhất mỗi đề.';
+
+  @override
+  String get studentCodeRoomRule3 => 'Hết giờ thì bài tự kết thúc.';
+
+  @override
+  String get studentCodeRoomStart => 'Bắt đầu';
+
+  @override
+  String get studentCodeRoomTimeLeft => 'Thời gian còn lại';
+
+  @override
+  String get studentCodeRoomScore => 'Điểm hiện tại';
+
+  @override
+  String get studentCodeRoomProblemList => 'Đề thi';
+
+  @override
+  String get studentCodeRoomSolved => 'Đã đạt';
+
+  @override
+  String get studentCodeRoomNotSubmitted => 'Chưa nộp';
+
+  @override
+  String studentCodeRoomProblemMeta(
+    String difficulty,
+    int points,
+    int time,
+    int memory,
+  ) {
+    return '$difficulty · $points điểm · $time s · $memory MB';
+  }
+
+  @override
+  String get studentCodeDifficultyEasy => 'Dễ';
+
+  @override
+  String get studentCodeDifficultyMedium => 'Trung bình';
+
+  @override
+  String get studentCodeDifficultyHard => 'Khó';
+
+  @override
+  String get studentCodeRoomFinish => 'Kết thúc bài thi';
+
+  @override
+  String get studentCodeRoomFinishTitle => 'Kết thúc bài thi?';
+
+  @override
+  String studentCodeRoomFinishMessage(String time, int count) {
+    return 'Còn $time và $count đề chưa nộp. Sau khi kết thúc không nộp thêm được.';
+  }
+
+  @override
+  String studentCodeRoomFinishMessageAll(String time) {
+    return 'Còn $time. Sau khi kết thúc không nộp thêm được.';
+  }
+
+  @override
+  String get studentCodeRoomContinue => 'Làm tiếp';
+
+  @override
+  String get studentCodeRoomFinishConfirm => 'Kết thúc';
+
+  @override
+  String get studentCodeRoomTimeUp => 'Hết giờ làm bài';
+
+  @override
+  String get studentCodeRoomFinished => 'Bạn đã kết thúc bài thi';
+
+  @override
+  String get studentCodeRoomEnter => 'Vào phòng thi';
+
+  @override
+  String get studentCodeAssignmentNotSubmitted => 'Chưa nộp bài';
+
+  @override
+  String studentCodeAssignmentSubmittedAt(String time) {
+    return 'Đã nộp lúc $time';
+  }
+
+  @override
+  String get studentCodeQuickKeys => 'Ký tự nhanh';
+
+  @override
+  String studentCodeInsertKey(String key) {
+    return 'Chèn $key';
+  }
+
+  @override
+  String get studentCodeOutputCollapse => 'Thu gọn';
+
+  @override
+  String get studentCodeOutputExpand => 'Mở rộng';
+
+  @override
+  String get studentCodeOutputClose => 'Đóng kết quả';
+
+  @override
+  String get teacherArticleBold => 'Đậm';
+
+  @override
+  String get teacherArticleItalic => 'Nghiêng';
+
+  @override
+  String get teacherArticleHeading => 'Tiêu đề';
+
+  @override
+  String get teacherArticleBullets => 'Danh sách';
+
+  @override
+  String get teacherArticleNumbers => 'Danh sách số';
+
+  @override
+  String get teacherArticleLink => 'Chèn link';
+
+  @override
+  String get teacherArticleImage => 'Chèn ảnh';
+
+  @override
+  String get teacherArticleCode => 'Khối code';
+
+  @override
+  String get teacherArticleCompose => 'Soạn';
+
+  @override
+  String get teacherArticlePreview => 'Xem trước';
+
+  @override
+  String get teacherArticleHelper => 'Chọn chữ rồi bấm nút định dạng';
+
+  @override
+  String get teacherArticleInsert => 'Chèn';
+
+  @override
+  String get teacherArticleUrlInvalid => 'Nhập link http(s)';
+
+  @override
+  String get teacherArticleEmpty => 'Chưa có nội dung.';
+
+  @override
+  String get teacherArticleImageFailed => 'Không hiển thị được ảnh';
+
+  @override
+  String get teacherContentArticleHint => 'Văn bản có ảnh, code';
+
+  @override
+  String get teacherContentVideoHint => 'Tải video hoặc dán link';
+
+  @override
+  String get teacherContentQuizHint => 'Câu hỏi trắc nghiệm';
+
+  @override
+  String get teacherContentExerciseHint => 'Bài code hoặc tự luận';
+
+  @override
+  String get teacherContentLivestreamHint => 'Buổi học trực tiếp';
+
+  @override
+  String get teacherAttachTitle => 'Tài liệu';
+
+  @override
+  String teacherAttachTitleCount(int count) {
+    return 'Tài liệu ($count)';
+  }
+
+  @override
+  String get teacherAttachEmpty => 'Chưa có tài liệu.';
+
+  @override
+  String get teacherAttachUpload => 'Tải lên tài liệu';
+
+  @override
+  String get teacherAttachUploading => 'Đang tải lên…';
+
+  @override
+  String get teacherAttachActions => 'Thao tác tài liệu';
+
+  @override
+  String get teacherAttachOpen => 'Mở';
+
+  @override
+  String get teacherAttachOpenFailed => 'Không mở được tệp';
+
+  @override
+  String get teacherAttachPickFailed => 'Không đọc được tệp';
+
+  @override
+  String get teacherAttachDismiss => 'Bỏ';
+
+  @override
+  String get teacherAttachDeleteTitle => 'Xoá tài liệu?';
+
+  @override
+  String teacherAttachDeleteBody(String name) {
+    return '\"$name\" sẽ bị gỡ khỏi bài học.';
+  }
+
+  @override
+  String get teacherAttachTypeError =>
+      'Chỉ nhận PDF, docx, xlsx, pptx, zip, txt, png, jpg';
+
+  @override
+  String get teacherAttachSizeError => 'Tệp lớn hơn 4 MB';
+
+  @override
+  String get teacherAttachNotOwner => 'Chỉ chủ khoá học được sửa tài liệu';
+
+  @override
+  String get teacherEvalTitle => 'Đánh giá AI';
+
+  @override
+  String get teacherEvalIntro =>
+      'Chấm mức tập trung, tương tác của từng học viên và báo phụ huynh khi có rủi ro.';
+
+  @override
+  String get teacherEvalRun => 'Đánh giá buổi học';
+
+  @override
+  String get teacherEvalRunning => 'Đang đánh giá học viên…';
+
+  @override
+  String get teacherEvalRunningHint => 'Có thể mất khoảng một phút.';
+
+  @override
+  String get teacherEvalNone => 'Không có học viên đủ thời gian để đánh giá.';
+
+  @override
+  String get teacherEvalStudents => 'Học viên';
+
+  @override
+  String teacherEvalSeeAll(int count) {
+    return 'Xem tất cả $count';
+  }
+
+  @override
+  String get teacherEvalAvg => 'điểm TB';
+
+  @override
+  String get teacherEvalHighRisk => 'rủi ro cao';
+
+  @override
+  String get teacherEvalNotified => 'PH đã báo';
+
+  @override
+  String teacherEvalParentsNotified(int count) {
+    return 'Đã báo $count phụ huynh';
+  }
+
+  @override
+  String get teacherEvalRiskHigh => 'Rủi ro cao';
+
+  @override
+  String get teacherEvalRiskMedium => 'Trung bình';
+
+  @override
+  String get teacherEvalRiskLow => 'Thấp';
+
+  @override
+  String teacherEvalScore(int score) {
+    return '$score điểm';
+  }
+
+  @override
+  String get teacherEvalStrengths => 'Điểm mạnh';
+
+  @override
+  String get teacherEvalImprove => 'Cần cải thiện';
+
+  @override
+  String get teacherEvalNotEnded => 'Buổi học chưa kết thúc';
+
+  @override
+  String get teacherErrorRateLimited =>
+      'Thao tác quá nhanh, thử lại sau ít giây';
+
+  @override
+  String get teacherLiveRecSection => 'Bản ghi';
+
+  @override
+  String get teacherLiveRecAuto => 'Tự động';
+
+  @override
+  String get teacherLiveRecActions => 'Thao tác bản ghi';
+
+  @override
+  String get teacherLiveRecImport => 'Nhập về kho';
+
+  @override
+  String get teacherLiveRecImporting => 'Đang nhập';
+
+  @override
+  String get teacherLiveRecImportDone => 'Đã nhập kho';
+
+  @override
+  String get teacherLiveRecImportFailed => 'Nhập lỗi';
+
+  @override
+  String get teacherLiveRecImportStarted => 'Đang nhập về kho ở nền';
+
+  @override
+  String get teacherLiveRecImported => 'Bản ghi đã có trong kho';
+
+  @override
+  String get teacherLiveRecImportBusy =>
+      'Đang nhập quá nhiều bản ghi, thử lại sau';
+
+  @override
+  String get teacherLiveRecImportPendingError => 'Không xoá được khi đang nhập';
+
+  @override
+  String get teacherLiveRecLimit => 'Buổi này đã đủ số bản ghi';
+
+  @override
+  String get teacherLiveRecAddLink => 'Thêm link ngoài';
+
+  @override
+  String get teacherLiveRecAddTitle => 'Thêm bản ghi ngoài';
+
+  @override
+  String get teacherLiveRecUrl => 'Link video';
+
+  @override
+  String get teacherLiveRecPartField => 'Phần (không bắt buộc)';
+
+  @override
+  String get teacherLiveRecPartError => 'Phần từ 1 đến 100';
+
+  @override
+  String get teacherLiveRecAddAction => 'Thêm';
+
+  @override
+  String get teacherLiveRecDeleteTitle => 'Xoá bản ghi?';
+
+  @override
+  String teacherLiveRecDeleteBody(String name) {
+    return '\"$name\" sẽ bị gỡ khỏi buổi học.';
+  }
+
+  @override
+  String get teacherGradeLockedTitle => 'Đã chốt điểm';
+
+  @override
+  String get teacherGradeLockedHint => 'Không sửa được điểm và cột.';
+
+  @override
+  String teacherGradeLockedAt(String time) {
+    return '$time · không sửa được';
+  }
+
+  @override
+  String get teacherGradeLockedError => 'Sổ điểm đã chốt, không sửa được';
+
+  @override
+  String get teacherClassSubstitute => 'Dạy thay';
+
+  @override
+  String get teacherClassSubstituteSection => 'Dạy thay';
+
+  @override
+  String teacherClassOpensAt(String time) {
+    return 'Mở lúc $time';
+  }
+
+  @override
+  String get teacherWalletTabPending => 'Đơn chờ';
+
+  @override
+  String teacherWalletTabPendingCount(int count) {
+    return 'Đơn chờ ($count)';
+  }
+
+  @override
+  String get teacherWalletNoPending => 'Không có đơn chờ';
+
+  @override
+  String get teacherWalletNoPendingMessage =>
+      'Đơn đã đặt nhưng chưa thanh toán xong sẽ hiện ở đây.';
+
+  @override
+  String get teacherWalletPendingNote => 'Chưa cộng vào số dư.';
+
+  @override
+  String get teacherWalletStatusProcessing => 'Đối soát';
+
+  @override
+  String get teacherWalletDirIn => 'Tiền vào';
+
+  @override
+  String teacherWalletFeeLine(String amount) {
+    return 'phí $amount';
+  }
+
+  @override
+  String teacherWalletFeeBackLine(String amount) {
+    return 'trả phí $amount';
+  }
+
+  @override
+  String studentPayOrderCourses(String count) {
+    return '$count khoá';
+  }
+
+  @override
+  String get parentBuyTitle => 'Mua khoá cho con';
+
+  @override
+  String get parentBuyForChildCta => 'Mua cho con';
+
+  @override
+  String parentBuyFor(String name) {
+    return 'Mua cho $name';
+  }
+
+  @override
+  String get parentBuyPickChild => 'Mua cho con nào?';
+
+  @override
+  String get parentBuyChange => 'Đổi';
+
+  @override
+  String parentBuySelectedCourses(int count, int max) {
+    return 'Khoá đã chọn ($count/$max)';
+  }
+
+  @override
+  String get parentBuyNoCourse => 'Chưa chọn khoá nào.';
+
+  @override
+  String get parentBuyAddCourse => 'Thêm khoá';
+
+  @override
+  String get parentBuyAlreadyAdded => 'Đã thêm';
+
+  @override
+  String get parentBuySearchHint => 'Tìm tên khoá học';
+
+  @override
+  String get parentBuySearchIdle => 'Nhập tên khoá để tìm';
+
+  @override
+  String get parentBuySearchEmpty => 'Không có khoá phù hợp';
+
+  @override
+  String get parentBuyRemoveCourse => 'Bỏ khoá';
+
+  @override
+  String get parentBuySelfPaced => 'Tự học';
+
+  @override
+  String get parentBuyClassMissing => 'Chưa chọn lớp';
+
+  @override
+  String get parentBuyPickClass => 'Chọn lớp';
+
+  @override
+  String get parentBuyChangeClass => 'Đổi lớp';
+
+  @override
+  String get parentBuyPickClassTitle => 'Chọn lớp học';
+
+  @override
+  String get parentBuyPickClassConfirm => 'Chọn lớp';
+
+  @override
+  String get parentBuyClose => 'Đóng';
+
+  @override
+  String get parentBuyNoOpenClass => 'Chưa có lớp đang mở';
+
+  @override
+  String get parentBuyNoOpenClassHint => 'Khoá này hiện không nhận đăng ký.';
+
+  @override
+  String parentBuyClassFrom(String date) {
+    return 'từ $date';
+  }
+
+  @override
+  String get parentBuyClassFull => 'Hết chỗ';
+
+  @override
+  String parentBuyClassSeats(int count) {
+    return 'Còn $count chỗ';
+  }
+
+  @override
+  String get parentBuyCouponLabel => 'Mã giảm giá';
+
+  @override
+  String get parentBuyCouponPlaceholder => 'Nhập mã';
+
+  @override
+  String get parentBuyCouponApply => 'Áp dụng';
+
+  @override
+  String parentBuyCouponApplied(String code) {
+    return 'Mã $code';
+  }
+
+  @override
+  String get parentBuyCouponHint => 'Xét theo tài khoản của con khi tạo đơn';
+
+  @override
+  String get parentBuyCouponRemove => 'Bỏ';
+
+  @override
+  String get parentBuyDiscountAtCheckout => 'Tính khi tạo đơn';
+
+  @override
+  String get parentBuyNoteLabel => 'Ghi chú';
+
+  @override
+  String get parentBuyNoteHint => 'Không bắt buộc';
+
+  @override
+  String parentBuyMissingClass(int count) {
+    return 'Chọn lớp cho $count khoá';
+  }
+
+  @override
+  String parentBuyTotalCourses(int count) {
+    return 'Tổng $count khoá';
+  }
+
+  @override
+  String get parentBuyCreateOrder => 'Tạo đơn';
+
+  @override
+  String get parentBuyEnrolledFree => 'Đã đăng ký khoá cho con.';
+
+  @override
+  String get parentBuyCancelOrder => 'Huỷ đơn';
+
+  @override
+  String get parentBuyCancelOrderTitle => 'Huỷ đơn này?';
+
+  @override
+  String parentBuyCancelOrderContent(String orderNumber) {
+    return 'Đơn $orderNumber sẽ bị huỷ. Bạn có thể mua lại sau.';
+  }
+
+  @override
+  String get parentBuyOrderCancelled => 'Đã huỷ đơn.';
+
+  @override
+  String parentBuyOrderedByParent(String date) {
+    return 'Phụ huynh đặt · $date';
+  }
+
+  @override
+  String get parentBuyErrorNoPermission =>
+      'Con chưa cho phép bạn thanh toán hộ. Nhờ con bật quyền \"Thanh toán\" cho phụ huynh.';
+
+  @override
+  String get parentBuyErrorEnrolled => 'Con đã học khoá này rồi.';
+
+  @override
+  String get parentBuyErrorOrderOpen =>
+      'Con đang có đơn chưa thanh toán cho khoá này. Thanh toán đơn đó ở tab Học phí.';
+
+  @override
+  String get parentBuyErrorClassRequired =>
+      'Khoá này học theo lớp. Hãy chọn lớp cho con.';
+
+  @override
+  String get parentBuyErrorClassFull =>
+      'Lớp đã chọn vừa hết chỗ. Hãy chọn lớp khác.';
+
+  @override
+  String get parentBuyErrorClassNotOpen =>
+      'Lớp đã chọn không còn mở đăng ký. Hãy chọn lớp khác.';
+
+  @override
+  String get parentBuyErrorScheduleConflict =>
+      'Lớp này trùng giờ với lịch học của con. Hãy chọn lớp khác.';
+
+  @override
+  String get parentBuyErrorCoupon =>
+      'Mã giảm giá không hợp lệ hoặc con không dùng được mã này.';
+
+  @override
+  String get parentBuyErrorCouponUsed =>
+      'Mã giảm giá đã hết lượt dùng của con.';
+
+  @override
+  String get parentBuyErrorCouponFirstOrder =>
+      'Mã này chỉ áp dụng cho đơn đầu tiên của con.';
+
+  @override
+  String get parentBuyErrorNotForSale => 'Có khoá trong đơn đã ngừng bán.';
+
+  @override
+  String get parentBuyErrorInProgress =>
+      'Đơn trước vẫn đang được tạo. Vui lòng chờ giây lát.';
+
+  @override
+  String get parentBuyErrorVerifying =>
+      'Đơn đang được đối chiếu với ngân hàng. Vui lòng kiểm tra lại sau ít phút.';
+
+  @override
+  String get parentBuyErrorNotPurchaser =>
+      'Bạn chỉ huỷ được đơn do chính bạn mua cho con.';
+
+  @override
+  String get parentBuyErrorNotCancellable => 'Đơn này không còn huỷ được.';
+
+  @override
+  String get parentBuyErrorValidation => 'Hãy chọn từ 1 đến 10 khoá hợp lệ.';
+
+  @override
+  String get parentBuyErrorGeneric => 'Chưa xử lý được đơn, vui lòng thử lại.';
+
+  @override
+  String get parentChildrenRequestsTitle => 'Yêu cầu';
+
+  @override
+  String parentLinkPendingSentOn(String date) {
+    return 'Gửi $date · chờ con xác nhận';
+  }
+
+  @override
+  String parentLinkRejectedOn(String date) {
+    return 'Bị từ chối $date';
+  }
+
+  @override
+  String parentLinkCancelledOn(String date) {
+    return 'Đã huỷ $date';
+  }
+
+  @override
+  String get parentLinkStatusRejected => 'Bị từ chối';
+
+  @override
+  String get parentLinkStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get parentLinkResend => 'Gửi lại';
+
+  @override
+  String get parentLearnSessionEvalsHint => 'Nhận xét AI sau mỗi buổi';
+
+  @override
+  String get parentLearnLiveHint => 'Đang phát, sắp tới, đã học';
+
+  @override
+  String get parentEvalListTitle => 'Đánh giá buổi học';
+
+  @override
+  String get parentEvalDetailTitle => 'Đánh giá buổi';
+
+  @override
+  String parentEvalTotal(int count) {
+    return '$count buổi đã đánh giá';
+  }
+
+  @override
+  String get parentEvalAverage => 'Điểm TB';
+
+  @override
+  String get parentEvalNeedsAttention => 'Rủi ro cao';
+
+  @override
+  String get parentEvalUnread => 'Chưa xem';
+
+  @override
+  String get parentEvalRecent => 'Gần đây';
+
+  @override
+  String get parentEvalEmpty =>
+      'Chưa có đánh giá. Đánh giá có sau khi con học xong một buổi video hoặc livestream.';
+
+  @override
+  String get parentEvalLoadMore => 'Xem thêm';
+
+  @override
+  String get parentEvalUntitled => 'Buổi học';
+
+  @override
+  String get parentEvalSourceVideo => 'Video';
+
+  @override
+  String get parentEvalSourceLive => 'Livestream';
+
+  @override
+  String get parentEvalRiskHigh => 'Rủi ro cao';
+
+  @override
+  String get parentEvalRiskMedium => 'Trung bình';
+
+  @override
+  String get parentEvalRiskLow => 'Thấp';
+
+  @override
+  String get parentEvalRiskShortHigh => 'Cao';
+
+  @override
+  String get parentEvalRiskShortMedium => 'TB';
+
+  @override
+  String get parentEvalOverall => 'Điểm tổng';
+
+  @override
+  String get parentEvalRisk => 'Rủi ro';
+
+  @override
+  String get parentEvalMinutes => 'Phút học';
+
+  @override
+  String get parentEvalComponents => 'Thành phần';
+
+  @override
+  String get parentEvalFocus => 'Tập trung';
+
+  @override
+  String get parentEvalEngagement => 'Tương tác';
+
+  @override
+  String get parentEvalComprehension => 'Hiểu bài';
+
+  @override
+  String get parentEvalDiscipline => 'Kỷ luật';
+
+  @override
+  String get parentEvalHidden => 'Ẩn';
+
+  @override
+  String get parentEvalComment => 'Nhận xét';
+
+  @override
+  String get parentEvalParentActions => 'Gợi ý cho phụ huynh';
+
+  @override
+  String get parentEvalMetrics => 'Chỉ số';
+
+  @override
+  String get parentEvalLateEarly => 'Vào trễ / ra sớm';
+
+  @override
+  String parentEvalLateEarlyValue(int late, int early) {
+    return '$late / $early phút';
+  }
+
+  @override
+  String get parentEvalChatMessages => 'Tin nhắn chat';
+
+  @override
+  String get parentEvalRewinds => 'Số lần tua lại';
+
+  @override
+  String get parentEvalPauses => 'Số lần tạm dừng';
+
+  @override
+  String get parentEvalTabSwitches => 'Số lần rời tab';
+
+  @override
+  String get parentEvalNoteLabel => 'Lời nhắn cho con';
+
+  @override
+  String get parentEvalNotePlaceholder => 'Động viên hoặc nhắc con';
+
+  @override
+  String get parentEvalNoteHint => 'Con nhận được thông báo khi bạn lưu';
+
+  @override
+  String get parentEvalNoteSaving => 'Đang lưu…';
+
+  @override
+  String parentEvalNoteSavedAt(String time) {
+    return 'Đã lưu $time';
+  }
+
+  @override
+  String parentEvalNoteTooLong(int max) {
+    return 'Lời nhắn tối đa $max ký tự.';
+  }
+
+  @override
+  String get parentEvalRegenerate => 'Tạo lại đánh giá';
+
+  @override
+  String get parentEvalRegenerateLimitedButton => 'Thử lại sau ít phút';
+
+  @override
+  String get parentEvalRegenerateLimited =>
+      'Đánh giá vừa được tạo lại. Vui lòng đợi ít phút.';
+
+  @override
+  String get parentEvalRegenerated => 'Đã tạo lại đánh giá.';
+
+  @override
+  String get parentEvalNotFound => 'Không tìm thấy đánh giá này.';
+
+  @override
+  String get parentLiveTitle => 'Buổi live';
+
+  @override
+  String get parentLiveEmpty => 'Con chưa có buổi live nào.';
+
+  @override
+  String parentLiveSummarySubtitle(int count) {
+    return '$count buổi gần đây';
+  }
+
+  @override
+  String get parentLiveStatusLive => 'Đang phát';
+
+  @override
+  String get parentLiveStatusUpcoming => 'Sắp tới';
+
+  @override
+  String get parentLiveStatusDone => 'Đã học';
+
+  @override
+  String get parentLiveStatusEnded => 'Đã kết thúc';
+
+  @override
+  String get parentLiveStatusCancelled => 'Đã huỷ';
+
+  @override
+  String get parentLiveViewEval => 'Xem';
+
+  @override
+  String get parentLiveSectionNow => 'Đang diễn ra';
+
+  @override
+  String get parentLiveSectionUpcoming => 'Sắp tới';
+
+  @override
+  String get parentLiveSectionEnded => 'Đã kết thúc';
+
+  @override
+  String get parentLiveHasEvaluation => 'Có đánh giá';
+
+  @override
+  String get parentLiveHasRecording => 'Có bản ghi';
+
+  @override
+  String get parentLiveUntitled => 'Buổi live';
+
+  @override
+  String get studentPortfolioEmptyTitle => 'Chưa có portfolio';
+
+  @override
+  String get studentPortfolioEmptyMessage =>
+      'Tạo portfolio từ khoá học và bài tập bạn đã làm.';
+
+  @override
+  String get studentPortfolioCreate => 'Tạo portfolio';
+
+  @override
+  String get studentPortfolioEdit => 'Sửa portfolio';
+
+  @override
+  String get studentPortfolioLoadFailed => 'Không tải được portfolio';
+
+  @override
+  String get studentPortfolioSectionSummary => 'Giới thiệu';
+
+  @override
+  String get studentPortfolioSectionContact => 'Liên hệ';
+
+  @override
+  String get studentPortfolioSectionProjects => 'Dự án';
+
+  @override
+  String get studentPortfolioSectionSkills => 'Kỹ năng';
+
+  @override
+  String get studentPortfolioSectionExperience => 'Kinh nghiệm';
+
+  @override
+  String get studentPortfolioSectionCourses => 'Khoá học';
+
+  @override
+  String get studentPortfolioSectionCertificates => 'Chứng chỉ';
+
+  @override
+  String studentPortfolioUpdatedAt(String date) {
+    return 'Cập nhật $date';
+  }
+
+  @override
+  String get studentPortfolioTabInfo => 'Thông tin';
+
+  @override
+  String get studentPortfolioFieldHeadline => 'Tiêu đề';
+
+  @override
+  String get studentPortfolioFieldSummary => 'Giới thiệu';
+
+  @override
+  String get studentPortfolioFieldFullName => 'Họ tên';
+
+  @override
+  String get studentPortfolioFieldEmail => 'Email liên hệ';
+
+  @override
+  String get studentPortfolioFieldLinks => 'Liên kết (mỗi dòng một link)';
+
+  @override
+  String get studentPortfolioFieldRequired => 'Không được để trống';
+
+  @override
+  String studentPortfolioFieldTooLong(String max) {
+    return 'Tối đa $max ký tự';
+  }
+
+  @override
+  String get studentPortfolioOptional => 'Không bắt buộc';
+
+  @override
+  String get studentPortfolioAddProject => 'Thêm dự án';
+
+  @override
+  String get studentPortfolioEditProject => 'Sửa dự án';
+
+  @override
+  String get studentPortfolioProjectTitle => 'Tên dự án';
+
+  @override
+  String get studentPortfolioProjectRole => 'Vai trò';
+
+  @override
+  String get studentPortfolioProjectTech =>
+      'Công nghệ (cách nhau bằng dấu phẩy)';
+
+  @override
+  String get studentPortfolioProjectHighlights =>
+      'Điểm nổi bật (mỗi dòng một ý)';
+
+  @override
+  String get studentPortfolioAddSkill => 'Thêm kỹ năng';
+
+  @override
+  String get studentPortfolioSkillHint => 'Ví dụ: SQL';
+
+  @override
+  String get studentPortfolioAdd => 'Thêm';
+
+  @override
+  String get studentPortfolioSkillsDefaultGroup => 'Kỹ năng';
+
+  @override
+  String get studentPortfolioAddExperience => 'Thêm kinh nghiệm';
+
+  @override
+  String get studentPortfolioEditExperience => 'Sửa kinh nghiệm';
+
+  @override
+  String get studentPortfolioExperienceTitle => 'Tên hoạt động';
+
+  @override
+  String get studentPortfolioExperienceDetail => 'Mô tả';
+
+  @override
+  String get studentPortfolioEmptyProjects => 'Chưa có dự án';
+
+  @override
+  String get studentPortfolioEmptySkills => 'Chưa có kỹ năng';
+
+  @override
+  String get studentPortfolioEmptyExperience => 'Chưa có kinh nghiệm';
+
+  @override
+  String studentPortfolioLimitReached(String max) {
+    return 'Đã đủ $max mục';
+  }
+
+  @override
+  String get studentPortfolioItemEdit => 'Sửa';
+
+  @override
+  String get studentPortfolioItemDelete => 'Xoá';
+
+  @override
+  String get studentPortfolioSaved => 'Đã lưu portfolio';
+
+  @override
+  String get studentPortfolioSaveFailed => 'Không lưu được portfolio';
+
+  @override
+  String get studentPortfolioFixErrors =>
+      'Điền đủ tiêu đề, giới thiệu và họ tên';
+
+  @override
+  String get studentPortfolioDiscardTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get studentPortfolioDiscardMessage => 'Thay đổi chưa lưu sẽ mất.';
+
+  @override
+  String get studentPortfolioDiscard => 'Bỏ';
+
+  @override
+  String get studentPortfolioKeepEditing => 'Ở lại';
+
+  @override
+  String get studentPortfolioAssistantTitle => 'Trợ lý portfolio';
+
+  @override
+  String get studentPortfolioAssistantOpen => 'Trợ lý AI';
+
+  @override
+  String get studentPortfolioAssistantIntroTitle => 'Trợ lý viết portfolio';
+
+  @override
+  String get studentPortfolioAssistantIntroText =>
+      'Hỏi để được gợi ý giới thiệu, mô tả dự án, kỹ năng.';
+
+  @override
+  String get studentPortfolioAssistantPromptIntro => 'Viết phần giới thiệu';
+
+  @override
+  String get studentPortfolioAssistantPromptProjects => 'Mô tả dự án của mình';
+
+  @override
+  String get studentPortfolioAssistantPromptSkills => 'Gợi ý kỹ năng';
+
+  @override
+  String get studentPortfolioAssistantInputHint => 'Hỏi trợ lý…';
+
+  @override
+  String get studentPortfolioAssistantSend => 'Gửi';
+
+  @override
+  String get studentPortfolioAssistantApply => 'Áp vào bản nháp';
+
+  @override
+  String get studentPortfolioAssistantSuggestion => 'Gợi ý portfolio';
+
+  @override
+  String studentPortfolioAssistantQuota(String remaining, String limit) {
+    return 'Còn $remaining/$limit lượt';
+  }
+
+  @override
+  String studentPortfolioAssistantResetAt(String time) {
+    return 'Làm mới lúc $time';
+  }
+
+  @override
+  String get studentPortfolioAssistantLimited => 'Hết lượt';
+
+  @override
+  String studentPortfolioAssistantLimitedUntil(String time) {
+    return 'Dùng tiếp lúc $time';
+  }
+
+  @override
+  String get studentPortfolioAssistantUnavailable =>
+      'Trợ lý AI tạm không khả dụng';
+
+  @override
+  String get studentPortfolioAssistantFailed => 'Không gửi được, thử lại';
 }

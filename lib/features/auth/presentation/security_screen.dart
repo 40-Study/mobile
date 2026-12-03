@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:study/features/account/presentation/delete_account_screen.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/bloc/security/security_cubit.dart';
 import 'package:study/features/auth/bloc/security/security_state.dart';
@@ -136,6 +137,15 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       title: l10n.activityHistory,
                       subtitle: l10n.activityHistoryHint,
                       onTap: () {},
+                    ),
+                    const SettingsDivider(),
+                    // Xoá tài khoản: bắt buộc với App Store/Google Play
+                    SettingsItem(
+                      key: const Key('security_delete_account'),
+                      icon: Icons.delete_outline_rounded,
+                      title: l10n.deleteAccount,
+                      subtitle: l10n.accountDeleteRowSubtitle,
+                      onTap: () => openDeleteAccount(context),
                     ),
                   ],
                 ),
