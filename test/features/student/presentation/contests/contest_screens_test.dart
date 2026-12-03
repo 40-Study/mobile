@@ -154,7 +154,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('should show web notice and no form for CODING contest', (
+    testWidgets('should allow joining CODING contest without web notice', (
       tester,
     ) async {
       repo.detailResult = Result.success(
@@ -164,11 +164,12 @@ void main() {
       );
       await openDetail(tester);
 
+      // Coding làm trên app: đăng ký như quiz, không còn ghi chú "làm trên web"
       expect(
         find.text('Cuộc thi lập trình làm trên web 40Study.'),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(find.byKey(const Key('contest_join')), findsNothing);
+      expect(find.byKey(const Key('contest_join')), findsOneWidget);
       expect(find.byKey(const Key('contest_start')), findsNothing);
     });
 
