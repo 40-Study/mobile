@@ -22,6 +22,23 @@ class TeacherLiveRecording {
   bool get external => json['source'] == 'external';
   int? get part => (json['part'] as num?)?.toInt();
 
+  /// none | pending | done | failed (sao link ngoài về kho).
+  String get importStatus => '${json['import_status'] ?? 'none'}';
+  String? get importError {
+    final value = json['import_error'];
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
+  /// Bản ghi thêm bằng link (kể cả đã nhập kho → source thành hosted).
+  bool get addedByLink => external || importStatus != 'none';
+
+  /// BE chỉ nhập được link ngoài chưa có file; đang nhập thì không gửi lại.
+  bool get canImport =>
+      external && (importStatus == 'none' || importStatus == 'failed');
+
+  /// BE chỉ xoá bản ghi link ngoài và không xoá khi đang nhập.
+  bool get canDelete => addedByLink && importStatus != 'pending';
+
   // Bản ghi đang mở theo BE (RecordingStatus.IsOpen)
   bool get open => const ['starting', 'active', 'stopping'].contains(status);
   bool get playable => status == 'completed' && playbackUrl != null;
@@ -60,6 +77,85 @@ Future<void> teacherLiveRecordingToggle(
   required bool start,
 }) => api.post('/livestream/$sessionId/recording/${start ? 'start' : 'stop'}');
 
+/// POST /livestream/:id/recordings/external — buổi đã kết thúc, link http(s).
+Future<void> teacherAddExternalRecording(
+  TeacherApi api,
+  String sessionId, {
+  required String url,
+  int? part,
+}) => api.post(
+  '/livestream/$sessionId/recordings/external',
+  data: {'url': url.trim(), 'part': ?part},
+);
+
+/// Trả import_status (pending = đang sao ở nền, done = đã có sẵn).
+Future<String> teacherImportRecording(
+  TeacherApi api,
+  String sessionId,
+  String recordingId,
+) async {
+  final raw = await api.post(
+    '/livestream/$sessionId/recordings/$recordingId/import',
+  );
+  return '${teacherMap(raw)['import_status'] ?? 'pending'}';
+}
+
+Future<void> teacherDeleteRecording(
+  TeacherApi api,
+  String sessionId,
+  String recordingId,
+) => api.delete('/livestream/$sessionId/recordings/$recordingId');
+
+/// Một phiếu đánh giá AI của học viên (dto.SessionEvaluationDetailDTO).
+class TeacherSessionEvaluation {
+  TeacherSessionEvaluation(this.json);
+  final Map<String, dynamic> json;
+  String get id => '${json['id'] ?? ''}';
+  String get studentName => '${json['student_name'] ?? ''}';
+  int get overallScore => (json['overall_score'] as num?)?.round() ?? 0;
+
+  /// low | medium | high
+  String get riskLevel => '${json['risk_level'] ?? 'low'}';
+  int get notifiedParentCount =>
+      (json['notified_parent_count'] as num?)?.toInt() ?? 0;
+  String get headline => '${json['headline'] ?? ''}';
+  String get summary => '${json['summary'] ?? ''}';
+  Map<String, dynamic> get analysis => teacherMap(json['ai_analysis']);
+  List<String> listOf(String key) => [
+    for (final v in (analysis[key] as List?) ?? const []) '$v',
+  ];
+
+  int get _riskRank => switch (riskLevel) {
+    'high' => 0,
+    'medium' => 1,
+    _ => 2,
+  };
+}
+
+/// Rủi ro cao lên trên, cùng mức thì điểm thấp trước.
+List<TeacherSessionEvaluation> teacherSortEvaluations(
+  Iterable<TeacherSessionEvaluation> rows,
+) => rows.toList()
+  ..sort((a, b) {
+    final risk = a._riskRank.compareTo(b._riskRank);
+    return risk != 0 ? risk : a.overallScore.compareTo(b.overallScore);
+  });
+
+/// POST /livestreams/:id/evaluate (đồng bộ). Phiếu đã có thì BE trả lại
+/// không chấm lại; học viên có mặt quá ngắn không có phiếu.
+Future<List<TeacherSessionEvaluation>> teacherEvaluateLive(
+  TeacherApi api,
+  String sessionId,
+) async {
+  final raw = await api.post('/livestreams/$sessionId/evaluate');
+  return teacherSortEvaluations(
+    teacherList(
+      raw,
+      keys: const ['evaluations'],
+    ).map(TeacherSessionEvaluation.new),
+  );
+}
+
 /// Thống kê buổi live: peak/total viewers, tin nhắn, thời gian xem TB.
 class TeacherLiveAnalytics {
   TeacherLiveAnalytics(this.json);
@@ -93,6 +189,11 @@ String teacherLiveRecordingError(Object error, AppLocalizations l10n) {
     final code = body is Map ? body['code'] ?? body['error'] : null;
     if (code == 'RECORDING_UNAVAILABLE') return l10n.teacherLiveRecUnavailable;
     if (code == 'RECORDING_ACTIVE') return l10n.teacherLiveRecAlreadyOn;
+    if (code == 'RECORDING_LIMIT_REACHED') return l10n.teacherLiveRecLimit;
+    if (code == 'RECORDING_IMPORT_BUSY') return l10n.teacherLiveRecImportBusy;
+    if (code == 'RECORDING_IMPORT_PENDING') {
+      return l10n.teacherLiveRecImportPendingError;
+    }
   }
   return teacherErrorMessage(error, l10n: l10n);
 }
