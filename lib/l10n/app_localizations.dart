@@ -25462,6 +25462,654 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can only check in on the session day'**
   String get sessionDetailCheckOtherDay;
+
+  /// No description provided for @accountPasswordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get accountPasswordShow;
+
+  /// No description provided for @accountPasswordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get accountPasswordHide;
+
+  /// Cart screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get studentCartTitle;
+
+  /// Cart title with item count
+  ///
+  /// In en, this message translates to:
+  /// **'Cart ({count})'**
+  String studentCartTitleCount(int count);
+
+  /// Cart: clear all icon tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cart'**
+  String get studentCartClearTooltip;
+
+  /// Cart row remove tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from cart'**
+  String get studentCartRemoveTooltip;
+
+  /// Cart row: change class link
+  ///
+  /// In en, this message translates to:
+  /// **'Change class'**
+  String get studentCartChangeClass;
+
+  /// Cart row: choose class link
+  ///
+  /// In en, this message translates to:
+  /// **'Choose class'**
+  String get studentCartPickClass;
+
+  /// Cart row: cohort course without class
+  ///
+  /// In en, this message translates to:
+  /// **'No class chosen'**
+  String get studentCartNoClass;
+
+  /// Cart row: self paced course
+  ///
+  /// In en, this message translates to:
+  /// **'Self-paced'**
+  String get studentCartSelfPaced;
+
+  /// Cart footer label
+  ///
+  /// In en, this message translates to:
+  /// **'Total · {count} courses'**
+  String studentCartTotalCount(int count);
+
+  /// Cart footer when classes missing
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a class for {count} course(s)'**
+  String studentCartNeedClass(int count);
+
+  /// Cart checkout button
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get studentCartCheckout;
+
+  /// Clear cart confirm title
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the cart?'**
+  String get studentCartClearTitle;
+
+  /// Clear cart confirm body
+  ///
+  /// In en, this message translates to:
+  /// **'{count} courses will be removed from the cart.'**
+  String studentCartClearBody(int count);
+
+  /// Clear cart confirm button
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get studentCartClearConfirm;
+
+  /// Cart empty title
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty'**
+  String get studentCartEmptyTitle;
+
+  /// Cart empty body
+  ///
+  /// In en, this message translates to:
+  /// **'Add courses to pay for them at once.'**
+  String get studentCartEmptyBody;
+
+  /// Cart load error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cart'**
+  String get studentCartLoadError;
+
+  /// Snackbar after removing
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from cart'**
+  String get studentCartRemoved;
+
+  /// Cart mutation error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the cart. Try again.'**
+  String get studentCartActionFailed;
+
+  /// Snackbar after adding to cart
+  ///
+  /// In en, this message translates to:
+  /// **'Added to cart'**
+  String get studentCartAdded;
+
+  /// Snackbar action: open cart
+  ///
+  /// In en, this message translates to:
+  /// **'View cart'**
+  String get studentCartView;
+
+  /// Add to cart: already enrolled
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already enrolled in this course'**
+  String get studentCartAlreadyEnrolled;
+
+  /// ERR_PARENT_CANNOT_PURCHASE
+  ///
+  /// In en, this message translates to:
+  /// **'Parent accounts can\'t buy here'**
+  String get studentCartParentBlocked;
+
+  /// Cart icon tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get studentCartTooltip;
+
+  /// Cart icon semantics with count
+  ///
+  /// In en, this message translates to:
+  /// **'Cart, {count} courses'**
+  String studentCartTooltipCount(int count);
+
+  /// Course detail add to cart
+  ///
+  /// In en, this message translates to:
+  /// **'Add to cart'**
+  String get studentCourseAddToCart;
+
+  /// Course detail buy now
+  ///
+  /// In en, this message translates to:
+  /// **'Buy now'**
+  String get studentCourseBuyNow;
+
+  /// Course detail more menu: report
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get studentCourseReport;
+
+  /// Class picker sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a class'**
+  String get studentClassPickerTitle;
+
+  /// Class picker subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'{course} · {count} open classes'**
+  String studentClassPickerSubtitle(String course, int count);
+
+  /// Class seats left
+  ///
+  /// In en, this message translates to:
+  /// **'{count} seats left'**
+  String studentClassPickerSeats(int count);
+
+  /// Class without seat limit
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get studentClassPickerOpen;
+
+  /// Class full
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get studentClassPickerFull;
+
+  /// Viewer already in class
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get studentClassPickerJoined;
+
+  /// Class start date
+  ///
+  /// In en, this message translates to:
+  /// **'from {date}'**
+  String studentClassPickerFrom(String date);
+
+  /// Class picker buy-now button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get studentClassPickerContinue;
+
+  /// Class picker empty
+  ///
+  /// In en, this message translates to:
+  /// **'No open classes'**
+  String get studentClassPickerEmptyTitle;
+
+  /// Class picker empty body
+  ///
+  /// In en, this message translates to:
+  /// **'This course isn\'t taking sign-ups right now.'**
+  String get studentClassPickerEmptyBody;
+
+  /// Class picker error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load classes'**
+  String get studentClassPickerLoadError;
+
+  /// CLASS_FULL
+  ///
+  /// In en, this message translates to:
+  /// **'That class is full. Pick another one.'**
+  String get studentClassFull;
+
+  /// CLASS_NOT_OPEN
+  ///
+  /// In en, this message translates to:
+  /// **'That class is no longer open. Pick another one.'**
+  String get studentClassNotOpen;
+
+  /// Checkout title
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm order'**
+  String get studentCheckoutTitle;
+
+  /// Checkout section courses
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get studentCheckoutCourses;
+
+  /// Checkout: back to cart
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get studentCheckoutEdit;
+
+  /// Checkout line class
+  ///
+  /// In en, this message translates to:
+  /// **'Class {name}'**
+  String studentCheckoutClass(String name);
+
+  /// Voucher field label
+  ///
+  /// In en, this message translates to:
+  /// **'Discount code'**
+  String get studentCheckoutVoucherLabel;
+
+  /// Voucher field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code'**
+  String get studentCheckoutVoucherHint;
+
+  /// Apply voucher
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get studentCheckoutVoucherApply;
+
+  /// Remove applied voucher
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get studentCheckoutVoucherRemove;
+
+  /// Open voucher hub
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from your vouchers'**
+  String get studentCheckoutVoucherPick;
+
+  /// Voucher applied hint
+  ///
+  /// In en, this message translates to:
+  /// **'Applied: {amount} off'**
+  String studentCheckoutVoucherApplied(String amount);
+
+  /// Voucher 404
+  ///
+  /// In en, this message translates to:
+  /// **'This code doesn\'t exist'**
+  String get studentCheckoutVoucherNotFound;
+
+  /// Voucher expired
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired'**
+  String get studentCheckoutVoucherExpired;
+
+  /// Voucher not started
+  ///
+  /// In en, this message translates to:
+  /// **'This code isn\'t active yet'**
+  String get studentCheckoutVoucherNotStarted;
+
+  /// Voucher inactive
+  ///
+  /// In en, this message translates to:
+  /// **'This code is turned off'**
+  String get studentCheckoutVoucherInactive;
+
+  /// Voucher POINT unit
+  ///
+  /// In en, this message translates to:
+  /// **'Point vouchers can\'t be used for courses'**
+  String get studentCheckoutVoucherPoints;
+
+  /// Voucher min purchase
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum order {amount}'**
+  String studentCheckoutVoucherMin(String amount);
+
+  /// Voucher usage limit reached
+  ///
+  /// In en, this message translates to:
+  /// **'This code has run out'**
+  String get studentCheckoutVoucherUsedUp;
+
+  /// VOUCHER_FIRST_ORDER_ONLY
+  ///
+  /// In en, this message translates to:
+  /// **'This code is only for your first order'**
+  String get studentCheckoutVoucherFirstOrder;
+
+  /// Order note label
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get studentCheckoutNote;
+
+  /// Order note hint
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get studentCheckoutNoteHint;
+
+  /// Payment method section
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get studentCheckoutPayWith;
+
+  /// Payment method QR
+  ///
+  /// In en, this message translates to:
+  /// **'Scan VietQR'**
+  String get studentCheckoutQr;
+
+  /// Payment method QR subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Open your bank app and scan'**
+  String get studentCheckoutQrSub;
+
+  /// Payment method bank
+  ///
+  /// In en, this message translates to:
+  /// **'Manual bank transfer'**
+  String get studentCheckoutBank;
+
+  /// Payment method bank subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the account number and message'**
+  String get studentCheckoutBankSub;
+
+  /// Checkout subtotal
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get studentCheckoutSubtotal;
+
+  /// Checkout discount
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get studentCheckoutDiscount;
+
+  /// Checkout total
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get studentCheckoutTotal;
+
+  /// Checkout footer label
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get studentCheckoutTotalShort;
+
+  /// Place order button
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get studentCheckoutPlace;
+
+  /// Place order in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Creating order'**
+  String get studentCheckoutPlacing;
+
+  /// ERR_ORDER_IN_PROGRESS
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an unpaid order for this course. Open it in My orders.'**
+  String get studentCheckoutInProgress;
+
+  /// ERR_PAYMENT_VERIFYING
+  ///
+  /// In en, this message translates to:
+  /// **'A previous payment is still being checked. Try again later.'**
+  String get studentCheckoutVerifying;
+
+  /// COURSE_NOT_FOR_SALE
+  ///
+  /// In en, this message translates to:
+  /// **'A course in this order is no longer for sale'**
+  String get studentCheckoutNotForSale;
+
+  /// Generic create order error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the order. Try again.'**
+  String get studentCheckoutFailed;
+
+  /// Voucher hub title
+  ///
+  /// In en, this message translates to:
+  /// **'Vouchers'**
+  String get studentVoucherHubTitle;
+
+  /// Voucher hub tab
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get studentVoucherHubPublic;
+
+  /// Voucher hub tab
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get studentVoucherHubSaved;
+
+  /// Voucher hub tab with count
+  ///
+  /// In en, this message translates to:
+  /// **'Saved ({count})'**
+  String studentVoucherHubSavedCount(int count);
+
+  /// Save voucher
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get studentVoucherHubSave;
+
+  /// Voucher saved state
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get studentVoucherHubSavedChip;
+
+  /// Unsave voucher tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get studentVoucherHubUnsaveTooltip;
+
+  /// Use voucher
+  ///
+  /// In en, this message translates to:
+  /// **'Use now'**
+  String get studentVoucherHubUse;
+
+  /// Percent voucher cap
+  ///
+  /// In en, this message translates to:
+  /// **'max {amount}'**
+  String studentVoucherHubMax(String amount);
+
+  /// Fixed voucher unit
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get studentVoucherHubOff;
+
+  /// Point voucher unit
+  ///
+  /// In en, this message translates to:
+  /// **'points'**
+  String get studentVoucherHubPointsUnit;
+
+  /// Voucher condition none
+  ///
+  /// In en, this message translates to:
+  /// **'Any order'**
+  String get studentVoucherHubAnyOrder;
+
+  /// Voucher min condition
+  ///
+  /// In en, this message translates to:
+  /// **'Orders from {amount}'**
+  String studentVoucherHubMinOrder(String amount);
+
+  /// Voucher first order condition
+  ///
+  /// In en, this message translates to:
+  /// **'First order only'**
+  String get studentVoucherHubFirstOrder;
+
+  /// Voucher remaining uses
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String studentVoucherHubLeft(int count);
+
+  /// Voucher end date
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String studentVoucherHubEnds(String date);
+
+  /// Saved voucher deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher no longer exists'**
+  String get studentVoucherHubRemoved;
+
+  /// Public tab empty
+  ///
+  /// In en, this message translates to:
+  /// **'No public vouchers right now'**
+  String get studentVoucherHubPublicEmpty;
+
+  /// Saved tab empty
+  ///
+  /// In en, this message translates to:
+  /// **'No saved vouchers'**
+  String get studentVoucherHubSavedEmpty;
+
+  /// Saved tab empty body
+  ///
+  /// In en, this message translates to:
+  /// **'Save vouchers in the Public tab to use when buying.'**
+  String get studentVoucherHubSavedEmptyBody;
+
+  /// Voucher hub error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load vouchers'**
+  String get studentVoucherHubLoadError;
+
+  /// Snackbar save
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher saved'**
+  String get studentVoucherHubSavedDone;
+
+  /// Snackbar unsave
+  ///
+  /// In en, this message translates to:
+  /// **'Voucher removed'**
+  String get studentVoucherHubUnsavedDone;
+
+  /// VOUCHER_HOLDERS_ONLY_NOT_REMOVABLE
+  ///
+  /// In en, this message translates to:
+  /// **'This voucher was given to you, so it can\'t be removed.'**
+  String get studentVoucherHubNotRemovable;
+
+  /// Voucher save error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the voucher. Try again.'**
+  String get studentVoucherHubActionFailed;
+
+  /// Preview lesson chip
+  ///
+  /// In en, this message translates to:
+  /// **'Free preview'**
+  String get studentLessonTrial;
+
+  /// lock_reason not_enrolled
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll to unlock'**
+  String get studentLessonLockNotEnrolled;
+
+  /// lock_reason previous_incomplete
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the previous lesson to unlock'**
+  String get studentLessonLockPrevious;
+
+  /// Preview viewer note
+  ///
+  /// In en, this message translates to:
+  /// **'Preview mode: progress isn\'t saved.'**
+  String get studentLessonPreviewNote;
+
+  /// Preview viewer empty
+  ///
+  /// In en, this message translates to:
+  /// **'This lesson has no preview content.'**
+  String get studentLessonPreviewEmpty;
 }
 
 class _AppLocalizationsDelegate

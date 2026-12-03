@@ -14382,4 +14382,368 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sessionDetailCheckOtherDay => 'Chỉ điểm danh được trong ngày học';
+
+  @override
+  String get accountPasswordShow => 'Hiện mật khẩu';
+
+  @override
+  String get accountPasswordHide => 'Ẩn mật khẩu';
+
+  @override
+  String get studentCartTitle => 'Giỏ hàng';
+
+  @override
+  String studentCartTitleCount(int count) {
+    return 'Giỏ hàng ($count)';
+  }
+
+  @override
+  String get studentCartClearTooltip => 'Xoá hết';
+
+  @override
+  String get studentCartRemoveTooltip => 'Xoá khỏi giỏ';
+
+  @override
+  String get studentCartChangeClass => 'Đổi lớp';
+
+  @override
+  String get studentCartPickClass => 'Chọn lớp';
+
+  @override
+  String get studentCartNoClass => 'Chưa chọn lớp';
+
+  @override
+  String get studentCartSelfPaced => 'Tự học';
+
+  @override
+  String studentCartTotalCount(int count) {
+    return 'Tổng $count khoá';
+  }
+
+  @override
+  String studentCartNeedClass(int count) {
+    return 'Chọn lớp cho $count khoá';
+  }
+
+  @override
+  String get studentCartCheckout => 'Thanh toán';
+
+  @override
+  String get studentCartClearTitle => 'Xoá hết giỏ hàng?';
+
+  @override
+  String studentCartClearBody(int count) {
+    return '$count khoá sẽ bị bỏ khỏi giỏ.';
+  }
+
+  @override
+  String get studentCartClearConfirm => 'Xoá hết';
+
+  @override
+  String get studentCartEmptyTitle => 'Giỏ hàng trống';
+
+  @override
+  String get studentCartEmptyBody => 'Thêm khoá học để thanh toán một lần.';
+
+  @override
+  String get studentCartLoadError => 'Không tải được giỏ hàng';
+
+  @override
+  String get studentCartRemoved => 'Đã xoá khỏi giỏ';
+
+  @override
+  String get studentCartActionFailed =>
+      'Chưa cập nhật được giỏ hàng. Thử lại nhé.';
+
+  @override
+  String get studentCartAdded => 'Đã thêm vào giỏ';
+
+  @override
+  String get studentCartView => 'Xem giỏ';
+
+  @override
+  String get studentCartAlreadyEnrolled => 'Bạn đã ghi danh khoá này';
+
+  @override
+  String get studentCartParentBlocked =>
+      'Tài khoản phụ huynh không mua được ở đây';
+
+  @override
+  String get studentCartTooltip => 'Giỏ hàng';
+
+  @override
+  String studentCartTooltipCount(int count) {
+    return 'Giỏ hàng, $count khoá';
+  }
+
+  @override
+  String get studentCourseAddToCart => 'Thêm vào giỏ';
+
+  @override
+  String get studentCourseBuyNow => 'Mua ngay';
+
+  @override
+  String get studentCourseReport => 'Báo cáo';
+
+  @override
+  String get studentClassPickerTitle => 'Chọn lớp học';
+
+  @override
+  String studentClassPickerSubtitle(String course, int count) {
+    return '$course · $count lớp đang mở';
+  }
+
+  @override
+  String studentClassPickerSeats(int count) {
+    return 'Còn $count chỗ';
+  }
+
+  @override
+  String get studentClassPickerOpen => 'Còn chỗ';
+
+  @override
+  String get studentClassPickerFull => 'Hết chỗ';
+
+  @override
+  String get studentClassPickerJoined => 'Đã vào lớp';
+
+  @override
+  String studentClassPickerFrom(String date) {
+    return 'từ $date';
+  }
+
+  @override
+  String get studentClassPickerContinue => 'Tiếp tục';
+
+  @override
+  String get studentClassPickerEmptyTitle => 'Chưa có lớp đang mở';
+
+  @override
+  String get studentClassPickerEmptyBody => 'Khoá này hiện không nhận đăng ký.';
+
+  @override
+  String get studentClassPickerLoadError => 'Không tải được danh sách lớp';
+
+  @override
+  String get studentClassFull => 'Lớp đã hết chỗ. Hãy chọn lớp khác.';
+
+  @override
+  String get studentClassNotOpen => 'Lớp không còn mở. Hãy chọn lớp khác.';
+
+  @override
+  String get studentCheckoutTitle => 'Xác nhận đơn';
+
+  @override
+  String get studentCheckoutCourses => 'Khoá học';
+
+  @override
+  String get studentCheckoutEdit => 'Sửa';
+
+  @override
+  String studentCheckoutClass(String name) {
+    return 'Lớp $name';
+  }
+
+  @override
+  String get studentCheckoutVoucherLabel => 'Mã giảm giá';
+
+  @override
+  String get studentCheckoutVoucherHint => 'Nhập mã';
+
+  @override
+  String get studentCheckoutVoucherApply => 'Áp dụng';
+
+  @override
+  String get studentCheckoutVoucherRemove => 'Bỏ';
+
+  @override
+  String get studentCheckoutVoucherPick => 'Chọn từ kho voucher';
+
+  @override
+  String studentCheckoutVoucherApplied(String amount) {
+    return 'Đã áp dụng: giảm $amount';
+  }
+
+  @override
+  String get studentCheckoutVoucherNotFound => 'Mã không tồn tại';
+
+  @override
+  String get studentCheckoutVoucherExpired => 'Mã đã hết hạn';
+
+  @override
+  String get studentCheckoutVoucherNotStarted => 'Mã chưa đến ngày dùng';
+
+  @override
+  String get studentCheckoutVoucherInactive => 'Mã đang tạm tắt';
+
+  @override
+  String get studentCheckoutVoucherPoints =>
+      'Mã đổi điểm không dùng khi mua khoá';
+
+  @override
+  String studentCheckoutVoucherMin(String amount) {
+    return 'Đơn tối thiểu $amount';
+  }
+
+  @override
+  String get studentCheckoutVoucherUsedUp => 'Mã đã hết lượt';
+
+  @override
+  String get studentCheckoutVoucherFirstOrder => 'Mã chỉ dùng cho đơn đầu tiên';
+
+  @override
+  String get studentCheckoutNote => 'Ghi chú';
+
+  @override
+  String get studentCheckoutNoteHint => 'Không bắt buộc';
+
+  @override
+  String get studentCheckoutPayWith => 'Thanh toán bằng';
+
+  @override
+  String get studentCheckoutQr => 'Quét mã VietQR';
+
+  @override
+  String get studentCheckoutQrSub => 'Mở app ngân hàng và quét';
+
+  @override
+  String get studentCheckoutBank => 'Chuyển khoản thủ công';
+
+  @override
+  String get studentCheckoutBankSub => 'Nhập số tài khoản và nội dung';
+
+  @override
+  String get studentCheckoutSubtotal => 'Tạm tính';
+
+  @override
+  String get studentCheckoutDiscount => 'Giảm giá';
+
+  @override
+  String get studentCheckoutTotal => 'Tổng thanh toán';
+
+  @override
+  String get studentCheckoutTotalShort => 'Tổng';
+
+  @override
+  String get studentCheckoutPlace => 'Đặt hàng';
+
+  @override
+  String get studentCheckoutPlacing => 'Đang tạo đơn';
+
+  @override
+  String get studentCheckoutInProgress =>
+      'Bạn đang có đơn chờ thanh toán cho khoá này. Mở trong Đơn hàng của tôi.';
+
+  @override
+  String get studentCheckoutVerifying =>
+      'Đơn trước đang được đối soát. Thử lại sau nhé.';
+
+  @override
+  String get studentCheckoutNotForSale => 'Có khoá trong đơn đã ngừng bán';
+
+  @override
+  String get studentCheckoutFailed => 'Chưa tạo được đơn. Thử lại nhé.';
+
+  @override
+  String get studentVoucherHubTitle => 'Voucher';
+
+  @override
+  String get studentVoucherHubPublic => 'Công khai';
+
+  @override
+  String get studentVoucherHubSaved => 'Đã lưu';
+
+  @override
+  String studentVoucherHubSavedCount(int count) {
+    return 'Đã lưu ($count)';
+  }
+
+  @override
+  String get studentVoucherHubSave => 'Lưu';
+
+  @override
+  String get studentVoucherHubSavedChip => 'Đã lưu';
+
+  @override
+  String get studentVoucherHubUnsaveTooltip => 'Bỏ lưu';
+
+  @override
+  String get studentVoucherHubUse => 'Dùng ngay';
+
+  @override
+  String studentVoucherHubMax(String amount) {
+    return 'tối đa $amount';
+  }
+
+  @override
+  String get studentVoucherHubOff => 'giảm';
+
+  @override
+  String get studentVoucherHubPointsUnit => 'điểm';
+
+  @override
+  String get studentVoucherHubAnyOrder => 'Mọi đơn';
+
+  @override
+  String studentVoucherHubMinOrder(String amount) {
+    return 'Đơn từ $amount';
+  }
+
+  @override
+  String get studentVoucherHubFirstOrder => 'Đơn đầu tiên';
+
+  @override
+  String studentVoucherHubLeft(int count) {
+    return 'Còn $count lượt';
+  }
+
+  @override
+  String studentVoucherHubEnds(String date) {
+    return 'Hết hạn $date';
+  }
+
+  @override
+  String get studentVoucherHubRemoved => 'Voucher không còn tồn tại';
+
+  @override
+  String get studentVoucherHubPublicEmpty => 'Chưa có voucher công khai';
+
+  @override
+  String get studentVoucherHubSavedEmpty => 'Chưa lưu voucher nào';
+
+  @override
+  String get studentVoucherHubSavedEmptyBody =>
+      'Lưu voucher ở tab Công khai để dùng khi mua.';
+
+  @override
+  String get studentVoucherHubLoadError => 'Không tải được voucher';
+
+  @override
+  String get studentVoucherHubSavedDone => 'Đã lưu voucher';
+
+  @override
+  String get studentVoucherHubUnsavedDone => 'Đã bỏ lưu voucher';
+
+  @override
+  String get studentVoucherHubNotRemovable =>
+      'Voucher được cấp riêng cho bạn nên không bỏ lưu được.';
+
+  @override
+  String get studentVoucherHubActionFailed =>
+      'Chưa cập nhật được voucher. Thử lại nhé.';
+
+  @override
+  String get studentLessonTrial => 'Học thử';
+
+  @override
+  String get studentLessonLockNotEnrolled => 'Ghi danh để mở bài';
+
+  @override
+  String get studentLessonLockPrevious => 'Học xong bài trước để mở';
+
+  @override
+  String get studentLessonPreviewNote => 'Đang xem thử, không lưu tiến độ.';
+
+  @override
+  String get studentLessonPreviewEmpty => 'Bài này chưa có nội dung xem thử.';
 }

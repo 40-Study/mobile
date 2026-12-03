@@ -14900,4 +14900,372 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionDetailCheckOtherDay =>
       'You can only check in on the session day';
+
+  @override
+  String get accountPasswordShow => 'Show password';
+
+  @override
+  String get accountPasswordHide => 'Hide password';
+
+  @override
+  String get studentCartTitle => 'Cart';
+
+  @override
+  String studentCartTitleCount(int count) {
+    return 'Cart ($count)';
+  }
+
+  @override
+  String get studentCartClearTooltip => 'Clear cart';
+
+  @override
+  String get studentCartRemoveTooltip => 'Remove from cart';
+
+  @override
+  String get studentCartChangeClass => 'Change class';
+
+  @override
+  String get studentCartPickClass => 'Choose class';
+
+  @override
+  String get studentCartNoClass => 'No class chosen';
+
+  @override
+  String get studentCartSelfPaced => 'Self-paced';
+
+  @override
+  String studentCartTotalCount(int count) {
+    return 'Total · $count courses';
+  }
+
+  @override
+  String studentCartNeedClass(int count) {
+    return 'Choose a class for $count course(s)';
+  }
+
+  @override
+  String get studentCartCheckout => 'Checkout';
+
+  @override
+  String get studentCartClearTitle => 'Clear the cart?';
+
+  @override
+  String studentCartClearBody(int count) {
+    return '$count courses will be removed from the cart.';
+  }
+
+  @override
+  String get studentCartClearConfirm => 'Clear all';
+
+  @override
+  String get studentCartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get studentCartEmptyBody => 'Add courses to pay for them at once.';
+
+  @override
+  String get studentCartLoadError => 'Couldn\'t load the cart';
+
+  @override
+  String get studentCartRemoved => 'Removed from cart';
+
+  @override
+  String get studentCartActionFailed => 'Couldn\'t update the cart. Try again.';
+
+  @override
+  String get studentCartAdded => 'Added to cart';
+
+  @override
+  String get studentCartView => 'View cart';
+
+  @override
+  String get studentCartAlreadyEnrolled =>
+      'You\'re already enrolled in this course';
+
+  @override
+  String get studentCartParentBlocked => 'Parent accounts can\'t buy here';
+
+  @override
+  String get studentCartTooltip => 'Cart';
+
+  @override
+  String studentCartTooltipCount(int count) {
+    return 'Cart, $count courses';
+  }
+
+  @override
+  String get studentCourseAddToCart => 'Add to cart';
+
+  @override
+  String get studentCourseBuyNow => 'Buy now';
+
+  @override
+  String get studentCourseReport => 'Report';
+
+  @override
+  String get studentClassPickerTitle => 'Choose a class';
+
+  @override
+  String studentClassPickerSubtitle(String course, int count) {
+    return '$course · $count open classes';
+  }
+
+  @override
+  String studentClassPickerSeats(int count) {
+    return '$count seats left';
+  }
+
+  @override
+  String get studentClassPickerOpen => 'Open';
+
+  @override
+  String get studentClassPickerFull => 'Full';
+
+  @override
+  String get studentClassPickerJoined => 'Joined';
+
+  @override
+  String studentClassPickerFrom(String date) {
+    return 'from $date';
+  }
+
+  @override
+  String get studentClassPickerContinue => 'Continue';
+
+  @override
+  String get studentClassPickerEmptyTitle => 'No open classes';
+
+  @override
+  String get studentClassPickerEmptyBody =>
+      'This course isn\'t taking sign-ups right now.';
+
+  @override
+  String get studentClassPickerLoadError => 'Couldn\'t load classes';
+
+  @override
+  String get studentClassFull => 'That class is full. Pick another one.';
+
+  @override
+  String get studentClassNotOpen =>
+      'That class is no longer open. Pick another one.';
+
+  @override
+  String get studentCheckoutTitle => 'Confirm order';
+
+  @override
+  String get studentCheckoutCourses => 'Courses';
+
+  @override
+  String get studentCheckoutEdit => 'Edit';
+
+  @override
+  String studentCheckoutClass(String name) {
+    return 'Class $name';
+  }
+
+  @override
+  String get studentCheckoutVoucherLabel => 'Discount code';
+
+  @override
+  String get studentCheckoutVoucherHint => 'Enter code';
+
+  @override
+  String get studentCheckoutVoucherApply => 'Apply';
+
+  @override
+  String get studentCheckoutVoucherRemove => 'Remove';
+
+  @override
+  String get studentCheckoutVoucherPick => 'Choose from your vouchers';
+
+  @override
+  String studentCheckoutVoucherApplied(String amount) {
+    return 'Applied: $amount off';
+  }
+
+  @override
+  String get studentCheckoutVoucherNotFound => 'This code doesn\'t exist';
+
+  @override
+  String get studentCheckoutVoucherExpired => 'This code has expired';
+
+  @override
+  String get studentCheckoutVoucherNotStarted => 'This code isn\'t active yet';
+
+  @override
+  String get studentCheckoutVoucherInactive => 'This code is turned off';
+
+  @override
+  String get studentCheckoutVoucherPoints =>
+      'Point vouchers can\'t be used for courses';
+
+  @override
+  String studentCheckoutVoucherMin(String amount) {
+    return 'Minimum order $amount';
+  }
+
+  @override
+  String get studentCheckoutVoucherUsedUp => 'This code has run out';
+
+  @override
+  String get studentCheckoutVoucherFirstOrder =>
+      'This code is only for your first order';
+
+  @override
+  String get studentCheckoutNote => 'Note';
+
+  @override
+  String get studentCheckoutNoteHint => 'Optional';
+
+  @override
+  String get studentCheckoutPayWith => 'Pay with';
+
+  @override
+  String get studentCheckoutQr => 'Scan VietQR';
+
+  @override
+  String get studentCheckoutQrSub => 'Open your bank app and scan';
+
+  @override
+  String get studentCheckoutBank => 'Manual bank transfer';
+
+  @override
+  String get studentCheckoutBankSub => 'Enter the account number and message';
+
+  @override
+  String get studentCheckoutSubtotal => 'Subtotal';
+
+  @override
+  String get studentCheckoutDiscount => 'Discount';
+
+  @override
+  String get studentCheckoutTotal => 'Total';
+
+  @override
+  String get studentCheckoutTotalShort => 'Total';
+
+  @override
+  String get studentCheckoutPlace => 'Place order';
+
+  @override
+  String get studentCheckoutPlacing => 'Creating order';
+
+  @override
+  String get studentCheckoutInProgress =>
+      'You already have an unpaid order for this course. Open it in My orders.';
+
+  @override
+  String get studentCheckoutVerifying =>
+      'A previous payment is still being checked. Try again later.';
+
+  @override
+  String get studentCheckoutNotForSale =>
+      'A course in this order is no longer for sale';
+
+  @override
+  String get studentCheckoutFailed => 'Couldn\'t create the order. Try again.';
+
+  @override
+  String get studentVoucherHubTitle => 'Vouchers';
+
+  @override
+  String get studentVoucherHubPublic => 'Public';
+
+  @override
+  String get studentVoucherHubSaved => 'Saved';
+
+  @override
+  String studentVoucherHubSavedCount(int count) {
+    return 'Saved ($count)';
+  }
+
+  @override
+  String get studentVoucherHubSave => 'Save';
+
+  @override
+  String get studentVoucherHubSavedChip => 'Saved';
+
+  @override
+  String get studentVoucherHubUnsaveTooltip => 'Remove from saved';
+
+  @override
+  String get studentVoucherHubUse => 'Use now';
+
+  @override
+  String studentVoucherHubMax(String amount) {
+    return 'max $amount';
+  }
+
+  @override
+  String get studentVoucherHubOff => 'off';
+
+  @override
+  String get studentVoucherHubPointsUnit => 'points';
+
+  @override
+  String get studentVoucherHubAnyOrder => 'Any order';
+
+  @override
+  String studentVoucherHubMinOrder(String amount) {
+    return 'Orders from $amount';
+  }
+
+  @override
+  String get studentVoucherHubFirstOrder => 'First order only';
+
+  @override
+  String studentVoucherHubLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String studentVoucherHubEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get studentVoucherHubRemoved => 'Voucher no longer exists';
+
+  @override
+  String get studentVoucherHubPublicEmpty => 'No public vouchers right now';
+
+  @override
+  String get studentVoucherHubSavedEmpty => 'No saved vouchers';
+
+  @override
+  String get studentVoucherHubSavedEmptyBody =>
+      'Save vouchers in the Public tab to use when buying.';
+
+  @override
+  String get studentVoucherHubLoadError => 'Couldn\'t load vouchers';
+
+  @override
+  String get studentVoucherHubSavedDone => 'Voucher saved';
+
+  @override
+  String get studentVoucherHubUnsavedDone => 'Voucher removed';
+
+  @override
+  String get studentVoucherHubNotRemovable =>
+      'This voucher was given to you, so it can\'t be removed.';
+
+  @override
+  String get studentVoucherHubActionFailed =>
+      'Couldn\'t update the voucher. Try again.';
+
+  @override
+  String get studentLessonTrial => 'Free preview';
+
+  @override
+  String get studentLessonLockNotEnrolled => 'Enroll to unlock';
+
+  @override
+  String get studentLessonLockPrevious =>
+      'Finish the previous lesson to unlock';
+
+  @override
+  String get studentLessonPreviewNote => 'Preview mode: progress isn\'t saved.';
+
+  @override
+  String get studentLessonPreviewEmpty => 'This lesson has no preview content.';
 }

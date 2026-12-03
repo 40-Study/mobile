@@ -179,6 +179,12 @@ import 'package:study/features/student/presentation/settings/help_center_screen.
 import 'package:study/features/student/presentation/settings/settings_screen.dart';
 import 'package:study/features/student/presentation/student_shell.dart';
 import 'package:study/features/student/repository/student_repository.dart';
+import 'package:study/features/student/bloc/evaluations/session_evaluation_detail_cubit.dart';
+import 'package:study/features/student/bloc/evaluations/session_evaluations_cubit.dart';
+import 'package:study/features/student/data/evaluations/session_evaluation_models.dart';
+import 'package:study/features/student/data/evaluations/session_evaluation_repository.dart';
+import 'package:study/features/student/presentation/evaluations/session_evaluation_detail_screen.dart';
+import 'package:study/features/student/presentation/evaluations/session_evaluations_screen.dart';
 import 'package:study/features/student/bloc/instructor/instructor_reviews_cubit.dart';
 import 'package:study/features/student/data/search/content_search_models.dart';
 import 'package:study/features/student/data/search/content_search_repository.dart';
@@ -205,6 +211,26 @@ class _LeaderboardRepository extends Mock implements LeaderboardRepository {}
 
 class _WalletRepository extends Mock implements WalletRepository {}
 
+class _SessionEvaluationRepository extends Mock
+    implements SessionEvaluationRepository {}
+
+final _evaluation = SessionEvaluationItem(
+  id: 'eval-1',
+  source: SessionEvaluationSource.live,
+  sessionTitle: 'Python · Buổi 8: Vòng lặp',
+  contextTitle: 'Python cơ bản',
+  startedAt: DateTime(2026, 12, 2, 19),
+  durationSeconds: 5400,
+  activeSeconds: 5040,
+  overallScore: 86,
+  band: SessionEvaluationBand.excellent,
+  focusScore: 88,
+  engagementScore: 74,
+  disciplineScore: 92,
+  headline: 'Theo sát bài',
+  summary: 'Em có mặt gần trọn buổi.',
+);
+
 class _PublicProfileRepository extends Mock
     implements PublicProfileRepository {}
 
@@ -217,6 +243,7 @@ class _StudentLiveRepository extends Mock implements StudentLiveRepository {}
 // Phase C: mọi repo trả lỗi chung → màn render trạng thái lỗi, không gọi mạng
 late _LeaderboardRepository _leaderboardRepo;
 late _WalletRepository _walletRepo;
+late _SessionEvaluationRepository _evalRepo;
 late _PublicProfileRepository _publicProfileRepo;
 late _DiscussionsRepository _discussionsRepo;
 late _ContestRepository _contestRepo;
@@ -226,6 +253,25 @@ void _setUpPhaseCRepositories(GetIt di) {
   registerFallbackValue(LeaderboardPeriod.values.first);
   registerFallbackValue(ContestListTab.values.first);
   _leaderboardRepo = _LeaderboardRepository();
+  _evalRepo = _SessionEvaluationRepository();
+  when(() => _evalRepo.list(page: any(named: 'page'))).thenAnswer(
+    (_) async => Result.success(
+      SessionEvaluationPage(
+        items: [_evaluation],
+        total: 1,
+        summaryTotal: 1,
+        avgOverallScore: 86,
+      ),
+    ),
+  );
+  when(() => _evalRepo.detail(any())).thenAnswer(
+    (_) async => Result.success(
+      SessionEvaluationDetail(
+        item: _evaluation,
+        metrics: const SessionEvaluationMetrics(joinedLateMinutes: 3),
+      ),
+    ),
+  );
   when(
     () => _leaderboardRepo.getBoard(
       period: any(named: 'period'),
@@ -561,6 +607,8 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const NotificationSettingsScreen(),
   const StudentAssignmentsScreen(),
   const LeaderboardScreen(),
+  const SessionEvaluationsScreen(),
+  const SessionEvaluationDetailScreen(),
   const CoinsScreen(),
   const MyVouchersScreen(),
   const PublicProfileScreen(userId: 'user-2'),
@@ -931,6 +979,13 @@ Future<void> pumpScreenFixture(
           BlocProvider(create: (_) => StudentAssignmentsCubit(student)..load()),
           BlocProvider(create: (_) => StudentGradesCubit(records)..load()),
           BlocProvider(create: (_) => LeaderboardCubit(_leaderboardRepo)),
+          BlocProvider(
+            create: (_) => SessionEvaluationsCubit(_evalRepo)..load(),
+          ),
+          BlocProvider(
+            create: (_) =>
+                SessionEvaluationDetailCubit(_evalRepo, 'eval-1')..load(),
+          ),
           BlocProvider(
             create: (_) => WalletCubit(_walletRepo, WalletMode.coins),
           ),
