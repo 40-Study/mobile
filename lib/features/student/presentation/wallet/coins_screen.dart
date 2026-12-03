@@ -8,6 +8,7 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
+import 'coins/open_coins.dart';
 import 'wallet_feedback.dart';
 
 class CoinsScreen extends StatefulWidget {
@@ -87,6 +88,35 @@ class _CoinsScreenState extends State<CoinsScreen> {
                       numbers.format(state.balance),
                     ),
                   ),
+                // Lối vào Mua xu / Tặng xu
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    OutlinedButton.icon(
+                      key: const Key('coins_buy'),
+                      onPressed: () async {
+                        await openCoinPurchase(context);
+                        if (context.mounted) {
+                          await context.read<WalletCubit>().load();
+                        }
+                      },
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(l10n.studentCoinBuyTitle),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('coins_gift'),
+                      onPressed: () async {
+                        await openCoinGift(context);
+                        if (context.mounted) {
+                          await context.read<WalletCubit>().load();
+                        }
+                      },
+                      icon: const Icon(Icons.card_giftcard_rounded),
+                      label: Text(l10n.studentCoinGiftTitle),
+                    ),
+                  ],
+                ),
                 if (state.failure != null)
                   AppListRow(
                     padding: const EdgeInsets.symmetric(

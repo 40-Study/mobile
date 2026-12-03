@@ -12,6 +12,7 @@ import 'package:study/features/student/presentation/messages/open_messages.dart'
 import 'package:study/features/student/presentation/public_profile/public_profile_widgets.dart';
 import 'package:study/features/student/presentation/public_profile/weekly_study_chart.dart';
 import 'package:study/features/student/presentation/report/report_sheet.dart';
+import 'package:study/features/student/presentation/wallet/coins/open_coins.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -110,6 +111,10 @@ class _FriendFoot extends StatelessWidget {
           userId: userId,
           displayName: name,
           onMessageTap: () => openDirectConversation(context, userId),
+          onGiftTap: () => openCoinGift(
+            context,
+            receiver: CoinGiftReceiver(id: userId, name: name),
+          ),
         ),
       ],
     );
