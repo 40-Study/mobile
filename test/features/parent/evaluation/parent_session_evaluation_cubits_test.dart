@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/core/error/failures.dart';
@@ -129,6 +131,57 @@ void main() {
       expect(cubit.state.detail!.evaluation.parentNote, 'mới');
     });
 
+    test('should queue latest note while saving and save it after', () async {
+      final first = Completer<ApiResult<ParentSessionEvaluationDetail>>();
+      when(
+        () => repo.saveNote('c1', 'e1', 'một'),
+      ).thenAnswer((_) => first.future);
+      when(() => repo.saveNote('c1', 'e1', 'ba')).thenAnswer(
+        (_) async => Result.success(
+          ParentSessionEvaluationDetail(evaluation: _eval('e1', note: 'ba')),
+        ),
+      );
+
+      final pending = cubit.saveNote('một');
+      await cubit.saveNote('hai');
+      await cubit.saveNote('ba');
+      first.complete(
+        Result.success(
+          ParentSessionEvaluationDetail(evaluation: _eval('e1', note: 'một')),
+        ),
+      );
+      await pending;
+
+      verify(() => repo.saveNote('c1', 'e1', 'một')).called(1);
+      verifyNever(() => repo.saveNote('c1', 'e1', 'hai'));
+      verify(() => repo.saveNote('c1', 'e1', 'ba')).called(1);
+      expect(cubit.state.detail!.evaluation.parentNote, 'ba');
+    });
+
+    test('should still send queued note after screen closed', () async {
+      final first = Completer<ApiResult<ParentSessionEvaluationDetail>>();
+      when(
+        () => repo.saveNote('c1', 'e1', 'một'),
+      ).thenAnswer((_) => first.future);
+      when(() => repo.saveNote('c1', 'e1', 'hai')).thenAnswer(
+        (_) async => Result.success(
+          ParentSessionEvaluationDetail(evaluation: _eval('e1', note: 'hai')),
+        ),
+      );
+
+      final pending = cubit.saveNote('một');
+      await cubit.saveNote('hai');
+      await cubit.close();
+      first.complete(
+        Result.success(
+          ParentSessionEvaluationDetail(evaluation: _eval('e1', note: 'một')),
+        ),
+      );
+      await pending;
+
+      verify(() => repo.saveNote('c1', 'e1', 'hai')).called(1);
+    });
+
     test(
       'should reject note longer than 500 chars without calling API',
       () async {
@@ -168,62 +221,76 @@ void main() {
   });
 
   group('ParentChildLiveSessionsCubit', () {
-    test('should link ended live session to its evaluation', () async {
-      final repo = _Repo();
-      when(() => repo.listLiveSessions('c1')).thenAnswer(
-        (_) async => const Result.success([
-          ParentChildLiveSession(
-            id: 'l1',
-            title: 'Buổi 1',
-            status: ParentLiveStatus.ended,
+    late _Repo repo;
+
+    ParentChildLiveSession live(String id, ParentLiveStatus st) =>
+        ParentChildLiveSession(id: id, title: 'Buổi $id', status: st);
+
+    void stubSessions(int page, List<ParentChildLiveSession> items) =>
+        when(
+          () => repo.listLiveSessions('c1', page: page, pageSize: 1),
+        ).thenAnswer(
+          (_) async => Result.success(
+            ParentLiveSessionPage(
+              items: items,
+              total: 2,
+              page: page,
+              pageSize: 1,
+            ),
           ),
-        ]),
+        );
+
+    void stubEvals(int page, ApiResult<ParentEvalPage> result) => when(
+      () => repo.listEvaluations(
+        'c1',
+        page: page,
+        pageSize: 1,
+        source: ParentEvalSource.live,
+      ),
+    ).thenAnswer((_) async => result);
+
+    ParentEvalPage evals(String evalId, String sessionId) => ParentEvalPage(
+      items: [_eval(evalId, session: sessionId)],
+      summary: const ParentEvalSummary(),
+      total: 2,
+      page: 1,
+      pageSize: 1,
+    );
+
+    setUp(() => repo = _Repo());
+
+    test('should page sessions by total and merge evaluation links', () async {
+      stubSessions(1, [live('l1', ParentLiveStatus.ended)]);
+      stubSessions(2, [live('l2', ParentLiveStatus.ended)]);
+      stubEvals(1, Result.success(evals('e1', 'l1')));
+      stubEvals(2, Result.success(evals('e2', 'l2')));
+      final cubit = ParentChildLiveSessionsCubit(
+        repo,
+        childId: 'c1',
+        pageSize: 1,
       );
-      when(
-        () => repo.listEvaluations(
-          'c1',
-          pageSize: 50,
-          source: ParentEvalSource.live,
-        ),
-      ).thenAnswer(
-        (_) async => Result.success(
-          ParentEvalPage(
-            items: [_eval('e1', session: 'l1')],
-            summary: const ParentEvalSummary(),
-            total: 1,
-            page: 1,
-            pageSize: 50,
-          ),
-        ),
-      );
-      final cubit = ParentChildLiveSessionsCubit(repo, childId: 'c1');
 
       await cubit.load();
+      expect(cubit.state.hasMore, isTrue);
+      await cubit.loadMore();
 
-      expect(cubit.state.status, ParentChildLiveStatus.success);
-      expect(cubit.state.evaluationBySession, {'l1': 'e1'});
+      expect(cubit.state.sessions.map((s) => s.id), ['l1', 'l2']);
+      expect(cubit.state.hasMore, isFalse);
+      expect(cubit.state.evaluationBySession, {'l1': 'e1', 'l2': 'e2'});
+      // Hết trang thì không gọi thêm
+      await cubit.loadMore();
+      verifyNever(() => repo.listLiveSessions('c1', page: 3, pageSize: 1));
       await cubit.close();
     });
 
     test('should still list sessions when evaluations fail', () async {
-      final repo = _Repo();
-      when(() => repo.listLiveSessions('c1')).thenAnswer(
-        (_) async => const Result.success([
-          ParentChildLiveSession(
-            id: 'l1',
-            title: 'Buổi 1',
-            status: ParentLiveStatus.scheduled,
-          ),
-        ]),
+      stubSessions(1, [live('l1', ParentLiveStatus.scheduled)]);
+      stubEvals(1, const Result.failure(NetworkFailure()));
+      final cubit = ParentChildLiveSessionsCubit(
+        repo,
+        childId: 'c1',
+        pageSize: 1,
       );
-      when(
-        () => repo.listEvaluations(
-          'c1',
-          pageSize: 50,
-          source: ParentEvalSource.live,
-        ),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-      final cubit = ParentChildLiveSessionsCubit(repo, childId: 'c1');
 
       await cubit.load();
 

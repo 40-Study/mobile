@@ -222,9 +222,10 @@ class ParentChildCheckoutCubit extends Cubit<ParentChildCheckoutState> {
     emit(state.copyWith(couponCode: code.trim(), submitFailure: () => null));
   }
 
+  // Backend không hash note vào Idempotency-Key (createOrderRequestHash)
+  // → giữ key để gửi lại sau lỗi tạm không tạo đơn trùng
   void noteChanged(String note) {
     if (note == state.note) return;
-    _inputChanged();
     emit(state.copyWith(note: note));
   }
 

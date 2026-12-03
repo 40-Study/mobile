@@ -126,29 +126,56 @@ class ParentSessionEvaluationDetailCubit extends Cubit<ParentEvalDetailState> {
     );
   }
 
-  /// Lưu khi rời ô; trùng ghi chú đang có thì bỏ qua.
+  /// Bản ghi chú chờ lưu khi request trước chưa xong (chỉ giữ bản mới nhất).
+  String? _queuedNote;
+  bool _savingNote = false;
+
+  /// Lưu khi rời ô; trùng ghi chú đang có thì bỏ qua. Đang lưu thì xếp hàng
+  /// bản mới nhất, lưu tiếp khi lần trước xong (kể cả khi màn đã đóng).
   Future<void> saveNote(String raw) async {
-    final detail = state.detail;
-    if (detail == null || state.noteStatus == ParentEvalNoteStatus.saving) {
+    if (state.detail == null) return;
+    if (_savingNote) {
+      _queuedNote = raw;
       return;
     }
-    final note = raw.trim();
-    if (note == (detail.evaluation.parentNote ?? '')) return;
+    _savingNote = true;
+    try {
+      String? next = raw;
+      while (next != null) {
+        final note = next.trim();
+        next = null;
+        await _saveOnce(note);
+        next = _queuedNote;
+        _queuedNote = null;
+      }
+    } finally {
+      _savingNote = false;
+    }
+  }
+
+  Future<void> _saveOnce(String note) async {
+    final saved = state.detail?.evaluation.parentNote ?? '';
+    if (note == saved) return;
     if (note.runes.length > kParentEvalNoteMaxLength) {
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            noteStatus: ParentEvalNoteStatus.failure,
+            noteFailure: () => const ServerFailure(code: 'ERR_NOTE_TOO_LONG'),
+          ),
+        );
+      }
+      return;
+    }
+    // Màn đã đóng (lưu lúc dispose) → vẫn gửi, chỉ bỏ emit
+    if (!isClosed) {
       emit(
         state.copyWith(
-          noteStatus: ParentEvalNoteStatus.failure,
-          noteFailure: () => const ServerFailure(code: 'ERR_NOTE_TOO_LONG'),
+          noteStatus: ParentEvalNoteStatus.saving,
+          noteFailure: () => null,
         ),
       );
-      return;
     }
-    emit(
-      state.copyWith(
-        noteStatus: ParentEvalNoteStatus.saving,
-        noteFailure: () => null,
-      ),
-    );
     final result = await _repository.saveNote(_childId, _evalId, note);
     if (isClosed) return;
     result.when(

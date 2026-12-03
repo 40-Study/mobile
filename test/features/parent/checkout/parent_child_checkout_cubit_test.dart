@@ -130,6 +130,23 @@ void main() {
       await cubit.close();
     });
 
+    test(
+      'should keep key when only note changes (not in backend hash)',
+      () async {
+        stubCreate(const Result.failure(NetworkFailure()));
+        final cubit = build(initial: [_selfPaced]);
+
+        await cubit.submit();
+        cubit.noteChanged('Thêm ghi chú');
+        await cubit.submit();
+        cubit.couponApplied('MOI');
+        await cubit.submit();
+
+        expect(sentKeys(), ['key-1', 'key-1', 'key-2']);
+        await cubit.close();
+      },
+    );
+
     test('should use new key after business error', () async {
       stubCreate(
         const Result.failure(

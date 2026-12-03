@@ -83,3 +83,23 @@ class ParentChildLiveSession extends Equatable {
     hasRecording,
   ];
 }
+
+/// Một trang `GET /parent/children/:id/live-sessions`.
+class ParentLiveSessionPage extends Equatable {
+  const ParentLiveSessionPage({
+    required this.items,
+    required this.total,
+    required this.page,
+    required this.pageSize,
+  });
+
+  final List<ParentChildLiveSession> items;
+  final int total;
+  final int page;
+  final int pageSize;
+
+  bool get hasMore => page * pageSize < total;
+
+  @override
+  List<Object?> get props => [items, total, page, pageSize];
+}

@@ -155,7 +155,7 @@ void main() {
     );
 
     test('should read live sessions from top-level data list', () async {
-      when(() => api.listLiveSessions('c1')).thenAnswer(
+      when(() => api.listLiveSessions('c1', page: 1, pageSize: 50)).thenAnswer(
         (_) async => {
           'data': [
             {
@@ -177,7 +177,9 @@ void main() {
         },
       );
 
-      final list = (await repo.listLiveSessions('c1')).valueOrNull!;
+      final page = (await repo.listLiveSessions('c1')).valueOrNull!;
+      final list = page.items;
+      expect(page.hasMore, isFalse);
 
       expect(list.single.status, ParentLiveStatus.live);
       expect(list.single.className, 'PY-12');
@@ -206,7 +208,7 @@ void main() {
 
     test('should fail when envelope shape is wrong', () async {
       when(
-        () => api.listLiveSessions('c1'),
+        () => api.listLiveSessions('c1', page: 1, pageSize: 50),
       ).thenAnswer((_) async => {'data': <String, Object>{}});
 
       expect((await repo.listLiveSessions('c1')).isFailure, isTrue);

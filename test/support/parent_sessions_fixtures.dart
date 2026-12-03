@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/widgets.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/evaluation/parent_child_live_session_model.dart';
@@ -112,30 +110,39 @@ class FixtureParentChildSessionsRepository
   ) => getEvaluation(childId, evalId);
 
   @override
-  Future<ApiResult<List<ParentChildLiveSession>>> listLiveSessions(
-    String childId,
-  ) async => Result.success([
-    ParentChildLiveSession(
-      id: 'live-2',
-      title: 'Python · Buổi 9',
-      className: 'PY-12',
-      status: ParentLiveStatus.live,
-      startedAt: DateTime(2026, 12, 3, 8, 30),
-      scheduledEndAt: DateTime(2026, 12, 3, 10),
+  Future<ApiResult<ParentLiveSessionPage>> listLiveSessions(
+    String childId, {
+    int page = 1,
+    int pageSize = 50,
+  }) async => Result.success(
+    ParentLiveSessionPage(
+      total: 3,
+      page: 1,
+      pageSize: pageSize,
+      items: [
+        ParentChildLiveSession(
+          id: 'live-2',
+          title: 'Python · Buổi 9',
+          className: 'PY-12',
+          status: ParentLiveStatus.live,
+          startedAt: DateTime(2026, 12, 3, 8, 30),
+          scheduledEndAt: DateTime(2026, 12, 3, 10),
+        ),
+        ParentChildLiveSession(
+          id: 'live-3',
+          title: 'IELTS · Speaking',
+          status: ParentLiveStatus.scheduled,
+          scheduledAt: DateTime(2026, 12, 6, 8),
+        ),
+        ParentChildLiveSession(
+          id: 'live-1',
+          title: 'Python · Buổi 7',
+          className: 'PY-12',
+          status: ParentLiveStatus.ended,
+          scheduledAt: DateTime(2026, 11, 28, 19),
+          hasRecording: true,
+        ),
+      ],
     ),
-    ParentChildLiveSession(
-      id: 'live-3',
-      title: 'IELTS · Speaking',
-      status: ParentLiveStatus.scheduled,
-      scheduledAt: DateTime(2026, 12, 6, 8),
-    ),
-    ParentChildLiveSession(
-      id: 'live-1',
-      title: 'Python · Buổi 7',
-      className: 'PY-12',
-      status: ParentLiveStatus.ended,
-      scheduledAt: DateTime(2026, 11, 28, 19),
-      hasRecording: true,
-    ),
-  ]);
+  );
 }

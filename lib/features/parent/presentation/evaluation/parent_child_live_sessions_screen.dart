@@ -190,6 +190,19 @@ class _LiveView extends StatelessWidget {
         ParentSectionHeader(l10n.parentLiveSectionEnded),
         rows(past),
       ],
+      if (state.hasMore)
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Center(
+            child: state.loadingMore
+                ? const CircularProgressIndicator()
+                : TextButton(
+                    key: const Key('parent_live_load_more'),
+                    onPressed: cubit.loadMore,
+                    child: Text(l10n.parentEvalLoadMore),
+                  ),
+          ),
+        ),
     ];
   }
 }

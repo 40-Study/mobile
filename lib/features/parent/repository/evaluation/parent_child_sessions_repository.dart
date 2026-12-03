@@ -56,17 +56,34 @@ class ParentChildSessionsRepository {
     () async => _detail(await _api.regenerate(childId, evalId)),
   );
 
-  Future<ApiResult<List<ParentChildLiveSession>>> listLiveSessions(
-    String childId,
-  ) => runParentReportRequest(() async {
-    final body = await _api.listLiveSessions(childId);
+  Future<ApiResult<ParentLiveSessionPage>> listLiveSessions(
+    String childId, {
+    int page = 1,
+    int pageSize = 50,
+  }) => runParentReportRequest(() async {
+    final body = await _api.listLiveSessions(
+      childId,
+      page: page,
+      pageSize: pageSize,
+    );
     // Envelope riêng: list nằm thẳng ở `data`
     if (body is! Map || body['data'] is! List) {
       throw const FormatException('live-sessions shape');
     }
-    return List<ParentChildLiveSession>.unmodifiable([
+    final items = List<ParentChildLiveSession>.unmodifiable([
       for (final e in body['data'] as List) ?ParentChildLiveSession.tryParse(e),
     ]);
+    int read(String key, int fallback) {
+      final v = body[key];
+      return v is num ? v.toInt() : fallback;
+    }
+
+    return ParentLiveSessionPage(
+      items: items,
+      total: read('total', items.length),
+      page: read('page', page),
+      pageSize: read('page_size', pageSize),
+    );
   });
 
   ParentSessionEvaluationDetail _detail(Object? body) {
