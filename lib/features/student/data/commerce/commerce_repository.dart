@@ -1,0 +1,173 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
+import 'package:study/core/network/dio_error_mapper.dart';
+
+import 'commerce_api_client.dart';
+import 'commerce_models.dart';
+
+/// Mục chọn lớp gửi kèm POST /orders.
+typedef ClassSelection = ({String courseId, String classId});
+
+class CommerceRepository {
+  CommerceRepository(this._api);
+
+  final CommerceApiClient _api;
+
+  // Badge giỏ hàng ở nhiều màn cùng nghe một nguồn
+  final _cartCount = StreamController<int>.broadcast();
+  int? _lastCount;
+
+  Stream<int> get cartCountChanges => _cartCount.stream;
+  int? get lastCartCount => _lastCount;
+
+  void _setCount(int count) {
+    _lastCount = count;
+    _cartCount.add(count);
+  }
+
+  Future<ApiResult<T>> _guard<T>(Future<T> Function() work) async {
+    try {
+      return Result.success(await work());
+    } on DioException catch (e) {
+      return Result.failure(
+        e.error is Failure ? e.error as Failure : DioErrorMapper.map(e),
+      );
+    } catch (_) {
+      return const Result.failure(UnknownFailure());
+    }
+  }
+
+  Future<ApiResult<Cart>> getCart() => _guard(() async {
+    final res = await _api.getCart();
+    final cart = Cart.parse(commerceMap(res.data)['data']);
+    _setCount(cart.count);
+    return cart;
+  });
+
+  /// 409 "đã có trong giỏ" coi như thành công
+  Future<ApiResult<void>> addToCart(String courseId, {String? classId}) async {
+    final result = await _guard(() async {
+      await _api.addToCart({'course_id': courseId, 'class_id': ?classId});
+    });
+    final failure = result.errorOrNull;
+    if (failure != null && !isAlreadyInCart(failure)) return result;
+    await getCart();
+    return const Result.success(null);
+  }
+
+  Future<ApiResult<void>> removeFromCart(String courseId) => _guard(() async {
+    await _api.removeFromCart({
+      'course_ids': [courseId],
+    });
+    if (_lastCount case final n? when n > 0) _setCount(n - 1);
+  });
+
+  Future<ApiResult<void>> clearCart() => _guard(() async {
+    await _api.clearCart();
+    _setCount(0);
+  });
+
+  /// Trả lại tên lớp server xác nhận (null khi bỏ chọn / khoá tự học)
+  Future<ApiResult<String?>> setCartClass(String courseId, String? classId) =>
+      _guard(() async {
+        final res = await _api.setCartClass(courseId, {'class_id': classId});
+        final item = CartItem.tryParse(commerceMap(res.data)['data']);
+        if (item == null) throw const FormatException();
+        return item.className;
+      });
+
+  Future<ApiResult<List<OpenClass>>> openClasses(
+    String courseId,
+  ) => _guard(() async {
+    final raw = commerceMap((await _api.openClasses(courseId)).data)['data'];
+    if (raw != null && raw is! List) throw const FormatException();
+    return List<OpenClass>.unmodifiable(
+      (raw as List? ?? const []).map(OpenClass.tryParse).whereType<OpenClass>(),
+    );
+  });
+
+  Future<ApiResult<VoucherPage<Voucher>>> publicVouchers({int offset = 0}) =>
+      _guard(() async {
+        final j = commerceMap(
+          (await _api.publicVouchers(limit: 50, offset: offset)).data,
+        );
+        return _page(j, Voucher.tryParse);
+      });
+
+  Future<ApiResult<VoucherPage<SavedVoucher>>> myVouchers({int offset = 0}) =>
+      _guard(() async {
+        final j = commerceMap(
+          (await _api.myVouchers(limit: 50, offset: offset)).data,
+        );
+        return _page(j, SavedVoucher.tryParse);
+      });
+
+  Future<ApiResult<Voucher>> voucherByCode(String code) =>
+      _guard(() async => Voucher.parse((await _api.voucherByCode(code)).data));
+
+  Future<ApiResult<void>> saveVoucher(String voucherId) => _guard(() async {
+    await _api.saveVoucher(voucherId, {'source': 'manual'});
+  });
+
+  Future<ApiResult<void>> unsaveVoucher(String voucherId) => _guard(() async {
+    await _api.unsaveVoucher(voucherId);
+  });
+
+  /// [idempotencyKey] giữ nguyên khi bấm lại cùng một đơn để không tạo trùng
+  Future<ApiResult<CreatedOrder>> createOrder({
+    required OrderSource source,
+    required List<String> courseIds,
+    required List<ClassSelection> classSelections,
+    required String idempotencyKey,
+    String? couponCode,
+    String? note,
+  }) => _guard(() async {
+    final res = await _api.createOrder({
+      'source': source.apiValue,
+      'course_ids': courseIds,
+      if (classSelections.isNotEmpty)
+        'class_selections': [
+          for (final s in classSelections)
+            {'course_id': s.courseId, 'class_id': s.classId},
+        ],
+      if (couponCode != null && couponCode.isNotEmpty)
+        'coupon_code': couponCode,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+      'idempotency_key': idempotencyKey,
+    });
+    final order = CreatedOrder.parse(res.data);
+    // Đơn từ giỏ: server không xoá giỏ tới khi thanh toán, nên đọc lại số lượng
+    if (source == OrderSource.cart) unawaited(getCart());
+    return order;
+  });
+
+  VoucherPage<T> _page<T>(Map<String, dynamic> j, T? Function(Object?) parse) {
+    final raw = j['vouchers'];
+    final total = j['total_count'];
+    if ((raw != null && raw is! List) || total is! int || total < 0) {
+      throw const FormatException();
+    }
+    return VoucherPage(
+      (raw as List? ?? const []).map(parse).whereType<T>().toList(),
+      total,
+    );
+  }
+
+  void dispose() => _cartCount.close();
+}
+
+/// 409 không mã + câu "course already in cart" (`cart_service.go`)
+bool isAlreadyInCart(Failure f) =>
+    f is ServerFailure &&
+    f.statusCode == 409 &&
+    f.code == null &&
+    (f.message ?? '').toLowerCase().contains('already in cart');
+
+/// 409 không mã + câu "already enrolled" (`cart_service.go`)
+bool isAlreadyEnrolled(Failure f) =>
+    f is ServerFailure &&
+    f.statusCode == 409 &&
+    (f.message ?? '').toLowerCase().contains('enrolled');

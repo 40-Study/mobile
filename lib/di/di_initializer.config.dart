@@ -44,6 +44,7 @@ import 'package:study/di/modules/portfolio_module.dart' as _i763;
 import 'package:study/di/modules/public_profile_module.dart' as _i201;
 import 'package:study/di/modules/realtime_module.dart' as _i530;
 import 'package:study/di/modules/reports_module.dart' as _i471;
+import 'package:study/di/modules/student_commerce_module.dart' as _i167;
 import 'package:study/di/modules/student_records_module.dart' as _i551;
 import 'package:study/di/modules/teacher_profile_module.dart' as _i802;
 import 'package:study/di/modules/wallet_module.dart' as _i904;
@@ -158,6 +159,10 @@ import 'package:study/features/student/bloc/schedule/schedule_bloc.dart'
 import 'package:study/features/student/bloc/search/search_bloc.dart' as _i336;
 import 'package:study/features/student/bloc/wallet/wallet_cubit.dart' as _i735;
 import 'package:study/features/student/data/ai/ai_repository.dart' as _i1034;
+import 'package:study/features/student/data/commerce/commerce_api_client.dart'
+    as _i490;
+import 'package:study/features/student/data/commerce/commerce_repository.dart'
+    as _i936;
 import 'package:study/features/student/data/contests/contest_api_client.dart'
     as _i361;
 import 'package:study/features/student/data/contests/contest_draft_storage.dart'
@@ -254,6 +259,7 @@ extension GetItInjectableX on _i174.GetIt {
     final portfolioModule = _$PortfolioModule();
     final publicProfileModule = _$PublicProfileModule();
     final reportsModule = _$ReportsModule();
+    final studentCommerceModule = _$StudentCommerceModule();
     final walletModule = _$WalletModule();
     final contentSearchModule = _$ContentSearchModule();
     final contestsModule = _$ContestsModule();
@@ -365,6 +371,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i39.ReportsRepository>(
       () => reportsModule.provideReportsRepository(gh<_i361.Dio>()),
     );
+    gh.lazySingleton<_i490.CommerceApiClient>(
+      () => studentCommerceModule.commerceApiClient(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i125.WalletApi>(
       () => walletModule.walletApi(gh<_i361.Dio>()),
     );
@@ -419,6 +428,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1065.CourseRepository>(
       () => _i38.CourseRepositoryImpl(gh<_i511.CourseApiClient>()),
+    );
+    gh.lazySingleton<_i936.CommerceRepository>(
+      () => studentCommerceModule.commerceRepository(
+        gh<_i490.CommerceApiClient>(),
+      ),
     );
     gh.lazySingleton<_i229.GroupsRepository>(
       () => groupsModule.provideGroupsRepository(gh<_i162.GroupsApiClient>()),
@@ -735,6 +749,8 @@ class _$PortfolioModule extends _i763.PortfolioModule {}
 class _$PublicProfileModule extends _i201.PublicProfileModule {}
 
 class _$ReportsModule extends _i471.ReportsModule {}
+
+class _$StudentCommerceModule extends _i167.StudentCommerceModule {}
 
 class _$WalletModule extends _i904.WalletModule {}
 
