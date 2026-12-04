@@ -54,6 +54,13 @@ String commerceFailureText(
   };
 }
 
+/// Lỗi GET /vouchers/code/:code → câu l10n. Mã không có → 404 ERR_NOT_FOUND
+/// (voucher_error_responses.go voucherLookupFailed).
+String voucherLookupFailureText(AppLocalizations l10n, Failure failure) =>
+    failure.code == 'ERR_NOT_FOUND'
+    ? l10n.studentCheckoutVoucherNotFound
+    : commerceFailureText(l10n, failure);
+
 /// Ảnh bìa vuông nhỏ đầu dòng khoá học.
 class CommerceCourseThumb extends StatelessWidget {
   const CommerceCourseThumb({super.key, this.url, this.size = 48});

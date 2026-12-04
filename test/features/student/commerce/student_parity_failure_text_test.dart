@@ -99,6 +99,69 @@ void main() {
         vi.studentCoinGiftFailed,
       );
     });
+
+    test('should read code, not status or message', () {
+      // 404 không mã (route sai) không phải "không tìm thấy người nhận"
+      expect(
+        coinGiftFailureText(
+          vi,
+          const ServerFailure(
+            statusCode: 404,
+            message: 'Không tìm thấy người nhận',
+          ),
+        ),
+        vi.studentCoinGiftFailed,
+      );
+      expect(
+        coinGiftFailureText(
+          vi,
+          const ServerFailure(
+            code: 'ERR_GIFT_SELF',
+            statusCode: 400,
+            message: 'insufficient balance',
+          ),
+        ),
+        vi.studentCoinGiftSelf,
+      );
+    });
+  });
+
+  group('voucherLookupFailureText', () {
+    test('should map 404 ERR_NOT_FOUND to voucher not found', () {
+      expect(
+        voucherLookupFailureText(
+          vi,
+          const ServerFailure(code: 'ERR_NOT_FOUND', statusCode: 404),
+        ),
+        vi.studentCheckoutVoucherNotFound,
+      );
+    });
+
+    test('should map first-order-only code', () {
+      expect(
+        voucherLookupFailureText(
+          vi,
+          const ServerFailure(
+            code: 'VOUCHER_FIRST_ORDER_ONLY',
+            statusCode: 409,
+          ),
+        ),
+        vi.studentCheckoutVoucherFirstOrder,
+      );
+    });
+
+    test('should not treat 404 without code as voucher not found', () {
+      expect(
+        voucherLookupFailureText(
+          vi,
+          const ServerFailure(
+            statusCode: 404,
+            message: 'Không tìm thấy voucher.',
+          ),
+        ),
+        vi.errorUnknown,
+      );
+    });
   });
 
   group('quizAttemptsLeft', () {
