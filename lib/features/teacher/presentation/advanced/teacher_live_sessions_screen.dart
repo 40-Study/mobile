@@ -66,7 +66,8 @@ String? _liveLength(Map<String, dynamic> item) {
 }
 
 /// Join phòng (POST join) rồi mở phòng live; lỗi thì ném ra cho caller.
-Future<void> teacherJoinLive(
+/// Trả true khi GV đã bấm Kết thúc trong phòng.
+Future<bool> teacherJoinLive(
   BuildContext context,
   TeacherApi api,
   String sessionId,
@@ -82,11 +83,12 @@ Future<void> teacherJoinLive(
   if (joined['token'] is! String || joined['server_url'] is! String) {
     throw FormatException(l10n.teacherLiveJoinMissing);
   }
-  if (!context.mounted) return;
-  await teacherPush<void>(
+  if (!context.mounted) return false;
+  final ended = await teacherPush<bool>(
     context,
     TeacherLiveRoomScreen(api: api, sessionId: sessionId, joinData: joined),
   );
+  return ended == true;
 }
 
 /// Sheet xác nhận "Bắt đầu" → POST start → vào phòng. Trả true nếu đã start.

@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/bloc/absence/child_absence_form_state.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
@@ -79,8 +80,10 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
     }
     _initialApplied = true;
     final now = _clock();
+    // Chỉ xin phép được trước giờ bắt đầu (backend 422)
     final sessions = [
-      for (final s in options) s.copyWith(isPast: s.hasStarted(now)),
+      for (final s in options)
+        if (!s.hasStarted(now)) s,
     ];
     emit(
       state.copyWith(
@@ -142,10 +145,18 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
   }
 
   void selectSession(String? sessionId) {
+    final now = _clock();
+    // Chỉ buổi trong danh sách, chưa huỷ, chưa tới giờ (có thể vừa tới giờ
+    // khi sheet còn mở); null = bỏ chọn
+    final selectable =
+        sessionId == null ||
+        state.sessions.any(
+          (s) => s.id == sessionId && !s.isCancelled && !s.hasStarted(now),
+        );
     if (isClosed ||
         state.isSubmitting ||
-        state.requestedSessionIds.contains(sessionId) ||
-        state.sessions.any((s) => s.id == sessionId && s.isCancelled)) {
+        !selectable ||
+        state.requestedSessionIds.contains(sessionId)) {
       return;
     }
     emit(
@@ -188,12 +199,19 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
           created: () => created,
         ),
       ),
-      failure: (failure) => emit(
-        state.copyWith(
-          submitStatus: ChildAbsenceSubmitStatus.failure,
-          submitFailure: () => failure,
-        ),
-      ),
+      failure: (failure) {
+        emit(
+          state.copyWith(
+            submitStatus: ChildAbsenceSubmitStatus.failure,
+            submitFailure: () => failure,
+          ),
+        );
+        // Buổi vừa bắt đầu: tải lại để bỏ khỏi danh sách, giữ câu báo lỗi
+        if (failure is ServerFailure &&
+            failure.code == kErrSessionAlreadyStarted) {
+          loadSessions();
+        }
+      },
     );
   }
 }

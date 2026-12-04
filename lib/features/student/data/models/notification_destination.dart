@@ -303,6 +303,64 @@ final class NotificationTeacherWalletDestination
   int get hashCode => 5;
 }
 
+/// Giáo viên: danh sách đơn xin nghỉ của mình (teacher_leave_approved /
+/// teacher_leave_rejected).
+final class NotificationTeacherLeaveDestination
+    extends NotificationDestination {
+  const NotificationTeacherLeaveDestination();
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherLeaveDestination;
+
+  @override
+  int get hashCode => 6;
+}
+
+/// Học viên: sheet chuỗi ngày học (streak).
+final class NotificationStreakDestination extends NotificationDestination {
+  const NotificationStreakDestination();
+
+  @override
+  bool operator ==(Object other) => other is NotificationStreakDestination;
+
+  @override
+  int get hashCode => 7;
+}
+
+/// Học viên: danh sách bài tập lớp (assignment_*); mobile chưa có màn chi
+/// tiết tải theo id nên mở danh sách, chạm bài để xem chi tiết.
+final class NotificationStudentAssignmentsDestination
+    extends NotificationDestination {
+  const NotificationStudentAssignmentsDestination();
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationStudentAssignmentsDestination;
+
+  @override
+  int get hashCode => 8;
+}
+
+/// Phụ huynh: chi tiết bài tập [assignmentId] của con [childId]
+/// (child_assignment_overdue, ref assignment = id bài).
+final class NotificationParentHomeworkDestination
+    extends NotificationDestination {
+  const NotificationParentHomeworkDestination(this.childId, this.assignmentId);
+
+  final String childId;
+  final String assignmentId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentHomeworkDestination &&
+      other.childId == childId &&
+      other.assignmentId == assignmentId;
+
+  @override
+  int get hashCode => Object.hash('parent_homework', childId, assignmentId);
+}
+
 final _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
@@ -362,6 +420,16 @@ NotificationDestination? resolveNotificationDestination(
       return const NotificationFriendsDestination();
     case NotificationType.groupAdded:
       return const NotificationGroupsDestination();
+    // Nhắc giữ chuỗi (ref learning_streak) → sheet chuỗi ngày học
+    case NotificationType.streak:
+      return const NotificationStreakDestination();
+    // Nhắc nộp / đổi hạn / kết quả gia hạn → danh sách bài tập lớp
+    case NotificationType.assignmentReminder ||
+        NotificationType.assignmentDeadlineChanged ||
+        NotificationType.assignmentExtensionDecided:
+      return const NotificationStudentAssignmentsDestination();
+    // Kết quả đơn xin phép gửi cả học sinh: mobile chưa có màn đơn của
+    // học sinh → chỉ đọc nội dung
     default:
       break;
   }
@@ -400,13 +468,23 @@ NotificationDestination? _parentDestination(NotificationModel n) {
             _isUuid(n.referenceId):
       return NotificationParentEvaluationDestination(childId, n.referenceId!);
     case NotificationType.childAchievement ||
-        NotificationType.childSessionEvaluated:
+        NotificationType.childSessionEvaluated ||
+        NotificationType.childInactive:
       return childId == null
           ? null
           : NotificationParentProgressDestination(childId);
     case NotificationType.absenceRequestApproved ||
-        NotificationType.absenceRequestRejected:
+        NotificationType.absenceRequestRejected ||
+        NotificationType.childAbsenceRequested:
       return NotificationParentAbsenceDestination(childId);
+    // Con quá hạn bài: ref assignment = id bài, data.child_id
+    case NotificationType.childAssignmentOverdue:
+      final refId = n.referenceId;
+      return n.referenceType == 'assignment' &&
+              childId != null &&
+              _isUuid(refId)
+          ? NotificationParentHomeworkDestination(childId, refId!)
+          : null;
     // Nhắc giờ học / buổi đã huỷ: ref child_schedule = id con
     case NotificationType.lessonReminder:
       final refId = n.referenceId;
@@ -454,7 +532,7 @@ bool _isLiveRef(NotificationModel n) =>
 
 // Giáo viên: đơn xin vắng mới (ref absence_request), kết quả duyệt khoá
 // (course_update + ref course_review = id khoá), phòng live đã mở / nhắc lịch,
-// phí nền tảng
+// phí nền tảng, đơn xin nghỉ / dạy thay
 NotificationDestination? _teacherDestination(NotificationModel n) {
   if (_isLiveRef(n)) return NotificationTeacherLiveDestination(n.referenceId!);
   if (n.type == NotificationType.lessonReminder &&
@@ -468,6 +546,22 @@ NotificationDestination? _teacherDestination(NotificationModel n) {
   if (n.referenceType == 'platform_subscription' ||
       n.referenceType == 'platform_fee_invoice') {
     return const NotificationTeacherWalletDestination();
+  }
+  // Đơn xin nghỉ: kết quả → danh sách đơn; dạy thay → buổi (data.session_id),
+  // không khớp buổi gần hôm nay thì _TeacherReminderPage mở lịch dạy
+  if (n.referenceType == 'teacher_leave_request') {
+    switch (n.type) {
+      case NotificationType.teacherLeaveApproved ||
+          NotificationType.teacherLeaveRejected:
+        return const NotificationTeacherLeaveDestination();
+      case NotificationType.substituteAssigned:
+        final sessionId = n.data?.sessionId;
+        return _isUuid(sessionId)
+            ? NotificationTeacherSessionDestination(sessionId!)
+            : const NotificationTeacherScheduleDestination();
+      default:
+        break;
+    }
   }
   if (n.type == NotificationType.absenceRequestCreated ||
       (n.type == NotificationType.unknown &&

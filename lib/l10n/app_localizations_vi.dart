@@ -6251,6 +6251,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Buổi này đã được giáo viên cho phép vắng.';
 
   @override
+  String get parentP2ErrorSessionStarted =>
+      'Buổi học đã bắt đầu, chỉ xin phép được trước giờ học.';
+
+  @override
+  String get parentP2ErrorNotRequester =>
+      'Đơn này do con tự gửi nên chỉ con huỷ được, giảng viên lớp sẽ duyệt.';
+
+  @override
+  String get parentP2ErrorConfirmRequired =>
+      'Con đã vắng nhiều buổi, cần xác nhận trước khi gửi đơn. Vui lòng thử lại.';
+
+  @override
+  String get parentAbsenceFiledByChild => 'Con tự gửi';
+
+  @override
   String get parentP2ErrorNotPending => 'Đơn này đã được xử lý, không thể huỷ.';
 
   @override
@@ -7322,18 +7337,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherReminderEventClass => 'Buổi học';
 
   @override
-  String get teacherReminderEventLivestream => 'Lớp trực tuyến';
+  String get teacherReminderEventLivestream => 'Livestream';
 
   @override
   String get teacherReminderEventAssignment => 'Bài tập';
 
   @override
-  String get teacherReminderEventQuiz => 'Kiểm tra';
-
-  @override
-  String teacherReminderBefore(String minutes) {
-    return 'Trước $minutes phút';
-  }
+  String get teacherReminderEventQuiz => 'Bài kiểm tra';
 
   @override
   String teacherRoleSwitcherRetry(String message) {
@@ -13481,6 +13491,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String teacherLeaveReviewedAt(String time) {
+    return 'Duyệt lúc $time';
+  }
+
+  @override
   String get teacherReminderPickBefore => 'Nhắc trước';
 
   @override
@@ -16238,10 +16253,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get teacherGradeLeftClass => 'Đã rời lớp';
 
   @override
-  String get teacherRemindersSystemNote =>
-      'Hiện hệ thống nhắc cố định trước 15 phút qua thông báo trong ứng dụng, chưa tùy chỉnh được.';
-
-  @override
   String get teacherCoursesEditOnWeb => 'Soạn và chỉnh sửa khóa học trên web.';
 
   @override
@@ -16336,4 +16347,57 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get accountDeleteUseOtp =>
       'Tài khoản chưa có mật khẩu: hãy xác nhận bằng mã gửi qua email.';
+
+  @override
+  String get teacherReminderGroupBeforeStart => 'Nhắc trước giờ bắt đầu';
+
+  @override
+  String get teacherReminderGroupNotSent => 'Chưa gửi nhắc';
+
+  @override
+  String get teacherReminderNotSentHint =>
+      'Lưu cài đặt, hệ thống chưa gửi nhắc loại này';
+
+  @override
+  String get teacherReminderOff => 'Đang tắt';
+
+  @override
+  String teacherReminderBeforeList(String offsets) {
+    return 'Trước $offsets';
+  }
+
+  @override
+  String teacherReminderOffsetMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String teacherReminderOffsetHours(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String teacherReminderOffsetDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String get teacherReminderSheetClass => 'Nhắc buổi học';
+
+  @override
+  String get teacherReminderSheetLivestream => 'Nhắc livestream';
+
+  @override
+  String get teacherReminderSheetHint => 'Chọn một hoặc nhiều mốc';
+
+  @override
+  String get teacherReminderSave => 'Lưu';
+
+  @override
+  String get teacherReminderSaveFailed =>
+      'Không lưu được, đã trả về cài đặt cũ';
+
+  @override
+  String get teacherReminderFooter =>
+      'Nhắc hiện trong hộp thông báo của app. Đổi mốc có hiệu lực sau khoảng 1 phút.';
 }

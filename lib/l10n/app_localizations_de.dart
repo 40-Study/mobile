@@ -6527,6 +6527,21 @@ class AppLocalizationsDe extends AppLocalizations {
       'The teacher already approved an absence for this session.';
 
   @override
+  String get parentP2ErrorSessionStarted =>
+      'This session has already started. Requests must be sent before it begins.';
+
+  @override
+  String get parentP2ErrorNotRequester =>
+      'Your child sent this request, so only they can cancel it. The class teacher will review it.';
+
+  @override
+  String get parentP2ErrorConfirmRequired =>
+      'Your child has missed several sessions. Please confirm before sending, then try again.';
+
+  @override
+  String get parentAbsenceFiledByChild => 'Sent by your child';
+
+  @override
   String get parentP2ErrorNotPending =>
       'This request was already processed and can\'t be cancelled.';
 
@@ -7647,18 +7662,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get teacherReminderEventClass => 'Class session';
 
   @override
-  String get teacherReminderEventLivestream => 'Online class';
+  String get teacherReminderEventLivestream => 'Livestream';
 
   @override
   String get teacherReminderEventAssignment => 'Assignment';
 
   @override
   String get teacherReminderEventQuiz => 'Quiz';
-
-  @override
-  String teacherReminderBefore(String minutes) {
-    return '$minutes minutes before';
-  }
 
   @override
   String teacherRoleSwitcherRetry(String message) {
@@ -13993,6 +14003,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String teacherLeaveReviewedAt(String time) {
+    return 'Reviewed at $time';
+  }
+
+  @override
   String get teacherReminderPickBefore => 'Remind before';
 
   @override
@@ -16773,10 +16788,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get teacherGradeLeftClass => 'Left class';
 
   @override
-  String get teacherRemindersSystemNote =>
-      'The system currently reminds you 15 minutes before via in-app notifications. This can\'t be changed yet.';
-
-  @override
   String get teacherCoursesEditOnWeb => 'Create and edit courses on the web.';
 
   @override
@@ -16873,4 +16884,57 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get accountDeleteUseOtp =>
       'This account has no password: confirm with the code sent to your email.';
+
+  @override
+  String get teacherReminderGroupBeforeStart => 'Remind before start time';
+
+  @override
+  String get teacherReminderGroupNotSent => 'Not sent yet';
+
+  @override
+  String get teacherReminderNotSentHint =>
+      'Settings are saved, but the system doesn\'t send this reminder yet';
+
+  @override
+  String get teacherReminderOff => 'Off';
+
+  @override
+  String teacherReminderBeforeList(String offsets) {
+    return '$offsets before';
+  }
+
+  @override
+  String teacherReminderOffsetMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String teacherReminderOffsetHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String teacherReminderOffsetDays(int count) {
+    return '$count day';
+  }
+
+  @override
+  String get teacherReminderSheetClass => 'Class session reminders';
+
+  @override
+  String get teacherReminderSheetLivestream => 'Livestream reminders';
+
+  @override
+  String get teacherReminderSheetHint => 'Choose one or more times';
+
+  @override
+  String get teacherReminderSave => 'Save';
+
+  @override
+  String get teacherReminderSaveFailed =>
+      'Couldn\'t save, previous settings restored';
+
+  @override
+  String get teacherReminderFooter =>
+      'Reminders appear in the app\'s notification inbox. New times take effect in about 1 minute.';
 }

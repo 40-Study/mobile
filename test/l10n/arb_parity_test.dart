@@ -161,6 +161,7 @@ const _sameInBothLocales = <String>{
   // Từ mượn / thuật ngữ kỹ thuật giữ nguyên trên UI tiếng Việt
   'studentScheduleTypeVideo',
   'teacherContentLivestream',
+  'teacherReminderEventLivestream',
   'teacherContentVideo',
   'teacherLiveTabVideo',
   'teacherStatsTabVideo',

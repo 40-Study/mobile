@@ -200,15 +200,19 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
     }
   }
 
+  /// Mở buổi live; quay về thì tải lại vì End live làm BE chuyển buổi sang
+  /// completed + cắt end_time.
+  Future<void> _openLive(String liveId) async {
+    await teacherPush<Object?>(
+      context,
+      TeacherLiveSessionScreen(api: widget.api, sessionId: liveId),
+    );
+    if (mounted) _reload();
+  }
+
   Future<void> _live(TeacherClassData detail, Map<String, dynamic> s) async {
     final liveId = s['livestream_session_id']?.toString();
-    if (liveId != null) {
-      await teacherPush<Object?>(
-        context,
-        TeacherLiveSessionScreen(api: widget.api, sessionId: liveId),
-      );
-      return;
-    }
+    if (liveId != null) return _openLive(liveId);
     final l10n = AppLocalizations.of(context)!;
     final action = await showModalBottomSheet<String>(
       context: context,
@@ -244,6 +248,8 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
             )
           : TeacherLiveSessionsScreen(api: widget.api, classId: detail.id),
     );
+    // Có thể đã start/end live trong đó → buổi đổi trạng thái/giờ
+    if (mounted) _reload();
   }
 
   void _attendance(TeacherClassData detail, Map<String, dynamic> s) {
@@ -602,10 +608,7 @@ class _TeacherSessionScreenState extends State<TeacherSessionScreen> {
                 minTileHeight: 56,
                 title: Text(l10n.teacherSchedLiveOfClass),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => teacherPush<Object?>(
-                  context,
-                  TeacherLiveSessionScreen(api: widget.api, sessionId: liveId),
-                ),
+                onTap: () => _openLive(liveId),
               ),
             ],
           ),

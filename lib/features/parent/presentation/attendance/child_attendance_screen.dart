@@ -112,17 +112,6 @@ class _AttendanceViewState extends State<_AttendanceView> {
     ),
   );
 
-  // Xin phép bổ sung: điền sẵn buổi theo lớp + ngày của ô vắng
-  Future<void> _openFormFor(ChildAttendanceRecord record) => _guard(
-    () => openChildAbsenceForm(
-      context,
-      childId: widget.childId,
-      repository: widget.absenceRepository,
-      initialClassId: record.classId,
-      initialDate: record.date,
-    ),
-  );
-
   Future<void> _openRequests() => _guard(
     () => Navigator.of(context).push<void>(
       parentScopedRoute<void>(
@@ -209,9 +198,6 @@ class _AttendanceViewState extends State<_AttendanceView> {
             selectedId: _selectedId,
             onSelect: (id) =>
                 setState(() => _selectedId = _selectedId == id ? null : id),
-            onRequestLate: widget.absenceRepository == null
-                ? null
-                : _openFormFor,
           ),
       ],
       if (failure != null && state.failedOnLoadMore)
@@ -441,14 +427,12 @@ class _ClassStrip extends StatelessWidget {
     required this.records,
     required this.selectedId,
     required this.onSelect,
-    required this.onRequestLate,
   });
 
   final String name;
   final List<ChildAttendanceRecord> records;
   final String? selectedId;
   final ValueChanged<String> onSelect;
-  final ValueChanged<ChildAttendanceRecord>? onRequestLate;
 
   static const int _columns = 6;
   static const double _gap = 6;
@@ -521,15 +505,8 @@ class _ClassStrip extends StatelessWidget {
               },
             ),
             if (selected != null)
-              _CellDetail(
-                record: selected,
-                onRequestLate:
-                    selected.status == ChildAttendanceStatus.absent &&
-                        onRequestLate != null
-                    ? () => onRequestLate!(selected)
-                    : null,
-                l10n: l10n,
-              ),
+              // Ô vắng là buổi đã qua: backend không nhận xin phép (422)
+              _CellDetail(record: selected, l10n: l10n),
           ],
         ),
       ),
@@ -606,17 +583,12 @@ class _Cell extends StatelessWidget {
   }
 }
 
-/// Chi tiết ô đang chọn (pop4): "Vắng · 25/11" đậm, dòng phụ riêng, link
-/// xin phép bổ sung; viền trái 2dp theo tông.
+/// Chi tiết ô đang chọn (pop4): "Vắng · 25/11" đậm, dòng phụ riêng; viền
+/// trái 2dp theo tông.
 class _CellDetail extends StatelessWidget {
-  const _CellDetail({
-    required this.record,
-    required this.onRequestLate,
-    required this.l10n,
-  });
+  const _CellDetail({required this.record, required this.l10n});
 
   final ChildAttendanceRecord record;
-  final VoidCallback? onRequestLate;
   final AppLocalizations l10n;
 
   @override
@@ -664,24 +636,6 @@ class _CellDetail extends StatelessWidget {
             ),
           ),
           for (final line in subs) Text(line, style: muted),
-          if (onRequestLate != null)
-            TextButton.icon(
-              key: const Key('attendance_request_late'),
-              onPressed: onRequestLate,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                alignment: AlignmentDirectional.centerStart,
-                textStyle: tt.labelLarge?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.chevron_right_rounded, size: 16),
-              label: Text(l10n.parentAttendanceRequestLate),
-            ),
         ],
       ),
     );

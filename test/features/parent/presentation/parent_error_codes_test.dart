@@ -27,6 +27,36 @@ void main() {
     );
   });
 
+  test('absence codes from backend PR #245 should map to l10n', () {
+    String text(String code, int status, ChildRecordsAction action) =>
+        childRecordsFailureText(
+          l10n,
+          server(code, status: status, message: 'raw'),
+          action: action,
+        );
+    expect(
+      text('ERR_SESSION_ALREADY_STARTED', 422, ChildRecordsAction.submit),
+      l10n.parentP2ErrorSessionStarted,
+    );
+    expect(
+      text('ERR_ABSENCE_NOT_REQUESTER', 403, ChildRecordsAction.cancel),
+      l10n.parentP2ErrorNotRequester,
+    );
+    expect(
+      text('ERR_ABSENCE_CONFIRM_REQUIRED', 409, ChildRecordsAction.submit),
+      l10n.parentP2ErrorConfirmRequired,
+    );
+    // Câu riêng, không rơi về câu chung
+    for (final key in [
+      l10n.parentP2ErrorSessionStarted,
+      l10n.parentP2ErrorNotRequester,
+      l10n.parentP2ErrorConfirmRequired,
+    ]) {
+      expect(key, isNot(l10n.parentP2ErrorSubmit));
+      expect(key, isNot(l10n.parentP2ErrorCancel));
+    }
+  });
+
   test('ERR_IDEMPOTENCY_MISMATCH should have its own checkout message', () {
     expect(
       parentCheckoutFailureText(l10n, server('ERR_IDEMPOTENCY_MISMATCH')),

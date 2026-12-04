@@ -9,17 +9,21 @@ import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_session_evaluation_detail_screen.dart';
+import 'package:study/features/parent/presentation/learning/homework/parent_homework_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
 import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
 import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
 import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
+import 'package:study/features/student/bloc/assignments/student_assignments_cubit.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/data/models/notification_destination.dart';
 import 'package:study/features/student/data/models/notification_model.dart';
+import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
+import 'package:study/features/student/presentation/assignments/student_assignments_screen.dart';
 import 'package:study/features/student/presentation/evaluations/open_session_evaluations.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
 import 'package:study/features/student/presentation/friends/open_friends.dart';
@@ -28,12 +32,15 @@ import 'package:study/features/student/presentation/learning/course_detail/cours
 import 'package:study/features/student/presentation/live/open_live.dart';
 import 'package:study/features/student/presentation/messages/open_messages.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
+import 'package:study/features/student/presentation/streak/streak_sheet.dart';
+import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
 import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_leave_requests_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
@@ -84,6 +91,8 @@ Future<void> openNotificationDestination(
       );
     case NotificationGroupsDestination():
       return openGroups(context);
+    case NotificationStreakDestination():
+      return openStreakSheet(context);
     default:
       break;
   }
@@ -137,11 +146,32 @@ Future<void> openNotificationDestination(
       _parentSchedulePage(context, childId),
     NotificationParentOrderDestination(:final childId, :final orderId) =>
       _parentOrderPage(context, childId, orderId),
+    NotificationParentHomeworkDestination(
+      :final childId,
+      :final assignmentId,
+    ) =>
+      _parentHomeworkPage(context, childId, assignmentId),
+    NotificationTeacherLeaveDestination() => TeacherLeaveRequestsScreen(
+      api: TeacherApi(),
+    ),
+    NotificationStudentAssignmentsDestination() => BlocProvider(
+      create: (_) =>
+          StudentAssignmentsCubit(diContainer<StudentRepository>())..load(),
+      child: StudentAssignmentsScreen(
+        onOpenAssignment: (ctx, a) => Navigator.push(
+          ctx,
+          MaterialPageRoute<void>(
+            builder: (_) => StudentAssignmentDetailScreen(assignment: a),
+          ),
+        ),
+      ),
+    ),
     NotificationStudentLiveDestination() ||
     NotificationConversationDestination() ||
     NotificationStudentEvaluationDestination() ||
     NotificationFriendsDestination() ||
-    NotificationGroupsDestination() => const SizedBox.shrink(),
+    NotificationGroupsDestination() ||
+    NotificationStreakDestination() => const SizedBox.shrink(),
   };
   // Mang scope con đang xem theo route (nếu mở từ shell phụ huynh)
   return Navigator.of(
@@ -189,6 +219,15 @@ Widget _parentEvaluationPage(
     childId: childId,
     evaluationId: evaluationId,
   );
+}
+
+Widget _parentHomeworkPage(
+  BuildContext context,
+  String childId,
+  String assignmentId,
+) {
+  _selectChild(context, childId);
+  return ParentHomeworkDetailScreen(homeworkId: assignmentId, childId: childId);
 }
 
 // Lịch con của thông báo: chọn con trước để màn lịch tải đúng con

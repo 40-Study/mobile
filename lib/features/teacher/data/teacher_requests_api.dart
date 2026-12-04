@@ -26,7 +26,7 @@ class TeacherAbsenceRequest {
 }
 
 /// Đơn xin nghỉ của chính giáo viên — /me/leave-requests: tạo, xem, rút đơn
-/// pending; trạng thái approved/rejected do bên quản lý đặt (chưa có API duyệt).
+/// pending; approved/rejected do chủ lớp/tổ chức duyệt (kèm review_note, reviewed_at).
 class TeacherLeaveRequest {
   TeacherLeaveRequest(this.json);
   final Map<String, dynamic> json;
@@ -40,6 +40,8 @@ class TeacherLeaveRequest {
   String get status => '${json['status'] ?? 'pending'}';
   String? get substituteName => json['substitute_teacher_name']?.toString();
   String? get reviewNote => json['review_note']?.toString();
+  DateTime? get reviewedAt =>
+      DateTime.tryParse('${json['reviewed_at']}')?.toLocal();
   bool get pending => status == 'pending';
 }
 

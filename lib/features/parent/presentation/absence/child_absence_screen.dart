@@ -360,7 +360,9 @@ class _RequestRow extends StatelessWidget {
             ),
       // Tiêu đề = lớp; lý do ở dòng phụ (số buổi xem ở chi tiết đơn)
       title: request.className ?? l10n.parentP2UnknownClass,
-      subtitle: request.reason,
+      subtitle: request.isFiledByStudent
+          ? '${l10n.parentAbsenceFiledByChild} · ${request.reason}'
+          : request.reason,
       tone: _tone(request.status),
       trailingLabel: request.status.label(l10n),
       onTap: onTap,
@@ -431,6 +433,8 @@ class _RequestDetailSheet extends StatelessWidget {
                 l10n.parentP2AbsenceSentAt(formatChildVnDateTime(createdAt)),
                 style: muted,
               ),
+            if (request.isFiledByStudent)
+              Text(l10n.parentAbsenceFiledByChild, style: muted),
             AppSpacing.vGap12,
             Text(
               l10n.parentP2AbsenceReason(request.reason),
@@ -440,7 +444,8 @@ class _RequestDetailSheet extends StatelessWidget {
               AppSpacing.vGap4,
               Text(l10n.parentP2AbsenceReviewNote(note), style: tt.bodyMedium),
             ],
-            if (request.isPending) ...[
+            // Đơn con tự gửi: phụ huynh không huỷ được (403)
+            if (request.canParentCancel) ...[
               AppSpacing.vGap16,
               AppButton(
                 key: const Key('absence_cancel'),

@@ -68,6 +68,30 @@ enum NotificationType {
   // Tin nhắn mới khi offline (ref conversation = id hội thoại)
   @JsonValue('new_message')
   newMessage,
+  // Đơn xin nghỉ giảng viên: kết quả duyệt → người xin; dạy thay → người được
+  // giao (ref teacher_leave_request, data {request_id, session_id, class_id})
+  @JsonValue('teacher_leave_approved')
+  teacherLeaveApproved,
+  @JsonValue('teacher_leave_rejected')
+  teacherLeaveRejected,
+  @JsonValue('substitute_assigned')
+  substituteAssigned,
+  // Phụ huynh: con tự gửi đơn xin phép (ref absence_request, chỉ báo)
+  @JsonValue('child_absence_requested')
+  childAbsenceRequested,
+  // Phụ huynh: con không học nhiều ngày (ref user = id con)
+  @JsonValue('child_inactive')
+  childInactive,
+  // Bài tập: nhắc nộp / đổi hạn (ref assignment), kết quả gia hạn
+  // (ref extension_request) → học viên; con quá hạn → phụ huynh
+  @JsonValue('assignment_reminder')
+  assignmentReminder,
+  @JsonValue('assignment_deadline_changed')
+  assignmentDeadlineChanged,
+  @JsonValue('assignment_extension_decided')
+  assignmentExtensionDecided,
+  @JsonValue('child_assignment_overdue')
+  childAssignmentOverdue,
   unknown, // Fallback cho type mới từ backend
 }
 
