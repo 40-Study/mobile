@@ -13,6 +13,24 @@ import 'package:study/features/student/data/models/family_link_model.dart';
 
 class _Repo extends Mock implements ParentLinkRepository {}
 
+// Date picker mở sẵn ở ngày này (12 năm trước); bấm OK là chọn nó
+String _pickedDob() {
+  final now = DateTime.now();
+  final d = DateTime(now.year - 12, now.month, now.day);
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+Future<void> _pickDob(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('link_child_dob')));
+  await tester.pumpAndSettle();
+  final ok = MaterialLocalizations.of(
+    tester.element(find.byType(DatePickerDialog)),
+  ).okButtonLabel;
+  await tester.tap(find.text(ok));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('AddChildScreen', () {
     late _Repo repo;
@@ -30,6 +48,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       ).thenAnswer((_) => answer());
@@ -84,6 +103,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       );
@@ -105,6 +125,7 @@ void main() {
         find.byKey(const Key('link_child_email')),
         'x@y.vn',
       );
+      await _pickDob(tester);
       await tester.tap(find.byKey(const Key('link_child_submit')));
       await tester.pumpAndSettle();
 
@@ -129,6 +150,7 @@ void main() {
         find.byKey(const Key('link_child_email')),
         'x@y.vn',
       );
+      await _pickDob(tester);
       await tester.tap(find.byKey(const Key('link_child_submit')));
       await tester.pumpAndSettle();
 
@@ -155,6 +177,7 @@ void main() {
         find.byKey(const Key('link_child_email')),
         'new@example.com',
       );
+      await _pickDob(tester);
       await tester.tap(find.byKey(const Key('link_child_submit')));
       await tester.pump();
       await tester.tap(
@@ -170,6 +193,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: 'new@example.com',
           relationship: 'parent',
+          studentDateOfBirth: _pickedDob(),
           message: '',
         ),
       ).called(1);
@@ -198,6 +222,7 @@ void main() {
         find.byKey(const Key('link_child_email')),
         '  con@example.com ',
       );
+      await _pickDob(tester);
       await tester.enterText(
         find.byKey(const Key('link_child_message')),
         'Mẹ đây',
@@ -209,6 +234,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: 'con@example.com',
           relationship: 'guardian',
+          studentDateOfBirth: _pickedDob(),
           message: 'Mẹ đây',
         ),
       ).called(1);
@@ -231,6 +257,29 @@ void main() {
       );
       expect(field.controller.text.length, kFamilyLinkMessageMaxLength);
       expect(find.text('500/500'), findsOneWidget);
+    });
+
+    testWidgets('should require date of birth before calling API', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await tester.enterText(
+        find.byKey(const Key('link_child_email')),
+        'con@example.com',
+      );
+      await tester.tap(find.byKey(const Key('link_child_submit')));
+      await tester.pump();
+
+      expect(find.text('Vui lòng chọn ngày sinh của con.'), findsOneWidget);
+      verifyNever(
+        () => repo.createRequest(
+          studentEmail: any(named: 'studentEmail'),
+          relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
+          message: any(named: 'message'),
+        ),
+      );
     });
   });
 }

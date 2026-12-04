@@ -16,6 +16,7 @@ class ParentLinkRepositoryImpl implements ParentLinkRepository {
   Future<ApiResult<ParentLinkRequestModel?>> createRequest({
     required String studentEmail,
     required String relationship,
+    required String studentDateOfBirth,
     String? message,
   }) async {
     final api = _api;
@@ -25,12 +26,15 @@ class ParentLinkRepositoryImpl implements ParentLinkRepository {
       final response = await api.createLinkRequest({
         'student_email': studentEmail.trim(),
         'relationship': relationship,
+        'student_date_of_birth': studentDateOfBirth,
         if (trimmedMessage != null && trimmedMessage.isNotEmpty)
           'message': trimmedMessage,
       });
       final data = _data(response.data);
       return Result.success(
-        data is Map<String, dynamic> ? ParentLinkRequestModel.fromJson(data) : null,
+        data is Map<String, dynamic>
+            ? ParentLinkRequestModel.fromJson(data)
+            : null,
       );
     } catch (e) {
       return Result.failure(familyLinkFailureFrom(e));

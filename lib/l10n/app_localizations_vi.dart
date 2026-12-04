@@ -16600,4 +16600,46 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get absenceWarningFooter =>
       'Đơn vẫn gửi được, giảng viên sẽ thấy các số này.';
+
+  @override
+  String get parentLinkDobLabel => 'Ngày sinh của con';
+
+  @override
+  String get parentLinkDobHint => 'Chạm để chọn ngày';
+
+  @override
+  String get parentLinkDobHelper =>
+      'Thay ngày sinh trong hồ sơ của con khi con xác nhận. Con dưới 18 tuổi không tự tắt quyền xem hay tự huỷ liên kết được.';
+
+  @override
+  String get parentLinkDobRequired => 'Vui lòng chọn ngày sinh của con.';
+
+  @override
+  String get parentLinkResendNeedsDob =>
+      'Yêu cầu cũ chưa có ngày sinh của con. Hãy gửi yêu cầu mới và nhập ngày sinh.';
+
+  @override
+  String studentFamilyRequestDob(String date) {
+    return 'Ngày sinh phụ huynh khai cho bạn: $date. Khi xác nhận, ngày này thay ngày sinh trong hồ sơ của bạn; nếu sai, hãy từ chối.';
+  }
+
+  @override
+  String get studentFamilyManagedByParent =>
+      'Bạn dưới 18 tuổi nên chỉ phụ huynh huỷ được liên kết.';
+
+  @override
+  String get studentFamilyErrorMinorCannotUnlink =>
+      'Bạn chưa đủ 18 tuổi nên không thể tự huỷ liên kết. Hãy trao đổi với phụ huynh để phụ huynh huỷ.';
+
+  @override
+  String get studentFamilyErrorMinorPermissionsLocked =>
+      'Bạn chưa đủ 18 tuổi nên không thể tắt quyền xem của phụ huynh.';
+
+  @override
+  String get studentFamilyErrorInvalidStudentDob =>
+      'Ngày sinh của con không hợp lệ: con phải từ 3 đến 30 tuổi.';
+
+  @override
+  String get profileDobLockedHelper =>
+      'Bạn đang liên kết với phụ huynh nên không thể tự sửa ngày sinh. Nếu sai, hãy nhờ phụ huynh hoặc quản trị viên hỗ trợ.';
 }

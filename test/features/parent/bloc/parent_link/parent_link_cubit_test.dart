@@ -22,6 +22,8 @@ String? _submitError(ParentLinkState s) => _vi.parentLinkSubmitErrorMessage(s);
 String? _noticeMessage(ParentLinkState s) =>
     s.notice == null ? null : _vi.parentLinkNoticeMessage(s.notice!);
 
+const _dob = '2011-05-20';
+
 const _pending = ParentLinkRequestModel(
   id: 'r1',
   studentEmail: 'con@example.com',
@@ -49,6 +51,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       ).thenAnswer((_) async => result);
@@ -61,7 +64,11 @@ void main() {
     blocTest<ParentLinkCubit, ParentLinkState>(
       'submit should reject invalid email without calling API',
       build: () => ParentLinkCubit(repo),
-      act: (c) => c.submit(studentEmail: 'abc', relationship: 'parent'),
+      act: (c) => c.submit(
+        studentEmail: 'abc',
+        relationship: 'parent',
+        studentDateOfBirth: _dob,
+      ),
       expect: () => [
         isA<ParentLinkState>()
             .having(
@@ -75,6 +82,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       ),
@@ -83,7 +91,11 @@ void main() {
     blocTest<ParentLinkCubit, ParentLinkState>(
       'submit should reject relationship outside backend oneof',
       build: () => ParentLinkCubit(repo),
-      act: (c) => c.submit(studentEmail: 'a@b.vn', relationship: 'uncle'),
+      act: (c) => c.submit(
+        studentEmail: 'a@b.vn',
+        relationship: 'uncle',
+        studentDateOfBirth: _dob,
+      ),
       expect: () => [
         isA<ParentLinkState>().having(
           _submitError,
@@ -99,6 +111,7 @@ void main() {
       act: (c) => c.submit(
         studentEmail: 'a@b.vn',
         relationship: 'parent',
+        studentDateOfBirth: _dob,
         message: 'a' * 501,
       ),
       expect: () => [
@@ -119,8 +132,11 @@ void main() {
         ).thenAnswer((_) async => const Result.success([_pending]));
       },
       build: () => ParentLinkCubit(repo),
-      act: (c) =>
-          c.submit(studentEmail: ' con@example.com ', relationship: 'guardian'),
+      act: (c) => c.submit(
+        studentEmail: ' con@example.com ',
+        relationship: 'guardian',
+        studentDateOfBirth: _dob,
+      ),
       expect: () => [
         isA<ParentLinkState>().having(
           (s) => s.isSubmitting,
@@ -147,6 +163,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: 'con@example.com',
           relationship: 'guardian',
+          studentDateOfBirth: _dob,
           message: null,
         ),
       ).called(1),
@@ -165,7 +182,11 @@ void main() {
         ),
       ),
       build: () => ParentLinkCubit(repo),
-      act: (c) => c.submit(studentEmail: 'a@b.vn', relationship: 'parent'),
+      act: (c) => c.submit(
+        studentEmail: 'a@b.vn',
+        relationship: 'parent',
+        studentDateOfBirth: _dob,
+      ),
       skip: 1,
       expect: () => [
         isA<ParentLinkState>()
@@ -191,7 +212,11 @@ void main() {
         ),
       ),
       build: () => ParentLinkCubit(repo),
-      act: (c) => c.submit(studentEmail: 'a@b.vn', relationship: 'parent'),
+      act: (c) => c.submit(
+        studentEmail: 'a@b.vn',
+        relationship: 'parent',
+        studentDateOfBirth: _dob,
+      ),
       skip: 1,
       expect: () => [
         isA<ParentLinkState>().having(
@@ -208,6 +233,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       ).thenAnswer((_) => completer.future);
@@ -216,8 +242,13 @@ void main() {
       final first = cubit.submit(
         studentEmail: 'a@b.vn',
         relationship: 'parent',
+        studentDateOfBirth: _dob,
       );
-      await cubit.submit(studentEmail: 'a@b.vn', relationship: 'parent');
+      await cubit.submit(
+        studentEmail: 'a@b.vn',
+        relationship: 'parent',
+        studentDateOfBirth: _dob,
+      );
       completer.complete(const Result.success(_pending));
       await first;
 
@@ -225,6 +256,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       ).called(1);
@@ -301,7 +333,11 @@ void main() {
 
       final first = cubit.cancelRequest('r1');
       await cubit.cancelRequest('r1');
-      await cubit.submit(studentEmail: 'a@b.vn', relationship: 'parent');
+      await cubit.submit(
+        studentEmail: 'a@b.vn',
+        relationship: 'parent',
+        studentDateOfBirth: _dob,
+      );
       completer.complete(const Result.success(null));
       await first;
 
@@ -310,6 +346,7 @@ void main() {
         () => repo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       );
@@ -439,5 +476,77 @@ void main() {
       expect(cubit.state.sentRequests, [_accepted]);
       await cubit.close();
     });
+
+    blocTest<ParentLinkCubit, ParentLinkState>(
+      'submit should reject missing date of birth without calling API',
+      build: () => ParentLinkCubit(repo),
+      act: (c) => c.submit(studentEmail: 'a@b.vn', relationship: 'parent'),
+      expect: () => [
+        isA<ParentLinkState>().having(
+          _submitError,
+          'error',
+          'Vui lòng chọn ngày sinh của con.',
+        ),
+      ],
+      verify: (_) => verifyNever(
+        () => repo.createRequest(
+          studentEmail: any(named: 'studentEmail'),
+          relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
+          message: any(named: 'message'),
+        ),
+      ),
+    );
+
+    blocTest<ParentLinkCubit, ParentLinkState>(
+      'resendRequest should reuse the date of birth from the old request',
+      setUp: () => stubCreate(const Result.success(_pending)),
+      build: () => ParentLinkCubit(repo),
+      act: (c) => c.resendRequest(
+        const ParentLinkRequestModel(
+          id: 'r9',
+          status: 'rejected',
+          studentEmail: 'con@example.com',
+          studentDateOfBirth: _dob,
+        ),
+      ),
+      verify: (_) => verify(
+        () => repo.createRequest(
+          studentEmail: 'con@example.com',
+          relationship: 'parent',
+          studentDateOfBirth: _dob,
+          message: any(named: 'message'),
+        ),
+      ).called(1),
+    );
+
+    blocTest<ParentLinkCubit, ParentLinkState>(
+      'resendRequest without date of birth should ask for a new request',
+      build: () => ParentLinkCubit(repo),
+      act: (c) => c.resendRequest(
+        const ParentLinkRequestModel(
+          id: 'r9',
+          status: 'rejected',
+          studentEmail: 'con@example.com',
+        ),
+      ),
+      expect: () => [
+        isA<ParentLinkState>()
+            .having((s) => s.notice?.isError, 'error', true)
+            .having(
+              _noticeMessage,
+              'msg',
+              'Yêu cầu cũ chưa có ngày sinh của con. Hãy gửi yêu cầu mới và nhập ngày sinh.',
+            ),
+      ],
+      verify: (_) => verifyNever(
+        () => repo.createRequest(
+          studentEmail: any(named: 'studentEmail'),
+          relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
+          message: any(named: 'message'),
+        ),
+      ),
+    );
   });
 }

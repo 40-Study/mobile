@@ -12,6 +12,7 @@ enum ParentLinkValidationError {
   emailRequired,
   emailInvalid,
   relationshipRequired,
+  dobRequired,
   messageTooLong,
 }
 
@@ -23,6 +24,8 @@ enum ParentLinkNoticeKind {
   childUnlinked,
   unlinkFailed,
   resendFailed,
+  // Yêu cầu cũ (trước khi bắt buộc ngày sinh) không gửi lại được, cần gửi mới
+  resendNeedsDob,
 }
 
 /// Thông báo one-shot cho SnackBar; [id] tăng dần để state luôn khác nhau.
@@ -39,7 +42,8 @@ class ParentLinkNotice extends Equatable {
   bool get isError =>
       kind == ParentLinkNoticeKind.cancelFailed ||
       kind == ParentLinkNoticeKind.unlinkFailed ||
-      kind == ParentLinkNoticeKind.resendFailed;
+      kind == ParentLinkNoticeKind.resendFailed ||
+      kind == ParentLinkNoticeKind.resendNeedsDob;
 
   @override
   List<Object?> get props => [id, kind, failure];

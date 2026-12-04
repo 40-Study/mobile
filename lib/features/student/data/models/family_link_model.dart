@@ -27,6 +27,9 @@ abstract class ParentLinkRequestModel with _$ParentLinkRequestModel {
     @Default('parent') String relationship,
     String? message,
     @JsonKey(name: 'student_email') @Default('') String studentEmail,
+    // Ngày sinh (YYYY-MM-DD) phụ huynh khai cho con; con chấp nhận thì ghi đè
+    // ngày con tự khai. Null ở yêu cầu cũ.
+    @JsonKey(name: 'student_date_of_birth') String? studentDateOfBirth,
     @JsonKey(name: 'created_at') String? createdAt,
     @JsonKey(name: 'responded_at') String? respondedAt,
     LinkUserModel? parent,
@@ -48,6 +51,9 @@ abstract class LinkedParentModel with _$LinkedParentModel {
     @Default('') String email,
     @Default('parent') String relationship,
     @JsonKey(name: 'linked_at') String? linkedAt,
+    // Học viên dưới 18 tuổi (hoặc chưa có ngày sinh): không tự huỷ liên kết,
+    // không tắt quyền xem; chỉ phụ huynh huỷ được.
+    @JsonKey(name: 'managed_by_parent') @Default(false) bool managedByParent,
   }) = _LinkedParentModel;
 
   factory LinkedParentModel.fromJson(Map<String, dynamic> json) =>

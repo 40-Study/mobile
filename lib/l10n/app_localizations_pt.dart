@@ -17140,4 +17140,47 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get absenceWarningFooter =>
       'You can still send it; the teacher will see these numbers.';
+
+  @override
+  String get parentLinkDobLabel => 'Child\'s date of birth';
+
+  @override
+  String get parentLinkDobHint => 'Tap to choose a date';
+
+  @override
+  String get parentLinkDobHelper =>
+      'Replaces the date on your child\'s profile when they accept. Children under 18 can\'t turn off your access or unlink on their own.';
+
+  @override
+  String get parentLinkDobRequired =>
+      'Please choose your child\'s date of birth.';
+
+  @override
+  String get parentLinkResendNeedsDob =>
+      'This old request has no date of birth. Send a new request with your child\'s date of birth.';
+
+  @override
+  String studentFamilyRequestDob(String date) {
+    return 'Date of birth your parent entered: $date. Accepting replaces the date on your profile; if it\'s wrong, decline.';
+  }
+
+  @override
+  String get studentFamilyManagedByParent =>
+      'You\'re under 18, so only your parent can unlink.';
+
+  @override
+  String get studentFamilyErrorMinorCannotUnlink =>
+      'You\'re under 18, so you can\'t unlink yourself. Talk to your parent so they can unlink.';
+
+  @override
+  String get studentFamilyErrorMinorPermissionsLocked =>
+      'You\'re under 18, so you can\'t turn off your parent\'s access.';
+
+  @override
+  String get studentFamilyErrorInvalidStudentDob =>
+      'Invalid date of birth: your child must be 3 to 30 years old.';
+
+  @override
+  String get profileDobLockedHelper =>
+      'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.';
 }
