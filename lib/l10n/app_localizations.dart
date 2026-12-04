@@ -14495,6 +14495,24 @@ abstract class AppLocalizations {
   /// **'Administrator'**
   String get authRoleAdmin;
 
+  /// Role label: org admin
+  ///
+  /// In en, this message translates to:
+  /// **'Organization admin'**
+  String get authRoleOrgAdmin;
+
+  /// Role label: org academic staff
+  ///
+  /// In en, this message translates to:
+  /// **'Academic staff'**
+  String get authRoleOrgAcademic;
+
+  /// Role label: org accountant
+  ///
+  /// In en, this message translates to:
+  /// **'Accountant'**
+  String get authRoleOrgAccountant;
+
   /// Role description: student
   ///
   /// In en, this message translates to:
@@ -14524,6 +14542,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System administration'**
   String get authRoleAdminDescription;
+
+  /// Role description: org admin
+  ///
+  /// In en, this message translates to:
+  /// **'Run the organization alongside the owner'**
+  String get authRoleOrgAdminDescription;
+
+  /// Role description: org academic staff
+  ///
+  /// In en, this message translates to:
+  /// **'Courses, classes, schedules and students of the organization'**
+  String get authRoleOrgAcademicDescription;
+
+  /// Role description: org accountant
+  ///
+  /// In en, this message translates to:
+  /// **'The organization\'s finance, platform fees and reports'**
+  String get authRoleOrgAccountantDescription;
 
   /// Validator: email required
   ///
@@ -14650,6 +14686,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reports and statistics'**
   String get authCapOrgReports;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Manage courses, classes and schedules'**
+  String get authCapOrgClasses;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Manage students, approve absences'**
+  String get authCapOrgStudents;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Track finance and platform fees'**
+  String get authCapOrgFinance;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Contracts and timesheets'**
+  String get authCapOrgContracts;
 
   /// Role capability
   ///
@@ -29355,6 +29415,424 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can still send it; the teacher will see these numbers.'**
   String get absenceWarningFooter;
+
+  /// teacherStartNowAction
+  ///
+  /// In en, this message translates to:
+  /// **'Teach now'**
+  String get teacherStartNowAction;
+
+  /// teacherStartNowOpenRoom
+  ///
+  /// In en, this message translates to:
+  /// **'Join open room'**
+  String get teacherStartNowOpenRoom;
+
+  /// teacherStartNowSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Create a session that starts now and open the class live room.'**
+  String get teacherStartNowSubtitle;
+
+  /// teacherStartNowDuration
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get teacherStartNowDuration;
+
+  /// teacherStartNowMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String teacherStartNowMinutes(int count);
+
+  /// teacherStartNowHours
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String teacherStartNowHours(int count);
+
+  /// teacherStartNowTopic
+  ///
+  /// In en, this message translates to:
+  /// **'Topic (optional)'**
+  String get teacherStartNowTopic;
+
+  /// teacherStartNowWindow
+  ///
+  /// In en, this message translates to:
+  /// **'From {start} to {end} today. Students are notified when the room opens.'**
+  String teacherStartNowWindow(String start, String end);
+
+  /// teacherStartNowSubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Start and join room'**
+  String get teacherStartNowSubmit;
+
+  /// teacherStartNowRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get teacherStartNowRetry;
+
+  /// teacherStartNowOverlapTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule conflict'**
+  String get teacherStartNowOverlapTitle;
+
+  /// teacherStartNowRoomNotOpenTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Room not open yet'**
+  String get teacherStartNowRoomNotOpenTitle;
+
+  /// teacherStartNowRoomNotOpen
+  ///
+  /// In en, this message translates to:
+  /// **'The session was created. Try again in a few seconds.'**
+  String get teacherStartNowRoomNotOpen;
+
+  /// teacherStartNowTooLate
+  ///
+  /// In en, this message translates to:
+  /// **'It is too close to midnight to start a session now. Schedule it for tomorrow.'**
+  String get teacherStartNowTooLate;
+
+  /// teacherStartNowClassNotActive
+  ///
+  /// In en, this message translates to:
+  /// **'This class is not active yet, so the room cannot be opened.'**
+  String get teacherStartNowClassNotActive;
+
+  /// teacherStartNowNoTeacher
+  ///
+  /// In en, this message translates to:
+  /// **'This class has no teacher yet, so the room cannot be opened. Assign a teacher to the class.'**
+  String get teacherStartNowNoTeacher;
+
+  /// teacherTodoTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment to-do'**
+  String get teacherTodoTitle;
+
+  /// teacherTodoScopeMe
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get teacherTodoScopeMe;
+
+  /// teacherTodoScopeOrg
+  ///
+  /// In en, this message translates to:
+  /// **'Whole organization'**
+  String get teacherTodoScopeOrg;
+
+  /// teacherTodoExtensions
+  ///
+  /// In en, this message translates to:
+  /// **'Extension requests'**
+  String get teacherTodoExtensions;
+
+  /// teacherTodoAwaiting
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting finalization'**
+  String get teacherTodoAwaiting;
+
+  /// teacherTodoOverdue
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue with missing work'**
+  String get teacherTodoOverdue;
+
+  /// teacherTodoDueSoon
+  ///
+  /// In en, this message translates to:
+  /// **'Due within 48 hours'**
+  String get teacherTodoDueSoon;
+
+  /// teacherTodoStuck
+  ///
+  /// In en, this message translates to:
+  /// **'Stuck or failed grading'**
+  String get teacherTodoStuck;
+
+  /// teacherTodoUnpublished
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts and scheduled'**
+  String get teacherTodoUnpublished;
+
+  /// teacherTodoMore
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String teacherTodoMore(int count);
+
+  /// teacherTodoEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to do'**
+  String get teacherTodoEmptyTitle;
+
+  /// teacherTodoEmptyText
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments in your classes are graded, finalized and on schedule.'**
+  String get teacherTodoEmptyText;
+
+  /// teacherTodoExtensionTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks until {date}'**
+  String teacherTodoExtensionTitle(String name, String date);
+
+  /// teacherTodoAwaitingSub
+  ///
+  /// In en, this message translates to:
+  /// **'{count} awaiting finalization'**
+  String teacherTodoAwaitingSub(int count);
+
+  /// teacherTodoManualSub
+  ///
+  /// In en, this message translates to:
+  /// **'{count} need manual grading'**
+  String teacherTodoManualSub(int count);
+
+  /// teacherTodoDue
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String teacherTodoDue(String date);
+
+  /// teacherTodoMissingSub
+  ///
+  /// In en, this message translates to:
+  /// **'{count} not submitted'**
+  String teacherTodoMissingSub(int count);
+
+  /// teacherTodoSubmittedSub
+  ///
+  /// In en, this message translates to:
+  /// **'{submitted}/{total} submitted'**
+  String teacherTodoSubmittedSub(int submitted, int total);
+
+  /// teacherTodoStuckSub
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending too long'**
+  String teacherTodoStuckSub(int count);
+
+  /// teacherTodoJudgeErrorSub
+  ///
+  /// In en, this message translates to:
+  /// **'{count} grading errors'**
+  String teacherTodoJudgeErrorSub(int count);
+
+  /// teacherTodoDraft
+  ///
+  /// In en, this message translates to:
+  /// **'draft, not published'**
+  String get teacherTodoDraft;
+
+  /// teacherTodoScheduled
+  ///
+  /// In en, this message translates to:
+  /// **'scheduled for {date}'**
+  String teacherTodoScheduled(String date);
+
+  /// teacherTodoActionView
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get teacherTodoActionView;
+
+  /// teacherTodoActionFinalize
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize'**
+  String get teacherTodoActionFinalize;
+
+  /// teacherTodoActionHandle
+  ///
+  /// In en, this message translates to:
+  /// **'Handle'**
+  String get teacherTodoActionHandle;
+
+  /// teacherTodoActionRemind
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get teacherTodoActionRemind;
+
+  /// teacherTodoActionRegrade
+  ///
+  /// In en, this message translates to:
+  /// **'Regrade'**
+  String get teacherTodoActionRegrade;
+
+  /// teacherTodoExtSheetTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Extension request'**
+  String get teacherTodoExtSheetTitle;
+
+  /// teacherTodoExtSheetMessage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks to extend {assignment} until {date}.'**
+  String teacherTodoExtSheetMessage(
+    String name,
+    String assignment,
+    String date,
+  );
+
+  /// teacherTodoExtReason
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String teacherTodoExtReason(String reason);
+
+  /// teacherTodoExtNote
+  ///
+  /// In en, this message translates to:
+  /// **'Note to the student (optional)'**
+  String get teacherTodoExtNote;
+
+  /// teacherTodoExtApprove
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get teacherTodoExtApprove;
+
+  /// teacherTodoExtReject
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get teacherTodoExtReject;
+
+  /// teacherTodoExtApproved
+  ///
+  /// In en, this message translates to:
+  /// **'Extension approved'**
+  String get teacherTodoExtApproved;
+
+  /// teacherTodoExtRejected
+  ///
+  /// In en, this message translates to:
+  /// **'Extension rejected'**
+  String get teacherTodoExtRejected;
+
+  /// teacherTodoFinalizeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize grades'**
+  String get teacherTodoFinalizeTitle;
+
+  /// teacherTodoFinalizeModeAccepted
+  ///
+  /// In en, this message translates to:
+  /// **'Fully passed'**
+  String get teacherTodoFinalizeModeAccepted;
+
+  /// teacherTodoFinalizeModeAuto
+  ///
+  /// In en, this message translates to:
+  /// **'All auto-graded'**
+  String get teacherTodoFinalizeModeAuto;
+
+  /// teacherTodoFinalizePreview
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students will be finalized'**
+  String teacherTodoFinalizePreview(int count);
+
+  /// teacherTodoFinalizeKept
+  ///
+  /// In en, this message translates to:
+  /// **'{count} keep the manually entered grade'**
+  String teacherTodoFinalizeKept(int count);
+
+  /// teacherTodoFinalizeSkipped
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped (manual grading, not graded yet, not passed or already final)'**
+  String teacherTodoFinalizeSkipped(int count);
+
+  /// teacherTodoFinalizeNone
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing can be finalized in this mode.'**
+  String get teacherTodoFinalizeNone;
+
+  /// teacherTodoFinalizeConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize'**
+  String get teacherTodoFinalizeConfirm;
+
+  /// teacherTodoFinalizeDone
+  ///
+  /// In en, this message translates to:
+  /// **'Finalized grades for {count} students'**
+  String teacherTodoFinalizeDone(int count);
+
+  /// teacherTodoRemindDone
+  ///
+  /// In en, this message translates to:
+  /// **'Reminded {count} students'**
+  String teacherTodoRemindDone(int count);
+
+  /// teacherTodoRemindSkipped
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped, reminded recently'**
+  String teacherTodoRemindSkipped(int count);
+
+  /// teacherTodoRegradeDone
+  ///
+  /// In en, this message translates to:
+  /// **'Queued {count} submissions for regrading.'**
+  String teacherTodoRegradeDone(int count);
+
+  /// teacherTodoRegradeQueued
+  ///
+  /// In en, this message translates to:
+  /// **'Grading will run in a few minutes.'**
+  String get teacherTodoRegradeQueued;
+
+  /// teacherTodoRegradeFinalized
+  ///
+  /// In en, this message translates to:
+  /// **'{count} finalized grades will not change; review them.'**
+  String teacherTodoRegradeFinalized(int count);
+
+  /// teacherTodoSumExtensions
+  ///
+  /// In en, this message translates to:
+  /// **'{count} extension requests'**
+  String teacherTodoSumExtensions(int count);
+
+  /// teacherTodoSumOverdue
+  ///
+  /// In en, this message translates to:
+  /// **'{count} overdue'**
+  String teacherTodoSumOverdue(int count);
+
+  /// teacherTodoSumAwaiting
+  ///
+  /// In en, this message translates to:
+  /// **'{count} awaiting finalization'**
+  String teacherTodoSumAwaiting(int count);
+
+  /// teacherTodoSumStuck
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stuck grading'**
+  String teacherTodoSumStuck(int count);
 
   /// parentLinkDobLabel
   ///

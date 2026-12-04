@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/class_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
+import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart'
+    show teacherJoinLive;
 import 'package:study/features/teacher/presentation/classes/teacher_class_editor.dart';
+import 'package:study/features/teacher/presentation/classes/teacher_start_now_sheet.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_screen.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_overview.dart';
 import 'package:study/features/teacher/presentation/classes/widgets/teacher_class_sessions_panel.dart';
@@ -19,10 +22,14 @@ class TeacherClassScreen extends StatefulWidget {
     required this.api,
     required this.classId,
     required this.workplaceLabel,
+    this.clock,
   });
   final TeacherApi api;
   final String classId;
   final String workplaceLabel;
+
+  /// Giờ hiện tại cho sheet Dạy ngay (test cố định giờ).
+  final DateTime Function()? clock;
   @override
   State<TeacherClassScreen> createState() => _TeacherClassScreenState();
 }
@@ -31,6 +38,73 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
   int _revision = 0;
   TeacherClassData? _detail;
   void _reload() => setState(() => _revision++);
+
+  /// Phòng live của buổi Dạy ngay đang mở (GET lớp không trả buổi đang chạy).
+  String? _openLiveId;
+  bool _joining = false;
+
+  /// Dạy ngay chỉ cho lớp active + người có quyền ghi lớp (như tạo buổi).
+  bool _canStartNow(TeacherClassData detail) =>
+      detail.canManage && detail.json['status'] == 'active';
+
+  Future<void> _startNow(TeacherClassData detail) async {
+    if (_joining) return;
+    final liveId = _openLiveId;
+    if (liveId != null) return _enterRoom(liveId);
+    final result = await showTeacherStartNowSheet(
+      context,
+      api: widget.api,
+      classId: detail.id,
+      clock: widget.clock,
+    );
+    if (result == null || !mounted) return;
+    setState(() => _openLiveId = result.livestreamId);
+    await _enterRoom(result.livestreamId);
+  }
+
+  /// Vào phòng bằng luồng join sẵn có; rời phòng thì tải lại chi tiết lớp.
+  Future<void> _enterRoom(String liveId) async {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _joining = true);
+    try {
+      final ended = await teacherJoinLive(context, widget.api, liveId);
+      if (ended && mounted) setState(() => _openLiveId = null);
+    } catch (error) {
+      if (!mounted) return;
+      // Phòng có thể đã đóng → lần sau bấm Dạy ngay tạo/lấy lại buổi
+      setState(() => _openLiveId = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(teacherErrorMessage(error, l10n: l10n))),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _joining = false);
+        _reload();
+      }
+    }
+  }
+
+  Widget _startNowFooter(TeacherClassData detail, AppLocalizations l10n) =>
+      SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          child: FilledButton.icon(
+            key: const Key('teacher_class_start_now'),
+            onPressed: _joining ? null : () => _startNow(detail),
+            icon: const Icon(Icons.videocam_outlined),
+            label: Text(
+              _openLiveId != null
+                  ? l10n.teacherStartNowOpenRoom
+                  : l10n.teacherStartNowAction,
+            ),
+          ),
+        ),
+      );
 
   Future<TeacherClassData> _load() async {
     final detail = TeacherClassData(
@@ -68,6 +142,9 @@ class _TeacherClassScreenState extends State<TeacherClassScreen> {
             ),
         ],
       ),
+      bottomNavigationBar: detail != null && _canStartNow(detail)
+          ? _startNowFooter(detail, l10n)
+          : null,
       body: TeacherAsyncView<TeacherClassData>(
         refreshToken: _revision,
         load: _load,

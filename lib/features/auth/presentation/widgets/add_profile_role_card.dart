@@ -73,7 +73,7 @@ class AddProfileRoleCard extends StatelessWidget {
                     ),
                     AppSpacing.vGap4,
                     Text(
-                      _getRoleDescription(role.name),
+                      _getRoleDescription(context, role.name),
                       style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ],
@@ -94,8 +94,12 @@ class AddProfileRoleCard extends StatelessWidget {
     );
   }
 
-  String _getRoleDescription(String roleName) {
+  String _getRoleDescription(BuildContext context, String roleName) {
     switch (roleName.toUpperCase()) {
+      case RoleUtils.orgAdminRole:
+      case RoleUtils.orgAcademicRole:
+      case RoleUtils.orgAccountantRole:
+        return RoleUtils.descriptionOf(context, roleName);
       case 'STUDENT':
         return 'Hoc vien - Tham gia khoa hoc va lam bai tap';
       case 'TEACHER':

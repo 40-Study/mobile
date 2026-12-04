@@ -8199,6 +8199,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authRoleAdmin => 'Quản trị viên';
 
   @override
+  String get authRoleOrgAdmin => 'Quản trị tổ chức';
+
+  @override
+  String get authRoleOrgAcademic => 'Giáo vụ';
+
+  @override
+  String get authRoleOrgAccountant => 'Kế toán';
+
+  @override
   String get authRoleStudentDescription =>
       'Học tập, luyện đề và theo dõi tiến độ';
 
@@ -8213,6 +8222,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authRoleAdminDescription => 'Quản trị hệ thống';
+
+  @override
+  String get authRoleOrgAdminDescription => 'Quản trị tổ chức cùng chủ tổ chức';
+
+  @override
+  String get authRoleOrgAcademicDescription =>
+      'Khoá học, lớp, lịch và học viên của tổ chức';
+
+  @override
+  String get authRoleOrgAccountantDescription =>
+      'Tài chính, phí sàn và báo cáo của tổ chức';
 
   @override
   String get authValidatorEmailRequired => 'Vui lòng nhập email';
@@ -8279,6 +8299,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authCapOrgReports => 'Báo cáo và thống kê';
+
+  @override
+  String get authCapOrgClasses => 'Quản lý khoá học, lớp và lịch';
+
+  @override
+  String get authCapOrgStudents => 'Quản lý học viên, duyệt nghỉ';
+
+  @override
+  String get authCapOrgFinance => 'Theo dõi tài chính, phí sàn';
+
+  @override
+  String get authCapOrgContracts => 'Hợp đồng và bảng công';
 
   @override
   String get authCapDefaultWorkspace => 'Không gian làm việc riêng';
@@ -16600,6 +16632,278 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get absenceWarningFooter =>
       'Đơn vẫn gửi được, giảng viên sẽ thấy các số này.';
+
+  @override
+  String get teacherStartNowAction => 'Dạy ngay';
+
+  @override
+  String get teacherStartNowOpenRoom => 'Vào phòng đang mở';
+
+  @override
+  String get teacherStartNowSubtitle =>
+      'Tạo buổi học bắt đầu từ bây giờ và mở phòng live cho lớp.';
+
+  @override
+  String get teacherStartNowDuration => 'Thời lượng';
+
+  @override
+  String teacherStartNowMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String teacherStartNowHours(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String get teacherStartNowTopic => 'Chủ đề (không bắt buộc)';
+
+  @override
+  String teacherStartNowWindow(String start, String end) {
+    return 'Từ $start đến $end hôm nay. Học viên nhận thông báo phòng đã mở.';
+  }
+
+  @override
+  String get teacherStartNowSubmit => 'Bắt đầu và vào phòng';
+
+  @override
+  String get teacherStartNowRetry => 'Thử lại';
+
+  @override
+  String get teacherStartNowOverlapTitle => 'Trùng lịch';
+
+  @override
+  String get teacherStartNowRoomNotOpenTitle => 'Chưa mở được phòng';
+
+  @override
+  String get teacherStartNowRoomNotOpen =>
+      'Buổi học đã tạo. Thử lại sau vài giây.';
+
+  @override
+  String get teacherStartNowTooLate =>
+      'Sát nửa đêm nên không mở được buổi học ngay. Hãy xếp lịch cho ngày mai.';
+
+  @override
+  String get teacherStartNowClassNotActive =>
+      'Lớp chưa hoạt động nên chưa mở phòng được.';
+
+  @override
+  String get teacherStartNowNoTeacher =>
+      'Lớp chưa có giảng viên dạy nên chưa mở phòng được. Hãy phân công giảng viên cho lớp.';
+
+  @override
+  String get teacherTodoTitle => 'Việc bài tập';
+
+  @override
+  String get teacherTodoScopeMe => 'Của tôi';
+
+  @override
+  String get teacherTodoScopeOrg => 'Cả tổ chức';
+
+  @override
+  String get teacherTodoExtensions => 'Gia hạn chờ duyệt';
+
+  @override
+  String get teacherTodoAwaiting => 'Chờ chốt điểm';
+
+  @override
+  String get teacherTodoOverdue => 'Quá hạn, còn học viên chưa nộp';
+
+  @override
+  String get teacherTodoDueSoon => 'Sắp hết hạn (48 giờ)';
+
+  @override
+  String get teacherTodoStuck => 'Bài nộp treo hoặc lỗi chấm';
+
+  @override
+  String get teacherTodoUnpublished => 'Nháp và hẹn giờ giao';
+
+  @override
+  String teacherTodoMore(int count) {
+    return 'Còn $count mục khác';
+  }
+
+  @override
+  String get teacherTodoEmptyTitle => 'Không còn việc nào';
+
+  @override
+  String get teacherTodoEmptyText =>
+      'Bài tập của các lớp đều đã chấm, chốt và đúng hạn.';
+
+  @override
+  String teacherTodoExtensionTitle(String name, String date) {
+    return '$name xin tới $date';
+  }
+
+  @override
+  String teacherTodoAwaitingSub(int count) {
+    return '$count bài chờ chốt';
+  }
+
+  @override
+  String teacherTodoManualSub(int count) {
+    return '$count cần chấm tay';
+  }
+
+  @override
+  String teacherTodoDue(String date) {
+    return 'hạn $date';
+  }
+
+  @override
+  String teacherTodoMissingSub(int count) {
+    return '$count chưa nộp';
+  }
+
+  @override
+  String teacherTodoSubmittedSub(int submitted, int total) {
+    return '$submitted/$total đã nộp';
+  }
+
+  @override
+  String teacherTodoStuckSub(int count) {
+    return '$count bài chờ chấm quá lâu';
+  }
+
+  @override
+  String teacherTodoJudgeErrorSub(int count) {
+    return '$count lỗi chấm';
+  }
+
+  @override
+  String get teacherTodoDraft => 'nháp, chưa công bố';
+
+  @override
+  String teacherTodoScheduled(String date) {
+    return 'hẹn giao $date';
+  }
+
+  @override
+  String get teacherTodoActionView => 'Xem';
+
+  @override
+  String get teacherTodoActionFinalize => 'Chốt';
+
+  @override
+  String get teacherTodoActionHandle => 'Xử lý';
+
+  @override
+  String get teacherTodoActionRemind => 'Nhắc nộp';
+
+  @override
+  String get teacherTodoActionRegrade => 'Chấm lại';
+
+  @override
+  String get teacherTodoExtSheetTitle => 'Yêu cầu gia hạn';
+
+  @override
+  String teacherTodoExtSheetMessage(
+    String name,
+    String assignment,
+    String date,
+  ) {
+    return '$name xin gia hạn bài $assignment tới $date.';
+  }
+
+  @override
+  String teacherTodoExtReason(String reason) {
+    return 'Lý do: $reason';
+  }
+
+  @override
+  String get teacherTodoExtNote => 'Ghi chú cho học viên (không bắt buộc)';
+
+  @override
+  String get teacherTodoExtApprove => 'Duyệt';
+
+  @override
+  String get teacherTodoExtReject => 'Từ chối';
+
+  @override
+  String get teacherTodoExtApproved => 'Đã duyệt gia hạn';
+
+  @override
+  String get teacherTodoExtRejected => 'Đã từ chối gia hạn';
+
+  @override
+  String get teacherTodoFinalizeTitle => 'Chốt điểm';
+
+  @override
+  String get teacherTodoFinalizeModeAccepted => 'Bài đạt hết test';
+
+  @override
+  String get teacherTodoFinalizeModeAuto => 'Mọi bài đã chấm';
+
+  @override
+  String teacherTodoFinalizePreview(int count) {
+    return 'Sẽ chốt điểm $count học viên';
+  }
+
+  @override
+  String teacherTodoFinalizeKept(int count) {
+    return '$count giữ điểm đã nhập tay';
+  }
+
+  @override
+  String teacherTodoFinalizeSkipped(int count) {
+    return '$count bỏ qua (cần chấm tay, chưa chấm xong, chưa đạt hoặc đã chốt)';
+  }
+
+  @override
+  String get teacherTodoFinalizeNone =>
+      'Không có bài nào chốt được ở chế độ này.';
+
+  @override
+  String get teacherTodoFinalizeConfirm => 'Chốt điểm';
+
+  @override
+  String teacherTodoFinalizeDone(int count) {
+    return 'Đã chốt điểm $count học viên';
+  }
+
+  @override
+  String teacherTodoRemindDone(int count) {
+    return 'Đã nhắc $count học viên';
+  }
+
+  @override
+  String teacherTodoRemindSkipped(int count) {
+    return '$count bỏ qua vì vừa được nhắc';
+  }
+
+  @override
+  String teacherTodoRegradeDone(int count) {
+    return 'Đã đưa $count bài vào chấm lại.';
+  }
+
+  @override
+  String get teacherTodoRegradeQueued => 'Hệ thống sẽ chấm trong ít phút.';
+
+  @override
+  String teacherTodoRegradeFinalized(int count) {
+    return '$count điểm đã chốt không tự đổi, hãy xem lại.';
+  }
+
+  @override
+  String teacherTodoSumExtensions(int count) {
+    return '$count gia hạn chờ duyệt';
+  }
+
+  @override
+  String teacherTodoSumOverdue(int count) {
+    return '$count bài quá hạn';
+  }
+
+  @override
+  String teacherTodoSumAwaiting(int count) {
+    return '$count chờ chốt điểm';
+  }
+
+  @override
+  String teacherTodoSumStuck(int count) {
+    return '$count bài treo chấm';
+  }
 
   @override
   String get parentLinkDobLabel => 'Ngày sinh của con';
