@@ -45,8 +45,9 @@ class QuizAttemptSummary extends Equatable {
   static QuizAttemptSummary? tryParse(Object? raw) {
     if (raw is! Map) return null;
     final id = raw['id']?.toString() ?? '';
-    final completedAt =
-        DateTime.tryParse(raw['completed_at']?.toString() ?? '');
+    final completedAt = DateTime.tryParse(
+      raw['completed_at']?.toString() ?? '',
+    );
     if (id.isEmpty || completedAt == null) return null;
     return QuizAttemptSummary(
       id: id,
@@ -59,13 +60,13 @@ class QuizAttemptSummary extends Equatable {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'mode': mode.name,
-        'percentage': percentage,
-        'is_passed': isPassed,
-        'completed_at': completedAt.toIso8601String(),
-        'time_spent_seconds': timeSpentSeconds,
-      };
+    'id': id,
+    'mode': mode.name,
+    'percentage': percentage,
+    'is_passed': isPassed,
+    'completed_at': completedAt.toIso8601String(),
+    'time_spent_seconds': timeSpentSeconds,
+  };
 
   static double _toDouble(Object? v) {
     if (v is num) return v.toDouble();
@@ -74,8 +75,14 @@ class QuizAttemptSummary extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [id, mode, percentage, isPassed, completedAt, timeSpentSeconds];
+  List<Object?> get props => [
+    id,
+    mode,
+    percentage,
+    isPassed,
+    completedAt,
+    timeSpentSeconds,
+  ];
 }
 
 /// Trạng thái quiz của user hiện tại.
@@ -86,9 +93,9 @@ class QuizProgress extends Equatable {
     required List<QuizAttemptSummary> attempts,
     required this.isVerified,
   }) : attempts = List<QuizAttemptSummary>.unmodifiable(
-          List<QuizAttemptSummary>.of(attempts)
-            ..sort((a, b) => b.completedAt.compareTo(a.completedAt)),
-        );
+         List<QuizAttemptSummary>.of(attempts)
+           ..sort((a, b) => b.completedAt.compareTo(a.completedAt)),
+       );
 
   /// Parse list attempt từ server; bỏ attempt chưa nộp.
   factory QuizProgress.fromAttempts(

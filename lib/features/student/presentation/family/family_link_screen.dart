@@ -78,6 +78,13 @@ class _FamilyLinkContent extends StatelessWidget {
   }
 }
 
+/// "2011-05-20" → "20/05/2011"; ngày lịch nên tách chuỗi, không qua DateTime.
+String familyLinkBirthDateText(String iso) {
+  final parts = iso.split('-');
+  if (parts.length != 3) return iso;
+  return '${parts[2]}/${parts[1]}/${parts[0]}';
+}
+
 String _noticeText(BuildContext context, FamilyLinkNotice notice) {
   final l10n = AppLocalizations.of(context)!;
   final fallback = switch (notice.type) {
@@ -323,6 +330,17 @@ class _PendingRequestCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (request.studentDateOfBirth != null &&
+                  request.studentDateOfBirth!.isNotEmpty) ...[
+                AppSpacing.vGap12,
+                Text(
+                  l10n.studentFamilyRequestDob(
+                    familyLinkBirthDateText(request.studentDateOfBirth!),
+                  ),
+                  key: Key('family_link_request_dob_${request.id}'),
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
               if (request.message != null && request.message!.isNotEmpty) ...[
                 AppSpacing.vGap12,
                 Container(
@@ -420,7 +438,9 @@ class _RelationChip extends StatelessWidget {
   }
 }
 
-/// Dòng phụ huynh đã liên kết, nút huỷ liên kết đỏ.
+/// Dòng phụ huynh đã liên kết, nút huỷ liên kết đỏ. Học viên dưới 18 tuổi
+/// (`managedByParent`) không tự huỷ được: thay nút bằng biểu tượng khoá + dòng
+/// giải thích.
 class _LinkedParentCard extends StatelessWidget {
   const _LinkedParentCard({
     required this.parent,
@@ -444,14 +464,25 @@ class _LinkedParentCard extends StatelessWidget {
         radius: 20,
       ),
       title: parent.fullName ?? parent.username,
-      subtitle: familyLinkRelationshipText(l10n, parent.relationship),
+      subtitle: parent.managedByParent
+          ? '${familyLinkRelationshipText(l10n, parent.relationship)} · ${l10n.studentFamilyManagedByParent}'
+          : familyLinkRelationshipText(l10n, parent.relationship),
       padding: const EdgeInsetsDirectional.only(
         start: AppSpacing.lg,
         end: AppSpacing.xs,
         top: AppSpacing.sm,
         bottom: AppSpacing.sm,
       ),
-      trailing: isUnlinkingThis
+      trailing: parent.managedByParent
+          ? Padding(
+              key: Key('family_link_managed_${parent.id}'),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Tooltip(
+                message: l10n.studentFamilyManagedByParent,
+                child: Icon(Icons.lock_outline, color: cs.onSurfaceVariant),
+              ),
+            )
+          : isUnlinkingThis
           ? const Padding(
               padding: EdgeInsets.all(AppSpacing.md),
               child: SizedBox(

@@ -53,6 +53,12 @@ String? _codeDefault(AppLocalizations l10n, String? code) => switch (code) {
   FamilyLinkErrorCode.linkNotFound => l10n.studentFamilyErrorLinkNotFound,
   FamilyLinkErrorCode.validationFailed =>
     l10n.studentFamilyErrorValidationFailed,
+  FamilyLinkErrorCode.minorCannotUnlink =>
+    l10n.studentFamilyErrorMinorCannotUnlink,
+  FamilyLinkErrorCode.minorPermissionsLocked =>
+    l10n.studentFamilyErrorMinorPermissionsLocked,
+  FamilyLinkErrorCode.invalidStudentDob =>
+    l10n.studentFamilyErrorInvalidStudentDob,
   _ => null,
 };
 

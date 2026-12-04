@@ -47792,6 +47792,116 @@ class S {
       args: [],
     );
   }
+
+  /// `Child's date of birth`
+  String get parentLinkDobLabel {
+    return Intl.message(
+      'Child\'s date of birth',
+      name: 'parentLinkDobLabel',
+      desc: 'parentLinkDobLabel',
+      args: [],
+    );
+  }
+
+  /// `Tap to choose a date`
+  String get parentLinkDobHint {
+    return Intl.message(
+      'Tap to choose a date',
+      name: 'parentLinkDobHint',
+      desc: 'parentLinkDobHint',
+      args: [],
+    );
+  }
+
+  /// `Replaces the date on your child's profile when they accept. Children under 18 can't turn off your access or unlink on their own.`
+  String get parentLinkDobHelper {
+    return Intl.message(
+      'Replaces the date on your child\'s profile when they accept. Children under 18 can\'t turn off your access or unlink on their own.',
+      name: 'parentLinkDobHelper',
+      desc: 'parentLinkDobHelper',
+      args: [],
+    );
+  }
+
+  /// `Please choose your child's date of birth.`
+  String get parentLinkDobRequired {
+    return Intl.message(
+      'Please choose your child\'s date of birth.',
+      name: 'parentLinkDobRequired',
+      desc: 'parentLinkDobRequired',
+      args: [],
+    );
+  }
+
+  /// `This old request has no date of birth. Send a new request with your child's date of birth.`
+  String get parentLinkResendNeedsDob {
+    return Intl.message(
+      'This old request has no date of birth. Send a new request with your child\'s date of birth.',
+      name: 'parentLinkResendNeedsDob',
+      desc: 'parentLinkResendNeedsDob',
+      args: [],
+    );
+  }
+
+  /// `Date of birth your parent entered: {date}. Accepting replaces the date on your profile; if it's wrong, decline.`
+  String studentFamilyRequestDob(String date) {
+    return Intl.message(
+      'Date of birth your parent entered: $date. Accepting replaces the date on your profile; if it\'s wrong, decline.',
+      name: 'studentFamilyRequestDob',
+      desc: 'studentFamilyRequestDob',
+      args: [date],
+    );
+  }
+
+  /// `You're under 18, so only your parent can unlink.`
+  String get studentFamilyManagedByParent {
+    return Intl.message(
+      'You\'re under 18, so only your parent can unlink.',
+      name: 'studentFamilyManagedByParent',
+      desc: 'studentFamilyManagedByParent',
+      args: [],
+    );
+  }
+
+  /// `You're under 18, so you can't unlink yourself. Talk to your parent so they can unlink.`
+  String get studentFamilyErrorMinorCannotUnlink {
+    return Intl.message(
+      'You\'re under 18, so you can\'t unlink yourself. Talk to your parent so they can unlink.',
+      name: 'studentFamilyErrorMinorCannotUnlink',
+      desc: 'studentFamilyErrorMinorCannotUnlink',
+      args: [],
+    );
+  }
+
+  /// `You're under 18, so you can't turn off your parent's access.`
+  String get studentFamilyErrorMinorPermissionsLocked {
+    return Intl.message(
+      'You\'re under 18, so you can\'t turn off your parent\'s access.',
+      name: 'studentFamilyErrorMinorPermissionsLocked',
+      desc: 'studentFamilyErrorMinorPermissionsLocked',
+      args: [],
+    );
+  }
+
+  /// `Invalid date of birth: your child must be 3 to 30 years old.`
+  String get studentFamilyErrorInvalidStudentDob {
+    return Intl.message(
+      'Invalid date of birth: your child must be 3 to 30 years old.',
+      name: 'studentFamilyErrorInvalidStudentDob',
+      desc: 'studentFamilyErrorInvalidStudentDob',
+      args: [],
+    );
+  }
+
+  /// `You're linked with a parent, so you can't change your date of birth. If it's wrong, ask your parent or an admin.`
+  String get profileDobLockedHelper {
+    return Intl.message(
+      'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.',
+      name: 'profileDobLockedHelper',
+      desc: 'profileDobLockedHelper',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

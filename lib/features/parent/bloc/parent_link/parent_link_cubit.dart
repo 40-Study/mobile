@@ -48,13 +48,20 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
   Future<void> submit({
     required String studentEmail,
     required String relationship,
+    // YYYY-MM-DD; rỗng/null → lỗi validate dobRequired
+    String? studentDateOfBirth,
     String? message,
     bool reloadSentRequests = true,
   }) async {
     // Prevent duplicate request khi đang gửi/hủy
     if (state.isBusy) return;
 
-    final validationError = _validate(studentEmail, relationship, message);
+    final validationError = _validate(
+      studentEmail,
+      relationship,
+      studentDateOfBirth,
+      message,
+    );
     if (validationError != null) {
       emit(
         state.copyWith(
@@ -78,6 +85,7 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
     final result = await _repository.createRequest(
       studentEmail: studentEmail.trim(),
       relationship: relationship,
+      studentDateOfBirth: studentDateOfBirth!,
       message: message,
     );
     if (isClosed) return;
@@ -133,6 +141,16 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
   Future<void> resendRequest(ParentLinkRequestModel request) async {
     // Prevent duplicate request
     if (state.isBusy) return;
+    // Gửi lại dùng đúng ngày sinh đã khai; yêu cầu cũ chưa có thì phải gửi mới
+    final dob = request.studentDateOfBirth;
+    if (!isValidFamilyLinkBirthDate(dob)) {
+      emit(
+        state.copyWith(
+          notice: () => _notice(ParentLinkNoticeKind.resendNeedsDob),
+        ),
+      );
+      return;
+    }
     emit(
       state.copyWith(resendingRequestId: () => request.id, notice: () => null),
     );
@@ -142,6 +160,7 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
       relationship: kFamilyLinkRelationships.contains(request.relationship)
           ? request.relationship
           : kFamilyLinkRelationships.first,
+      studentDateOfBirth: dob!,
       message: message == null || message.isEmpty ? null : message,
     );
     if (isClosed) return;
@@ -189,6 +208,7 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
   ParentLinkValidationError? _validate(
     String email,
     String relationship,
+    String? studentDateOfBirth,
     String? message,
   ) {
     if (email.trim().isEmpty) return ParentLinkValidationError.emailRequired;
@@ -197,6 +217,9 @@ class ParentLinkCubit extends Cubit<ParentLinkState> {
     }
     if (!kFamilyLinkRelationships.contains(relationship)) {
       return ParentLinkValidationError.relationshipRequired;
+    }
+    if (!isValidFamilyLinkBirthDate(studentDateOfBirth)) {
+      return ParentLinkValidationError.dobRequired;
     }
     if ((message?.trim().length ?? 0) > kFamilyLinkMessageMaxLength) {
       return ParentLinkValidationError.messageTooLong;

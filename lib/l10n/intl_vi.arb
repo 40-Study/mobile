@@ -5094,5 +5094,16 @@
   "absenceWarningMonthly": "Tháng {month}: đây sẽ là buổi vắng thứ {count}",
   "absenceWarningClassRate": "Lớp này: vắng {absences}/{sessions} buổi ({percent}%)",
   "absenceWarningConsecutive": "Lớp này: {count} buổi vắng liên tiếp",
-  "absenceWarningFooter": "Đơn vẫn gửi được, giảng viên sẽ thấy các số này."
+  "absenceWarningFooter": "Đơn vẫn gửi được, giảng viên sẽ thấy các số này.",
+  "parentLinkDobLabel": "Ngày sinh của con",
+  "parentLinkDobHint": "Chạm để chọn ngày",
+  "parentLinkDobHelper": "Thay ngày sinh trong hồ sơ của con khi con xác nhận. Con dưới 18 tuổi không tự tắt quyền xem hay tự huỷ liên kết được.",
+  "parentLinkDobRequired": "Vui lòng chọn ngày sinh của con.",
+  "parentLinkResendNeedsDob": "Yêu cầu cũ chưa có ngày sinh của con. Hãy gửi yêu cầu mới và nhập ngày sinh.",
+  "studentFamilyRequestDob": "Ngày sinh phụ huynh khai cho bạn: {date}. Khi xác nhận, ngày này thay ngày sinh trong hồ sơ của bạn; nếu sai, hãy từ chối.",
+  "studentFamilyManagedByParent": "Bạn dưới 18 tuổi nên chỉ phụ huynh huỷ được liên kết.",
+  "studentFamilyErrorMinorCannotUnlink": "Bạn chưa đủ 18 tuổi nên không thể tự huỷ liên kết. Hãy trao đổi với phụ huynh để phụ huynh huỷ.",
+  "studentFamilyErrorMinorPermissionsLocked": "Bạn chưa đủ 18 tuổi nên không thể tắt quyền xem của phụ huynh.",
+  "studentFamilyErrorInvalidStudentDob": "Ngày sinh của con không hợp lệ: con phải từ 3 đến 30 tuổi.",
+  "profileDobLockedHelper": "Bạn đang liên kết với phụ huynh nên không thể tự sửa ngày sinh. Nếu sai, hãy nhờ phụ huynh hoặc quản trị viên hỗ trợ."
 }

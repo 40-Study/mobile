@@ -13,6 +13,7 @@ class EditProfileTextField extends StatelessWidget {
     this.onTap,
     this.suffixIcon,
     this.validator,
+    this.helperText,
   });
 
   final TextEditingController controller;
@@ -23,6 +24,7 @@ class EditProfileTextField extends StatelessWidget {
   final VoidCallback? onTap;
   final IconData? suffixIcon;
   final String? Function(String?)? validator;
+  final String? helperText;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,8 @@ class EditProfileTextField extends StatelessWidget {
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
+        helperText: helperText,
+        helperMaxLines: 3,
         prefixIcon: Icon(icon, color: cs.onSurfaceVariant),
         suffixIcon: suffixIcon != null
             ? Icon(suffixIcon, color: cs.onSurfaceVariant)
