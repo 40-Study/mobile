@@ -30,5 +30,13 @@ void main() {
         expect(_authAs(role).isOrganizationOwner, isFalse, reason: role);
       }
     });
+
+    test('should treat only STUDENT/ORG_STUDENT as student', () {
+      expect(_authAs('STUDENT').isStudent, isTrue);
+      expect(_authAs('ORG_STUDENT').isStudent, isTrue);
+      for (final role in ['STUDENT_ADMIN', 'ORG_ADMIN', 'TEACHER']) {
+        expect(_authAs(role).isStudent, isFalse, reason: role);
+      }
+    });
   });
 }
