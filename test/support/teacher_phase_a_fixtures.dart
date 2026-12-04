@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_todo_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignments_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_students_screen.dart';
@@ -41,4 +42,5 @@ List<Widget> createTeacherPhaseAFixtures(TeacherApi api) => [
     ]),
   ),
   TeacherAssignmentsScreen(api: api),
+  TeacherAssignmentTodoScreen(api: api),
 ];

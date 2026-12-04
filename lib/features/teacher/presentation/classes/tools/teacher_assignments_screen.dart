@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:study/features/teacher/data/assignment_todo_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_detail.dart';
 import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_todo_screen.dart';
 import 'package:study/features/teacher/presentation/classes/tools/tool_form.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -28,9 +30,19 @@ class _Row {
 
 /// Bài tập mọi lớp (☰ › Bài tập). BE chưa có API gộp → tải song song từng lớp.
 class TeacherAssignmentsScreen extends StatefulWidget {
-  const TeacherAssignmentsScreen({super.key, this.api, this.organizationId});
+  const TeacherAssignmentsScreen({
+    super.key,
+    this.api,
+    this.organizationId,
+    this.todoBadge = 0,
+    this.onTodoCounts,
+  });
   final TeacherApi? api;
   final String? organizationId;
+
+  /// Số việc bài tập (badge_count) hiện trên nút "Việc bài tập".
+  final int todoBadge;
+  final ValueChanged<TeacherTodoCount>? onTodoCounts;
   @override
   State<TeacherAssignmentsScreen> createState() =>
       _TeacherAssignmentsScreenState();
@@ -42,6 +54,22 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
   String? _classId;
   int _state = 0;
   List<TeacherClassData> _classes = const [];
+  late int _todoBadge = widget.todoBadge;
+
+  Future<void> _todo() async {
+    await teacherPush<void>(
+      context,
+      TeacherAssignmentTodoScreen(
+        api: _api,
+        organizationId: widget.organizationId,
+        onCounts: (counts) {
+          if (mounted) setState(() => _todoBadge = counts.badgeCount);
+          widget.onTodoCounts?.call(counts);
+        },
+      ),
+    );
+    if (mounted) setState(() => _revision++);
+  }
 
   Future<List<_Row>> _load() async {
     final classes = (await teacherAssignedClasses(
@@ -118,6 +146,16 @@ class _TeacherAssignmentsScreenState extends State<TeacherAssignmentsScreen> {
       appBar: AppBar(
         title: Text(l10n.teacherAssignmentsTitle),
         actions: [
+          IconButton(
+            key: const Key('teacher_assignments_todo'),
+            tooltip: l10n.teacherTodoTitle,
+            onPressed: _todo,
+            icon: Badge(
+              isLabelVisible: _todoBadge > 0,
+              label: Text('$_todoBadge'),
+              child: const Icon(Icons.task_alt_rounded),
+            ),
+          ),
           IconButton(
             key: const Key('teacher_assignments_create'),
             tooltip: l10n.teacherAssignmentCreate,
