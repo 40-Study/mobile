@@ -12989,7 +12989,7 @@ abstract class AppLocalizations {
   /// teacherReminderEventLivestream
   ///
   /// In en, this message translates to:
-  /// **'Online class'**
+  /// **'Livestream'**
   String get teacherReminderEventLivestream;
 
   /// teacherReminderEventAssignment
@@ -13003,12 +13003,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiz'**
   String get teacherReminderEventQuiz;
-
-  /// teacherReminderBefore
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} minutes before'**
-  String teacherReminderBefore(String minutes);
 
   /// teacherRoleSwitcherRetry
   ///
@@ -28804,12 +28798,6 @@ abstract class AppLocalizations {
   /// **'Left class'**
   String get teacherGradeLeftClass;
 
-  /// teacherRemindersSystemNote
-  ///
-  /// In en, this message translates to:
-  /// **'The system currently reminds you 15 minutes before via in-app notifications. This can\'t be changed yet.'**
-  String get teacherRemindersSystemNote;
-
   /// teacherCoursesEditOnWeb
   ///
   /// In en, this message translates to:
@@ -28959,6 +28947,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account has no password: confirm with the code sent to your email.'**
   String get accountDeleteUseOtp;
+
+  /// teacherReminderGroupBeforeStart
+  ///
+  /// In en, this message translates to:
+  /// **'Remind before start time'**
+  String get teacherReminderGroupBeforeStart;
+
+  /// teacherReminderGroupNotSent
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet'**
+  String get teacherReminderGroupNotSent;
+
+  /// teacherReminderNotSentHint
+  ///
+  /// In en, this message translates to:
+  /// **'Settings are saved, but the system doesn\'t send this reminder yet'**
+  String get teacherReminderNotSentHint;
+
+  /// teacherReminderOff
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get teacherReminderOff;
+
+  /// teacherReminderBeforeList
+  ///
+  /// In en, this message translates to:
+  /// **'{offsets} before'**
+  String teacherReminderBeforeList(String offsets);
+
+  /// teacherReminderOffsetMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String teacherReminderOffsetMinutes(int count);
+
+  /// teacherReminderOffsetHours
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hr'**
+  String teacherReminderOffsetHours(int count);
+
+  /// teacherReminderOffsetDays
+  ///
+  /// In en, this message translates to:
+  /// **'{count} day'**
+  String teacherReminderOffsetDays(int count);
+
+  /// teacherReminderSheetClass
+  ///
+  /// In en, this message translates to:
+  /// **'Class session reminders'**
+  String get teacherReminderSheetClass;
+
+  /// teacherReminderSheetLivestream
+  ///
+  /// In en, this message translates to:
+  /// **'Livestream reminders'**
+  String get teacherReminderSheetLivestream;
+
+  /// teacherReminderSheetHint
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one or more times'**
+  String get teacherReminderSheetHint;
+
+  /// teacherReminderSave
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get teacherReminderSave;
+
+  /// teacherReminderSaveFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save, previous settings restored'**
+  String get teacherReminderSaveFailed;
+
+  /// teacherReminderFooter
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders appear in the app\'s notification inbox. New times take effect in about 1 minute.'**
+  String get teacherReminderFooter;
 }
 
 class _AppLocalizationsDelegate

@@ -7990,7 +7990,7 @@
   "@teacherReminderEventClass": {
     "description": "teacherReminderEventClass"
   },
-  "teacherReminderEventLivestream": "Online class",
+  "teacherReminderEventLivestream": "Livestream",
   "@teacherReminderEventLivestream": {
     "description": "teacherReminderEventLivestream"
   },
@@ -8001,15 +8001,6 @@
   "teacherReminderEventQuiz": "Quiz",
   "@teacherReminderEventQuiz": {
     "description": "teacherReminderEventQuiz"
-  },
-  "teacherReminderBefore": "{minutes} minutes before",
-  "@teacherReminderBefore": {
-    "description": "teacherReminderBefore",
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
   },
   "teacherRoleSwitcherRetry": "{message} · Try again",
   "@teacherRoleSwitcherRetry": {
@@ -16479,8 +16470,6 @@
   "@studentAiActionOpenFailed": {"description": "studentAiActionOpenFailed"},
   "teacherGradeLeftClass": "Left class",
   "@teacherGradeLeftClass": {"description": "teacherGradeLeftClass"},
-  "teacherRemindersSystemNote": "The system currently reminds you 15 minutes before via in-app notifications. This can't be changed yet.",
-  "@teacherRemindersSystemNote": {"description": "teacherRemindersSystemNote"},
   "teacherCoursesEditOnWeb": "Create and edit courses on the web.",
   "@teacherCoursesEditOnWeb": {"description": "teacherCoursesEditOnWeb"},
   "studentLessonPreviewFailed": "Couldn't load the preview content.",
@@ -16530,5 +16519,33 @@
   "accountDeleteUsePassword": "This account has a password: confirm with your password.",
   "@accountDeleteUsePassword": {"description": "Student/account: accountDeleteUsePassword"},
   "accountDeleteUseOtp": "This account has no password: confirm with the code sent to your email.",
-  "@accountDeleteUseOtp": {"description": "Student/account: accountDeleteUseOtp"}
+  "@accountDeleteUseOtp": {"description": "Student/account: accountDeleteUseOtp"},
+  "teacherReminderGroupBeforeStart": "Remind before start time",
+  "@teacherReminderGroupBeforeStart": {"description": "teacherReminderGroupBeforeStart"},
+  "teacherReminderGroupNotSent": "Not sent yet",
+  "@teacherReminderGroupNotSent": {"description": "teacherReminderGroupNotSent"},
+  "teacherReminderNotSentHint": "Settings are saved, but the system doesn't send this reminder yet",
+  "@teacherReminderNotSentHint": {"description": "teacherReminderNotSentHint"},
+  "teacherReminderOff": "Off",
+  "@teacherReminderOff": {"description": "teacherReminderOff"},
+  "teacherReminderBeforeList": "{offsets} before",
+  "@teacherReminderBeforeList": {"description": "teacherReminderBeforeList", "placeholders": {"offsets": {"type": "String"}}},
+  "teacherReminderOffsetMinutes": "{count} min",
+  "@teacherReminderOffsetMinutes": {"description": "teacherReminderOffsetMinutes", "placeholders": {"count": {"type": "int"}}},
+  "teacherReminderOffsetHours": "{count} hr",
+  "@teacherReminderOffsetHours": {"description": "teacherReminderOffsetHours", "placeholders": {"count": {"type": "int"}}},
+  "teacherReminderOffsetDays": "{count} day",
+  "@teacherReminderOffsetDays": {"description": "teacherReminderOffsetDays", "placeholders": {"count": {"type": "int"}}},
+  "teacherReminderSheetClass": "Class session reminders",
+  "@teacherReminderSheetClass": {"description": "teacherReminderSheetClass"},
+  "teacherReminderSheetLivestream": "Livestream reminders",
+  "@teacherReminderSheetLivestream": {"description": "teacherReminderSheetLivestream"},
+  "teacherReminderSheetHint": "Choose one or more times",
+  "@teacherReminderSheetHint": {"description": "teacherReminderSheetHint"},
+  "teacherReminderSave": "Save",
+  "@teacherReminderSave": {"description": "teacherReminderSave"},
+  "teacherReminderSaveFailed": "Couldn't save, previous settings restored",
+  "@teacherReminderSaveFailed": {"description": "teacherReminderSaveFailed"},
+  "teacherReminderFooter": "Reminders appear in the app's notification inbox. New times take effect in about 1 minute.",
+  "@teacherReminderFooter": {"description": "teacherReminderFooter"}
 }

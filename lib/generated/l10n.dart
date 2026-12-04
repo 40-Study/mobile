@@ -20721,10 +20721,10 @@ class S {
     );
   }
 
-  /// `Online class`
+  /// `Livestream`
   String get teacherReminderEventLivestream {
     return Intl.message(
-      'Online class',
+      'Livestream',
       name: 'teacherReminderEventLivestream',
       desc: 'teacherReminderEventLivestream',
       args: [],
@@ -20748,16 +20748,6 @@ class S {
       name: 'teacherReminderEventQuiz',
       desc: 'teacherReminderEventQuiz',
       args: [],
-    );
-  }
-
-  /// `{minutes} minutes before`
-  String teacherReminderBefore(String minutes) {
-    return Intl.message(
-      '$minutes minutes before',
-      name: 'teacherReminderBefore',
-      desc: 'teacherReminderBefore',
-      args: [minutes],
     );
   }
 
@@ -46871,16 +46861,6 @@ class S {
     );
   }
 
-  /// `The system currently reminds you 15 minutes before via in-app notifications. This can't be changed yet.`
-  String get teacherRemindersSystemNote {
-    return Intl.message(
-      'The system currently reminds you 15 minutes before via in-app notifications. This can\'t be changed yet.',
-      name: 'teacherRemindersSystemNote',
-      desc: 'teacherRemindersSystemNote',
-      args: [],
-    );
-  }
-
   /// `Create and edit courses on the web.`
   String get teacherCoursesEditOnWeb {
     return Intl.message(
@@ -47129,6 +47109,146 @@ class S {
       'This account has no password: confirm with the code sent to your email.',
       name: 'accountDeleteUseOtp',
       desc: 'Student/account: accountDeleteUseOtp',
+      args: [],
+    );
+  }
+
+  /// `Remind before start time`
+  String get teacherReminderGroupBeforeStart {
+    return Intl.message(
+      'Remind before start time',
+      name: 'teacherReminderGroupBeforeStart',
+      desc: 'teacherReminderGroupBeforeStart',
+      args: [],
+    );
+  }
+
+  /// `Not sent yet`
+  String get teacherReminderGroupNotSent {
+    return Intl.message(
+      'Not sent yet',
+      name: 'teacherReminderGroupNotSent',
+      desc: 'teacherReminderGroupNotSent',
+      args: [],
+    );
+  }
+
+  /// `Settings are saved, but the system doesn't send this reminder yet`
+  String get teacherReminderNotSentHint {
+    return Intl.message(
+      'Settings are saved, but the system doesn\'t send this reminder yet',
+      name: 'teacherReminderNotSentHint',
+      desc: 'teacherReminderNotSentHint',
+      args: [],
+    );
+  }
+
+  /// `Off`
+  String get teacherReminderOff {
+    return Intl.message(
+      'Off',
+      name: 'teacherReminderOff',
+      desc: 'teacherReminderOff',
+      args: [],
+    );
+  }
+
+  /// `{offsets} before`
+  String teacherReminderBeforeList(String offsets) {
+    return Intl.message(
+      '$offsets before',
+      name: 'teacherReminderBeforeList',
+      desc: 'teacherReminderBeforeList',
+      args: [offsets],
+    );
+  }
+
+  /// `{count} min`
+  String teacherReminderOffsetMinutes(int count) {
+    return Intl.message(
+      '$count min',
+      name: 'teacherReminderOffsetMinutes',
+      desc: 'teacherReminderOffsetMinutes',
+      args: [count],
+    );
+  }
+
+  /// `{count} hr`
+  String teacherReminderOffsetHours(int count) {
+    return Intl.message(
+      '$count hr',
+      name: 'teacherReminderOffsetHours',
+      desc: 'teacherReminderOffsetHours',
+      args: [count],
+    );
+  }
+
+  /// `{count} day`
+  String teacherReminderOffsetDays(int count) {
+    return Intl.message(
+      '$count day',
+      name: 'teacherReminderOffsetDays',
+      desc: 'teacherReminderOffsetDays',
+      args: [count],
+    );
+  }
+
+  /// `Class session reminders`
+  String get teacherReminderSheetClass {
+    return Intl.message(
+      'Class session reminders',
+      name: 'teacherReminderSheetClass',
+      desc: 'teacherReminderSheetClass',
+      args: [],
+    );
+  }
+
+  /// `Livestream reminders`
+  String get teacherReminderSheetLivestream {
+    return Intl.message(
+      'Livestream reminders',
+      name: 'teacherReminderSheetLivestream',
+      desc: 'teacherReminderSheetLivestream',
+      args: [],
+    );
+  }
+
+  /// `Choose one or more times`
+  String get teacherReminderSheetHint {
+    return Intl.message(
+      'Choose one or more times',
+      name: 'teacherReminderSheetHint',
+      desc: 'teacherReminderSheetHint',
+      args: [],
+    );
+  }
+
+  /// `Save`
+  String get teacherReminderSave {
+    return Intl.message(
+      'Save',
+      name: 'teacherReminderSave',
+      desc: 'teacherReminderSave',
+      args: [],
+    );
+  }
+
+  /// `Couldn't save, previous settings restored`
+  String get teacherReminderSaveFailed {
+    return Intl.message(
+      'Couldn\'t save, previous settings restored',
+      name: 'teacherReminderSaveFailed',
+      desc: 'teacherReminderSaveFailed',
+      args: [],
+    );
+  }
+
+  /// `Reminders appear in the app's notification inbox. New times take effect in about 1 minute.`
+  String get teacherReminderFooter {
+    return Intl.message(
+      'Reminders appear in the app\'s notification inbox. New times take effect in about 1 minute.',
+      name: 'teacherReminderFooter',
+      desc: 'teacherReminderFooter',
       args: [],
     );
   }
