@@ -29481,6 +29481,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.'**
   String get profileDobLockedHelper;
+
+  /// parentAiTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant'**
+  String get parentAiTitle;
+
+  /// parentAiOpen
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant'**
+  String get parentAiOpen;
+
+  /// parentAiEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about {name}\'s learning'**
+  String parentAiEmptyTitle(String name);
+
+  /// parentAiEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant only sees what your child allows you to view: schedule, scores, attendance, homework, tuition.'**
+  String get parentAiEmptyBody;
+
+  /// parentAiSuggestWeek
+  ///
+  /// In en, this message translates to:
+  /// **'How is my child doing this week?'**
+  String get parentAiSuggestWeek;
+
+  /// parentAiSuggestHomework
+  ///
+  /// In en, this message translates to:
+  /// **'Any homework not submitted yet?'**
+  String get parentAiSuggestHomework;
+
+  /// parentAiSuggestFeedback
+  ///
+  /// In en, this message translates to:
+  /// **'What did the teacher say about the latest session?'**
+  String get parentAiSuggestFeedback;
+
+  /// parentAiSuggestTuition
+  ///
+  /// In en, this message translates to:
+  /// **'Any tuition due this month?'**
+  String get parentAiSuggestTuition;
+
+  /// parentAiAskingAbout
+  ///
+  /// In en, this message translates to:
+  /// **'Asking about {name}'**
+  String parentAiAskingAbout(String name);
+
+  /// parentAiChangeChild
+  ///
+  /// In en, this message translates to:
+  /// **'Change child'**
+  String get parentAiChangeChild;
+
+  /// parentAiInputHint
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your child\'s learning…'**
+  String get parentAiInputHint;
+
+  /// parentAiThinking
+  ///
+  /// In en, this message translates to:
+  /// **'Checking {name}\'s scores and homework…'**
+  String parentAiThinking(String name);
+
+  /// parentAiPickChildTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Which child?'**
+  String get parentAiPickChildTitle;
+
+  /// parentAiPickChildSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Switching child starts a new conversation.'**
+  String get parentAiPickChildSubtitle;
+
+  /// parentAiPickChildConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get parentAiPickChildConfirm;
+
+  /// parentAiEntryTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant about {name}'**
+  String parentAiEntryTitle(String name);
+
+  /// parentAiEntrySubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly summary, missing homework, feedback, tuition'**
+  String get parentAiEntrySubtitle;
+
+  /// parentAiActionSentNote
+  ///
+  /// In en, this message translates to:
+  /// **'Note sent'**
+  String get parentAiActionSentNote;
+
+  /// parentAiActionSentEvent
+  ///
+  /// In en, this message translates to:
+  /// **'Added to calendar'**
+  String get parentAiActionSentEvent;
+
+  /// parentAiActionNoteToast
+  ///
+  /// In en, this message translates to:
+  /// **'Note sent to the teacher'**
+  String get parentAiActionNoteToast;
+
+  /// parentAiActionEventToast
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your calendar'**
+  String get parentAiActionEventToast;
+
+  /// parentAiActionContentLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get parentAiActionContentLabel;
+
+  /// parentAiActionSendToChild
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as a message to your child'**
+  String get parentAiActionSendToChild;
+
+  /// parentAiActionSendToTeacher
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as a message to the teacher'**
+  String get parentAiActionSendToTeacher;
+
+  /// parentAiActionNoteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the teacher'**
+  String get parentAiActionNoteTitle;
+
+  /// parentAiActionNoteMax
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} characters'**
+  String parentAiActionNoteMax(int max);
+
+  /// parentAiActionEventTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Add to personal calendar'**
+  String get parentAiActionEventTitle;
+
+  /// parentAiActionEventSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this event.'**
+  String get parentAiActionEventSubtitle;
+
+  /// parentAiActionEventName
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get parentAiActionEventName;
+
+  /// parentAiActionEventDate
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get parentAiActionEventDate;
+
+  /// parentAiActionEventFrom
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get parentAiActionEventFrom;
+
+  /// parentAiActionEventTo
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get parentAiActionEventTo;
+
+  /// parentAiActionEventNote
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get parentAiActionEventNote;
+
+  /// parentAiActionEventAdd
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get parentAiActionEventAdd;
+
+  /// parentAiActionEventInvalidTime
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after start time'**
+  String get parentAiActionEventInvalidTime;
+
+  /// parentAiActionDenied
+  ///
+  /// In en, this message translates to:
+  /// **'You no longer have access to this'**
+  String get parentAiActionDenied;
+
+  /// parentAiActionProgressRevoked
+  ///
+  /// In en, this message translates to:
+  /// **'Your child has turned off progress sharing'**
+  String get parentAiActionProgressRevoked;
 }
 
 class _AppLocalizationsDelegate

@@ -32,6 +32,7 @@ class ParentTopBar extends StatelessWidget {
     this.onMenuTap,
     this.onSearchTap,
     this.onNotificationTap,
+    this.onAssistantTap,
     this.onHero = false,
   });
 
@@ -55,6 +56,9 @@ class ParentTopBar extends StatelessWidget {
   /// Mặc định push [NotificationScreen] rồi refresh badge.
   final VoidCallback? onNotificationTap;
 
+  /// null → ẩn nút trợ lý AI (chỉ Trang chủ).
+  final VoidCallback? onAssistantTap;
+
   /// Biến thể trên vùng đầu teal.
   final bool onHero;
 
@@ -68,6 +72,7 @@ class ParentTopBar extends StatelessWidget {
     onMenuTap: onMenuTap,
     onSearchTap: onSearchTap,
     onNotificationTap: onNotificationTap,
+    onAssistantTap: onAssistantTap,
     onHero: true,
   );
 
@@ -181,6 +186,16 @@ class ParentTopBar extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onAssistantTap != null) ...[
+                  SizedBox(width: gap),
+                  _BarButton(
+                    key: const Key('parent_top_bar_assistant'),
+                    onPressed: onAssistantTap!,
+                    tooltip: l10n.parentAiOpen,
+                    icon: Icons.auto_awesome_outlined,
+                    hero: hero,
+                  ),
+                ],
                 if (onSearchTap != null) ...[
                   SizedBox(width: gap),
                   _BarButton(

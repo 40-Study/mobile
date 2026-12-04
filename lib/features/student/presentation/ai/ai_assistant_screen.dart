@@ -94,6 +94,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           ..showSnackBar(
             SnackBar(content: Text(l10n.studentAiActionSentToast)),
           );
+      // Kind phụ huynh không hiện ở màn học viên (AiActionList lọc)
+      case AiChatActionKind.messageChild ||
+          AiChatActionKind.addEvaluationNote ||
+          AiChatActionKind.openTuition ||
+          AiChatActionKind.createPersonalEvent:
+        return;
     }
   }
 

@@ -11,6 +11,7 @@ import 'package:study/features/parent/bloc/parent_link/parent_link_state.dart';
 import 'package:study/features/parent/data/models/models.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
+import 'package:study/features/parent/presentation/ai/parent_ai_assistant_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/children/parent_link_messages.dart';
 import 'package:study/features/parent/presentation/children/widgets/parent_flat_section.dart';
@@ -209,6 +210,26 @@ class _ChildDetailView extends StatelessWidget {
                       ParentKeyValueRow(label: label, value: value!),
                   ],
                   ParentFlatSection(
+                    children: [
+                      AppListRow(
+                        key: const Key('child_detail_ai'),
+                        leading: const _AiRowIcon(),
+                        title: l10n.parentAiEntryTitle(name),
+                        subtitle: l10n.parentAiEntrySubtitle,
+                        onTap: () {
+                          _selectChild(context);
+                          openParentAiAssistant(
+                            context,
+                            childId: child.id,
+                            fallbackChild: FamilyScopeChild.fromUserModel(
+                              child,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  ParentFlatSection(
                     title: l10n.parentDrawerGroupTrack,
                     children: [
                       AppListRow(
@@ -369,6 +390,31 @@ class _ChildDetailView extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
     await context.read<ParentLinkCubit>().unlinkChild(child.id);
+  }
+}
+
+/// Ô icon trợ lý của dòng "Hỏi trợ lý về {con}".
+class _AiRowIcon extends StatelessWidget {
+  const _AiRowIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: cs.primaryContainer,
+          borderRadius: AppRadius.borderMd,
+        ),
+        child: Icon(
+          Icons.auto_awesome_rounded,
+          size: 20,
+          color: cs.onPrimaryContainer,
+        ),
+      ),
+    );
   }
 }
 
