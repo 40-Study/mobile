@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8538,6 +8539,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authRoleAdmin => 'Administrator';
 
   @override
+  String get authRoleOrgAdmin => 'Organization admin';
+
+  @override
+  String get authRoleOrgAcademic => 'Academic staff';
+
+  @override
+  String get authRoleOrgAccountant => 'Accountant';
+
+  @override
   String get authRoleStudentDescription =>
       'Study, practice tests and track progress';
 
@@ -8554,6 +8564,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get authRoleAdminDescription => 'System administration';
+
+  @override
+  String get authRoleOrgAdminDescription =>
+      'Run the organization alongside the owner';
+
+  @override
+  String get authRoleOrgAcademicDescription =>
+      'Courses, classes, schedules and students of the organization';
+
+  @override
+  String get authRoleOrgAccountantDescription =>
+      'The organization\'s finance, platform fees and reports';
 
   @override
   String get authValidatorEmailRequired => 'Please enter your email';
@@ -8621,6 +8643,18 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get authCapOrgReports => 'Reports and statistics';
+
+  @override
+  String get authCapOrgClasses => 'Manage courses, classes and schedules';
+
+  @override
+  String get authCapOrgStudents => 'Manage students, approve absences';
+
+  @override
+  String get authCapOrgFinance => 'Track finance and platform fees';
+
+  @override
+  String get authCapOrgContracts => 'Contracts and timesheets';
 
   @override
   String get authCapDefaultWorkspace => 'Your own workspace';

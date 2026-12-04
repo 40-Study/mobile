@@ -27,14 +27,12 @@ final class AuthAuthenticated extends AuthState {
   /// Check if current user is a parent.
   bool get isParent => roleName?.contains('PARENT') ?? false;
 
-  /// Check if current user is an organization owner.
-  bool get isOrganizationOwner =>
-      roleName?.contains('OWNER') == true || roleName?.contains('ORG') == true;
+  /// Chủ tổ chức (đúng ORG_OWNER); ORG_ADMIN/ACADEMIC/ACCOUNTANT không phải chủ.
+  bool get isOrganizationOwner => roleName == 'ORG_OWNER';
 
-  /// Check if current user is a system admin.
-  bool get isAdmin =>
-      roleName?.contains('ADMIN') == true ||
-      roleName?.contains('SYSTEM') == true;
+  /// Quản trị hệ thống (đúng SYSTEM_ADMIN). Không so `contains('ADMIN')`: vai
+  /// tổ chức ORG_ADMIN, hay vai tổ chức tự đặt tên "ADMIN", không phải admin hệ thống.
+  bool get isAdmin => roleName == 'SYSTEM_ADMIN';
 
   @override
   List<Object?> get props => [user, activeProfile];

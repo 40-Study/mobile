@@ -1590,11 +1590,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "authCapDefaultWorkspace": MessageLookupByLibrary.simpleMessage(
       "Không gian làm việc riêng",
     ),
+    "authCapOrgClasses": MessageLookupByLibrary.simpleMessage(
+      "Quản lý khoá học, lớp và lịch",
+    ),
+    "authCapOrgContracts": MessageLookupByLibrary.simpleMessage(
+      "Hợp đồng và bảng công",
+    ),
+    "authCapOrgFinance": MessageLookupByLibrary.simpleMessage(
+      "Theo dõi tài chính, phí sàn",
+    ),
     "authCapOrgManage": MessageLookupByLibrary.simpleMessage("Quản lý tổ chức"),
     "authCapOrgReports": MessageLookupByLibrary.simpleMessage(
       "Báo cáo và thống kê",
     ),
     "authCapOrgStaff": MessageLookupByLibrary.simpleMessage("Quản lý nhân sự"),
+    "authCapOrgStudents": MessageLookupByLibrary.simpleMessage(
+      "Quản lý học viên, duyệt nghỉ",
+    ),
     "authCapParentProgress": MessageLookupByLibrary.simpleMessage(
       "Theo dõi tiến độ học tập",
     ),
@@ -1730,6 +1742,20 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "authRoleLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Không tải được danh sách vai trò",
+    ),
+    "authRoleOrgAcademic": MessageLookupByLibrary.simpleMessage("Giáo vụ"),
+    "authRoleOrgAcademicDescription": MessageLookupByLibrary.simpleMessage(
+      "Khoá học, lớp, lịch và học viên của tổ chức",
+    ),
+    "authRoleOrgAccountant": MessageLookupByLibrary.simpleMessage("Kế toán"),
+    "authRoleOrgAccountantDescription": MessageLookupByLibrary.simpleMessage(
+      "Tài chính, phí sàn và báo cáo của tổ chức",
+    ),
+    "authRoleOrgAdmin": MessageLookupByLibrary.simpleMessage(
+      "Quản trị tổ chức",
+    ),
+    "authRoleOrgAdminDescription": MessageLookupByLibrary.simpleMessage(
+      "Quản trị tổ chức cùng chủ tổ chức",
     ),
     "authRoleOrgOwner": MessageLookupByLibrary.simpleMessage("Chủ tổ chức"),
     "authRoleOrgOwnerDescription": MessageLookupByLibrary.simpleMessage(

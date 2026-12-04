@@ -105,6 +105,9 @@ String profileRoleLabel(AppLocalizations l10n, ProfileModel profile) {
     'TEACHER' => l10n.roleTeacher,
     'PARENT' => l10n.roleParent,
     'ORG_OWNER' || 'ORGANIZATION' => l10n.roleOrganization,
+    'ORG_ADMIN' => l10n.authRoleOrgAdmin,
+    'ORG_ACADEMIC' => l10n.authRoleOrgAcademic,
+    'ORG_ACCOUNTANT' => l10n.authRoleOrgAccountant,
     _ => profile.roleName,
   };
 }

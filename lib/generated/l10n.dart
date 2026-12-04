@@ -23228,6 +23228,36 @@ class S {
     );
   }
 
+  /// `Organization admin`
+  String get authRoleOrgAdmin {
+    return Intl.message(
+      'Organization admin',
+      name: 'authRoleOrgAdmin',
+      desc: 'Role label: org admin',
+      args: [],
+    );
+  }
+
+  /// `Academic staff`
+  String get authRoleOrgAcademic {
+    return Intl.message(
+      'Academic staff',
+      name: 'authRoleOrgAcademic',
+      desc: 'Role label: org academic staff',
+      args: [],
+    );
+  }
+
+  /// `Accountant`
+  String get authRoleOrgAccountant {
+    return Intl.message(
+      'Accountant',
+      name: 'authRoleOrgAccountant',
+      desc: 'Role label: org accountant',
+      args: [],
+    );
+  }
+
   /// `Study, practice tests and track progress`
   String get authRoleStudentDescription {
     return Intl.message(
@@ -23274,6 +23304,36 @@ class S {
       'System administration',
       name: 'authRoleAdminDescription',
       desc: 'Role description: admin',
+      args: [],
+    );
+  }
+
+  /// `Run the organization alongside the owner`
+  String get authRoleOrgAdminDescription {
+    return Intl.message(
+      'Run the organization alongside the owner',
+      name: 'authRoleOrgAdminDescription',
+      desc: 'Role description: org admin',
+      args: [],
+    );
+  }
+
+  /// `Courses, classes, schedules and students of the organization`
+  String get authRoleOrgAcademicDescription {
+    return Intl.message(
+      'Courses, classes, schedules and students of the organization',
+      name: 'authRoleOrgAcademicDescription',
+      desc: 'Role description: org academic staff',
+      args: [],
+    );
+  }
+
+  /// `The organization's finance, platform fees and reports`
+  String get authRoleOrgAccountantDescription {
+    return Intl.message(
+      'The organization\'s finance, platform fees and reports',
+      name: 'authRoleOrgAccountantDescription',
+      desc: 'Role description: org accountant',
       args: [],
     );
   }
@@ -23483,6 +23543,46 @@ class S {
     return Intl.message(
       'Reports and statistics',
       name: 'authCapOrgReports',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Manage courses, classes and schedules`
+  String get authCapOrgClasses {
+    return Intl.message(
+      'Manage courses, classes and schedules',
+      name: 'authCapOrgClasses',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Manage students, approve absences`
+  String get authCapOrgStudents {
+    return Intl.message(
+      'Manage students, approve absences',
+      name: 'authCapOrgStudents',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Track finance and platform fees`
+  String get authCapOrgFinance {
+    return Intl.message(
+      'Track finance and platform fees',
+      name: 'authCapOrgFinance',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Contracts and timesheets`
+  String get authCapOrgContracts {
+    return Intl.message(
+      'Contracts and timesheets',
+      name: 'authCapOrgContracts',
       desc: 'Role capability',
       args: [],
     );

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8199,6 +8200,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authRoleAdmin => 'Quản trị viên';
 
   @override
+  String get authRoleOrgAdmin => 'Quản trị tổ chức';
+
+  @override
+  String get authRoleOrgAcademic => 'Giáo vụ';
+
+  @override
+  String get authRoleOrgAccountant => 'Kế toán';
+
+  @override
   String get authRoleStudentDescription =>
       'Học tập, luyện đề và theo dõi tiến độ';
 
@@ -8213,6 +8223,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authRoleAdminDescription => 'Quản trị hệ thống';
+
+  @override
+  String get authRoleOrgAdminDescription => 'Quản trị tổ chức cùng chủ tổ chức';
+
+  @override
+  String get authRoleOrgAcademicDescription =>
+      'Khoá học, lớp, lịch và học viên của tổ chức';
+
+  @override
+  String get authRoleOrgAccountantDescription =>
+      'Tài chính, phí sàn và báo cáo của tổ chức';
 
   @override
   String get authValidatorEmailRequired => 'Vui lòng nhập email';
@@ -8279,6 +8300,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authCapOrgReports => 'Báo cáo và thống kê';
+
+  @override
+  String get authCapOrgClasses => 'Quản lý khoá học, lớp và lịch';
+
+  @override
+  String get authCapOrgStudents => 'Quản lý học viên, duyệt nghỉ';
+
+  @override
+  String get authCapOrgFinance => 'Theo dõi tài chính, phí sàn';
+
+  @override
+  String get authCapOrgContracts => 'Hợp đồng và bảng công';
 
   @override
   String get authCapDefaultWorkspace => 'Không gian làm việc riêng';

@@ -13,9 +13,17 @@ class RoleUtils {
     if (name.contains('STUDENT')) return l10n.roleStudent;
     if (name.contains('TEACHER')) return l10n.roleTeacher;
     if (name.contains('PARENT')) return l10n.roleParent;
-    if (name.contains('OWNER') || name.contains('ORG')) {
-      return l10n.authRoleOrgOwner;
+    switch (name) {
+      case orgAdminRole:
+        return l10n.authRoleOrgAdmin;
+      case orgAcademicRole:
+        return l10n.authRoleOrgAcademic;
+      case orgAccountantRole:
+        return l10n.authRoleOrgAccountant;
     }
+    if (name.contains('OWNER')) return l10n.authRoleOrgOwner;
+    // Vai tổ chức khác (tự đặt) không mặc định là chủ tổ chức
+    if (name.contains('ORG')) return l10n.roleOrganization;
     if (name.contains('ADMIN')) return l10n.authRoleAdmin;
     return roleName;
   }
@@ -54,9 +62,16 @@ class RoleUtils {
     if (name.contains('STUDENT')) return l10n.authRoleStudentDescription;
     if (name.contains('TEACHER')) return l10n.authRoleTeacherDescription;
     if (name.contains('PARENT')) return l10n.authRoleParentDescription;
-    if (name.contains('OWNER') || name.contains('ORG')) {
-      return l10n.authRoleOrgOwnerDescription;
+    switch (name) {
+      case orgAdminRole:
+        return l10n.authRoleOrgAdminDescription;
+      case orgAcademicRole:
+        return l10n.authRoleOrgAcademicDescription;
+      case orgAccountantRole:
+        return l10n.authRoleOrgAccountantDescription;
     }
+    if (name.contains('OWNER')) return l10n.authRoleOrgOwnerDescription;
+    if (name.contains('ORG')) return '';
     if (name.contains('ADMIN')) return l10n.authRoleAdminDescription;
     return '';
   }
@@ -67,6 +82,14 @@ class RoleUtils {
     if (name.contains('STUDENT')) return Icons.school_outlined;
     if (name.contains('TEACHER')) return Icons.assignment_ind_outlined;
     if (name.contains('PARENT')) return Icons.supervisor_account_outlined;
+    switch (name) {
+      case orgAdminRole:
+        return Icons.manage_accounts_outlined;
+      case orgAcademicRole:
+        return Icons.event_note_outlined;
+      case orgAccountantRole:
+        return Icons.account_balance_wallet_outlined;
+    }
     if (name.contains('OWNER') || name.contains('ORG')) {
       return Icons.domain_outlined;
     }
@@ -75,6 +98,11 @@ class RoleUtils {
   }
 
   static const teacherApplicantRole = 'TEACHER_APPLICANT';
+
+  // Vai làm việc mặc định của tổ chức (backend default_org_roles.go)
+  static const orgAdminRole = 'ORG_ADMIN';
+  static const orgAcademicRole = 'ORG_ACADEMIC';
+  static const orgAccountantRole = 'ORG_ACCOUNTANT';
 
   // Allowlist tự cấp, khớp selfServiceSystemRoles ở backend
   static const selfServiceRoles = ['STUDENT', 'PARENT', teacherApplicantRole];

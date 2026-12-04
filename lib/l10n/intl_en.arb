@@ -9181,6 +9181,18 @@
   "@authRoleAdmin": {
     "description": "Role label: admin"
   },
+  "authRoleOrgAdmin": "Organization admin",
+  "@authRoleOrgAdmin": {
+    "description": "Role label: org admin"
+  },
+  "authRoleOrgAcademic": "Academic staff",
+  "@authRoleOrgAcademic": {
+    "description": "Role label: org academic staff"
+  },
+  "authRoleOrgAccountant": "Accountant",
+  "@authRoleOrgAccountant": {
+    "description": "Role label: org accountant"
+  },
   "authRoleStudentDescription": "Study, practice tests and track progress",
   "@authRoleStudentDescription": {
     "description": "Role description: student"
@@ -9200,6 +9212,18 @@
   "authRoleAdminDescription": "System administration",
   "@authRoleAdminDescription": {
     "description": "Role description: admin"
+  },
+  "authRoleOrgAdminDescription": "Run the organization alongside the owner",
+  "@authRoleOrgAdminDescription": {
+    "description": "Role description: org admin"
+  },
+  "authRoleOrgAcademicDescription": "Courses, classes, schedules and students of the organization",
+  "@authRoleOrgAcademicDescription": {
+    "description": "Role description: org academic staff"
+  },
+  "authRoleOrgAccountantDescription": "The organization's finance, platform fees and reports",
+  "@authRoleOrgAccountantDescription": {
+    "description": "Role description: org accountant"
   },
   "authValidatorEmailRequired": "Please enter your email",
   "@authValidatorEmailRequired": {
@@ -9288,6 +9312,22 @@
   },
   "authCapOrgReports": "Reports and statistics",
   "@authCapOrgReports": {
+    "description": "Role capability"
+  },
+  "authCapOrgClasses": "Manage courses, classes and schedules",
+  "@authCapOrgClasses": {
+    "description": "Role capability"
+  },
+  "authCapOrgStudents": "Manage students, approve absences",
+  "@authCapOrgStudents": {
+    "description": "Role capability"
+  },
+  "authCapOrgFinance": "Track finance and platform fees",
+  "@authCapOrgFinance": {
+    "description": "Role capability"
+  },
+  "authCapOrgContracts": "Contracts and timesheets",
+  "@authCapOrgContracts": {
     "description": "Role capability"
   },
   "authCapDefaultWorkspace": "Your own workspace",

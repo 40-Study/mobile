@@ -1706,6 +1706,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "authCapDefaultWorkspace": MessageLookupByLibrary.simpleMessage(
       "Your own workspace",
     ),
+    "authCapOrgClasses": MessageLookupByLibrary.simpleMessage(
+      "Manage courses, classes and schedules",
+    ),
+    "authCapOrgContracts": MessageLookupByLibrary.simpleMessage(
+      "Contracts and timesheets",
+    ),
+    "authCapOrgFinance": MessageLookupByLibrary.simpleMessage(
+      "Track finance and platform fees",
+    ),
     "authCapOrgManage": MessageLookupByLibrary.simpleMessage(
       "Manage the organization",
     ),
@@ -1713,6 +1722,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Reports and statistics",
     ),
     "authCapOrgStaff": MessageLookupByLibrary.simpleMessage("Manage staff"),
+    "authCapOrgStudents": MessageLookupByLibrary.simpleMessage(
+      "Manage students, approve absences",
+    ),
     "authCapParentProgress": MessageLookupByLibrary.simpleMessage(
       "Follow learning progress",
     ),
@@ -1844,6 +1856,22 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "authRoleLoadFailed": MessageLookupByLibrary.simpleMessage(
       "Couldn\'t load the list of roles",
+    ),
+    "authRoleOrgAcademic": MessageLookupByLibrary.simpleMessage(
+      "Academic staff",
+    ),
+    "authRoleOrgAcademicDescription": MessageLookupByLibrary.simpleMessage(
+      "Courses, classes, schedules and students of the organization",
+    ),
+    "authRoleOrgAccountant": MessageLookupByLibrary.simpleMessage("Accountant"),
+    "authRoleOrgAccountantDescription": MessageLookupByLibrary.simpleMessage(
+      "The organization\'s finance, platform fees and reports",
+    ),
+    "authRoleOrgAdmin": MessageLookupByLibrary.simpleMessage(
+      "Organization admin",
+    ),
+    "authRoleOrgAdminDescription": MessageLookupByLibrary.simpleMessage(
+      "Run the organization alongside the owner",
     ),
     "authRoleOrgOwner": MessageLookupByLibrary.simpleMessage(
       "Organization owner",

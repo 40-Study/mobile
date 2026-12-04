@@ -14495,6 +14495,24 @@ abstract class AppLocalizations {
   /// **'Administrator'**
   String get authRoleAdmin;
 
+  /// Role label: org admin
+  ///
+  /// In en, this message translates to:
+  /// **'Organization admin'**
+  String get authRoleOrgAdmin;
+
+  /// Role label: org academic staff
+  ///
+  /// In en, this message translates to:
+  /// **'Academic staff'**
+  String get authRoleOrgAcademic;
+
+  /// Role label: org accountant
+  ///
+  /// In en, this message translates to:
+  /// **'Accountant'**
+  String get authRoleOrgAccountant;
+
   /// Role description: student
   ///
   /// In en, this message translates to:
@@ -14524,6 +14542,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System administration'**
   String get authRoleAdminDescription;
+
+  /// Role description: org admin
+  ///
+  /// In en, this message translates to:
+  /// **'Run the organization alongside the owner'**
+  String get authRoleOrgAdminDescription;
+
+  /// Role description: org academic staff
+  ///
+  /// In en, this message translates to:
+  /// **'Courses, classes, schedules and students of the organization'**
+  String get authRoleOrgAcademicDescription;
+
+  /// Role description: org accountant
+  ///
+  /// In en, this message translates to:
+  /// **'The organization\'s finance, platform fees and reports'**
+  String get authRoleOrgAccountantDescription;
 
   /// Validator: email required
   ///
@@ -14650,6 +14686,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reports and statistics'**
   String get authCapOrgReports;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Manage courses, classes and schedules'**
+  String get authCapOrgClasses;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Manage students, approve absences'**
+  String get authCapOrgStudents;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Track finance and platform fees'**
+  String get authCapOrgFinance;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Contracts and timesheets'**
+  String get authCapOrgContracts;
 
   /// Role capability
   ///

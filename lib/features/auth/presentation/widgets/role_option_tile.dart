@@ -178,7 +178,24 @@ List<RoleCapability> roleCapabilities(AppLocalizations l10n, String roleName) {
       RoleCapability(Icons.analytics_outlined, l10n.authCapTeacherResults),
     ];
   }
-  if (name.contains('OWNER') || name.contains('ORG')) {
+  if (name == RoleUtils.orgAcademicRole) {
+    return [
+      RoleCapability(Icons.event_note_outlined, l10n.authCapOrgClasses),
+      RoleCapability(Icons.people_outline, l10n.authCapOrgStudents),
+    ];
+  }
+  if (name == RoleUtils.orgAccountantRole) {
+    return [
+      RoleCapability(
+        Icons.account_balance_wallet_outlined,
+        l10n.authCapOrgFinance,
+      ),
+      RoleCapability(Icons.description_outlined, l10n.authCapOrgContracts),
+      RoleCapability(Icons.bar_chart_outlined, l10n.authCapOrgReports),
+    ];
+  }
+  // ORG_OWNER và ORG_ADMIN (cùng bộ quyền quản trị tổ chức)
+  if (name.contains('OWNER') || name == RoleUtils.orgAdminRole) {
     return [
       RoleCapability(Icons.domain_outlined, l10n.authCapOrgManage),
       RoleCapability(Icons.people_outline, l10n.authCapOrgStaff),
