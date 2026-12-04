@@ -43,6 +43,18 @@ class TeacherLeaveRequest {
   DateTime? get reviewedAt =>
       DateTime.tryParse('${json['reviewed_at']}')?.toLocal();
   bool get pending => status == 'pending';
+
+  // Trường cho màn duyệt (/leave-requests)
+  String get teacherId => '${json['teacher_id'] ?? ''}';
+  String get teacherName => '${json['teacher_name'] ?? ''}';
+  String get classId => '${json['class_id'] ?? ''}';
+  String? get substituteId {
+    final id = json['substitute_teacher_id']?.toString();
+    return id == null || id.isEmpty ? null : id;
+  }
+
+  DateTime? get createdAt =>
+      DateTime.tryParse('${json['created_at']}')?.toLocal();
 }
 
 /// Học sinh của giáo viên — GET /teachers/me/students; BE trả 1 dòng/(học sinh, lớp|khoá) nên gộp theo id.
@@ -131,6 +143,47 @@ Future<void> teacherCreateLeaveRequest(
 
 Future<void> teacherCancelLeaveRequest(TeacherApi api, String id) =>
     api.post('/me/leave-requests/$id/cancel');
+
+/// Đơn xin nghỉ người gọi được duyệt (chủ lớp, GV chính, quản trị tổ chức) —
+/// GET /leave-requests; BE không trả đơn của chính người gọi.
+Future<List<TeacherLeaveRequest>> teacherLeaveReviewRequests(
+  TeacherApi api, {
+  String? status,
+  String? classId,
+}) async => (await _allItems(api, '/leave-requests', {
+  'status': ?status,
+  'class_id': ?classId,
+})).map(TeacherLeaveRequest.new).toList();
+
+/// POST /leave-requests/:id/approve {substitute_teacher_id?, note?}; bỏ trống
+/// người dạy thay thì BE giữ người được đề xuất (nếu có).
+Future<TeacherLeaveRequest> teacherApproveLeaveRequest(
+  TeacherApi api,
+  String id, {
+  String? substituteTeacherId,
+  String note = '',
+}) async => TeacherLeaveRequest(
+  teacherPayload(
+    await api.post(
+      '/leave-requests/$id/approve',
+      data: {
+        'substitute_teacher_id': ?substituteTeacherId,
+        if (note.trim().isNotEmpty) 'note': note.trim(),
+      },
+    ),
+  ),
+);
+
+/// POST /leave-requests/:id/reject {note} — BE bắt buộc lý do.
+Future<TeacherLeaveRequest> teacherRejectLeaveRequest(
+  TeacherApi api,
+  String id, {
+  required String note,
+}) async => TeacherLeaveRequest(
+  teacherPayload(
+    await api.post('/leave-requests/$id/reject', data: {'note': note.trim()}),
+  ),
+);
 
 Future<List<TeacherStudent>> teacherMyStudents(TeacherApi api) async =>
     _groupStudents(
