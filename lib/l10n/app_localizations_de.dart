@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17174,6 +17173,306 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get absenceWarningFooter =>
       'You can still send it; the teacher will see these numbers.';
+
+  @override
+  String get teacherStartNowAction => 'Teach now';
+
+  @override
+  String get teacherStartNowOpenRoom => 'Join open room';
+
+  @override
+  String get teacherStartNowSubtitle =>
+      'Create a session that starts now and open the class live room.';
+
+  @override
+  String get teacherStartNowDuration => 'Duration';
+
+  @override
+  String teacherStartNowMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String teacherStartNowHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String get teacherStartNowTopic => 'Topic (optional)';
+
+  @override
+  String teacherStartNowWindow(String start, String end) {
+    return 'From $start to $end today. Students are notified when the room opens.';
+  }
+
+  @override
+  String get teacherStartNowSubmit => 'Start and join room';
+
+  @override
+  String get teacherStartNowRetry => 'Try again';
+
+  @override
+  String get teacherStartNowOverlapTitle => 'Schedule conflict';
+
+  @override
+  String get teacherStartNowRoomNotOpenTitle => 'Room not open yet';
+
+  @override
+  String get teacherStartNowRoomNotOpen =>
+      'The session was created. Try again in a few seconds.';
+
+  @override
+  String get teacherStartNowTooLate =>
+      'It is too close to midnight to start a session now. Schedule it for tomorrow.';
+
+  @override
+  String get teacherStartNowClassNotActive =>
+      'This class is not active yet, so the room cannot be opened.';
+
+  @override
+  String get teacherStartNowNoTeacher =>
+      'This class has no teacher yet, so the room cannot be opened. Assign a teacher to the class.';
+
+  @override
+  String get teacherTodoTitle => 'Assignment to-do';
+
+  @override
+  String get teacherTodoScopeMe => 'Mine';
+
+  @override
+  String get teacherTodoScopeOrg => 'Whole organization';
+
+  @override
+  String get teacherTodoExtensions => 'Extension requests';
+
+  @override
+  String get teacherTodoAwaiting => 'Awaiting finalization';
+
+  @override
+  String get teacherTodoOverdue => 'Overdue with missing work';
+
+  @override
+  String get teacherTodoDueSoon => 'Due within 48 hours';
+
+  @override
+  String get teacherTodoStuck => 'Stuck or failed grading';
+
+  @override
+  String get teacherTodoUnpublished => 'Drafts and scheduled';
+
+  @override
+  String teacherTodoMore(int count) {
+    return '$count more';
+  }
+
+  @override
+  String get teacherTodoEmptyTitle => 'Nothing left to do';
+
+  @override
+  String get teacherTodoEmptyText =>
+      'Assignments in your classes are graded, finalized and on schedule.';
+
+  @override
+  String teacherTodoExtensionTitle(String name, String date) {
+    return '$name asks until $date';
+  }
+
+  @override
+  String teacherTodoAwaitingSub(int count) {
+    return '$count awaiting finalization';
+  }
+
+  @override
+  String teacherTodoManualSub(int count) {
+    return '$count need manual grading';
+  }
+
+  @override
+  String teacherTodoDue(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String teacherTodoMissingSub(int count) {
+    return '$count not submitted';
+  }
+
+  @override
+  String teacherTodoSubmittedSub(int submitted, int total) {
+    return '$submitted/$total submitted';
+  }
+
+  @override
+  String teacherTodoStuckSub(int count) {
+    return '$count pending too long';
+  }
+
+  @override
+  String teacherTodoJudgeErrorSub(int count) {
+    return '$count grading errors';
+  }
+
+  @override
+  String get teacherTodoDraft => 'draft, not published';
+
+  @override
+  String teacherTodoScheduled(String date) {
+    return 'scheduled for $date';
+  }
+
+  @override
+  String get teacherTodoActionView => 'View';
+
+  @override
+  String get teacherTodoActionFinalize => 'Finalize';
+
+  @override
+  String get teacherTodoActionHandle => 'Handle';
+
+  @override
+  String get teacherTodoActionRemind => 'Remind';
+
+  @override
+  String get teacherTodoActionRegrade => 'Regrade';
+
+  @override
+  String get teacherTodoExtSheetTitle => 'Extension request';
+
+  @override
+  String teacherTodoExtSheetMessage(
+    String name,
+    String assignment,
+    String date,
+  ) {
+    return '$name asks to extend $assignment until $date.';
+  }
+
+  @override
+  String teacherTodoExtReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get teacherTodoExtNote => 'Note to the student (optional)';
+
+  @override
+  String get teacherTodoExtApprove => 'Approve';
+
+  @override
+  String get teacherTodoExtReject => 'Reject';
+
+  @override
+  String get teacherTodoExtApproved => 'Extension approved';
+
+  @override
+  String get teacherTodoExtRejected => 'Extension rejected';
+
+  @override
+  String get teacherTodoFinalizeTitle => 'Finalize grades';
+
+  @override
+  String get teacherTodoFinalizeModeAccepted => 'Fully passed';
+
+  @override
+  String get teacherTodoFinalizeModeAuto => 'All auto-graded';
+
+  @override
+  String teacherTodoFinalizePreview(int count) {
+    return '$count students will be finalized';
+  }
+
+  @override
+  String teacherTodoFinalizeKept(int count) {
+    return '$count keep the manually entered grade';
+  }
+
+  @override
+  String teacherTodoFinalizeSkipped(int count) {
+    return '$count skipped (manual grading, not graded yet, not passed or already final)';
+  }
+
+  @override
+  String get teacherTodoFinalizeNone =>
+      'Nothing can be finalized in this mode.';
+
+  @override
+  String get teacherTodoFinalizeConfirm => 'Finalize';
+
+  @override
+  String teacherTodoFinalizeDone(int count) {
+    return 'Finalized grades for $count students';
+  }
+
+  @override
+  String teacherTodoRemindDone(int count) {
+    return 'Reminded $count students';
+  }
+
+  @override
+  String teacherTodoRemindSkipped(int count) {
+    return '$count skipped, reminded recently';
+  }
+
+  @override
+  String teacherTodoRegradeDone(int count) {
+    return 'Queued $count submissions for regrading.';
+  }
+
+  @override
+  String get teacherTodoRegradeQueued => 'Grading will run in a few minutes.';
+
+  @override
+  String teacherTodoRegradeFinalized(int count) {
+    return '$count finalized grades will not change; review them.';
+  }
+
+  @override
+  String teacherTodoSumExtensions(int count) {
+    return '$count extension requests';
+  }
+
+  @override
+  String teacherTodoSumOverdue(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String teacherTodoSumAwaiting(int count) {
+    return '$count awaiting finalization';
+  }
+
+  @override
+  String teacherTodoSumStuck(int count) {
+    return '$count stuck grading';
+  }
+
+  @override
+  String get teacherTodoErrReminderCooldown =>
+      'Students were reminded recently. You can remind them again after 24 hours.';
+
+  @override
+  String get teacherTodoErrNothingToRemind =>
+      'Everyone has submitted; nobody to remind.';
+
+  @override
+  String get teacherTodoErrExtensionNotPending =>
+      'This extension request was already handled.';
+
+  @override
+  String get teacherTodoErrExtensionUntil =>
+      'The new deadline must be in the future and after the current deadline.';
+
+  @override
+  String get teacherTodoErrExtensionTooLong =>
+      'Extensions can be at most 30 days after the deadline.';
+
+  @override
+  String get teacherTodoErrNotAutoJudged =>
+      'Only test-graded coding assignments can be regraded.';
+
+  @override
+  String get teacherTodoErrNotPublished =>
+      'This assignment is not published yet.';
 
   @override
   String get parentLinkDobLabel => 'Child\'s date of birth';

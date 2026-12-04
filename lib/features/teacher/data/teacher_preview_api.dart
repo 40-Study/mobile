@@ -118,6 +118,82 @@ class TeacherPreviewApi extends TeacherApi {
       },
   ];
 
+  // Việc bài tập mẫu: mỗi nhóm một dòng (GET /teacher/assignments/todo)
+  Map<String, dynamic> get _todo {
+    final now = DateTime.now().toUtc();
+    Map<String, dynamic> item(
+      String id,
+      String title,
+      Map<String, dynamic> x,
+    ) => {
+      'id': id,
+      'title': title,
+      'type': 'homework',
+      'kind': 'code',
+      'status': 'open',
+      'class_id': 'python',
+      'class_name': 'Python cơ bản · PY26A',
+      'is_published': true,
+      'can_write': true,
+      'student_count': 24,
+      'submitted_count': 0,
+      'created_at': _timestamp,
+      ...x,
+    };
+    Map<String, dynamic> bucket(List<Map<String, dynamic>> items) => {
+      'count': items.length,
+      'items': items,
+    };
+    return {
+      'generated_at': now.toIso8601String(),
+      'scope': 'me',
+      'badge_count': 4,
+      'org_badge_count': null,
+      'pending_extensions': bucket([
+        {
+          'request_id': 'ext-1',
+          'assignment_id': 'todo-two-pointers',
+          'assignment_title': 'Two Pointers cơ bản',
+          'class_name': 'Python cơ bản · PY26A',
+          'student_name': 'Nguyễn Hoàng Minh',
+          'reason': 'Em ốm 2 hôm',
+          'requested_days': 2,
+          'requested_until': now.add(const Duration(days: 3)).toIso8601String(),
+          'created_at': _timestamp,
+        },
+      ]),
+      'awaiting_finalization': bucket([
+        item('todo-functions', 'Hàm và tham số', {
+          'submitted_count': 22,
+          'awaiting_finalization_count': 20,
+        }),
+      ]),
+      'overdue_missing': bucket([
+        item('todo-arrays', 'Mảng 1 chiều', {
+          'status': 'past_due',
+          'end_time': now.subtract(const Duration(days: 2)).toIso8601String(),
+          'submitted_count': 19,
+          'unresolved_missing_count': 5,
+        }),
+      ]),
+      'due_soon': bucket([
+        item('todo-two-pointers', 'Two Pointers cơ bản', {
+          'end_time': now.add(const Duration(hours: 20)).toIso8601String(),
+          'submitted_count': 9,
+        }),
+      ]),
+      'stuck_submissions': bucket([
+        item('todo-bubble', 'Sắp xếp nổi bọt', {'stuck_pending_count': 3}),
+      ]),
+      'unpublished': bucket([
+        item('todo-recursion', 'Đệ quy cơ bản', {
+          'status': 'draft',
+          'is_published': false,
+        }),
+      ]),
+    };
+  }
+
   dynamic _data(dynamic data) => {'data': data};
   dynamic _page(
     List<Map<String, dynamic>> items,
@@ -438,6 +514,18 @@ class TeacherPreviewApi extends TeacherApi {
     if (route == '/me/permissions')
       return _data({
         'permissions': ['COURSES_UPDATE_OWN', 'COURSES_CREATE'],
+      });
+    if (route == '/teacher/assignments/todo') return _data(_todo);
+    if (route == '/teacher/assignments/todo/count')
+      return _data({
+        'scope': 'me',
+        'badge_count': 4,
+        'pending_extensions': 1,
+        'awaiting_finalization': 1,
+        'overdue_missing': 1,
+        'stuck_submissions': 1,
+        'due_soon': 1,
+        'unpublished': 1,
       });
     throw FormatException(
       'Màn này chưa có dữ liệu mẫu ($route). Không kết nối máy chủ thật trong chế độ xem thử.',

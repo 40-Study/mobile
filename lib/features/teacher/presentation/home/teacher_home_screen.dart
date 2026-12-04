@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:study/features/teacher/data/assignment_todo_api.dart';
 import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
+import 'package:study/features/teacher/presentation/classes/tools/teacher_assignment_todo_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_row.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
@@ -24,6 +26,7 @@ class TeacherHomeScreen extends StatefulWidget {
     required this.onClasses,
     required this.onCourses,
     this.greetingName,
+    this.onTodoCounts,
   });
   final TeacherApi api;
   final String? organizationId;
@@ -32,13 +35,37 @@ class TeacherHomeScreen extends StatefulWidget {
   final VoidCallback onClasses;
   final VoidCallback onCourses;
   final String? greetingName;
+
+  /// Báo số việc bài tập mới cho badge menu sau khi rời màn Việc bài tập.
+  final ValueChanged<TeacherTodoCount>? onTodoCounts;
   @override
   State<TeacherHomeScreen> createState() => _TeacherHomeScreenState();
 }
 
 class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   int _revision = 0;
-  void _reload() => setState(() => _revision++);
+
+  /// Số mới từ màn Việc bài tập (/todo không cache), ưu tiên hơn /todo/count
+  /// (cache 30 giây) tới lần tải lại kế tiếp.
+  TeacherTodoCount? _todoFresh;
+  void _reload() => setState(() {
+    _todoFresh = null;
+    _revision++;
+  });
+
+  Future<void> _todo() async {
+    await teacherPush<void>(
+      context,
+      TeacherAssignmentTodoScreen(
+        api: widget.api,
+        organizationId: widget.organizationId,
+        onCounts: (counts) {
+          if (mounted) setState(() => _todoFresh = counts);
+          widget.onTodoCounts?.call(counts);
+        },
+      ),
+    );
+  }
 
   Future<void> _session(TeacherOccurrence session) async {
     if (teacherSessionLockedTap(context, session)) return;
@@ -123,7 +150,12 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                 : scope.contains(classId);
           }).toList();
     } catch (_) {}
-    return _HomeData(sessions, pending, lives);
+    // Việc bài tập là phụ: lỗi thì ẩn dòng
+    TeacherTodoCount? todo;
+    try {
+      todo = await teacherAssignmentTodoCount(widget.api);
+    } catch (_) {}
+    return _HomeData(sessions, pending, lives, todo);
   }
 
   @override
@@ -139,7 +171,12 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
         load: () => _load(today),
         builder: (context, data) {
           final sessions = data.sessions;
-          if (sessions.isEmpty && data.pending.isEmpty && data.lives.isEmpty) {
+          final todoCounts = _todoFresh ?? data.todo;
+          final todoBadge = todoCounts?.badgeCount ?? 0;
+          if (sessions.isEmpty &&
+              data.pending.isEmpty &&
+              data.lives.isEmpty &&
+              todoBadge == 0) {
             return ListView(
               children: [
                 const SizedBox(height: AppSpacing.xxl),
@@ -188,6 +225,19 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
           }
           final done = active.where((s) => s.status == 'completed').length;
           final todo = <Widget>[
+            if (todoBadge > 0)
+              AppListRow(
+                key: const Key('teacher_home_assignment_todo'),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                title: l10n.teacherTodoTitle,
+                subtitle: teacherTodoSummary(l10n, todoCounts!),
+                trailing: TeacherStatus(
+                  '$todoBadge',
+                  tone: TeacherTone.warning,
+                ),
+                showChevron: true,
+                onTap: _todo,
+              ),
             if (data.pending.isNotEmpty)
               AppListRow(
                 key: const Key('teacher_home_absence'),
@@ -304,10 +354,13 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
 }
 
 class _HomeData {
-  const _HomeData(this.sessions, this.pending, this.lives);
+  const _HomeData(this.sessions, this.pending, this.lives, this.todo);
   final List<TeacherOccurrence> sessions;
   final List<TeacherAbsenceRequest> pending;
   final List<Map<String, dynamic>> lives;
+
+  /// null = không tải được số việc bài tập.
+  final TeacherTodoCount? todo;
 }
 
 /// Giờ bắt đầu đậm + giờ kết thúc nhỏ bên dưới.
