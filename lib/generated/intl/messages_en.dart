@@ -1414,24 +1414,31 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m627(error) => "Couldn\'t update: ${error}";
 
-  static String m628(pct) => "${pct}% right first try";
+  static String m628(count) => "${count} h";
 
-  static String m629(n) => "${n} answers";
+  static String m629(count) => "${count} min";
 
-  static String m630(n) => "Question ${n}";
+  static String m630(start, end) =>
+      "From ${start} to ${end} today. Students are notified when the room opens.";
 
-  static String m631(pct) => "${pct}% wrong";
+  static String m631(pct) => "${pct}% right first try";
 
-  static String m632(count) => "attempt ${count}";
+  static String m632(n) => "${n} answers";
+
+  static String m633(n) => "Question ${n}";
+
+  static String m634(pct) => "${pct}% wrong";
+
+  static String m635(count) => "attempt ${count}";
 
   static String m13(count) => "${count} attempts";
 
   static String m14(score) => "best ${score}";
 
-  static String m633(verdict, score, time, memory) =>
+  static String m636(verdict, score, time, memory) =>
       "Result: ${verdict}\nScore: ${score}\nTime: ${time} · Memory: ${memory}";
 
-  static String m634(count, date, language) =>
+  static String m637(count, date, language) =>
       "Attempt ${count} · ${date} · ${language}";
 
   static String m15(count) =>
@@ -1440,73 +1447,124 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m16(submitted, total) =>
       "One row per student, showing the latest attempt. ${submitted}/${total} students submitted.";
 
-  static String m635(language, passed, total, createdAt) =>
+  static String m638(language, passed, total, createdAt) =>
       "${language} · ${passed}/${total} testcase\n${createdAt}";
 
-  static String m636(count) =>
+  static String m639(count) =>
       "${Intl.plural(count, one: '1 tag', other: '${count} tags')} selected";
 
-  static String m637(input, output) => "Input: ${input}\nOutput: ${output}";
+  static String m640(input, output) => "Input: ${input}\nOutput: ${output}";
 
-  static String m638(number) => "Testcase ${number}";
+  static String m641(number) => "Testcase ${number}";
 
-  static String m639(percent) => "${percent}% uploaded";
+  static String m642(count) => "${count} awaiting finalization";
+
+  static String m643(date) => "due ${date}";
+
+  static String m644(reason) => "Reason: ${reason}";
+
+  static String m645(name, assignment, date) =>
+      "${name} asks to extend ${assignment} until ${date}.";
+
+  static String m646(name, date) => "${name} asks until ${date}";
+
+  static String m647(count) => "Finalized grades for ${count} students";
+
+  static String m648(count) => "${count} keep the manually entered grade";
+
+  static String m649(count) => "${count} students will be finalized";
+
+  static String m650(count) =>
+      "${count} skipped (manual grading, not graded yet, not passed or already final)";
+
+  static String m651(count) => "${count} grading errors";
+
+  static String m652(count) => "${count} need manual grading";
+
+  static String m653(count) => "${count} not submitted";
+
+  static String m654(count) => "${count} more";
+
+  static String m655(count) => "Queued ${count} submissions for regrading.";
+
+  static String m656(count) =>
+      "${count} finalized grades will not change; review them.";
+
+  static String m657(count) => "Reminded ${count} students";
+
+  static String m658(count) => "${count} skipped, reminded recently";
+
+  static String m659(date) => "scheduled for ${date}";
+
+  static String m660(count) => "${count} pending too long";
+
+  static String m661(submitted, total) => "${submitted}/${total} submitted";
+
+  static String m662(count) => "${count} awaiting finalization";
+
+  static String m663(count) => "${count} extension requests";
+
+  static String m664(count) => "${count} overdue";
+
+  static String m665(count) => "${count} stuck grading";
+
+  static String m666(percent) => "${percent}% uploaded";
 
   static String m17(percent) => "Paused at ${percent}%";
 
-  static String m640(amount) => "Cancel the ${amount} withdrawal request?";
+  static String m667(amount) => "Cancel the ${amount} withdrawal request?";
 
-  static String m641(error) => "Couldn\'t cancel: ${error}";
+  static String m668(error) => "Couldn\'t cancel: ${error}";
 
-  static String m642(digits) => "Account number: ••••${digits}";
+  static String m669(digits) => "Account number: ••••${digits}";
 
-  static String m643(value) => "Amount: ${value}";
+  static String m670(value) => "Amount: ${value}";
 
-  static String m644(value) => "Bank: ${value}";
+  static String m671(value) => "Bank: ${value}";
 
-  static String m645(value) => "Buyer: ${value}";
+  static String m672(value) => "Buyer: ${value}";
 
-  static String m646(value) => "Course: ${value}";
+  static String m673(value) => "Course: ${value}";
 
-  static String m647(value) => "Account holder: ${value}";
+  static String m674(value) => "Account holder: ${value}";
 
-  static String m648(value) => "Order: ${value}";
+  static String m675(value) => "Order: ${value}";
 
-  static String m649(value) => "Rejection reason: ${value}";
+  static String m676(value) => "Rejection reason: ${value}";
 
-  static String m650(value) => "Status: ${value}";
+  static String m677(value) => "Status: ${value}";
 
-  static String m651(value) => "Time: ${value}";
+  static String m678(value) => "Time: ${value}";
 
-  static String m652(value) => "Transfer ID: ${value}";
+  static String m679(value) => "Transfer ID: ${value}";
 
-  static String m653(amount) => "fee returned ${amount}";
+  static String m680(amount) => "fee returned ${amount}";
 
-  static String m654(amount) => "fee ${amount}";
+  static String m681(amount) => "fee ${amount}";
 
-  static String m655(order, date) => "Order ${order} · ${date}";
+  static String m682(order, date) => "Order ${order} · ${date}";
 
-  static String m656(count) => "Pending (${count})";
+  static String m683(count) => "Pending (${count})";
 
-  static String m657(bank) => "Withdraw to ${bank}";
+  static String m684(bank) => "Withdraw to ${bank}";
 
-  static String m658(number) => "Weekday ${number}";
+  static String m685(number) => "Weekday ${number}";
 
-  static String m659(amount, bank, account, holder) =>
+  static String m686(amount, bank, account, holder) =>
       "Withdraw ${amount} to ${bank} · ${account}\nAccount holder: ${holder}?";
 
-  static String m660(error) => "Couldn\'t switch workplace. ${error}";
+  static String m687(error) => "Couldn\'t switch workplace. ${error}";
 
-  static String m661(label) => "Workplace · ${label}";
+  static String m688(label) => "Workplace · ${label}";
 
-  static String m662(provider) => "Unlink ${provider}";
+  static String m689(provider) => "Unlink ${provider}";
 
-  static String m663(provider) =>
+  static String m690(provider) =>
       "You will not be able to log in with ${provider} after unlinking. Are you sure?";
 
-  static String m664(provider) => "Unlinked ${provider}";
+  static String m691(provider) => "Unlinked ${provider}";
 
-  static String m665(version) => "Version ${version}";
+  static String m692(version) => "Version ${version}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -11507,6 +11565,42 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherSettingsCourseReview": MessageLookupByLibrary.simpleMessage(
       "Course review results",
     ),
+    "teacherStartNowAction": MessageLookupByLibrary.simpleMessage("Teach now"),
+    "teacherStartNowClassNotActive": MessageLookupByLibrary.simpleMessage(
+      "This class is not active yet, so the room cannot be opened.",
+    ),
+    "teacherStartNowDuration": MessageLookupByLibrary.simpleMessage("Duration"),
+    "teacherStartNowHours": m628,
+    "teacherStartNowMinutes": m629,
+    "teacherStartNowNoTeacher": MessageLookupByLibrary.simpleMessage(
+      "This class has no teacher yet, so the room cannot be opened. Assign a teacher to the class.",
+    ),
+    "teacherStartNowOpenRoom": MessageLookupByLibrary.simpleMessage(
+      "Join open room",
+    ),
+    "teacherStartNowOverlapTitle": MessageLookupByLibrary.simpleMessage(
+      "Schedule conflict",
+    ),
+    "teacherStartNowRetry": MessageLookupByLibrary.simpleMessage("Try again"),
+    "teacherStartNowRoomNotOpen": MessageLookupByLibrary.simpleMessage(
+      "The session was created. Try again in a few seconds.",
+    ),
+    "teacherStartNowRoomNotOpenTitle": MessageLookupByLibrary.simpleMessage(
+      "Room not open yet",
+    ),
+    "teacherStartNowSubmit": MessageLookupByLibrary.simpleMessage(
+      "Start and join room",
+    ),
+    "teacherStartNowSubtitle": MessageLookupByLibrary.simpleMessage(
+      "Create a session that starts now and open the class live room.",
+    ),
+    "teacherStartNowTooLate": MessageLookupByLibrary.simpleMessage(
+      "It is too close to midnight to start a session now. Schedule it for tomorrow.",
+    ),
+    "teacherStartNowTopic": MessageLookupByLibrary.simpleMessage(
+      "Topic (optional)",
+    ),
+    "teacherStartNowWindow": m630,
     "teacherStatsAllQuestions": MessageLookupByLibrary.simpleMessage(
       "All questions",
     ),
@@ -11516,7 +11610,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherStatsEmpty": MessageLookupByLibrary.simpleMessage(
       "No statistics yet",
     ),
-    "teacherStatsFirstTry": m628,
+    "teacherStatsFirstTry": m631,
     "teacherStatsJoined": MessageLookupByLibrary.simpleMessage("joined"),
     "teacherStatsMessages": MessageLookupByLibrary.simpleMessage("messages"),
     "teacherStatsMostWrong": MessageLookupByLibrary.simpleMessage(
@@ -11546,8 +11640,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherStatsPickLesson": MessageLookupByLibrary.simpleMessage(
       "Choose a lesson",
     ),
-    "teacherStatsQuestionAttempts": m629,
-    "teacherStatsQuestionN": m630,
+    "teacherStatsQuestionAttempts": m632,
+    "teacherStatsQuestionN": m633,
     "teacherStatsQuizTitle": MessageLookupByLibrary.simpleMessage(
       "Question statistics",
     ),
@@ -11567,7 +11661,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherStatsTabQuiz": MessageLookupByLibrary.simpleMessage("Quizzes"),
     "teacherStatsTabVideo": MessageLookupByLibrary.simpleMessage("Video"),
     "teacherStatsTitle": MessageLookupByLibrary.simpleMessage("Statistics"),
-    "teacherStatsWrongPct": m631,
+    "teacherStatsWrongPct": m634,
     "teacherStatusActive": MessageLookupByLibrary.simpleMessage("Active"),
     "teacherStatusApproved": MessageLookupByLibrary.simpleMessage("Approved"),
     "teacherStatusArchived": MessageLookupByLibrary.simpleMessage("Archived"),
@@ -11614,20 +11708,20 @@ class MessageLookup extends MessageLookupByLibrary {
       "Search students",
     ),
     "teacherStudentsTitle": MessageLookupByLibrary.simpleMessage("Students"),
-    "teacherSubmissionAttempt": m632,
+    "teacherSubmissionAttempt": m635,
     "teacherSubmissionAttemptCount": m13,
     "teacherSubmissionBestScore": m14,
     "teacherSubmissionCode": MessageLookupByLibrary.simpleMessage("Code"),
     "teacherSubmissionCompile": MessageLookupByLibrary.simpleMessage(
       "Compile error",
     ),
-    "teacherSubmissionDetail": m633,
+    "teacherSubmissionDetail": m636,
     "teacherSubmissionEmpty": MessageLookupByLibrary.simpleMessage(
       "No submissions yet.",
     ),
     "teacherSubmissionGraded": MessageLookupByLibrary.simpleMessage("Graded"),
     "teacherSubmissionGrading": MessageLookupByLibrary.simpleMessage("Grading"),
-    "teacherSubmissionHeader": m634,
+    "teacherSubmissionHeader": m637,
     "teacherSubmissionHiddenTest": MessageLookupByLibrary.simpleMessage(
       "(hidden)",
     ),
@@ -11650,7 +11744,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherSubmissionScoreUnit": MessageLookupByLibrary.simpleMessage(
       "/100 points",
     ),
-    "teacherSubmissionSummary": m635,
+    "teacherSubmissionSummary": m638,
     "teacherSubmissionTestError": MessageLookupByLibrary.simpleMessage(
       "Runtime error",
     ),
@@ -11676,7 +11770,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "No matching tags found.",
     ),
     "teacherTagSearch": MessageLookupByLibrary.simpleMessage("Search tags"),
-    "teacherTagSelectedCount": m636,
+    "teacherTagSelectedCount": m639,
     "teacherTeacherFallbackName": MessageLookupByLibrary.simpleMessage(
       "Teacher",
     ),
@@ -11721,7 +11815,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Import test cases (JSON)",
     ),
     "teacherTestcaseInput": MessageLookupByLibrary.simpleMessage("Input"),
-    "teacherTestcaseInputOutput": m637,
+    "teacherTestcaseInputOutput": m640,
     "teacherTestcaseInvalid": MessageLookupByLibrary.simpleMessage(
       "Fill in Input/Output and choose true or false for hidden testcase.",
     ),
@@ -11739,9 +11833,127 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherTestcasePublicSample": MessageLookupByLibrary.simpleMessage(
       "Public sample",
     ),
-    "teacherTestcaseTitle": m638,
+    "teacherTestcaseTitle": m641,
     "teacherTitleLength2": MessageLookupByLibrary.simpleMessage(
       "Enter 2 to 255 characters",
+    ),
+    "teacherTodoActionFinalize": MessageLookupByLibrary.simpleMessage(
+      "Finalize",
+    ),
+    "teacherTodoActionHandle": MessageLookupByLibrary.simpleMessage("Handle"),
+    "teacherTodoActionRegrade": MessageLookupByLibrary.simpleMessage("Regrade"),
+    "teacherTodoActionRemind": MessageLookupByLibrary.simpleMessage("Remind"),
+    "teacherTodoActionView": MessageLookupByLibrary.simpleMessage("View"),
+    "teacherTodoAwaiting": MessageLookupByLibrary.simpleMessage(
+      "Awaiting finalization",
+    ),
+    "teacherTodoAwaitingSub": m642,
+    "teacherTodoDraft": MessageLookupByLibrary.simpleMessage(
+      "draft, not published",
+    ),
+    "teacherTodoDue": m643,
+    "teacherTodoDueSoon": MessageLookupByLibrary.simpleMessage(
+      "Due within 48 hours",
+    ),
+    "teacherTodoEmptyText": MessageLookupByLibrary.simpleMessage(
+      "Assignments in your classes are graded, finalized and on schedule.",
+    ),
+    "teacherTodoEmptyTitle": MessageLookupByLibrary.simpleMessage(
+      "Nothing left to do",
+    ),
+    "teacherTodoErrExtensionNotPending": MessageLookupByLibrary.simpleMessage(
+      "This extension request was already handled.",
+    ),
+    "teacherTodoErrExtensionTooLong": MessageLookupByLibrary.simpleMessage(
+      "Extensions can be at most 30 days after the deadline.",
+    ),
+    "teacherTodoErrExtensionUntil": MessageLookupByLibrary.simpleMessage(
+      "The new deadline must be in the future and after the current deadline.",
+    ),
+    "teacherTodoErrNotAutoJudged": MessageLookupByLibrary.simpleMessage(
+      "Only test-graded coding assignments can be regraded.",
+    ),
+    "teacherTodoErrNotPublished": MessageLookupByLibrary.simpleMessage(
+      "This assignment is not published yet.",
+    ),
+    "teacherTodoErrNothingToRemind": MessageLookupByLibrary.simpleMessage(
+      "Everyone has submitted; nobody to remind.",
+    ),
+    "teacherTodoErrReminderCooldown": MessageLookupByLibrary.simpleMessage(
+      "Students were reminded recently. You can remind them again after 24 hours.",
+    ),
+    "teacherTodoExtApprove": MessageLookupByLibrary.simpleMessage("Approve"),
+    "teacherTodoExtApproved": MessageLookupByLibrary.simpleMessage(
+      "Extension approved",
+    ),
+    "teacherTodoExtNote": MessageLookupByLibrary.simpleMessage(
+      "Note to the student (optional)",
+    ),
+    "teacherTodoExtReason": m644,
+    "teacherTodoExtReject": MessageLookupByLibrary.simpleMessage("Reject"),
+    "teacherTodoExtRejected": MessageLookupByLibrary.simpleMessage(
+      "Extension rejected",
+    ),
+    "teacherTodoExtSheetMessage": m645,
+    "teacherTodoExtSheetTitle": MessageLookupByLibrary.simpleMessage(
+      "Extension request",
+    ),
+    "teacherTodoExtensionTitle": m646,
+    "teacherTodoExtensions": MessageLookupByLibrary.simpleMessage(
+      "Extension requests",
+    ),
+    "teacherTodoFinalizeConfirm": MessageLookupByLibrary.simpleMessage(
+      "Finalize",
+    ),
+    "teacherTodoFinalizeDone": m647,
+    "teacherTodoFinalizeKept": m648,
+    "teacherTodoFinalizeModeAccepted": MessageLookupByLibrary.simpleMessage(
+      "Fully passed",
+    ),
+    "teacherTodoFinalizeModeAuto": MessageLookupByLibrary.simpleMessage(
+      "All auto-graded",
+    ),
+    "teacherTodoFinalizeNone": MessageLookupByLibrary.simpleMessage(
+      "Nothing can be finalized in this mode.",
+    ),
+    "teacherTodoFinalizePreview": m649,
+    "teacherTodoFinalizeSkipped": m650,
+    "teacherTodoFinalizeTitle": MessageLookupByLibrary.simpleMessage(
+      "Finalize grades",
+    ),
+    "teacherTodoJudgeErrorSub": m651,
+    "teacherTodoManualSub": m652,
+    "teacherTodoMissingSub": m653,
+    "teacherTodoMore": m654,
+    "teacherTodoOverdue": MessageLookupByLibrary.simpleMessage(
+      "Overdue with missing work",
+    ),
+    "teacherTodoRegradeDone": m655,
+    "teacherTodoRegradeFinalized": m656,
+    "teacherTodoRegradeQueued": MessageLookupByLibrary.simpleMessage(
+      "Grading will run in a few minutes.",
+    ),
+    "teacherTodoRemindDone": m657,
+    "teacherTodoRemindSkipped": m658,
+    "teacherTodoScheduled": m659,
+    "teacherTodoScopeMe": MessageLookupByLibrary.simpleMessage("Mine"),
+    "teacherTodoScopeOrg": MessageLookupByLibrary.simpleMessage(
+      "Whole organization",
+    ),
+    "teacherTodoStuck": MessageLookupByLibrary.simpleMessage(
+      "Stuck or failed grading",
+    ),
+    "teacherTodoStuckSub": m660,
+    "teacherTodoSubmittedSub": m661,
+    "teacherTodoSumAwaiting": m662,
+    "teacherTodoSumExtensions": m663,
+    "teacherTodoSumOverdue": m664,
+    "teacherTodoSumStuck": m665,
+    "teacherTodoTitle": MessageLookupByLibrary.simpleMessage(
+      "Assignment to-do",
+    ),
+    "teacherTodoUnpublished": MessageLookupByLibrary.simpleMessage(
+      "Drafts and scheduled",
     ),
     "teacherToolClearTime": MessageLookupByLibrary.simpleMessage("Clear time"),
     "teacherVideoCancelSession": MessageLookupByLibrary.simpleMessage(
@@ -11768,7 +11980,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherVideoProcessing": MessageLookupByLibrary.simpleMessage(
       "Upload complete; the server is processing it. It can only be played once processing finishes.",
     ),
-    "teacherVideoProgress": m639,
+    "teacherVideoProgress": m666,
     "teacherVideoReady": MessageLookupByLibrary.simpleMessage(
       "The video is ready.",
     ),
@@ -11810,8 +12022,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Bank account",
     ),
     "teacherWalletBuyerLabel": MessageLookupByLibrary.simpleMessage("Buyer"),
-    "teacherWalletCancelConfirm": m640,
-    "teacherWalletCancelFailed": m641,
+    "teacherWalletCancelConfirm": m667,
+    "teacherWalletCancelFailed": m668,
     "teacherWalletCancelRequest": MessageLookupByLibrary.simpleMessage(
       "Cancel request",
     ),
@@ -11820,21 +12032,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "Request cancelled",
     ),
     "teacherWalletCourseLabel": MessageLookupByLibrary.simpleMessage("Course"),
-    "teacherWalletDetailAccount": m642,
-    "teacherWalletDetailAmount": m643,
-    "teacherWalletDetailBank": m644,
-    "teacherWalletDetailBuyer": m645,
-    "teacherWalletDetailCourse": m646,
-    "teacherWalletDetailHolder": m647,
-    "teacherWalletDetailOrder": m648,
-    "teacherWalletDetailReason": m649,
-    "teacherWalletDetailStatus": m650,
-    "teacherWalletDetailTime": m651,
+    "teacherWalletDetailAccount": m669,
+    "teacherWalletDetailAmount": m670,
+    "teacherWalletDetailBank": m671,
+    "teacherWalletDetailBuyer": m672,
+    "teacherWalletDetailCourse": m673,
+    "teacherWalletDetailHolder": m674,
+    "teacherWalletDetailOrder": m675,
+    "teacherWalletDetailReason": m676,
+    "teacherWalletDetailStatus": m677,
+    "teacherWalletDetailTime": m678,
     "teacherWalletDetailTitle": MessageLookupByLibrary.simpleMessage("Details"),
-    "teacherWalletDetailTransferId": m652,
+    "teacherWalletDetailTransferId": m679,
     "teacherWalletDirIn": MessageLookupByLibrary.simpleMessage("Income"),
-    "teacherWalletFeeBackLine": m653,
-    "teacherWalletFeeLine": m654,
+    "teacherWalletFeeBackLine": m680,
+    "teacherWalletFeeLine": m681,
     "teacherWalletFilterAll": MessageLookupByLibrary.simpleMessage("All"),
     "teacherWalletFilterIncome": MessageLookupByLibrary.simpleMessage("Income"),
     "teacherWalletGrossNote": MessageLookupByLibrary.simpleMessage(
@@ -11876,7 +12088,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWalletOrderNotCompleted": MessageLookupByLibrary.simpleMessage(
       "Not completed",
     ),
-    "teacherWalletOrderOn": m655,
+    "teacherWalletOrderOn": m682,
     "teacherWalletPendingNote": MessageLookupByLibrary.simpleMessage(
       "Not yet added to your balance.",
     ),
@@ -11910,7 +12122,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Rejected",
     ),
     "teacherWalletTabPending": MessageLookupByLibrary.simpleMessage("Pending"),
-    "teacherWalletTabPendingCount": m656,
+    "teacherWalletTabPendingCount": m683,
     "teacherWalletTabTransactions": MessageLookupByLibrary.simpleMessage(
       "Transactions",
     ),
@@ -11933,11 +12145,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWalletUpdateBank": MessageLookupByLibrary.simpleMessage(
       "Update bank",
     ),
-    "teacherWalletWithdrawTo": m657,
+    "teacherWalletWithdrawTo": m684,
     "teacherWalletWithdrawalKind": MessageLookupByLibrary.simpleMessage(
       "Withdrawal",
     ),
-    "teacherWeekdayNumber": m658,
+    "teacherWeekdayNumber": m685,
     "teacherWeekdaySunday": MessageLookupByLibrary.simpleMessage("Sunday"),
     "teacherWithdrawAmountInvalid": MessageLookupByLibrary.simpleMessage(
       "Enter a whole amount greater than 0.",
@@ -11951,7 +12163,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWithdrawBelowMinimum": MessageLookupByLibrary.simpleMessage(
       "The amount is below the minimum withdrawal.",
     ),
-    "teacherWithdrawConfirm": m659,
+    "teacherWithdrawConfirm": m686,
     "teacherWithdrawInsufficient": MessageLookupByLibrary.simpleMessage(
       "Insufficient available balance.",
     ),
@@ -11991,9 +12203,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "teacherWorkplaceSearchLabel": MessageLookupByLibrary.simpleMessage(
       "Search organizations",
     ),
-    "teacherWorkplaceSwitchFailed": m660,
+    "teacherWorkplaceSwitchFailed": m687,
     "teacherWorkplaceTitle": MessageLookupByLibrary.simpleMessage("Workplace"),
-    "teacherWorkplaceWithLabel": m661,
+    "teacherWorkplaceWithLabel": m688,
     "termsOfService": MessageLookupByLibrary.simpleMessage("Terms of Service"),
     "themeTitle": MessageLookupByLibrary.simpleMessage("Theme"),
     "thisDevice": MessageLookupByLibrary.simpleMessage("This device"),
@@ -12018,9 +12230,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "unknown": MessageLookupByLibrary.simpleMessage("Unknown"),
     "unknownDevice": MessageLookupByLibrary.simpleMessage("Unknown device"),
     "unlink": MessageLookupByLibrary.simpleMessage("Unlink"),
-    "unlinkAccount": m662,
-    "unlinkAccountContent": m663,
-    "unlinkedAccount": m664,
+    "unlinkAccount": m689,
+    "unlinkAccountContent": m690,
+    "unlinkedAccount": m691,
     "updatePersonalDetails": MessageLookupByLibrary.simpleMessage(
       "Update your personal details",
     ),
@@ -12031,7 +12243,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usernameLabel": MessageLookupByLibrary.simpleMessage("Username"),
     "verified": MessageLookupByLibrary.simpleMessage("Verified"),
     "verifyButton": MessageLookupByLibrary.simpleMessage("Verify"),
-    "version": m665,
+    "version": m692,
     "versionLabel": MessageLookupByLibrary.simpleMessage("Version"),
     "videoLoadError": MessageLookupByLibrary.simpleMessage("Cannot load video"),
     "viewAll": MessageLookupByLibrary.simpleMessage("View All"),

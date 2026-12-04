@@ -47792,6 +47792,770 @@ class S {
       args: [],
     );
   }
+
+  /// `Teach now`
+  String get teacherStartNowAction {
+    return Intl.message(
+      'Teach now',
+      name: 'teacherStartNowAction',
+      desc: 'teacherStartNowAction',
+      args: [],
+    );
+  }
+
+  /// `Join open room`
+  String get teacherStartNowOpenRoom {
+    return Intl.message(
+      'Join open room',
+      name: 'teacherStartNowOpenRoom',
+      desc: 'teacherStartNowOpenRoom',
+      args: [],
+    );
+  }
+
+  /// `Create a session that starts now and open the class live room.`
+  String get teacherStartNowSubtitle {
+    return Intl.message(
+      'Create a session that starts now and open the class live room.',
+      name: 'teacherStartNowSubtitle',
+      desc: 'teacherStartNowSubtitle',
+      args: [],
+    );
+  }
+
+  /// `Duration`
+  String get teacherStartNowDuration {
+    return Intl.message(
+      'Duration',
+      name: 'teacherStartNowDuration',
+      desc: 'teacherStartNowDuration',
+      args: [],
+    );
+  }
+
+  /// `{count} min`
+  String teacherStartNowMinutes(int count) {
+    return Intl.message(
+      '$count min',
+      name: 'teacherStartNowMinutes',
+      desc: 'teacherStartNowMinutes',
+      args: [count],
+    );
+  }
+
+  /// `{count} h`
+  String teacherStartNowHours(int count) {
+    return Intl.message(
+      '$count h',
+      name: 'teacherStartNowHours',
+      desc: 'teacherStartNowHours',
+      args: [count],
+    );
+  }
+
+  /// `Topic (optional)`
+  String get teacherStartNowTopic {
+    return Intl.message(
+      'Topic (optional)',
+      name: 'teacherStartNowTopic',
+      desc: 'teacherStartNowTopic',
+      args: [],
+    );
+  }
+
+  /// `From {start} to {end} today. Students are notified when the room opens.`
+  String teacherStartNowWindow(String start, String end) {
+    return Intl.message(
+      'From $start to $end today. Students are notified when the room opens.',
+      name: 'teacherStartNowWindow',
+      desc: 'teacherStartNowWindow',
+      args: [start, end],
+    );
+  }
+
+  /// `Start and join room`
+  String get teacherStartNowSubmit {
+    return Intl.message(
+      'Start and join room',
+      name: 'teacherStartNowSubmit',
+      desc: 'teacherStartNowSubmit',
+      args: [],
+    );
+  }
+
+  /// `Try again`
+  String get teacherStartNowRetry {
+    return Intl.message(
+      'Try again',
+      name: 'teacherStartNowRetry',
+      desc: 'teacherStartNowRetry',
+      args: [],
+    );
+  }
+
+  /// `Schedule conflict`
+  String get teacherStartNowOverlapTitle {
+    return Intl.message(
+      'Schedule conflict',
+      name: 'teacherStartNowOverlapTitle',
+      desc: 'teacherStartNowOverlapTitle',
+      args: [],
+    );
+  }
+
+  /// `Room not open yet`
+  String get teacherStartNowRoomNotOpenTitle {
+    return Intl.message(
+      'Room not open yet',
+      name: 'teacherStartNowRoomNotOpenTitle',
+      desc: 'teacherStartNowRoomNotOpenTitle',
+      args: [],
+    );
+  }
+
+  /// `The session was created. Try again in a few seconds.`
+  String get teacherStartNowRoomNotOpen {
+    return Intl.message(
+      'The session was created. Try again in a few seconds.',
+      name: 'teacherStartNowRoomNotOpen',
+      desc: 'teacherStartNowRoomNotOpen',
+      args: [],
+    );
+  }
+
+  /// `It is too close to midnight to start a session now. Schedule it for tomorrow.`
+  String get teacherStartNowTooLate {
+    return Intl.message(
+      'It is too close to midnight to start a session now. Schedule it for tomorrow.',
+      name: 'teacherStartNowTooLate',
+      desc: 'teacherStartNowTooLate',
+      args: [],
+    );
+  }
+
+  /// `This class is not active yet, so the room cannot be opened.`
+  String get teacherStartNowClassNotActive {
+    return Intl.message(
+      'This class is not active yet, so the room cannot be opened.',
+      name: 'teacherStartNowClassNotActive',
+      desc: 'teacherStartNowClassNotActive',
+      args: [],
+    );
+  }
+
+  /// `This class has no teacher yet, so the room cannot be opened. Assign a teacher to the class.`
+  String get teacherStartNowNoTeacher {
+    return Intl.message(
+      'This class has no teacher yet, so the room cannot be opened. Assign a teacher to the class.',
+      name: 'teacherStartNowNoTeacher',
+      desc: 'teacherStartNowNoTeacher',
+      args: [],
+    );
+  }
+
+  /// `Assignment to-do`
+  String get teacherTodoTitle {
+    return Intl.message(
+      'Assignment to-do',
+      name: 'teacherTodoTitle',
+      desc: 'teacherTodoTitle',
+      args: [],
+    );
+  }
+
+  /// `Mine`
+  String get teacherTodoScopeMe {
+    return Intl.message(
+      'Mine',
+      name: 'teacherTodoScopeMe',
+      desc: 'teacherTodoScopeMe',
+      args: [],
+    );
+  }
+
+  /// `Whole organization`
+  String get teacherTodoScopeOrg {
+    return Intl.message(
+      'Whole organization',
+      name: 'teacherTodoScopeOrg',
+      desc: 'teacherTodoScopeOrg',
+      args: [],
+    );
+  }
+
+  /// `Extension requests`
+  String get teacherTodoExtensions {
+    return Intl.message(
+      'Extension requests',
+      name: 'teacherTodoExtensions',
+      desc: 'teacherTodoExtensions',
+      args: [],
+    );
+  }
+
+  /// `Awaiting finalization`
+  String get teacherTodoAwaiting {
+    return Intl.message(
+      'Awaiting finalization',
+      name: 'teacherTodoAwaiting',
+      desc: 'teacherTodoAwaiting',
+      args: [],
+    );
+  }
+
+  /// `Overdue with missing work`
+  String get teacherTodoOverdue {
+    return Intl.message(
+      'Overdue with missing work',
+      name: 'teacherTodoOverdue',
+      desc: 'teacherTodoOverdue',
+      args: [],
+    );
+  }
+
+  /// `Due within 48 hours`
+  String get teacherTodoDueSoon {
+    return Intl.message(
+      'Due within 48 hours',
+      name: 'teacherTodoDueSoon',
+      desc: 'teacherTodoDueSoon',
+      args: [],
+    );
+  }
+
+  /// `Stuck or failed grading`
+  String get teacherTodoStuck {
+    return Intl.message(
+      'Stuck or failed grading',
+      name: 'teacherTodoStuck',
+      desc: 'teacherTodoStuck',
+      args: [],
+    );
+  }
+
+  /// `Drafts and scheduled`
+  String get teacherTodoUnpublished {
+    return Intl.message(
+      'Drafts and scheduled',
+      name: 'teacherTodoUnpublished',
+      desc: 'teacherTodoUnpublished',
+      args: [],
+    );
+  }
+
+  /// `{count} more`
+  String teacherTodoMore(int count) {
+    return Intl.message(
+      '$count more',
+      name: 'teacherTodoMore',
+      desc: 'teacherTodoMore',
+      args: [count],
+    );
+  }
+
+  /// `Nothing left to do`
+  String get teacherTodoEmptyTitle {
+    return Intl.message(
+      'Nothing left to do',
+      name: 'teacherTodoEmptyTitle',
+      desc: 'teacherTodoEmptyTitle',
+      args: [],
+    );
+  }
+
+  /// `Assignments in your classes are graded, finalized and on schedule.`
+  String get teacherTodoEmptyText {
+    return Intl.message(
+      'Assignments in your classes are graded, finalized and on schedule.',
+      name: 'teacherTodoEmptyText',
+      desc: 'teacherTodoEmptyText',
+      args: [],
+    );
+  }
+
+  /// `{name} asks until {date}`
+  String teacherTodoExtensionTitle(String name, String date) {
+    return Intl.message(
+      '$name asks until $date',
+      name: 'teacherTodoExtensionTitle',
+      desc: 'teacherTodoExtensionTitle',
+      args: [name, date],
+    );
+  }
+
+  /// `{count} awaiting finalization`
+  String teacherTodoAwaitingSub(int count) {
+    return Intl.message(
+      '$count awaiting finalization',
+      name: 'teacherTodoAwaitingSub',
+      desc: 'teacherTodoAwaitingSub',
+      args: [count],
+    );
+  }
+
+  /// `{count} need manual grading`
+  String teacherTodoManualSub(int count) {
+    return Intl.message(
+      '$count need manual grading',
+      name: 'teacherTodoManualSub',
+      desc: 'teacherTodoManualSub',
+      args: [count],
+    );
+  }
+
+  /// `due {date}`
+  String teacherTodoDue(String date) {
+    return Intl.message(
+      'due $date',
+      name: 'teacherTodoDue',
+      desc: 'teacherTodoDue',
+      args: [date],
+    );
+  }
+
+  /// `{count} not submitted`
+  String teacherTodoMissingSub(int count) {
+    return Intl.message(
+      '$count not submitted',
+      name: 'teacherTodoMissingSub',
+      desc: 'teacherTodoMissingSub',
+      args: [count],
+    );
+  }
+
+  /// `{submitted}/{total} submitted`
+  String teacherTodoSubmittedSub(int submitted, int total) {
+    return Intl.message(
+      '$submitted/$total submitted',
+      name: 'teacherTodoSubmittedSub',
+      desc: 'teacherTodoSubmittedSub',
+      args: [submitted, total],
+    );
+  }
+
+  /// `{count} pending too long`
+  String teacherTodoStuckSub(int count) {
+    return Intl.message(
+      '$count pending too long',
+      name: 'teacherTodoStuckSub',
+      desc: 'teacherTodoStuckSub',
+      args: [count],
+    );
+  }
+
+  /// `{count} grading errors`
+  String teacherTodoJudgeErrorSub(int count) {
+    return Intl.message(
+      '$count grading errors',
+      name: 'teacherTodoJudgeErrorSub',
+      desc: 'teacherTodoJudgeErrorSub',
+      args: [count],
+    );
+  }
+
+  /// `draft, not published`
+  String get teacherTodoDraft {
+    return Intl.message(
+      'draft, not published',
+      name: 'teacherTodoDraft',
+      desc: 'teacherTodoDraft',
+      args: [],
+    );
+  }
+
+  /// `scheduled for {date}`
+  String teacherTodoScheduled(String date) {
+    return Intl.message(
+      'scheduled for $date',
+      name: 'teacherTodoScheduled',
+      desc: 'teacherTodoScheduled',
+      args: [date],
+    );
+  }
+
+  /// `View`
+  String get teacherTodoActionView {
+    return Intl.message(
+      'View',
+      name: 'teacherTodoActionView',
+      desc: 'teacherTodoActionView',
+      args: [],
+    );
+  }
+
+  /// `Finalize`
+  String get teacherTodoActionFinalize {
+    return Intl.message(
+      'Finalize',
+      name: 'teacherTodoActionFinalize',
+      desc: 'teacherTodoActionFinalize',
+      args: [],
+    );
+  }
+
+  /// `Handle`
+  String get teacherTodoActionHandle {
+    return Intl.message(
+      'Handle',
+      name: 'teacherTodoActionHandle',
+      desc: 'teacherTodoActionHandle',
+      args: [],
+    );
+  }
+
+  /// `Remind`
+  String get teacherTodoActionRemind {
+    return Intl.message(
+      'Remind',
+      name: 'teacherTodoActionRemind',
+      desc: 'teacherTodoActionRemind',
+      args: [],
+    );
+  }
+
+  /// `Regrade`
+  String get teacherTodoActionRegrade {
+    return Intl.message(
+      'Regrade',
+      name: 'teacherTodoActionRegrade',
+      desc: 'teacherTodoActionRegrade',
+      args: [],
+    );
+  }
+
+  /// `Extension request`
+  String get teacherTodoExtSheetTitle {
+    return Intl.message(
+      'Extension request',
+      name: 'teacherTodoExtSheetTitle',
+      desc: 'teacherTodoExtSheetTitle',
+      args: [],
+    );
+  }
+
+  /// `{name} asks to extend {assignment} until {date}.`
+  String teacherTodoExtSheetMessage(
+    String name,
+    String assignment,
+    String date,
+  ) {
+    return Intl.message(
+      '$name asks to extend $assignment until $date.',
+      name: 'teacherTodoExtSheetMessage',
+      desc: 'teacherTodoExtSheetMessage',
+      args: [name, assignment, date],
+    );
+  }
+
+  /// `Reason: {reason}`
+  String teacherTodoExtReason(String reason) {
+    return Intl.message(
+      'Reason: $reason',
+      name: 'teacherTodoExtReason',
+      desc: 'teacherTodoExtReason',
+      args: [reason],
+    );
+  }
+
+  /// `Note to the student (optional)`
+  String get teacherTodoExtNote {
+    return Intl.message(
+      'Note to the student (optional)',
+      name: 'teacherTodoExtNote',
+      desc: 'teacherTodoExtNote',
+      args: [],
+    );
+  }
+
+  /// `Approve`
+  String get teacherTodoExtApprove {
+    return Intl.message(
+      'Approve',
+      name: 'teacherTodoExtApprove',
+      desc: 'teacherTodoExtApprove',
+      args: [],
+    );
+  }
+
+  /// `Reject`
+  String get teacherTodoExtReject {
+    return Intl.message(
+      'Reject',
+      name: 'teacherTodoExtReject',
+      desc: 'teacherTodoExtReject',
+      args: [],
+    );
+  }
+
+  /// `Extension approved`
+  String get teacherTodoExtApproved {
+    return Intl.message(
+      'Extension approved',
+      name: 'teacherTodoExtApproved',
+      desc: 'teacherTodoExtApproved',
+      args: [],
+    );
+  }
+
+  /// `Extension rejected`
+  String get teacherTodoExtRejected {
+    return Intl.message(
+      'Extension rejected',
+      name: 'teacherTodoExtRejected',
+      desc: 'teacherTodoExtRejected',
+      args: [],
+    );
+  }
+
+  /// `Finalize grades`
+  String get teacherTodoFinalizeTitle {
+    return Intl.message(
+      'Finalize grades',
+      name: 'teacherTodoFinalizeTitle',
+      desc: 'teacherTodoFinalizeTitle',
+      args: [],
+    );
+  }
+
+  /// `Fully passed`
+  String get teacherTodoFinalizeModeAccepted {
+    return Intl.message(
+      'Fully passed',
+      name: 'teacherTodoFinalizeModeAccepted',
+      desc: 'teacherTodoFinalizeModeAccepted',
+      args: [],
+    );
+  }
+
+  /// `All auto-graded`
+  String get teacherTodoFinalizeModeAuto {
+    return Intl.message(
+      'All auto-graded',
+      name: 'teacherTodoFinalizeModeAuto',
+      desc: 'teacherTodoFinalizeModeAuto',
+      args: [],
+    );
+  }
+
+  /// `{count} students will be finalized`
+  String teacherTodoFinalizePreview(int count) {
+    return Intl.message(
+      '$count students will be finalized',
+      name: 'teacherTodoFinalizePreview',
+      desc: 'teacherTodoFinalizePreview',
+      args: [count],
+    );
+  }
+
+  /// `{count} keep the manually entered grade`
+  String teacherTodoFinalizeKept(int count) {
+    return Intl.message(
+      '$count keep the manually entered grade',
+      name: 'teacherTodoFinalizeKept',
+      desc: 'teacherTodoFinalizeKept',
+      args: [count],
+    );
+  }
+
+  /// `{count} skipped (manual grading, not graded yet, not passed or already final)`
+  String teacherTodoFinalizeSkipped(int count) {
+    return Intl.message(
+      '$count skipped (manual grading, not graded yet, not passed or already final)',
+      name: 'teacherTodoFinalizeSkipped',
+      desc: 'teacherTodoFinalizeSkipped',
+      args: [count],
+    );
+  }
+
+  /// `Nothing can be finalized in this mode.`
+  String get teacherTodoFinalizeNone {
+    return Intl.message(
+      'Nothing can be finalized in this mode.',
+      name: 'teacherTodoFinalizeNone',
+      desc: 'teacherTodoFinalizeNone',
+      args: [],
+    );
+  }
+
+  /// `Finalize`
+  String get teacherTodoFinalizeConfirm {
+    return Intl.message(
+      'Finalize',
+      name: 'teacherTodoFinalizeConfirm',
+      desc: 'teacherTodoFinalizeConfirm',
+      args: [],
+    );
+  }
+
+  /// `Finalized grades for {count} students`
+  String teacherTodoFinalizeDone(int count) {
+    return Intl.message(
+      'Finalized grades for $count students',
+      name: 'teacherTodoFinalizeDone',
+      desc: 'teacherTodoFinalizeDone',
+      args: [count],
+    );
+  }
+
+  /// `Reminded {count} students`
+  String teacherTodoRemindDone(int count) {
+    return Intl.message(
+      'Reminded $count students',
+      name: 'teacherTodoRemindDone',
+      desc: 'teacherTodoRemindDone',
+      args: [count],
+    );
+  }
+
+  /// `{count} skipped, reminded recently`
+  String teacherTodoRemindSkipped(int count) {
+    return Intl.message(
+      '$count skipped, reminded recently',
+      name: 'teacherTodoRemindSkipped',
+      desc: 'teacherTodoRemindSkipped',
+      args: [count],
+    );
+  }
+
+  /// `Queued {count} submissions for regrading.`
+  String teacherTodoRegradeDone(int count) {
+    return Intl.message(
+      'Queued $count submissions for regrading.',
+      name: 'teacherTodoRegradeDone',
+      desc: 'teacherTodoRegradeDone',
+      args: [count],
+    );
+  }
+
+  /// `Grading will run in a few minutes.`
+  String get teacherTodoRegradeQueued {
+    return Intl.message(
+      'Grading will run in a few minutes.',
+      name: 'teacherTodoRegradeQueued',
+      desc: 'teacherTodoRegradeQueued',
+      args: [],
+    );
+  }
+
+  /// `{count} finalized grades will not change; review them.`
+  String teacherTodoRegradeFinalized(int count) {
+    return Intl.message(
+      '$count finalized grades will not change; review them.',
+      name: 'teacherTodoRegradeFinalized',
+      desc: 'teacherTodoRegradeFinalized',
+      args: [count],
+    );
+  }
+
+  /// `{count} extension requests`
+  String teacherTodoSumExtensions(int count) {
+    return Intl.message(
+      '$count extension requests',
+      name: 'teacherTodoSumExtensions',
+      desc: 'teacherTodoSumExtensions',
+      args: [count],
+    );
+  }
+
+  /// `{count} overdue`
+  String teacherTodoSumOverdue(int count) {
+    return Intl.message(
+      '$count overdue',
+      name: 'teacherTodoSumOverdue',
+      desc: 'teacherTodoSumOverdue',
+      args: [count],
+    );
+  }
+
+  /// `{count} awaiting finalization`
+  String teacherTodoSumAwaiting(int count) {
+    return Intl.message(
+      '$count awaiting finalization',
+      name: 'teacherTodoSumAwaiting',
+      desc: 'teacherTodoSumAwaiting',
+      args: [count],
+    );
+  }
+
+  /// `{count} stuck grading`
+  String teacherTodoSumStuck(int count) {
+    return Intl.message(
+      '$count stuck grading',
+      name: 'teacherTodoSumStuck',
+      desc: 'teacherTodoSumStuck',
+      args: [count],
+    );
+  }
+
+  /// `Students were reminded recently. You can remind them again after 24 hours.`
+  String get teacherTodoErrReminderCooldown {
+    return Intl.message(
+      'Students were reminded recently. You can remind them again after 24 hours.',
+      name: 'teacherTodoErrReminderCooldown',
+      desc: 'teacherTodoErrReminderCooldown',
+      args: [],
+    );
+  }
+
+  /// `Everyone has submitted; nobody to remind.`
+  String get teacherTodoErrNothingToRemind {
+    return Intl.message(
+      'Everyone has submitted; nobody to remind.',
+      name: 'teacherTodoErrNothingToRemind',
+      desc: 'teacherTodoErrNothingToRemind',
+      args: [],
+    );
+  }
+
+  /// `This extension request was already handled.`
+  String get teacherTodoErrExtensionNotPending {
+    return Intl.message(
+      'This extension request was already handled.',
+      name: 'teacherTodoErrExtensionNotPending',
+      desc: 'teacherTodoErrExtensionNotPending',
+      args: [],
+    );
+  }
+
+  /// `The new deadline must be in the future and after the current deadline.`
+  String get teacherTodoErrExtensionUntil {
+    return Intl.message(
+      'The new deadline must be in the future and after the current deadline.',
+      name: 'teacherTodoErrExtensionUntil',
+      desc: 'teacherTodoErrExtensionUntil',
+      args: [],
+    );
+  }
+
+  /// `Extensions can be at most 30 days after the deadline.`
+  String get teacherTodoErrExtensionTooLong {
+    return Intl.message(
+      'Extensions can be at most 30 days after the deadline.',
+      name: 'teacherTodoErrExtensionTooLong',
+      desc: 'teacherTodoErrExtensionTooLong',
+      args: [],
+    );
+  }
+
+  /// `Only test-graded coding assignments can be regraded.`
+  String get teacherTodoErrNotAutoJudged {
+    return Intl.message(
+      'Only test-graded coding assignments can be regraded.',
+      name: 'teacherTodoErrNotAutoJudged',
+      desc: 'teacherTodoErrNotAutoJudged',
+      args: [],
+    );
+  }
+
+  /// `This assignment is not published yet.`
+  String get teacherTodoErrNotPublished {
+    return Intl.message(
+      'This assignment is not published yet.',
+      name: 'teacherTodoErrNotPublished',
+      desc: 'teacherTodoErrNotPublished',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {
