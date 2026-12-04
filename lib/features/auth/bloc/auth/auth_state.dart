@@ -21,8 +21,9 @@ final class AuthAuthenticated extends AuthState {
   /// Check if current user is a teacher.
   bool get isTeacher => roleName?.contains('TEACHER') ?? false;
 
-  /// Check if current user is a student.
-  bool get isStudent => roleName?.contains('STUDENT') ?? false;
+  /// Học viên: đúng STUDENT hoặc ORG_STUDENT (vai tự đặt như "STUDENT_ADMIN"
+  /// không phải học viên).
+  bool get isStudent => roleName == 'STUDENT' || roleName == 'ORG_STUDENT';
 
   /// Check if current user is a parent.
   bool get isParent => roleName?.contains('PARENT') ?? false;
@@ -30,8 +31,9 @@ final class AuthAuthenticated extends AuthState {
   /// Chủ tổ chức (đúng ORG_OWNER); ORG_ADMIN/ACADEMIC/ACCOUNTANT không phải chủ.
   bool get isOrganizationOwner => roleName == 'ORG_OWNER';
 
-  /// Quản trị hệ thống (đúng SYSTEM_ADMIN). Không so `contains('ADMIN')`: vai
-  /// tổ chức ORG_ADMIN, hay vai tổ chức tự đặt tên "ADMIN", không phải admin hệ thống.
+  /// Quản trị hệ thống (đúng SYSTEM_ADMIN). Không so `contains('ADMIN')`:
+  /// vai ORG_ADMIN hay vai tổ chức tự đặt tên "ADMIN" không phải admin
+  /// hệ thống.
   bool get isAdmin => roleName == 'SYSTEM_ADMIN';
 
   @override

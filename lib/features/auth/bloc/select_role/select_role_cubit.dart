@@ -26,7 +26,7 @@ class SelectRoleCubit extends Cubit<SelectRoleState> {
 
       // Filter only allowed roles using RoleUtils
       final filteredRoles = allRoles
-          .where((role) => RoleUtils.isAllowedRole(role.name))
+          .where((role) => RoleUtils.isAllowedRole(role.name, type: role.type))
           .toList();
       AppLogger.auth(
         'SelectRoleCubit: Filtered to ${filteredRoles.length} roles',
@@ -36,7 +36,8 @@ class SelectRoleCubit extends Cubit<SelectRoleState> {
       filteredRoles.sort(
         (a, b) => RoleUtils.getSortOrder(
           a.name,
-        ).compareTo(RoleUtils.getSortOrder(b.name)),
+          type: a.type,
+        ).compareTo(RoleUtils.getSortOrder(b.name, type: b.type)),
       );
 
       emit(SelectRoleLoaded(roles: filteredRoles));

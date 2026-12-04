@@ -20,11 +20,14 @@ class RoleUtils {
         return l10n.authRoleOrgAcademic;
       case orgAccountantRole:
         return l10n.authRoleOrgAccountant;
+      case orgOwnerRole:
+        return l10n.authRoleOrgOwner;
+      case systemAdminRole:
+        return l10n.authRoleAdmin;
     }
-    if (name.contains('OWNER')) return l10n.authRoleOrgOwner;
-    // Vai tổ chức khác (tự đặt) không mặc định là chủ tổ chức
+    // Vai tổ chức khác (tự đặt) không mặc định là chủ tổ chức; vai tự đặt tên
+    // "ADMIN" không phải quản trị hệ thống → giữ tên thô
     if (name.contains('ORG')) return l10n.roleOrganization;
-    if (name.contains('ADMIN')) return l10n.authRoleAdmin;
     return roleName;
   }
 
@@ -69,10 +72,11 @@ class RoleUtils {
         return l10n.authRoleOrgAcademicDescription;
       case orgAccountantRole:
         return l10n.authRoleOrgAccountantDescription;
+      case orgOwnerRole:
+        return l10n.authRoleOrgOwnerDescription;
+      case systemAdminRole:
+        return l10n.authRoleAdminDescription;
     }
-    if (name.contains('OWNER')) return l10n.authRoleOrgOwnerDescription;
-    if (name.contains('ORG')) return '';
-    if (name.contains('ADMIN')) return l10n.authRoleAdminDescription;
     return '';
   }
 
@@ -89,20 +93,34 @@ class RoleUtils {
         return Icons.event_note_outlined;
       case orgAccountantRole:
         return Icons.account_balance_wallet_outlined;
+      case systemAdminRole:
+        return Icons.admin_panel_settings_outlined;
     }
-    if (name.contains('OWNER') || name.contains('ORG')) {
+    if (name == orgOwnerRole || name.contains('ORG')) {
       return Icons.domain_outlined;
     }
-    if (name.contains('ADMIN')) return Icons.admin_panel_settings_outlined;
     return Icons.person_outline;
   }
 
   static const teacherApplicantRole = 'TEACHER_APPLICANT';
 
-  // Vai làm việc mặc định của tổ chức (backend default_org_roles.go)
+  static const systemAdminRole = 'SYSTEM_ADMIN';
+
+  // Vai mặc định của tổ chức (backend default_org_roles.go)
+  static const orgOwnerRole = 'ORG_OWNER';
   static const orgAdminRole = 'ORG_ADMIN';
   static const orgAcademicRole = 'ORG_ACADEMIC';
   static const orgAccountantRole = 'ORG_ACCOUNTANT';
+  static const orgTeacherRole = 'ORG_TEACHER';
+  static const orgStudentRole = 'ORG_STUDENT';
+
+  /// Vai quản trị/làm việc cho tổ chức (không gồm giảng viên, học viên).
+  static const orgStaffRoles = {
+    orgOwnerRole,
+    orgAdminRole,
+    orgAcademicRole,
+    orgAccountantRole,
+  };
 
   // Allowlist tự cấp, khớp selfServiceSystemRoles ở backend
   static const selfServiceRoles = ['STUDENT', 'PARENT', teacherApplicantRole];
@@ -111,23 +129,32 @@ class RoleUtils {
   static bool isSelfServiceRole(String roleName) =>
       selfServiceRoles.contains(roleName.toUpperCase());
 
-  /// Checks if role name matches any of the allowed patterns.
-  static bool isAllowedRole(String roleName) {
+  /// Vai được hiện ở màn chọn vai: khớp đúng tên vai đã biết, hoặc mọi vai có
+  /// `type == 'organization'` (vai tổ chức tự đặt tên). Không so chuỗi con.
+  static bool isAllowedRole(String roleName, {String? type}) {
     final name = roleName.toUpperCase();
-    return name.contains('STUDENT') ||
-        name.contains('TEACHER') ||
-        name.contains('PARENT') ||
-        name.contains('OWNER') ||
-        name.contains('ORG');
+    return _sortOrder.containsKey(name) || type == organizationRoleType;
   }
 
+  static const organizationRoleType = 'organization';
+
+  static const _sortOrder = {
+    'STUDENT': 0,
+    orgStudentRole: 0,
+    'TEACHER': 1,
+    teacherApplicantRole: 1,
+    orgTeacherRole: 1,
+    'PARENT': 2,
+    orgOwnerRole: 3,
+    orgAdminRole: 3,
+    orgAcademicRole: 3,
+    orgAccountantRole: 3,
+  };
+
   /// Sort order for roles (for consistent display).
-  static int getSortOrder(String roleName) {
-    final name = roleName.toUpperCase();
-    if (name.contains('STUDENT')) return 0;
-    if (name.contains('TEACHER')) return 1;
-    if (name.contains('PARENT')) return 2;
-    if (name.contains('OWNER') || name.contains('ORG')) return 3;
-    return 99;
+  static int getSortOrder(String roleName, {String? type}) {
+    final order = _sortOrder[roleName.toUpperCase()];
+    if (order != null) return order;
+    return type == organizationRoleType ? 3 : 99;
   }
 }

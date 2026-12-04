@@ -195,7 +195,7 @@ List<RoleCapability> roleCapabilities(AppLocalizations l10n, String roleName) {
     ];
   }
   // ORG_OWNER và ORG_ADMIN (cùng bộ quyền quản trị tổ chức)
-  if (name.contains('OWNER') || name == RoleUtils.orgAdminRole) {
+  if (name == RoleUtils.orgOwnerRole || name == RoleUtils.orgAdminRole) {
     return [
       RoleCapability(Icons.domain_outlined, l10n.authCapOrgManage),
       RoleCapability(Icons.people_outline, l10n.authCapOrgStaff),
