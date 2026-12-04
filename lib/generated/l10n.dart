@@ -47902,6 +47902,2450 @@ class S {
       args: [],
     );
   }
+
+  /// `To review ({count})`
+  String teacherLeaveTabReview(int count) {
+    return Intl.message(
+      'To review ($count)',
+      name: 'teacherLeaveTabReview',
+      desc: 'teacherLeaveTabReview',
+      args: [count],
+    );
+  }
+
+  /// `Mine`
+  String get teacherLeaveTabMine {
+    return Intl.message(
+      'Mine',
+      name: 'teacherLeaveTabMine',
+      desc: 'teacherLeaveTabMine',
+      args: [],
+    );
+  }
+
+  /// `No requests to review`
+  String get teacherLeaveReviewEmpty {
+    return Intl.message(
+      'No requests to review',
+      name: 'teacherLeaveReviewEmpty',
+      desc: 'teacherLeaveReviewEmpty',
+      args: [],
+    );
+  }
+
+  /// `Teacher`
+  String get teacherLeaveReviewUnknownTeacher {
+    return Intl.message(
+      'Teacher',
+      name: 'teacherLeaveReviewUnknownTeacher',
+      desc: 'teacherLeaveReviewUnknownTeacher',
+      args: [],
+    );
+  }
+
+  /// `substitute: {name}`
+  String teacherLeaveReviewSubstituteShort(String name) {
+    return Intl.message(
+      'substitute: $name',
+      name: 'teacherLeaveReviewSubstituteShort',
+      desc: 'teacherLeaveReviewSubstituteShort',
+      args: [name],
+    );
+  }
+
+  /// `You`
+  String get teacherLeaveReviewYou {
+    return Intl.message(
+      'You',
+      name: 'teacherLeaveReviewYou',
+      desc: 'teacherLeaveReviewYou',
+      args: [],
+    );
+  }
+
+  /// `No substitute`
+  String get teacherLeaveReviewNoSubstitute {
+    return Intl.message(
+      'No substitute',
+      name: 'teacherLeaveReviewNoSubstitute',
+      desc: 'teacherLeaveReviewNoSubstitute',
+      args: [],
+    );
+  }
+
+  /// `Suggested by the requester`
+  String get teacherLeaveReviewProposedSub {
+    return Intl.message(
+      'Suggested by the requester',
+      name: 'teacherLeaveReviewProposedSub',
+      desc: 'teacherLeaveReviewProposedSub',
+      args: [],
+    );
+  }
+
+  /// `Suggested substitute`
+  String get teacherLeaveReviewProposed {
+    return Intl.message(
+      'Suggested substitute',
+      name: 'teacherLeaveReviewProposed',
+      desc: 'teacherLeaveReviewProposed',
+      args: [],
+    );
+  }
+
+  /// `Substitute`
+  String get teacherLeaveReviewSubstituteTitle {
+    return Intl.message(
+      'Substitute',
+      name: 'teacherLeaveReviewSubstituteTitle',
+      desc: 'teacherLeaveReviewSubstituteTitle',
+      args: [],
+    );
+  }
+
+  /// `Sent at`
+  String get teacherLeaveReviewSentAt {
+    return Intl.message(
+      'Sent at',
+      name: 'teacherLeaveReviewSentAt',
+      desc: 'teacherLeaveReviewSentAt',
+      args: [],
+    );
+  }
+
+  /// `Approve`
+  String get teacherLeaveReviewApprove {
+    return Intl.message(
+      'Approve',
+      name: 'teacherLeaveReviewApprove',
+      desc: 'teacherLeaveReviewApprove',
+      args: [],
+    );
+  }
+
+  /// `Approve this leave request?`
+  String get teacherLeaveReviewApproveTitle {
+    return Intl.message(
+      'Approve this leave request?',
+      name: 'teacherLeaveReviewApproveTitle',
+      desc: 'teacherLeaveReviewApproveTitle',
+      args: [],
+    );
+  }
+
+  /// `Substitute: {name}`
+  String teacherLeaveReviewApproveWith(String name) {
+    return Intl.message(
+      'Substitute: $name',
+      name: 'teacherLeaveReviewApproveWith',
+      desc: 'teacherLeaveReviewApproveWith',
+      args: [name],
+    );
+  }
+
+  /// `No substitute; the session stays with the class's other teachers.`
+  String get teacherLeaveReviewApproveWithout {
+    return Intl.message(
+      'No substitute; the session stays with the class\'s other teachers.',
+      name: 'teacherLeaveReviewApproveWithout',
+      desc: 'teacherLeaveReviewApproveWithout',
+      args: [],
+    );
+  }
+
+  /// `Note (optional)`
+  String get teacherLeaveReviewNoteOptional {
+    return Intl.message(
+      'Note (optional)',
+      name: 'teacherLeaveReviewNoteOptional',
+      desc: 'teacherLeaveReviewNoteOptional',
+      args: [],
+    );
+  }
+
+  /// `Request approved`
+  String get teacherLeaveReviewApproved {
+    return Intl.message(
+      'Request approved',
+      name: 'teacherLeaveReviewApproved',
+      desc: 'teacherLeaveReviewApproved',
+      args: [],
+    );
+  }
+
+  /// `Reject`
+  String get teacherLeaveReviewReject {
+    return Intl.message(
+      'Reject',
+      name: 'teacherLeaveReviewReject',
+      desc: 'teacherLeaveReviewReject',
+      args: [],
+    );
+  }
+
+  /// `Reject request`
+  String get teacherLeaveReviewRejectTitle {
+    return Intl.message(
+      'Reject request',
+      name: 'teacherLeaveReviewRejectTitle',
+      desc: 'teacherLeaveReviewRejectTitle',
+      args: [],
+    );
+  }
+
+  /// `The teacher will see this note`
+  String get teacherLeaveReviewRejectSub {
+    return Intl.message(
+      'The teacher will see this note',
+      name: 'teacherLeaveReviewRejectSub',
+      desc: 'teacherLeaveReviewRejectSub',
+      args: [],
+    );
+  }
+
+  /// `Note`
+  String get teacherLeaveReviewRejectNote {
+    return Intl.message(
+      'Note',
+      name: 'teacherLeaveReviewRejectNote',
+      desc: 'teacherLeaveReviewRejectNote',
+      args: [],
+    );
+  }
+
+  /// `Enter a reason for rejecting`
+  String get teacherLeaveReviewRejectNoteRequired {
+    return Intl.message(
+      'Enter a reason for rejecting',
+      name: 'teacherLeaveReviewRejectNoteRequired',
+      desc: 'teacherLeaveReviewRejectNoteRequired',
+      args: [],
+    );
+  }
+
+  /// `Request rejected`
+  String get teacherLeaveReviewRejected {
+    return Intl.message(
+      'Request rejected',
+      name: 'teacherLeaveReviewRejected',
+      desc: 'teacherLeaveReviewRejected',
+      args: [],
+    );
+  }
+
+  /// `Reviewer note`
+  String get teacherLeaveReviewNoteTitle {
+    return Intl.message(
+      'Reviewer note',
+      name: 'teacherLeaveReviewNoteTitle',
+      desc: 'teacherLeaveReviewNoteTitle',
+      args: [],
+    );
+  }
+
+  /// `You can't review your own leave request.`
+  String get teacherLeaveReviewSelf {
+    return Intl.message(
+      'You can\'t review your own leave request.',
+      name: 'teacherLeaveReviewSelf',
+      desc: 'teacherLeaveReviewSelf',
+      args: [],
+    );
+  }
+
+  /// `Only the class owner, primary teacher or organization admin can review this request.`
+  String get teacherLeaveReviewErrForbidden {
+    return Intl.message(
+      'Only the class owner, primary teacher or organization admin can review this request.',
+      name: 'teacherLeaveReviewErrForbidden',
+      desc: 'teacherLeaveReviewErrForbidden',
+      args: [],
+    );
+  }
+
+  /// `Leave request not found.`
+  String get teacherLeaveReviewErrNotFound {
+    return Intl.message(
+      'Leave request not found.',
+      name: 'teacherLeaveReviewErrNotFound',
+      desc: 'teacherLeaveReviewErrNotFound',
+      args: [],
+    );
+  }
+
+  /// `This request was already handled or withdrawn. Refresh to see its status.`
+  String get teacherLeaveReviewErrNotPending {
+    return Intl.message(
+      'This request was already handled or withdrawn. Refresh to see its status.',
+      name: 'teacherLeaveReviewErrNotPending',
+      desc: 'teacherLeaveReviewErrNotPending',
+      args: [],
+    );
+  }
+
+  /// `The class is archived, so the request can't be approved. You can still reject it.`
+  String get teacherLeaveReviewErrClassArchived {
+    return Intl.message(
+      'The class is archived, so the request can\'t be approved. You can still reject it.',
+      name: 'teacherLeaveReviewErrClassArchived',
+      desc: 'teacherLeaveReviewErrClassArchived',
+      args: [],
+    );
+  }
+
+  /// `The session was cancelled, so the request can't be approved. Reject it instead.`
+  String get teacherLeaveReviewErrSessionCancelled {
+    return Intl.message(
+      'The session was cancelled, so the request can\'t be approved. Reject it instead.',
+      name: 'teacherLeaveReviewErrSessionCancelled',
+      desc: 'teacherLeaveReviewErrSessionCancelled',
+      args: [],
+    );
+  }
+
+  /// `The session has ended, so the request can't be approved. Reject it instead.`
+  String get teacherLeaveReviewErrSessionEnded {
+    return Intl.message(
+      'The session has ended, so the request can\'t be approved. Reject it instead.',
+      name: 'teacherLeaveReviewErrSessionEnded',
+      desc: 'teacherLeaveReviewErrSessionEnded',
+      args: [],
+    );
+  }
+
+  /// `Someone else is already substituting this session. Change the session's substitute first.`
+  String get teacherLeaveReviewErrHasSubstitute {
+    return Intl.message(
+      'Someone else is already substituting this session. Change the session\'s substitute first.',
+      name: 'teacherLeaveReviewErrHasSubstitute',
+      desc: 'teacherLeaveReviewErrHasSubstitute',
+      args: [],
+    );
+  }
+
+  /// `The substitute has another session at this time. Choose someone else.`
+  String get teacherLeaveReviewErrSubstituteBusy {
+    return Intl.message(
+      'The substitute has another session at this time. Choose someone else.',
+      name: 'teacherLeaveReviewErrSubstituteBusy',
+      desc: 'teacherLeaveReviewErrSubstituteBusy',
+      args: [],
+    );
+  }
+
+  /// `The substitute must be another teacher in the class's organization.`
+  String get teacherLeaveReviewErrInvalidSubstitute {
+    return Intl.message(
+      'The substitute must be another teacher in the class\'s organization.',
+      name: 'teacherLeaveReviewErrInvalidSubstitute',
+      desc: 'teacherLeaveReviewErrInvalidSubstitute',
+      args: [],
+    );
+  }
+
+  /// `Needs attention ({count})`
+  String teacherInsightTabAttention(int count) {
+    return Intl.message(
+      'Needs attention ($count)',
+      name: 'teacherInsightTabAttention',
+      desc: 'teacherInsightTabAttention',
+      args: [count],
+    );
+  }
+
+  /// `All`
+  String get teacherInsightTabAll {
+    return Intl.message(
+      'All',
+      name: 'teacherInsightTabAll',
+      desc: 'teacherInsightTabAll',
+      args: [],
+    );
+  }
+
+  /// `All classes`
+  String get teacherInsightAllClasses {
+    return Intl.message(
+      'All classes',
+      name: 'teacherInsightAllClasses',
+      desc: 'teacherInsightAllClasses',
+      args: [],
+    );
+  }
+
+  /// `No students need attention`
+  String get teacherInsightNoAlerts {
+    return Intl.message(
+      'No students need attention',
+      name: 'teacherInsightNoAlerts',
+      desc: 'teacherInsightNoAlerts',
+      args: [],
+    );
+  }
+
+  /// `High`
+  String get teacherInsightLevelHigh {
+    return Intl.message(
+      'High',
+      name: 'teacherInsightLevelHigh',
+      desc: 'teacherInsightLevelHigh',
+      args: [],
+    );
+  }
+
+  /// `Medium`
+  String get teacherInsightLevelMedium {
+    return Intl.message(
+      'Medium',
+      name: 'teacherInsightLevelMedium',
+      desc: 'teacherInsightLevelMedium',
+      args: [],
+    );
+  }
+
+  /// `OK`
+  String get teacherInsightLevelNone {
+    return Intl.message(
+      'OK',
+      name: 'teacherInsightLevelNone',
+      desc: 'teacherInsightLevelNone',
+      args: [],
+    );
+  }
+
+  /// `High level`
+  String get teacherInsightGroupHigh {
+    return Intl.message(
+      'High level',
+      name: 'teacherInsightGroupHigh',
+      desc: 'teacherInsightGroupHigh',
+      args: [],
+    );
+  }
+
+  /// `Medium level`
+  String get teacherInsightGroupMedium {
+    return Intl.message(
+      'Medium level',
+      name: 'teacherInsightGroupMedium',
+      desc: 'teacherInsightGroupMedium',
+      args: [],
+    );
+  }
+
+  /// `Repeated absences`
+  String get teacherInsightSignalAbsent {
+    return Intl.message(
+      'Repeated absences',
+      name: 'teacherInsightSignalAbsent',
+      desc: 'teacherInsightSignalAbsent',
+      args: [],
+    );
+  }
+
+  /// `Missed assignments`
+  String get teacherInsightSignalMissed {
+    return Intl.message(
+      'Missed assignments',
+      name: 'teacherInsightSignalMissed',
+      desc: 'teacherInsightSignalMissed',
+      args: [],
+    );
+  }
+
+  /// `Score drop`
+  String get teacherInsightSignalScoreDrop {
+    return Intl.message(
+      'Score drop',
+      name: 'teacherInsightSignalScoreDrop',
+      desc: 'teacherInsightSignalScoreDrop',
+      args: [],
+    );
+  }
+
+  /// `Not studying`
+  String get teacherInsightSignalInactive {
+    return Intl.message(
+      'Not studying',
+      name: 'teacherInsightSignalInactive',
+      desc: 'teacherInsightSignalInactive',
+      args: [],
+    );
+  }
+
+  /// `AI: needs attention`
+  String get teacherInsightSignalAi {
+    return Intl.message(
+      'AI: needs attention',
+      name: 'teacherInsightSignalAi',
+      desc: 'teacherInsightSignalAi',
+      args: [],
+    );
+  }
+
+  /// `No parent linked`
+  String get teacherInsightSignalNoParent {
+    return Intl.message(
+      'No parent linked',
+      name: 'teacherInsightSignalNoParent',
+      desc: 'teacherInsightSignalNoParent',
+      args: [],
+    );
+  }
+
+  /// `attendance {attendance} · submitted {submission} · avg {score}`
+  String teacherInsightRowMetrics(
+    String attendance,
+    String submission,
+    String score,
+  ) {
+    return Intl.message(
+      'attendance $attendance · submitted $submission · avg $score',
+      name: 'teacherInsightRowMetrics',
+      desc: 'teacherInsightRowMetrics',
+      args: [attendance, submission, score],
+    );
+  }
+
+  /// `Attendance`
+  String get teacherInsightAttendance {
+    return Intl.message(
+      'Attendance',
+      name: 'teacherInsightAttendance',
+      desc: 'teacherInsightAttendance',
+      args: [],
+    );
+  }
+
+  /// `Submitted`
+  String get teacherInsightSubmission {
+    return Intl.message(
+      'Submitted',
+      name: 'teacherInsightSubmission',
+      desc: 'teacherInsightSubmission',
+      args: [],
+    );
+  }
+
+  /// `Avg score`
+  String get teacherInsightAvgScore {
+    return Intl.message(
+      'Avg score',
+      name: 'teacherInsightAvgScore',
+      desc: 'teacherInsightAvgScore',
+      args: [],
+    );
+  }
+
+  /// `Day streak`
+  String get teacherInsightStreak {
+    return Intl.message(
+      'Day streak',
+      name: 'teacherInsightStreak',
+      desc: 'teacherInsightStreak',
+      args: [],
+    );
+  }
+
+  /// `Alerts`
+  String get teacherInsightTabAlerts {
+    return Intl.message(
+      'Alerts',
+      name: 'teacherInsightTabAlerts',
+      desc: 'teacherInsightTabAlerts',
+      args: [],
+    );
+  }
+
+  /// `Assignments`
+  String get teacherInsightTabAssignments {
+    return Intl.message(
+      'Assignments',
+      name: 'teacherInsightTabAssignments',
+      desc: 'teacherInsightTabAssignments',
+      args: [],
+    );
+  }
+
+  /// `Attendance`
+  String get teacherInsightTabAttendance {
+    return Intl.message(
+      'Attendance',
+      name: 'teacherInsightTabAttendance',
+      desc: 'teacherInsightTabAttendance',
+      args: [],
+    );
+  }
+
+  /// `Grades`
+  String get teacherInsightTabGrades {
+    return Intl.message(
+      'Grades',
+      name: 'teacherInsightTabGrades',
+      desc: 'teacherInsightTabGrades',
+      args: [],
+    );
+  }
+
+  /// `AI evaluations`
+  String get teacherInsightTabAi {
+    return Intl.message(
+      'AI evaluations',
+      name: 'teacherInsightTabAi',
+      desc: 'teacherInsightTabAi',
+      args: [],
+    );
+  }
+
+  /// `joined {date}`
+  String teacherInsightJoined(String date) {
+    return Intl.message(
+      'joined $date',
+      name: 'teacherInsightJoined',
+      desc: 'teacherInsightJoined',
+      args: [date],
+    );
+  }
+
+  /// `last studied {date}`
+  String teacherInsightLastActive(String date) {
+    return Intl.message(
+      'last studied $date',
+      name: 'teacherInsightLastActive',
+      desc: 'teacherInsightLastActive',
+      args: [date],
+    );
+  }
+
+  /// `parent linked`
+  String get teacherInsightHasParent {
+    return Intl.message(
+      'parent linked',
+      name: 'teacherInsightHasParent',
+      desc: 'teacherInsightHasParent',
+      args: [],
+    );
+  }
+
+  /// `no parent linked`
+  String get teacherInsightNoParent {
+    return Intl.message(
+      'no parent linked',
+      name: 'teacherInsightNoParent',
+      desc: 'teacherInsightNoParent',
+      args: [],
+    );
+  }
+
+  /// `Dismiss`
+  String get teacherInsightDismiss {
+    return Intl.message(
+      'Dismiss',
+      name: 'teacherInsightDismiss',
+      desc: 'teacherInsightDismiss',
+      args: [],
+    );
+  }
+
+  /// `Alert dismissed`
+  String get teacherInsightDismissed {
+    return Intl.message(
+      'Alert dismissed',
+      name: 'teacherInsightDismissed',
+      desc: 'teacherInsightDismissed',
+      args: [],
+    );
+  }
+
+  /// `This alert is already closed.`
+  String get teacherInsightAlertClosed {
+    return Intl.message(
+      'This alert is already closed.',
+      name: 'teacherInsightAlertClosed',
+      desc: 'teacherInsightAlertClosed',
+      args: [],
+    );
+  }
+
+  /// `No open alerts`
+  String get teacherInsightNoOpenAlerts {
+    return Intl.message(
+      'No open alerts',
+      name: 'teacherInsightNoOpenAlerts',
+      desc: 'teacherInsightNoOpenAlerts',
+      args: [],
+    );
+  }
+
+  /// `No data yet`
+  String get teacherInsightEmptyTab {
+    return Intl.message(
+      'No data yet',
+      name: 'teacherInsightEmptyTab',
+      desc: 'teacherInsightEmptyTab',
+      args: [],
+    );
+  }
+
+  /// `Submitted`
+  String get teacherInsightAsgSubmitted {
+    return Intl.message(
+      'Submitted',
+      name: 'teacherInsightAsgSubmitted',
+      desc: 'teacherInsightAsgSubmitted',
+      args: [],
+    );
+  }
+
+  /// `Late`
+  String get teacherInsightAsgLate {
+    return Intl.message(
+      'Late',
+      name: 'teacherInsightAsgLate',
+      desc: 'teacherInsightAsgLate',
+      args: [],
+    );
+  }
+
+  /// `Missing`
+  String get teacherInsightAsgMissed {
+    return Intl.message(
+      'Missing',
+      name: 'teacherInsightAsgMissed',
+      desc: 'teacherInsightAsgMissed',
+      args: [],
+    );
+  }
+
+  /// `Not due`
+  String get teacherInsightAsgPending {
+    return Intl.message(
+      'Not due',
+      name: 'teacherInsightAsgPending',
+      desc: 'teacherInsightAsgPending',
+      args: [],
+    );
+  }
+
+  /// `Not required`
+  String get teacherInsightAsgNotRequired {
+    return Intl.message(
+      'Not required',
+      name: 'teacherInsightAsgNotRequired',
+      desc: 'teacherInsightAsgNotRequired',
+      args: [],
+    );
+  }
+
+  /// `Due {date}`
+  String teacherInsightDeadline(String date) {
+    return Intl.message(
+      'Due $date',
+      name: 'teacherInsightDeadline',
+      desc: 'teacherInsightDeadline',
+      args: [date],
+    );
+  }
+
+  /// `Session {number}`
+  String teacherInsightSession(int number) {
+    return Intl.message(
+      'Session $number',
+      name: 'teacherInsightSession',
+      desc: 'teacherInsightSession',
+      args: [number],
+    );
+  }
+
+  /// `Not recorded`
+  String get teacherInsightNotRecorded {
+    return Intl.message(
+      'Not recorded',
+      name: 'teacherInsightNotRecorded',
+      desc: 'teacherInsightNotRecorded',
+      args: [],
+    );
+  }
+
+  /// `Cancelled`
+  String get teacherInsightCancelled {
+    return Intl.message(
+      'Cancelled',
+      name: 'teacherInsightCancelled',
+      desc: 'teacherInsightCancelled',
+      args: [],
+    );
+  }
+
+  /// `Weighted average {value}`
+  String teacherInsightFinalAverage(String value) {
+    return Intl.message(
+      'Weighted average $value',
+      name: 'teacherInsightFinalAverage',
+      desc: 'teacherInsightFinalAverage',
+      args: [value],
+    );
+  }
+
+  /// `Excellent`
+  String get teacherInsightBandExcellent {
+    return Intl.message(
+      'Excellent',
+      name: 'teacherInsightBandExcellent',
+      desc: 'teacherInsightBandExcellent',
+      args: [],
+    );
+  }
+
+  /// `Good`
+  String get teacherInsightBandGood {
+    return Intl.message(
+      'Good',
+      name: 'teacherInsightBandGood',
+      desc: 'teacherInsightBandGood',
+      args: [],
+    );
+  }
+
+  /// `Average`
+  String get teacherInsightBandAverage {
+    return Intl.message(
+      'Average',
+      name: 'teacherInsightBandAverage',
+      desc: 'teacherInsightBandAverage',
+      args: [],
+    );
+  }
+
+  /// `Needs attention`
+  String get teacherInsightBandNeedsAttention {
+    return Intl.message(
+      'Needs attention',
+      name: 'teacherInsightBandNeedsAttention',
+      desc: 'teacherInsightBandNeedsAttention',
+      args: [],
+    );
+  }
+
+  /// `Message student`
+  String get teacherInsightMessageStudent {
+    return Intl.message(
+      'Message student',
+      name: 'teacherInsightMessageStudent',
+      desc: 'teacherInsightMessageStudent',
+      args: [],
+    );
+  }
+
+  /// `Message parent`
+  String get teacherInsightMessageParent {
+    return Intl.message(
+      'Message parent',
+      name: 'teacherInsightMessageParent',
+      desc: 'teacherInsightMessageParent',
+      args: [],
+    );
+  }
+
+  /// `Choose a parent`
+  String get teacherInsightPickParent {
+    return Intl.message(
+      'Choose a parent',
+      name: 'teacherInsightPickParent',
+      desc: 'teacherInsightPickParent',
+      args: [],
+    );
+  }
+
+  /// `Alert thresholds`
+  String get teacherThresholdsTitle {
+    return Intl.message(
+      'Alert thresholds',
+      name: 'teacherThresholdsTitle',
+      desc: 'teacherThresholdsTitle',
+      args: [],
+    );
+  }
+
+  /// `Mine`
+  String get teacherThresholdsMine {
+    return Intl.message(
+      'Mine',
+      name: 'teacherThresholdsMine',
+      desc: 'teacherThresholdsMine',
+      args: [],
+    );
+  }
+
+  /// `By class`
+  String get teacherThresholdsClass {
+    return Intl.message(
+      'By class',
+      name: 'teacherThresholdsClass',
+      desc: 'teacherThresholdsClass',
+      args: [],
+    );
+  }
+
+  /// `Student`
+  String get teacherThresholdsStudent {
+    return Intl.message(
+      'Student',
+      name: 'teacherThresholdsStudent',
+      desc: 'teacherThresholdsStudent',
+      args: [],
+    );
+  }
+
+  /// `Consecutive absences`
+  String get teacherThresholdAbsent {
+    return Intl.message(
+      'Consecutive absences',
+      name: 'teacherThresholdAbsent',
+      desc: 'teacherThresholdAbsent',
+      args: [],
+    );
+  }
+
+  /// `Consecutive missed assignments`
+  String get teacherThresholdMissed {
+    return Intl.message(
+      'Consecutive missed assignments',
+      name: 'teacherThresholdMissed',
+      desc: 'teacherThresholdMissed',
+      args: [],
+    );
+  }
+
+  /// `Score drop`
+  String get teacherThresholdScoreDrop {
+    return Intl.message(
+      'Score drop',
+      name: 'teacherThresholdScoreDrop',
+      desc: 'teacherThresholdScoreDrop',
+      args: [],
+    );
+  }
+
+  /// `Not studying`
+  String get teacherThresholdInactive {
+    return Intl.message(
+      'Not studying',
+      name: 'teacherThresholdInactive',
+      desc: 'teacherThresholdInactive',
+      args: [],
+    );
+  }
+
+  /// `AI flags needs attention`
+  String get teacherThresholdAi {
+    return Intl.message(
+      'AI flags needs attention',
+      name: 'teacherThresholdAi',
+      desc: 'teacherThresholdAi',
+      args: [],
+    );
+  }
+
+  /// `No parent linked`
+  String get teacherThresholdNoParent {
+    return Intl.message(
+      'No parent linked',
+      name: 'teacherThresholdNoParent',
+      desc: 'teacherThresholdNoParent',
+      args: [],
+    );
+  }
+
+  /// `From {count} sessions`
+  String teacherThresholdAbsentValue(int count) {
+    return Intl.message(
+      'From $count sessions',
+      name: 'teacherThresholdAbsentValue',
+      desc: 'teacherThresholdAbsentValue',
+      args: [count],
+    );
+  }
+
+  /// `From {count} assignments`
+  String teacherThresholdMissedValue(int count) {
+    return Intl.message(
+      'From $count assignments',
+      name: 'teacherThresholdMissedValue',
+      desc: 'teacherThresholdMissedValue',
+      args: [count],
+    );
+  }
+
+  /// `{percent}% over the last {window} assignments`
+  String teacherThresholdScoreDropValue(int percent, int window) {
+    return Intl.message(
+      '$percent% over the last $window assignments',
+      name: 'teacherThresholdScoreDropValue',
+      desc: 'teacherThresholdScoreDropValue',
+      args: [percent, window],
+    );
+  }
+
+  /// `{days} days`
+  String teacherThresholdInactiveValue(int days) {
+    return Intl.message(
+      '$days days',
+      name: 'teacherThresholdInactiveValue',
+      desc: 'teacherThresholdInactiveValue',
+      args: [days],
+    );
+  }
+
+  /// `Based on session evaluations`
+  String get teacherThresholdAiHint {
+    return Intl.message(
+      'Based on session evaluations',
+      name: 'teacherThresholdAiHint',
+      desc: 'teacherThresholdAiHint',
+      args: [],
+    );
+  }
+
+  /// `Remind to link a parent`
+  String get teacherThresholdNoParentHint {
+    return Intl.message(
+      'Remind to link a parent',
+      name: 'teacherThresholdNoParentHint',
+      desc: 'teacherThresholdNoParentHint',
+      args: [],
+    );
+  }
+
+  /// `Consecutive absent sessions`
+  String get teacherThresholdFieldAbsent {
+    return Intl.message(
+      'Consecutive absent sessions',
+      name: 'teacherThresholdFieldAbsent',
+      desc: 'teacherThresholdFieldAbsent',
+      args: [],
+    );
+  }
+
+  /// `Consecutive missed assignments`
+  String get teacherThresholdFieldMissed {
+    return Intl.message(
+      'Consecutive missed assignments',
+      name: 'teacherThresholdFieldMissed',
+      desc: 'teacherThresholdFieldMissed',
+      args: [],
+    );
+  }
+
+  /// `Drop (%)`
+  String get teacherThresholdFieldPercent {
+    return Intl.message(
+      'Drop (%)',
+      name: 'teacherThresholdFieldPercent',
+      desc: 'teacherThresholdFieldPercent',
+      args: [],
+    );
+  }
+
+  /// `Recent assignments`
+  String get teacherThresholdFieldWindow {
+    return Intl.message(
+      'Recent assignments',
+      name: 'teacherThresholdFieldWindow',
+      desc: 'teacherThresholdFieldWindow',
+      args: [],
+    );
+  }
+
+  /// `Days without studying`
+  String get teacherThresholdFieldDays {
+    return Intl.message(
+      'Days without studying',
+      name: 'teacherThresholdFieldDays',
+      desc: 'teacherThresholdFieldDays',
+      args: [],
+    );
+  }
+
+  /// `From {min} to {max}`
+  String teacherThresholdRange(int min, int max) {
+    return Intl.message(
+      'From $min to $max',
+      name: 'teacherThresholdRange',
+      desc: 'teacherThresholdRange',
+      args: [min, max],
+    );
+  }
+
+  /// `Value must be between {min} and {max}.`
+  String teacherThresholdInvalid(int min, int max) {
+    return Intl.message(
+      'Value must be between $min and $max.',
+      name: 'teacherThresholdInvalid',
+      desc: 'teacherThresholdInvalid',
+      args: [min, max],
+    );
+  }
+
+  /// `this class only`
+  String get teacherThresholdOwnClass {
+    return Intl.message(
+      'this class only',
+      name: 'teacherThresholdOwnClass',
+      desc: 'teacherThresholdOwnClass',
+      args: [],
+    );
+  }
+
+  /// `this student only`
+  String get teacherThresholdOwnStudent {
+    return Intl.message(
+      'this student only',
+      name: 'teacherThresholdOwnStudent',
+      desc: 'teacherThresholdOwnStudent',
+      args: [],
+    );
+  }
+
+  /// `inherited`
+  String get teacherThresholdInherited {
+    return Intl.message(
+      'inherited',
+      name: 'teacherThresholdInherited',
+      desc: 'teacherThresholdInherited',
+      args: [],
+    );
+  }
+
+  /// `Applies to every class you teach, except classes with their own settings.`
+  String get teacherThresholdHintTeacher {
+    return Intl.message(
+      'Applies to every class you teach, except classes with their own settings.',
+      name: 'teacherThresholdHintTeacher',
+      desc: 'teacherThresholdHintTeacher',
+      args: [],
+    );
+  }
+
+  /// `Items without a class setting follow your defaults. "Reset to default" removes this class's settings.`
+  String get teacherThresholdHintClass {
+    return Intl.message(
+      'Items without a class setting follow your defaults. "Reset to default" removes this class\'s settings.',
+      name: 'teacherThresholdHintClass',
+      desc: 'teacherThresholdHintClass',
+      args: [],
+    );
+  }
+
+  /// `Items without a student setting follow the class. "Reset to default" removes this student's settings.`
+  String get teacherThresholdHintStudent {
+    return Intl.message(
+      'Items without a student setting follow the class. "Reset to default" removes this student\'s settings.',
+      name: 'teacherThresholdHintStudent',
+      desc: 'teacherThresholdHintStudent',
+      args: [],
+    );
+  }
+
+  /// `Reset to default`
+  String get teacherThresholdReset {
+    return Intl.message(
+      'Reset to default',
+      name: 'teacherThresholdReset',
+      desc: 'teacherThresholdReset',
+      args: [],
+    );
+  }
+
+  /// `Choose a student`
+  String get teacherThresholdPickStudent {
+    return Intl.message(
+      'Choose a student',
+      name: 'teacherThresholdPickStudent',
+      desc: 'teacherThresholdPickStudent',
+      args: [],
+    );
+  }
+
+  /// `You don't manage any class yet`
+  String get teacherThresholdNoClasses {
+    return Intl.message(
+      'You don\'t manage any class yet',
+      name: 'teacherThresholdNoClasses',
+      desc: 'teacherThresholdNoClasses',
+      args: [],
+    );
+  }
+
+  /// `Save`
+  String get teacherThresholdSave {
+    return Intl.message(
+      'Save',
+      name: 'teacherThresholdSave',
+      desc: 'teacherThresholdSave',
+      args: [],
+    );
+  }
+
+  /// `Students`
+  String get teacherManageTabStudents {
+    return Intl.message(
+      'Students',
+      name: 'teacherManageTabStudents',
+      desc: 'teacherManageTabStudents',
+      args: [],
+    );
+  }
+
+  /// `Statistics`
+  String get teacherManageTabStats {
+    return Intl.message(
+      'Statistics',
+      name: 'teacherManageTabStats',
+      desc: 'teacherManageTabStats',
+      args: [],
+    );
+  }
+
+  /// `Extensions`
+  String get teacherManageTabExtensions {
+    return Intl.message(
+      'Extensions',
+      name: 'teacherManageTabExtensions',
+      desc: 'teacherManageTabExtensions',
+      args: [],
+    );
+  }
+
+  /// `to finalize`
+  String get teacherManageAwaiting {
+    return Intl.message(
+      'to finalize',
+      name: 'teacherManageAwaiting',
+      desc: 'teacherManageAwaiting',
+      args: [],
+    );
+  }
+
+  /// `extension requests`
+  String get teacherManageExtensionCount {
+    return Intl.message(
+      'extension requests',
+      name: 'teacherManageExtensionCount',
+      desc: 'teacherManageExtensionCount',
+      args: [],
+    );
+  }
+
+  /// `Code`
+  String get teacherManageKindCode {
+    return Intl.message(
+      'Code',
+      name: 'teacherManageKindCode',
+      desc: 'teacherManageKindCode',
+      args: [],
+    );
+  }
+
+  /// `Multiple choice`
+  String get teacherManageKindQuiz {
+    return Intl.message(
+      'Multiple choice',
+      name: 'teacherManageKindQuiz',
+      desc: 'teacherManageKindQuiz',
+      args: [],
+    );
+  }
+
+  /// `Essay`
+  String get teacherManageKindEssay {
+    return Intl.message(
+      'Essay',
+      name: 'teacherManageKindEssay',
+      desc: 'teacherManageKindEssay',
+      args: [],
+    );
+  }
+
+  /// `Scheduled`
+  String get teacherManageStatusScheduled {
+    return Intl.message(
+      'Scheduled',
+      name: 'teacherManageStatusScheduled',
+      desc: 'teacherManageStatusScheduled',
+      args: [],
+    );
+  }
+
+  /// `Past due`
+  String get teacherManageStatusPastDue {
+    return Intl.message(
+      'Past due',
+      name: 'teacherManageStatusPastDue',
+      desc: 'teacherManageStatusPastDue',
+      args: [],
+    );
+  }
+
+  /// `{passed}/{total} tests`
+  String teacherManageTests(int passed, int total) {
+    return Intl.message(
+      '$passed/$total tests',
+      name: 'teacherManageTests',
+      desc: 'teacherManageTests',
+      args: [passed, total],
+    );
+  }
+
+  /// `submitted {date}`
+  String teacherManageSubmittedOn(String date) {
+    return Intl.message(
+      'submitted $date',
+      name: 'teacherManageSubmittedOn',
+      desc: 'teacherManageSubmittedOn',
+      args: [date],
+    );
+  }
+
+  /// `{count} attempts`
+  String teacherManageAttempts(int count) {
+    return Intl.message(
+      '$count attempts',
+      name: 'teacherManageAttempts',
+      desc: 'teacherManageAttempts',
+      args: [count],
+    );
+  }
+
+  /// `late`
+  String get teacherManageLate {
+    return Intl.message(
+      'late',
+      name: 'teacherManageLate',
+      desc: 'teacherManageLate',
+      args: [],
+    );
+  }
+
+  /// `finalized`
+  String get teacherManageStateFinalized {
+    return Intl.message(
+      'finalized',
+      name: 'teacherManageStateFinalized',
+      desc: 'teacherManageStateFinalized',
+      args: [],
+    );
+  }
+
+  /// `Needs manual grading`
+  String get teacherManageStateManual {
+    return Intl.message(
+      'Needs manual grading',
+      name: 'teacherManageStateManual',
+      desc: 'teacherManageStateManual',
+      args: [],
+    );
+  }
+
+  /// `Judging`
+  String get teacherManageStateJudging {
+    return Intl.message(
+      'Judging',
+      name: 'teacherManageStateJudging',
+      desc: 'teacherManageStateJudging',
+      args: [],
+    );
+  }
+
+  /// `Stuck in judging`
+  String get teacherManageStateStuck {
+    return Intl.message(
+      'Stuck in judging',
+      name: 'teacherManageStateStuck',
+      desc: 'teacherManageStateStuck',
+      args: [],
+    );
+  }
+
+  /// `Judge error`
+  String get teacherManageStateJudgeError {
+    return Intl.message(
+      'Judge error',
+      name: 'teacherManageStateJudgeError',
+      desc: 'teacherManageStateJudgeError',
+      args: [],
+    );
+  }
+
+  /// `Regrading after test cases changed`
+  String get teacherManageRegrading {
+    return Intl.message(
+      'Regrading after test cases changed',
+      name: 'teacherManageRegrading',
+      desc: 'teacherManageRegrading',
+      args: [],
+    );
+  }
+
+  /// `reminded {date}`
+  String teacherManageRemindedOn(String date) {
+    return Intl.message(
+      'reminded $date',
+      name: 'teacherManageRemindedOn',
+      desc: 'teacherManageRemindedOn',
+      args: [date],
+    );
+  }
+
+  /// `Can remind again after {time}`
+  String teacherManageRemindAgainAt(String time) {
+    return Intl.message(
+      'Can remind again after $time',
+      name: 'teacherManageRemindAgainAt',
+      desc: 'teacherManageRemindAgainAt',
+      args: [time],
+    );
+  }
+
+  /// `Remind`
+  String get teacherManageRemind {
+    return Intl.message(
+      'Remind',
+      name: 'teacherManageRemind',
+      desc: 'teacherManageRemind',
+      args: [],
+    );
+  }
+
+  /// `Auto zero`
+  String get teacherManageAutoZero {
+    return Intl.message(
+      'Auto zero',
+      name: 'teacherManageAutoZero',
+      desc: 'teacherManageAutoZero',
+      args: [],
+    );
+  }
+
+  /// `Undo`
+  String get teacherManageUndoZero {
+    return Intl.message(
+      'Undo',
+      name: 'teacherManageUndoZero',
+      desc: 'teacherManageUndoZero',
+      args: [],
+    );
+  }
+
+  /// `Extension requested until {date} · pending`
+  String teacherManageExtensionPending(String date) {
+    return Intl.message(
+      'Extension requested until $date · pending',
+      name: 'teacherManageExtensionPending',
+      desc: 'teacherManageExtensionPending',
+      args: [date],
+    );
+  }
+
+  /// `Extended until {date}`
+  String teacherManageExtensionActive(String date) {
+    return Intl.message(
+      'Extended until $date',
+      name: 'teacherManageExtensionActive',
+      desc: 'teacherManageExtensionActive',
+      args: [date],
+    );
+  }
+
+  /// `View`
+  String get teacherManageView {
+    return Intl.message(
+      'View',
+      name: 'teacherManageView',
+      desc: 'teacherManageView',
+      args: [],
+    );
+  }
+
+  /// `Remind {count}`
+  String teacherManageRemindAll(int count) {
+    return Intl.message(
+      'Remind $count',
+      name: 'teacherManageRemindAll',
+      desc: 'teacherManageRemindAll',
+      args: [count],
+    );
+  }
+
+  /// `Finalize {count}`
+  String teacherManageFinalizeCount(int count) {
+    return Intl.message(
+      'Finalize $count',
+      name: 'teacherManageFinalizeCount',
+      desc: 'teacherManageFinalizeCount',
+      args: [count],
+    );
+  }
+
+  /// `Reminded {count} students`
+  String teacherManageRemindedToast(int count) {
+    return Intl.message(
+      'Reminded $count students',
+      name: 'teacherManageRemindedToast',
+      desc: 'teacherManageRemindedToast',
+      args: [count],
+    );
+  }
+
+  /// `{count} students were just reminded; remind again after {time}`
+  String teacherManageRemindSkipped(int count, String time) {
+    return Intl.message(
+      '$count students were just reminded; remind again after $time',
+      name: 'teacherManageRemindSkipped',
+      desc: 'teacherManageRemindSkipped',
+      args: [count, time],
+    );
+  }
+
+  /// `Finalize {count} grades`
+  String teacherManageFinalizeTitle(int count) {
+    return Intl.message(
+      'Finalize $count grades',
+      name: 'teacherManageFinalizeTitle',
+      desc: 'teacherManageFinalizeTitle',
+      args: [count],
+    );
+  }
+
+  /// `Preview only, nothing has changed yet`
+  String get teacherManageFinalizePreview {
+    return Intl.message(
+      'Preview only, nothing has changed yet',
+      name: 'teacherManageFinalizePreview',
+      desc: 'teacherManageFinalizePreview',
+      args: [],
+    );
+  }
+
+  /// `Finalize with the judge score`
+  String get teacherManageFinalizeCreate {
+    return Intl.message(
+      'Finalize with the judge score',
+      name: 'teacherManageFinalizeCreate',
+      desc: 'teacherManageFinalizeCreate',
+      args: [],
+    );
+  }
+
+  /// `Keep manual grades`
+  String get teacherManageFinalizeKeep {
+    return Intl.message(
+      'Keep manual grades',
+      name: 'teacherManageFinalizeKeep',
+      desc: 'teacherManageFinalizeKeep',
+      args: [],
+    );
+  }
+
+  /// `Replace auto zeros`
+  String get teacherManageFinalizeReplace {
+    return Intl.message(
+      'Replace auto zeros',
+      name: 'teacherManageFinalizeReplace',
+      desc: 'teacherManageFinalizeReplace',
+      args: [],
+    );
+  }
+
+  /// `Skipped`
+  String get teacherManageFinalizeSkipped {
+    return Intl.message(
+      'Skipped',
+      name: 'teacherManageFinalizeSkipped',
+      desc: 'teacherManageFinalizeSkipped',
+      args: [],
+    );
+  }
+
+  /// `Finalized grades are not regraded when test cases change.`
+  String get teacherManageFinalizeNote {
+    return Intl.message(
+      'Finalized grades are not regraded when test cases change.',
+      name: 'teacherManageFinalizeNote',
+      desc: 'teacherManageFinalizeNote',
+      args: [],
+    );
+  }
+
+  /// `Only submissions passing every test`
+  String get teacherManageFinalizeAcceptedOnly {
+    return Intl.message(
+      'Only submissions passing every test',
+      name: 'teacherManageFinalizeAcceptedOnly',
+      desc: 'teacherManageFinalizeAcceptedOnly',
+      args: [],
+    );
+  }
+
+  /// `Nothing to finalize.`
+  String get teacherManageFinalizeNothing {
+    return Intl.message(
+      'Nothing to finalize.',
+      name: 'teacherManageFinalizeNothing',
+      desc: 'teacherManageFinalizeNothing',
+      args: [],
+    );
+  }
+
+  /// `Finalized {count} grades`
+  String teacherManageFinalizedToast(int count) {
+    return Intl.message(
+      'Finalized $count grades',
+      name: 'teacherManageFinalizedToast',
+      desc: 'teacherManageFinalizedToast',
+      args: [count],
+    );
+  }
+
+  /// `Assignment`
+  String get teacherManageMenuTitle {
+    return Intl.message(
+      'Assignment',
+      name: 'teacherManageMenuTitle',
+      desc: 'teacherManageMenuTitle',
+      args: [],
+    );
+  }
+
+  /// `Extend deadline`
+  String get teacherManageExtendAll {
+    return Intl.message(
+      'Extend deadline',
+      name: 'teacherManageExtendAll',
+      desc: 'teacherManageExtendAll',
+      args: [],
+    );
+  }
+
+  /// `Move the deadline for the whole class`
+  String get teacherManageExtendAllHint {
+    return Intl.message(
+      'Move the deadline for the whole class',
+      name: 'teacherManageExtendAllHint',
+      desc: 'teacherManageExtendAllHint',
+      args: [],
+    );
+  }
+
+  /// `Close submissions`
+  String get teacherManageClose {
+    return Intl.message(
+      'Close submissions',
+      name: 'teacherManageClose',
+      desc: 'teacherManageClose',
+      args: [],
+    );
+  }
+
+  /// `Stop accepting now; submissions being judged still finish`
+  String get teacherManageCloseHint {
+    return Intl.message(
+      'Stop accepting now; submissions being judged still finish',
+      name: 'teacherManageCloseHint',
+      desc: 'teacherManageCloseHint',
+      args: [],
+    );
+  }
+
+  /// `Reopen submissions`
+  String get teacherManageReopen {
+    return Intl.message(
+      'Reopen submissions',
+      name: 'teacherManageReopen',
+      desc: 'teacherManageReopen',
+      args: [],
+    );
+  }
+
+  /// `Students can submit again until the deadline`
+  String get teacherManageReopenHint {
+    return Intl.message(
+      'Students can submit again until the deadline',
+      name: 'teacherManageReopenHint',
+      desc: 'teacherManageReopenHint',
+      args: [],
+    );
+  }
+
+  /// `Regrade`
+  String get teacherManageRegrade {
+    return Intl.message(
+      'Regrade',
+      name: 'teacherManageRegrade',
+      desc: 'teacherManageRegrade',
+      args: [],
+    );
+  }
+
+  /// `Regrade unfinalized submissions with the current test cases`
+  String get teacherManageRegradeHint {
+    return Intl.message(
+      'Regrade unfinalized submissions with the current test cases',
+      name: 'teacherManageRegradeHint',
+      desc: 'teacherManageRegradeHint',
+      args: [],
+    );
+  }
+
+  /// `Duplicate to another class`
+  String get teacherManageDuplicate {
+    return Intl.message(
+      'Duplicate to another class',
+      name: 'teacherManageDuplicate',
+      desc: 'teacherManageDuplicate',
+      args: [],
+    );
+  }
+
+  /// `Copies the statement and test cases, not submissions`
+  String get teacherManageDuplicateHint {
+    return Intl.message(
+      'Copies the statement and test cases, not submissions',
+      name: 'teacherManageDuplicateHint',
+      desc: 'teacherManageDuplicateHint',
+      args: [],
+    );
+  }
+
+  /// `Give zero to missing students`
+  String get teacherManageZero {
+    return Intl.message(
+      'Give zero to missing students',
+      name: 'teacherManageZero',
+      desc: 'teacherManageZero',
+      args: [],
+    );
+  }
+
+  /// `Only after the deadline`
+  String get teacherManageZeroHint {
+    return Intl.message(
+      'Only after the deadline',
+      name: 'teacherManageZeroHint',
+      desc: 'teacherManageZeroHint',
+      args: [],
+    );
+  }
+
+  /// `Extend deadline`
+  String get teacherManageExtendTitle {
+    return Intl.message(
+      'Extend deadline',
+      name: 'teacherManageExtendTitle',
+      desc: 'teacherManageExtendTitle',
+      args: [],
+    );
+  }
+
+  /// `New deadline`
+  String get teacherManageNewDeadline {
+    return Intl.message(
+      'New deadline',
+      name: 'teacherManageNewDeadline',
+      desc: 'teacherManageNewDeadline',
+      args: [],
+    );
+  }
+
+  /// `Pick a new deadline.`
+  String get teacherManageNewDeadlineRequired {
+    return Intl.message(
+      'Pick a new deadline.',
+      name: 'teacherManageNewDeadlineRequired',
+      desc: 'teacherManageNewDeadlineRequired',
+      args: [],
+    );
+  }
+
+  /// `Extended until {date}`
+  String teacherManageExtendedToast(String date) {
+    return Intl.message(
+      'Extended until $date',
+      name: 'teacherManageExtendedToast',
+      desc: 'teacherManageExtendedToast',
+      args: [date],
+    );
+  }
+
+  /// `Close submissions?`
+  String get teacherManageCloseConfirm {
+    return Intl.message(
+      'Close submissions?',
+      name: 'teacherManageCloseConfirm',
+      desc: 'teacherManageCloseConfirm',
+      args: [],
+    );
+  }
+
+  /// `Students can no longer submit, except those with an active personal extension.`
+  String get teacherManageCloseMessage {
+    return Intl.message(
+      'Students can no longer submit, except those with an active personal extension.',
+      name: 'teacherManageCloseMessage',
+      desc: 'teacherManageCloseMessage',
+      args: [],
+    );
+  }
+
+  /// `Submissions closed`
+  String get teacherManageClosedToast {
+    return Intl.message(
+      'Submissions closed',
+      name: 'teacherManageClosedToast',
+      desc: 'teacherManageClosedToast',
+      args: [],
+    );
+  }
+
+  /// `Submissions reopened`
+  String get teacherManageReopenedToast {
+    return Intl.message(
+      'Submissions reopened',
+      name: 'teacherManageReopenedToast',
+      desc: 'teacherManageReopenedToast',
+      args: [],
+    );
+  }
+
+  /// `Regrade submissions?`
+  String get teacherManageRegradeConfirm {
+    return Intl.message(
+      'Regrade submissions?',
+      name: 'teacherManageRegradeConfirm',
+      desc: 'teacherManageRegradeConfirm',
+      args: [],
+    );
+  }
+
+  /// `Queued {count} submissions for regrading`
+  String teacherManageRegradeToast(int count) {
+    return Intl.message(
+      'Queued $count submissions for regrading',
+      name: 'teacherManageRegradeToast',
+      desc: 'teacherManageRegradeToast',
+      args: [count],
+    );
+  }
+
+  /// `{count} finalized grades are not updated automatically; please review them.`
+  String teacherManageRegradeFinalized(int count) {
+    return Intl.message(
+      '$count finalized grades are not updated automatically; please review them.',
+      name: 'teacherManageRegradeFinalized',
+      desc: 'teacherManageRegradeFinalized',
+      args: [count],
+    );
+  }
+
+  /// `Duplicate assignment`
+  String get teacherManageDuplicateTitle {
+    return Intl.message(
+      'Duplicate assignment',
+      name: 'teacherManageDuplicateTitle',
+      desc: 'teacherManageDuplicateTitle',
+      args: [],
+    );
+  }
+
+  /// `Target class`
+  String get teacherManageTargetClass {
+    return Intl.message(
+      'Target class',
+      name: 'teacherManageTargetClass',
+      desc: 'teacherManageTargetClass',
+      args: [],
+    );
+  }
+
+  /// `Copy title`
+  String get teacherManageCopyTitle {
+    return Intl.message(
+      'Copy title',
+      name: 'teacherManageCopyTitle',
+      desc: 'teacherManageCopyTitle',
+      args: [],
+    );
+  }
+
+  /// `You do not manage any other class.`
+  String get teacherManageNoTargetClass {
+    return Intl.message(
+      'You do not manage any other class.',
+      name: 'teacherManageNoTargetClass',
+      desc: 'teacherManageNoTargetClass',
+      args: [],
+    );
+  }
+
+  /// `Draft created with {count} test cases`
+  String teacherManageDuplicatedToast(int count) {
+    return Intl.message(
+      'Draft created with $count test cases',
+      name: 'teacherManageDuplicatedToast',
+      desc: 'teacherManageDuplicatedToast',
+      args: [count],
+    );
+  }
+
+  /// `Give zero to {count} students?`
+  String teacherManageZeroConfirm(int count) {
+    return Intl.message(
+      'Give zero to $count students?',
+      name: 'teacherManageZeroConfirm',
+      desc: 'teacherManageZeroConfirm',
+      args: [count],
+    );
+  }
+
+  /// `Students who did not submit get zero. You can undo each one from the list.`
+  String get teacherManageZeroMessage {
+    return Intl.message(
+      'Students who did not submit get zero. You can undo each one from the list.',
+      name: 'teacherManageZeroMessage',
+      desc: 'teacherManageZeroMessage',
+      args: [],
+    );
+  }
+
+  /// `Give zero`
+  String get teacherManageZeroAction {
+    return Intl.message(
+      'Give zero',
+      name: 'teacherManageZeroAction',
+      desc: 'teacherManageZeroAction',
+      args: [],
+    );
+  }
+
+  /// `Gave zero to {count} students`
+  String teacherManageZeroToast(int count) {
+    return Intl.message(
+      'Gave zero to $count students',
+      name: 'teacherManageZeroToast',
+      desc: 'teacherManageZeroToast',
+      args: [count],
+    );
+  }
+
+  /// `Zero grade removed`
+  String get teacherManageUndoZeroToast {
+    return Intl.message(
+      'Zero grade removed',
+      name: 'teacherManageUndoZeroToast',
+      desc: 'teacherManageUndoZeroToast',
+      args: [],
+    );
+  }
+
+  /// `Score distribution`
+  String get teacherManageScoreDistribution {
+    return Intl.message(
+      'Score distribution',
+      name: 'teacherManageScoreDistribution',
+      desc: 'teacherManageScoreDistribution',
+      args: [],
+    );
+  }
+
+  /// `Most failed tests`
+  String get teacherManageFailedTests {
+    return Intl.message(
+      'Most failed tests',
+      name: 'teacherManageFailedTests',
+      desc: 'teacherManageFailedTests',
+      args: [],
+    );
+  }
+
+  /// `Test {number}`
+  String teacherManageTestNumber(int number) {
+    return Intl.message(
+      'Test $number',
+      name: 'teacherManageTestNumber',
+      desc: 'teacherManageTestNumber',
+      args: [number],
+    );
+  }
+
+  /// `hidden`
+  String get teacherManageTestHidden {
+    return Intl.message(
+      'hidden',
+      name: 'teacherManageTestHidden',
+      desc: 'teacherManageTestHidden',
+      args: [],
+    );
+  }
+
+  /// `Failed {failed}/{run} runs`
+  String teacherManageTestFailed(int failed, int run) {
+    return Intl.message(
+      'Failed $failed/$run runs',
+      name: 'teacherManageTestFailed',
+      desc: 'teacherManageTestFailed',
+      args: [failed, run],
+    );
+  }
+
+  /// `Not submitted ({count})`
+  String teacherManageNotSubmittedSection(int count) {
+    return Intl.message(
+      'Not submitted ($count)',
+      name: 'teacherManageNotSubmittedSection',
+      desc: 'teacherManageNotSubmittedSection',
+      args: [count],
+    );
+  }
+
+  /// `all tests passed`
+  String get teacherManageAcceptedRate {
+    return Intl.message(
+      'all tests passed',
+      name: 'teacherManageAcceptedRate',
+      desc: 'teacherManageAcceptedRate',
+      args: [],
+    );
+  }
+
+  /// `late`
+  String get teacherManageLateCount {
+    return Intl.message(
+      'late',
+      name: 'teacherManageLateCount',
+      desc: 'teacherManageLateCount',
+      args: [],
+    );
+  }
+
+  /// `No graded submissions yet.`
+  String get teacherManageNoGraded {
+    return Intl.message(
+      'No graded submissions yet.',
+      name: 'teacherManageNoGraded',
+      desc: 'teacherManageNoGraded',
+      args: [],
+    );
+  }
+
+  /// `Review the assignment`
+  String get teacherManageQualityTitle {
+    return Intl.message(
+      'Review the assignment',
+      name: 'teacherManageQualityTitle',
+      desc: 'teacherManageQualityTitle',
+      args: [],
+    );
+  }
+
+  /// `Low pass rate ({value}%).`
+  String teacherManageQualityLowAccepted(String value) {
+    return Intl.message(
+      'Low pass rate ($value%).',
+      name: 'teacherManageQualityLowAccepted',
+      desc: 'teacherManageQualityLowAccepted',
+      args: [value],
+    );
+  }
+
+  /// `Test {number} fails in {value}% of runs.`
+  String teacherManageQualityHotspot(int number, String value) {
+    return Intl.message(
+      'Test $number fails in $value% of runs.',
+      name: 'teacherManageQualityHotspot',
+      desc: 'teacherManageQualityHotspot',
+      args: [number, value],
+    );
+  }
+
+  /// `Many compile errors ({value}%).`
+  String teacherManageQualityCompile(String value) {
+    return Intl.message(
+      'Many compile errors ($value%).',
+      name: 'teacherManageQualityCompile',
+      desc: 'teacherManageQualityCompile',
+      args: [value],
+    );
+  }
+
+  /// `Pending ({count})`
+  String teacherManageExtPending(int count) {
+    return Intl.message(
+      'Pending ($count)',
+      name: 'teacherManageExtPending',
+      desc: 'teacherManageExtPending',
+      args: [count],
+    );
+  }
+
+  /// `Handled`
+  String get teacherManageExtDone {
+    return Intl.message(
+      'Handled',
+      name: 'teacherManageExtDone',
+      desc: 'teacherManageExtDone',
+      args: [],
+    );
+  }
+
+  /// `{name} · until {date}`
+  String teacherManageExtRow(String name, String date) {
+    return Intl.message(
+      '$name · until $date',
+      name: 'teacherManageExtRow',
+      desc: 'teacherManageExtRow',
+      args: [name, date],
+    );
+  }
+
+  /// `sent {date}`
+  String teacherManageExtSent(String date) {
+    return Intl.message(
+      'sent $date',
+      name: 'teacherManageExtSent',
+      desc: 'teacherManageExtSent',
+      args: [date],
+    );
+  }
+
+  /// `Review`
+  String get teacherManageExtHandle {
+    return Intl.message(
+      'Review',
+      name: 'teacherManageExtHandle',
+      desc: 'teacherManageExtHandle',
+      args: [],
+    );
+  }
+
+  /// `Approved`
+  String get teacherManageExtApproved {
+    return Intl.message(
+      'Approved',
+      name: 'teacherManageExtApproved',
+      desc: 'teacherManageExtApproved',
+      args: [],
+    );
+  }
+
+  /// `Rejected`
+  String get teacherManageExtRejected {
+    return Intl.message(
+      'Rejected',
+      name: 'teacherManageExtRejected',
+      desc: 'teacherManageExtRejected',
+      args: [],
+    );
+  }
+
+  /// `No extension requests yet.`
+  String get teacherManageExtEmpty {
+    return Intl.message(
+      'No extension requests yet.',
+      name: 'teacherManageExtEmpty',
+      desc: 'teacherManageExtEmpty',
+      args: [],
+    );
+  }
+
+  /// `{name} requests an extension`
+  String teacherManageExtSheetTitle(String name) {
+    return Intl.message(
+      '$name requests an extension',
+      name: 'teacherManageExtSheetTitle',
+      desc: 'teacherManageExtSheetTitle',
+      args: [name],
+    );
+  }
+
+  /// `Until`
+  String get teacherManageExtUntil {
+    return Intl.message(
+      'Until',
+      name: 'teacherManageExtUntil',
+      desc: 'teacherManageExtUntil',
+      args: [],
+    );
+  }
+
+  /// `You can change it, up to 30 days after the deadline`
+  String get teacherManageExtUntilHint {
+    return Intl.message(
+      'You can change it, up to 30 days after the deadline',
+      name: 'teacherManageExtUntilHint',
+      desc: 'teacherManageExtUntilHint',
+      args: [],
+    );
+  }
+
+  /// `Note (optional)`
+  String get teacherManageExtNote {
+    return Intl.message(
+      'Note (optional)',
+      name: 'teacherManageExtNote',
+      desc: 'teacherManageExtNote',
+      args: [],
+    );
+  }
+
+  /// `Approve`
+  String get teacherManageExtApprove {
+    return Intl.message(
+      'Approve',
+      name: 'teacherManageExtApprove',
+      desc: 'teacherManageExtApprove',
+      args: [],
+    );
+  }
+
+  /// `Reject`
+  String get teacherManageExtReject {
+    return Intl.message(
+      'Reject',
+      name: 'teacherManageExtReject',
+      desc: 'teacherManageExtReject',
+      args: [],
+    );
+  }
+
+  /// `Extension approved`
+  String get teacherManageExtApprovedToast {
+    return Intl.message(
+      'Extension approved',
+      name: 'teacherManageExtApprovedToast',
+      desc: 'teacherManageExtApprovedToast',
+      args: [],
+    );
+  }
+
+  /// `Extension rejected`
+  String get teacherManageExtRejectedToast {
+    return Intl.message(
+      'Extension rejected',
+      name: 'teacherManageExtRejectedToast',
+      desc: 'teacherManageExtRejectedToast',
+      args: [],
+    );
+  }
+
+  /// `The class has no students yet.`
+  String get teacherManageRosterEmpty {
+    return Intl.message(
+      'The class has no students yet.',
+      name: 'teacherManageRosterEmpty',
+      desc: 'teacherManageRosterEmpty',
+      args: [],
+    );
+  }
+
+  /// `You can only view this assignment.`
+  String get teacherManageReadOnly {
+    return Intl.message(
+      'You can only view this assignment.',
+      name: 'teacherManageReadOnly',
+      desc: 'teacherManageReadOnly',
+      args: [],
+    );
+  }
+
+  /// `The assignment is not published.`
+  String get teacherManageErrNotPublished {
+    return Intl.message(
+      'The assignment is not published.',
+      name: 'teacherManageErrNotPublished',
+      desc: 'teacherManageErrNotPublished',
+      args: [],
+    );
+  }
+
+  /// `This assignment is not linked to a class, so it has no student list.`
+  String get teacherManageErrNoClass {
+    return Intl.message(
+      'This assignment is not linked to a class, so it has no student list.',
+      name: 'teacherManageErrNoClass',
+      desc: 'teacherManageErrNoClass',
+      args: [],
+    );
+  }
+
+  /// `Submissions are already closed.`
+  String get teacherManageErrAlreadyClosed {
+    return Intl.message(
+      'Submissions are already closed.',
+      name: 'teacherManageErrAlreadyClosed',
+      desc: 'teacherManageErrAlreadyClosed',
+      args: [],
+    );
+  }
+
+  /// `Submissions are already open.`
+  String get teacherManageErrNotClosed {
+    return Intl.message(
+      'Submissions are already open.',
+      name: 'teacherManageErrNotClosed',
+      desc: 'teacherManageErrNotClosed',
+      args: [],
+    );
+  }
+
+  /// `Zero grades are only allowed after the submission window (including grace and late days) ends or the assignment is closed.`
+  String get teacherManageErrNotOverdue {
+    return Intl.message(
+      'Zero grades are only allowed after the submission window (including grace and late days) ends or the assignment is closed.',
+      name: 'teacherManageErrNotOverdue',
+      desc: 'teacherManageErrNotOverdue',
+      args: [],
+    );
+  }
+
+  /// `The assignment has no deadline, so no extension is needed.`
+  String get teacherManageErrNoDeadline {
+    return Intl.message(
+      'The assignment has no deadline, so no extension is needed.',
+      name: 'teacherManageErrNoDeadline',
+      desc: 'teacherManageErrNoDeadline',
+      args: [],
+    );
+  }
+
+  /// `Only test-judged coding assignments can be regraded.`
+  String get teacherManageErrNotAutoJudged {
+    return Intl.message(
+      'Only test-judged coding assignments can be regraded.',
+      name: 'teacherManageErrNotAutoJudged',
+      desc: 'teacherManageErrNotAutoJudged',
+      args: [],
+    );
+  }
+
+  /// `A coding assignment needs at least one test case.`
+  String get teacherManageErrNoTestCases {
+    return Intl.message(
+      'A coding assignment needs at least one test case.',
+      name: 'teacherManageErrNoTestCases',
+      desc: 'teacherManageErrNoTestCases',
+      args: [],
+    );
+  }
+
+  /// `The assignment is closed to new submissions.`
+  String get teacherManageErrClosed {
+    return Intl.message(
+      'The assignment is closed to new submissions.',
+      name: 'teacherManageErrClosed',
+      desc: 'teacherManageErrClosed',
+      args: [],
+    );
+  }
+
+  /// `The deadline has passed.`
+  String get teacherManageErrDeadlinePassed {
+    return Intl.message(
+      'The deadline has passed.',
+      name: 'teacherManageErrDeadlinePassed',
+      desc: 'teacherManageErrDeadlinePassed',
+      args: [],
+    );
+  }
+
+  /// `The student was just reminded; you can remind again after 24 hours.`
+  String get teacherManageErrReminderCooldown {
+    return Intl.message(
+      'The student was just reminded; you can remind again after 24 hours.',
+      name: 'teacherManageErrReminderCooldown',
+      desc: 'teacherManageErrReminderCooldown',
+      args: [],
+    );
+  }
+
+  /// `No students left to remind.`
+  String get teacherManageErrNothingToRemind {
+    return Intl.message(
+      'No students left to remind.',
+      name: 'teacherManageErrNothingToRemind',
+      desc: 'teacherManageErrNothingToRemind',
+      args: [],
+    );
+  }
+
+  /// `The student is not in this assignment's class.`
+  String get teacherManageErrStudentNotInClass {
+    return Intl.message(
+      'The student is not in this assignment\'s class.',
+      name: 'teacherManageErrStudentNotInClass',
+      desc: 'teacherManageErrStudentNotInClass',
+      args: [],
+    );
+  }
+
+  /// `The new deadline must be after the current one.`
+  String get teacherManageErrExtendNotLater {
+    return Intl.message(
+      'The new deadline must be after the current one.',
+      name: 'teacherManageErrExtendNotLater',
+      desc: 'teacherManageErrExtendNotLater',
+      args: [],
+    );
+  }
+
+  /// `An extension request is already pending.`
+  String get teacherManageErrExtensionExists {
+    return Intl.message(
+      'An extension request is already pending.',
+      name: 'teacherManageErrExtensionExists',
+      desc: 'teacherManageErrExtensionExists',
+      args: [],
+    );
+  }
+
+  /// `The extension request was already handled.`
+  String get teacherManageErrExtensionNotPending {
+    return Intl.message(
+      'The extension request was already handled.',
+      name: 'teacherManageErrExtensionNotPending',
+      desc: 'teacherManageErrExtensionNotPending',
+      args: [],
+    );
+  }
+
+  /// `The new date must be after the current deadline and in the future.`
+  String get teacherManageErrExtensionUntil {
+    return Intl.message(
+      'The new date must be after the current deadline and in the future.',
+      name: 'teacherManageErrExtensionUntil',
+      desc: 'teacherManageErrExtensionUntil',
+      args: [],
+    );
+  }
+
+  /// `Extensions are limited to 30 days after the deadline.`
+  String get teacherManageErrExtensionTooLong {
+    return Intl.message(
+      'Extensions are limited to 30 days after the deadline.',
+      name: 'teacherManageErrExtensionTooLong',
+      desc: 'teacherManageErrExtensionTooLong',
+      args: [],
+    );
+  }
+
+  /// `The deadline must be in the future.`
+  String get teacherManageErrDueInPast {
+    return Intl.message(
+      'The deadline must be in the future.',
+      name: 'teacherManageErrDueInPast',
+      desc: 'teacherManageErrDueInPast',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

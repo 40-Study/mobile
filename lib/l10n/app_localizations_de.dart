@@ -17183,4 +17183,868 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get profileDobLockedHelper =>
       'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.';
+
+  @override
+  String teacherLeaveTabReview(int count) {
+    return 'To review ($count)';
+  }
+
+  @override
+  String get teacherLeaveTabMine => 'Mine';
+
+  @override
+  String get teacherLeaveReviewEmpty => 'No requests to review';
+
+  @override
+  String get teacherLeaveReviewUnknownTeacher => 'Teacher';
+
+  @override
+  String teacherLeaveReviewSubstituteShort(String name) {
+    return 'substitute: $name';
+  }
+
+  @override
+  String get teacherLeaveReviewYou => 'You';
+
+  @override
+  String get teacherLeaveReviewNoSubstitute => 'No substitute';
+
+  @override
+  String get teacherLeaveReviewProposedSub => 'Suggested by the requester';
+
+  @override
+  String get teacherLeaveReviewProposed => 'Suggested substitute';
+
+  @override
+  String get teacherLeaveReviewSubstituteTitle => 'Substitute';
+
+  @override
+  String get teacherLeaveReviewSentAt => 'Sent at';
+
+  @override
+  String get teacherLeaveReviewApprove => 'Approve';
+
+  @override
+  String get teacherLeaveReviewApproveTitle => 'Approve this leave request?';
+
+  @override
+  String teacherLeaveReviewApproveWith(String name) {
+    return 'Substitute: $name';
+  }
+
+  @override
+  String get teacherLeaveReviewApproveWithout =>
+      'No substitute; the session stays with the class\'s other teachers.';
+
+  @override
+  String get teacherLeaveReviewNoteOptional => 'Note (optional)';
+
+  @override
+  String get teacherLeaveReviewApproved => 'Request approved';
+
+  @override
+  String get teacherLeaveReviewReject => 'Reject';
+
+  @override
+  String get teacherLeaveReviewRejectTitle => 'Reject request';
+
+  @override
+  String get teacherLeaveReviewRejectSub => 'The teacher will see this note';
+
+  @override
+  String get teacherLeaveReviewRejectNote => 'Note';
+
+  @override
+  String get teacherLeaveReviewRejectNoteRequired =>
+      'Enter a reason for rejecting';
+
+  @override
+  String get teacherLeaveReviewRejected => 'Request rejected';
+
+  @override
+  String get teacherLeaveReviewNoteTitle => 'Reviewer note';
+
+  @override
+  String get teacherLeaveReviewSelf =>
+      'You can\'t review your own leave request.';
+
+  @override
+  String get teacherLeaveReviewErrForbidden =>
+      'Only the class owner, primary teacher or organization admin can review this request.';
+
+  @override
+  String get teacherLeaveReviewErrNotFound => 'Leave request not found.';
+
+  @override
+  String get teacherLeaveReviewErrNotPending =>
+      'This request was already handled or withdrawn. Refresh to see its status.';
+
+  @override
+  String get teacherLeaveReviewErrClassArchived =>
+      'The class is archived, so the request can\'t be approved. You can still reject it.';
+
+  @override
+  String get teacherLeaveReviewErrSessionCancelled =>
+      'The session was cancelled, so the request can\'t be approved. Reject it instead.';
+
+  @override
+  String get teacherLeaveReviewErrSessionEnded =>
+      'The session has ended, so the request can\'t be approved. Reject it instead.';
+
+  @override
+  String get teacherLeaveReviewErrHasSubstitute =>
+      'Someone else is already substituting this session. Change the session\'s substitute first.';
+
+  @override
+  String get teacherLeaveReviewErrSubstituteBusy =>
+      'The substitute has another session at this time. Choose someone else.';
+
+  @override
+  String get teacherLeaveReviewErrInvalidSubstitute =>
+      'The substitute must be another teacher in the class\'s organization.';
+
+  @override
+  String teacherInsightTabAttention(int count) {
+    return 'Needs attention ($count)';
+  }
+
+  @override
+  String get teacherInsightTabAll => 'All';
+
+  @override
+  String get teacherInsightAllClasses => 'All classes';
+
+  @override
+  String get teacherInsightNoAlerts => 'No students need attention';
+
+  @override
+  String get teacherInsightLevelHigh => 'High';
+
+  @override
+  String get teacherInsightLevelMedium => 'Medium';
+
+  @override
+  String get teacherInsightLevelNone => 'OK';
+
+  @override
+  String get teacherInsightGroupHigh => 'High level';
+
+  @override
+  String get teacherInsightGroupMedium => 'Medium level';
+
+  @override
+  String get teacherInsightSignalAbsent => 'Repeated absences';
+
+  @override
+  String get teacherInsightSignalMissed => 'Missed assignments';
+
+  @override
+  String get teacherInsightSignalScoreDrop => 'Score drop';
+
+  @override
+  String get teacherInsightSignalInactive => 'Not studying';
+
+  @override
+  String get teacherInsightSignalAi => 'AI: needs attention';
+
+  @override
+  String get teacherInsightSignalNoParent => 'No parent linked';
+
+  @override
+  String teacherInsightRowMetrics(
+    String attendance,
+    String submission,
+    String score,
+  ) {
+    return 'attendance $attendance · submitted $submission · avg $score';
+  }
+
+  @override
+  String get teacherInsightAttendance => 'Attendance';
+
+  @override
+  String get teacherInsightSubmission => 'Submitted';
+
+  @override
+  String get teacherInsightAvgScore => 'Avg score';
+
+  @override
+  String get teacherInsightStreak => 'Day streak';
+
+  @override
+  String get teacherInsightTabAlerts => 'Alerts';
+
+  @override
+  String get teacherInsightTabAssignments => 'Assignments';
+
+  @override
+  String get teacherInsightTabAttendance => 'Attendance';
+
+  @override
+  String get teacherInsightTabGrades => 'Grades';
+
+  @override
+  String get teacherInsightTabAi => 'AI evaluations';
+
+  @override
+  String teacherInsightJoined(String date) {
+    return 'joined $date';
+  }
+
+  @override
+  String teacherInsightLastActive(String date) {
+    return 'last studied $date';
+  }
+
+  @override
+  String get teacherInsightHasParent => 'parent linked';
+
+  @override
+  String get teacherInsightNoParent => 'no parent linked';
+
+  @override
+  String get teacherInsightDismiss => 'Dismiss';
+
+  @override
+  String get teacherInsightDismissed => 'Alert dismissed';
+
+  @override
+  String get teacherInsightAlertClosed => 'This alert is already closed.';
+
+  @override
+  String get teacherInsightNoOpenAlerts => 'No open alerts';
+
+  @override
+  String get teacherInsightEmptyTab => 'No data yet';
+
+  @override
+  String get teacherInsightAsgSubmitted => 'Submitted';
+
+  @override
+  String get teacherInsightAsgLate => 'Late';
+
+  @override
+  String get teacherInsightAsgMissed => 'Missing';
+
+  @override
+  String get teacherInsightAsgPending => 'Not due';
+
+  @override
+  String get teacherInsightAsgNotRequired => 'Not required';
+
+  @override
+  String teacherInsightDeadline(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String teacherInsightSession(int number) {
+    return 'Session $number';
+  }
+
+  @override
+  String get teacherInsightNotRecorded => 'Not recorded';
+
+  @override
+  String get teacherInsightCancelled => 'Cancelled';
+
+  @override
+  String teacherInsightFinalAverage(String value) {
+    return 'Weighted average $value';
+  }
+
+  @override
+  String get teacherInsightBandExcellent => 'Excellent';
+
+  @override
+  String get teacherInsightBandGood => 'Good';
+
+  @override
+  String get teacherInsightBandAverage => 'Average';
+
+  @override
+  String get teacherInsightBandNeedsAttention => 'Needs attention';
+
+  @override
+  String get teacherInsightMessageStudent => 'Message student';
+
+  @override
+  String get teacherInsightMessageParent => 'Message parent';
+
+  @override
+  String get teacherInsightPickParent => 'Choose a parent';
+
+  @override
+  String get teacherThresholdsTitle => 'Alert thresholds';
+
+  @override
+  String get teacherThresholdsMine => 'Mine';
+
+  @override
+  String get teacherThresholdsClass => 'By class';
+
+  @override
+  String get teacherThresholdsStudent => 'Student';
+
+  @override
+  String get teacherThresholdAbsent => 'Consecutive absences';
+
+  @override
+  String get teacherThresholdMissed => 'Consecutive missed assignments';
+
+  @override
+  String get teacherThresholdScoreDrop => 'Score drop';
+
+  @override
+  String get teacherThresholdInactive => 'Not studying';
+
+  @override
+  String get teacherThresholdAi => 'AI flags needs attention';
+
+  @override
+  String get teacherThresholdNoParent => 'No parent linked';
+
+  @override
+  String teacherThresholdAbsentValue(int count) {
+    return 'From $count sessions';
+  }
+
+  @override
+  String teacherThresholdMissedValue(int count) {
+    return 'From $count assignments';
+  }
+
+  @override
+  String teacherThresholdScoreDropValue(int percent, int window) {
+    return '$percent% over the last $window assignments';
+  }
+
+  @override
+  String teacherThresholdInactiveValue(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get teacherThresholdAiHint => 'Based on session evaluations';
+
+  @override
+  String get teacherThresholdNoParentHint => 'Remind to link a parent';
+
+  @override
+  String get teacherThresholdFieldAbsent => 'Consecutive absent sessions';
+
+  @override
+  String get teacherThresholdFieldMissed => 'Consecutive missed assignments';
+
+  @override
+  String get teacherThresholdFieldPercent => 'Drop (%)';
+
+  @override
+  String get teacherThresholdFieldWindow => 'Recent assignments';
+
+  @override
+  String get teacherThresholdFieldDays => 'Days without studying';
+
+  @override
+  String teacherThresholdRange(int min, int max) {
+    return 'From $min to $max';
+  }
+
+  @override
+  String teacherThresholdInvalid(int min, int max) {
+    return 'Value must be between $min and $max.';
+  }
+
+  @override
+  String get teacherThresholdOwnClass => 'this class only';
+
+  @override
+  String get teacherThresholdOwnStudent => 'this student only';
+
+  @override
+  String get teacherThresholdInherited => 'inherited';
+
+  @override
+  String get teacherThresholdHintTeacher =>
+      'Applies to every class you teach, except classes with their own settings.';
+
+  @override
+  String get teacherThresholdHintClass =>
+      'Items without a class setting follow your defaults. \"Reset to default\" removes this class\'s settings.';
+
+  @override
+  String get teacherThresholdHintStudent =>
+      'Items without a student setting follow the class. \"Reset to default\" removes this student\'s settings.';
+
+  @override
+  String get teacherThresholdReset => 'Reset to default';
+
+  @override
+  String get teacherThresholdPickStudent => 'Choose a student';
+
+  @override
+  String get teacherThresholdNoClasses => 'You don\'t manage any class yet';
+
+  @override
+  String get teacherThresholdSave => 'Save';
+
+  @override
+  String get teacherManageTabStudents => 'Students';
+
+  @override
+  String get teacherManageTabStats => 'Statistics';
+
+  @override
+  String get teacherManageTabExtensions => 'Extensions';
+
+  @override
+  String get teacherManageAwaiting => 'to finalize';
+
+  @override
+  String get teacherManageExtensionCount => 'extension requests';
+
+  @override
+  String get teacherManageKindCode => 'Code';
+
+  @override
+  String get teacherManageKindQuiz => 'Multiple choice';
+
+  @override
+  String get teacherManageKindEssay => 'Essay';
+
+  @override
+  String get teacherManageStatusScheduled => 'Scheduled';
+
+  @override
+  String get teacherManageStatusPastDue => 'Past due';
+
+  @override
+  String teacherManageTests(int passed, int total) {
+    return '$passed/$total tests';
+  }
+
+  @override
+  String teacherManageSubmittedOn(String date) {
+    return 'submitted $date';
+  }
+
+  @override
+  String teacherManageAttempts(int count) {
+    return '$count attempts';
+  }
+
+  @override
+  String get teacherManageLate => 'late';
+
+  @override
+  String get teacherManageStateFinalized => 'finalized';
+
+  @override
+  String get teacherManageStateManual => 'Needs manual grading';
+
+  @override
+  String get teacherManageStateJudging => 'Judging';
+
+  @override
+  String get teacherManageStateStuck => 'Stuck in judging';
+
+  @override
+  String get teacherManageStateJudgeError => 'Judge error';
+
+  @override
+  String get teacherManageRegrading => 'Regrading after test cases changed';
+
+  @override
+  String teacherManageRemindedOn(String date) {
+    return 'reminded $date';
+  }
+
+  @override
+  String teacherManageRemindAgainAt(String time) {
+    return 'Can remind again after $time';
+  }
+
+  @override
+  String get teacherManageRemind => 'Remind';
+
+  @override
+  String get teacherManageAutoZero => 'Auto zero';
+
+  @override
+  String get teacherManageUndoZero => 'Undo';
+
+  @override
+  String teacherManageExtensionPending(String date) {
+    return 'Extension requested until $date · pending';
+  }
+
+  @override
+  String teacherManageExtensionActive(String date) {
+    return 'Extended until $date';
+  }
+
+  @override
+  String get teacherManageView => 'View';
+
+  @override
+  String teacherManageRemindAll(int count) {
+    return 'Remind $count';
+  }
+
+  @override
+  String teacherManageFinalizeCount(int count) {
+    return 'Finalize $count';
+  }
+
+  @override
+  String teacherManageRemindedToast(int count) {
+    return 'Reminded $count students';
+  }
+
+  @override
+  String teacherManageRemindSkipped(int count, String time) {
+    return '$count students were just reminded; remind again after $time';
+  }
+
+  @override
+  String teacherManageFinalizeTitle(int count) {
+    return 'Finalize $count grades';
+  }
+
+  @override
+  String get teacherManageFinalizePreview =>
+      'Preview only, nothing has changed yet';
+
+  @override
+  String get teacherManageFinalizeCreate => 'Finalize with the judge score';
+
+  @override
+  String get teacherManageFinalizeKeep => 'Keep manual grades';
+
+  @override
+  String get teacherManageFinalizeReplace => 'Replace auto zeros';
+
+  @override
+  String get teacherManageFinalizeSkipped => 'Skipped';
+
+  @override
+  String get teacherManageFinalizeNote =>
+      'Finalized grades are not regraded when test cases change.';
+
+  @override
+  String get teacherManageFinalizeAcceptedOnly =>
+      'Only submissions passing every test';
+
+  @override
+  String get teacherManageFinalizeNothing => 'Nothing to finalize.';
+
+  @override
+  String teacherManageFinalizedToast(int count) {
+    return 'Finalized $count grades';
+  }
+
+  @override
+  String get teacherManageMenuTitle => 'Assignment';
+
+  @override
+  String get teacherManageExtendAll => 'Extend deadline';
+
+  @override
+  String get teacherManageExtendAllHint =>
+      'Move the deadline for the whole class';
+
+  @override
+  String get teacherManageClose => 'Close submissions';
+
+  @override
+  String get teacherManageCloseHint =>
+      'Stop accepting now; submissions being judged still finish';
+
+  @override
+  String get teacherManageReopen => 'Reopen submissions';
+
+  @override
+  String get teacherManageReopenHint =>
+      'Students can submit again until the deadline';
+
+  @override
+  String get teacherManageRegrade => 'Regrade';
+
+  @override
+  String get teacherManageRegradeHint =>
+      'Regrade unfinalized submissions with the current test cases';
+
+  @override
+  String get teacherManageDuplicate => 'Duplicate to another class';
+
+  @override
+  String get teacherManageDuplicateHint =>
+      'Copies the statement and test cases, not submissions';
+
+  @override
+  String get teacherManageZero => 'Give zero to missing students';
+
+  @override
+  String get teacherManageZeroHint => 'Only after the deadline';
+
+  @override
+  String get teacherManageExtendTitle => 'Extend deadline';
+
+  @override
+  String get teacherManageNewDeadline => 'New deadline';
+
+  @override
+  String get teacherManageNewDeadlineRequired => 'Pick a new deadline.';
+
+  @override
+  String teacherManageExtendedToast(String date) {
+    return 'Extended until $date';
+  }
+
+  @override
+  String get teacherManageCloseConfirm => 'Close submissions?';
+
+  @override
+  String get teacherManageCloseMessage =>
+      'Students can no longer submit, except those with an active personal extension.';
+
+  @override
+  String get teacherManageClosedToast => 'Submissions closed';
+
+  @override
+  String get teacherManageReopenedToast => 'Submissions reopened';
+
+  @override
+  String get teacherManageRegradeConfirm => 'Regrade submissions?';
+
+  @override
+  String teacherManageRegradeToast(int count) {
+    return 'Queued $count submissions for regrading';
+  }
+
+  @override
+  String teacherManageRegradeFinalized(int count) {
+    return '$count finalized grades are not updated automatically; please review them.';
+  }
+
+  @override
+  String get teacherManageDuplicateTitle => 'Duplicate assignment';
+
+  @override
+  String get teacherManageTargetClass => 'Target class';
+
+  @override
+  String get teacherManageCopyTitle => 'Copy title';
+
+  @override
+  String get teacherManageNoTargetClass => 'You do not manage any other class.';
+
+  @override
+  String teacherManageDuplicatedToast(int count) {
+    return 'Draft created with $count test cases';
+  }
+
+  @override
+  String teacherManageZeroConfirm(int count) {
+    return 'Give zero to $count students?';
+  }
+
+  @override
+  String get teacherManageZeroMessage =>
+      'Students who did not submit get zero. You can undo each one from the list.';
+
+  @override
+  String get teacherManageZeroAction => 'Give zero';
+
+  @override
+  String teacherManageZeroToast(int count) {
+    return 'Gave zero to $count students';
+  }
+
+  @override
+  String get teacherManageUndoZeroToast => 'Zero grade removed';
+
+  @override
+  String get teacherManageScoreDistribution => 'Score distribution';
+
+  @override
+  String get teacherManageFailedTests => 'Most failed tests';
+
+  @override
+  String teacherManageTestNumber(int number) {
+    return 'Test $number';
+  }
+
+  @override
+  String get teacherManageTestHidden => 'hidden';
+
+  @override
+  String teacherManageTestFailed(int failed, int run) {
+    return 'Failed $failed/$run runs';
+  }
+
+  @override
+  String teacherManageNotSubmittedSection(int count) {
+    return 'Not submitted ($count)';
+  }
+
+  @override
+  String get teacherManageAcceptedRate => 'all tests passed';
+
+  @override
+  String get teacherManageLateCount => 'late';
+
+  @override
+  String get teacherManageNoGraded => 'No graded submissions yet.';
+
+  @override
+  String get teacherManageQualityTitle => 'Review the assignment';
+
+  @override
+  String teacherManageQualityLowAccepted(String value) {
+    return 'Low pass rate ($value%).';
+  }
+
+  @override
+  String teacherManageQualityHotspot(int number, String value) {
+    return 'Test $number fails in $value% of runs.';
+  }
+
+  @override
+  String teacherManageQualityCompile(String value) {
+    return 'Many compile errors ($value%).';
+  }
+
+  @override
+  String teacherManageExtPending(int count) {
+    return 'Pending ($count)';
+  }
+
+  @override
+  String get teacherManageExtDone => 'Handled';
+
+  @override
+  String teacherManageExtRow(String name, String date) {
+    return '$name · until $date';
+  }
+
+  @override
+  String teacherManageExtSent(String date) {
+    return 'sent $date';
+  }
+
+  @override
+  String get teacherManageExtHandle => 'Review';
+
+  @override
+  String get teacherManageExtApproved => 'Approved';
+
+  @override
+  String get teacherManageExtRejected => 'Rejected';
+
+  @override
+  String get teacherManageExtEmpty => 'No extension requests yet.';
+
+  @override
+  String teacherManageExtSheetTitle(String name) {
+    return '$name requests an extension';
+  }
+
+  @override
+  String get teacherManageExtUntil => 'Until';
+
+  @override
+  String get teacherManageExtUntilHint =>
+      'You can change it, up to 30 days after the deadline';
+
+  @override
+  String get teacherManageExtNote => 'Note (optional)';
+
+  @override
+  String get teacherManageExtApprove => 'Approve';
+
+  @override
+  String get teacherManageExtReject => 'Reject';
+
+  @override
+  String get teacherManageExtApprovedToast => 'Extension approved';
+
+  @override
+  String get teacherManageExtRejectedToast => 'Extension rejected';
+
+  @override
+  String get teacherManageRosterEmpty => 'The class has no students yet.';
+
+  @override
+  String get teacherManageReadOnly => 'You can only view this assignment.';
+
+  @override
+  String get teacherManageErrNotPublished => 'The assignment is not published.';
+
+  @override
+  String get teacherManageErrNoClass =>
+      'This assignment is not linked to a class, so it has no student list.';
+
+  @override
+  String get teacherManageErrAlreadyClosed => 'Submissions are already closed.';
+
+  @override
+  String get teacherManageErrNotClosed => 'Submissions are already open.';
+
+  @override
+  String get teacherManageErrNotOverdue =>
+      'Zero grades are only allowed after the submission window (including grace and late days) ends or the assignment is closed.';
+
+  @override
+  String get teacherManageErrNoDeadline =>
+      'The assignment has no deadline, so no extension is needed.';
+
+  @override
+  String get teacherManageErrNotAutoJudged =>
+      'Only test-judged coding assignments can be regraded.';
+
+  @override
+  String get teacherManageErrNoTestCases =>
+      'A coding assignment needs at least one test case.';
+
+  @override
+  String get teacherManageErrClosed =>
+      'The assignment is closed to new submissions.';
+
+  @override
+  String get teacherManageErrDeadlinePassed => 'The deadline has passed.';
+
+  @override
+  String get teacherManageErrReminderCooldown =>
+      'The student was just reminded; you can remind again after 24 hours.';
+
+  @override
+  String get teacherManageErrNothingToRemind => 'No students left to remind.';
+
+  @override
+  String get teacherManageErrStudentNotInClass =>
+      'The student is not in this assignment\'s class.';
+
+  @override
+  String get teacherManageErrExtendNotLater =>
+      'The new deadline must be after the current one.';
+
+  @override
+  String get teacherManageErrExtensionExists =>
+      'An extension request is already pending.';
+
+  @override
+  String get teacherManageErrExtensionNotPending =>
+      'The extension request was already handled.';
+
+  @override
+  String get teacherManageErrExtensionUntil =>
+      'The new date must be after the current deadline and in the future.';
+
+  @override
+  String get teacherManageErrExtensionTooLong =>
+      'Extensions are limited to 30 days after the deadline.';
+
+  @override
+  String get teacherManageErrDueInPast => 'The deadline must be in the future.';
 }
