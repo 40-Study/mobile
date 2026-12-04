@@ -140,6 +140,28 @@ void main() {
       expect(adapter.lastHeaders('/api/auth/login')['authorization'], isNull);
     });
 
+    test('should not attach token to OAuth exchange', () async {
+      await dio.post<dynamic>('/api/auth/oauth/exchange');
+
+      expect(
+        adapter.lastHeaders('/api/auth/oauth/exchange')['authorization'],
+        isNull,
+      );
+    });
+
+    test('should not refresh or clear session on 401 from OAuth exchange', () async {
+      // 401 ACCOUNT_LOCKED của exchange không phải phiên hết hạn
+      adapter.statuses['/api/auth/oauth/exchange'] = [401];
+
+      await expectLater(
+        dio.post<dynamic>('/api/auth/oauth/exchange'),
+        throwsA(isA<DioException>()),
+      );
+      expect(adapter.calls('/api/auth/refresh-token'), 0);
+      verifyNever(() => storage.clearAll());
+      verifyNever(() => notifier.notify());
+    });
+
     test('should clear session when refresh fails', () async {
       adapter.statuses['/a'] = [401];
       adapter.statuses['/api/auth/refresh-token'] = [401];

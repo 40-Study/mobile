@@ -8131,6 +8131,68 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get authOAuthErrorAccessDenied => 'Bạn đã huỷ đăng nhập.';
+
+  @override
+  String get authOAuthErrorInvalidRequest =>
+      'Yêu cầu đăng nhập không hợp lệ. Vui lòng thử lại.';
+
+  @override
+  String get authOAuthErrorLinkUnsupported =>
+      'Chưa hỗ trợ liên kết tài khoản theo cách này.';
+
+  @override
+  String get authOAuthErrorUnsupportedProvider =>
+      'Phương thức đăng nhập này chưa được hỗ trợ.';
+
+  @override
+  String get authOAuthErrorInvalidState =>
+      'Phiên đăng nhập đã hết hạn. Vui lòng thử lại.';
+
+  @override
+  String get authOAuthErrorProvider =>
+      'Không kết nối được với dịch vụ đăng nhập. Vui lòng thử lại sau.';
+
+  @override
+  String get authOAuthErrorAccountNotVerified =>
+      'Email này đã có tài khoản chưa xác thực. Hãy đăng nhập bằng mật khẩu trước.';
+
+  @override
+  String get authOAuthErrorEmailRequired =>
+      'Tài khoản mạng xã hội của bạn không có email. Hãy dùng cách đăng nhập khác.';
+
+  @override
+  String get authOAuthErrorEmailUnverified =>
+      'Email của tài khoản mạng xã hội chưa được xác thực.';
+
+  @override
+  String get authOAuthErrorAccountDisabled =>
+      'Tài khoản đã bị vô hiệu hoá. Vui lòng liên hệ hỗ trợ.';
+
+  @override
+  String get authOAuthErrorServer =>
+      'Hệ thống đang gặp sự cố. Vui lòng thử lại sau.';
+
+  @override
+  String get authOAuthErrorInvalidGrant =>
+      'Lượt đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+
+  @override
+  String get authOAuthErrorAccountLocked => 'Tài khoản đã bị khoá.';
+
+  @override
+  String get authOAuthErrorRateLimited =>
+      'Bạn thử quá nhiều lần. Vui lòng đợi một lát rồi thử lại.';
+
+  @override
+  String get authOAuthErrorBrowserUnavailable =>
+      'Không mở được trình duyệt để đăng nhập.';
+
+  @override
+  String get authOAuthErrorGeneric =>
+      'Không thể đăng nhập bằng tài khoản mạng xã hội. Vui lòng thử lại.';
+
+  @override
   String get authRoleOrgOwner => 'Chủ tổ chức';
 
   @override

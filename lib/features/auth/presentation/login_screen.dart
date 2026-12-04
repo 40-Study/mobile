@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:study/constants/durations.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/bloc/auth_animation_cubit.dart';
@@ -20,7 +19,6 @@ import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/routes/router.dart';
 import 'package:study/theme/theme.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -133,6 +131,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 _bearKey.currentState?.triggerFail();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(loginFailureMessage(l10n, state))),
+                );
+              case LoginOAuthFailure():
+                // access_denied: người dùng tự huỷ ở provider, không rung lỗi
+                if (!isOAuthUserCancel(state)) {
+                  anim.fail();
+                  _bearKey.currentState?.triggerFail();
+                }
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(oauthFailureMessage(l10n, state))),
                 );
               case LoginInitial():
                 break;
@@ -309,51 +316,8 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Future<void> _loginWithOAuth(String provider) async {
-    final providerName = _getProviderName(provider);
-    final l10n = AppLocalizations.of(context)!;
-    final baseUrl = dotenv.get('BASE_URL', fallback: '');
-
-    // Check if running on localhost (dev environment)
-    if (baseUrl.contains('127.0.0.1') || baseUrl.contains('localhost')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.authOAuthProductionOnly(providerName))),
-      );
-      return;
-    }
-
-    try {
-      if (baseUrl.isEmpty) {
-        throw Exception('Server chưa được cấu hình');
-      }
-
-      // OAuth endpoint: GET /api/auth/oauth/:provider
-      final oauthUrl = '$baseUrl/api/auth/oauth/$provider';
-      final uri = Uri.parse(oauthUrl);
-
-      // Open URL in browser - backend will redirect to OAuth provider
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } else {
-        throw Exception('Không thể mở trình duyệt');
-      }
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.authOAuthFailed(providerName)),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
-    }
-  }
-
-  String _getProviderName(String provider) {
-    return switch (provider.toLowerCase()) {
-      'google' => 'Google',
-      'facebook' => 'Facebook',
-      'github' => 'GitHub',
-      _ => provider,
-    };
+  // Logic PKCE + deep link nằm trong LoginBloc/AuthRepository
+  void _loginWithOAuth(String provider) {
+    _loginBloc.add(LoginOAuthRequested(provider));
   }
 }

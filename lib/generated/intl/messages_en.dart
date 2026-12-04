@@ -1777,6 +1777,54 @@ class MessageLookup extends MessageLookupByLibrary {
     "authLoginIncomplete": MessageLookupByLibrary.simpleMessage(
       "Couldn\'t complete sign-in, please try again",
     ),
+    "authOAuthErrorAccessDenied": MessageLookupByLibrary.simpleMessage(
+      "Sign-in was cancelled.",
+    ),
+    "authOAuthErrorAccountDisabled": MessageLookupByLibrary.simpleMessage(
+      "This account has been disabled. Please contact support.",
+    ),
+    "authOAuthErrorAccountLocked": MessageLookupByLibrary.simpleMessage(
+      "This account has been locked.",
+    ),
+    "authOAuthErrorAccountNotVerified": MessageLookupByLibrary.simpleMessage(
+      "This email already has an account that isn\'t verified. Please sign in with your password first.",
+    ),
+    "authOAuthErrorBrowserUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Couldn\'t open the browser to sign in.",
+    ),
+    "authOAuthErrorEmailRequired": MessageLookupByLibrary.simpleMessage(
+      "Your social account has no email address. Please use another sign-in method.",
+    ),
+    "authOAuthErrorEmailUnverified": MessageLookupByLibrary.simpleMessage(
+      "The email on your social account isn\'t verified yet.",
+    ),
+    "authOAuthErrorGeneric": MessageLookupByLibrary.simpleMessage(
+      "Couldn\'t sign in with your social account. Please try again.",
+    ),
+    "authOAuthErrorInvalidGrant": MessageLookupByLibrary.simpleMessage(
+      "This sign-in attempt has expired. Please sign in again.",
+    ),
+    "authOAuthErrorInvalidRequest": MessageLookupByLibrary.simpleMessage(
+      "The sign-in request was invalid. Please try again.",
+    ),
+    "authOAuthErrorInvalidState": MessageLookupByLibrary.simpleMessage(
+      "Your sign-in session expired. Please try again.",
+    ),
+    "authOAuthErrorLinkUnsupported": MessageLookupByLibrary.simpleMessage(
+      "Linking accounts this way isn\'t supported yet.",
+    ),
+    "authOAuthErrorProvider": MessageLookupByLibrary.simpleMessage(
+      "We couldn\'t reach the sign-in provider. Please try again later.",
+    ),
+    "authOAuthErrorRateLimited": MessageLookupByLibrary.simpleMessage(
+      "Too many attempts. Please wait a moment and try again.",
+    ),
+    "authOAuthErrorServer": MessageLookupByLibrary.simpleMessage(
+      "Something went wrong on our side. Please try again later.",
+    ),
+    "authOAuthErrorUnsupportedProvider": MessageLookupByLibrary.simpleMessage(
+      "This sign-in method isn\'t supported.",
+    ),
     "authOAuthFailed": m28,
     "authOAuthProductionOnly": m29,
     "authOrgRoleUnsupported": MessageLookupByLibrary.simpleMessage(

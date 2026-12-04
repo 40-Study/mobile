@@ -8468,6 +8468,68 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get authOAuthErrorAccessDenied => 'Sign-in was cancelled.';
+
+  @override
+  String get authOAuthErrorInvalidRequest =>
+      'The sign-in request was invalid. Please try again.';
+
+  @override
+  String get authOAuthErrorLinkUnsupported =>
+      'Linking accounts this way isn\'t supported yet.';
+
+  @override
+  String get authOAuthErrorUnsupportedProvider =>
+      'This sign-in method isn\'t supported.';
+
+  @override
+  String get authOAuthErrorInvalidState =>
+      'Your sign-in session expired. Please try again.';
+
+  @override
+  String get authOAuthErrorProvider =>
+      'We couldn\'t reach the sign-in provider. Please try again later.';
+
+  @override
+  String get authOAuthErrorAccountNotVerified =>
+      'This email already has an account that isn\'t verified. Please sign in with your password first.';
+
+  @override
+  String get authOAuthErrorEmailRequired =>
+      'Your social account has no email address. Please use another sign-in method.';
+
+  @override
+  String get authOAuthErrorEmailUnverified =>
+      'The email on your social account isn\'t verified yet.';
+
+  @override
+  String get authOAuthErrorAccountDisabled =>
+      'This account has been disabled. Please contact support.';
+
+  @override
+  String get authOAuthErrorServer =>
+      'Something went wrong on our side. Please try again later.';
+
+  @override
+  String get authOAuthErrorInvalidGrant =>
+      'This sign-in attempt has expired. Please sign in again.';
+
+  @override
+  String get authOAuthErrorAccountLocked => 'This account has been locked.';
+
+  @override
+  String get authOAuthErrorRateLimited =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get authOAuthErrorBrowserUnavailable =>
+      'Couldn\'t open the browser to sign in.';
+
+  @override
+  String get authOAuthErrorGeneric =>
+      'Couldn\'t sign in with your social account. Please try again.';
+
+  @override
   String get authRoleOrgOwner => 'Organization owner';
 
   @override

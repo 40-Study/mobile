@@ -36,6 +36,8 @@ class AuthInterceptor extends QueuedInterceptor {
     '/api/auth/register',
     // Backend: select-role nằm trong nhóm public (dùng session_token của luồng login)
     '/api/auth/select-role',
+    // OAuth mobile: đổi mã một lần, chưa có token
+    '/api/auth/oauth/exchange',
     _refreshPath,
     '/api/auth/reset-password/request',
     '/api/auth/reset-password',

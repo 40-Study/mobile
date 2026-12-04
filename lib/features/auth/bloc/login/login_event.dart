@@ -35,3 +35,14 @@ final class LoginRoleSelected extends LoginEvent {
   @override
   List<Object?> get props => [sessionToken, roleId, roleType, organizationId];
 }
+
+/// Đăng nhập bằng Google/Facebook/GitHub (PKCE + deep link).
+final class LoginOAuthRequested extends LoginEvent {
+  const LoginOAuthRequested(this.provider);
+
+  /// `google` | `facebook` | `github`
+  final String provider;
+
+  @override
+  List<Object?> get props => [provider];
+}
