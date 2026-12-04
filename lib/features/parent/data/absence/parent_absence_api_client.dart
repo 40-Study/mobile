@@ -17,6 +17,13 @@ abstract class ParentAbsenceApiClient {
     @Query('status') String? status,
   });
 
+  /// Thống kê vắng nếu gửi đơn cho buổi [sessionId] (cảnh báo nghỉ nhiều).
+  @GET('/api/parent/children/{childId}/absence-requests/preview')
+  Future<HttpResponse<dynamic>> previewAbsenceRequest(
+    @Path('childId') String childId,
+    @Query('session_id') String sessionId,
+  );
+
   @POST('/api/parent/children/{childId}/absence-requests')
   Future<HttpResponse<dynamic>> createAbsenceRequest(
     @Path('childId') String childId,

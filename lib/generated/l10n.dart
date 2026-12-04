@@ -47412,6 +47412,386 @@ class S {
       args: [],
     );
   }
+
+  /// `Absence requests`
+  String get studentAbsenceTitle {
+    return Intl.message(
+      'Absence requests',
+      name: 'studentAbsenceTitle',
+      desc: 'studentAbsenceTitle',
+      args: [],
+    );
+  }
+
+  /// `Requests sent by you or your parents`
+  String get studentAbsenceAccountHint {
+    return Intl.message(
+      'Requests sent by you or your parents',
+      name: 'studentAbsenceAccountHint',
+      desc: 'studentAbsenceAccountHint',
+      args: [],
+    );
+  }
+
+  /// `Request absence`
+  String get studentAbsenceRequestAction {
+    return Intl.message(
+      'Request absence',
+      name: 'studentAbsenceRequestAction',
+      desc: 'studentAbsenceRequestAction',
+      args: [],
+    );
+  }
+
+  /// `Absence request`
+  String get studentAbsenceSection {
+    return Intl.message(
+      'Absence request',
+      name: 'studentAbsenceSection',
+      desc: 'studentAbsenceSection',
+      args: [],
+    );
+  }
+
+  /// `Absence request`
+  String get studentAbsenceRowTitle {
+    return Intl.message(
+      'Absence request',
+      name: 'studentAbsenceRowTitle',
+      desc: 'studentAbsenceRowTitle',
+      args: [],
+    );
+  }
+
+  /// `Session`
+  String get studentAbsenceSessionLabel {
+    return Intl.message(
+      'Session',
+      name: 'studentAbsenceSessionLabel',
+      desc: 'studentAbsenceSessionLabel',
+      args: [],
+    );
+  }
+
+  /// `Time`
+  String get studentAbsenceTimeLabel {
+    return Intl.message(
+      'Time',
+      name: 'studentAbsenceTimeLabel',
+      desc: 'studentAbsenceTimeLabel',
+      args: [],
+    );
+  }
+
+  /// `Reason`
+  String get studentAbsenceReasonLabel {
+    return Intl.message(
+      'Reason',
+      name: 'studentAbsenceReasonLabel',
+      desc: 'studentAbsenceReasonLabel',
+      args: [],
+    );
+  }
+
+  /// `E.g. I have a fever and can't attend this session`
+  String get studentAbsenceReasonHint {
+    return Intl.message(
+      'E.g. I have a fever and can\'t attend this session',
+      name: 'studentAbsenceReasonHint',
+      desc: 'studentAbsenceReasonHint',
+      args: [],
+    );
+  }
+
+  /// `Enter a reason`
+  String get studentAbsenceReasonRequired {
+    return Intl.message(
+      'Enter a reason',
+      name: 'studentAbsenceReasonRequired',
+      desc: 'studentAbsenceReasonRequired',
+      args: [],
+    );
+  }
+
+  /// `Reason can be at most {max} characters`
+  String studentAbsenceReasonTooLong(int max) {
+    return Intl.message(
+      'Reason can be at most $max characters',
+      name: 'studentAbsenceReasonTooLong',
+      desc: 'studentAbsenceReasonTooLong',
+      args: [max],
+    );
+  }
+
+  /// `Linked parents will be notified about this request.`
+  String get studentAbsenceParentNotified {
+    return Intl.message(
+      'Linked parents will be notified about this request.',
+      name: 'studentAbsenceParentNotified',
+      desc: 'studentAbsenceParentNotified',
+      args: [],
+    );
+  }
+
+  /// `Send request`
+  String get studentAbsenceSubmit {
+    return Intl.message(
+      'Send request',
+      name: 'studentAbsenceSubmit',
+      desc: 'studentAbsenceSubmit',
+      args: [],
+    );
+  }
+
+  /// `Send anyway`
+  String get studentAbsenceSubmitAnyway {
+    return Intl.message(
+      'Send anyway',
+      name: 'studentAbsenceSubmitAnyway',
+      desc: 'studentAbsenceSubmitAnyway',
+      args: [],
+    );
+  }
+
+  /// `Request sent, waiting for the teacher to review`
+  String get studentAbsenceCreatedNotice {
+    return Intl.message(
+      'Request sent, waiting for the teacher to review',
+      name: 'studentAbsenceCreatedNotice',
+      desc: 'studentAbsenceCreatedNotice',
+      args: [],
+    );
+  }
+
+  /// `Sent by parent`
+  String get studentAbsenceFiledByParent {
+    return Intl.message(
+      'Sent by parent',
+      name: 'studentAbsenceFiledByParent',
+      desc: 'studentAbsenceFiledByParent',
+      args: [],
+    );
+  }
+
+  /// `Request details`
+  String get studentAbsenceDetailTitle {
+    return Intl.message(
+      'Request details',
+      name: 'studentAbsenceDetailTitle',
+      desc: 'studentAbsenceDetailTitle',
+      args: [],
+    );
+  }
+
+  /// `Sent by`
+  String get studentAbsenceRequesterLabel {
+    return Intl.message(
+      'Sent by',
+      name: 'studentAbsenceRequesterLabel',
+      desc: 'studentAbsenceRequesterLabel',
+      args: [],
+    );
+  }
+
+  /// `You`
+  String get studentAbsenceRequesterSelf {
+    return Intl.message(
+      'You',
+      name: 'studentAbsenceRequesterSelf',
+      desc: 'studentAbsenceRequesterSelf',
+      args: [],
+    );
+  }
+
+  /// `Parent ({name})`
+  String studentAbsenceRequesterParent(String name) {
+    return Intl.message(
+      'Parent ($name)',
+      name: 'studentAbsenceRequesterParent',
+      desc: 'studentAbsenceRequesterParent',
+      args: [name],
+    );
+  }
+
+  /// `Status`
+  String get studentAbsenceStatusLabel {
+    return Intl.message(
+      'Status',
+      name: 'studentAbsenceStatusLabel',
+      desc: 'studentAbsenceStatusLabel',
+      args: [],
+    );
+  }
+
+  /// `Teacher's note`
+  String get studentAbsenceReviewNoteLabel {
+    return Intl.message(
+      'Teacher\'s note',
+      name: 'studentAbsenceReviewNoteLabel',
+      desc: 'studentAbsenceReviewNoteLabel',
+      args: [],
+    );
+  }
+
+  /// `This request was sent by your parent. Only they can cancel it.`
+  String get studentAbsenceParentOnlyCancel {
+    return Intl.message(
+      'This request was sent by your parent. Only they can cancel it.',
+      name: 'studentAbsenceParentOnlyCancel',
+      desc: 'studentAbsenceParentOnlyCancel',
+      args: [],
+    );
+  }
+
+  /// `{session}. The teacher will no longer see this request.`
+  String studentAbsenceCancelConfirmBody(String session) {
+    return Intl.message(
+      '$session. The teacher will no longer see this request.',
+      name: 'studentAbsenceCancelConfirmBody',
+      desc: 'studentAbsenceCancelConfirmBody',
+      args: [session],
+    );
+  }
+
+  /// `No requests yet`
+  String get studentAbsenceEmptyTitle {
+    return Intl.message(
+      'No requests yet',
+      name: 'studentAbsenceEmptyTitle',
+      desc: 'studentAbsenceEmptyTitle',
+      args: [],
+    );
+  }
+
+  /// `To skip a session, open it in your schedule and tap "Request absence".`
+  String get studentAbsenceEmptyBody {
+    return Intl.message(
+      'To skip a session, open it in your schedule and tap "Request absence".',
+      name: 'studentAbsenceEmptyBody',
+      desc: 'studentAbsenceEmptyBody',
+      args: [],
+    );
+  }
+
+  /// `This request was sent by your parent, only they can cancel it.`
+  String get studentAbsenceErrorNotRequester {
+    return Intl.message(
+      'This request was sent by your parent, only they can cancel it.',
+      name: 'studentAbsenceErrorNotRequester',
+      desc: 'studentAbsenceErrorNotRequester',
+      args: [],
+    );
+  }
+
+  /// `Your absence numbers just changed. Review the warning, then tap "Send anyway".`
+  String get studentAbsenceErrorConfirmRequired {
+    return Intl.message(
+      'Your absence numbers just changed. Review the warning, then tap "Send anyway".',
+      name: 'studentAbsenceErrorConfirmRequired',
+      desc: 'studentAbsenceErrorConfirmRequired',
+      args: [],
+    );
+  }
+
+  /// `This feature is only for students.`
+  String get studentAbsenceErrorNotStudent {
+    return Intl.message(
+      'This feature is only for students.',
+      name: 'studentAbsenceErrorNotStudent',
+      desc: 'studentAbsenceErrorNotStudent',
+      args: [],
+    );
+  }
+
+  /// `You already have a pending request for this session.`
+  String get studentAbsenceErrorDuplicate {
+    return Intl.message(
+      'You already have a pending request for this session.',
+      name: 'studentAbsenceErrorDuplicate',
+      desc: 'studentAbsenceErrorDuplicate',
+      args: [],
+    );
+  }
+
+  /// `This session isn't in any of your classes.`
+  String get studentAbsenceErrorSessionNotFound {
+    return Intl.message(
+      'This session isn\'t in any of your classes.',
+      name: 'studentAbsenceErrorSessionNotFound',
+      desc: 'studentAbsenceErrorSessionNotFound',
+      args: [],
+    );
+  }
+
+  /// `You've missed quite a few sessions`
+  String get absenceWarningTitleSelf {
+    return Intl.message(
+      'You\'ve missed quite a few sessions',
+      name: 'absenceWarningTitleSelf',
+      desc: 'absenceWarningTitleSelf',
+      args: [],
+    );
+  }
+
+  /// `{name} has missed quite a few sessions`
+  String absenceWarningTitleChild(String name) {
+    return Intl.message(
+      '$name has missed quite a few sessions',
+      name: 'absenceWarningTitleChild',
+      desc: 'absenceWarningTitleChild',
+      args: [name],
+    );
+  }
+
+  /// `Your child has missed quite a few sessions`
+  String get absenceWarningTitleChildGeneric {
+    return Intl.message(
+      'Your child has missed quite a few sessions',
+      name: 'absenceWarningTitleChildGeneric',
+      desc: 'absenceWarningTitleChildGeneric',
+      args: [],
+    );
+  }
+
+  /// `Month {month}: this will be absence number {count}`
+  String absenceWarningMonthly(int month, int count) {
+    return Intl.message(
+      'Month $month: this will be absence number $count',
+      name: 'absenceWarningMonthly',
+      desc: 'absenceWarningMonthly',
+      args: [month, count],
+    );
+  }
+
+  /// `This class: {absences}/{sessions} sessions missed ({percent}%)`
+  String absenceWarningClassRate(int absences, int sessions, int percent) {
+    return Intl.message(
+      'This class: $absences/$sessions sessions missed ($percent%)',
+      name: 'absenceWarningClassRate',
+      desc: 'absenceWarningClassRate',
+      args: [absences, sessions, percent],
+    );
+  }
+
+  /// `This class: {count} absences in a row`
+  String absenceWarningConsecutive(int count) {
+    return Intl.message(
+      'This class: $count absences in a row',
+      name: 'absenceWarningConsecutive',
+      desc: 'absenceWarningConsecutive',
+      args: [count],
+    );
+  }
+
+  /// `You can still send it; the teacher will see these numbers.`
+  String get absenceWarningFooter {
+    return Intl.message(
+      'You can still send it; the teacher will see these numbers.',
+      name: 'absenceWarningFooter',
+      desc: 'absenceWarningFooter',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

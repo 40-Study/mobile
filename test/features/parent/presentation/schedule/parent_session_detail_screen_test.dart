@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:study/app/localization.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/features/parent/data/models/parent_class_detail_model.dart';
@@ -175,6 +176,10 @@ void main() {
             ),
           ]),
         );
+        // Form chọn sẵn buổi → gọi preview cảnh báo nghỉ nhiều
+        when(
+          () => absence.preview(_child, _session),
+        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
         await tester.pumpWidget(
           _app(
             ParentSessionDetailScreen(

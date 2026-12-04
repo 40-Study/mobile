@@ -254,23 +254,42 @@ void main() {
       }
     });
 
-    test('should show content for student absence results', () {
-      // Học sinh chưa có màn đơn xin phép → chỉ đọc nội dung
+    test('should open own absence request for student results', () {
+      const requestId = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
       for (final type in [
         NotificationType.absenceRequestApproved,
         NotificationType.absenceRequestRejected,
       ]) {
+        // data.request_id ưu tiên hơn ref
         expect(
           resolveNotificationDestination(
             _n(
               type,
               refType: 'absence_request',
               refId: _courseId,
-              data: const NotificationData(childId: _childId),
+              data: const NotificationData(
+                childId: _childId,
+                requestId: requestId,
+              ),
             ),
             role: 'STUDENT',
           ),
-          isNull,
+          const NotificationStudentAbsenceDestination(requestId),
+          reason: type.name,
+        );
+        // Thiếu data → id từ ref absence_request
+        expect(
+          resolveNotificationDestination(
+            _n(type, refType: 'absence_request', refId: _courseId),
+            role: 'STUDENT',
+          ),
+          const NotificationStudentAbsenceDestination(_courseId),
+          reason: type.name,
+        );
+        // Không có id hợp lệ → vẫn mở danh sách đơn
+        expect(
+          resolveNotificationDestination(_n(type), role: 'STUDENT'),
+          const NotificationStudentAbsenceDestination(),
           reason: type.name,
         );
       }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/features/student/bloc/attendance/student_attendance_cubit.dart';
 import 'package:study/features/student/data/models/student_attendance.dart';
+import 'package:study/features/student/presentation/absence/student_absence_requests_screen.dart';
 import 'package:study/features/student/presentation/grades/student_records_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -28,7 +29,17 @@ class StudentAttendanceScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: context.surfaceBg,
-      appBar: AppBar(title: Text(l10n.studentAttendanceTitle)),
+      appBar: AppBar(
+        title: Text(l10n.studentAttendanceTitle),
+        actions: [
+          IconButton(
+            key: const Key('attendance_absence_requests'),
+            tooltip: l10n.studentAbsenceTitle,
+            icon: const Icon(Icons.event_busy_outlined),
+            onPressed: () => openStudentAbsenceRequests(context),
+          ),
+        ],
+      ),
       body: BlocBuilder<StudentAttendanceCubit, StudentAttendanceState>(
         builder: (context, state) {
           final cubit = context.read<StudentAttendanceCubit>();

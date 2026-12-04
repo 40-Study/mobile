@@ -9,10 +9,15 @@ abstract class ChildAbsenceRepository {
     AbsenceRequestStatus? status,
   });
 
-  Future<ApiResult<AbsenceRequest>> createRequest(
+  /// Thống kê + cảnh báo nghỉ nhiều của buổi [sessionId] trước khi gửi.
+  Future<ApiResult<AbsencePreview>> preview(String childId, String sessionId);
+
+  /// [confirmWarnings] null = không gửi trường (backend coi như đã xác nhận).
+  Future<AbsenceSubmitResult> createRequest(
     String childId, {
     required String sessionId,
     required String reason,
+    bool? confirmWarnings,
   });
 
   Future<ApiResult<AbsenceRequest>> cancelRequest(

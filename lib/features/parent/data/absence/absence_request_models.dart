@@ -1,4 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:study/core/error/failures.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/features/parent/data/attendance/child_attendance_models.dart';
 
 enum AbsenceRequestStatus { pending, approved, rejected, cancelled, unknown }
@@ -34,6 +36,10 @@ AbsenceRequesterRole parseAbsenceRequesterRole(Object? raw) => switch (raw) {
 /// 422 khi xin phép buổi đã tới giờ bắt đầu.
 const String kErrSessionAlreadyStarted = 'ERR_SESSION_ALREADY_STARTED';
 
+/// 409 khi có cảnh báo nghỉ nhiều mà người gửi chưa xác nhận (kèm
+/// absence_stats).
+const String kErrAbsenceConfirmRequired = 'ERR_ABSENCE_CONFIRM_REQUIRED';
+
 /// Lý do tối đa theo backend (`max=1000`).
 const int kAbsenceReasonMaxLength = 1000;
 
@@ -45,6 +51,172 @@ String _hhmm(Object? value) {
   if (text == null) return '';
   return text.length >= 5 ? text.substring(0, 5) : text;
 }
+
+int _int(Object? value) => value is num ? value.toInt() : 0;
+
+/// Mã cảnh báo nghỉ nhiều (`warnings[].code`).
+enum AbsenceWarningCode { monthly, classRate, consecutive, unknown }
+
+AbsenceWarningCode parseAbsenceWarningCode(Object? raw) => switch (raw) {
+  'MONTHLY_ABSENCES' => AbsenceWarningCode.monthly,
+  'CLASS_ABSENCE_RATE' => AbsenceWarningCode.classRate,
+  'CONSECUTIVE_ABSENCES' => AbsenceWarningCode.consecutive,
+  _ => AbsenceWarningCode.unknown,
+};
+
+/// Một cảnh báo; [message] là câu tiếng Việt của backend (dự phòng mã lạ).
+class AbsenceWarning extends Equatable {
+  const AbsenceWarning({required this.code, this.message = ''});
+
+  final AbsenceWarningCode code;
+  final String message;
+
+  @override
+  List<Object?> get props => [code, message];
+}
+
+/// Thống kê vắng tính CẢ buổi đang xin (`absence_stats`); chỉ cảnh báo,
+/// không chặn.
+class AbsenceStats extends Equatable {
+  const AbsenceStats({
+    this.month = '',
+    this.monthAbsences = 0,
+    this.classSessions = 0,
+    this.classAbsences = 0,
+    this.classAbsenceRate = 0,
+    this.consecutiveAbsences = 0,
+    this.warnings = const [],
+  });
+
+  /// `YYYY-MM` của buổi đang xin.
+  final String month;
+  final int monthAbsences;
+  final int classSessions;
+  final int classAbsences;
+
+  /// 0..1.
+  final double classAbsenceRate;
+  final int consecutiveAbsences;
+  final List<AbsenceWarning> warnings;
+
+  bool get hasWarnings => warnings.isNotEmpty;
+
+  /// Số tháng (1..12) từ [month]; 0 nếu sai định dạng.
+  int get monthNumber {
+    final parts = month.split('-');
+    return parts.length == 2 ? int.tryParse(parts[1]) ?? 0 : 0;
+  }
+
+  static AbsenceStats? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final rate = raw['class_absence_rate'];
+    final warnings = raw['warnings'];
+    return AbsenceStats(
+      month: _text(raw['month']) ?? '',
+      monthAbsences: _int(raw['month_absences']),
+      classSessions: _int(raw['class_sessions']),
+      classAbsences: _int(raw['class_absences']),
+      classAbsenceRate: rate is num ? rate.toDouble() : 0,
+      consecutiveAbsences: _int(raw['consecutive_absences']),
+      warnings: List.unmodifiable(<AbsenceWarning>[
+        if (warnings is List)
+          for (final w in warnings)
+            if (w is Map)
+              AbsenceWarning(
+                code: parseAbsenceWarningCode(w['code']),
+                message: _text(w['message']) ?? '',
+              ),
+      ]),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    month,
+    monthAbsences,
+    classSessions,
+    classAbsences,
+    classAbsenceRate,
+    consecutiveAbsences,
+    warnings,
+  ];
+}
+
+/// GET .../absence-requests/preview: buổi định xin + thống kê nếu gửi.
+class AbsencePreview extends Equatable {
+  const AbsencePreview({
+    required this.sessionId,
+    required this.stats,
+    this.className,
+    this.sessionNumber = 0,
+    this.sessionDate,
+    this.startTime = '',
+    this.endTime = '',
+  });
+
+  final String sessionId;
+  final AbsenceStats stats;
+  final String? className;
+  final int sessionNumber;
+  final DateTime? sessionDate;
+  final String startTime;
+  final String endTime;
+
+  static AbsencePreview? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final id = _text(raw['session_id']);
+    final stats = AbsenceStats.tryParse(raw['absence_stats']);
+    if (id == null || stats == null) return null;
+    return AbsencePreview(
+      sessionId: id,
+      stats: stats,
+      className: _text(raw['class_name']),
+      sessionNumber: _int(raw['session_number']),
+      sessionDate: parseDayOnly(raw['session_date']),
+      startTime: _hhmm(raw['start_time']),
+      endTime: _hhmm(raw['end_time']),
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    sessionId,
+    stats,
+    className,
+    sessionNumber,
+    sessionDate,
+    startTime,
+    endTime,
+  ];
+}
+
+/// Lỗi gửi đơn; [stats] chỉ có ở 409 ERR_ABSENCE_CONFIRM_REQUIRED.
+class AbsenceSubmitError extends Equatable {
+  const AbsenceSubmitError(this.failure, {this.stats});
+
+  final Failure failure;
+  final AbsenceStats? stats;
+
+  /// Cảnh báo cần hiện lại khi 409 ERR_ABSENCE_CONFIRM_REQUIRED (thiếu
+  /// absence_stats thì dùng câu của server); null với lỗi khác.
+  AbsenceStats? get confirmStats {
+    if (failure.code != kErrAbsenceConfirmRequired) return null;
+    return stats ??
+        AbsenceStats(
+          warnings: [
+            AbsenceWarning(
+              code: AbsenceWarningCode.unknown,
+              message: failure.message ?? '',
+            ),
+          ],
+        );
+  }
+
+  @override
+  List<Object?> get props => [failure, stats];
+}
+
+typedef AbsenceSubmitResult = Result<AbsenceRequest, AbsenceSubmitError>;
 
 class AbsenceRequest extends Equatable {
   const AbsenceRequest({
@@ -63,6 +235,8 @@ class AbsenceRequest extends Equatable {
     this.requesterId,
     this.requesterRole = AbsenceRequesterRole.unknown,
     this.requesterName,
+    this.parentName,
+    this.absenceStats,
   });
 
   final String id;
@@ -83,6 +257,12 @@ class AbsenceRequest extends Equatable {
   final AbsenceRequesterRole requesterRole;
   final String? requesterName;
 
+  /// Rỗng khi học sinh tự gửi.
+  final String? parentName;
+
+  /// Chỉ có ở đơn pending.
+  final AbsenceStats? absenceStats;
+
   bool get isPending => status == AbsenceRequestStatus.pending;
 
   /// Đơn con tự gửi: phụ huynh chỉ xem (huỷ → 403 ERR_ABSENCE_NOT_REQUESTER).
@@ -90,6 +270,9 @@ class AbsenceRequest extends Equatable {
 
   /// Phụ huynh huỷ được: đơn còn chờ duyệt và không phải con tự gửi.
   bool get canParentCancel => isPending && !isFiledByStudent;
+
+  /// Học sinh chỉ huỷ được đơn mình gửi còn chờ duyệt (đơn phụ huynh → 403).
+  bool get canStudentCancel => isPending && isFiledByStudent;
 
   /// Đơn còn hiệu lực chặn gửi đơn mới cho cùng buổi.
   bool get isActive =>
@@ -118,6 +301,8 @@ class AbsenceRequest extends Equatable {
       requesterId: _text(raw['requester_id']),
       requesterRole: parseAbsenceRequesterRole(raw['requester_role']),
       requesterName: _text(raw['requester_name']),
+      parentName: _text(raw['parent_name']),
+      absenceStats: AbsenceStats.tryParse(raw['absence_stats']),
     );
   }
 
@@ -138,6 +323,8 @@ class AbsenceRequest extends Equatable {
     requesterId,
     requesterRole,
     requesterName,
+    parentName,
+    absenceStats,
   ];
 }
 

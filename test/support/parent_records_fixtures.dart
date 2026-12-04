@@ -99,10 +99,19 @@ class _FixtureAbsenceRepository implements ChildAbsenceRepository {
   );
 
   @override
-  Future<ApiResult<AbsenceRequest>> createRequest(
+  Future<ApiResult<AbsencePreview>> preview(
+    String childId,
+    String sessionId,
+  ) async => Result.success(
+    AbsencePreview(sessionId: sessionId, stats: const AbsenceStats()),
+  );
+
+  @override
+  Future<AbsenceSubmitResult> createRequest(
     String childId, {
     required String sessionId,
     required String reason,
+    bool? confirmWarnings,
   }) async => Result.success(_request);
 
   @override

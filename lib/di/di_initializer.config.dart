@@ -44,6 +44,7 @@ import 'package:study/di/modules/portfolio_module.dart' as _i763;
 import 'package:study/di/modules/public_profile_module.dart' as _i201;
 import 'package:study/di/modules/realtime_module.dart' as _i530;
 import 'package:study/di/modules/reports_module.dart' as _i471;
+import 'package:study/di/modules/student_absence_module.dart' as _i222;
 import 'package:study/di/modules/student_commerce_module.dart' as _i167;
 import 'package:study/di/modules/student_records_module.dart' as _i551;
 import 'package:study/di/modules/teacher_profile_module.dart' as _i802;
@@ -158,6 +159,8 @@ import 'package:study/features/student/bloc/schedule/schedule_bloc.dart'
     as _i961;
 import 'package:study/features/student/bloc/search/search_bloc.dart' as _i336;
 import 'package:study/features/student/bloc/wallet/wallet_cubit.dart' as _i735;
+import 'package:study/features/student/data/absence/student_absence_api_client.dart'
+    as _i820;
 import 'package:study/features/student/data/ai/ai_repository.dart' as _i1034;
 import 'package:study/features/student/data/commerce/commerce_api_client.dart'
     as _i490;
@@ -220,6 +223,8 @@ import 'package:study/features/student/data/teacher_profile_api_client.dart'
 import 'package:study/features/student/data/wallet/wallet_repository.dart'
     as _i125;
 import 'package:study/features/student/data/wishlist_api_client.dart' as _i625;
+import 'package:study/features/student/repository/absence/student_absence_repository.dart'
+    as _i252;
 import 'package:study/features/student/repository/session_checkin_repository.dart'
     as _i91;
 import 'package:study/features/student/repository/student_records_repository.dart'
@@ -259,6 +264,7 @@ extension GetItInjectableX on _i174.GetIt {
     final portfolioModule = _$PortfolioModule();
     final publicProfileModule = _$PublicProfileModule();
     final reportsModule = _$ReportsModule();
+    final studentAbsenceModule = _$StudentAbsenceModule();
     final studentCommerceModule = _$StudentCommerceModule();
     final walletModule = _$WalletModule();
     final contentSearchModule = _$ContentSearchModule();
@@ -370,6 +376,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i39.ReportsRepository>(
       () => reportsModule.provideReportsRepository(gh<_i361.Dio>()),
+    );
+    gh.lazySingleton<_i820.StudentAbsenceApiClient>(
+      () =>
+          studentAbsenceModule.provideStudentAbsenceApiClient(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i490.CommerceApiClient>(
       () => studentCommerceModule.commerceApiClient(gh<_i361.Dio>()),
@@ -527,6 +537,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i970.StudentRecordsRepository>(
       () => studentRecordsModule.provideStudentRecordsRepository(
         gh<_i175.StudentRecordsApiClient>(),
+      ),
+    );
+    gh.lazySingleton<_i252.StudentAbsenceRepository>(
+      () => studentAbsenceModule.provideStudentAbsenceRepository(
+        gh<_i820.StudentAbsenceApiClient>(),
       ),
     );
     gh.factory<_i1013.LeaderboardCubit>(
@@ -749,6 +764,8 @@ class _$PortfolioModule extends _i763.PortfolioModule {}
 class _$PublicProfileModule extends _i201.PublicProfileModule {}
 
 class _$ReportsModule extends _i471.ReportsModule {}
+
+class _$StudentAbsenceModule extends _i222.StudentAbsenceModule {}
 
 class _$StudentCommerceModule extends _i167.StudentCommerceModule {}
 

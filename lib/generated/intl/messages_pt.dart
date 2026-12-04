@@ -20,7 +20,7 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'pt';
 
-  static String m30(blockNumber) => "Bloco ${blockNumber}";
+  static String m34(blockNumber) => "Bloco ${blockNumber}";
 
   static String m0(days) => "Em ${days} dias";
 
@@ -36,11 +36,11 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(mission) => "Missão: ${mission}";
 
-  static String m50(count) => "${count} missões";
+  static String m54(count) => "${count} missões";
 
-  static String m51(query) => "Nenhum núcleo encontrado para \"${query}\"";
+  static String m55(query) => "Nenhum núcleo encontrado para \"${query}\"";
 
-  static String m168(count) => "${count} reutilizações";
+  static String m172(count) => "${count} reutilizações";
 
   static String m7(rocketName, rocketType) =>
       "Foguete: ${rocketName} (${rocketType})";
@@ -90,7 +90,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appearanceTitle": MessageLookupByLibrary.simpleMessage("Aparência"),
     "article": MessageLookupByLibrary.simpleMessage("Artigo"),
-    "blockLabel": m30,
+    "blockLabel": m34,
     "borderRadiusButtonTitle": MessageLookupByLibrary.simpleMessage(
       "Raio da Borda",
     ),
@@ -227,11 +227,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Cronograma da Missão",
     ),
     "missionTitle": m6,
-    "missions": m50,
+    "missions": m54,
     "na": MessageLookupByLibrary.simpleMessage("N/D"),
     "nationality": MessageLookupByLibrary.simpleMessage("Nacionalidade"),
     "newsScreen": MessageLookupByLibrary.simpleMessage("Notícias"),
-    "noCoresFound": m51,
+    "noCoresFound": m55,
     "noDetails": MessageLookupByLibrary.simpleMessage(
       "Nenhum detalhe disponível",
     ),
@@ -265,7 +265,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "retiredStatus": MessageLookupByLibrary.simpleMessage("Aposentada"),
     "retry": MessageLookupByLibrary.simpleMessage("Tentar novamente"),
     "reused": MessageLookupByLibrary.simpleMessage("Reutilizado"),
-    "reuses": m168,
+    "reuses": m172,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster de Elon Musk",
     ),

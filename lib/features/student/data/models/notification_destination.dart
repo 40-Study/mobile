@@ -361,6 +361,23 @@ final class NotificationParentHomeworkDestination
   int get hashCode => Object.hash('parent_homework', childId, assignmentId);
 }
 
+/// Học viên: đơn xin phép vắng của mình (absence_request_approved/rejected);
+/// [requestId] có thì mở thẳng chi tiết đơn đó trong danh sách.
+final class NotificationStudentAbsenceDestination
+    extends NotificationDestination {
+  const NotificationStudentAbsenceDestination([this.requestId]);
+
+  final String? requestId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationStudentAbsenceDestination &&
+      other.requestId == requestId;
+
+  @override
+  int get hashCode => Object.hash('student_absence', requestId);
+}
+
 final _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
@@ -428,8 +445,11 @@ NotificationDestination? resolveNotificationDestination(
         NotificationType.assignmentDeadlineChanged ||
         NotificationType.assignmentExtensionDecided:
       return const NotificationStudentAssignmentsDestination();
-    // Kết quả đơn xin phép gửi cả học sinh: mobile chưa có màn đơn của
-    // học sinh → chỉ đọc nội dung
+    // Kết quả đơn xin phép (ref absence_request, data.request_id) → chi
+    // tiết đơn trong danh sách đơn của học viên
+    case NotificationType.absenceRequestApproved ||
+        NotificationType.absenceRequestRejected:
+      return NotificationStudentAbsenceDestination(_absenceRequestIdOf(n));
     default:
       break;
   }
@@ -519,6 +539,14 @@ String? _childIdOf(NotificationModel n) {
   if (_isUuid(fromData)) return fromData;
   final refId = n.referenceId;
   return n.referenceType == 'user' && _isUuid(refId) ? refId : null;
+}
+
+String? _absenceRequestIdOf(NotificationModel n) {
+  final fromData = n.data?.requestId;
+  if (_isUuid(fromData)) return fromData;
+  return n.referenceType == 'absence_request' && _isUuid(n.referenceId)
+      ? n.referenceId
+      : null;
 }
 
 bool _isUuid(String? id) => id != null && _uuidPattern.hasMatch(id);

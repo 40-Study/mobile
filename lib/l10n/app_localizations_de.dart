@@ -16999,4 +16999,145 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get teacherReminderFooter =>
       'Reminders appear in the app\'s notification inbox. New times take effect in about 1 minute.';
+
+  @override
+  String get studentAbsenceTitle => 'Absence requests';
+
+  @override
+  String get studentAbsenceAccountHint =>
+      'Requests sent by you or your parents';
+
+  @override
+  String get studentAbsenceRequestAction => 'Request absence';
+
+  @override
+  String get studentAbsenceSection => 'Absence request';
+
+  @override
+  String get studentAbsenceRowTitle => 'Absence request';
+
+  @override
+  String get studentAbsenceSessionLabel => 'Session';
+
+  @override
+  String get studentAbsenceTimeLabel => 'Time';
+
+  @override
+  String get studentAbsenceReasonLabel => 'Reason';
+
+  @override
+  String get studentAbsenceReasonHint =>
+      'E.g. I have a fever and can\'t attend this session';
+
+  @override
+  String get studentAbsenceReasonRequired => 'Enter a reason';
+
+  @override
+  String studentAbsenceReasonTooLong(int max) {
+    return 'Reason can be at most $max characters';
+  }
+
+  @override
+  String get studentAbsenceParentNotified =>
+      'Linked parents will be notified about this request.';
+
+  @override
+  String get studentAbsenceSubmit => 'Send request';
+
+  @override
+  String get studentAbsenceSubmitAnyway => 'Send anyway';
+
+  @override
+  String get studentAbsenceCreatedNotice =>
+      'Request sent, waiting for the teacher to review';
+
+  @override
+  String get studentAbsenceFiledByParent => 'Sent by parent';
+
+  @override
+  String get studentAbsenceDetailTitle => 'Request details';
+
+  @override
+  String get studentAbsenceRequesterLabel => 'Sent by';
+
+  @override
+  String get studentAbsenceRequesterSelf => 'You';
+
+  @override
+  String studentAbsenceRequesterParent(String name) {
+    return 'Parent ($name)';
+  }
+
+  @override
+  String get studentAbsenceStatusLabel => 'Status';
+
+  @override
+  String get studentAbsenceReviewNoteLabel => 'Teacher\'s note';
+
+  @override
+  String get studentAbsenceParentOnlyCancel =>
+      'This request was sent by your parent. Only they can cancel it.';
+
+  @override
+  String studentAbsenceCancelConfirmBody(String session) {
+    return '$session. The teacher will no longer see this request.';
+  }
+
+  @override
+  String get studentAbsenceEmptyTitle => 'No requests yet';
+
+  @override
+  String get studentAbsenceEmptyBody =>
+      'To skip a session, open it in your schedule and tap \"Request absence\".';
+
+  @override
+  String get studentAbsenceErrorNotRequester =>
+      'This request was sent by your parent, only they can cancel it.';
+
+  @override
+  String get studentAbsenceErrorConfirmRequired =>
+      'Your absence numbers just changed. Review the warning, then tap \"Send anyway\".';
+
+  @override
+  String get studentAbsenceErrorNotStudent =>
+      'This feature is only for students.';
+
+  @override
+  String get studentAbsenceErrorDuplicate =>
+      'You already have a pending request for this session.';
+
+  @override
+  String get studentAbsenceErrorSessionNotFound =>
+      'This session isn\'t in any of your classes.';
+
+  @override
+  String get absenceWarningTitleSelf => 'You\'ve missed quite a few sessions';
+
+  @override
+  String absenceWarningTitleChild(String name) {
+    return '$name has missed quite a few sessions';
+  }
+
+  @override
+  String get absenceWarningTitleChildGeneric =>
+      'Your child has missed quite a few sessions';
+
+  @override
+  String absenceWarningMonthly(int month, int count) {
+    return 'Month $month: this will be absence number $count';
+  }
+
+  @override
+  String absenceWarningClassRate(int absences, int sessions, int percent) {
+    return 'This class: $absences/$sessions sessions missed ($percent%)';
+  }
+
+  @override
+  String absenceWarningConsecutive(int count) {
+    return 'This class: $count absences in a row';
+  }
+
+  @override
+  String get absenceWarningFooter =>
+      'You can still send it; the teacher will see these numbers.';
 }

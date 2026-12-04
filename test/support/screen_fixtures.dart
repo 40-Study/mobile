@@ -205,6 +205,7 @@ import 'package:study/routes/router.dart';
 import 'package:study/theme/style.dart';
 import 'package:study/theme/util.dart';
 
+import 'student_absence_fixtures.dart';
 import 'student_commerce_fixtures.dart';
 import 'student_payment_fixtures.dart';
 import 'student_portfolio_fixtures.dart';
@@ -631,6 +632,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ParentPaymentScreen(),
   ...createParentFlowFixtures(),
   ...createParentRecordsFixtures(),
+  ...createStudentAbsenceFixtures(),
   ...createParentSessionsFixtures(),
   const ParentProfileScreen(),
   const ParentClassDetailScreen(),
