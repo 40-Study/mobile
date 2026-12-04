@@ -232,6 +232,14 @@ void main() {
           text: 'Em chào cô',
           recipientUserId: 't1',
         ),
+        // Kind phụ huynh giờ parse được; màn học viên lọc ở AiActionList
+        AiChatAction(
+          kind: AiChatActionKind.messageChild,
+          targetId: 'k1',
+          label: 'Gửi tin nhắn cho Bé',
+          text: 'Hi',
+          recipientUserId: 'k1',
+        ),
       ]);
       final body = adapter.lastBody! as Map;
       expect(body['page'], {

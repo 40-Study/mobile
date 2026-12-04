@@ -48697,6 +48697,376 @@ class S {
     );
   }
 
+  /// `Assistant`
+  String get parentAiTitle {
+    return Intl.message(
+      'Assistant',
+      name: 'parentAiTitle',
+      desc: 'parentAiTitle',
+      args: [],
+    );
+  }
+
+  /// `Ask the assistant`
+  String get parentAiOpen {
+    return Intl.message(
+      'Ask the assistant',
+      name: 'parentAiOpen',
+      desc: 'parentAiOpen',
+      args: [],
+    );
+  }
+
+  /// `Ask about {name}'s learning`
+  String parentAiEmptyTitle(String name) {
+    return Intl.message(
+      'Ask about $name\'s learning',
+      name: 'parentAiEmptyTitle',
+      desc: 'parentAiEmptyTitle',
+      args: [name],
+    );
+  }
+
+  /// `The assistant only sees what your child allows you to view: schedule, scores, attendance, homework, tuition.`
+  String get parentAiEmptyBody {
+    return Intl.message(
+      'The assistant only sees what your child allows you to view: schedule, scores, attendance, homework, tuition.',
+      name: 'parentAiEmptyBody',
+      desc: 'parentAiEmptyBody',
+      args: [],
+    );
+  }
+
+  /// `How is my child doing this week?`
+  String get parentAiSuggestWeek {
+    return Intl.message(
+      'How is my child doing this week?',
+      name: 'parentAiSuggestWeek',
+      desc: 'parentAiSuggestWeek',
+      args: [],
+    );
+  }
+
+  /// `Any homework not submitted yet?`
+  String get parentAiSuggestHomework {
+    return Intl.message(
+      'Any homework not submitted yet?',
+      name: 'parentAiSuggestHomework',
+      desc: 'parentAiSuggestHomework',
+      args: [],
+    );
+  }
+
+  /// `What did the teacher say about the latest session?`
+  String get parentAiSuggestFeedback {
+    return Intl.message(
+      'What did the teacher say about the latest session?',
+      name: 'parentAiSuggestFeedback',
+      desc: 'parentAiSuggestFeedback',
+      args: [],
+    );
+  }
+
+  /// `Any tuition due this month?`
+  String get parentAiSuggestTuition {
+    return Intl.message(
+      'Any tuition due this month?',
+      name: 'parentAiSuggestTuition',
+      desc: 'parentAiSuggestTuition',
+      args: [],
+    );
+  }
+
+  /// `Asking about {name}`
+  String parentAiAskingAbout(String name) {
+    return Intl.message(
+      'Asking about $name',
+      name: 'parentAiAskingAbout',
+      desc: 'parentAiAskingAbout',
+      args: [name],
+    );
+  }
+
+  /// `Change child`
+  String get parentAiChangeChild {
+    return Intl.message(
+      'Change child',
+      name: 'parentAiChangeChild',
+      desc: 'parentAiChangeChild',
+      args: [],
+    );
+  }
+
+  /// `Ask about your child's learning…`
+  String get parentAiInputHint {
+    return Intl.message(
+      'Ask about your child\'s learning…',
+      name: 'parentAiInputHint',
+      desc: 'parentAiInputHint',
+      args: [],
+    );
+  }
+
+  /// `Checking {name}'s scores and homework…`
+  String parentAiThinking(String name) {
+    return Intl.message(
+      'Checking $name\'s scores and homework…',
+      name: 'parentAiThinking',
+      desc: 'parentAiThinking',
+      args: [name],
+    );
+  }
+
+  /// `Which child?`
+  String get parentAiPickChildTitle {
+    return Intl.message(
+      'Which child?',
+      name: 'parentAiPickChildTitle',
+      desc: 'parentAiPickChildTitle',
+      args: [],
+    );
+  }
+
+  /// `Switching child starts a new conversation.`
+  String get parentAiPickChildSubtitle {
+    return Intl.message(
+      'Switching child starts a new conversation.',
+      name: 'parentAiPickChildSubtitle',
+      desc: 'parentAiPickChildSubtitle',
+      args: [],
+    );
+  }
+
+  /// `Select`
+  String get parentAiPickChildConfirm {
+    return Intl.message(
+      'Select',
+      name: 'parentAiPickChildConfirm',
+      desc: 'parentAiPickChildConfirm',
+      args: [],
+    );
+  }
+
+  /// `Ask the assistant about {name}`
+  String parentAiEntryTitle(String name) {
+    return Intl.message(
+      'Ask the assistant about $name',
+      name: 'parentAiEntryTitle',
+      desc: 'parentAiEntryTitle',
+      args: [name],
+    );
+  }
+
+  /// `Weekly summary, missing homework, feedback, tuition`
+  String get parentAiEntrySubtitle {
+    return Intl.message(
+      'Weekly summary, missing homework, feedback, tuition',
+      name: 'parentAiEntrySubtitle',
+      desc: 'parentAiEntrySubtitle',
+      args: [],
+    );
+  }
+
+  /// `Note sent`
+  String get parentAiActionSentNote {
+    return Intl.message(
+      'Note sent',
+      name: 'parentAiActionSentNote',
+      desc: 'parentAiActionSentNote',
+      args: [],
+    );
+  }
+
+  /// `Added to calendar`
+  String get parentAiActionSentEvent {
+    return Intl.message(
+      'Added to calendar',
+      name: 'parentAiActionSentEvent',
+      desc: 'parentAiActionSentEvent',
+      args: [],
+    );
+  }
+
+  /// `Note sent to the teacher`
+  String get parentAiActionNoteToast {
+    return Intl.message(
+      'Note sent to the teacher',
+      name: 'parentAiActionNoteToast',
+      desc: 'parentAiActionNoteToast',
+      args: [],
+    );
+  }
+
+  /// `Added to your calendar`
+  String get parentAiActionEventToast {
+    return Intl.message(
+      'Added to your calendar',
+      name: 'parentAiActionEventToast',
+      desc: 'parentAiActionEventToast',
+      args: [],
+    );
+  }
+
+  /// `Message`
+  String get parentAiActionContentLabel {
+    return Intl.message(
+      'Message',
+      name: 'parentAiActionContentLabel',
+      desc: 'parentAiActionContentLabel',
+      args: [],
+    );
+  }
+
+  /// `Sent as a message to your child`
+  String get parentAiActionSendToChild {
+    return Intl.message(
+      'Sent as a message to your child',
+      name: 'parentAiActionSendToChild',
+      desc: 'parentAiActionSendToChild',
+      args: [],
+    );
+  }
+
+  /// `Sent as a message to the teacher`
+  String get parentAiActionSendToTeacher {
+    return Intl.message(
+      'Sent as a message to the teacher',
+      name: 'parentAiActionSendToTeacher',
+      desc: 'parentAiActionSendToTeacher',
+      args: [],
+    );
+  }
+
+  /// `Note for the teacher`
+  String get parentAiActionNoteTitle {
+    return Intl.message(
+      'Note for the teacher',
+      name: 'parentAiActionNoteTitle',
+      desc: 'parentAiActionNoteTitle',
+      args: [],
+    );
+  }
+
+  /// `Up to {max} characters`
+  String parentAiActionNoteMax(int max) {
+    return Intl.message(
+      'Up to $max characters',
+      name: 'parentAiActionNoteMax',
+      desc: 'parentAiActionNoteMax',
+      args: [max],
+    );
+  }
+
+  /// `Add to personal calendar`
+  String get parentAiActionEventTitle {
+    return Intl.message(
+      'Add to personal calendar',
+      name: 'parentAiActionEventTitle',
+      desc: 'parentAiActionEventTitle',
+      args: [],
+    );
+  }
+
+  /// `Only you can see this event.`
+  String get parentAiActionEventSubtitle {
+    return Intl.message(
+      'Only you can see this event.',
+      name: 'parentAiActionEventSubtitle',
+      desc: 'parentAiActionEventSubtitle',
+      args: [],
+    );
+  }
+
+  /// `Title`
+  String get parentAiActionEventName {
+    return Intl.message(
+      'Title',
+      name: 'parentAiActionEventName',
+      desc: 'parentAiActionEventName',
+      args: [],
+    );
+  }
+
+  /// `Date`
+  String get parentAiActionEventDate {
+    return Intl.message(
+      'Date',
+      name: 'parentAiActionEventDate',
+      desc: 'parentAiActionEventDate',
+      args: [],
+    );
+  }
+
+  /// `From`
+  String get parentAiActionEventFrom {
+    return Intl.message(
+      'From',
+      name: 'parentAiActionEventFrom',
+      desc: 'parentAiActionEventFrom',
+      args: [],
+    );
+  }
+
+  /// `To`
+  String get parentAiActionEventTo {
+    return Intl.message(
+      'To',
+      name: 'parentAiActionEventTo',
+      desc: 'parentAiActionEventTo',
+      args: [],
+    );
+  }
+
+  /// `Note`
+  String get parentAiActionEventNote {
+    return Intl.message(
+      'Note',
+      name: 'parentAiActionEventNote',
+      desc: 'parentAiActionEventNote',
+      args: [],
+    );
+  }
+
+  /// `Add`
+  String get parentAiActionEventAdd {
+    return Intl.message(
+      'Add',
+      name: 'parentAiActionEventAdd',
+      desc: 'parentAiActionEventAdd',
+      args: [],
+    );
+  }
+
+  /// `End time must be after start time`
+  String get parentAiActionEventInvalidTime {
+    return Intl.message(
+      'End time must be after start time',
+      name: 'parentAiActionEventInvalidTime',
+      desc: 'parentAiActionEventInvalidTime',
+      args: [],
+    );
+  }
+
+  /// `You no longer have access to this`
+  String get parentAiActionDenied {
+    return Intl.message(
+      'You no longer have access to this',
+      name: 'parentAiActionDenied',
+      desc: 'parentAiActionDenied',
+      args: [],
+    );
+  }
+
+  /// `Your child has turned off progress sharing`
+  String get parentAiActionProgressRevoked {
+    return Intl.message(
+      'Your child has turned off progress sharing',
+      name: 'parentAiActionProgressRevoked',
+      desc: 'parentAiActionProgressRevoked',
+      args: [],
+    );
+  }
+
   /// `To review ({count})`
   String teacherLeaveTabReview(int count) {
     return Intl.message(

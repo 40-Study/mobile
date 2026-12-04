@@ -15,6 +15,7 @@ import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_event.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_state.dart';
 import 'package:study/features/parent/data/models/family_scope_child.dart';
+import 'package:study/features/parent/presentation/ai/parent_ai_assistant_screen.dart';
 import 'package:study/features/parent/presentation/home/parent_greeting.dart';
 import 'package:study/features/parent/presentation/home/parent_home_screen.dart';
 import 'package:study/features/parent/presentation/learning/parent_learning_screen.dart';
@@ -265,6 +266,7 @@ ParentTopBar _tabTopBar(
           : '${DateFormat('EEEE, d/M', locale).format(DateTime.now())} · '
                 '${parentTimeGreeting(l10n)}',
       allowAllChildren: true,
+      onAssistantTap: () => openParentAiAssistant(context),
       onSearchTap: search,
       onMenuTap: onMenuTap,
       onNotificationTap: onNotificationTap,

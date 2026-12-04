@@ -45,16 +45,31 @@ class AiChatAttachment extends Equatable {
   List<Object?> get props => [kind, id];
 }
 
-/// Loại thẻ hành động mobile học viên hỗ trợ; `message_child` (phụ huynh)
-/// và kind lạ bị bỏ khi parse.
+/// Loại thẻ hành động mobile hỗ trợ; kind lạ (của giảng viên...) bị bỏ khi
+/// parse. Wire khớp backend `ai_platform_tools_actions*.go`.
 enum AiChatActionKind {
   openCourse('open_course'),
   openLesson('open_lesson'),
-  messageTeacher('message_teacher');
+  messageTeacher('message_teacher'),
 
-  const AiChatActionKind(this.wire);
+  /// Phụ huynh nhắn con đang liên kết.
+  messageChild('message_child', student: false),
+
+  /// Lời nhắn phụ huynh gửi giảng viên về một phiếu đánh giá buổi học.
+  addEvaluationNote('add_evaluation_note', student: false),
+
+  /// Mở tab Học phí của con.
+  openTuition('open_tuition', student: false),
+
+  /// Sự kiện lịch cá nhân (backend cho mọi vai, mobile học viên chưa hỗ trợ).
+  createPersonalEvent('create_personal_event', student: false);
+
+  const AiChatActionKind(this.wire, {this.student = true});
 
   final String wire;
+
+  /// Màn AI học viên chỉ hiện các kind này.
+  final bool student;
 
   static AiChatActionKind? fromWire(Object? raw) {
     for (final k in values) {
@@ -63,6 +78,9 @@ enum AiChatActionKind {
     return null;
   }
 }
+
+/// Lời nhắn phiếu đánh giá tối đa 500 ký tự (`aiEvaluationNoteMaxRunes`).
+const aiEvaluationNoteMaxRunes = 500;
 
 /// Thẻ hành động AI đề xuất (`AIChatAction`), backend đã kiểm đích hợp lệ.
 /// Không dùng `href` (link web): mobile mở màn trong app theo [targetId].
@@ -73,6 +91,7 @@ class AiChatAction extends Equatable {
     required this.label,
     this.text,
     this.recipientUserId,
+    this.payload = const {},
   });
 
   final AiChatActionKind kind;
@@ -83,32 +102,94 @@ class AiChatAction extends Equatable {
   final String? text;
   final String? recipientUserId;
 
-  /// Khoá nhận diện trong một câu trả lời (backend bỏ trùng theo kind+target).
-  String get key => '${kind.wire}|$targetId';
+  /// Dữ liệu backend đã chuẩn hoá để gửi vào API sẵn có (vd sự kiện cá nhân:
+  /// title, start_time, end_time, description; ghi chú: child_id,
+  /// evaluation_id, note). Rỗng với kind không có payload.
+  final Map<String, Object?> payload;
+
+  /// Khoá nhận diện trong một câu trả lời. Backend bỏ trùng theo
+  /// kind+target+payload: sự kiện cá nhân không có target nên thêm giờ bắt đầu.
+  String get key => kind == AiChatActionKind.createPersonalEvent
+      ? '${kind.wire}|$targetId|${payload['start_time']}|${payload['title']}'
+      : '${kind.wire}|$targetId';
+
+  String? _payloadStr(String k) {
+    final v = payload[k];
+    return v is String && v.trim().isNotEmpty ? v.trim() : null;
+  }
+
+  /// Con được nhắc tới (child_id của ghi chú, target của open_tuition/
+  /// message_child).
+  String? get childId => switch (kind) {
+    AiChatActionKind.addEvaluationNote => _payloadStr('child_id'),
+    AiChatActionKind.openTuition || AiChatActionKind.messageChild => targetId,
+    _ => null,
+  };
+
+  /// Lời nhắn soạn sẵn của add_evaluation_note (payload.note, dự phòng text).
+  String? get evaluationNote => _payloadStr('note') ?? text;
+
+  String? get eventTitle => _payloadStr('title');
+  DateTime? get eventStart =>
+      DateTime.tryParse(_payloadStr('start_time') ?? '');
+  DateTime? get eventEnd => DateTime.tryParse(_payloadStr('end_time') ?? '');
+  String? get eventDescription => _payloadStr('description');
 
   static AiChatAction? tryParse(Object? raw) {
     if (raw is! Map) return null;
     final kind = AiChatActionKind.fromWire(raw['kind']);
-    final target = raw['target_id'];
+    final rawTarget = raw['target_id'];
     final label = raw['label'];
-    if (kind == null || target is! String || label is! String) return null;
-    if (target.trim().isEmpty || label.trim().isEmpty) return null;
-    final text = raw['text'];
-    final recipient = raw['recipient_user_id'];
-    if (kind == AiChatActionKind.messageTeacher &&
-        (text is! String ||
-            text.trim().isEmpty ||
-            recipient is! String ||
-            recipient.trim().isEmpty)) {
+    if (kind == null || label is! String || label.trim().isEmpty) return null;
+    // Sự kiện cá nhân không có đích (target_id rỗng), các kind khác bắt buộc
+    final target = rawTarget is String ? rawTarget.trim() : '';
+    if (target.isEmpty && kind != AiChatActionKind.createPersonalEvent) {
       return null;
     }
-    return AiChatAction(
+    final text = raw['text'];
+    final recipient = raw['recipient_user_id'];
+    final rawPayload = raw['payload'];
+    final payload = rawPayload is Map
+        ? <String, Object?>{
+            for (final e in rawPayload.entries)
+              if (e.key is String) e.key as String: e.value,
+          }
+        : <String, Object?>{};
+    final action = AiChatAction(
       kind: kind,
-      targetId: target.trim(),
+      targetId: target,
       label: label.trim(),
       text: text is String ? text : null,
       recipientUserId: recipient is String ? recipient.trim() : null,
+      payload: Map.unmodifiable(payload),
     );
+    return action._valid ? action : null;
+  }
+
+  bool get _valid {
+    bool has(String? v) => v != null && v.trim().isNotEmpty;
+    switch (kind) {
+      case AiChatActionKind.openCourse ||
+          AiChatActionKind.openLesson ||
+          AiChatActionKind.openTuition:
+        return true;
+      case AiChatActionKind.messageTeacher || AiChatActionKind.messageChild:
+        return has(text) && has(recipientUserId);
+      case AiChatActionKind.addEvaluationNote:
+        // Backend: target_id là phiếu, payload.evaluation_id trùng target
+        final note = evaluationNote;
+        return has(childId) &&
+            _payloadStr('evaluation_id') == targetId &&
+            has(note) &&
+            note!.trim().runes.length <= aiEvaluationNoteMaxRunes;
+      case AiChatActionKind.createPersonalEvent:
+        final start = eventStart;
+        final end = eventEnd;
+        return has(eventTitle) &&
+            start != null &&
+            end != null &&
+            end.isAfter(start);
+    }
   }
 
   /// Parse mảng `actions`; phần tử hỏng/kind lạ bị bỏ, trùng key giữ cái đầu.
@@ -124,7 +205,14 @@ class AiChatAction extends Equatable {
   }
 
   @override
-  List<Object?> get props => [kind, targetId, label, text, recipientUserId];
+  List<Object?> get props => [
+    kind,
+    targetId,
+    label,
+    text,
+    recipientUserId,
+    payload,
+  ];
 
   // Không log tin soạn sẵn
   @override
