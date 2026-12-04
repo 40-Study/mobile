@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/logger/app_logger.dart';
+import 'package:study/core/push/push_session.dart';
 import 'package:study/core/realtime/realtime_session_cleanup.dart';
 import 'package:study/data/bookmark_storage.dart';
 import 'package:study/data/daily_goals_storage.dart';
@@ -53,6 +54,8 @@ class AuthRepositoryImpl implements AuthRepository {
       'contestDrafts': ContestDraftStorage.clearAll,
       // Ngắt WS + nháp chat để không lọt sang tài khoản sau
       'realtime': clearRealtimeSession,
+      // Huỷ token FCM trên máy: tài khoản cũ không nhận push nữa
+      'push': clearPushSession,
       // Badge giỏ hàng không lọt sang tài khoản sau
       'commerce': clearCommerceSession,
     };
@@ -512,6 +515,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
+    // Huỷ token push trên backend khi còn phiên đăng nhập
+    await unregisterPushDevice();
     try {
       await _api.logout();
     } finally {
@@ -521,6 +526,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logoutAll() async {
+    // Huỷ token push trên backend khi còn phiên đăng nhập
+    await unregisterPushDevice();
     try {
       await _api.logoutAll();
     } finally {
@@ -696,6 +703,8 @@ class AuthRepositoryImpl implements AuthRepository {
       'contestDrafts': ContestDraftStorage.clearAll,
       // Ngắt WS + nháp chat để không lọt sang tài khoản sau
       'realtime': clearRealtimeSession,
+      // Huỷ token FCM trên máy: tài khoản cũ không nhận push nữa
+      'push': clearPushSession,
       // Badge giỏ hàng không lọt sang tài khoản sau
       'commerce': clearCommerceSession,
     };
