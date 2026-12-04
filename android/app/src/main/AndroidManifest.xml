@@ -43,6 +43,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- OAuth mobile (PKCE): nhận deep link com.duong.fortystudy://oauth/callback cho flutter_web_auth_2.
+             taskAffinity rỗng: tránh task hijacking (khuyến nghị của flutter_web_auth_2 5.x+) -->
+        <activity
+            android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter android:label="flutter_web_auth_2">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.duong.fortystudy" android:host="oauth" />
+            </intent-filter>
+        </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <!-- Push FCM: kênh mặc định khi tin không ghi kênh (MainActivity tạo kênh này) -->

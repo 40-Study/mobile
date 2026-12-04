@@ -14387,6 +14387,102 @@ abstract class AppLocalizations {
   /// **'Couldn\'t sign in with {provider}'**
   String authOAuthFailed(String provider);
 
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was cancelled.'**
+  String get authOAuthErrorAccessDenied;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in request was invalid. Please try again.'**
+  String get authOAuthErrorInvalidRequest;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Linking accounts this way isn\'t supported yet.'**
+  String get authOAuthErrorLinkUnsupported;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method isn\'t supported.'**
+  String get authOAuthErrorUnsupportedProvider;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in session expired. Please try again.'**
+  String get authOAuthErrorInvalidState;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t reach the sign-in provider. Please try again later.'**
+  String get authOAuthErrorProvider;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account that isn\'t verified. Please sign in with your password first.'**
+  String get authOAuthErrorAccountNotVerified;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Your social account has no email address. Please use another sign-in method.'**
+  String get authOAuthErrorEmailRequired;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'The email on your social account isn\'t verified yet.'**
+  String get authOAuthErrorEmailUnverified;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled. Please contact support.'**
+  String get authOAuthErrorAccountDisabled;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our side. Please try again later.'**
+  String get authOAuthErrorServer;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in attempt has expired. Please sign in again.'**
+  String get authOAuthErrorInvalidGrant;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been locked.'**
+  String get authOAuthErrorAccountLocked;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authOAuthErrorRateLimited;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the browser to sign in.'**
+  String get authOAuthErrorBrowserUnavailable;
+
+  /// OAuth mobile error
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with your social account. Please try again.'**
+  String get authOAuthErrorGeneric;
+
   /// Role label: org owner
   ///
   /// In en, this message translates to:

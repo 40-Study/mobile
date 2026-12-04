@@ -23048,6 +23048,166 @@ class S {
     );
   }
 
+  /// `Sign-in was cancelled.`
+  String get authOAuthErrorAccessDenied {
+    return Intl.message(
+      'Sign-in was cancelled.',
+      name: 'authOAuthErrorAccessDenied',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `The sign-in request was invalid. Please try again.`
+  String get authOAuthErrorInvalidRequest {
+    return Intl.message(
+      'The sign-in request was invalid. Please try again.',
+      name: 'authOAuthErrorInvalidRequest',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `Linking accounts this way isn't supported yet.`
+  String get authOAuthErrorLinkUnsupported {
+    return Intl.message(
+      'Linking accounts this way isn\'t supported yet.',
+      name: 'authOAuthErrorLinkUnsupported',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `This sign-in method isn't supported.`
+  String get authOAuthErrorUnsupportedProvider {
+    return Intl.message(
+      'This sign-in method isn\'t supported.',
+      name: 'authOAuthErrorUnsupportedProvider',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `Your sign-in session expired. Please try again.`
+  String get authOAuthErrorInvalidState {
+    return Intl.message(
+      'Your sign-in session expired. Please try again.',
+      name: 'authOAuthErrorInvalidState',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `We couldn't reach the sign-in provider. Please try again later.`
+  String get authOAuthErrorProvider {
+    return Intl.message(
+      'We couldn\'t reach the sign-in provider. Please try again later.',
+      name: 'authOAuthErrorProvider',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `This email already has an account that isn't verified. Please sign in with your password first.`
+  String get authOAuthErrorAccountNotVerified {
+    return Intl.message(
+      'This email already has an account that isn\'t verified. Please sign in with your password first.',
+      name: 'authOAuthErrorAccountNotVerified',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `Your social account has no email address. Please use another sign-in method.`
+  String get authOAuthErrorEmailRequired {
+    return Intl.message(
+      'Your social account has no email address. Please use another sign-in method.',
+      name: 'authOAuthErrorEmailRequired',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `The email on your social account isn't verified yet.`
+  String get authOAuthErrorEmailUnverified {
+    return Intl.message(
+      'The email on your social account isn\'t verified yet.',
+      name: 'authOAuthErrorEmailUnverified',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `This account has been disabled. Please contact support.`
+  String get authOAuthErrorAccountDisabled {
+    return Intl.message(
+      'This account has been disabled. Please contact support.',
+      name: 'authOAuthErrorAccountDisabled',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `Something went wrong on our side. Please try again later.`
+  String get authOAuthErrorServer {
+    return Intl.message(
+      'Something went wrong on our side. Please try again later.',
+      name: 'authOAuthErrorServer',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `This sign-in attempt has expired. Please sign in again.`
+  String get authOAuthErrorInvalidGrant {
+    return Intl.message(
+      'This sign-in attempt has expired. Please sign in again.',
+      name: 'authOAuthErrorInvalidGrant',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `This account has been locked.`
+  String get authOAuthErrorAccountLocked {
+    return Intl.message(
+      'This account has been locked.',
+      name: 'authOAuthErrorAccountLocked',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `Too many attempts. Please wait a moment and try again.`
+  String get authOAuthErrorRateLimited {
+    return Intl.message(
+      'Too many attempts. Please wait a moment and try again.',
+      name: 'authOAuthErrorRateLimited',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `Couldn't open the browser to sign in.`
+  String get authOAuthErrorBrowserUnavailable {
+    return Intl.message(
+      'Couldn\'t open the browser to sign in.',
+      name: 'authOAuthErrorBrowserUnavailable',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
+  /// `Couldn't sign in with your social account. Please try again.`
+  String get authOAuthErrorGeneric {
+    return Intl.message(
+      'Couldn\'t sign in with your social account. Please try again.',
+      name: 'authOAuthErrorGeneric',
+      desc: 'OAuth mobile error',
+      args: [],
+    );
+  }
+
   /// `Organization owner`
   String get authRoleOrgOwner {
     return Intl.message(

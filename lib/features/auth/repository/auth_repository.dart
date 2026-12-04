@@ -127,14 +127,13 @@ abstract class AuthRepository {
   // OAuth APIs
   // ============================================================================
 
-  /// 2.16 Lấy OAuth URL để mở browser
-  Future<String> getOAuthUrl({required String provider});
-
-  /// 2.17 Xử lý OAuth callback (exchange code for tokens)
-  Future<LoginResponse> handleOAuthCallback({
+  /// 2.16 Đăng nhập Google/Facebook/GitHub trên mobile (PKCE + deep link).
+  /// Mở trình duyệt hệ thống, nhận mã một lần rồi POST /auth/oauth/exchange.
+  /// Response cùng dạng [login]; completed → đã lưu session.
+  /// Lỗi luồng OAuth → OAuthLoginException; lỗi mạng → DioException.
+  Future<LoginResponse> loginWithOAuth({
     required String provider,
-    required String code,
-    String? state,
+    required DeviceInfoModel deviceInfo,
   });
 
   /// 2.18 Liên kết OAuth account (cho user đã đăng nhập)

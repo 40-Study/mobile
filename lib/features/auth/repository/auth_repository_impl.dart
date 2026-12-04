@@ -10,6 +10,11 @@ import 'package:study/features/auth/data/auth_api_client.dart';
 import 'package:study/features/auth/data/auth_storage.dart';
 import 'package:study/features/auth/data/dto/dto.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/auth/data/oauth/oauth_browser.dart';
+import 'package:study/features/auth/data/oauth/oauth_callback.dart';
+import 'package:study/features/auth/data/oauth/oauth_login_exception.dart';
+import 'package:study/features/auth/data/oauth/oauth_pkce.dart';
+import 'package:study/features/auth/data/oauth/oauth_start_uri.dart';
 import 'package:study/features/auth/data/select_role_error_code.dart';
 import 'package:study/features/auth/repository/auth_repository.dart';
 import 'package:study/features/student/data/commerce/commerce_repository.dart';
@@ -26,13 +31,17 @@ class AuthRepositoryImpl implements AuthRepository {
     required LastAccessedCourseStorage lastAccessedStorage,
     required DailyGoalsStorage dailyGoalsStorage,
     required QuizResultStorage quizResultStorage,
+    OAuthBrowser oauthBrowser = const FlutterWebAuth2Browser(),
+    PkcePair Function()? pkceFactory,
   }) : _api = apiClient,
        _storage = authStorage,
        _dio = dio,
        _bookmarkStorage = bookmarkStorage,
        _lastAccessedStorage = lastAccessedStorage,
        _dailyGoalsStorage = dailyGoalsStorage,
-       _quizResultStorage = quizResultStorage;
+       _quizResultStorage = quizResultStorage,
+       _oauthBrowser = oauthBrowser,
+       _pkceFactory = pkceFactory ?? PkcePair.generate;
 
   final AuthApiClient _api;
   final AuthStorage _storage;
@@ -41,6 +50,11 @@ class AuthRepositoryImpl implements AuthRepository {
   final QuizResultStorage _quizResultStorage;
   final LastAccessedCourseStorage _lastAccessedStorage;
   final DailyGoalsStorage _dailyGoalsStorage;
+  final OAuthBrowser _oauthBrowser;
+  final PkcePair Function() _pkceFactory;
+
+  // Chỉ 1 lượt OAuth mỗi lúc: chống đua 2 callback / bấm liên tục
+  bool _oauthInFlight = false;
 
   // Xoá session + data local của user; mỗi storage try/catch riêng để không chặn nhau
   Future<void> _clearLocalUserData() async {
@@ -153,10 +167,18 @@ class AuthRepositoryImpl implements AuthRepository {
       ).toJson(),
     );
 
-    final data = _extractData(response.data) as Map<String, dynamic>;
+    return _handleLoginResponse(response.data, source: 'Login');
+  }
+
+  // Dùng chung cho /auth/login và /auth/oauth/exchange (cùng LoginResponseDto)
+  Future<LoginResponse> _handleLoginResponse(
+    dynamic body, {
+    required String source,
+  }) async {
+    final data = _extractData(body) as Map<String, dynamic>;
     final loginResponse = LoginResponse.fromJson(data);
     AppLogger.auth(
-      'Login completed=${loginResponse.completed}, hasToken=${loginResponse.accessToken != null}',
+      '$source completed=${loginResponse.completed}, hasToken=${loginResponse.accessToken != null}',
     );
 
     // Nếu login hoàn tất (1 role), lưu session
@@ -621,32 +643,87 @@ class AuthRepositoryImpl implements AuthRepository {
   // OAuth APIs
 
   @override
-  Future<String> getOAuthUrl({required String provider}) async {
-    final response = await _api.getOAuthUrl(provider);
-    final data = _extractData(response.data);
-
-    // Backend trả về URL redirect hoặc thông tin để build URL
-    if (data is String) return data;
-    if (data is Map<String, dynamic>) {
-      return data['url'] as String? ??
-          data['redirect_url'] as String? ??
-          data['oauth_url'] as String? ??
-          '';
+  Future<LoginResponse> loginWithOAuth({
+    required String provider,
+    required DeviceInfoModel deviceInfo,
+  }) async {
+    if (!OAuthMobileConfig.providers.contains(provider)) {
+      throw ArgumentError.value(provider, 'provider');
     }
-    throw Exception('Invalid OAuth URL response');
+    if (_oauthInFlight) {
+      throw const OAuthLoginException(OAuthLoginFailureReason.inProgress);
+    }
+    _oauthInFlight = true;
+    try {
+      // verifier chỉ nằm trong biến cục bộ của lượt này, hết hàm là bỏ
+      final pkce = _pkceFactory();
+      final callbackUrl = await _openOAuthBrowser(
+        buildOAuthStartUri(
+          baseUrl: _dio.options.baseUrl,
+          provider: provider,
+          codeChallenge: pkce.challenge,
+          deviceInfo: deviceInfo,
+        ),
+      );
+      final code = switch (parseOAuthCallback(callbackUrl)) {
+        OAuthCallbackCode(:final code) => code,
+        OAuthCallbackError(:final code) => throw OAuthLoginException(
+          OAuthLoginFailureReason.callbackError,
+          callbackError: code,
+        ),
+        OAuthCallbackInvalid() => throw const OAuthLoginException(
+          OAuthLoginFailureReason.invalidCallback,
+        ),
+      };
+      AppLogger.auth('OAuth $provider callback received, exchanging');
+      return await _exchangeOAuthCode(code: code, verifier: pkce.verifier);
+    } finally {
+      _oauthInFlight = false;
+    }
   }
 
-  @override
-  Future<LoginResponse> handleOAuthCallback({
-    required String provider,
-    required String code,
-    String? state,
-  }) async {
-    final response = await _api.oauthCallback(provider, code, state);
-    final data = _extractData(response.data);
+  Future<String> _openOAuthBrowser(Uri url) async {
+    try {
+      return await _oauthBrowser.authenticate(
+        url: url,
+        callbackScheme: OAuthMobileConfig.scheme,
+      );
+    } on OAuthBrowserCancelled {
+      throw const OAuthLoginException(OAuthLoginFailureReason.cancelled);
+    } on OAuthBrowserUnavailable {
+      throw const OAuthLoginException(
+        OAuthLoginFailureReason.browserUnavailable,
+      );
+    }
+  }
 
-    // Parse response giống như login thường
-    return LoginResponse.fromJson(data as Map<String, dynamic>);
+  // redirect_uri phải trùng đúng URI đã gửi lúc bắt đầu (backend so khớp chính xác)
+  Future<LoginResponse> _exchangeOAuthCode({
+    required String code,
+    required String verifier,
+  }) async {
+    try {
+      final response = await _api.exchangeOAuthCode({
+        'code': code,
+        'code_verifier': verifier,
+        'redirect_uri': OAuthMobileConfig.redirectUri,
+      });
+      return await _handleLoginResponse(response.data, source: 'OAuth');
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final body = e.response?.data;
+      final errCode = body is Map ? body['code'] : null;
+      if (status == 400 && errCode == 'ERR_OAUTH_INVALID_GRANT') {
+        throw const OAuthLoginException(OAuthLoginFailureReason.invalidGrant);
+      }
+      if (status == 401 && errCode == 'ACCOUNT_LOCKED') {
+        throw const OAuthLoginException(OAuthLoginFailureReason.accountLocked);
+      }
+      if (status == 429) {
+        throw const OAuthLoginException(OAuthLoginFailureReason.rateLimited);
+      }
+      rethrow;
+    }
   }
 
   @override
