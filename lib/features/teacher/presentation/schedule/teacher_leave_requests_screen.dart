@@ -3,26 +3,91 @@ import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_leave_request_form_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_leave_review_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_ui.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 
 /// Đơn xin nghỉ của giáo viên — GET /me/leave-requests; chỉ xem + huỷ đơn chờ.
+/// Người duyệt được (GET /leave-requests có đơn) thấy thêm tab "Cần duyệt".
 class TeacherLeaveRequestsScreen extends StatefulWidget {
-  const TeacherLeaveRequestsScreen({super.key, TeacherApi? api}) : _api = api;
+  const TeacherLeaveRequestsScreen({
+    super.key,
+    TeacherApi? api,
+    this.openReview = false,
+    this.currentUserId,
+  }) : _api = api;
   final TeacherApi? _api;
+
+  /// Mở thẳng tab "Cần duyệt" khi tab này hiện.
+  final bool openReview;
+
+  /// Id người dùng hiện tại cho màn duyệt; null → đọc từ AuthStorage.
+  final Future<String> Function()? currentUserId;
   @override
   State<TeacherLeaveRequestsScreen> createState() =>
       _TeacherLeaveRequestsScreenState();
 }
 
-class _TeacherLeaveRequestsScreenState
-    extends State<TeacherLeaveRequestsScreen> {
+class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
+    with SingleTickerProviderStateMixin {
   late final TeacherApi _api = widget._api ?? TeacherApi();
   int _revision = 0;
   String? _status;
   bool _busy = false;
+
+  // Tab 0 "Cần duyệt", tab 1 "Của tôi"; null = ẩn tab (403/lỗi/không có đơn)
+  List<TeacherLeaveRequest>? _review;
+  late final TabController _tabs = TabController(
+    length: 2,
+    vsync: this,
+    initialIndex: widget.openReview ? 0 : 1,
+  )..addListener(_onTab);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReview();
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _onTab() {
+    if (!_tabs.indexIsChanging && mounted) setState(() {});
+  }
+
+  Future<void> _loadReview() async {
+    try {
+      final rows = await teacherLeaveReviewRequests(_api);
+      if (!mounted) return;
+      // Đã hiện thì giữ tab dù danh sách rỗng sau khi duyệt hết
+      setState(() => _review = rows.isEmpty && _review == null ? null : rows);
+    } catch (_) {
+      // 403 (không phải người duyệt) hay lỗi khác: không chặn tab "Của tôi"
+    }
+  }
+
+  Future<void> _reload() async {
+    setState(() => _revision++);
+    await _loadReview();
+  }
+
+  Future<void> _openReview(TeacherLeaveRequest r) async {
+    final changed = await teacherPush<bool>(
+      context,
+      TeacherLeaveReviewDetailScreen(
+        api: _api,
+        request: r,
+        currentUserId: widget.currentUserId,
+      ),
+    );
+    if (changed == true && mounted) await _loadReview();
+  }
 
   Future<void> _create() async {
     final sent = await teacherPush<Object?>(
@@ -80,9 +145,28 @@ class _TeacherLeaveRequestsScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final review = _review;
+    final showReview = review != null && _tabs.index == 0;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherLeaveTitle),
+        bottom: review == null
+            ? null
+            : TabBar(
+                controller: _tabs,
+                tabs: [
+                  Tab(
+                    key: const Key('teacher_leave_tab_review'),
+                    text: l10n.teacherLeaveTabReview(
+                      review.where((r) => r.pending).length,
+                    ),
+                  ),
+                  Tab(
+                    key: const Key('teacher_leave_tab_mine'),
+                    text: l10n.teacherLeaveTabMine,
+                  ),
+                ],
+              ),
         actions: [
           IconButton(
             key: const Key('teacher_leave_new'),
@@ -92,58 +176,65 @@ class _TeacherLeaveRequestsScreenState
           ),
         ],
       ),
-      body: TeacherAsyncView<List<TeacherLeaveRequest>>(
-        refreshToken: _revision,
-        loading: const TeacherListPlaceholder(),
-        load: () => teacherLeaveRequests(_api),
-        builder: (context, rows) {
-          if (rows.isEmpty) {
-            return _Empty(onCreate: _create);
-          }
-          // Chỉ hiện chip của trạng thái đang có
-          final statuses = [
-            for (final s in const [
-              'pending',
-              'approved',
-              'rejected',
-              'cancelled',
-            ])
-              if (s == 'pending' || rows.any((r) => r.status == s)) s,
-          ];
-          final visible = rows
-              .where((r) => _status == null || r.status == _status)
-              .toList();
-          return RefreshIndicator(
-            onRefresh: () async => setState(() => _revision++),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                TeacherFilterChips(
-                  labels: [
-                    l10n.teacherLeaveAll,
-                    for (final s in statuses) _statusOf(l10n, s).$1,
-                  ],
-                  selected: _status == null
-                      ? 0
-                      : statuses.indexOf(_status!) + 1,
-                  onSelected: (i) =>
-                      setState(() => _status = i == 0 ? null : statuses[i - 1]),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
+      body: showReview
+          ? TeacherLeaveReviewList(
+              items: review,
+              onOpen: _openReview,
+              onRefresh: _loadReview,
+            )
+          : TeacherAsyncView<List<TeacherLeaveRequest>>(
+              refreshToken: _revision,
+              loading: const TeacherListPlaceholder(),
+              load: () => teacherLeaveRequests(_api),
+              builder: (context, rows) {
+                if (rows.isEmpty) {
+                  return _Empty(onCreate: _create);
+                }
+                // Chỉ hiện chip của trạng thái đang có
+                final statuses = [
+                  for (final s in const [
+                    'pending',
+                    'approved',
+                    'rejected',
+                    'cancelled',
+                  ])
+                    if (s == 'pending' || rows.any((r) => r.status == s)) s,
+                ];
+                final visible = rows
+                    .where((r) => _status == null || r.status == _status)
+                    .toList();
+                return RefreshIndicator(
+                  onRefresh: _reload,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      TeacherFilterChips(
+                        labels: [
+                          l10n.teacherLeaveAll,
+                          for (final s in statuses) _statusOf(l10n, s).$1,
+                        ],
+                        selected: _status == null
+                            ? 0
+                            : statuses.indexOf(_status!) + 1,
+                        onSelected: (i) => setState(
+                          () => _status = i == 0 ? null : statuses[i - 1],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        child: Column(
+                          children: teacherDivided(context, [
+                            for (final r in visible) _row(context, l10n, r),
+                          ]),
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Column(
-                    children: teacherDivided(context, [
-                      for (final r in visible) _row(context, l10n, r),
-                    ]),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 

@@ -29834,48 +29834,6 @@ abstract class AppLocalizations {
   /// **'{count} stuck grading'**
   String teacherTodoSumStuck(int count);
 
-  /// teacherTodoErrReminderCooldown
-  ///
-  /// In en, this message translates to:
-  /// **'Students were reminded recently. You can remind them again after 24 hours.'**
-  String get teacherTodoErrReminderCooldown;
-
-  /// teacherTodoErrNothingToRemind
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone has submitted; nobody to remind.'**
-  String get teacherTodoErrNothingToRemind;
-
-  /// teacherTodoErrExtensionNotPending
-  ///
-  /// In en, this message translates to:
-  /// **'This extension request was already handled.'**
-  String get teacherTodoErrExtensionNotPending;
-
-  /// teacherTodoErrExtensionUntil
-  ///
-  /// In en, this message translates to:
-  /// **'The new deadline must be in the future and after the current deadline.'**
-  String get teacherTodoErrExtensionUntil;
-
-  /// teacherTodoErrExtensionTooLong
-  ///
-  /// In en, this message translates to:
-  /// **'Extensions can be at most 30 days after the deadline.'**
-  String get teacherTodoErrExtensionTooLong;
-
-  /// teacherTodoErrNotAutoJudged
-  ///
-  /// In en, this message translates to:
-  /// **'Only test-graded coding assignments can be regraded.'**
-  String get teacherTodoErrNotAutoJudged;
-
-  /// teacherTodoErrNotPublished
-  ///
-  /// In en, this message translates to:
-  /// **'This assignment is not published yet.'**
-  String get teacherTodoErrNotPublished;
-
   /// parentLinkDobLabel
   ///
   /// In en, this message translates to:
@@ -30199,6 +30157,1474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Streak freezes apply to your coin-reward streak (currently {count} days), not to the learning streak above.'**
   String studentLearningStreakFreezeScope(int count);
+
+  /// teacherLeaveTabReview
+  ///
+  /// In en, this message translates to:
+  /// **'To review ({count})'**
+  String teacherLeaveTabReview(int count);
+
+  /// teacherLeaveTabMine
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get teacherLeaveTabMine;
+
+  /// teacherLeaveReviewEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No requests to review'**
+  String get teacherLeaveReviewEmpty;
+
+  /// teacherLeaveReviewUnknownTeacher
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get teacherLeaveReviewUnknownTeacher;
+
+  /// teacherLeaveReviewSubstituteShort
+  ///
+  /// In en, this message translates to:
+  /// **'substitute: {name}'**
+  String teacherLeaveReviewSubstituteShort(String name);
+
+  /// teacherLeaveReviewYou
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get teacherLeaveReviewYou;
+
+  /// teacherLeaveReviewNoSubstitute
+  ///
+  /// In en, this message translates to:
+  /// **'No substitute'**
+  String get teacherLeaveReviewNoSubstitute;
+
+  /// teacherLeaveReviewProposedSub
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested by the requester'**
+  String get teacherLeaveReviewProposedSub;
+
+  /// teacherLeaveReviewProposed
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested substitute'**
+  String get teacherLeaveReviewProposed;
+
+  /// teacherLeaveReviewSubstituteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute'**
+  String get teacherLeaveReviewSubstituteTitle;
+
+  /// teacherLeaveReviewSentAt
+  ///
+  /// In en, this message translates to:
+  /// **'Sent at'**
+  String get teacherLeaveReviewSentAt;
+
+  /// teacherLeaveReviewApprove
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get teacherLeaveReviewApprove;
+
+  /// teacherLeaveReviewApproveTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this leave request?'**
+  String get teacherLeaveReviewApproveTitle;
+
+  /// teacherLeaveReviewApproveWith
+  ///
+  /// In en, this message translates to:
+  /// **'Substitute: {name}'**
+  String teacherLeaveReviewApproveWith(String name);
+
+  /// teacherLeaveReviewApproveWithout
+  ///
+  /// In en, this message translates to:
+  /// **'No substitute; the session stays with the class\'s other teachers.'**
+  String get teacherLeaveReviewApproveWithout;
+
+  /// teacherLeaveReviewNoteOptional
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get teacherLeaveReviewNoteOptional;
+
+  /// teacherLeaveReviewApproved
+  ///
+  /// In en, this message translates to:
+  /// **'Request approved'**
+  String get teacherLeaveReviewApproved;
+
+  /// teacherLeaveReviewReject
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get teacherLeaveReviewReject;
+
+  /// teacherLeaveReviewRejectTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Reject request'**
+  String get teacherLeaveReviewRejectTitle;
+
+  /// teacherLeaveReviewRejectSub
+  ///
+  /// In en, this message translates to:
+  /// **'The teacher will see this note'**
+  String get teacherLeaveReviewRejectSub;
+
+  /// teacherLeaveReviewRejectNote
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get teacherLeaveReviewRejectNote;
+
+  /// teacherLeaveReviewRejectNoteRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason for rejecting'**
+  String get teacherLeaveReviewRejectNoteRequired;
+
+  /// teacherLeaveReviewRejected
+  ///
+  /// In en, this message translates to:
+  /// **'Request rejected'**
+  String get teacherLeaveReviewRejected;
+
+  /// teacherLeaveReviewNoteTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewer note'**
+  String get teacherLeaveReviewNoteTitle;
+
+  /// teacherLeaveReviewSelf
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t review your own leave request.'**
+  String get teacherLeaveReviewSelf;
+
+  /// teacherLeaveReviewErrForbidden
+  ///
+  /// In en, this message translates to:
+  /// **'Only the class owner, primary teacher or organization admin can review this request.'**
+  String get teacherLeaveReviewErrForbidden;
+
+  /// teacherLeaveReviewErrNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'Leave request not found.'**
+  String get teacherLeaveReviewErrNotFound;
+
+  /// teacherLeaveReviewErrNotPending
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already handled or withdrawn. Refresh to see its status.'**
+  String get teacherLeaveReviewErrNotPending;
+
+  /// teacherLeaveReviewErrClassArchived
+  ///
+  /// In en, this message translates to:
+  /// **'The class is archived, so the request can\'t be approved. You can still reject it.'**
+  String get teacherLeaveReviewErrClassArchived;
+
+  /// teacherLeaveReviewErrSessionCancelled
+  ///
+  /// In en, this message translates to:
+  /// **'The session was cancelled, so the request can\'t be approved. Reject it instead.'**
+  String get teacherLeaveReviewErrSessionCancelled;
+
+  /// teacherLeaveReviewErrSessionEnded
+  ///
+  /// In en, this message translates to:
+  /// **'The session has ended, so the request can\'t be approved. Reject it instead.'**
+  String get teacherLeaveReviewErrSessionEnded;
+
+  /// teacherLeaveReviewErrHasSubstitute
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else is already substituting this session. Change the session\'s substitute first.'**
+  String get teacherLeaveReviewErrHasSubstitute;
+
+  /// teacherLeaveReviewErrSubstituteBusy
+  ///
+  /// In en, this message translates to:
+  /// **'The substitute has another session at this time. Choose someone else.'**
+  String get teacherLeaveReviewErrSubstituteBusy;
+
+  /// teacherLeaveReviewErrInvalidSubstitute
+  ///
+  /// In en, this message translates to:
+  /// **'The substitute must be another teacher in the class\'s organization.'**
+  String get teacherLeaveReviewErrInvalidSubstitute;
+
+  /// teacherInsightTabAttention
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention ({count})'**
+  String teacherInsightTabAttention(int count);
+
+  /// teacherInsightTabAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get teacherInsightTabAll;
+
+  /// teacherInsightAllClasses
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get teacherInsightAllClasses;
+
+  /// teacherInsightNoAlerts
+  ///
+  /// In en, this message translates to:
+  /// **'No students need attention'**
+  String get teacherInsightNoAlerts;
+
+  /// teacherInsightLevelHigh
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get teacherInsightLevelHigh;
+
+  /// teacherInsightLevelMedium
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get teacherInsightLevelMedium;
+
+  /// teacherInsightLevelNone
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get teacherInsightLevelNone;
+
+  /// teacherInsightGroupHigh
+  ///
+  /// In en, this message translates to:
+  /// **'High level'**
+  String get teacherInsightGroupHigh;
+
+  /// teacherInsightGroupMedium
+  ///
+  /// In en, this message translates to:
+  /// **'Medium level'**
+  String get teacherInsightGroupMedium;
+
+  /// teacherInsightSignalAbsent
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated absences'**
+  String get teacherInsightSignalAbsent;
+
+  /// teacherInsightSignalMissed
+  ///
+  /// In en, this message translates to:
+  /// **'Missed assignments'**
+  String get teacherInsightSignalMissed;
+
+  /// teacherInsightSignalScoreDrop
+  ///
+  /// In en, this message translates to:
+  /// **'Score drop'**
+  String get teacherInsightSignalScoreDrop;
+
+  /// teacherInsightSignalInactive
+  ///
+  /// In en, this message translates to:
+  /// **'Not studying'**
+  String get teacherInsightSignalInactive;
+
+  /// teacherInsightSignalAi
+  ///
+  /// In en, this message translates to:
+  /// **'AI: needs attention'**
+  String get teacherInsightSignalAi;
+
+  /// teacherInsightSignalNoParent
+  ///
+  /// In en, this message translates to:
+  /// **'No parent linked'**
+  String get teacherInsightSignalNoParent;
+
+  /// teacherInsightRowMetrics
+  ///
+  /// In en, this message translates to:
+  /// **'attendance {attendance} · submitted {submission} · avg {score}'**
+  String teacherInsightRowMetrics(
+    String attendance,
+    String submission,
+    String score,
+  );
+
+  /// teacherInsightAttendance
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get teacherInsightAttendance;
+
+  /// teacherInsightSubmission
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get teacherInsightSubmission;
+
+  /// teacherInsightAvgScore
+  ///
+  /// In en, this message translates to:
+  /// **'Avg score'**
+  String get teacherInsightAvgScore;
+
+  /// teacherInsightStreak
+  ///
+  /// In en, this message translates to:
+  /// **'Day streak'**
+  String get teacherInsightStreak;
+
+  /// teacherInsightTabAlerts
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get teacherInsightTabAlerts;
+
+  /// teacherInsightTabAssignments
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  String get teacherInsightTabAssignments;
+
+  /// teacherInsightTabAttendance
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get teacherInsightTabAttendance;
+
+  /// teacherInsightTabGrades
+  ///
+  /// In en, this message translates to:
+  /// **'Grades'**
+  String get teacherInsightTabGrades;
+
+  /// teacherInsightTabAi
+  ///
+  /// In en, this message translates to:
+  /// **'AI evaluations'**
+  String get teacherInsightTabAi;
+
+  /// teacherInsightJoined
+  ///
+  /// In en, this message translates to:
+  /// **'joined {date}'**
+  String teacherInsightJoined(String date);
+
+  /// teacherInsightLastActive
+  ///
+  /// In en, this message translates to:
+  /// **'last studied {date}'**
+  String teacherInsightLastActive(String date);
+
+  /// teacherInsightHasParent
+  ///
+  /// In en, this message translates to:
+  /// **'parent linked'**
+  String get teacherInsightHasParent;
+
+  /// teacherInsightNoParent
+  ///
+  /// In en, this message translates to:
+  /// **'no parent linked'**
+  String get teacherInsightNoParent;
+
+  /// teacherInsightDismiss
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get teacherInsightDismiss;
+
+  /// teacherInsightDismissed
+  ///
+  /// In en, this message translates to:
+  /// **'Alert dismissed'**
+  String get teacherInsightDismissed;
+
+  /// teacherInsightAlertClosed
+  ///
+  /// In en, this message translates to:
+  /// **'This alert is already closed.'**
+  String get teacherInsightAlertClosed;
+
+  /// teacherInsightNoOpenAlerts
+  ///
+  /// In en, this message translates to:
+  /// **'No open alerts'**
+  String get teacherInsightNoOpenAlerts;
+
+  /// teacherInsightEmptyTab
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get teacherInsightEmptyTab;
+
+  /// teacherInsightAsgSubmitted
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get teacherInsightAsgSubmitted;
+
+  /// teacherInsightAsgLate
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get teacherInsightAsgLate;
+
+  /// teacherInsightAsgMissed
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get teacherInsightAsgMissed;
+
+  /// teacherInsightAsgPending
+  ///
+  /// In en, this message translates to:
+  /// **'Not due'**
+  String get teacherInsightAsgPending;
+
+  /// teacherInsightAsgNotRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Not required'**
+  String get teacherInsightAsgNotRequired;
+
+  /// teacherInsightDeadline
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String teacherInsightDeadline(String date);
+
+  /// teacherInsightSession
+  ///
+  /// In en, this message translates to:
+  /// **'Session {number}'**
+  String teacherInsightSession(int number);
+
+  /// teacherInsightNotRecorded
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get teacherInsightNotRecorded;
+
+  /// teacherInsightCancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get teacherInsightCancelled;
+
+  /// teacherInsightFinalAverage
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted average {value}'**
+  String teacherInsightFinalAverage(String value);
+
+  /// teacherInsightBandExcellent
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get teacherInsightBandExcellent;
+
+  /// teacherInsightBandGood
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get teacherInsightBandGood;
+
+  /// teacherInsightBandAverage
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get teacherInsightBandAverage;
+
+  /// teacherInsightBandNeedsAttention
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get teacherInsightBandNeedsAttention;
+
+  /// teacherInsightMessageStudent
+  ///
+  /// In en, this message translates to:
+  /// **'Message student'**
+  String get teacherInsightMessageStudent;
+
+  /// teacherInsightMessageParent
+  ///
+  /// In en, this message translates to:
+  /// **'Message parent'**
+  String get teacherInsightMessageParent;
+
+  /// teacherInsightPickParent
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a parent'**
+  String get teacherInsightPickParent;
+
+  /// teacherThresholdsTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Alert thresholds'**
+  String get teacherThresholdsTitle;
+
+  /// teacherThresholdsMine
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get teacherThresholdsMine;
+
+  /// teacherThresholdsClass
+  ///
+  /// In en, this message translates to:
+  /// **'By class'**
+  String get teacherThresholdsClass;
+
+  /// teacherThresholdsStudent
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get teacherThresholdsStudent;
+
+  /// teacherThresholdAbsent
+  ///
+  /// In en, this message translates to:
+  /// **'Consecutive absences'**
+  String get teacherThresholdAbsent;
+
+  /// teacherThresholdMissed
+  ///
+  /// In en, this message translates to:
+  /// **'Consecutive missed assignments'**
+  String get teacherThresholdMissed;
+
+  /// teacherThresholdScoreDrop
+  ///
+  /// In en, this message translates to:
+  /// **'Score drop'**
+  String get teacherThresholdScoreDrop;
+
+  /// teacherThresholdInactive
+  ///
+  /// In en, this message translates to:
+  /// **'Not studying'**
+  String get teacherThresholdInactive;
+
+  /// teacherThresholdAi
+  ///
+  /// In en, this message translates to:
+  /// **'AI flags needs attention'**
+  String get teacherThresholdAi;
+
+  /// teacherThresholdNoParent
+  ///
+  /// In en, this message translates to:
+  /// **'No parent linked'**
+  String get teacherThresholdNoParent;
+
+  /// teacherThresholdAbsentValue
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} sessions'**
+  String teacherThresholdAbsentValue(int count);
+
+  /// teacherThresholdMissedValue
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} assignments'**
+  String teacherThresholdMissedValue(int count);
+
+  /// teacherThresholdScoreDropValue
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% over the last {window} assignments'**
+  String teacherThresholdScoreDropValue(int percent, int window);
+
+  /// teacherThresholdInactiveValue
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String teacherThresholdInactiveValue(int days);
+
+  /// teacherThresholdAiHint
+  ///
+  /// In en, this message translates to:
+  /// **'Based on session evaluations'**
+  String get teacherThresholdAiHint;
+
+  /// teacherThresholdNoParentHint
+  ///
+  /// In en, this message translates to:
+  /// **'Remind to link a parent'**
+  String get teacherThresholdNoParentHint;
+
+  /// teacherThresholdFieldAbsent
+  ///
+  /// In en, this message translates to:
+  /// **'Consecutive absent sessions'**
+  String get teacherThresholdFieldAbsent;
+
+  /// teacherThresholdFieldMissed
+  ///
+  /// In en, this message translates to:
+  /// **'Consecutive missed assignments'**
+  String get teacherThresholdFieldMissed;
+
+  /// teacherThresholdFieldPercent
+  ///
+  /// In en, this message translates to:
+  /// **'Drop (%)'**
+  String get teacherThresholdFieldPercent;
+
+  /// teacherThresholdFieldWindow
+  ///
+  /// In en, this message translates to:
+  /// **'Recent assignments'**
+  String get teacherThresholdFieldWindow;
+
+  /// teacherThresholdFieldDays
+  ///
+  /// In en, this message translates to:
+  /// **'Days without studying'**
+  String get teacherThresholdFieldDays;
+
+  /// teacherThresholdRange
+  ///
+  /// In en, this message translates to:
+  /// **'From {min} to {max}'**
+  String teacherThresholdRange(int min, int max);
+
+  /// teacherThresholdInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'Value must be between {min} and {max}.'**
+  String teacherThresholdInvalid(int min, int max);
+
+  /// teacherThresholdOwnClass
+  ///
+  /// In en, this message translates to:
+  /// **'this class only'**
+  String get teacherThresholdOwnClass;
+
+  /// teacherThresholdOwnStudent
+  ///
+  /// In en, this message translates to:
+  /// **'this student only'**
+  String get teacherThresholdOwnStudent;
+
+  /// teacherThresholdInherited
+  ///
+  /// In en, this message translates to:
+  /// **'inherited'**
+  String get teacherThresholdInherited;
+
+  /// teacherThresholdHintTeacher
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to every class you teach, except classes with their own settings.'**
+  String get teacherThresholdHintTeacher;
+
+  /// teacherThresholdHintClass
+  ///
+  /// In en, this message translates to:
+  /// **'Items without a class setting follow your defaults. \"Reset to default\" removes this class\'s settings.'**
+  String get teacherThresholdHintClass;
+
+  /// teacherThresholdHintStudent
+  ///
+  /// In en, this message translates to:
+  /// **'Items without a student setting follow the class. \"Reset to default\" removes this student\'s settings.'**
+  String get teacherThresholdHintStudent;
+
+  /// teacherThresholdReset
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get teacherThresholdReset;
+
+  /// teacherThresholdPickStudent
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a student'**
+  String get teacherThresholdPickStudent;
+
+  /// teacherThresholdNoClasses
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t manage any class yet'**
+  String get teacherThresholdNoClasses;
+
+  /// teacherThresholdSave
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get teacherThresholdSave;
+
+  /// teacherManageTabStudents
+  ///
+  /// In en, this message translates to:
+  /// **'Students'**
+  String get teacherManageTabStudents;
+
+  /// teacherManageTabStats
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get teacherManageTabStats;
+
+  /// teacherManageTabExtensions
+  ///
+  /// In en, this message translates to:
+  /// **'Extensions'**
+  String get teacherManageTabExtensions;
+
+  /// teacherManageAwaiting
+  ///
+  /// In en, this message translates to:
+  /// **'to finalize'**
+  String get teacherManageAwaiting;
+
+  /// teacherManageExtensionCount
+  ///
+  /// In en, this message translates to:
+  /// **'extension requests'**
+  String get teacherManageExtensionCount;
+
+  /// teacherManageKindCode
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get teacherManageKindCode;
+
+  /// teacherManageKindQuiz
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple choice'**
+  String get teacherManageKindQuiz;
+
+  /// teacherManageKindEssay
+  ///
+  /// In en, this message translates to:
+  /// **'Essay'**
+  String get teacherManageKindEssay;
+
+  /// teacherManageStatusScheduled
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get teacherManageStatusScheduled;
+
+  /// teacherManageStatusPastDue
+  ///
+  /// In en, this message translates to:
+  /// **'Past due'**
+  String get teacherManageStatusPastDue;
+
+  /// teacherManageTests
+  ///
+  /// In en, this message translates to:
+  /// **'{passed}/{total} tests'**
+  String teacherManageTests(int passed, int total);
+
+  /// teacherManageSubmittedOn
+  ///
+  /// In en, this message translates to:
+  /// **'submitted {date}'**
+  String teacherManageSubmittedOn(String date);
+
+  /// teacherManageAttempts
+  ///
+  /// In en, this message translates to:
+  /// **'{count} attempts'**
+  String teacherManageAttempts(int count);
+
+  /// teacherManageLate
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get teacherManageLate;
+
+  /// teacherManageStateFinalized
+  ///
+  /// In en, this message translates to:
+  /// **'finalized'**
+  String get teacherManageStateFinalized;
+
+  /// teacherManageStateManual
+  ///
+  /// In en, this message translates to:
+  /// **'Needs manual grading'**
+  String get teacherManageStateManual;
+
+  /// teacherManageStateJudging
+  ///
+  /// In en, this message translates to:
+  /// **'Judging'**
+  String get teacherManageStateJudging;
+
+  /// teacherManageStateStuck
+  ///
+  /// In en, this message translates to:
+  /// **'Stuck in judging'**
+  String get teacherManageStateStuck;
+
+  /// teacherManageStateJudgeError
+  ///
+  /// In en, this message translates to:
+  /// **'Judge error'**
+  String get teacherManageStateJudgeError;
+
+  /// teacherManageRegrading
+  ///
+  /// In en, this message translates to:
+  /// **'Regrading after test cases changed'**
+  String get teacherManageRegrading;
+
+  /// teacherManageRemindedOn
+  ///
+  /// In en, this message translates to:
+  /// **'reminded {date}'**
+  String teacherManageRemindedOn(String date);
+
+  /// teacherManageRemindAgainAt
+  ///
+  /// In en, this message translates to:
+  /// **'Can remind again after {time}'**
+  String teacherManageRemindAgainAt(String time);
+
+  /// teacherManageRemind
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get teacherManageRemind;
+
+  /// teacherManageAutoZero
+  ///
+  /// In en, this message translates to:
+  /// **'Auto zero'**
+  String get teacherManageAutoZero;
+
+  /// teacherManageUndoZero
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get teacherManageUndoZero;
+
+  /// teacherManageExtensionPending
+  ///
+  /// In en, this message translates to:
+  /// **'Extension requested until {date} · pending'**
+  String teacherManageExtensionPending(String date);
+
+  /// teacherManageExtensionActive
+  ///
+  /// In en, this message translates to:
+  /// **'Extended until {date}'**
+  String teacherManageExtensionActive(String date);
+
+  /// teacherManageView
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get teacherManageView;
+
+  /// teacherManageRemindAll
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {count}'**
+  String teacherManageRemindAll(int count);
+
+  /// teacherManageFinalizeCount
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize {count}'**
+  String teacherManageFinalizeCount(int count);
+
+  /// teacherManageRemindedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Reminded {count} students'**
+  String teacherManageRemindedToast(int count);
+
+  /// teacherManageRemindSkipped
+  ///
+  /// In en, this message translates to:
+  /// **'{count} students were just reminded; remind again after {time}'**
+  String teacherManageRemindSkipped(int count, String time);
+
+  /// teacherManageFinalizeTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize {count} grades'**
+  String teacherManageFinalizeTitle(int count);
+
+  /// teacherManageFinalizePreview
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only, nothing has changed yet'**
+  String get teacherManageFinalizePreview;
+
+  /// teacherManageFinalizeCreate
+  ///
+  /// In en, this message translates to:
+  /// **'Finalize with the judge score'**
+  String get teacherManageFinalizeCreate;
+
+  /// teacherManageFinalizeKeep
+  ///
+  /// In en, this message translates to:
+  /// **'Keep manual grades'**
+  String get teacherManageFinalizeKeep;
+
+  /// teacherManageFinalizeReplace
+  ///
+  /// In en, this message translates to:
+  /// **'Replace auto zeros'**
+  String get teacherManageFinalizeReplace;
+
+  /// teacherManageFinalizeSkipped
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get teacherManageFinalizeSkipped;
+
+  /// teacherManageFinalizeNote
+  ///
+  /// In en, this message translates to:
+  /// **'Finalized grades are not regraded when test cases change.'**
+  String get teacherManageFinalizeNote;
+
+  /// teacherManageFinalizeAcceptedOnly
+  ///
+  /// In en, this message translates to:
+  /// **'Only submissions passing every test'**
+  String get teacherManageFinalizeAcceptedOnly;
+
+  /// teacherManageFinalizeNothing
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to finalize.'**
+  String get teacherManageFinalizeNothing;
+
+  /// teacherManageFinalizedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Finalized {count} grades'**
+  String teacherManageFinalizedToast(int count);
+
+  /// teacherManageMenuTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get teacherManageMenuTitle;
+
+  /// teacherManageExtendAll
+  ///
+  /// In en, this message translates to:
+  /// **'Extend deadline'**
+  String get teacherManageExtendAll;
+
+  /// teacherManageExtendAllHint
+  ///
+  /// In en, this message translates to:
+  /// **'Move the deadline for the whole class'**
+  String get teacherManageExtendAllHint;
+
+  /// teacherManageClose
+  ///
+  /// In en, this message translates to:
+  /// **'Close submissions'**
+  String get teacherManageClose;
+
+  /// teacherManageCloseHint
+  ///
+  /// In en, this message translates to:
+  /// **'Stop accepting now; submissions being judged still finish'**
+  String get teacherManageCloseHint;
+
+  /// teacherManageReopen
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen submissions'**
+  String get teacherManageReopen;
+
+  /// teacherManageReopenHint
+  ///
+  /// In en, this message translates to:
+  /// **'Students can submit again until the deadline'**
+  String get teacherManageReopenHint;
+
+  /// teacherManageRegrade
+  ///
+  /// In en, this message translates to:
+  /// **'Regrade'**
+  String get teacherManageRegrade;
+
+  /// teacherManageRegradeHint
+  ///
+  /// In en, this message translates to:
+  /// **'Regrade unfinalized submissions with the current test cases'**
+  String get teacherManageRegradeHint;
+
+  /// teacherManageDuplicate
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate to another class'**
+  String get teacherManageDuplicate;
+
+  /// teacherManageDuplicateHint
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the statement and test cases, not submissions'**
+  String get teacherManageDuplicateHint;
+
+  /// teacherManageZero
+  ///
+  /// In en, this message translates to:
+  /// **'Give zero to missing students'**
+  String get teacherManageZero;
+
+  /// teacherManageZeroHint
+  ///
+  /// In en, this message translates to:
+  /// **'Only after the deadline'**
+  String get teacherManageZeroHint;
+
+  /// teacherManageExtendTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Extend deadline'**
+  String get teacherManageExtendTitle;
+
+  /// teacherManageNewDeadline
+  ///
+  /// In en, this message translates to:
+  /// **'New deadline'**
+  String get teacherManageNewDeadline;
+
+  /// teacherManageNewDeadlineRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a new deadline.'**
+  String get teacherManageNewDeadlineRequired;
+
+  /// teacherManageExtendedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Extended until {date}'**
+  String teacherManageExtendedToast(String date);
+
+  /// teacherManageCloseConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Close submissions?'**
+  String get teacherManageCloseConfirm;
+
+  /// teacherManageCloseMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Students can no longer submit, except those with an active personal extension.'**
+  String get teacherManageCloseMessage;
+
+  /// teacherManageClosedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions closed'**
+  String get teacherManageClosedToast;
+
+  /// teacherManageReopenedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions reopened'**
+  String get teacherManageReopenedToast;
+
+  /// teacherManageRegradeConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Regrade submissions?'**
+  String get teacherManageRegradeConfirm;
+
+  /// teacherManageRegradeToast
+  ///
+  /// In en, this message translates to:
+  /// **'Queued {count} submissions for regrading'**
+  String teacherManageRegradeToast(int count);
+
+  /// teacherManageRegradeFinalized
+  ///
+  /// In en, this message translates to:
+  /// **'{count} finalized grades are not updated automatically; please review them.'**
+  String teacherManageRegradeFinalized(int count);
+
+  /// teacherManageDuplicateTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate assignment'**
+  String get teacherManageDuplicateTitle;
+
+  /// teacherManageTargetClass
+  ///
+  /// In en, this message translates to:
+  /// **'Target class'**
+  String get teacherManageTargetClass;
+
+  /// teacherManageCopyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Copy title'**
+  String get teacherManageCopyTitle;
+
+  /// teacherManageNoTargetClass
+  ///
+  /// In en, this message translates to:
+  /// **'You do not manage any other class.'**
+  String get teacherManageNoTargetClass;
+
+  /// teacherManageDuplicatedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Draft created with {count} test cases'**
+  String teacherManageDuplicatedToast(int count);
+
+  /// teacherManageZeroConfirm
+  ///
+  /// In en, this message translates to:
+  /// **'Give zero to {count} students?'**
+  String teacherManageZeroConfirm(int count);
+
+  /// teacherManageZeroMessage
+  ///
+  /// In en, this message translates to:
+  /// **'Students who did not submit get zero. You can undo each one from the list.'**
+  String get teacherManageZeroMessage;
+
+  /// teacherManageZeroAction
+  ///
+  /// In en, this message translates to:
+  /// **'Give zero'**
+  String get teacherManageZeroAction;
+
+  /// teacherManageZeroToast
+  ///
+  /// In en, this message translates to:
+  /// **'Gave zero to {count} students'**
+  String teacherManageZeroToast(int count);
+
+  /// teacherManageUndoZeroToast
+  ///
+  /// In en, this message translates to:
+  /// **'Zero grade removed'**
+  String get teacherManageUndoZeroToast;
+
+  /// teacherManageScoreDistribution
+  ///
+  /// In en, this message translates to:
+  /// **'Score distribution'**
+  String get teacherManageScoreDistribution;
+
+  /// teacherManageFailedTests
+  ///
+  /// In en, this message translates to:
+  /// **'Most failed tests'**
+  String get teacherManageFailedTests;
+
+  /// teacherManageTestNumber
+  ///
+  /// In en, this message translates to:
+  /// **'Test {number}'**
+  String teacherManageTestNumber(int number);
+
+  /// teacherManageTestHidden
+  ///
+  /// In en, this message translates to:
+  /// **'hidden'**
+  String get teacherManageTestHidden;
+
+  /// teacherManageTestFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed {failed}/{run} runs'**
+  String teacherManageTestFailed(int failed, int run);
+
+  /// teacherManageNotSubmittedSection
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted ({count})'**
+  String teacherManageNotSubmittedSection(int count);
+
+  /// teacherManageAcceptedRate
+  ///
+  /// In en, this message translates to:
+  /// **'all tests passed'**
+  String get teacherManageAcceptedRate;
+
+  /// teacherManageLateCount
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get teacherManageLateCount;
+
+  /// teacherManageNoGraded
+  ///
+  /// In en, this message translates to:
+  /// **'No graded submissions yet.'**
+  String get teacherManageNoGraded;
+
+  /// teacherManageQualityTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Review the assignment'**
+  String get teacherManageQualityTitle;
+
+  /// teacherManageQualityLowAccepted
+  ///
+  /// In en, this message translates to:
+  /// **'Low pass rate ({value}%).'**
+  String teacherManageQualityLowAccepted(String value);
+
+  /// teacherManageQualityHotspot
+  ///
+  /// In en, this message translates to:
+  /// **'Test {number} fails in {value}% of runs.'**
+  String teacherManageQualityHotspot(int number, String value);
+
+  /// teacherManageQualityCompile
+  ///
+  /// In en, this message translates to:
+  /// **'Many compile errors ({value}%).'**
+  String teacherManageQualityCompile(String value);
+
+  /// teacherManageExtPending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending ({count})'**
+  String teacherManageExtPending(int count);
+
+  /// teacherManageExtDone
+  ///
+  /// In en, this message translates to:
+  /// **'Handled'**
+  String get teacherManageExtDone;
+
+  /// teacherManageExtRow
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · until {date}'**
+  String teacherManageExtRow(String name, String date);
+
+  /// teacherManageExtSent
+  ///
+  /// In en, this message translates to:
+  /// **'sent {date}'**
+  String teacherManageExtSent(String date);
+
+  /// teacherManageExtHandle
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get teacherManageExtHandle;
+
+  /// teacherManageExtApproved
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get teacherManageExtApproved;
+
+  /// teacherManageExtRejected
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get teacherManageExtRejected;
+
+  /// teacherManageExtEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'No extension requests yet.'**
+  String get teacherManageExtEmpty;
+
+  /// teacherManageExtSheetTitle
+  ///
+  /// In en, this message translates to:
+  /// **'{name} requests an extension'**
+  String teacherManageExtSheetTitle(String name);
+
+  /// teacherManageExtUntil
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get teacherManageExtUntil;
+
+  /// teacherManageExtUntilHint
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it, up to 30 days after the deadline'**
+  String get teacherManageExtUntilHint;
+
+  /// teacherManageExtNote
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get teacherManageExtNote;
+
+  /// teacherManageExtApprove
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get teacherManageExtApprove;
+
+  /// teacherManageExtReject
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get teacherManageExtReject;
+
+  /// teacherManageExtApprovedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Extension approved'**
+  String get teacherManageExtApprovedToast;
+
+  /// teacherManageExtRejectedToast
+  ///
+  /// In en, this message translates to:
+  /// **'Extension rejected'**
+  String get teacherManageExtRejectedToast;
+
+  /// teacherManageRosterEmpty
+  ///
+  /// In en, this message translates to:
+  /// **'The class has no students yet.'**
+  String get teacherManageRosterEmpty;
+
+  /// teacherManageReadOnly
+  ///
+  /// In en, this message translates to:
+  /// **'You can only view this assignment.'**
+  String get teacherManageReadOnly;
+
+  /// teacherManageErrNotPublished
+  ///
+  /// In en, this message translates to:
+  /// **'The assignment is not published.'**
+  String get teacherManageErrNotPublished;
+
+  /// teacherManageErrNoClass
+  ///
+  /// In en, this message translates to:
+  /// **'This assignment is not linked to a class, so it has no student list.'**
+  String get teacherManageErrNoClass;
+
+  /// teacherManageErrAlreadyClosed
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions are already closed.'**
+  String get teacherManageErrAlreadyClosed;
+
+  /// teacherManageErrNotClosed
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions are already open.'**
+  String get teacherManageErrNotClosed;
+
+  /// teacherManageErrNotOverdue
+  ///
+  /// In en, this message translates to:
+  /// **'Zero grades are only allowed after the submission window (including grace and late days) ends or the assignment is closed.'**
+  String get teacherManageErrNotOverdue;
+
+  /// teacherManageErrNoDeadline
+  ///
+  /// In en, this message translates to:
+  /// **'The assignment has no deadline, so no extension is needed.'**
+  String get teacherManageErrNoDeadline;
+
+  /// teacherManageErrNotAutoJudged
+  ///
+  /// In en, this message translates to:
+  /// **'Only test-judged coding assignments can be regraded.'**
+  String get teacherManageErrNotAutoJudged;
+
+  /// teacherManageErrNoTestCases
+  ///
+  /// In en, this message translates to:
+  /// **'A coding assignment needs at least one test case.'**
+  String get teacherManageErrNoTestCases;
+
+  /// teacherManageErrClosed
+  ///
+  /// In en, this message translates to:
+  /// **'The assignment is closed to new submissions.'**
+  String get teacherManageErrClosed;
+
+  /// teacherManageErrDeadlinePassed
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline has passed.'**
+  String get teacherManageErrDeadlinePassed;
+
+  /// teacherManageErrReminderCooldown
+  ///
+  /// In en, this message translates to:
+  /// **'The student was just reminded; you can remind again after 24 hours.'**
+  String get teacherManageErrReminderCooldown;
+
+  /// teacherManageErrNothingToRemind
+  ///
+  /// In en, this message translates to:
+  /// **'No students left to remind.'**
+  String get teacherManageErrNothingToRemind;
+
+  /// teacherManageErrStudentNotInClass
+  ///
+  /// In en, this message translates to:
+  /// **'The student is not in this assignment\'s class.'**
+  String get teacherManageErrStudentNotInClass;
+
+  /// teacherManageErrExtendNotLater
+  ///
+  /// In en, this message translates to:
+  /// **'The new deadline must be after the current one.'**
+  String get teacherManageErrExtendNotLater;
+
+  /// teacherManageErrExtensionExists
+  ///
+  /// In en, this message translates to:
+  /// **'An extension request is already pending.'**
+  String get teacherManageErrExtensionExists;
+
+  /// teacherManageErrExtensionNotPending
+  ///
+  /// In en, this message translates to:
+  /// **'The extension request was already handled.'**
+  String get teacherManageErrExtensionNotPending;
+
+  /// teacherManageErrExtensionUntil
+  ///
+  /// In en, this message translates to:
+  /// **'The new date must be after the current deadline and in the future.'**
+  String get teacherManageErrExtensionUntil;
+
+  /// teacherManageErrExtensionTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Extensions are limited to 30 days after the deadline.'**
+  String get teacherManageErrExtensionTooLong;
+
+  /// teacherManageErrDueInPast
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline must be in the future.'**
+  String get teacherManageErrDueInPast;
 }
 
 class _AppLocalizationsDelegate

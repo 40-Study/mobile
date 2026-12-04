@@ -14,6 +14,7 @@ import 'package:study/features/teacher/presentation/advanced/teacher_live_sessio
 import 'package:study/features/teacher/presentation/advanced/teacher_messages_screen.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 
+import 'teacher_insight_fixtures.dart';
 import 'teacher_phase_a_fixtures.dart';
 import 'teacher_phase_account_fixtures.dart';
 import 'teacher_phase_b2_fixtures.dart';
@@ -76,6 +77,8 @@ class TeacherFixtureApi extends TeacherApi {
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     final courseData = teacherPhaseB2Data(path);
     if (courseData != null) return {'data': courseData};
+    final insight = teacherInsightFixtureData(path);
+    if (insight != null) return {'data': insight};
     dynamic data;
     if (path == '/classes/me' || path == '/classes') {
       data = {
@@ -288,6 +291,7 @@ List<Widget> createTeacherScreenFixtures() {
   final api = TeacherFixtureApi();
   return [
     ...createTeacherPhaseAFixtures(api),
+    ...createTeacherInsightFixtures(api),
     ...createTeacherPhaseAccountFixtures(api),
     ...createTeacherPhaseB2Fixtures(api),
     ...createTeacherPhaseBFixtures(api, TeacherFixtureWorkplace(api)),

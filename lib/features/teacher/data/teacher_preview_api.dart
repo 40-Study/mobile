@@ -218,6 +218,114 @@ class TeacherPreviewApi extends TeacherApi {
     });
   }
 
+  /// Dữ liệu mẫu cho màn theo dõi học viên (chỉ đọc).
+  Map<String, dynamic> _insightData(String route, List<String> parts) {
+    final klass = {'id': 'python', 'name': _classes.first['name']};
+    Map<String, dynamic> student(int i) => {
+      'id': _students[i]['id'],
+      'name': _students[i]['full_name'],
+      'user_name': _students[i]['id'],
+    };
+    Map<String, dynamic> alert(int i, String signal, String reason) => {
+      'id': 'alert-$i-$signal',
+      'signal': signal,
+      'student_alert_level': i == 0 ? 'high' : 'medium',
+      'student_open_alerts': i == 0 ? 2 : 1,
+      'status': 'open',
+      'reason': reason,
+      'detected_at': _timestamp,
+      'student': student(i),
+      'class': klass,
+      'parents': <dynamic>[],
+    };
+    final alerts = [
+      alert(0, 'absent_streak', 'Vắng 3 buổi liên tiếp.'),
+      alert(0, 'missed_assignments', 'Không nộp 2 bài tập liên tiếp.'),
+      alert(1, 'no_parent', 'Chưa liên kết tài khoản phụ huynh.'),
+    ];
+    Map<String, dynamic> metrics(double a, double s, double avg) => {
+      'attendance_rate': a,
+      'submission_rate': s,
+      'avg_score': avg,
+    };
+    final rows = [
+      for (final (i, level, m) in [
+        (0, 'high', metrics(62, 40, 51)),
+        (1, 'medium', metrics(90, 85, 68)),
+        (2, 'none', metrics(100, 100, 92)),
+      ])
+        {
+          'student': student(i),
+          'class': klass,
+          'metrics': m,
+          'alert_level': level,
+          'open_alerts': i == 0 ? 2 : (i == 1 ? 1 : 0),
+          'current_streak': i * 3,
+          'has_parent': i != 1,
+        },
+    ];
+    const thresholds = {
+      'absent_enabled': true,
+      'absent_consecutive': 2,
+      'missed_enabled': true,
+      'missed_consecutive': 2,
+      'score_drop_enabled': true,
+      'score_drop_percent': 20,
+      'score_window': 3,
+      'inactive_enabled': true,
+      'inactive_days': 7,
+      'ai_needs_attention_enabled': true,
+      'no_parent_enabled': true,
+    };
+    if (route.startsWith('/teachers/me/alert-thresholds')) {
+      return {
+        'scope': parts.length > 5
+            ? 'student'
+            : (parts.length > 3 ? 'class' : 'teacher'),
+        'values': <String, dynamic>{},
+        'inherited': thresholds,
+        'effective': thresholds,
+        'defaults': thresholds,
+        'sources': {for (final k in thresholds.keys) k: 'default'},
+      };
+    }
+    if (route == '/teachers/me/student-alerts') {
+      return {
+        'items': alerts,
+        'total': alerts.length,
+        'by_signal': <String, dynamic>{},
+        'by_level': <String, dynamic>{},
+      };
+    }
+    if (route == '/teachers/me/student-insights') {
+      return {'items': rows, 'total': rows.length};
+    }
+    final index = _students.indexWhere((s) => s['id'] == parts[3]);
+    final i = index < 0 ? 0 : index;
+    if (parts.length == 4) {
+      return {
+        'student': student(i),
+        'classes': [
+          {
+            ...rows[i],
+            'class_status': 'active',
+            'enrolled_at': _timestamp,
+            'open_alerts': [
+              for (final a in alerts)
+                if (a['student'] is Map &&
+                    (a['student'] as Map)['id'] == _students[i]['id'])
+                  a,
+            ],
+          },
+        ],
+        'streak': {'current_streak': i * 3, 'last_active_date': _today},
+        'parents': <dynamic>[],
+        'has_parent': i != 1,
+      };
+    }
+    return {'items': <dynamic>[], 'total': 0, 'classes': <dynamic>[]};
+  }
+
   @override
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     final route = path
@@ -515,6 +623,11 @@ class TeacherPreviewApi extends TeacherApi {
       return _data({
         'permissions': ['COURSES_UPDATE_OWN', 'COURSES_CREATE'],
       });
+    // Theo dõi học viên (cảnh báo, chỉ số, hồ sơ, ngưỡng)
+    if (route.startsWith('/teachers/me/student-') ||
+        route.startsWith('/teachers/me/alert-thresholds')) {
+      return _data(_insightData(route, parts));
+    }
     if (route == '/teacher/assignments/todo') return _data(_todo);
     if (route == '/teacher/assignments/todo/count')
       return _data({

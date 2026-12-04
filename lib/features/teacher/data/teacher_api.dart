@@ -126,6 +126,27 @@ String? _knownCodeText(String? code, AppLocalizations t) => switch (code) {
   'ARTICLE_BODY_TOO_LONG' => t.teacherContentArticleMax,
   'ERR_LIVE_NOT_ENDED' => t.teacherEvalNotEnded,
   'RATE_LIMITED' => t.teacherErrorRateLimited,
+  // Quản lý bài tập (assignment_manage_*.go)
+  'ASSIGNMENT_NOT_PUBLISHED' => t.teacherManageErrNotPublished,
+  'ASSIGNMENT_NO_CLASS' => t.teacherManageErrNoClass,
+  'ASSIGNMENT_ALREADY_CLOSED' => t.teacherManageErrAlreadyClosed,
+  'ASSIGNMENT_NOT_CLOSED' => t.teacherManageErrNotClosed,
+  'ASSIGNMENT_NOT_OVERDUE' => t.teacherManageErrNotOverdue,
+  'ASSIGNMENT_NO_DEADLINE' => t.teacherManageErrNoDeadline,
+  'ASSIGNMENT_NOT_AUTO_JUDGED' => t.teacherManageErrNotAutoJudged,
+  'ASSIGNMENT_NO_TEST_CASES' => t.teacherManageErrNoTestCases,
+  'ASSIGNMENT_CLOSED' => t.teacherManageErrClosed,
+  'ASSIGNMENT_DEADLINE_PASSED' ||
+  'ASSIGNMENT_LATE_WINDOW_CLOSED' => t.teacherManageErrDeadlinePassed,
+  'REMINDER_COOLDOWN' => t.teacherManageErrReminderCooldown,
+  'NOTHING_TO_REMIND' => t.teacherManageErrNothingToRemind,
+  'STUDENT_NOT_IN_CLASS' => t.teacherManageErrStudentNotInClass,
+  'EXTEND_NOT_LATER' => t.teacherManageErrExtendNotLater,
+  'EXTENSION_REQUEST_EXISTS' => t.teacherManageErrExtensionExists,
+  'EXTENSION_REQUEST_NOT_PENDING' => t.teacherManageErrExtensionNotPending,
+  'EXTENSION_UNTIL_INVALID' => t.teacherManageErrExtensionUntil,
+  'EXTENSION_TOO_LONG' => t.teacherManageErrExtensionTooLong,
+  'ERR_DUE_DATE_IN_PAST' => t.teacherManageErrDueInPast,
   // Bài tập: thời điểm sai RFC3339 / bắt đầu không trước hạn nộp
   'ERR_INVALID_TIME' => t.teacherAssignmentInvalidTimes,
   'ERR_INVALID_TIME_RANGE' => t.teacherAssignmentDeadlineAfterStart,
@@ -134,14 +155,6 @@ String? _knownCodeText(String? code, AppLocalizations t) => switch (code) {
   'ERR_CLASS_NO_TEACHER' => t.teacherStartNowNoTeacher,
   'ERR_START_NOW_TOO_LATE' => t.teacherStartNowTooLate,
   'ERR_ROOM_NOT_OPEN' => t.teacherStartNowRoomNotOpen,
-  // Việc bài tập: nhắc nộp, gia hạn, chấm lại
-  'REMINDER_COOLDOWN' => t.teacherTodoErrReminderCooldown,
-  'NOTHING_TO_REMIND' => t.teacherTodoErrNothingToRemind,
-  'EXTENSION_REQUEST_NOT_PENDING' => t.teacherTodoErrExtensionNotPending,
-  'EXTENSION_UNTIL_INVALID' => t.teacherTodoErrExtensionUntil,
-  'EXTENSION_TOO_LONG' => t.teacherTodoErrExtensionTooLong,
-  'ASSIGNMENT_NOT_AUTO_JUDGED' => t.teacherTodoErrNotAutoJudged,
-  'ASSIGNMENT_NOT_PUBLISHED' => t.teacherTodoErrNotPublished,
   'ERR_VALIDATION' ||
   'VALIDATION_FAILED' ||
   'ERR_INVALID_REQUEST' => t.teacherErrorValidation,
