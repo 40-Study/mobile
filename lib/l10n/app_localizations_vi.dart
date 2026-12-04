@@ -6251,6 +6251,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Buổi này đã được giáo viên cho phép vắng.';
 
   @override
+  String get parentP2ErrorSessionStarted =>
+      'Buổi học đã bắt đầu, chỉ xin phép được trước giờ học.';
+
+  @override
+  String get parentP2ErrorNotRequester =>
+      'Đơn này do con tự gửi nên chỉ con huỷ được, giảng viên lớp sẽ duyệt.';
+
+  @override
+  String get parentP2ErrorConfirmRequired =>
+      'Con đã vắng nhiều buổi, cần xác nhận trước khi gửi đơn. Vui lòng thử lại.';
+
+  @override
+  String get parentAbsenceFiledByChild => 'Con tự gửi';
+
+  @override
   String get parentP2ErrorNotPending => 'Đơn này đã được xử lý, không thể huỷ.';
 
   @override
@@ -13478,6 +13493,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String teacherLeaveReviewNote(String note) {
     return 'Phản hồi: $note';
+  }
+
+  @override
+  String teacherLeaveReviewedAt(String time) {
+    return 'Duyệt lúc $time';
   }
 
   @override

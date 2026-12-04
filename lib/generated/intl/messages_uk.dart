@@ -20,7 +20,7 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'uk';
 
-  static String m29(blockNumber) => "Блок ${blockNumber}";
+  static String m30(blockNumber) => "Блок ${blockNumber}";
 
   static String m0(days) => "Через ${days} днів";
 
@@ -36,11 +36,11 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(mission) => "Місія: ${mission}";
 
-  static String m49(count) => "${count} місій";
+  static String m50(count) => "${count} місій";
 
-  static String m50(query) => "Ядра за запитом \"${query}\" не знайдено";
+  static String m51(query) => "Ядра за запитом \"${query}\" не знайдено";
 
-  static String m166(count) => "${count} повторів";
+  static String m168(count) => "${count} повторів";
 
   static String m7(rocketName, rocketType) =>
       "Ракета: ${rocketName} (${rocketType})";
@@ -90,7 +90,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appearanceTitle": MessageLookupByLibrary.simpleMessage("Зовнішній вигляд"),
     "article": MessageLookupByLibrary.simpleMessage("Стаття"),
-    "blockLabel": m29,
+    "blockLabel": m30,
     "borderRadiusButtonTitle": MessageLookupByLibrary.simpleMessage(
       "Радіус кордону",
     ),
@@ -216,11 +216,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "missionSuccessful": MessageLookupByLibrary.simpleMessage("Місія успішна"),
     "missionTimeline": MessageLookupByLibrary.simpleMessage("Хронологія місії"),
     "missionTitle": m6,
-    "missions": m49,
+    "missions": m50,
     "na": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "nationality": MessageLookupByLibrary.simpleMessage("Національність"),
     "newsScreen": MessageLookupByLibrary.simpleMessage("Новини"),
-    "noCoresFound": m50,
+    "noCoresFound": m51,
     "noDetails": MessageLookupByLibrary.simpleMessage("Деталі відсутні"),
     "notAvailable": MessageLookupByLibrary.simpleMessage("Н/Д"),
     "numberLabel": MessageLookupByLibrary.simpleMessage("Кількість"),
@@ -254,7 +254,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "retry": MessageLookupByLibrary.simpleMessage("Повторити"),
     "reused": MessageLookupByLibrary.simpleMessage("Повторне використання"),
-    "reuses": m166,
+    "reuses": m168,
     "roadsterDescription": MessageLookupByLibrary.simpleMessage(
       "Tesla Roadster Ілона Маска",
     ),

@@ -6496,6 +6496,22 @@
   "@parentP2ErrorAlreadyApproved": {
     "description": "parentP2ErrorAlreadyApproved"
   },
+  "parentP2ErrorSessionStarted": "This session has already started. Requests must be sent before it begins.",
+  "@parentP2ErrorSessionStarted": {
+    "description": "parentP2ErrorSessionStarted"
+  },
+  "parentP2ErrorNotRequester": "Your child sent this request, so only they can cancel it. The class teacher will review it.",
+  "@parentP2ErrorNotRequester": {
+    "description": "parentP2ErrorNotRequester"
+  },
+  "parentP2ErrorConfirmRequired": "Your child has missed several sessions. Please confirm before sending, then try again.",
+  "@parentP2ErrorConfirmRequired": {
+    "description": "parentP2ErrorConfirmRequired"
+  },
+  "parentAbsenceFiledByChild": "Sent by your child",
+  "@parentAbsenceFiledByChild": {
+    "description": "parentAbsenceFiledByChild"
+  },
   "parentP2ErrorNotPending": "This request was already processed and can't be cancelled.",
   "@parentP2ErrorNotPending": {
     "description": "parentP2ErrorNotPending"
@@ -14993,6 +15009,15 @@
     "description": "teacherLeaveReviewNote",
     "placeholders": {
       "note": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherLeaveReviewedAt": "Reviewed at {time}",
+  "@teacherLeaveReviewedAt": {
+    "description": "teacherLeaveReviewedAt",
+    "placeholders": {
+      "time": {
         "type": "String"
       }
     }

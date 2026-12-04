@@ -40,6 +40,8 @@ class TeacherAssignmentDetail extends StatefulWidget {
   });
   final TeacherApi api;
   final String id;
+
+  /// Quyền mặc định (vd. can_manage của lớp) khi BE chưa trả `can_write`.
   final bool canWrite;
   @override
   State<TeacherAssignmentDetail> createState() =>
@@ -50,6 +52,13 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
   int revision = 0;
   bool busy = false;
   _Detail? _data;
+
+  /// GET /assignments/:id trả `can_write` phẳng; vắng field → theo
+  /// `canWrite` truyền vào.
+  bool get _canWrite => switch (_data?.a['can_write']) {
+    final bool value => value,
+    _ => widget.canWrite,
+  };
 
   Future<_Detail> _load() async {
     final a = toolPayload(await widget.api.get('/assignments/${widget.id}'));
@@ -124,7 +133,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
       api: widget.api,
       id: widget.id,
       tests: tests,
-      canWrite: tests && widget.canWrite,
+      canWrite: tests && _canWrite,
       classId: _data?.a['class_id']?.toString(),
       assignmentTitle: '${_data?.a['title'] ?? ''}',
     ),
@@ -158,8 +167,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
     final published = data?.a['is_published'] == true;
     final subs = data?.submissions;
     // Chỉ cho thu hồi khi chưa ai nộp (tránh ẩn bài đã làm)
-    final canUnpublish =
-        widget.canWrite && published && subs != null && subs.isEmpty;
+    final canUnpublish = _canWrite && published && subs != null && subs.isEmpty;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.teacherAssignmentDetailTitle),
@@ -171,7 +179,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
               icon: const Icon(Icons.more_horiz_rounded),
               onSelected: _menu,
               itemBuilder: (context) => [
-                if (widget.canWrite)
+                if (_canWrite)
                   PopupMenuItem(
                     value: 'edit',
                     child: Text(l10n.teacherAssignmentEdit),
@@ -202,7 +210,7 @@ class _TeacherAssignmentDetailState extends State<TeacherAssignmentDetail> {
       bottomNavigationBar: data == null
           ? null
           : !published
-          ? (widget.canWrite
+          ? (_canWrite
                 ? _bottom(
                     FilledButton(
                       onPressed: busy ? null : () => mutate('publish'),

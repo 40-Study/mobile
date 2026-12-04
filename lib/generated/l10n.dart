@@ -17615,6 +17615,46 @@ class S {
     );
   }
 
+  /// `This session has already started. Requests must be sent before it begins.`
+  String get parentP2ErrorSessionStarted {
+    return Intl.message(
+      'This session has already started. Requests must be sent before it begins.',
+      name: 'parentP2ErrorSessionStarted',
+      desc: 'parentP2ErrorSessionStarted',
+      args: [],
+    );
+  }
+
+  /// `Your child sent this request, so only they can cancel it. The class teacher will review it.`
+  String get parentP2ErrorNotRequester {
+    return Intl.message(
+      'Your child sent this request, so only they can cancel it. The class teacher will review it.',
+      name: 'parentP2ErrorNotRequester',
+      desc: 'parentP2ErrorNotRequester',
+      args: [],
+    );
+  }
+
+  /// `Your child has missed several sessions. Please confirm before sending, then try again.`
+  String get parentP2ErrorConfirmRequired {
+    return Intl.message(
+      'Your child has missed several sessions. Please confirm before sending, then try again.',
+      name: 'parentP2ErrorConfirmRequired',
+      desc: 'parentP2ErrorConfirmRequired',
+      args: [],
+    );
+  }
+
+  /// `Sent by your child`
+  String get parentAbsenceFiledByChild {
+    return Intl.message(
+      'Sent by your child',
+      name: 'parentAbsenceFiledByChild',
+      desc: 'parentAbsenceFiledByChild',
+      args: [],
+    );
+  }
+
   /// `This request was already processed and can't be cancelled.`
   String get parentP2ErrorNotPending {
     return Intl.message(
@@ -38718,6 +38758,16 @@ class S {
       name: 'teacherLeaveReviewNote',
       desc: 'teacherLeaveReviewNote',
       args: [note],
+    );
+  }
+
+  /// `Reviewed at {time}`
+  String teacherLeaveReviewedAt(String time) {
+    return Intl.message(
+      'Reviewed at $time',
+      name: 'teacherLeaveReviewedAt',
+      desc: 'teacherLeaveReviewedAt',
+      args: [time],
     );
   }
 

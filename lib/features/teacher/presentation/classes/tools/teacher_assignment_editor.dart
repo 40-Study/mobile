@@ -104,6 +104,13 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
     super.dispose();
   }
 
+  /// Ngôn ngữ tách từ ô nhập (bỏ mục trống).
+  List<String> get _languageList => _languages.text
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+
   void _markDirty() {
     if (!_dirty) setState(() => _dirty = true);
   }
@@ -121,7 +128,7 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
     if (!['easy', 'medium', 'hard'].contains(_difficulty)) {
       return l10n.teacherAssignmentInvalidDifficulty;
     }
-    if (_languages.text.split(',').every((s) => s.trim().isEmpty)) {
+    if (_languageList.isEmpty) {
       return l10n.teacherAssignmentLanguageRequired;
     }
     final start = _start.value, end = _end.value;
@@ -157,11 +164,8 @@ class _TeacherAssignmentEditorState extends State<TeacherAssignmentEditor> {
       'title': _title.text.trim(),
       'description': _content.text.trim(),
       'difficulty': _difficulty,
-      'language': _languages.text
-          .split(',')
-          .map((s) => s.trim())
-          .where((s) => s.isNotEmpty)
-          .toList(),
+      // BE: PUT language min=1, POST bắt buộc → không bao giờ gửi list rỗng
+      if (_languageList.isNotEmpty) 'language': _languageList,
       'starter_code': _code.text,
       // Khi sửa: không gửi lại mốc chưa đổi (tránh làm tròn giây của hạn cũ)
       if (_start.value != null && (!_editing || _start.value != _startInitial))

@@ -17,6 +17,7 @@ import 'package:study/ui/components/components.dart';
 
 /// Phòng live: video GV cố định trên, số liệu chữ, tab Trò chuyện/Bảng trắng,
 /// đáy mic · camera · ghi hình … Kết thúc (qua sheet xác nhận).
+/// Pop `true` khi GV đã kết thúc buổi.
 class TeacherLiveRoomScreen extends StatefulWidget {
   const TeacherLiveRoomScreen({
     super.key,
@@ -225,7 +226,9 @@ class _TeacherLiveRoomScreenState extends State<TeacherLiveRoomScreen> {
     setState(() => ending = true);
     try {
       await api.post('/livestream/${widget.sessionId}/end');
-      if (mounted) Navigator.pop(context);
+      // true = đã kết thúc: BE chuyển buổi học sang completed + cắt end_time,
+      // màn gọi phải tải lại lịch/buổi học
+      if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
         setState(() => ending = false);

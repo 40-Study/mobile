@@ -11127,6 +11127,30 @@ abstract class AppLocalizations {
   /// **'The teacher already approved an absence for this session.'**
   String get parentP2ErrorAlreadyApproved;
 
+  /// parentP2ErrorSessionStarted
+  ///
+  /// In en, this message translates to:
+  /// **'This session has already started. Requests must be sent before it begins.'**
+  String get parentP2ErrorSessionStarted;
+
+  /// parentP2ErrorNotRequester
+  ///
+  /// In en, this message translates to:
+  /// **'Your child sent this request, so only they can cancel it. The class teacher will review it.'**
+  String get parentP2ErrorNotRequester;
+
+  /// parentP2ErrorConfirmRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Your child has missed several sessions. Please confirm before sending, then try again.'**
+  String get parentP2ErrorConfirmRequired;
+
+  /// parentAbsenceFiledByChild
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by your child'**
+  String get parentAbsenceFiledByChild;
+
   /// parentP2ErrorNotPending
   ///
   /// In en, this message translates to:
@@ -23848,6 +23872,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reviewer note: {note}'**
   String teacherLeaveReviewNote(String note);
+
+  /// teacherLeaveReviewedAt
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed at {time}'**
+  String teacherLeaveReviewedAt(String time);
 
   /// teacherReminderPickBefore
   ///

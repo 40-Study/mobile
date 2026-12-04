@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/data/teacher_requests_api.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_leave_request_form_screen.dart';
@@ -99,7 +100,7 @@ class _TeacherLeaveRequestsScreenState
           if (rows.isEmpty) {
             return _Empty(onCreate: _create);
           }
-          // BE chưa có luồng duyệt → chỉ hiện chip của trạng thái đang có
+          // Chỉ hiện chip của trạng thái đang có
           final statuses = [
             for (final s in const [
               'pending',
@@ -155,6 +156,7 @@ class _TeacherLeaveRequestsScreenState
     final cs = Theme.of(context).colorScheme;
     final (label, tone) = _statusOf(l10n, r.status);
     final d = r.sessionDate;
+    final reviewedAt = r.reviewedAt;
     final sub = r.substituteName == null || r.substituteName!.isEmpty
         ? r.reason
         : l10n.teacherLeaveSubstituteSub(r.reason, r.substituteName!);
@@ -206,6 +208,17 @@ class _TeacherLeaveRequestsScreenState
                         sub,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    if (!r.pending && reviewedAt != null)
+                      Text(
+                        l10n.teacherLeaveReviewedAt(
+                          '${teacherShortDay(reviewedAt)} · '
+                          '${DateFormat('HH:mm').format(reviewedAt)}',
+                        ),
+                        key: Key('teacher_leave_reviewed_at_${r.id}'),
                         style: tt.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),

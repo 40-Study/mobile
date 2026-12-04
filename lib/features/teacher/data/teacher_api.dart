@@ -126,6 +126,9 @@ String? _knownCodeText(String? code, AppLocalizations t) => switch (code) {
   'ARTICLE_BODY_TOO_LONG' => t.teacherContentArticleMax,
   'ERR_LIVE_NOT_ENDED' => t.teacherEvalNotEnded,
   'RATE_LIMITED' => t.teacherErrorRateLimited,
+  // Bài tập: thời điểm sai RFC3339 / bắt đầu không trước hạn nộp
+  'ERR_INVALID_TIME' => t.teacherAssignmentInvalidTimes,
+  'ERR_INVALID_TIME_RANGE' => t.teacherAssignmentDeadlineAfterStart,
   'ERR_VALIDATION' ||
   'VALIDATION_FAILED' ||
   'ERR_INVALID_REQUEST' => t.teacherErrorValidation,

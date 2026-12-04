@@ -6529,6 +6529,21 @@ class AppLocalizationsUk extends AppLocalizations {
       'The teacher already approved an absence for this session.';
 
   @override
+  String get parentP2ErrorSessionStarted =>
+      'This session has already started. Requests must be sent before it begins.';
+
+  @override
+  String get parentP2ErrorNotRequester =>
+      'Your child sent this request, so only they can cancel it. The class teacher will review it.';
+
+  @override
+  String get parentP2ErrorConfirmRequired =>
+      'Your child has missed several sessions. Please confirm before sending, then try again.';
+
+  @override
+  String get parentAbsenceFiledByChild => 'Sent by your child';
+
+  @override
   String get parentP2ErrorNotPending =>
       'This request was already processed and can\'t be cancelled.';
 
@@ -13992,6 +14007,11 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String teacherLeaveReviewNote(String note) {
     return 'Reviewer note: $note';
+  }
+
+  @override
+  String teacherLeaveReviewedAt(String time) {
+    return 'Reviewed at $time';
   }
 
   @override
