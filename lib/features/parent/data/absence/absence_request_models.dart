@@ -22,6 +22,18 @@ AbsenceRequestStatus parseAbsenceRequestStatus(Object? raw) => switch (raw) {
   _ => AbsenceRequestStatus.unknown,
 };
 
+/// Người gửi đơn (`requester_role`): phụ huynh hoặc con tự gửi.
+enum AbsenceRequesterRole { parent, student, unknown }
+
+AbsenceRequesterRole parseAbsenceRequesterRole(Object? raw) => switch (raw) {
+  'PARENT' => AbsenceRequesterRole.parent,
+  'STUDENT' => AbsenceRequesterRole.student,
+  _ => AbsenceRequesterRole.unknown,
+};
+
+/// 422 khi xin phép buổi đã tới giờ bắt đầu.
+const String kErrSessionAlreadyStarted = 'ERR_SESSION_ALREADY_STARTED';
+
 /// Lý do tối đa theo backend (`max=1000`).
 const int kAbsenceReasonMaxLength = 1000;
 
@@ -48,6 +60,9 @@ class AbsenceRequest extends Equatable {
     this.reason = '',
     this.reviewNote,
     this.createdAt,
+    this.requesterId,
+    this.requesterRole = AbsenceRequesterRole.unknown,
+    this.requesterName,
   });
 
   final String id;
@@ -64,8 +79,17 @@ class AbsenceRequest extends Equatable {
   final String reason;
   final String? reviewNote;
   final DateTime? createdAt;
+  final String? requesterId;
+  final AbsenceRequesterRole requesterRole;
+  final String? requesterName;
 
   bool get isPending => status == AbsenceRequestStatus.pending;
+
+  /// Đơn con tự gửi: phụ huynh chỉ xem (huỷ → 403 ERR_ABSENCE_NOT_REQUESTER).
+  bool get isFiledByStudent => requesterRole == AbsenceRequesterRole.student;
+
+  /// Phụ huynh huỷ được: đơn còn chờ duyệt và không phải con tự gửi.
+  bool get canParentCancel => isPending && !isFiledByStudent;
 
   /// Đơn còn hiệu lực chặn gửi đơn mới cho cùng buổi.
   bool get isActive =>
@@ -91,6 +115,9 @@ class AbsenceRequest extends Equatable {
       reason: _text(raw['reason']) ?? '',
       reviewNote: _text(raw['review_note']),
       createdAt: DateTime.tryParse('${raw['created_at']}'),
+      requesterId: _text(raw['requester_id']),
+      requesterRole: parseAbsenceRequesterRole(raw['requester_role']),
+      requesterName: _text(raw['requester_name']),
     );
   }
 
@@ -108,6 +135,9 @@ class AbsenceRequest extends Equatable {
     reason,
     reviewNote,
     createdAt,
+    requesterId,
+    requesterRole,
+    requesterName,
   ];
 }
 
@@ -141,7 +171,6 @@ class AbsenceSessionOption extends Equatable {
     this.sessionNumber = 0,
     this.topic,
     this.classId,
-    this.isPast = false,
     this.isCancelled = false,
   });
 
@@ -156,24 +185,8 @@ class AbsenceSessionOption extends Equatable {
   /// Khớp bản ghi điểm danh (class_id + ngày) → buổi.
   final String? classId;
 
-  /// Buổi đã bắt đầu (vẫn cho chọn, gắn nhãn "đã diễn ra" như web).
-  final bool isPast;
-
   /// Buổi bị huỷ: backend trả ERR_SESSION_CANCELLED → khoá chọn.
   final bool isCancelled;
-
-  AbsenceSessionOption copyWith({bool? isPast}) => AbsenceSessionOption(
-    id: id,
-    date: date,
-    startTime: startTime,
-    endTime: endTime,
-    className: className,
-    sessionNumber: sessionNumber,
-    topic: topic,
-    classId: classId,
-    isPast: isPast ?? this.isPast,
-    isCancelled: isCancelled,
-  );
 
   /// Thời điểm bắt đầu (giờ VN, UTC+7) quy về UTC.
   DateTime? get startsAtUtc {
@@ -191,10 +204,14 @@ class AbsenceSessionOption extends Equatable {
     ).subtract(const Duration(hours: 7));
   }
 
-  /// Đã bắt đầu theo giờ VN; thiếu giờ thì không coi là đã qua.
+  /// Đã tới giờ bắt đầu theo giờ VN (backend 422 ERR_SESSION_ALREADY_STARTED).
+  /// Thiếu giờ thì như backend: từ ngày của buổi trở đi coi là đã bắt đầu.
   bool hasStarted(DateTime now) {
     final start = startsAtUtc;
-    return start != null && !start.isAfter(now.toUtc());
+    if (start != null) return !start.isAfter(now.toUtc());
+    final vn = now.toUtc().add(const Duration(hours: 7));
+    final today = DateTime.utc(vn.year, vn.month, vn.day);
+    return !DateTime.utc(date.year, date.month, date.day).isAfter(today);
   }
 
   /// Mục `entries[]` của /timetable; bỏ mục không có buổi cụ thể, giữ buổi huỷ để khoá.
@@ -270,7 +287,6 @@ class AbsenceSessionOption extends Equatable {
     sessionNumber,
     topic,
     classId,
-    isPast,
     isCancelled,
   ];
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
+import 'package:study/features/parent/data/absence/absence_request_models.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
@@ -33,6 +34,9 @@ String childRecordsFailureText(
       'ERR_ABSENCE_ALREADY_APPROVED' => l10n.parentP2ErrorAlreadyApproved,
       'ERR_ABSENCE_REQUEST_NOT_PENDING' => l10n.parentP2ErrorNotPending,
       'ERR_CLASS_ARCHIVED' => l10n.parentP2ErrorClassArchived,
+      kErrSessionAlreadyStarted => l10n.parentP2ErrorSessionStarted,
+      'ERR_ABSENCE_NOT_REQUESTER' => l10n.parentP2ErrorNotRequester,
+      'ERR_ABSENCE_CONFIRM_REQUIRED' => l10n.parentP2ErrorConfirmRequired,
       'ERR_VALIDATION' ||
       'ERR_INVALID_REQUEST' ||
       'ERR_INVALID_ID' => l10n.parentP2ErrorValidation,

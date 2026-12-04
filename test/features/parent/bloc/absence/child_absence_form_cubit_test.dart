@@ -81,24 +81,19 @@ void main() {
     ChildAbsenceFormCubit build() =>
         ChildAbsenceFormCubit(repo, childId: 'c1', clock: () => _now);
 
-    test(
-      'should mark started sessions as past and lock requested ones',
-      () async {
-        final cubit = build();
-        addTearDown(cubit.close);
-        await cubit.loadSessions();
-        expect(cubit.state.status, ChildAbsenceFormStatus.ready);
-        expect(
-          {for (final s in cubit.state.sessions) s.id: s.isPast},
-          {'past': true, 'later': false, 'tomorrow': false},
-        );
-        expect(cubit.state.requestedSessionIds, {'tomorrow'});
-        cubit.selectSession('tomorrow');
-        expect(cubit.state.selectedSessionId, isNull);
-        cubit.selectSession('past');
-        expect(cubit.state.selectedSessionId, 'past');
-      },
-    );
+    test('should hide started sessions and lock requested ones', () async {
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.loadSessions();
+      expect(cubit.state.status, ChildAbsenceFormStatus.ready);
+      // Backend 422 ERR_SESSION_ALREADY_STARTED: buổi 08:00 VN đã bắt đầu
+      expect(cubit.state.sessions.map((s) => s.id), ['later', 'tomorrow']);
+      expect(cubit.state.requestedSessionIds, {'tomorrow'});
+      cubit.selectSession('tomorrow');
+      expect(cubit.state.selectedSessionId, isNull);
+      cubit.selectSession('past');
+      expect(cubit.state.selectedSessionId, isNull);
+    });
 
     test('should preselect initial session unless requested', () async {
       Future<String?> selectedFor(String initial) async {
@@ -114,8 +109,8 @@ void main() {
       }
 
       expect(await selectedFor('later'), 'later');
-      // Backend cho xin phép buổi đã qua
-      expect(await selectedFor('past'), 'past');
+      // Buổi đã bắt đầu không xin phép được
+      expect(await selectedFor('past'), isNull);
       // Buổi đã có đơn, id lạ → không chọn sẵn
       expect(await selectedFor('tomorrow'), isNull);
       expect(await selectedFor('unknown'), isNull);
@@ -156,26 +151,83 @@ void main() {
             classId: 'k1',
           ),
           AbsenceSessionOption(
-            id: 'other',
-            date: DateTime(2026, 11, 27),
+            id: 'next',
+            date: DateTime(2026, 12, 12),
             startTime: '18:00',
             classId: 'k1',
           ),
         ]),
       );
+      Future<ChildAbsenceFormState> load(DateTime day) async {
+        final cubit = ChildAbsenceFormCubit(
+          repo,
+          childId: 'c1',
+          initialClassId: 'k1',
+          initialDate: day,
+          clock: () => _now,
+        );
+        addTearDown(cubit.close);
+        await cubit.loadSessions();
+        return cubit.state;
+      }
+
+      final upcoming = await load(DateTime(2026, 12, 12));
+      expect(upcoming.selectedSessionId, 'next');
+      // Buổi khớp gợi ý được thêm vào cuối danh sách (sắp theo thời gian)
+      expect(upcoming.sessions.last.id, 'next');
+      // Gợi ý buổi đã qua: không chọn, không hiện
+      final past = await load(DateTime(2026, 11, 20));
+      expect(past.selectedSessionId, isNull);
+      expect(past.sessions.map((s) => s.id), isNot(contains('old')));
+    });
+
+    test('should treat session without start time as started from its day', () {
+      final today = AbsenceSessionOption(
+        id: 't',
+        date: DateTime(2026, 12, 5),
+        startTime: '',
+      );
+      final next = AbsenceSessionOption(
+        id: 'n',
+        date: DateTime(2026, 12, 6),
+        startTime: '',
+      );
+      expect(today.hasStarted(_now), isTrue);
+      expect(next.hasStarted(_now), isFalse);
+      // 23:30 UTC ngày 4 = 06:30 VN ngày 5 → buổi 07:00 VN chưa bắt đầu
+      final early = AbsenceSessionOption(
+        id: 'e',
+        date: DateTime(2026, 12, 5),
+        startTime: '07:00',
+      );
+      expect(early.hasStarted(DateTime.utc(2026, 12, 4, 23, 30)), isFalse);
+      expect(early.hasStarted(DateTime.utc(2026, 12, 5, 0)), isTrue);
+    });
+
+    test('should reload sessions after ERR_SESSION_ALREADY_STARTED', () async {
+      var now = _now;
+      when(
+        () => repo.createRequest('c1', sessionId: 'later', reason: 'x'),
+      ).thenAnswer(
+        (_) async => const Result.failure(
+          ServerFailure(code: kErrSessionAlreadyStarted, statusCode: 422),
+        ),
+      );
       final cubit = ChildAbsenceFormCubit(
         repo,
         childId: 'c1',
-        initialClassId: 'k1',
-        initialDate: DateTime(2026, 11, 20),
-        clock: () => _now,
+        clock: () => now,
       );
       addTearDown(cubit.close);
       await cubit.loadSessions();
-      expect(cubit.state.selectedSessionId, 'old');
-      // Buổi cũ được thêm vào đầu danh sách (sắp theo thời gian)
-      expect(cubit.state.sessions.first.id, 'old');
-      expect(cubit.state.sessions.first.isPast, isTrue);
+      cubit.selectSession('later');
+      // Buổi 09:00 VN vừa tới giờ khi đang điền đơn
+      now = DateTime.utc(2026, 12, 5, 2, 5);
+      await cubit.submit('x');
+      await pumpEventQueue();
+      expect(cubit.state.submitFailure?.code, kErrSessionAlreadyStarted);
+      expect(cubit.state.sessions.map((s) => s.id), ['tomorrow']);
+      expect(cubit.state.selectedSessionId, isNull);
     });
 
     test('should leave session empty when hint matches nothing', () async {
@@ -193,7 +245,8 @@ void main() {
       await cubit.loadSessions();
       expect(cubit.state.status, ChildAbsenceFormStatus.ready);
       expect(cubit.state.selectedSessionId, isNull);
-      expect(cubit.state.sessions.length, _sessions.length);
+      // Buổi 08:00 đã bắt đầu bị ẩn
+      expect(cubit.state.sessions.length, _sessions.length - 1);
     });
 
     test('should not reselect initial session after user clears it', () async {

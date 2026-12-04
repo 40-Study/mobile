@@ -22,7 +22,7 @@ class ChildAbsenceFormState extends Equatable {
 
   final ChildAbsenceFormStatus status;
 
-  /// Buổi sắp tới + buổi trong tuần (đã gắn isPast).
+  /// Buổi sắp tới + buổi trong tuần chưa tới giờ bắt đầu.
   final List<AbsenceSessionOption> sessions;
 
   /// Buổi đã có đơn chờ duyệt/đã duyệt → khoá chọn.

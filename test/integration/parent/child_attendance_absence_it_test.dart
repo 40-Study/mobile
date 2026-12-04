@@ -314,7 +314,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('should prefill session when requesting for an absent cell', (
+    testWidgets('should not offer late request for an absent cell', (
       tester,
     ) async {
       backend
@@ -329,25 +329,6 @@ void main() {
           '$_base/absence-requests',
           200,
           ok({'items': <Object>[], 'total': 0, 'page': 1, 'page_size': 50}),
-        )
-        // Điểm danh không có session_id → khớp lớp + ngày qua chi tiết lớp
-        ..reply(
-          'GET',
-          '$_base/classes/:classId',
-          200,
-          ok({
-            'id': 'k1',
-            'name': 'Toán 6A',
-            'sessions': [
-              {
-                'id': 's-old',
-                'title': 'Hàm số',
-                'start_time': '2026-11-20T11:00:00Z',
-                'end_time': '2026-11-20T12:30:00Z',
-                'status': 'completed',
-              },
-            ],
-          }),
         );
       final attendanceRepo = ChildAttendanceRepositoryImpl(
         ParentAttendanceApiClient(fakeDio(backend)),
@@ -364,19 +345,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('attendance_cell_abs')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('attendance_request_late')));
-      await tester.pumpAndSettle();
-      expect(backend.callsTo('GET', '$_base/classes/:classId'), hasLength(1));
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('absence_session_field')),
-          matching: find.textContaining('20/11'),
-        ),
-        findsOneWidget,
-      );
+      // Buổi đã qua: backend 422 ERR_SESSION_ALREADY_STARTED → không có link
+      expect(find.text('Chưa xin phép'), findsOneWidget);
+      expect(find.byKey(const Key('attendance_request_late')), findsNothing);
     });
 
-    testWidgets('should create request and lock only cancelled sessions', (
+    testWidgets('should create request and hide started sessions', (
       tester,
     ) async {
       backend
@@ -404,35 +378,25 @@ void main() {
       expect(find.text('Vui lòng nhập lý do.'), findsOneWidget);
 
       await _openSessions(tester);
-      // Buổi đã bắt đầu / buổi trong tuần hiện nhãn "Đã diễn ra"; buổi huỷ bị khoá
+      // Buổi đã bắt đầu / đã qua trong tuần bị ẩn (backend 422); buổi huỷ bị khoá
+      expect(find.byKey(const Key('absence_session_s-started')), findsNothing);
+      expect(find.byKey(const Key('absence_session_s-week')), findsNothing);
+      expect(find.text('Văn 6A'), findsNothing);
+      expect(find.text('Anh 6A'), findsNothing);
       // v6: tiêu đề = lớp, số buổi ở dòng phụ
       expect(
         find.descendant(
-          of: find.byKey(const Key('absence_session_s-started')),
-          matching: find.text('Văn 6A'),
+          of: find.byKey(const Key('absence_session_s2')),
+          matching: find.textContaining('Buổi 4'),
         ),
         findsOneWidget,
       );
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('absence_session_s-started')),
-          matching: find.textContaining('Buổi 1'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Anh 6A'), findsOneWidget);
-      expect(find.textContaining('Đã diễn ra'), findsNWidgets(2));
       expect(find.text('Sử 6A'), findsOneWidget);
       expect(find.textContaining('Đã huỷ'), findsOneWidget);
       // Buổi huỷ không chọn được (sheet vẫn mở)
       await tester.tap(find.text('Sử 6A'));
       await tester.pumpAndSettle();
       expect(find.text('Sử 6A'), findsOneWidget);
-      // Buổi đã diễn ra vẫn chọn được (backend cho xin phép bổ sung)
-      await tester.tap(find.byKey(const Key('absence_session_s-started')));
-      await tester.pumpAndSettle();
-      expect(find.text('Sử 6A'), findsNothing);
-      await _openSessions(tester);
       await tester.tap(find.byKey(const Key('absence_session_s2')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '  Con bị sốt  ');
@@ -520,6 +484,75 @@ void main() {
       );
       // Vẫn ở form để sửa
       expect(find.byKey(const Key('absence_submit')), findsOneWidget);
+    });
+
+    testWidgets('should show l10n message when session already started', (
+      tester,
+    ) async {
+      backend
+        ..reply(
+          'GET',
+          '$_base/absence-requests',
+          200,
+          ok({'items': <Object>[], 'total': 0, 'page': 1, 'page_size': 20}),
+        )
+        ..reply(
+          'POST',
+          '$_base/absence-requests',
+          422,
+          err('ERR_SESSION_ALREADY_STARTED', 'raw'),
+        );
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('absence_create')));
+      await tester.pumpAndSettle();
+      await _openSessions(tester);
+      await tester.tap(find.byKey(const Key('absence_session_s2')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Ốm');
+      await _tapVisible(tester, find.text('Gửi đơn'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Buổi học đã bắt đầu, chỉ xin phép được trước giờ học.'),
+        findsOneWidget,
+      );
+      expect(find.text('raw'), findsNothing);
+    });
+
+    testWidgets('should label child-filed request and hide cancel', (
+      tester,
+    ) async {
+      backend.reply(
+        'GET',
+        '$_base/absence-requests',
+        200,
+        ok({
+          'items': [
+            {
+              ..._request('r1', 'pending'),
+              'parent_name': '',
+              'requester_id': 'c1',
+              'requester_role': 'STUDENT',
+              'requester_name': 'Minh',
+            },
+          ],
+          'total': 1,
+          'page': 1,
+          'page_size': 20,
+        }),
+      );
+      await pump(tester);
+      final row = find.byKey(const Key('absence_request_r1'));
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text('Con tự gửi · Con bị sốt'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('Con tự gửi'), findsOneWidget);
+      expect(find.byKey(const Key('absence_cancel')), findsNothing);
     });
 
     testWidgets('should cancel pending request after confirmation', (

@@ -423,14 +423,12 @@ class _SessionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    // Backend chỉ chặn buổi huỷ + đơn trùng; buổi đã qua vẫn xin phép được
+    // Buổi đã bắt đầu bị lọc ở cubit; còn khoá buổi huỷ + đơn trùng
     final canSelect = !requested && !option.isCancelled;
     final note = option.isCancelled
         ? l10n.parentSessionStatusCancelled
         : requested
         ? l10n.parentP2FormSessionRequested
-        : option.isPast
-        ? l10n.parentP2SessionPast
         : null;
     // Mỗi ý một dòng phụ thay vì nối "·"
     final sub = [
