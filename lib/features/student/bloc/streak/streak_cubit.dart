@@ -16,6 +16,7 @@ class StreakState extends Equatable {
   const StreakState({
     this.status = StreakStatus.initial,
     this.info,
+    this.learning,
     this.balance,
     this.purchasing = false,
     this.failure,
@@ -25,6 +26,9 @@ class StreakState extends Equatable {
 
   final StreakStatus status;
   final StreakInfo? info;
+
+  /// null = không lấy được (vai trò khác học viên, lỗi) → ẩn phần học tập.
+  final LearningStreak? learning;
 
   /// null = chưa lấy được số dư; vẫn cho mua, backend tự chặn thiếu xu.
   final int? balance;
@@ -49,6 +53,7 @@ class StreakState extends Equatable {
   StreakState copyWith({
     StreakStatus? status,
     StreakInfo? info,
+    LearningStreak? learning,
     int? balance,
     bool? purchasing,
     Failure? failure,
@@ -58,6 +63,7 @@ class StreakState extends Equatable {
   }) => StreakState(
     status: status ?? this.status,
     info: info ?? this.info,
+    learning: learning ?? this.learning,
     balance: balance ?? this.balance,
     purchasing: purchasing ?? this.purchasing,
     failure: failure,
@@ -71,6 +77,7 @@ class StreakState extends Equatable {
   List<Object?> get props => [
     status,
     info,
+    learning,
     balance,
     purchasing,
     failure,
@@ -106,8 +113,10 @@ class StreakCubit extends Cubit<StreakState> {
     emit(state.copyWith(status: StreakStatus.loading));
     final streakCall = _streaks.mine();
     final balanceCall = _wallet.balance();
+    final learningCall = _streaks.learning();
     final streak = await streakCall;
     final balance = await balanceCall;
+    final learning = await learningCall;
     if (isClosed || token != _request) return;
     final info = streak.valueOrNull;
     if (info == null) {
@@ -120,6 +129,7 @@ class StreakCubit extends Cubit<StreakState> {
       StreakState(
         status: StreakStatus.success,
         info: info,
+        learning: learning.valueOrNull,
         balance: balance.valueOrNull,
         receipt: state.receipt,
       ),

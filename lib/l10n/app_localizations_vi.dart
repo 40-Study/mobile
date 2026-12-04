@@ -16948,6 +16948,168 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn đang liên kết với phụ huynh nên không thể tự sửa ngày sinh. Nếu sai, hãy nhờ phụ huynh hoặc quản trị viên hỗ trợ.';
 
   @override
+  String get studentLearningStreakDaysInRow => 'ngày liên tiếp';
+
+  @override
+  String studentLearningStreakLongest(int count) {
+    return 'Dài nhất $count';
+  }
+
+  @override
+  String studentLearningStreakSemantics(int current, int longest) {
+    return '$current ngày học liên tiếp, dài nhất $longest';
+  }
+
+  @override
+  String get studentLearningStreakToday => 'Nay';
+
+  @override
+  String get studentLearningStreakWeekdayPattern => 'EEEEE';
+
+  @override
+  String studentLearningStreakDayActive(String day) {
+    return '$day: đã học';
+  }
+
+  @override
+  String studentLearningStreakDayInactive(String day) {
+    return '$day: chưa học';
+  }
+
+  @override
+  String get studentLearningStreakWhatCounts => 'Thế nào là một ngày học?';
+
+  @override
+  String studentLearningStreakWhatCountsBody(String activities) {
+    return 'Một trong các việc: $activities. Chỉ cần một việc trong ngày.';
+  }
+
+  @override
+  String get studentLearningStreakActivityLesson =>
+      'học bài hoặc xem video bài giảng';
+
+  @override
+  String get studentLearningStreakActivitySession => 'mở trình học bài';
+
+  @override
+  String get studentLearningStreakActivitySubmission => 'nộp bài tập';
+
+  @override
+  String get studentLearningStreakActivityLive => 'vào buổi học trực tuyến';
+
+  @override
+  String get studentLearningStreakActivityAttendance =>
+      'có mặt ở buổi học của lớp';
+
+  @override
+  String get studentLearningStreakAtRiskTitle => 'Hôm nay bạn chưa học';
+
+  @override
+  String studentLearningStreakAtRiskBody(int count) {
+    return 'Học một việc bất kỳ trước 24:00 để giữ chuỗi $count ngày.';
+  }
+
+  @override
+  String studentLearningStreakGentle(int count) {
+    return 'Bạn nghỉ $count ngày rồi. Học một bài ngắn hôm nay để bắt đầu chuỗi mới nhé.';
+  }
+
+  @override
+  String get studentLearningStreakStrongTitle => 'Lâu rồi chưa gặp bạn';
+
+  @override
+  String studentLearningStreakStrongBody(int count) {
+    return 'Đã $count ngày bạn chưa học. Mở lại bài đang dở, chỉ cần 10 phút.';
+  }
+
+  @override
+  String get studentLearningStreakStudyNow => 'Học ngay';
+
+  @override
+  String studentLearningStreakHomeAtRiskTitle(int count) {
+    return 'Chuỗi $count ngày sắp đứt';
+  }
+
+  @override
+  String get studentLearningStreakHomeAtRiskSubtitle =>
+      'Học một bài trước 24:00 để giữ chuỗi';
+
+  @override
+  String get studentQuizHistoryTitle => 'Lịch sử làm quiz';
+
+  @override
+  String get studentQuizHistoryAccountHint =>
+      'Điểm và kết quả các lượt làm quiz';
+
+  @override
+  String get studentQuizHistoryFilterAll => 'Tất cả';
+
+  @override
+  String get studentQuizHistoryFilterOfficial => 'Chính thức';
+
+  @override
+  String get studentQuizHistoryFilterPractice => 'Luyện tập';
+
+  @override
+  String get studentQuizHistoryPassed => 'Đạt';
+
+  @override
+  String get studentQuizHistoryFailed => 'Chưa đạt';
+
+  @override
+  String get studentQuizHistoryInProgress => 'Đang làm';
+
+  @override
+  String get studentQuizHistoryStandalone => 'Quiz độc lập';
+
+  @override
+  String studentQuizHistoryToday(String time) {
+    return 'hôm nay $time';
+  }
+
+  @override
+  String studentQuizHistoryMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String studentQuizHistorySeconds(int seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String get studentQuizHistoryEmptyTitle => 'Chưa làm quiz nào';
+
+  @override
+  String get studentQuizHistoryEmptyBody =>
+      'Quiz trong các bài học sẽ hiện ở đây sau khi bạn làm.';
+
+  @override
+  String get studentQuizHistoryEmptyFiltered =>
+      'Chưa có lượt nào khớp bộ lọc này.';
+
+  @override
+  String get studentQuizHistoryErrorTitle => 'Không tải được lịch sử';
+
+  @override
+  String get studentQuizHistoryErrorBody => 'Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String get studentQuizHistoryRetry => 'Thử lại';
+
+  @override
+  String get studentQuizHistoryLoadMore => 'Xem thêm';
+
+  @override
+  String get studentQuizHistoryLoadMoreFailed =>
+      'Không tải thêm được. Chạm để thử lại';
+
+  @override
+  String studentLearningStreakFreezeScope(int count) {
+    return 'Bảo vệ chuỗi áp dụng cho chuỗi thưởng xu (hiện $count ngày), không áp dụng cho chuỗi ngày học ở trên.';
+  }
+
+  @override
   String get parentAiTitle => 'Trợ lý';
 
   @override

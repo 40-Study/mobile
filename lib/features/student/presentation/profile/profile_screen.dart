@@ -9,6 +9,7 @@ import 'package:study/features/student/presentation/discussions/open_discussions
 import 'package:study/features/student/presentation/evaluations/open_session_evaluations.dart';
 import 'package:study/features/student/presentation/friends/open_friends.dart';
 import 'package:study/features/student/presentation/groups/open_groups.dart';
+import 'package:study/features/student/presentation/learning/quiz_history/student_quiz_history_screen.dart';
 import 'package:study/features/student/presentation/portfolio/portfolio_screen.dart';
 import 'package:study/features/student/presentation/profile/widgets/widgets.dart';
 import 'package:study/features/student/presentation/public_profile/open_certificate_verify.dart';
@@ -71,7 +72,10 @@ class ProfileScreen extends StatelessWidget {
         ),
       ),
     ],
-    roleSections: (context) => [_communitySection(context)],
+    roleSections: (context) => [
+      _learningSection(context),
+      _communitySection(context),
+    ],
   );
 
   // User id từ AuthBloc; null nếu chưa login
@@ -80,6 +84,24 @@ class ProfileScreen extends StatelessWidget {
     return auth is AuthAuthenticated && auth.user.id.isNotEmpty
         ? auth.user.id
         : null;
+  }
+
+  // Nhóm Học tập: lịch sử làm quiz
+  Widget _learningSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SettingsSection(
+      title: l10n.drawerGroupStudy,
+      items: [
+        SettingItem(
+          key: const Key('profile_quiz_history'),
+          icon: Icons.task_alt_rounded,
+          iconColor: Theme.of(context).colorScheme.primary,
+          title: l10n.studentQuizHistoryTitle,
+          subtitle: l10n.studentQuizHistoryAccountHint,
+          onTap: () => openStudentQuizHistory(context),
+        ),
+      ],
+    );
   }
 
   // Lối vào Cộng đồng: mở đúng các màn như drawer của shell

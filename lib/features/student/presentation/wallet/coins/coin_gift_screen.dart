@@ -454,6 +454,7 @@ String coinGiftFailureText(AppLocalizations l10n, Failure failure) =>
       ServerFailure(code: 'ERR_INSUFFICIENT_BALANCE') =>
         l10n.studentCoinGiftNotEnough,
       // 404 ERR_NOT_FOUND: người nhận không tồn tại hoặc bị khoá
-      ServerFailure(statusCode: 404) => l10n.studentCoinGiftReceiverNotFound,
+      ServerFailure(code: 'ERR_NOT_FOUND') =>
+        l10n.studentCoinGiftReceiverNotFound,
       _ => l10n.studentCoinGiftFailed,
     };

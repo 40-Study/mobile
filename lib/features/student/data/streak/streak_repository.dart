@@ -3,6 +3,9 @@ import 'package:equatable/equatable.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
 import 'package:study/core/network/dio_error_mapper.dart';
+import 'package:study/features/student/data/streak/learning_streak.dart';
+
+export 'package:study/features/student/data/streak/learning_streak.dart';
 
 int _int(Object? value) =>
     value is int && value >= 0 ? value : throw const FormatException();
@@ -57,6 +60,12 @@ class StreakRepository {
   Future<ApiResult<StreakInfo>> mine() => _run(
     () => _dio.get<dynamic>('/api/gamification/streak/me'),
     StreakInfo.fromJson,
+  );
+
+  /// Chỉ học viên đang hoạt động (403 NOT_STUDENT với vai trò khác).
+  Future<ApiResult<LearningStreak>> learning() => _run(
+    () => _dio.get<dynamic>('/api/student/learning-streak'),
+    LearningStreak.fromJson,
   );
 
   /// [idempotencyKey] giữ nguyên khi retry để không trừ xu hai lần.

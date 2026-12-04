@@ -17492,6 +17492,193 @@ class AppLocalizationsUk extends AppLocalizations {
       'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.';
 
   @override
+  String get studentLearningStreakDaysInRow => 'days in a row';
+
+  @override
+  String studentLearningStreakLongest(int count) {
+    return 'Longest $count';
+  }
+
+  @override
+  String studentLearningStreakSemantics(int current, int longest) {
+    return '$current days in a row, longest $longest';
+  }
+
+  @override
+  String get studentLearningStreakToday => 'Today';
+
+  @override
+  String get studentLearningStreakWeekdayPattern => 'E';
+
+  @override
+  String studentLearningStreakDayActive(String day) {
+    return '$day: studied';
+  }
+
+  @override
+  String studentLearningStreakDayInactive(String day) {
+    return '$day: not studied';
+  }
+
+  @override
+  String get studentLearningStreakWhatCounts => 'What counts as a study day?';
+
+  @override
+  String studentLearningStreakWhatCountsBody(String activities) {
+    return 'Any of these: $activities. One is enough for the day.';
+  }
+
+  @override
+  String get studentLearningStreakActivityLesson =>
+      'work on a lesson or watch its video';
+
+  @override
+  String get studentLearningStreakActivitySession => 'open the lesson player';
+
+  @override
+  String get studentLearningStreakActivitySubmission => 'submit an assignment';
+
+  @override
+  String get studentLearningStreakActivityLive => 'join a live session';
+
+  @override
+  String get studentLearningStreakActivityAttendance =>
+      'attend a class session';
+
+  @override
+  String get studentLearningStreakAtRiskTitle => 'You haven\'t studied today';
+
+  @override
+  String studentLearningStreakAtRiskBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day',
+      one: '1-day',
+    );
+    return 'Do any one activity before midnight to keep your $_temp0 streak.';
+  }
+
+  @override
+  String studentLearningStreakGentle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'You\'ve been away for $_temp0. A short lesson today starts a new streak.';
+  }
+
+  @override
+  String get studentLearningStreakStrongTitle => 'Long time no see';
+
+  @override
+  String studentLearningStreakStrongBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'It\'s been $_temp0 since you last studied. Pick up where you left off, 10 minutes is enough.';
+  }
+
+  @override
+  String get studentLearningStreakStudyNow => 'Study now';
+
+  @override
+  String studentLearningStreakHomeAtRiskTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-day',
+      one: '1-day',
+    );
+    return 'Your $_temp0 streak is about to break';
+  }
+
+  @override
+  String get studentLearningStreakHomeAtRiskSubtitle =>
+      'Study one lesson before midnight to keep it';
+
+  @override
+  String get studentQuizHistoryTitle => 'Quiz history';
+
+  @override
+  String get studentQuizHistoryAccountHint =>
+      'Scores and results of your quiz attempts';
+
+  @override
+  String get studentQuizHistoryFilterAll => 'All';
+
+  @override
+  String get studentQuizHistoryFilterOfficial => 'Official';
+
+  @override
+  String get studentQuizHistoryFilterPractice => 'Practice';
+
+  @override
+  String get studentQuizHistoryPassed => 'Passed';
+
+  @override
+  String get studentQuizHistoryFailed => 'Not passed';
+
+  @override
+  String get studentQuizHistoryInProgress => 'In progress';
+
+  @override
+  String get studentQuizHistoryStandalone => 'Standalone quiz';
+
+  @override
+  String studentQuizHistoryToday(String time) {
+    return 'today $time';
+  }
+
+  @override
+  String studentQuizHistoryMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String studentQuizHistorySeconds(int seconds) {
+    return '$seconds sec';
+  }
+
+  @override
+  String get studentQuizHistoryEmptyTitle => 'No quizzes yet';
+
+  @override
+  String get studentQuizHistoryEmptyBody =>
+      'Quizzes in your lessons will show up here after you take them.';
+
+  @override
+  String get studentQuizHistoryEmptyFiltered =>
+      'No attempts match this filter yet.';
+
+  @override
+  String get studentQuizHistoryErrorTitle => 'Couldn\'t load your history';
+
+  @override
+  String get studentQuizHistoryErrorBody =>
+      'Check your connection and try again.';
+
+  @override
+  String get studentQuizHistoryRetry => 'Try again';
+
+  @override
+  String get studentQuizHistoryLoadMore => 'Load more';
+
+  @override
+  String get studentQuizHistoryLoadMoreFailed =>
+      'Couldn\'t load more. Tap to retry';
+
+  @override
+  String studentLearningStreakFreezeScope(int count) {
+    return 'Streak freezes apply to your coin-reward streak (currently $count days), not to the learning streak above.';
+  }
+
+  @override
   String get parentAiTitle => 'Assistant';
 
   @override

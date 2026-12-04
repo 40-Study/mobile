@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:study/core/error/failures.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/student/bloc/commerce/checkout_cubit.dart';
 import 'package:study/features/student/data/commerce/commerce_models.dart';
@@ -94,10 +93,7 @@ class _OrderConfirmScreenState extends State<OrderConfirmScreen> {
       };
     }
     final failure = state.voucherFailure;
-    if (failure is ServerFailure && failure.statusCode == 404) {
-      return l10n.studentCheckoutVoucherNotFound;
-    }
-    return failure == null ? null : commerceFailureText(l10n, failure);
+    return failure == null ? null : voucherLookupFailureText(l10n, failure);
   }
 
   @override

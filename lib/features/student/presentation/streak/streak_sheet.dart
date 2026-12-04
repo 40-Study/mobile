@@ -8,27 +8,31 @@ import 'package:study/features/student/bloc/streak/streak_cubit.dart';
 import 'package:study/features/student/data/streak/streak_repository.dart';
 import 'package:study/features/student/data/wallet/wallet_repository.dart';
 import 'package:study/features/student/presentation/evaluations/widgets/session_evaluation_body.dart';
+import 'package:study/features/student/presentation/streak/learning_streak_section.dart';
 import 'package:study/features/student/presentation/wallet/coins/open_coins.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 import 'package:study/utils/network_failure_text.dart';
 
-/// Mở sheet chuỗi ngày học từ Trang chủ.
-Future<void> openStreakSheet(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (_) => BlocProvider(
-        create: (_) => StreakCubit(
-          StreakRepository(diContainer<Dio>()),
-          diContainer<WalletRepository>(),
-        )..load(),
-        child: const StreakSheet(),
-      ),
-    );
+/// Mở sheet chuỗi ngày học từ Trang chủ. [onStudyNow] chạy sau khi đóng sheet
+/// (mở bài đang học dở hoặc tab Học tập); null thì ẩn nút "Học ngay".
+Future<void> openStreakSheet(
+  BuildContext context, {
+  VoidCallback? onStudyNow,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  useSafeArea: true,
+  builder: (_) => BlocProvider(
+    create: (_) => StreakCubit(
+      StreakRepository(diContainer<Dio>()),
+      diContainer<WalletRepository>(),
+    )..load(),
+    child: StreakSheet(onStudyNow: onStudyNow),
+  ),
+);
 
 String streakFailureText(AppLocalizations l10n, Failure failure) {
   if (failure is NetworkFailure) return networkFailureText(l10n, failure);
@@ -41,7 +45,9 @@ String streakFailureText(AppLocalizations l10n, Failure failure) {
 }
 
 class StreakSheet extends StatelessWidget {
-  const StreakSheet({super.key});
+  const StreakSheet({super.key, this.onStudyNow});
+
+  final VoidCallback? onStudyNow;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +58,7 @@ class StreakSheet extends StatelessWidget {
         final info = state.info;
         final Widget body;
         if (info != null) {
-          body = _Content(state: state, info: info);
+          body = _Content(state: state, info: info, onStudyNow: onStudyNow);
         } else if (state.failure case final failure?) {
           body = AppStateView(
             icon: Icons.cloud_off_rounded,
@@ -82,10 +88,11 @@ class StreakSheet extends StatelessWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.state, required this.info});
+  const _Content({required this.state, required this.info, this.onStudyNow});
 
   final StreakState state;
   final StreakInfo info;
+  final VoidCallback? onStudyNow;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +104,8 @@ class _Content extends StatelessWidget {
     final number = NumberFormat.decimalPattern(l10n.localeName);
     final price = l10n.studentCoinsCost(number.format(info.freezePrice));
     final balance = state.balance;
+    final learning = state.learning;
+    final studyNow = onStudyNow;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -110,39 +119,54 @@ class _Content extends StatelessWidget {
           ),
         ),
         AppSpacing.vGap12,
-        Icon(
-          Icons.local_fire_department_rounded,
-          size: AppSpacing.xxxl + AppSpacing.xs,
-          color: tokens.streak,
-        ),
-        Semantics(
-          label: l10n.studentAchievementStreakTitle(info.current),
-          excludeSemantics: true,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${info.current}',
-                  style: tt.displaySmall?.copyWith(fontWeight: FontWeight.w900),
-                ),
-                TextSpan(
-                  text: ' ${l10n.studentStreakDaysUnit}',
-                  style: tt.titleMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            textAlign: TextAlign.center,
+        // Có chuỗi học tập (học viên đang hoạt động) thì thay số chuỗi cũ
+        if (learning != null)
+          LearningStreakSection(
+            streak: learning,
+            onStudyNow: studyNow == null
+                ? null
+                : () {
+                    Navigator.of(context).pop();
+                    studyNow();
+                  },
+          )
+        else ...[
+          Icon(
+            Icons.local_fire_department_rounded,
+            size: AppSpacing.xxxl + AppSpacing.xs,
+            color: tokens.streak,
           ),
-        ),
-        Text(
-          l10n.studentStreakLongest(info.longest),
-          textAlign: TextAlign.center,
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
-        AppSpacing.vGap16,
+          Semantics(
+            label: l10n.studentAchievementStreakTitle(info.current),
+            excludeSemantics: true,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${info.current}',
+                    style: tt.displaySmall?.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  TextSpan(
+                    text: ' ${l10n.studentStreakDaysUnit}',
+                    style: tt.titleMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Text(
+            l10n.studentStreakLongest(info.longest),
+            textAlign: TextAlign.center,
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          AppSpacing.vGap16,
+        ],
         AppRowGroup(
           surface: false,
           indent: 0,
@@ -169,6 +193,15 @@ class _Content extends StatelessWidget {
           l10n.studentStreakFreezeHint,
           style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
+        // Đóng băng chỉ giữ chuỗi gamification (user_streaks);
+        // chuỗi học tập không có đóng băng
+        if (learning != null) ...[
+          AppSpacing.vGap4,
+          Text(
+            l10n.studentLearningStreakFreezeScope(info.current),
+            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ],
         AppSpacing.vGap16,
         if (state.purchaseFailure case final failure?)
           Padding(

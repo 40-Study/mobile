@@ -29900,6 +29900,264 @@ abstract class AppLocalizations {
   /// **'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.'**
   String get profileDobLockedHelper;
 
+  /// studentLearningStreakDaysInRow
+  ///
+  /// In en, this message translates to:
+  /// **'days in a row'**
+  String get studentLearningStreakDaysInRow;
+
+  /// studentLearningStreakLongest
+  ///
+  /// In en, this message translates to:
+  /// **'Longest {count}'**
+  String studentLearningStreakLongest(int count);
+
+  /// studentLearningStreakSemantics
+  ///
+  /// In en, this message translates to:
+  /// **'{current} days in a row, longest {longest}'**
+  String studentLearningStreakSemantics(int current, int longest);
+
+  /// studentLearningStreakToday
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get studentLearningStreakToday;
+
+  /// studentLearningStreakWeekdayPattern
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get studentLearningStreakWeekdayPattern;
+
+  /// studentLearningStreakDayActive
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: studied'**
+  String studentLearningStreakDayActive(String day);
+
+  /// studentLearningStreakDayInactive
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: not studied'**
+  String studentLearningStreakDayInactive(String day);
+
+  /// studentLearningStreakWhatCounts
+  ///
+  /// In en, this message translates to:
+  /// **'What counts as a study day?'**
+  String get studentLearningStreakWhatCounts;
+
+  /// studentLearningStreakWhatCountsBody
+  ///
+  /// In en, this message translates to:
+  /// **'Any of these: {activities}. One is enough for the day.'**
+  String studentLearningStreakWhatCountsBody(String activities);
+
+  /// studentLearningStreakActivityLesson
+  ///
+  /// In en, this message translates to:
+  /// **'work on a lesson or watch its video'**
+  String get studentLearningStreakActivityLesson;
+
+  /// studentLearningStreakActivitySession
+  ///
+  /// In en, this message translates to:
+  /// **'open the lesson player'**
+  String get studentLearningStreakActivitySession;
+
+  /// studentLearningStreakActivitySubmission
+  ///
+  /// In en, this message translates to:
+  /// **'submit an assignment'**
+  String get studentLearningStreakActivitySubmission;
+
+  /// studentLearningStreakActivityLive
+  ///
+  /// In en, this message translates to:
+  /// **'join a live session'**
+  String get studentLearningStreakActivityLive;
+
+  /// studentLearningStreakActivityAttendance
+  ///
+  /// In en, this message translates to:
+  /// **'attend a class session'**
+  String get studentLearningStreakActivityAttendance;
+
+  /// studentLearningStreakAtRiskTitle
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t studied today'**
+  String get studentLearningStreakAtRiskTitle;
+
+  /// studentLearningStreakAtRiskBody
+  ///
+  /// In en, this message translates to:
+  /// **'Do any one activity before midnight to keep your {count, plural, =1{1-day} other{{count}-day}} streak.'**
+  String studentLearningStreakAtRiskBody(int count);
+
+  /// studentLearningStreakGentle
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve been away for {count, plural, =1{1 day} other{{count} days}}. A short lesson today starts a new streak.'**
+  String studentLearningStreakGentle(int count);
+
+  /// studentLearningStreakStrongTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Long time no see'**
+  String get studentLearningStreakStrongTitle;
+
+  /// studentLearningStreakStrongBody
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s been {count, plural, =1{1 day} other{{count} days}} since you last studied. Pick up where you left off, 10 minutes is enough.'**
+  String studentLearningStreakStrongBody(int count);
+
+  /// studentLearningStreakStudyNow
+  ///
+  /// In en, this message translates to:
+  /// **'Study now'**
+  String get studentLearningStreakStudyNow;
+
+  /// studentLearningStreakHomeAtRiskTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Your {count, plural, =1{1-day} other{{count}-day}} streak is about to break'**
+  String studentLearningStreakHomeAtRiskTitle(int count);
+
+  /// studentLearningStreakHomeAtRiskSubtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Study one lesson before midnight to keep it'**
+  String get studentLearningStreakHomeAtRiskSubtitle;
+
+  /// Student/quiz history: studentQuizHistoryTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz history'**
+  String get studentQuizHistoryTitle;
+
+  /// Student/quiz history: studentQuizHistoryAccountHint
+  ///
+  /// In en, this message translates to:
+  /// **'Scores and results of your quiz attempts'**
+  String get studentQuizHistoryAccountHint;
+
+  /// Student/quiz history: studentQuizHistoryFilterAll
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get studentQuizHistoryFilterAll;
+
+  /// Student/quiz history: studentQuizHistoryFilterOfficial
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get studentQuizHistoryFilterOfficial;
+
+  /// Student/quiz history: studentQuizHistoryFilterPractice
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get studentQuizHistoryFilterPractice;
+
+  /// Student/quiz history: studentQuizHistoryPassed
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get studentQuizHistoryPassed;
+
+  /// Student/quiz history: studentQuizHistoryFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed'**
+  String get studentQuizHistoryFailed;
+
+  /// Student/quiz history: studentQuizHistoryInProgress
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get studentQuizHistoryInProgress;
+
+  /// Student/quiz history: studentQuizHistoryStandalone
+  ///
+  /// In en, this message translates to:
+  /// **'Standalone quiz'**
+  String get studentQuizHistoryStandalone;
+
+  /// Student/quiz history: studentQuizHistoryToday
+  ///
+  /// In en, this message translates to:
+  /// **'today {time}'**
+  String studentQuizHistoryToday(String time);
+
+  /// Student/quiz history: studentQuizHistoryMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String studentQuizHistoryMinutes(int minutes);
+
+  /// Student/quiz history: studentQuizHistorySeconds
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String studentQuizHistorySeconds(int seconds);
+
+  /// Student/quiz history: studentQuizHistoryEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No quizzes yet'**
+  String get studentQuizHistoryEmptyTitle;
+
+  /// Student/quiz history: studentQuizHistoryEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes in your lessons will show up here after you take them.'**
+  String get studentQuizHistoryEmptyBody;
+
+  /// Student/quiz history: studentQuizHistoryEmptyFiltered
+  ///
+  /// In en, this message translates to:
+  /// **'No attempts match this filter yet.'**
+  String get studentQuizHistoryEmptyFiltered;
+
+  /// Student/quiz history: studentQuizHistoryErrorTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your history'**
+  String get studentQuizHistoryErrorTitle;
+
+  /// Student/quiz history: studentQuizHistoryErrorBody
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get studentQuizHistoryErrorBody;
+
+  /// Student/quiz history: studentQuizHistoryRetry
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get studentQuizHistoryRetry;
+
+  /// Student/quiz history: studentQuizHistoryLoadMore
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get studentQuizHistoryLoadMore;
+
+  /// Student/quiz history: studentQuizHistoryLoadMoreFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load more. Tap to retry'**
+  String get studentQuizHistoryLoadMoreFailed;
+
+  /// studentLearningStreakFreezeScope
+  ///
+  /// In en, this message translates to:
+  /// **'Streak freezes apply to your coin-reward streak (currently {count} days), not to the learning streak above.'**
+  String studentLearningStreakFreezeScope(int count);
+
   /// parentAiTitle
   ///
   /// In en, this message translates to:

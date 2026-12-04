@@ -1,6 +1,7 @@
 import 'parent_flow_fixtures.dart';
 import 'parent_records_fixtures.dart';
 import 'parent_sessions_fixtures.dart';
+import 'student_quiz_history_fixtures.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -634,6 +635,7 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   ...createParentFlowFixtures(),
   ...createParentRecordsFixtures(),
   ...createStudentAbsenceFixtures(),
+  ...createStudentQuizHistoryFixtures(),
   ...createParentSessionsFixtures(),
   const ParentProfileScreen(),
   const ParentClassDetailScreen(),
