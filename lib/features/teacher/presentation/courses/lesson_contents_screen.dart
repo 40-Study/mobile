@@ -125,7 +125,7 @@ class _TeacherLessonContentsScreenState
           children: [
             if (!widget.writable)
               TeacherNote(
-                text: l10n.teacherLessonContentsReadOnly,
+                text: l10n.teacherCoursesEditOnWeb,
                 icon: Icons.lock_outline,
               ),
             if (_busy) const LinearProgressIndicator(),

@@ -129,10 +129,8 @@ void main() {
     });
 
     test('should return null for types without mobile screen', () {
+      // friend_* / group_added giờ có màn (Bạn bè, Nhóm) nên không còn trong list
       for (final type in [
-        NotificationType.friendRequest,
-        NotificationType.friendAccepted,
-        NotificationType.groupAdded,
         NotificationType.eventReminder,
         NotificationType.achievement,
         NotificationType.paymentSuccess,

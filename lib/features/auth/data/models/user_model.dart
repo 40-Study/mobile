@@ -18,6 +18,9 @@ abstract class UserModel with _$UserModel {
     @JsonKey(name: 'is_active') @Default(true) bool isActive,
     @JsonKey(name: 'created_at') String? createdAt,
     @JsonKey(name: 'password_changed_at') String? passwordChangedAt,
+    // false: tài khoản Google/Facebook chưa có mật khẩu → xoá bằng OTP email.
+    // null: bản cache/backend cũ chưa có field → giữ luồng mật khẩu
+    @JsonKey(name: 'has_password') bool? hasPassword,
   }) = _UserModel;
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>

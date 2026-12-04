@@ -111,8 +111,11 @@ abstract class AuthRepository {
     bool revokeOthers = false,
   });
 
-  /// 2.13 Xóa tài khoản
-  Future<void> deleteAccount({required String password});
+  /// 2.13 Xóa tài khoản: có mật khẩu gửi [password], tài khoản OAuth gửi [otp]
+  Future<void> deleteAccount({String? password, String? otp});
+
+  /// Gửi OTP xoá tài khoản qua email; trả số giây mã còn hiệu lực
+  Future<int> requestDeleteAccountOtp();
 
   /// 2.14 Lấy danh sách tài khoản OAuth đã liên kết
   Future<List<LinkedAccountModel>> getLinkedAccounts();

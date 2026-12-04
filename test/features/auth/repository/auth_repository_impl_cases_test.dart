@@ -124,13 +124,35 @@ void main() {
       },
     );
 
-    test('deleteAccount should clear local data after server confirms', () async {
+    test(
+      'deleteAccount should clear local data after server confirms',
+      () async {
+        when(() => api.deleteAccount(any())).thenAnswer((_) async => _http({}));
+
+        await repo.deleteAccount(password: 'Secret123!');
+
+        verify(() => api.deleteAccount({'password': 'Secret123!'})).called(1);
+        expect(await keys(), {'app_locale', 'app_theme'});
+      },
+    );
+
+    test('deleteAccount should send only otp for OAuth accounts', () async {
       when(() => api.deleteAccount(any())).thenAnswer((_) async => _http({}));
 
-      await repo.deleteAccount(password: 'Secret123!');
+      await repo.deleteAccount(otp: '123456');
 
-      verify(() => api.deleteAccount({'password': 'Secret123!'})).called(1);
-      expect(await keys(), {'app_locale', 'app_theme'});
+      verify(() => api.deleteAccount({'otp': '123456'})).called(1);
+    });
+
+    test('requestDeleteAccountOtp should read expires_in_seconds', () async {
+      when(() => api.requestDeleteAccountOtp()).thenAnswer(
+        (_) async => _http({
+          'message': 'ok',
+          'data': {'expires_in_seconds': 120},
+        }),
+      );
+
+      expect(await repo.requestDeleteAccountOtp(), 120);
     });
 
     test('deleteAccount should keep local data when server rejects', () async {

@@ -7,6 +7,7 @@ import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/data/models/parent_schedule_session.dart';
 import 'package:study/features/parent/data/models/parent_session_time.dart';
 import 'package:study/features/parent/data/parent_home_api_client.dart';
+import 'package:study/features/parent/repository/child_schedule_pages.dart';
 import 'package:study/features/parent/repository/parent_schedule_repository.dart';
 
 class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
@@ -217,16 +218,26 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
   Future<List<ParentScheduleSession>> _fetchRealSchedules(
     String childId,
     String childName,
-    Color childBadgeColor,
-  ) {
+    Color childBadgeColor, {
+    required DateTime from,
+    required DateTime to,
+  }) {
     _expireCache();
-    final cached = _scheduleCache[childId];
+    // Cache theo con + khoảng ngày đang xem
+    final key = '$childId|${childScheduleDate(from)}|${childScheduleDate(to)}';
+    final cached = _scheduleCache[key];
     if (cached != null) return cached;
-    final future = _loadRealSchedules(childId, childName, childBadgeColor);
-    _scheduleCache[childId] = future;
+    final future = _loadRealSchedules(
+      childId,
+      childName,
+      childBadgeColor,
+      from: from,
+      to: to,
+    );
+    _scheduleCache[key] = future;
     return _remember(future, () {
-      if (identical(_scheduleCache[childId], future)) {
-        _scheduleCache.remove(childId);
+      if (identical(_scheduleCache[key], future)) {
+        _scheduleCache.remove(key);
       }
     });
   }
@@ -234,23 +245,30 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
   Future<List<ParentScheduleSession>> _loadRealSchedules(
     String childId,
     String childName,
-    Color childBadgeColor,
-  ) async {
-    if (_apiClient == null) return [];
+    Color childBadgeColor, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final api = _apiClient;
+    if (api == null) return [];
     try {
-      // Giới hạn thời gian chờ tối đa 10 giây cho lịch học thật từ backend
-      final response = await _apiClient
-          .getSchedule(childId)
-          .timeout(const Duration(seconds: 10));
-      final data = _extractData(response.data);
-      final list = _extractList(
-        data,
-        keys: ['upcoming_sessions', 'schedules', 'items'],
+      // Lọc theo khoảng đang xem + lật trang theo upcoming_total (mặc định
+      // backend chỉ trả 20 buổi); mỗi trang chờ tối đa 10 giây
+      final list = await fetchAllChildUpcomingSessions(
+        (page, pageSize) => api
+            .getSchedule(
+              childId,
+              from: childScheduleDate(from),
+              to: childScheduleDate(to),
+              page: page,
+              pageSize: pageSize,
+            )
+            .timeout(const Duration(seconds: 10)),
       );
       return list
           .map(
             (e) => _mapRealSchedule(
-              e as Map<String, dynamic>,
+              e,
               childId: childId,
               childName: childName,
               childBadgeColor: childBadgeColor,
@@ -335,7 +353,8 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
       AppLogger.d('ParentSchedule children stackTrace', stackTrace);
     }
 
-    // 1. Tải lịch của con thật từ backend
+    // 1. Tải lịch của con thật từ backend, đủ các tuần chạm tháng đang xem
+    final range = _visibleRange(anchorDate);
     // Mai Hoàng Tùng là tài khoản thật, chỉ hiển thị lịch học thật từ API,
     // tuyệt đối không tự sinh mock ca học khi backend chưa có lịch.
     if (realChildren.isNotEmpty) {
@@ -346,6 +365,8 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
               child.id,
               child.name,
               child.badgeColor,
+              from: range.from,
+              to: range.to,
             );
             if (realSessions.isNotEmpty) {
               list.addAll(realSessions);
@@ -562,6 +583,17 @@ class ParentScheduleRepositoryImpl implements ParentScheduleRepository {
       if (data['data'] is List) return data['data'] as List<dynamic>;
     }
     return [];
+  }
+
+  // Tháng chứa [anchor], nới ra thứ 2 đầu tuần / chủ nhật cuối tuần để lịch
+  // tuần cắt ngang 2 tháng vẫn đủ buổi
+  static ({DateTime from, DateTime to}) _visibleRange(DateTime anchor) {
+    final first = DateTime(anchor.year, anchor.month);
+    final last = DateTime(anchor.year, anchor.month + 1, 0);
+    return (
+      from: DateTime(first.year, first.month, first.day - first.weekday + 1),
+      to: DateTime(last.year, last.month, last.day + 7 - last.weekday),
+    );
   }
 
   bool _isSameDay(DateTime a, DateTime b) {

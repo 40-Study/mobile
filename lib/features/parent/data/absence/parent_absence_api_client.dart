@@ -31,7 +31,13 @@ abstract class ParentAbsenceApiClient {
 
   /// Lấy `upcoming_sessions` để chọn buổi xin phép (không có API riêng).
   @GET('/api/parent/children/{childId}/schedule')
-  Future<HttpResponse<dynamic>> getSchedule(@Path('childId') String childId);
+  Future<HttpResponse<dynamic>> getSchedule(
+    @Path('childId') String childId, {
+    @Query('from') String? from,
+    @Query('to') String? to,
+    @Query('page') int? page,
+    @Query('page_size') int? pageSize,
+  });
 
   /// Tuần hiện tại: thêm buổi vừa diễn ra trong tuần (giống web).
   @GET('/api/parent/children/{childId}/timetable')

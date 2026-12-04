@@ -431,7 +431,7 @@ class TeacherPreviewApi extends TeacherApi {
           // Đúng contract: event_type oneof class/livestream/assignment/quiz
           'event_type': 'class',
           'remind_before_minutes': [15],
-          'channels': ['push'],
+          'channels': ['in_app'],
           'is_enabled': true,
         },
       ]);

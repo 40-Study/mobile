@@ -101,8 +101,8 @@ Future<List<Map<String, dynamic>>> teacherAllPages(
   return result;
 }
 
-/// Lớp có trong /me/timetable nhưng không có trong /classes/me (vd. buổi dạy thay)
-/// → dựng tạm từ dòng lịch, chỉ đọc.
+/// Lớp có trong /me/timetable nhưng không có trong /classes/me (dự phòng; BE đã
+/// trả cả lớp dạy thay) → dựng tạm từ dòng lịch, chỉ đọc.
 List<TeacherClassData> teacherTimetableClasses(
   List<TeacherClassData> classes,
   Map<String, dynamic> timetable,

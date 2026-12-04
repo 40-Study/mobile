@@ -4,8 +4,8 @@ import 'package:study/core/error/result.dart';
 import 'package:study/core/network/dio_error_mapper.dart';
 import 'package:study/features/student/data/reports/report_models.dart';
 
-/// Code gắn khi backend báo trùng (400, body chỉ có `error`, không có `code`).
-const reportDuplicateCode = 'REPORT_DUPLICATE';
+/// 400 ERR_REPORT_DUPLICATE: đã báo cáo nội dung này (report_service.go)
+const reportDuplicateCode = 'ERR_REPORT_DUPLICATE';
 
 abstract interface class ReportsRepository {
   Future<ApiResult<void>> create({
@@ -79,22 +79,7 @@ class DioReportsRepository implements ReportsRepository {
     }
   }
 
-  static Failure _failure(DioException error) {
-    final mapped = error.error is Failure
-        ? error.error! as Failure
-        : DioErrorMapper.map(error);
-    // Trùng chỉ có câu `error` (mã chung) → gắn code riêng cho UI
-    if (mapped is ServerFailure &&
-        mapped.statusCode == 400 &&
-        '${mapped.detail ?? ''} ${mapped.message ?? ''}'.contains(
-          'already reported',
-        )) {
-      return ServerFailure(
-        message: mapped.message,
-        code: reportDuplicateCode,
-        statusCode: 400,
-      );
-    }
-    return mapped;
-  }
+  static Failure _failure(DioException error) => error.error is Failure
+      ? error.error! as Failure
+      : DioErrorMapper.map(error);
 }

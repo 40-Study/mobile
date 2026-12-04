@@ -2184,6 +2184,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không gửi được yêu cầu, vui lòng thử lại.';
 
   @override
+  String parentLinkCooldownUntil(String time) {
+    return 'Con đã từ chối hoặc huỷ liên kết gần đây. Bạn có thể gửi lại yêu cầu sau $time.';
+  }
+
+  @override
   String get parentLinkSendRateLimited =>
       'Bạn đã gửi quá nhiều yêu cầu liên kết. Vui lòng thử lại sau.';
 
@@ -6229,6 +6234,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentP2ErrorLoad => 'Không tải được dữ liệu. Vui lòng thử lại.';
+
+  @override
+  String get parentP2ErrorClassArchived =>
+      'Lớp đã lưu trữ, không thể xin phép vắng.';
 
   @override
   String get parentP2ErrorSessionCancelled =>
@@ -11385,6 +11394,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentPayDownloadReceipt => 'Tải biên lai';
 
   @override
+  String get parentPayReceiptNotAvailable =>
+      'Đơn chưa thanh toán xong nên chưa có biên lai.';
+
+  @override
   String get parentPayReceiptFailed => 'Không tải được biên lai.';
 
   @override
@@ -14202,10 +14215,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountDeletePasswordLabel => 'Nhập mật khẩu để xác nhận';
 
   @override
-  String get accountDeleteOauthHint =>
-      'Đăng ký bằng Google/Facebook và chưa có mật khẩu? Đăng xuất, dùng “Quên mật khẩu” để đặt mật khẩu trước.';
-
-  @override
   String get accountDeleteSubmit => 'Xoá vĩnh viễn';
 
   @override
@@ -15693,6 +15702,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đơn trước vẫn đang được tạo. Vui lòng chờ giây lát.';
 
   @override
+  String get parentBuyErrorIdempotencyMismatch =>
+      'Yêu cầu trùng với lần gửi trước nhưng khác nội dung. Hãy tải lại rồi đặt đơn lần nữa.';
+
+  @override
   String get parentBuyErrorVerifying =>
       'Đơn đang được đối chiếu với ngân hàng. Vui lòng kiểm tra lại sau ít phút.';
 
@@ -16220,4 +16233,107 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get studentAiActionOpenFailed => 'Chưa mở được. Thử lại nhé.';
+
+  @override
+  String get teacherGradeLeftClass => 'Đã rời lớp';
+
+  @override
+  String get teacherRemindersSystemNote =>
+      'Hiện hệ thống nhắc cố định trước 15 phút qua thông báo trong ứng dụng, chưa tùy chỉnh được.';
+
+  @override
+  String get teacherCoursesEditOnWeb => 'Soạn và chỉnh sửa khóa học trên web.';
+
+  @override
+  String get studentLessonPreviewFailed => 'Chưa tải được nội dung xem thử.';
+
+  @override
+  String get studentCheckoutVoucherMinNotMet =>
+      'Đơn chưa đạt giá trị tối thiểu của mã';
+
+  @override
+  String get studentCheckoutVoucherPaymentMethod =>
+      'Mã không dùng được với cách thanh toán này';
+
+  @override
+  String get studentCheckoutVoucherUserLimit =>
+      'Bạn đã dùng hết lượt của mã này';
+
+  @override
+  String get studentCheckoutVoucherNotApplicable =>
+      'Mã không áp dụng cho đơn này';
+
+  @override
+  String get studentCheckoutVoucherInvalid => 'Mã giảm giá không hợp lệ';
+
+  @override
+  String get studentCoinGiftSelf => 'Không thể tự tặng xu cho chính mình';
+
+  @override
+  String get studentCoinGiftInvalidAmount => 'Số xu tặng phải lớn hơn 0';
+
+  @override
+  String get studentCoinGiftNotEnough => 'Không đủ xu để tặng';
+
+  @override
+  String get studentCoinGiftReceiverNotFound =>
+      'Không tìm thấy người nhận hoặc tài khoản đã bị khoá';
+
+  @override
+  String studentQuizAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $count lượt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studentQuizAttemptsUnlimited => 'Không giới hạn lượt';
+
+  @override
+  String get accountDeleteOtpHint =>
+      'Tài khoản đăng nhập bằng Google/Facebook chưa có mật khẩu. Gửi mã xác nhận tới email rồi nhập mã 6 số.';
+
+  @override
+  String get accountDeleteOtpSend => 'Gửi mã';
+
+  @override
+  String get accountDeleteOtpResend => 'Gửi lại mã';
+
+  @override
+  String accountDeleteOtpSent(int minutes) {
+    return 'Đã gửi mã tới email, hiệu lực $minutes phút.';
+  }
+
+  @override
+  String get accountDeleteOtpLabel => 'Mã xác nhận 6 số';
+
+  @override
+  String get accountDeleteOtpInvalid => 'Mã xác nhận không đúng';
+
+  @override
+  String get accountDeleteOtpExpired =>
+      'Mã đã hết hạn hoặc chưa được gửi. Hãy lấy mã mới.';
+
+  @override
+  String get accountDeleteOtpTooManyAttempts =>
+      'Nhập sai quá nhiều lần. Hãy lấy mã mới.';
+
+  @override
+  String get accountDeleteOtpRateLimited =>
+      'Bạn đã xin mã quá nhiều lần. Thử lại sau ít phút.';
+
+  @override
+  String get accountDeleteOtpUnavailable =>
+      'Chưa gửi được mã xác nhận, vui lòng thử lại sau.';
+
+  @override
+  String get accountDeleteUsePassword =>
+      'Tài khoản có mật khẩu: hãy xác nhận xoá bằng mật khẩu.';
+
+  @override
+  String get accountDeleteUseOtp =>
+      'Tài khoản chưa có mật khẩu: hãy xác nhận bằng mã gửi qua email.';
 }

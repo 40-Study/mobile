@@ -93,6 +93,28 @@ String teacherSessionSubtitle(
   ].join(' · ');
 }
 
+/// Buổi dạy thay chưa tới cửa sổ truy cập (access_opens_at ở /classes/me):
+/// GET /classes/:id còn 404 → báo "Mở lúc …" như màn Lớp, trả true = đã chặn.
+bool teacherSessionLockedTap(
+  BuildContext context,
+  TeacherOccurrence session, {
+  DateTime? now,
+}) {
+  final opensAt = session.classData.accessOpensAt;
+  if (opensAt == null || !(now ?? DateTime.now()).isBefore(opensAt)) {
+    return false;
+  }
+  final l10n = AppLocalizations.of(context)!;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(l10n.teacherClassOpensAt(teacherVnClock(opensAt))),
+      ),
+    );
+  return true;
+}
+
 /// Dòng giờ học phẳng: giờ bắt đầu/kết thúc · lớp · trạng thái chữ màu.
 class TeacherSessionRow extends StatelessWidget {
   const TeacherSessionRow({
@@ -130,6 +152,7 @@ class TeacherSessionRow extends StatelessWidget {
     final subtitle = teacherSessionSubtitle(session.json, l10n);
     return InkWell(
       onTap: () async {
+        if (teacherSessionLockedTap(context, session)) return;
         await teacherPush<Object?>(
           context,
           TeacherSessionScreen(

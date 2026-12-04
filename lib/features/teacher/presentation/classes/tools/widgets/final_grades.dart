@@ -9,7 +9,8 @@ import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 
-/// Điểm tổng kết: tính lại / chốt (chốt = tính lại + finalize); BE vẫn cho sửa sau khi chốt.
+/// Điểm tổng kết: tính lại / chốt (chốt = tính lại + finalize); chốt xong BE khoá
+/// sửa điểm/cột (409 GRADES_FINALIZED).
 class TeacherFinalGrades extends StatefulWidget {
   const TeacherFinalGrades({
     super.key,

@@ -140,6 +140,13 @@ abstract class CourseApiClient {
     @Path('lessonId') String lessonId,
   );
 
+  /// Nội dung bài xem thử (public, khoá đã published + bài is_preview)
+  @GET('/api/courses/{slug}/preview-lessons/{lessonId}/contents')
+  Future<HttpResponse<dynamic>> getPreviewLessonContents(
+    @Path('slug') String slug,
+    @Path('lessonId') String lessonId,
+  );
+
   /// Sắp xếp lại nội dung
   @PUT('/api/lessons/{lessonId}/contents/reorder')
   Future<HttpResponse<dynamic>> reorderLessonContents(

@@ -180,6 +180,129 @@ final class NotificationTeacherScheduleDestination
   int get hashCode => 3;
 }
 
+/// Phụ huynh: lịch học của con [childId] (lesson_reminder ref child_schedule,
+/// gồm cả "Buổi học đã huỷ").
+final class NotificationParentScheduleDestination
+    extends NotificationDestination {
+  const NotificationParentScheduleDestination(this.childId);
+
+  final String childId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentScheduleDestination &&
+      other.childId == childId;
+
+  @override
+  int get hashCode => Object.hash('parent_schedule', childId);
+}
+
+/// Phụ huynh: chi tiết đơn [orderId] mua cho con [childId] (payment_success
+/// ref order, data {order_id, child_id}).
+final class NotificationParentOrderDestination extends NotificationDestination {
+  const NotificationParentOrderDestination(this.childId, this.orderId);
+
+  final String childId;
+  final String orderId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentOrderDestination &&
+      other.childId == childId &&
+      other.orderId == orderId;
+
+  @override
+  int get hashCode => Object.hash('parent_order', childId, orderId);
+}
+
+/// Học viên: mở hội thoại [conversationId] (new_message ref conversation).
+final class NotificationConversationDestination
+    extends NotificationDestination {
+  const NotificationConversationDestination(this.conversationId);
+
+  final String conversationId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationConversationDestination &&
+      other.conversationId == conversationId;
+
+  @override
+  int get hashCode => Object.hash('conversation', conversationId);
+}
+
+/// Học viên: chi tiết đánh giá buổi [evaluationId] (session_evaluated).
+final class NotificationStudentEvaluationDestination
+    extends NotificationDestination {
+  const NotificationStudentEvaluationDestination(this.evaluationId);
+
+  final String evaluationId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationStudentEvaluationDestination &&
+      other.evaluationId == evaluationId;
+
+  @override
+  int get hashCode => Object.hash('student_evaluation', evaluationId);
+}
+
+/// Học viên: màn Bạn bè; [requests] = mở tab Lời mời (friend_request).
+final class NotificationFriendsDestination extends NotificationDestination {
+  const NotificationFriendsDestination({this.requests = false});
+
+  final bool requests;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationFriendsDestination && other.requests == requests;
+
+  @override
+  int get hashCode => Object.hash('friends', requests);
+}
+
+/// Học viên: màn Nhóm (group_added ref group không kèm slug, như web /groups).
+final class NotificationGroupsDestination extends NotificationDestination {
+  const NotificationGroupsDestination();
+
+  @override
+  bool operator ==(Object other) => other is NotificationGroupsDestination;
+
+  @override
+  int get hashCode => 4;
+}
+
+/// Giáo viên: chi tiết buổi theo reference_id của lesson_reminder
+/// (ref teacher_schedule = id buổi/lịch lặp; thông báo huỷ buổi = id lớp).
+final class NotificationTeacherSessionDestination
+    extends NotificationDestination {
+  const NotificationTeacherSessionDestination(this.referenceId);
+
+  final String referenceId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherSessionDestination &&
+      other.referenceId == referenceId;
+
+  @override
+  int get hashCode => Object.hash('teacher_session', referenceId);
+}
+
+/// Giáo viên: phí nền tảng (ref platform_subscription / platform_fee_invoice);
+/// mobile chưa có màn phí sàn → mở ví giáo viên.
+final class NotificationTeacherWalletDestination
+    extends NotificationDestination {
+  const NotificationTeacherWalletDestination();
+
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherWalletDestination;
+
+  @override
+  int get hashCode => 5;
+}
+
 final _uuidPattern = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 );
@@ -223,6 +346,26 @@ NotificationDestination? resolveNotificationDestination(
     return null;
   }
 
+  switch (n.type) {
+    case NotificationType.newMessage:
+      return refType == 'conversation' && _isUuid(refId)
+          ? NotificationConversationDestination(refId!)
+          : null;
+    case NotificationType.sessionEvaluated:
+      return refType == 'session_evaluation' && _isUuid(refId)
+          ? NotificationStudentEvaluationDestination(refId!)
+          : null;
+    // friend_request ref friendship (lời mời đang chờ); accepted ref user
+    case NotificationType.friendRequest:
+      return const NotificationFriendsDestination(requests: true);
+    case NotificationType.friendAccepted:
+      return const NotificationFriendsDestination();
+    case NotificationType.groupAdded:
+      return const NotificationGroupsDestination();
+    default:
+      break;
+  }
+
   if (_parentInvitationTypes.contains(n.type)) {
     return refType == 'parent_invitation'
         ? const NotificationFamilyLinkDestination()
@@ -264,6 +407,20 @@ NotificationDestination? _parentDestination(NotificationModel n) {
     case NotificationType.absenceRequestApproved ||
         NotificationType.absenceRequestRejected:
       return NotificationParentAbsenceDestination(childId);
+    // Nhắc giờ học / buổi đã huỷ: ref child_schedule = id con
+    case NotificationType.lessonReminder:
+      final refId = n.referenceId;
+      return n.referenceType == 'child_schedule' && _isUuid(refId)
+          ? NotificationParentScheduleDestination(refId!)
+          : null;
+    // Đơn mua cho con: ref order = id đơn, data {order_id, child_id}
+    case NotificationType.paymentSuccess:
+      final orderId = _isUuid(n.data?.orderId)
+          ? n.data!.orderId!
+          : n.referenceId;
+      return n.referenceType == 'order' && childId != null && _isUuid(orderId)
+          ? NotificationParentOrderDestination(childId, orderId!)
+          : null;
     case NotificationType.unknown:
       // Type mới chưa có trong enum: suy theo reference_type như trước
       return switch (n.referenceType) {
@@ -296,12 +453,21 @@ bool _isLiveRef(NotificationModel n) =>
     _isUuid(n.referenceId);
 
 // Giáo viên: đơn xin vắng mới (ref absence_request), kết quả duyệt khoá
-// (course_update + ref course_review = id khoá), phòng live đã mở / nhắc lịch
+// (course_update + ref course_review = id khoá), phòng live đã mở / nhắc lịch,
+// phí nền tảng
 NotificationDestination? _teacherDestination(NotificationModel n) {
   if (_isLiveRef(n)) return NotificationTeacherLiveDestination(n.referenceId!);
   if (n.type == NotificationType.lessonReminder &&
       n.referenceType == 'teacher_schedule') {
-    return const NotificationTeacherScheduleDestination();
+    // Có id → tìm buổi trong lịch để mở thẳng chi tiết buổi
+    return _isUuid(n.referenceId)
+        ? NotificationTeacherSessionDestination(n.referenceId!)
+        : const NotificationTeacherScheduleDestination();
+  }
+  // Phí nền tảng (type system/payment_success tuỳ sự kiện)
+  if (n.referenceType == 'platform_subscription' ||
+      n.referenceType == 'platform_fee_invoice') {
+    return const NotificationTeacherWalletDestination();
   }
   if (n.type == NotificationType.absenceRequestCreated ||
       (n.type == NotificationType.unknown &&

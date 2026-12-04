@@ -186,6 +186,32 @@ class CourseRepositoryImpl implements CourseRepository {
     }
   }
 
+  @override
+  Future<ApiResult<List<LessonContentModel>>> getPreviewLessonContents(
+    String courseSlug,
+    String lessonId,
+  ) async {
+    try {
+      final response = await _apiClient.getPreviewLessonContents(
+        courseSlug,
+        lessonId,
+      );
+      final items = response.data['data'] as List? ?? const [];
+      return Result.success(
+        items
+            .map(
+              (item) =>
+                  LessonContentModel.fromJson(item as Map<String, dynamic>),
+            )
+            .toList(),
+      );
+    } on DioException catch (error) {
+      return Result.failure(DioErrorMapper.map(error));
+    } catch (_) {
+      return const Result.failure(UnknownFailure());
+    }
+  }
+
   // ENROLLMENT
 
   @override

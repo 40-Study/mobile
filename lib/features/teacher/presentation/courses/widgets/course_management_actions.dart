@@ -6,14 +6,10 @@ import 'package:study/ui/components/app_list_row.dart';
 class CourseManagementActions extends StatelessWidget {
   const CourseManagementActions({
     super.key,
-    required this.writable,
-    required this.onEdit,
     required this.onEnrollments,
     this.onReviews,
     this.onDiscussions,
   });
-  final bool writable;
-  final VoidCallback onEdit;
   final VoidCallback onEnrollments;
   final VoidCallback? onReviews;
   final VoidCallback? onDiscussions;
@@ -29,11 +25,7 @@ class CourseManagementActions extends StatelessWidget {
           ),
         if (onReviews != null)
           AppListRow(title: l10n.teacherCourseReviews, onTap: onReviews),
-        AppListRow(
-          title: l10n.teacherCourseInfoAndPrice,
-          onTap: writable ? onEdit : null,
-          trailing: writable ? null : const Icon(Icons.lock_outline),
-        ),
+        // Sửa thông tin/giá chỉ trên web (mobile chỉ xem khoá)
         AppListRow(
           title: l10n.teacherCourseEnrolledTitle,
           onTap: onEnrollments,

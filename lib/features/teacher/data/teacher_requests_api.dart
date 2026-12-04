@@ -25,7 +25,8 @@ class TeacherAbsenceRequest {
   bool get pending => status == 'pending';
 }
 
-/// Đơn xin nghỉ của chính giáo viên — /me/leave-requests (BE chưa có luồng duyệt).
+/// Đơn xin nghỉ của chính giáo viên — /me/leave-requests: tạo, xem, rút đơn
+/// pending; trạng thái approved/rejected do bên quản lý đặt (chưa có API duyệt).
 class TeacherLeaveRequest {
   TeacherLeaveRequest(this.json);
   final Map<String, dynamic> json;

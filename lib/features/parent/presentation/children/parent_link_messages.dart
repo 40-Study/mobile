@@ -23,6 +23,13 @@ extension ParentLinkMessages on AppLocalizations {
     if (validation != null) return parentLinkValidationMessage(validation);
     final failure = state.submitFailure;
     if (failure == null) return null;
+    return _sendFailureText(failure);
+  }
+
+  // Gửi/gửi lại: cooldown có thời điểm → nói rõ khi nào gửi lại được
+  String _sendFailureText(Failure failure) {
+    final retryAt = parentLinkCooldownRetryAt(failure);
+    if (retryAt != null) return parentLinkCooldownUntil(retryAt);
     return familyLinkFailureText(
       this,
       failure,
@@ -55,14 +62,7 @@ extension ParentLinkMessages on AppLocalizations {
                 fallback: parentLinkCancelFailed,
               ),
       ParentLinkNoticeKind.resendFailed =>
-        failure == null
-            ? parentLinkSendFailed
-            : familyLinkFailureText(
-                this,
-                failure,
-                fallback: parentLinkSendFailed,
-                rateLimitMessage: parentLinkSendRateLimited,
-              ),
+        failure == null ? parentLinkSendFailed : _sendFailureText(failure),
       ParentLinkNoticeKind.unlinkFailed =>
         failure == null
             ? parentLinkUnlinkFailed
@@ -73,4 +73,17 @@ extension ParentLinkMessages on AppLocalizations {
               ),
     };
   }
+}
+
+// Backend (parent_link_service) chỉ ghi giờ gửi lại trong message:
+// "... gửi lại yêu cầu sau 05/12/2026 14:30." (giờ VN)
+final _cooldownAt = RegExp(r'\d{2}/\d{2}/\d{4} \d{2}:\d{2}');
+
+/// Thời điểm gửi lại được của LINK_REQUEST_COOLDOWN; null = backend không trả.
+String? parentLinkCooldownRetryAt(Failure failure) {
+  if (failure is! ServerFailure ||
+      failure.code != FamilyLinkErrorCode.cooldown) {
+    return null;
+  }
+  return _cooldownAt.firstMatch(failure.message ?? '')?.group(0);
 }

@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:study/app/localization.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
-import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 
 class _Api extends TeacherApi {
@@ -99,7 +98,9 @@ void main() {
       expect(find.text('Khóa học đầu tiên của bạn'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
-    testWidgets('courses should open video uploads from quick actions', (
+    // Thay test cũ "mở upload video từ lối tắt": mobile chỉ xem khoá học,
+    // lối tạo khoá/upload video đã bỏ, chỉ còn ghi chú soạn trên web.
+    testWidgets('courses should not expose authoring shortcuts', (
       tester,
     ) async {
       final api = _Api();
@@ -113,9 +114,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Thu nhập cá nhân'), findsNothing);
-      await tester.tap(find.text('Video'));
-      await tester.pumpAndSettle();
-      expect(find.byType(TeacherVideoUploadScreen), findsOneWidget);
+      expect(find.text('Video'), findsNothing);
+      expect(find.text('Tạo'), findsNothing);
+      expect(find.text('Tạo khóa đầu tiên'), findsNothing);
+      expect(
+        find.byKey(const Key('teacher_courses_edit_on_web')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
     testWidgets(

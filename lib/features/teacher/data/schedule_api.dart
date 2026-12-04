@@ -30,7 +30,8 @@ Future<(List<TeacherClassData>, List<TeacherOccurrence>)> teacherScheduleLoad(
       },
     ),
   );
-  // Lớp dạy thay không có trong /classes/me → dựng từ dòng lịch
+  // /classes/me đã gồm lớp dạy thay (kể cả dòng chưa mở access_opens_at);
+  // lớp nào vẫn thiếu thì dựng tạm từ dòng lịch
   final classes = teacherTimetableClasses(
     await teacherAssignedClasses(api),
     raw,

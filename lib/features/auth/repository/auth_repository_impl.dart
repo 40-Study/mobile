@@ -546,9 +546,22 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount({required String password}) async {
-    await _api.deleteAccount({'password': password});
+  Future<void> deleteAccount({String? password, String? otp}) async {
+    await _api.deleteAccount({
+      if (password != null && password.isNotEmpty) 'password': password,
+      if (otp != null && otp.isNotEmpty) 'otp': otp,
+    });
     await _clearLocalUserData();
+  }
+
+  @override
+  Future<int> requestDeleteAccountOtp() async {
+    final response = await _api.requestDeleteAccountOtp();
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    final seconds = data is Map ? data['expires_in_seconds'] : null;
+    // Backend hiện cố định 300s (otpTTL)
+    return seconds is int && seconds > 0 ? seconds : 300;
   }
 
   @override

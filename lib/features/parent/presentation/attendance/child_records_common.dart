@@ -32,6 +32,7 @@ String childRecordsFailureText(
       'ERR_ABSENCE_REQUEST_DUPLICATE' => l10n.parentP2ErrorDuplicate,
       'ERR_ABSENCE_ALREADY_APPROVED' => l10n.parentP2ErrorAlreadyApproved,
       'ERR_ABSENCE_REQUEST_NOT_PENDING' => l10n.parentP2ErrorNotPending,
+      'ERR_CLASS_ARCHIVED' => l10n.parentP2ErrorClassArchived,
       'ERR_VALIDATION' ||
       'ERR_INVALID_REQUEST' ||
       'ERR_INVALID_ID' => l10n.parentP2ErrorValidation,

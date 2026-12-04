@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:study/features/teacher/data/course_rules.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_contests_screen.dart';
-import 'package:study/features/teacher/presentation/advanced/teacher_video_upload_screen.dart';
 import 'package:study/features/teacher/presentation/widgets/teacher_widgets.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
 import 'package:study/widgets/empty_state.dart';
 
 import 'course_detail_screen.dart';
-import 'course_metadata_editor.dart';
 import '../widgets/teacher_ui.dart';
 import 'widgets/teacher_course_card.dart';
 
@@ -55,39 +53,6 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
     if (mounted) _reload();
   }
 
-  Future<void> _create() async {
-    final l10n = AppLocalizations.of(context)!;
-    final kind = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(l10n.teacherCoursesCreate),
-              onTap: () => Navigator.pop(context, 'course'),
-            ),
-            ListTile(
-              title: Text(l10n.teacherContentVideo),
-              onTap: () => Navigator.pop(context, 'video'),
-            ),
-            ListTile(
-              title: Text(l10n.teacherDrawerContests),
-              onTap: () => Navigator.pop(context, 'contest'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || kind == null) return;
-    await _open(switch (kind) {
-      'video' => TeacherVideoUploadScreen(api: _api),
-      'contest' => TeacherContestEditor(api: _api),
-      _ => CourseMetadataEditor(api: _api),
-    });
-  }
-
   void _clearFilters() {
     _search.clear();
     _status = '';
@@ -112,29 +77,22 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Mobile chỉ xem khoá học: tạo/sửa/upload video làm trên web
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            _open(TeacherVideoUploadScreen(api: _api)),
-                        child: Text(l10n.teacherContentVideo),
+                      child: Text(
+                        l10n.teacherCoursesEditOnWeb,
+                        key: const Key('teacher_courses_edit_on_web'),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            _open(TeacherContestsScreen(api: _api)),
-                        child: Text(l10n.teacherDrawerContests),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _create,
-                        child: Text(l10n.teacherCreateShort),
-                      ),
+                    OutlinedButton(
+                      onPressed: () => _open(TeacherContestsScreen(api: _api)),
+                      child: Text(l10n.teacherDrawerContests),
                     ),
                   ],
                 ),
@@ -230,13 +188,11 @@ class _TeacherCoursesScreenState extends State<TeacherCoursesScreen> {
                             : l10n.teacherCoursesEmptyTitle,
                         message: filtered
                             ? l10n.teacherCoursesEmptyFilteredMessage
-                            : l10n.teacherCoursesEmptyMessage,
+                            : l10n.teacherCoursesEditOnWeb,
                         actionLabel: filtered
                             ? l10n.teacherCoursesClearFilters
-                            : l10n.teacherCoursesCreateFirst,
-                        onAction: filtered
-                            ? _clearFilters
-                            : () => _open(CourseMetadataEditor(api: _api)),
+                            : null,
+                        onAction: filtered ? _clearFilters : null,
                       );
                     }
                     if (index == 0) {

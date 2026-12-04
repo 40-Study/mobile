@@ -4130,6 +4130,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t send the request, please try again.'**
   String get parentLinkSendFailed;
 
+  /// No description provided for @parentLinkCooldownUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Your child recently declined or removed the link. You can send a new request after {time}.'**
+  String parentLinkCooldownUntil(String time);
+
   /// No description provided for @parentLinkSendRateLimited.
   ///
   /// In en, this message translates to:
@@ -11096,6 +11102,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load data. Please try again.'**
   String get parentP2ErrorLoad;
+
+  /// No description provided for @parentP2ErrorClassArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This class is archived, absence requests are closed.'**
+  String get parentP2ErrorClassArchived;
 
   /// parentP2ErrorSessionCancelled
   ///
@@ -20099,6 +20111,12 @@ abstract class AppLocalizations {
   /// **'Download receipt'**
   String get parentPayDownloadReceipt;
 
+  /// No description provided for @parentPayReceiptNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt is available once the order is fully paid.'**
+  String get parentPayReceiptNotAvailable;
+
   /// parentPayReceiptFailed
   ///
   /// In en, this message translates to:
@@ -25127,12 +25145,6 @@ abstract class AppLocalizations {
   /// **'Enter your password to confirm'**
   String get accountDeletePasswordLabel;
 
-  /// No description provided for @accountDeleteOauthHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed up with Google or Facebook and have no password? Sign out and use “Forgot password” to set one first.'**
-  String get accountDeleteOauthHint;
-
   /// No description provided for @accountDeleteSubmit.
   ///
   /// In en, this message translates to:
@@ -27790,6 +27802,12 @@ abstract class AppLocalizations {
   /// **'The previous order is still being created. Please wait a moment.'**
   String get parentBuyErrorInProgress;
 
+  /// No description provided for @parentBuyErrorIdempotencyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This request conflicts with an earlier one. Reload and place the order again.'**
+  String get parentBuyErrorIdempotencyMismatch;
+
   /// No description provided for @parentBuyErrorVerifying.
   ///
   /// In en, this message translates to:
@@ -28749,6 +28767,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open it. Try again.'**
   String get studentAiActionOpenFailed;
+
+  /// teacherGradeLeftClass
+  ///
+  /// In en, this message translates to:
+  /// **'Left class'**
+  String get teacherGradeLeftClass;
+
+  /// teacherRemindersSystemNote
+  ///
+  /// In en, this message translates to:
+  /// **'The system currently reminds you 15 minutes before via in-app notifications. This can\'t be changed yet.'**
+  String get teacherRemindersSystemNote;
+
+  /// teacherCoursesEditOnWeb
+  ///
+  /// In en, this message translates to:
+  /// **'Create and edit courses on the web.'**
+  String get teacherCoursesEditOnWeb;
+
+  /// Student/account: studentLessonPreviewFailed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the preview content.'**
+  String get studentLessonPreviewFailed;
+
+  /// Student/account: studentCheckoutVoucherMinNotMet
+  ///
+  /// In en, this message translates to:
+  /// **'The order is below this code\'s minimum'**
+  String get studentCheckoutVoucherMinNotMet;
+
+  /// Student/account: studentCheckoutVoucherPaymentMethod
+  ///
+  /// In en, this message translates to:
+  /// **'This code can\'t be used with this payment method'**
+  String get studentCheckoutVoucherPaymentMethod;
+
+  /// Student/account: studentCheckoutVoucherUserLimit
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used up this code'**
+  String get studentCheckoutVoucherUserLimit;
+
+  /// Student/account: studentCheckoutVoucherNotApplicable
+  ///
+  /// In en, this message translates to:
+  /// **'This code doesn\'t apply to this order'**
+  String get studentCheckoutVoucherNotApplicable;
+
+  /// Student/account: studentCheckoutVoucherInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid discount code'**
+  String get studentCheckoutVoucherInvalid;
+
+  /// Student/account: studentCoinGiftSelf
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t gift coins to yourself'**
+  String get studentCoinGiftSelf;
+
+  /// Student/account: studentCoinGiftInvalidAmount
+  ///
+  /// In en, this message translates to:
+  /// **'The gift amount must be greater than 0'**
+  String get studentCoinGiftInvalidAmount;
+
+  /// Student/account: studentCoinGiftNotEnough
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough coins to gift'**
+  String get studentCoinGiftNotEnough;
+
+  /// Student/account: studentCoinGiftReceiverNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient not found or the account is locked'**
+  String get studentCoinGiftReceiverNotFound;
+
+  /// Student/account: studentQuizAttemptsLeft
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt left} other{{count} attempts left}}'**
+  String studentQuizAttemptsLeft(int count);
+
+  /// Student/account: studentQuizAttemptsUnlimited
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited attempts'**
+  String get studentQuizAttemptsUnlimited;
+
+  /// Student/account: accountDeleteOtpHint
+  ///
+  /// In en, this message translates to:
+  /// **'This Google/Facebook account has no password. Send a confirmation code to your email, then enter the 6 digits.'**
+  String get accountDeleteOtpHint;
+
+  /// Student/account: accountDeleteOtpSend
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get accountDeleteOtpSend;
+
+  /// Student/account: accountDeleteOtpResend
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get accountDeleteOtpResend;
+
+  /// Student/account: accountDeleteOtpSent
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent to your email, valid for {minutes} min.'**
+  String accountDeleteOtpSent(int minutes);
+
+  /// Student/account: accountDeleteOtpLabel
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get accountDeleteOtpLabel;
+
+  /// Student/account: accountDeleteOtpInvalid
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect code'**
+  String get accountDeleteOtpInvalid;
+
+  /// Student/account: accountDeleteOtpExpired
+  ///
+  /// In en, this message translates to:
+  /// **'The code expired or was not sent. Get a new code.'**
+  String get accountDeleteOtpExpired;
+
+  /// Student/account: accountDeleteOtpTooManyAttempts
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Get a new code.'**
+  String get accountDeleteOtpTooManyAttempts;
+
+  /// Student/account: accountDeleteOtpRateLimited
+  ///
+  /// In en, this message translates to:
+  /// **'You requested too many codes. Try again in a few minutes.'**
+  String get accountDeleteOtpRateLimited;
+
+  /// Student/account: accountDeleteOtpUnavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the code. Please try again later.'**
+  String get accountDeleteOtpUnavailable;
+
+  /// Student/account: accountDeleteUsePassword
+  ///
+  /// In en, this message translates to:
+  /// **'This account has a password: confirm with your password.'**
+  String get accountDeleteUsePassword;
+
+  /// Student/account: accountDeleteUseOtp
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no password: confirm with the code sent to your email.'**
+  String get accountDeleteUseOtp;
 }
 
 class _AppLocalizationsDelegate

@@ -19,11 +19,26 @@ Map<String, dynamic>? teacherGradeFor(
   return null;
 }
 
-/// Số học sinh đã có điểm ở cột.
+/// BE membership_status: chỉ "active" mới ghi điểm được (requireStudentInClass);
+/// vắng/rỗng coi như đang học (như StudentClassActiveCondition).
+bool teacherGradebookActive(Map<String, dynamic> student) =>
+    _teacherActiveStatus(student['membership_status']);
+
+bool _teacherActiveStatus(Object? status) =>
+    status == null || status == '' || status == 'active';
+
+/// Học sinh đang học: chỉ nhóm này được nhập điểm và tính tiến độ nhập.
+List<Map<String, dynamic>> teacherActiveGradebookStudents(
+  List<Map<String, dynamic>> students,
+) => students.where(teacherGradebookActive).toList();
+
+/// Số học sinh đang học đã có điểm ở cột (bỏ học sinh đã rời lớp).
 int teacherColumnFilled(
   List<Map<String, dynamic>> students,
   Map<String, dynamic> column,
-) => students.where((s) => teacherGradeFor(s, column) != null).length;
+) => teacherActiveGradebookStudents(
+  students,
+).where((s) => teacherGradeFor(s, column) != null).length;
 
 /// TB có trọng số thang 10 (như BE calculate); null = chưa có điểm.
 double? teacherStudentAverage(
@@ -55,8 +70,9 @@ double? teacherClassAverage(
   return values.reduce((a, b) => a + b) / values.length;
 }
 
-/// BE gradebook chỉ trả học sinh đã có điểm → ghép với sĩ số lớp.
-/// Thứ tự: theo danh sách lớp, rồi học sinh có điểm nhưng đã rời lớp.
+/// Ghép sổ điểm BE với sĩ số lớp (đề phòng thiếu dòng).
+/// Thứ tự: học sinh đang học theo danh sách lớp, rồi học sinh còn điểm nhưng
+/// đã rời lớp (BE membership_status khác "active").
 List<Map<String, dynamic>> teacherMergeGradebookStudents(
   List<Map<String, dynamic>> roster,
   List<Map<String, dynamic>> graded,
@@ -68,6 +84,10 @@ List<Map<String, dynamic>> teacherMergeGradebookStudents(
     final id = '${s['student_id'] ?? s['id']}';
     if (!seen.add(id)) continue;
     final row = byId[id];
+    // /students trả cả học sinh đã nghỉ (status); nghỉ mà không có điểm thì
+    // BE cũng không đưa vào sổ → bỏ
+    final status = row?['membership_status'] ?? s['status'];
+    if (row == null && !_teacherActiveStatus(status)) continue;
     final name = '${s['full_name'] ?? s['user_name'] ?? s['name'] ?? ''}';
     result.add({
       ...?row,
@@ -76,12 +96,18 @@ List<Map<String, dynamic>> teacherMergeGradebookStudents(
           ? row!['student_name']
           : name,
       'grades': row?['grades'] ?? const <dynamic>[],
+      'membership_status': _teacherActiveStatus(status) ? 'active' : status,
     });
   }
   for (final g in graded) {
-    if (seen.add('${g['student_id']}')) result.add(g);
+    if (!seen.add('${g['student_id']}')) continue;
+    result.add(g);
   }
-  return result;
+  // Như BE: học sinh đang học trước, đã rời lớp xuống cuối
+  return [
+    ...result.where(teacherGradebookActive),
+    ...result.where((s) => !teacherGradebookActive(s)),
+  ];
 }
 
 /// Sổ điểm đủ sĩ số: GET grades + danh sách học sinh lớp.
@@ -136,21 +162,26 @@ List<Map<String, dynamic>> teacherWithOrphanColumns(
   return result;
 }
 
-/// Số học sinh có ít nhất một điểm.
+/// Số học sinh đang học có ít nhất một điểm.
 int teacherGradedStudents(
   List<Map<String, dynamic>> students,
   List<Map<String, dynamic>> columns,
-) => students.where((s) => teacherStudentAverage(s, columns) != null).length;
+) => teacherActiveGradebookStudents(
+  students,
+).where((s) => teacherStudentAverage(s, columns) != null).length;
 
-/// Số cột chưa nhập đủ cho cả lớp.
+/// Số cột chưa nhập đủ cho học sinh đang học.
 int teacherIncompleteColumns(
   List<Map<String, dynamic>> students,
   List<Map<String, dynamic>> columns,
-) => students.isEmpty
-    ? 0
-    : columns
-          .where((c) => teacherColumnFilled(students, c) < students.length)
-          .length;
+) {
+  final active = teacherActiveGradebookStudents(students);
+  return active.isEmpty
+      ? 0
+      : columns
+            .where((c) => teacherColumnFilled(active, c) < active.length)
+            .length;
+}
 
 // ---------- Chuyên cần cả kỳ ----------
 

@@ -5882,6 +5882,16 @@ class S {
     );
   }
 
+  /// `Your child recently declined or removed the link. You can send a new request after {time}.`
+  String parentLinkCooldownUntil(String time) {
+    return Intl.message(
+      'Your child recently declined or removed the link. You can send a new request after $time.',
+      name: 'parentLinkCooldownUntil',
+      desc: '',
+      args: [time],
+    );
+  }
+
   /// `You've sent too many link requests. Please try again later.`
   String get parentLinkSendRateLimited {
     return Intl.message(
@@ -17561,6 +17571,16 @@ class S {
       'Couldn\'t load data. Please try again.',
       name: 'parentP2ErrorLoad',
       desc: 'parentP2ErrorLoad',
+      args: [],
+    );
+  }
+
+  /// `This class is archived, absence requests are closed.`
+  String get parentP2ErrorClassArchived {
+    return Intl.message(
+      'This class is archived, absence requests are closed.',
+      name: 'parentP2ErrorClassArchived',
+      desc: '',
       args: [],
     );
   }
@@ -32605,6 +32625,16 @@ class S {
     );
   }
 
+  /// `The receipt is available once the order is fully paid.`
+  String get parentPayReceiptNotAvailable {
+    return Intl.message(
+      'The receipt is available once the order is fully paid.',
+      name: 'parentPayReceiptNotAvailable',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Couldn't download the receipt.`
   String get parentPayReceiptFailed {
     return Intl.message(
@@ -40851,16 +40881,6 @@ class S {
     );
   }
 
-  /// `Signed up with Google or Facebook and have no password? Sign out and use “Forgot password” to set one first.`
-  String get accountDeleteOauthHint {
-    return Intl.message(
-      'Signed up with Google or Facebook and have no password? Sign out and use “Forgot password” to set one first.',
-      name: 'accountDeleteOauthHint',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Delete permanently`
   String get accountDeleteSubmit {
     return Intl.message(
@@ -45221,6 +45241,16 @@ class S {
     );
   }
 
+  /// `This request conflicts with an earlier one. Reload and place the order again.`
+  String get parentBuyErrorIdempotencyMismatch {
+    return Intl.message(
+      'This request conflicts with an earlier one. Reload and place the order again.',
+      name: 'parentBuyErrorIdempotencyMismatch',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `A payment is being verified with the bank. Please check again in a few minutes.`
   String get parentBuyErrorVerifying {
     return Intl.message(
@@ -46777,6 +46807,278 @@ class S {
       'Couldn\'t open it. Try again.',
       name: 'studentAiActionOpenFailed',
       desc: 'studentAiActionOpenFailed',
+      args: [],
+    );
+  }
+
+  /// `Left class`
+  String get teacherGradeLeftClass {
+    return Intl.message(
+      'Left class',
+      name: 'teacherGradeLeftClass',
+      desc: 'teacherGradeLeftClass',
+      args: [],
+    );
+  }
+
+  /// `The system currently reminds you 15 minutes before via in-app notifications. This can't be changed yet.`
+  String get teacherRemindersSystemNote {
+    return Intl.message(
+      'The system currently reminds you 15 minutes before via in-app notifications. This can\'t be changed yet.',
+      name: 'teacherRemindersSystemNote',
+      desc: 'teacherRemindersSystemNote',
+      args: [],
+    );
+  }
+
+  /// `Create and edit courses on the web.`
+  String get teacherCoursesEditOnWeb {
+    return Intl.message(
+      'Create and edit courses on the web.',
+      name: 'teacherCoursesEditOnWeb',
+      desc: 'teacherCoursesEditOnWeb',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load the preview content.`
+  String get studentLessonPreviewFailed {
+    return Intl.message(
+      'Couldn\'t load the preview content.',
+      name: 'studentLessonPreviewFailed',
+      desc: 'Student/account: studentLessonPreviewFailed',
+      args: [],
+    );
+  }
+
+  /// `The order is below this code's minimum`
+  String get studentCheckoutVoucherMinNotMet {
+    return Intl.message(
+      'The order is below this code\'s minimum',
+      name: 'studentCheckoutVoucherMinNotMet',
+      desc: 'Student/account: studentCheckoutVoucherMinNotMet',
+      args: [],
+    );
+  }
+
+  /// `This code can't be used with this payment method`
+  String get studentCheckoutVoucherPaymentMethod {
+    return Intl.message(
+      'This code can\'t be used with this payment method',
+      name: 'studentCheckoutVoucherPaymentMethod',
+      desc: 'Student/account: studentCheckoutVoucherPaymentMethod',
+      args: [],
+    );
+  }
+
+  /// `You've used up this code`
+  String get studentCheckoutVoucherUserLimit {
+    return Intl.message(
+      'You\'ve used up this code',
+      name: 'studentCheckoutVoucherUserLimit',
+      desc: 'Student/account: studentCheckoutVoucherUserLimit',
+      args: [],
+    );
+  }
+
+  /// `This code doesn't apply to this order`
+  String get studentCheckoutVoucherNotApplicable {
+    return Intl.message(
+      'This code doesn\'t apply to this order',
+      name: 'studentCheckoutVoucherNotApplicable',
+      desc: 'Student/account: studentCheckoutVoucherNotApplicable',
+      args: [],
+    );
+  }
+
+  /// `Invalid discount code`
+  String get studentCheckoutVoucherInvalid {
+    return Intl.message(
+      'Invalid discount code',
+      name: 'studentCheckoutVoucherInvalid',
+      desc: 'Student/account: studentCheckoutVoucherInvalid',
+      args: [],
+    );
+  }
+
+  /// `You can't gift coins to yourself`
+  String get studentCoinGiftSelf {
+    return Intl.message(
+      'You can\'t gift coins to yourself',
+      name: 'studentCoinGiftSelf',
+      desc: 'Student/account: studentCoinGiftSelf',
+      args: [],
+    );
+  }
+
+  /// `The gift amount must be greater than 0`
+  String get studentCoinGiftInvalidAmount {
+    return Intl.message(
+      'The gift amount must be greater than 0',
+      name: 'studentCoinGiftInvalidAmount',
+      desc: 'Student/account: studentCoinGiftInvalidAmount',
+      args: [],
+    );
+  }
+
+  /// `Not enough coins to gift`
+  String get studentCoinGiftNotEnough {
+    return Intl.message(
+      'Not enough coins to gift',
+      name: 'studentCoinGiftNotEnough',
+      desc: 'Student/account: studentCoinGiftNotEnough',
+      args: [],
+    );
+  }
+
+  /// `Recipient not found or the account is locked`
+  String get studentCoinGiftReceiverNotFound {
+    return Intl.message(
+      'Recipient not found or the account is locked',
+      name: 'studentCoinGiftReceiverNotFound',
+      desc: 'Student/account: studentCoinGiftReceiverNotFound',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 attempt left} other{{count} attempts left}}`
+  String studentQuizAttemptsLeft(int count) {
+    return Intl.plural(
+      count,
+      one: '1 attempt left',
+      other: '$count attempts left',
+      name: 'studentQuizAttemptsLeft',
+      desc: 'Student/account: studentQuizAttemptsLeft',
+      args: [count],
+    );
+  }
+
+  /// `Unlimited attempts`
+  String get studentQuizAttemptsUnlimited {
+    return Intl.message(
+      'Unlimited attempts',
+      name: 'studentQuizAttemptsUnlimited',
+      desc: 'Student/account: studentQuizAttemptsUnlimited',
+      args: [],
+    );
+  }
+
+  /// `This Google/Facebook account has no password. Send a confirmation code to your email, then enter the 6 digits.`
+  String get accountDeleteOtpHint {
+    return Intl.message(
+      'This Google/Facebook account has no password. Send a confirmation code to your email, then enter the 6 digits.',
+      name: 'accountDeleteOtpHint',
+      desc: 'Student/account: accountDeleteOtpHint',
+      args: [],
+    );
+  }
+
+  /// `Send code`
+  String get accountDeleteOtpSend {
+    return Intl.message(
+      'Send code',
+      name: 'accountDeleteOtpSend',
+      desc: 'Student/account: accountDeleteOtpSend',
+      args: [],
+    );
+  }
+
+  /// `Resend code`
+  String get accountDeleteOtpResend {
+    return Intl.message(
+      'Resend code',
+      name: 'accountDeleteOtpResend',
+      desc: 'Student/account: accountDeleteOtpResend',
+      args: [],
+    );
+  }
+
+  /// `Code sent to your email, valid for {minutes} min.`
+  String accountDeleteOtpSent(int minutes) {
+    return Intl.message(
+      'Code sent to your email, valid for $minutes min.',
+      name: 'accountDeleteOtpSent',
+      desc: 'Student/account: accountDeleteOtpSent',
+      args: [minutes],
+    );
+  }
+
+  /// `6-digit code`
+  String get accountDeleteOtpLabel {
+    return Intl.message(
+      '6-digit code',
+      name: 'accountDeleteOtpLabel',
+      desc: 'Student/account: accountDeleteOtpLabel',
+      args: [],
+    );
+  }
+
+  /// `Incorrect code`
+  String get accountDeleteOtpInvalid {
+    return Intl.message(
+      'Incorrect code',
+      name: 'accountDeleteOtpInvalid',
+      desc: 'Student/account: accountDeleteOtpInvalid',
+      args: [],
+    );
+  }
+
+  /// `The code expired or was not sent. Get a new code.`
+  String get accountDeleteOtpExpired {
+    return Intl.message(
+      'The code expired or was not sent. Get a new code.',
+      name: 'accountDeleteOtpExpired',
+      desc: 'Student/account: accountDeleteOtpExpired',
+      args: [],
+    );
+  }
+
+  /// `Too many wrong tries. Get a new code.`
+  String get accountDeleteOtpTooManyAttempts {
+    return Intl.message(
+      'Too many wrong tries. Get a new code.',
+      name: 'accountDeleteOtpTooManyAttempts',
+      desc: 'Student/account: accountDeleteOtpTooManyAttempts',
+      args: [],
+    );
+  }
+
+  /// `You requested too many codes. Try again in a few minutes.`
+  String get accountDeleteOtpRateLimited {
+    return Intl.message(
+      'You requested too many codes. Try again in a few minutes.',
+      name: 'accountDeleteOtpRateLimited',
+      desc: 'Student/account: accountDeleteOtpRateLimited',
+      args: [],
+    );
+  }
+
+  /// `Couldn't send the code. Please try again later.`
+  String get accountDeleteOtpUnavailable {
+    return Intl.message(
+      'Couldn\'t send the code. Please try again later.',
+      name: 'accountDeleteOtpUnavailable',
+      desc: 'Student/account: accountDeleteOtpUnavailable',
+      args: [],
+    );
+  }
+
+  /// `This account has a password: confirm with your password.`
+  String get accountDeleteUsePassword {
+    return Intl.message(
+      'This account has a password: confirm with your password.',
+      name: 'accountDeleteUsePassword',
+      desc: 'Student/account: accountDeleteUsePassword',
+      args: [],
+    );
+  }
+
+  /// `This account has no password: confirm with the code sent to your email.`
+  String get accountDeleteUseOtp {
+    return Intl.message(
+      'This account has no password: confirm with the code sent to your email.',
+      name: 'accountDeleteUseOtp',
+      desc: 'Student/account: accountDeleteUseOtp',
       args: [],
     );
   }

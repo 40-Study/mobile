@@ -65,6 +65,9 @@ enum NotificationType {
   sessionEvaluated,
   @JsonValue('child_session_evaluated')
   childSessionEvaluated,
+  // Tin nhắn mới khi offline (ref conversation = id hội thoại)
+  @JsonValue('new_message')
+  newMessage,
   unknown, // Fallback cho type mới từ backend
 }
 
@@ -103,6 +106,8 @@ abstract class NotificationData with _$NotificationData {
     @JsonKey(name: 'late_minutes') int? lateMinutes,
     @JsonKey(name: 'achievement_id') String? achievementId,
     @JsonKey(name: 'achievement_name') String? achievementName,
+    // payment_success đơn phụ huynh mua cho con: {order_id, child_id}
+    @JsonKey(name: 'order_id') String? orderId,
   }) = _NotificationData;
 
   factory NotificationData.fromJson(Map<String, dynamic> json) =>

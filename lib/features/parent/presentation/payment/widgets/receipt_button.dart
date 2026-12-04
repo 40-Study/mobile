@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:study/core/error/failures.dart';
 import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
@@ -49,12 +50,19 @@ class _ReceiptButtonState extends State<ReceiptButton> {
     if (_busy) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final failedText = AppLocalizations.of(context)!.parentPayReceiptFailed;
+    final l10n = AppLocalizations.of(context)!;
+    var failedText = l10n.parentPayReceiptFailed;
     var ok = false;
     final result = await widget.repository.getReceipt(
       widget.order.childId,
       widget.order.id,
     );
+    // Đơn chưa thanh toán xong / đã hoàn tiền → chưa có biên lai
+    if (result.errorOrNull case ServerFailure(
+      code: 'ERR_RECEIPT_NOT_AVAILABLE',
+    )) {
+      failedText = l10n.parentPayReceiptNotAvailable;
+    }
     final bytes = result.valueOrNull;
     if (bytes != null) {
       try {

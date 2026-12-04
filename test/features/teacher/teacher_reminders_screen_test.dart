@@ -37,62 +37,43 @@ Widget _app(TeacherApi api) => MaterialApp(
   home: TeacherRemindersScreen(api: api),
 );
 
-Finder _switchOf(String type) => find.descendant(
-  of: find.byKey(Key('teacher_reminder_$type')),
-  matching: find.byType(Switch),
-);
-
 void main() {
+  // Hành vi cũ (bật/tắt, chọn phút, PUT) đã bỏ: BE Sweep chưa đọc
+  // reminder_settings nên màn chỉ hiển thị mốc cố định 15 phút.
   group('TeacherRemindersScreen', () {
-    testWidgets('should send false and show value reloaded from server', (
+    testWidgets('should show fixed 15 minutes even if a row was saved', (
       tester,
     ) async {
       final api = _ServerApi([
         {
           'id': 'r1',
           'event_type': 'class',
-          'remind_before_minutes': [15, 60],
+          'remind_before_minutes': [60],
           'channels': ['push'],
-          'is_enabled': true,
+          'is_enabled': false,
         },
       ]);
       await tester.pumpWidget(_app(api));
       await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(_switchOf('class')).value, isTrue);
 
-      await tester.tap(_switchOf('class'));
-      await tester.pumpAndSettle();
-
-      expect(api.puts.single['is_enabled'], isFalse);
-      expect(api.puts.single['event_type'], 'class');
-      expect(api.puts.single['remind_before_minutes'], [15, 60]);
-      expect(tester.widget<Switch>(_switchOf('class')).value, isFalse);
+      expect(
+        find.byKey(const Key('teacher_reminders_system_note')),
+        findsOneWidget,
+      );
+      for (final type in teacherReminderEventTypes) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key('teacher_reminder_$type')),
+            matching: find.text('Trước 15 phút'),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Trước 60 phút'), findsNothing);
+      expect(find.byType(Switch), findsNothing);
     });
 
-    testWidgets(
-      'should show all reminder types without server rows and PUT them',
-      (tester) async {
-        final api = _ServerApi();
-        await tester.pumpWidget(_app(api));
-        await tester.pumpAndSettle();
-
-        for (final type in teacherReminderEventTypes) {
-          expect(tester.widget<Switch>(_switchOf(type)).value, isFalse);
-        }
-        await tester.tap(_switchOf('livestream'));
-        await tester.pumpAndSettle();
-
-        expect(api.puts.single, {
-          'event_type': 'livestream',
-          'remind_before_minutes': [30],
-          'channels': ['push'],
-          'is_enabled': true,
-        });
-        expect(tester.widget<Switch>(_switchOf('livestream')).value, isTrue);
-      },
-    );
-
-    testWidgets('should change remind-before minutes from the picker', (
+    testWidgets('should not write settings when rows are tapped', (
       tester,
     ) async {
       final api = _ServerApi();
@@ -101,13 +82,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('teacher_reminder_quiz')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('teacher_reminder_minutes_60')));
-      await tester.pumpAndSettle();
 
-      expect(api.puts.single['event_type'], 'quiz');
-      expect(api.puts.single['remind_before_minutes'], [60]);
-      expect(api.puts.single['is_enabled'], isFalse);
-      expect(find.text('Trước 60 phút'), findsOneWidget);
+      expect(api.puts, isEmpty);
+      expect(find.byType(BottomSheet), findsNothing);
     });
 
     testWidgets('should render preview reminder with contract shape', (
@@ -117,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Buổi học'), findsOneWidget);
-      expect(find.textContaining('Trước 15 phút'), findsOneWidget);
+      expect(find.textContaining('Trước 15 phút'), findsWidgets);
     });
   });
 }

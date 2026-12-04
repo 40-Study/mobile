@@ -463,7 +463,16 @@ void main() {
 
     group('getHomeDashboard preview', () {
       void stubScheduleAndAssignments(String id) {
-        when(() => api.getSchedule(id)).thenAnswer(
+        // Repo gửi from/to + phân trang (backend mặc định chỉ 20 buổi)
+        when(
+          () => api.getSchedule(
+            id,
+            from: any(named: 'from'),
+            to: any(named: 'to'),
+            page: any(named: 'page'),
+            pageSize: any(named: 'pageSize'),
+          ),
+        ).thenAnswer(
           (_) async => _ok({
             'data': {'upcoming_sessions': <dynamic>[]},
           }),

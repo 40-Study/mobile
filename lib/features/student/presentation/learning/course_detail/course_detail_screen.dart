@@ -885,7 +885,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
         if (lesson.isPreview) {
           Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
-              builder: (_) => LessonTrialScreen(lesson: lesson),
+              builder: (_) => LessonTrialScreen(
+                lesson: lesson,
+                courseSlug: state.course?.slug,
+              ),
             ),
           );
         } else {

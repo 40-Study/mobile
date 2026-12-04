@@ -406,6 +406,13 @@ class LessonExerciseSection extends StatelessWidget {
                   l10n.studentExercisePointsShort(10),
                   tt,
                 ),
+                _buildSpecPill(Icons.replay_rounded, switch (quizAttemptsLeft(
+                  quiz,
+                  progress,
+                )) {
+                  null => l10n.studentQuizAttemptsUnlimited,
+                  final left => l10n.studentQuizAttemptsLeft(left),
+                }, tt),
               ],
             ),
             const SizedBox(height: 10),
@@ -665,4 +672,17 @@ class LessonExerciseSection extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lượt official còn lại; null = không giới hạn (max_attempts null).
+/// Practice không tính lượt (quiz_service.go StartAttempt).
+int? quizAttemptsLeft(QuizModel quiz, QuizProgress? progress) {
+  final max = quiz.maxAttempts;
+  if (max == null) return null;
+  final used =
+      progress?.attempts
+          .where((a) => a.mode == QuizAttemptMode.official)
+          .length ??
+      0;
+  return (max - used).clamp(0, max);
 }

@@ -71,6 +71,22 @@ class ParentChildCourseRef {
     );
   }
 
+  /// Lớp của con (`/children/:id/classes`); lớp đã lưu trữ → null vì backend
+  /// không cho nhắn GV qua lớp lưu trữ (TeacherReachRepository).
+  static ParentChildCourseRef? fromClassJson(Map<String, dynamic> json) {
+    if (json['status'] == 'archived') return null;
+    String? str(Object? v) {
+      final s = v?.toString().trim();
+      return s == null || s.isEmpty ? null : s;
+    }
+
+    return ParentChildCourseRef(
+      courseName: str(json['name']) ?? '',
+      instructorId: str(json['instructor_id']),
+      instructorName: str(json['teacher_name']),
+    );
+  }
+
   final String courseName;
   final String? instructorId;
   final String? instructorName;

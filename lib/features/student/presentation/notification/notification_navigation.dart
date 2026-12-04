@@ -1,26 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/error/result.dart';
 import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
+import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
+import 'package:study/features/parent/data/models/parent_payment_model.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/evaluation/parent_session_evaluation_detail_screen.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
+import 'package:study/features/parent/presentation/payment/order_detail/parent_order_detail_screen.dart';
+import 'package:study/features/parent/presentation/schedule/parent_schedule_screen.dart';
+import 'package:study/features/parent/presentation/widgets/parent_api_error_message.dart';
 import 'package:study/features/parent/presentation/widgets/parent_child_bar.dart';
+import 'package:study/features/parent/repository/parent_payment_repository.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_bloc.dart';
 import 'package:study/features/student/bloc/course_detail/course_detail_event.dart';
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/data/models/notification_destination.dart';
 import 'package:study/features/student/data/models/notification_model.dart';
+import 'package:study/features/student/presentation/evaluations/open_session_evaluations.dart';
 import 'package:study/features/student/presentation/family/family_link_screen.dart';
+import 'package:study/features/student/presentation/friends/open_friends.dart';
+import 'package:study/features/student/presentation/groups/open_groups.dart';
 import 'package:study/features/student/presentation/learning/course_detail/course_detail_screen.dart';
 import 'package:study/features/student/presentation/live/open_live.dart';
+import 'package:study/features/student/presentation/messages/open_messages.dart';
 import 'package:study/features/student/presentation/schedule/schedule_screen.dart';
+import 'package:study/features/teacher/data/schedule_api.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/teacher_core.dart';
 import 'package:study/features/teacher/presentation/advanced/teacher_live_sessions_screen.dart';
 import 'package:study/features/teacher/presentation/courses/course_detail_screen.dart';
+import 'package:study/features/teacher/presentation/earnings/teacher_earnings_screen.dart';
 import 'package:study/features/teacher/presentation/schedule/teacher_schedule_screen.dart';
+import 'package:study/features/teacher/presentation/schedule/teacher_session_screen.dart';
 import 'package:study/features/teacher/presentation/students/teacher_absence_requests_screen.dart';
 import 'package:study/l10n/app_localizations.dart';
 
@@ -55,6 +70,22 @@ Future<void> openNotificationDestination(
   // Phòng live học sinh tự push route riêng (scope LiveKit)
   if (destination case NotificationStudentLiveDestination(:final sessionId)) {
     return openStudentLiveRoom(context, sessionId: sessionId);
+  }
+  // Học viên: màn có sẵn tự push kèm deps riêng
+  switch (destination) {
+    case NotificationConversationDestination(:final conversationId):
+      return openConversation(context, conversationId);
+    case NotificationStudentEvaluationDestination(:final evaluationId):
+      return openSessionEvaluationDetail(context, evaluationId);
+    case NotificationFriendsDestination(:final requests):
+      return openFriends(
+        context,
+        initialTab: requests ? FriendsTab.requests : FriendsTab.friends,
+      );
+    case NotificationGroupsDestination():
+      return openGroups(context);
+    default:
+      break;
   }
   final Widget page = switch (destination) {
     NotificationCourseDestination(:final courseId) => BlocProvider(
@@ -92,18 +123,25 @@ Future<void> openNotificationDestination(
       TeacherCourseDetailScreen(api: TeacherApi(), courseId: courseId),
     NotificationTeacherLiveDestination(:final sessionId) =>
       TeacherLiveSessionScreen(api: TeacherApi(), sessionId: sessionId),
-    NotificationTeacherScheduleDestination() => Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.teacherNavSchedule),
-      ),
-      // Thông báo không kèm tổ chức → mở lịch phạm vi cá nhân
-      body: TeacherScheduleScreen(
-        api: TeacherApi(),
-        organizationId: null,
-        workplaceLabel: AppLocalizations.of(context)!.teacherWorkplacePersonal,
-      ),
+    NotificationTeacherScheduleDestination() => _teacherSchedulePage(
+      context,
+      organizationId: null,
+      workplaceLabel: AppLocalizations.of(context)!.teacherWorkplacePersonal,
     ),
-    NotificationStudentLiveDestination() => const SizedBox.shrink(),
+    NotificationTeacherSessionDestination(:final referenceId) =>
+      _TeacherReminderPage(api: TeacherApi(), referenceId: referenceId),
+    NotificationTeacherWalletDestination() => TeacherEarningsScreen(
+      api: TeacherApi(),
+    ),
+    NotificationParentScheduleDestination(:final childId) =>
+      _parentSchedulePage(context, childId),
+    NotificationParentOrderDestination(:final childId, :final orderId) =>
+      _parentOrderPage(context, childId, orderId),
+    NotificationStudentLiveDestination() ||
+    NotificationConversationDestination() ||
+    NotificationStudentEvaluationDestination() ||
+    NotificationFriendsDestination() ||
+    NotificationGroupsDestination() => const SizedBox.shrink(),
   };
   // Mang scope con đang xem theo route (nếu mở từ shell phụ huynh)
   return Navigator.of(
@@ -151,6 +189,214 @@ Widget _parentEvaluationPage(
     childId: childId,
     evaluationId: evaluationId,
   );
+}
+
+// Lịch con của thông báo: chọn con trước để màn lịch tải đúng con
+Widget _parentSchedulePage(BuildContext context, String childId) {
+  _selectChild(context, childId);
+  return BlocProvider(
+    create: (_) => diContainer<ParentScheduleBloc>(),
+    child: Scaffold(
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.parentNavSchedule),
+      ),
+      body: const ParentScheduleScreen(),
+    ),
+  );
+}
+
+Widget _parentOrderPage(BuildContext context, String childId, String orderId) {
+  final scope = _selectChild(context, childId);
+  return _ParentOrderLoader(
+    childId: childId,
+    orderId: orderId,
+    childName: scope?.state.childById(childId)?.name,
+    repository: diContainer<ParentPaymentRepository>(),
+  );
+}
+
+/// Tải đơn theo id từ thông báo rồi mở màn chi tiết đơn có sẵn.
+class _ParentOrderLoader extends StatefulWidget {
+  const _ParentOrderLoader({
+    required this.childId,
+    required this.orderId,
+    required this.childName,
+    required this.repository,
+  });
+
+  final String childId;
+  final String orderId;
+  final String? childName;
+  final ParentPaymentRepository repository;
+
+  @override
+  State<_ParentOrderLoader> createState() => _ParentOrderLoaderState();
+}
+
+class _ParentOrderLoaderState extends State<_ParentOrderLoader> {
+  late Future<ApiResult<ParentChildOrder>> _future = _load();
+
+  Future<ApiResult<ParentChildOrder>> _load() =>
+      widget.repository.getChildOrder(
+        widget.childId,
+        widget.orderId,
+        childName: widget.childName,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FutureBuilder<ApiResult<ParentChildOrder>>(
+      future: _future,
+      builder: (context, snap) {
+        final order = snap.data?.valueOrNull;
+        if (order != null) {
+          return ParentOrderDetailScreen(
+            order: order,
+            repository: widget.repository,
+          );
+        }
+        final failure = snap.data?.errorOrNull;
+        return Scaffold(
+          appBar: AppBar(title: Text(l10n.parentP4OrderDetail)),
+          body: Center(
+            child: snap.connectionState != ConnectionState.done
+                ? const CircularProgressIndicator()
+                : Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          failure == null
+                              ? l10n.parentApiLoadFailed
+                              : parentApiErrorMessage(l10n, failure),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        TextButton(
+                          onPressed: () => setState(() => _future = _load()),
+                          child: Text(l10n.parentP5Retry),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+Widget _teacherSchedulePage(
+  BuildContext context, {
+  required String? organizationId,
+  required String workplaceLabel,
+}) => Scaffold(
+  appBar: AppBar(title: Text(AppLocalizations.of(context)!.teacherNavSchedule)),
+  body: TeacherScheduleScreen(
+    api: TeacherApi(),
+    organizationId: organizationId,
+    workplaceLabel: workplaceLabel,
+  ),
+);
+
+/// Buổi khớp reference_id của lesson_reminder (ref teacher_schedule) trong
+/// lịch quanh hôm nay: id buổi (class_session) → buổi thật; id lịch lặp
+/// (class_schedule) → buổi dự kiến gần hôm nay; id lớp (thông báo huỷ buổi)
+/// → chỉ dùng để biết nơi làm việc. Null = không khớp.
+@visibleForTesting
+({TeacherOccurrence? session, TeacherOccurrence? classRow})
+matchTeacherReminder(
+  List<TeacherOccurrence> rows,
+  String referenceId,
+  DateTime today,
+) {
+  int distance(TeacherOccurrence o) => o.date.difference(today).inDays.abs();
+  final bySession = rows.where((o) => o.sessionId == referenceId);
+  final bySchedule =
+      rows
+          .where(
+            (o) =>
+                o.projected && o.json['schedule_id']?.toString() == referenceId,
+          )
+          .toList()
+        ..sort((a, b) => distance(a).compareTo(distance(b)));
+  return (
+    session: bySession.firstOrNull ?? bySchedule.firstOrNull,
+    classRow: rows.where((o) => o.classId == referenceId).firstOrNull,
+  );
+}
+
+/// Mở thẳng chi tiết buổi của nhắc giờ dạy; không tìm thấy → lịch dạy đúng
+/// nơi làm việc của lớp (không ép phạm vi cá nhân).
+class _TeacherReminderPage extends StatefulWidget {
+  const _TeacherReminderPage({required this.api, required this.referenceId});
+
+  final TeacherApi api;
+  final String referenceId;
+
+  @override
+  State<_TeacherReminderPage> createState() => _TeacherReminderPageState();
+}
+
+class _TeacherReminderPageState extends State<_TeacherReminderPage> {
+  late final Future<List<TeacherOccurrence>> _future = _load();
+
+  // Nhắc gửi trong ±15 phút quanh giờ học → hôm qua..ngày mai là đủ
+  Future<List<TeacherOccurrence>> _load() async {
+    final today = teacherVnToday();
+    final (_, rows) = await teacherScheduleLoad(
+      widget.api,
+      null,
+      today.subtract(const Duration(days: 1)),
+      today.add(const Duration(days: 1)),
+      anyScope: true,
+    );
+    return rows;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FutureBuilder<List<TeacherOccurrence>>(
+      future: _future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.teacherNavSchedule)),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        final match = matchTeacherReminder(
+          snap.data ?? const [],
+          widget.referenceId,
+          teacherVnToday(),
+        );
+        final row = match.session ?? match.classRow;
+        final orgId = row?.json['organization_id']?.toString();
+        final orgName = row?.json['organization_name']?.toString();
+        final label = orgId == null
+            ? l10n.teacherWorkplacePersonal
+            : (orgName ?? l10n.teacherWorkplaceTitle);
+        final session = match.session;
+        if (session != null) {
+          return TeacherSessionScreen(
+            api: widget.api,
+            classId: session.classId,
+            sessionId: session.sessionId,
+            workplaceLabel: label,
+            occurrence: session,
+          );
+        }
+        return _teacherSchedulePage(
+          context,
+          organizationId: orgId,
+          workplaceLabel: label,
+        );
+      },
+    );
+  }
 }
 
 // Thông báo không có đích: mở sheet đọc đủ nội dung

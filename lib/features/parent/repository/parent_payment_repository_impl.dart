@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -314,7 +315,31 @@ class ParentPaymentRepositoryImpl implements ParentPaymentRepository {
           ? const Result.failure(UnknownFailure('Empty receipt'))
           : Result.success(Uint8List.fromList(bytes));
     } catch (e) {
-      return Result.failure(_failure(e));
+      return Result.failure(_receiptFailure(e) ?? _failure(e));
+    }
+  }
+
+  // responseType bytes → body lỗi là byte JSON, mapper chung không đọc được
+  // `code` (vd ERR_RECEIPT_NOT_AVAILABLE)
+  Failure? _receiptFailure(Object e) {
+    if (e is! DioException) return null;
+    final response = e.response;
+    final data = response?.data;
+    if (data is! List<int>) return null;
+    try {
+      final body = jsonDecode(utf8.decode(data));
+      if (body is! Map<String, dynamic>) return null;
+      return DioErrorMapper.map(
+        e.copyWith(
+          response: Response<dynamic>(
+            requestOptions: response!.requestOptions,
+            statusCode: response.statusCode,
+            data: body,
+          ),
+        ),
+      );
+    } catch (_) {
+      return null;
     }
   }
 
