@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/features/account/presentation/shared_account_content.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/data/models/models.dart';
+import 'package:study/features/student/presentation/absence/student_absence_requests_screen.dart';
 import 'package:study/features/student/presentation/commerce/orders/open_student_orders.dart';
 import 'package:study/features/student/presentation/discussions/open_discussions.dart';
 import 'package:study/features/student/presentation/evaluations/open_session_evaluations.dart';
@@ -43,6 +44,14 @@ class ProfileScreen extends StatelessWidget {
         title: AppLocalizations.of(context)!.studentEvalTitle,
         subtitle: AppLocalizations.of(context)!.studentEvalEntryHint,
         onTap: () => openSessionEvaluations(context),
+      ),
+      SettingItem(
+        key: const Key('profile_absence_requests'),
+        icon: Icons.event_busy_outlined,
+        iconColor: Theme.of(context).colorScheme.primary,
+        title: AppLocalizations.of(context)!.studentAbsenceTitle,
+        subtitle: AppLocalizations.of(context)!.studentAbsenceAccountHint,
+        onTap: () => openStudentAbsenceRequests(context),
       ),
       SettingItem(
         key: const Key('profile_my_orders'),

@@ -22,6 +22,7 @@ import 'package:study/features/student/bloc/course_detail/course_detail_event.da
 import 'package:study/features/student/bloc/schedule/schedule_bloc.dart';
 import 'package:study/features/student/data/models/notification_destination.dart';
 import 'package:study/features/student/data/models/notification_model.dart';
+import 'package:study/features/student/presentation/absence/student_absence_requests_screen.dart';
 import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
 import 'package:study/features/student/presentation/assignments/student_assignments_screen.dart';
 import 'package:study/features/student/presentation/evaluations/open_session_evaluations.dart';
@@ -93,6 +94,8 @@ Future<void> openNotificationDestination(
       return openGroups(context);
     case NotificationStreakDestination():
       return openStreakSheet(context);
+    case NotificationStudentAbsenceDestination(:final requestId):
+      return openStudentAbsenceRequests(context, initialRequestId: requestId);
     default:
       break;
   }
@@ -171,7 +174,8 @@ Future<void> openNotificationDestination(
     NotificationStudentEvaluationDestination() ||
     NotificationFriendsDestination() ||
     NotificationGroupsDestination() ||
-    NotificationStreakDestination() => const SizedBox.shrink(),
+    NotificationStreakDestination() ||
+    NotificationStudentAbsenceDestination() => const SizedBox.shrink(),
   };
   // Mang scope con đang xem theo route (nếu mở từ shell phụ huynh)
   return Navigator.of(

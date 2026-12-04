@@ -29,6 +29,7 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
   final DateTime? initialDate;
   final DateTime Function() _clock;
   int _request = 0;
+  int _preview = 0;
   bool _initialApplied = false;
 
   Future<void> loadSessions() async {
@@ -85,6 +86,7 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
       for (final s in options)
         if (!s.hasStarted(now)) s,
     ];
+    final previous = state.selectedSessionId;
     emit(
       state.copyWith(
         status: ChildAbsenceFormStatus.ready,
@@ -98,6 +100,24 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
             : null,
       ),
     );
+    if (state.selectedSessionId != previous) {
+      await _loadPreview(state.selectedSessionId);
+    }
+  }
+
+  /// Cảnh báo nghỉ nhiều của buổi vừa chọn; lỗi preview thì bỏ qua (gửi
+  /// confirm_warnings=false, server trả 409 kèm số liệu nếu có cảnh báo).
+  Future<void> _loadPreview(String? sessionId) async {
+    final request = ++_preview;
+    emit(state.copyWith(stats: () => null));
+    if (sessionId == null) return;
+    final result = await _repository.preview(childId, sessionId);
+    if (isClosed ||
+        request != _preview ||
+        state.selectedSessionId != sessionId) {
+      return;
+    }
+    emit(state.copyWith(stats: () => result.valueOrNull?.stats));
   }
 
   static int _byStart(AbsenceSessionOption a, AbsenceSessionOption b) =>
@@ -159,6 +179,7 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
         state.requestedSessionIds.contains(sessionId)) {
       return;
     }
+    final changed = sessionId != state.selectedSessionId;
     emit(
       state.copyWith(
         selectedSessionId: () => sessionId,
@@ -166,6 +187,7 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
         submitStatus: ChildAbsenceSubmitStatus.idle,
       ),
     );
+    if (changed) _loadPreview(sessionId);
   }
 
   Future<void> submit(String reason) async {
@@ -190,6 +212,8 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
       childId,
       sessionId: sessionId,
       reason: trimmed,
+      // Gửi rõ để server báo 409 khi có cảnh báo người dùng chưa thấy
+      confirmWarnings: state.showsWarnings,
     );
     if (isClosed) return;
     result.when(
@@ -199,11 +223,14 @@ class ChildAbsenceFormCubit extends Cubit<ChildAbsenceFormState> {
           created: () => created,
         ),
       ),
-      failure: (failure) {
+      failure: (error) {
+        final failure = error.failure;
         emit(
           state.copyWith(
             submitStatus: ChildAbsenceSubmitStatus.failure,
             submitFailure: () => failure,
+            // 409: hiện cảnh báo mới, không tự gửi lại
+            stats: error.confirmStats == null ? null : () => error.confirmStats,
           ),
         );
         // Buổi vừa bắt đầu: tải lại để bỏ khỏi danh sách, giữ câu báo lỗi

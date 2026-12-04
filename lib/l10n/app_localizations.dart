@@ -29031,6 +29031,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders appear in the app\'s notification inbox. New times take effect in about 1 minute.'**
   String get teacherReminderFooter;
+
+  /// studentAbsenceTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Absence requests'**
+  String get studentAbsenceTitle;
+
+  /// studentAbsenceAccountHint
+  ///
+  /// In en, this message translates to:
+  /// **'Requests sent by you or your parents'**
+  String get studentAbsenceAccountHint;
+
+  /// studentAbsenceRequestAction
+  ///
+  /// In en, this message translates to:
+  /// **'Request absence'**
+  String get studentAbsenceRequestAction;
+
+  /// studentAbsenceSection
+  ///
+  /// In en, this message translates to:
+  /// **'Absence request'**
+  String get studentAbsenceSection;
+
+  /// studentAbsenceRowTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Absence request'**
+  String get studentAbsenceRowTitle;
+
+  /// studentAbsenceSessionLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get studentAbsenceSessionLabel;
+
+  /// studentAbsenceTimeLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get studentAbsenceTimeLabel;
+
+  /// studentAbsenceReasonLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get studentAbsenceReasonLabel;
+
+  /// studentAbsenceReasonHint
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. I have a fever and can\'t attend this session'**
+  String get studentAbsenceReasonHint;
+
+  /// studentAbsenceReasonRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason'**
+  String get studentAbsenceReasonRequired;
+
+  /// studentAbsenceReasonTooLong
+  ///
+  /// In en, this message translates to:
+  /// **'Reason can be at most {max} characters'**
+  String studentAbsenceReasonTooLong(int max);
+
+  /// studentAbsenceParentNotified
+  ///
+  /// In en, this message translates to:
+  /// **'Linked parents will be notified about this request.'**
+  String get studentAbsenceParentNotified;
+
+  /// studentAbsenceSubmit
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get studentAbsenceSubmit;
+
+  /// studentAbsenceSubmitAnyway
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get studentAbsenceSubmitAnyway;
+
+  /// studentAbsenceCreatedNotice
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent, waiting for the teacher to review'**
+  String get studentAbsenceCreatedNotice;
+
+  /// studentAbsenceFiledByParent
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by parent'**
+  String get studentAbsenceFiledByParent;
+
+  /// studentAbsenceDetailTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Request details'**
+  String get studentAbsenceDetailTitle;
+
+  /// studentAbsenceRequesterLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by'**
+  String get studentAbsenceRequesterLabel;
+
+  /// studentAbsenceRequesterSelf
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get studentAbsenceRequesterSelf;
+
+  /// studentAbsenceRequesterParent
+  ///
+  /// In en, this message translates to:
+  /// **'Parent ({name})'**
+  String studentAbsenceRequesterParent(String name);
+
+  /// studentAbsenceStatusLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get studentAbsenceStatusLabel;
+
+  /// studentAbsenceReviewNoteLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher\'s note'**
+  String get studentAbsenceReviewNoteLabel;
+
+  /// studentAbsenceParentOnlyCancel
+  ///
+  /// In en, this message translates to:
+  /// **'This request was sent by your parent. Only they can cancel it.'**
+  String get studentAbsenceParentOnlyCancel;
+
+  /// studentAbsenceCancelConfirmBody
+  ///
+  /// In en, this message translates to:
+  /// **'{session}. The teacher will no longer see this request.'**
+  String studentAbsenceCancelConfirmBody(String session);
+
+  /// studentAbsenceEmptyTitle
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get studentAbsenceEmptyTitle;
+
+  /// studentAbsenceEmptyBody
+  ///
+  /// In en, this message translates to:
+  /// **'To skip a session, open it in your schedule and tap \"Request absence\".'**
+  String get studentAbsenceEmptyBody;
+
+  /// studentAbsenceErrorNotRequester
+  ///
+  /// In en, this message translates to:
+  /// **'This request was sent by your parent, only they can cancel it.'**
+  String get studentAbsenceErrorNotRequester;
+
+  /// studentAbsenceErrorConfirmRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Your absence numbers just changed. Review the warning, then tap \"Send anyway\".'**
+  String get studentAbsenceErrorConfirmRequired;
+
+  /// studentAbsenceErrorNotStudent
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is only for students.'**
+  String get studentAbsenceErrorNotStudent;
+
+  /// studentAbsenceErrorDuplicate
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a pending request for this session.'**
+  String get studentAbsenceErrorDuplicate;
+
+  /// studentAbsenceErrorSessionNotFound
+  ///
+  /// In en, this message translates to:
+  /// **'This session isn\'t in any of your classes.'**
+  String get studentAbsenceErrorSessionNotFound;
+
+  /// absenceWarningTitleSelf
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve missed quite a few sessions'**
+  String get absenceWarningTitleSelf;
+
+  /// absenceWarningTitleChild
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has missed quite a few sessions'**
+  String absenceWarningTitleChild(String name);
+
+  /// absenceWarningTitleChildGeneric
+  ///
+  /// In en, this message translates to:
+  /// **'Your child has missed quite a few sessions'**
+  String get absenceWarningTitleChildGeneric;
+
+  /// absenceWarningMonthly
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month}: this will be absence number {count}'**
+  String absenceWarningMonthly(int month, int count);
+
+  /// absenceWarningClassRate
+  ///
+  /// In en, this message translates to:
+  /// **'This class: {absences}/{sessions} sessions missed ({percent}%)'**
+  String absenceWarningClassRate(int absences, int sessions, int percent);
+
+  /// absenceWarningConsecutive
+  ///
+  /// In en, this message translates to:
+  /// **'This class: {count} absences in a row'**
+  String absenceWarningConsecutive(int count);
+
+  /// absenceWarningFooter
+  ///
+  /// In en, this message translates to:
+  /// **'You can still send it; the teacher will see these numbers.'**
+  String get absenceWarningFooter;
 }
 
 class _AppLocalizationsDelegate

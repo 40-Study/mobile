@@ -405,13 +405,129 @@ void main() {
 
       final posts = backend.callsTo('POST', '$_base/absence-requests');
       expect(posts, hasLength(1));
+      // Preview lỗi (route chưa có) → chưa hiện cảnh báo → gửi rõ false
       expect(jsonDecode(jsonEncode(posts.single.data)), {
         'session_id': 's2',
         'reason': 'Con bị sốt',
+        'confirm_warnings': false,
       });
       expect(find.text('Đã gửi đơn xin phép.'), findsOneWidget);
       expect(find.text('Chờ duyệt'), findsWidgets);
       expect(find.text('Con bị sốt'), findsOneWidget);
+    });
+
+    testWidgets('should warn about absences and send confirm_warnings', (
+      tester,
+    ) async {
+      backend
+        ..reply(
+          'GET',
+          '$_base/absence-requests',
+          200,
+          ok({'items': <Object>[], 'total': 0, 'page': 1, 'page_size': 20}),
+        )
+        ..reply(
+          'GET',
+          '$_base/absence-requests/preview',
+          200,
+          ok({
+            'session_id': 's2',
+            'absence_stats': {
+              'month': '2026-12',
+              'month_absences': 3,
+              'class_sessions': 10,
+              'class_absences': 3,
+              'class_absence_rate': 0.3,
+              'consecutive_absences': 3,
+              'warnings': [
+                {'code': 'MONTHLY_ABSENCES', 'message': 'x'},
+                {'code': 'CONSECUTIVE_ABSENCES', 'message': 'y'},
+              ],
+            },
+          }),
+        )
+        ..reply(
+          'POST',
+          '$_base/absence-requests',
+          201,
+          ok(_request('new', 'pending')),
+        );
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('absence_create')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('absence_warning_block')), findsNothing);
+      await _openSessions(tester);
+      await tester.tap(find.byKey(const Key('absence_session_s2')));
+      await tester.pumpAndSettle();
+
+      final previews = backend.callsTo(
+        'GET',
+        '$_base/absence-requests/preview',
+      );
+      expect(previews.single.queryParameters, {'session_id': 's2'});
+      expect(find.byKey(const Key('absence_warning_block')), findsOneWidget);
+      expect(find.text('Con vắng khá nhiều'), findsOneWidget);
+      expect(find.text('Tháng 12: đây sẽ là buổi vắng thứ 3'), findsOneWidget);
+      expect(find.text('Lớp này: 3 buổi vắng liên tiếp'), findsOneWidget);
+      expect(find.text('Gửi đơn'), findsNothing);
+
+      await tester.enterText(find.byType(TextFormField), 'Con bị ốm');
+      await _tapVisible(tester, find.text('Vẫn gửi đơn'));
+      await tester.pumpAndSettle();
+      final posts = backend.callsTo('POST', '$_base/absence-requests');
+      expect(jsonDecode(jsonEncode(posts.single.data)), {
+        'session_id': 's2',
+        'reason': 'Con bị ốm',
+        'confirm_warnings': true,
+      });
+    });
+
+    testWidgets('should show new warnings from 409 without resending', (
+      tester,
+    ) async {
+      backend
+        ..reply(
+          'GET',
+          '$_base/absence-requests',
+          200,
+          ok({'items': <Object>[], 'total': 0, 'page': 1, 'page_size': 20}),
+        )
+        ..reply(
+          'GET',
+          '$_base/absence-requests/preview',
+          200,
+          ok({
+            'session_id': 's2',
+            'absence_stats': {'month': '2026-12', 'warnings': <Object>[]},
+          }),
+        )
+        ..reply('POST', '$_base/absence-requests', 409, {
+          'code': 'ERR_ABSENCE_CONFIRM_REQUIRED',
+          'message': 'Học sinh đã nghỉ nhiều.',
+          'absence_stats': {
+            'month': '2026-12',
+            'month_absences': 4,
+            'warnings': [
+              {'code': 'MONTHLY_ABSENCES', 'message': 'x'},
+            ],
+          },
+        });
+      await pump(tester);
+      await tester.tap(find.byKey(const Key('absence_create')));
+      await tester.pumpAndSettle();
+      await _openSessions(tester);
+      await tester.tap(find.byKey(const Key('absence_session_s2')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('absence_warning_block')), findsNothing);
+      await tester.enterText(find.byType(TextFormField), 'Ốm');
+      await _tapVisible(tester, find.text('Gửi đơn'));
+      await tester.pumpAndSettle();
+      final posts = backend.callsTo('POST', '$_base/absence-requests');
+      expect(posts, hasLength(1));
+      expect((posts.single.data as Map)['confirm_warnings'], isFalse);
+      expect(find.byKey(const Key('absence_warning_block')), findsOneWidget);
+      expect(find.text('Tháng 12: đây sẽ là buổi vắng thứ 4'), findsOneWidget);
+      expect(find.text('Vẫn gửi đơn'), findsOneWidget);
     });
 
     testWidgets('should lock session that already has a pending request', (

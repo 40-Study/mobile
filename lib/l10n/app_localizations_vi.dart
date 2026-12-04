@@ -16400,4 +16400,142 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get teacherReminderFooter =>
       'Nhắc hiện trong hộp thông báo của app. Đổi mốc có hiệu lực sau khoảng 1 phút.';
+
+  @override
+  String get studentAbsenceTitle => 'Đơn xin phép vắng';
+
+  @override
+  String get studentAbsenceAccountHint => 'Đơn bạn và phụ huynh đã gửi';
+
+  @override
+  String get studentAbsenceRequestAction => 'Xin phép vắng';
+
+  @override
+  String get studentAbsenceSection => 'Xin phép vắng';
+
+  @override
+  String get studentAbsenceRowTitle => 'Đơn xin phép';
+
+  @override
+  String get studentAbsenceSessionLabel => 'Buổi';
+
+  @override
+  String get studentAbsenceTimeLabel => 'Thời gian';
+
+  @override
+  String get studentAbsenceReasonLabel => 'Lý do';
+
+  @override
+  String get studentAbsenceReasonHint =>
+      'Ví dụ: Em bị sốt, xin phép nghỉ buổi này';
+
+  @override
+  String get studentAbsenceReasonRequired => 'Nhập lý do';
+
+  @override
+  String studentAbsenceReasonTooLong(int max) {
+    return 'Lý do tối đa $max ký tự';
+  }
+
+  @override
+  String get studentAbsenceParentNotified =>
+      'Phụ huynh đã liên kết sẽ nhận thông báo về đơn này.';
+
+  @override
+  String get studentAbsenceSubmit => 'Gửi đơn';
+
+  @override
+  String get studentAbsenceSubmitAnyway => 'Vẫn gửi đơn';
+
+  @override
+  String get studentAbsenceCreatedNotice => 'Đã gửi đơn, chờ giảng viên duyệt';
+
+  @override
+  String get studentAbsenceFiledByParent => 'Phụ huynh gửi';
+
+  @override
+  String get studentAbsenceDetailTitle => 'Chi tiết đơn';
+
+  @override
+  String get studentAbsenceRequesterLabel => 'Người gửi';
+
+  @override
+  String get studentAbsenceRequesterSelf => 'Bạn';
+
+  @override
+  String studentAbsenceRequesterParent(String name) {
+    return 'Phụ huynh ($name)';
+  }
+
+  @override
+  String get studentAbsenceStatusLabel => 'Trạng thái';
+
+  @override
+  String get studentAbsenceReviewNoteLabel => 'Ghi chú của giảng viên';
+
+  @override
+  String get studentAbsenceParentOnlyCancel =>
+      'Đơn do phụ huynh gửi. Chỉ phụ huynh mới huỷ được.';
+
+  @override
+  String studentAbsenceCancelConfirmBody(String session) {
+    return '$session. Giảng viên sẽ không thấy đơn này nữa.';
+  }
+
+  @override
+  String get studentAbsenceEmptyTitle => 'Chưa có đơn nào';
+
+  @override
+  String get studentAbsenceEmptyBody =>
+      'Muốn nghỉ một buổi, mở buổi đó trong Lịch học rồi chọn \"Xin phép vắng\".';
+
+  @override
+  String get studentAbsenceErrorNotRequester =>
+      'Đơn này do phụ huynh gửi, chỉ phụ huynh huỷ được.';
+
+  @override
+  String get studentAbsenceErrorConfirmRequired =>
+      'Số buổi vắng vừa thay đổi. Xem lại cảnh báo rồi bấm \"Vẫn gửi đơn\".';
+
+  @override
+  String get studentAbsenceErrorNotStudent =>
+      'Chức năng này chỉ dành cho học viên.';
+
+  @override
+  String get studentAbsenceErrorDuplicate =>
+      'Bạn đã có đơn đang chờ duyệt cho buổi này.';
+
+  @override
+  String get studentAbsenceErrorSessionNotFound =>
+      'Không tìm thấy buổi học này trong lớp của bạn.';
+
+  @override
+  String get absenceWarningTitleSelf => 'Bạn vắng khá nhiều';
+
+  @override
+  String absenceWarningTitleChild(String name) {
+    return '$name vắng khá nhiều';
+  }
+
+  @override
+  String get absenceWarningTitleChildGeneric => 'Con vắng khá nhiều';
+
+  @override
+  String absenceWarningMonthly(int month, int count) {
+    return 'Tháng $month: đây sẽ là buổi vắng thứ $count';
+  }
+
+  @override
+  String absenceWarningClassRate(int absences, int sessions, int percent) {
+    return 'Lớp này: vắng $absences/$sessions buổi ($percent%)';
+  }
+
+  @override
+  String absenceWarningConsecutive(int count) {
+    return 'Lớp này: $count buổi vắng liên tiếp';
+  }
+
+  @override
+  String get absenceWarningFooter =>
+      'Đơn vẫn gửi được, giảng viên sẽ thấy các số này.';
 }

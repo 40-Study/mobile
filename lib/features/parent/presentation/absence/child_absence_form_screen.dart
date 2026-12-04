@@ -4,6 +4,7 @@ import 'package:study/di/di_container.dart';
 import 'package:study/features/parent/bloc/absence/child_absence_form_cubit.dart';
 import 'package:study/features/parent/bloc/child_scope/parent_child_scope_cubit.dart';
 import 'package:study/features/parent/data/absence/absence_request_models.dart';
+import 'package:study/features/parent/presentation/absence/absence_warning_block.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_labels.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
@@ -193,6 +194,13 @@ class _FormViewState extends State<_FormView> {
                       _Label(l10n.parentAbsenceFormSessionLabel),
                       AppSpacing.vGap8,
                       _sessionField(context, state, cubit, l10n),
+                      if (state.showsWarnings) ...[
+                        AppSpacing.vGap16,
+                        AbsenceWarningBlock(
+                          title: _warningTitle(context, cubit.childId, l10n),
+                          stats: state.stats!,
+                        ),
+                      ],
                       AppSpacing.vGap24,
                       _Label(l10n.parentP2FormReasonLabel),
                       AppSpacing.vGap8,
@@ -259,7 +267,10 @@ class _FormViewState extends State<_FormView> {
               ChildRecordsFooter(
                 child: AppButton(
                   key: const Key('absence_submit'),
-                  label: l10n.parentP2FormSubmit,
+                  // Đã hiện cảnh báo → gửi kèm xác nhận
+                  label: state.showsWarnings
+                      ? l10n.studentAbsenceSubmitAnyway
+                      : l10n.parentP2FormSubmit,
                   loading: state.isSubmitting,
                   onPressed: canSubmit ? () => _submit(cubit) : null,
                 ),
@@ -269,6 +280,21 @@ class _FormViewState extends State<_FormView> {
         );
       },
     );
+  }
+
+  String _warningTitle(
+    BuildContext context,
+    String childId,
+    AppLocalizations l10n,
+  ) {
+    final name = context
+        .read<ParentChildScopeCubit?>()
+        ?.state
+        .childById(childId)
+        ?.name;
+    return name == null || name.isEmpty
+        ? l10n.absenceWarningTitleChildGeneric
+        : l10n.absenceWarningTitleChild(name);
   }
 
   Widget _sessionField(

@@ -2,10 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:study/di/di_container.dart';
+import 'package:study/features/parent/data/absence/absence_request_models.dart';
+import 'package:study/features/parent/presentation/absence/child_absence_labels.dart';
+import 'package:study/features/parent/presentation/attendance/child_records_common.dart';
+import 'package:study/features/student/bloc/absence/student_session_absence_cubit.dart';
 import 'package:study/features/student/bloc/session_detail/student_session_cubit.dart';
 import 'package:study/features/student/bloc/session_detail/student_session_state.dart';
 import 'package:study/features/student/data/models/schedule_item_model.dart';
 import 'package:study/features/student/data/sessions/session_attendance_record.dart';
+import 'package:study/features/student/presentation/absence/student_absence_detail_sheet.dart';
+import 'package:study/features/student/presentation/absence/student_absence_form_screen.dart';
+import 'package:study/features/student/presentation/absence/student_absence_widgets.dart';
+import 'package:study/features/student/repository/absence/student_absence_repository.dart';
 import 'package:study/features/student/repository/session_checkin_repository.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -30,6 +38,7 @@ void openStudentSessionDetail(
         child: StudentSessionDetailScreen(
           item: item,
           onOpenCourse: onOpenCourse,
+          absenceRepository: diContainer<StudentAbsenceRepository>(),
         ),
       ),
     ),
@@ -43,10 +52,14 @@ class StudentSessionDetailScreen extends StatefulWidget {
     required this.item,
     this.onOpenCourse,
     this.clock,
+    this.absenceRepository,
   });
 
   final ScheduleItemModel item;
   final VoidCallback? onOpenCourse;
+
+  /// null = ẩn phần xin phép vắng (preview/test không cần).
+  final StudentAbsenceRepository? absenceRepository;
 
   /// Giờ hiện tại (test inject)
   final DateTime Function()? clock;
@@ -62,6 +75,101 @@ class _StudentSessionDetailScreenState
 
   String _hm(DateTime t) => DateFormat('HH:mm').format(t);
 
+  StudentSessionAbsenceCubit? _absence;
+  bool _openingForm = false;
+
+  /// Buổi theo giờ VN (start_time là giờ tường VN) để so như backend.
+  AbsenceSessionOption get _option {
+    final start = widget.item.startTime;
+    return AbsenceSessionOption(
+      id: widget.item.sessionId ?? widget.item.id,
+      date: DateTime(start.year, start.month, start.day),
+      startTime: _hm(start),
+    );
+  }
+
+  /// Chỉ xin phép được trước giờ bắt đầu (backend 422), buổi chưa huỷ.
+  bool get _canShowAbsence =>
+      widget.absenceRepository != null &&
+      widget.item.sessionId != null &&
+      !widget.item.cancelled &&
+      !_option.hasStarted(_now);
+
+  @override
+  void initState() {
+    super.initState();
+    final repo = widget.absenceRepository;
+    if (repo != null && _canShowAbsence) {
+      _absence = StudentSessionAbsenceCubit(
+        repo,
+        sessionId: widget.item.sessionId!,
+      )..load();
+    }
+  }
+
+  @override
+  void dispose() {
+    _absence?.close();
+    super.dispose();
+  }
+
+  Future<void> _openAbsenceForm() async {
+    final cubit = _absence;
+    final repo = widget.absenceRepository;
+    if (_openingForm || cubit == null || repo == null) return;
+    _openingForm = true;
+    final item = widget.item;
+    try {
+      final created = await openStudentAbsenceForm(
+        context,
+        repository: repo,
+        session: StudentAbsenceSessionInfo(
+          sessionId: item.sessionId!,
+          className: item.title,
+          date: _option.date,
+          startTime: _hm(item.startTime),
+          endTime: _hm(item.endTime),
+        ),
+      );
+      if (created == null || !mounted) return;
+      cubit.requestCreated(created);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.studentAbsenceCreatedNotice,
+          ),
+        ),
+      );
+    } finally {
+      _openingForm = false;
+    }
+  }
+
+  Future<void> _openAbsenceDetail(AbsenceRequest request) async {
+    final cubit = _absence;
+    if (cubit == null) return;
+    final cancel = await showStudentAbsenceDetail(context, request);
+    if (!cancel || !mounted) return;
+    final failure = await cubit.cancel();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            failure == null
+                ? l10n.parentP2AbsenceCancelledNotice
+                : studentAbsenceFailureText(
+                    l10n,
+                    failure,
+                    action: ChildRecordsAction.cancel,
+                  ),
+          ),
+        ),
+      );
+  }
+
   void _onState(BuildContext context, StudentSessionState state) {
     final l10n = AppLocalizations.of(context)!;
     final message = switch (state.error) {
@@ -76,9 +184,6 @@ class _StudentSessionDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context)!;
     final item = widget.item;
     final date = DateFormat(
@@ -88,6 +193,29 @@ class _StudentSessionDetailScreenState
     final headline = '$date · ${_hm(item.startTime)}–${_hm(item.endTime)}';
     final topic = item.topic;
 
+    final absenceCubit = _absence;
+    if (absenceCubit == null) return _build(context, null, headline, topic);
+    return BlocBuilder<StudentSessionAbsenceCubit, StudentSessionAbsenceState>(
+      bloc: absenceCubit,
+      builder: (context, absence) => _build(context, absence, headline, topic),
+    );
+  }
+
+  Widget _build(
+    BuildContext context,
+    StudentSessionAbsenceState? absence,
+    String headline,
+    String? topic,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context)!;
+    final item = widget.item;
+    // Hết giờ khi đang mở màn → ẩn luôn (backend 422)
+    final showAbsence = absence != null && _canShowAbsence;
+    final absenceRequest = showAbsence ? absence.request : null;
+    final showAbsenceButton = showAbsence && absence.canRequest;
     return BlocConsumer<StudentSessionCubit, StudentSessionState>(
       listenWhen: (a, b) => a.errorCount != b.errorCount,
       listener: _onState,
@@ -206,9 +334,25 @@ class _StudentSessionDetailScreenState
                     ),
                   ),
                 ),
+              if (absenceRequest != null) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    0,
+                  ),
+                  child: AppSectionTitle(l10n.studentAbsenceSection),
+                ),
+                _AbsenceStatusRow(
+                  request: absenceRequest,
+                  onTap: () => _openAbsenceDetail(absenceRequest),
+                ),
+              ],
             ],
           ),
-          bottomNavigationBar: action == SessionCheckAction.none
+          bottomNavigationBar:
+              action == SessionCheckAction.none && !showAbsenceButton
               ? null
               : SafeArea(
                   minimum: const EdgeInsets.fromLTRB(
@@ -217,27 +361,96 @@ class _StudentSessionDetailScreenState
                     AppSpacing.lg,
                     AppSpacing.md,
                   ),
-                  child: action == SessionCheckAction.checkIn
-                      ? AppButton(
-                          key: const Key('session_check_in'),
-                          label: l10n.sessionDetailCheckIn,
-                          icon: Icons.check_rounded,
-                          loading: state.submitting,
-                          onPressed: () =>
-                              context.read<StudentSessionCubit>().checkIn(),
-                        )
-                      : AppButton(
-                          key: const Key('session_check_out'),
-                          label: l10n.sessionDetailCheckOut,
-                          icon: Icons.logout_rounded,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (action != SessionCheckAction.none)
+                        _checkButton(context, state, action, l10n),
+                      if (showAbsenceButton) ...[
+                        if (action != SessionCheckAction.none) AppSpacing.vGap8,
+                        AppButton(
+                          key: const Key('session_request_absence'),
+                          label: l10n.studentAbsenceRequestAction,
                           variant: AppButtonVariant.secondary,
-                          loading: state.submitting,
-                          onPressed: () =>
-                              context.read<StudentSessionCubit>().checkOut(),
+                          onPressed: _openAbsenceForm,
                         ),
+                      ],
+                    ],
+                  ),
                 ),
         );
       },
+    );
+  }
+
+  Widget _checkButton(
+    BuildContext context,
+    StudentSessionState state,
+    SessionCheckAction action,
+    AppLocalizations l10n,
+  ) => action == SessionCheckAction.checkIn
+      ? AppButton(
+          key: const Key('session_check_in'),
+          label: l10n.sessionDetailCheckIn,
+          icon: Icons.check_rounded,
+          loading: state.submitting,
+          onPressed: () => context.read<StudentSessionCubit>().checkIn(),
+        )
+      : AppButton(
+          key: const Key('session_check_out'),
+          label: l10n.sessionDetailCheckOut,
+          icon: Icons.logout_rounded,
+          variant: AppButtonVariant.secondary,
+          loading: state.submitting,
+          onPressed: () => context.read<StudentSessionCubit>().checkOut(),
+        );
+}
+
+/// Đơn xin phép của buổi (ai gửi cũng hiện); bấm mở chi tiết đơn.
+class _AbsenceStatusRow extends StatelessWidget {
+  const _AbsenceStatusRow({required this.request, required this.onTap});
+
+  final AbsenceRequest request;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tone = request.status.tone;
+    final color = childRecordsToneColor(context, tone);
+    final createdAt = request.createdAt;
+    // Đơn mình gửi: thời điểm gửi; đơn phụ huynh: "Phụ huynh gửi"
+    final sub = [
+      if (!request.isFiledByStudent)
+        l10n.studentAbsenceFiledByParent
+      else if (createdAt != null)
+        l10n.parentP2AbsenceSentAt(formatChildVnDateTime(createdAt)),
+      request.reason,
+    ].where((s) => s.isNotEmpty).join(' · ');
+    return AppListRow(
+      key: const Key('session_absence_status'),
+      leading: AppIconBadge(
+        Icons.description_outlined,
+        color: color,
+        background: color.withValues(alpha: 0.12),
+      ),
+      title: l10n.studentAbsenceRowTitle,
+      subtitle: sub,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ChildRecordsStatus(
+            label: request.status.label(l10n),
+            tone: tone,
+            trailing: true,
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+      onTap: onTap,
     );
   }
 }

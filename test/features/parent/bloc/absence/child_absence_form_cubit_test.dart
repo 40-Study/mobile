@@ -43,6 +43,12 @@ void main() {
 
     setUp(() {
       repo = _Repo();
+      // Mặc định buổi không có cảnh báo nghỉ nhiều
+      when(() => repo.preview('c1', any())).thenAnswer(
+        (_) async => const Result.success(
+          AbsencePreview(sessionId: 's', stats: AbsenceStats()),
+        ),
+      );
       when(
         () => repo.getSessionOptions('c1'),
       ).thenAnswer((_) async => Result.success(_sessions));
@@ -207,10 +213,17 @@ void main() {
     test('should reload sessions after ERR_SESSION_ALREADY_STARTED', () async {
       var now = _now;
       when(
-        () => repo.createRequest('c1', sessionId: 'later', reason: 'x'),
+        () => repo.createRequest(
+          'c1',
+          sessionId: 'later',
+          reason: 'x',
+          confirmWarnings: false,
+        ),
       ).thenAnswer(
         (_) async => const Result.failure(
-          ServerFailure(code: kErrSessionAlreadyStarted, statusCode: 422),
+          AbsenceSubmitError(
+            ServerFailure(code: kErrSessionAlreadyStarted, statusCode: 422),
+          ),
         ),
       );
       final cubit = ChildAbsenceFormCubit(
@@ -264,9 +277,14 @@ void main() {
     });
 
     test('should send one request when submit is tapped twice', () async {
-      final completer = Completer<ApiResult<AbsenceRequest>>();
+      final completer = Completer<AbsenceSubmitResult>();
       when(
-        () => repo.createRequest('c1', sessionId: 'later', reason: 'Bị sốt'),
+        () => repo.createRequest(
+          'c1',
+          sessionId: 'later',
+          reason: 'Bị sốt',
+          confirmWarnings: false,
+        ),
       ).thenAnswer((_) => completer.future);
       final cubit = build();
       addTearDown(cubit.close);
@@ -279,7 +297,12 @@ void main() {
       expect(cubit.state.submitStatus, ChildAbsenceSubmitStatus.success);
       expect(cubit.state.created, _created);
       verify(
-        () => repo.createRequest('c1', sessionId: 'later', reason: 'Bị sốt'),
+        () => repo.createRequest(
+          'c1',
+          sessionId: 'later',
+          reason: 'Bị sốt',
+          confirmWarnings: false,
+        ),
       ).called(1);
     });
 
@@ -295,16 +318,27 @@ void main() {
           any(),
           sessionId: any(named: 'sessionId'),
           reason: any(named: 'reason'),
+          confirmWarnings: any(named: 'confirmWarnings'),
         ),
       );
     });
 
     test('should keep failure and allow retry after server error', () async {
       when(
-        () => repo.createRequest('c1', sessionId: 'later', reason: 'x'),
+        () => repo.createRequest(
+          'c1',
+          sessionId: 'later',
+          reason: 'x',
+          confirmWarnings: false,
+        ),
       ).thenAnswer(
         (_) async => const Result.failure(
-          ServerFailure(code: 'ERR_ABSENCE_REQUEST_DUPLICATE', statusCode: 409),
+          AbsenceSubmitError(
+            ServerFailure(
+              code: 'ERR_ABSENCE_REQUEST_DUPLICATE',
+              statusCode: 409,
+            ),
+          ),
         ),
       );
       final cubit = build();
@@ -316,7 +350,12 @@ void main() {
       expect(cubit.state.submitFailure?.code, 'ERR_ABSENCE_REQUEST_DUPLICATE');
       await cubit.submit('x');
       verify(
-        () => repo.createRequest('c1', sessionId: 'later', reason: 'x'),
+        () => repo.createRequest(
+          'c1',
+          sessionId: 'later',
+          reason: 'x',
+          confirmWarnings: false,
+        ),
       ).called(2);
     });
   });

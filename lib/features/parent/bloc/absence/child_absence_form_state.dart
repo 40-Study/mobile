@@ -18,6 +18,7 @@ class ChildAbsenceFormState extends Equatable {
     this.submitStatus = ChildAbsenceSubmitStatus.idle,
     this.submitFailure,
     this.created,
+    this.stats,
   });
 
   final ChildAbsenceFormStatus status;
@@ -33,6 +34,12 @@ class ChildAbsenceFormState extends Equatable {
   final Failure? submitFailure;
   final AbsenceRequest? created;
 
+  /// Thống kê vắng của buổi đang chọn (preview, hoặc 409 khi số liệu đổi).
+  final AbsenceStats? stats;
+
+  /// Đã hiện cảnh báo nghỉ nhiều → nút "Vẫn gửi đơn", gửi confirm_warnings.
+  bool get showsWarnings => stats?.hasWarnings ?? false;
+
   bool get isSubmitting => submitStatus == ChildAbsenceSubmitStatus.submitting;
 
   ChildAbsenceFormState copyWith({
@@ -44,6 +51,7 @@ class ChildAbsenceFormState extends Equatable {
     ChildAbsenceSubmitStatus? submitStatus,
     Failure? Function()? submitFailure,
     AbsenceRequest? Function()? created,
+    AbsenceStats? Function()? stats,
   }) => ChildAbsenceFormState(
     status: status ?? this.status,
     sessions: sessions == null ? this.sessions : List.unmodifiable(sessions),
@@ -57,6 +65,7 @@ class ChildAbsenceFormState extends Equatable {
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: submitFailure == null ? this.submitFailure : submitFailure(),
     created: created == null ? this.created : created(),
+    stats: stats == null ? this.stats : stats(),
   );
 
   @override
@@ -69,5 +78,6 @@ class ChildAbsenceFormState extends Equatable {
     submitStatus,
     submitFailure,
     created,
+    stats,
   ];
 }

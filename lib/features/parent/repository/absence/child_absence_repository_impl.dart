@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:study/core/error/failures.dart';
 import 'package:study/core/error/result.dart';
@@ -53,19 +54,37 @@ class ChildAbsenceRepositoryImpl implements ChildAbsenceRepository {
   }
 
   @override
-  Future<ApiResult<AbsenceRequest>> createRequest(
+  Future<ApiResult<AbsencePreview>> preview(
+    String childId,
+    String sessionId,
+  ) async {
+    try {
+      final response = await _api.previewAbsenceRequest(childId, sessionId);
+      final preview = AbsencePreview.tryParse(_data(response.data));
+      return preview == null
+          ? const Result.failure(UnknownFailure())
+          : Result.success(preview);
+    } catch (error) {
+      return Result.failure(mapParentFailure(error));
+    }
+  }
+
+  @override
+  Future<AbsenceSubmitResult> createRequest(
     String childId, {
     required String sessionId,
     required String reason,
+    bool? confirmWarnings,
   }) async {
     try {
       final response = await _api.createAbsenceRequest(childId, {
         'session_id': sessionId,
         'reason': reason.trim(),
+        'confirm_warnings': ?confirmWarnings,
       });
-      return _single(response.data);
+      return _single(response.data).mapFailure(AbsenceSubmitError.new);
     } catch (error) {
-      return Result.failure(mapParentFailure(error));
+      return Result.failure(absenceSubmitErrorOf(error));
     }
   }
 
@@ -187,4 +206,18 @@ class ChildAbsenceRepositoryImpl implements ChildAbsenceRepository {
         ? const Result.failure(UnknownFailure())
         : Result.success(item);
   }
+}
+
+/// Lỗi gửi đơn; 409 ERR_ABSENCE_CONFIRM_REQUIRED kèm `absence_stats` ở gốc body
+/// lỗi (`{code, message, absence_stats}`) để hiện cảnh báo mới.
+AbsenceSubmitError absenceSubmitErrorOf(Object error) {
+  final failure = mapParentFailure(error);
+  if (failure.code != kErrAbsenceConfirmRequired || error is! DioException) {
+    return AbsenceSubmitError(failure);
+  }
+  final body = error.response?.data;
+  return AbsenceSubmitError(
+    failure,
+    stats: body is Map ? AbsenceStats.tryParse(body['absence_stats']) : null,
+  );
 }
