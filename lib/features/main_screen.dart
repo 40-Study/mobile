@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:study/core/push/push_notification_service.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/parent/presentation/parent_shell.dart';
 import 'package:study/features/student/presentation/student_shell.dart';
@@ -23,6 +25,7 @@ class MainScreen extends StatelessWidget {
 
         final profile = state.activeProfile;
         if (profile == null) return const _InvalidSessionView();
+        _markPushReady();
 
         // Route theo role, role lạ → không default về StudentShell
         switch (profile.roleName.toLowerCase()) {
@@ -49,6 +52,15 @@ class MainScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// Màn chính đã có shell theo vai: mở push người dùng bấm lúc app chưa sẵn
+/// sàng (app đang tắt, chưa đăng nhập).
+void _markPushReady() {
+  if (!diContainer.isRegistered<PushNotificationService>()) return;
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => diContainer<PushNotificationService>().markAppReady(),
+  );
 }
 
 /// Session không xác định được role → cho user đăng xuất để login lại

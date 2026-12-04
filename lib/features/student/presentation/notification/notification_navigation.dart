@@ -412,7 +412,9 @@ Future<void> showNotificationContent(
       final tt = Theme.of(sheetContext).textTheme;
       return SafeArea(
         child: ConstrainedBox(
+          // minWidth: chữ ngắn không làm sheet co lại giữa màn hình
           constraints: BoxConstraints(
+            minWidth: double.infinity,
             maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.7,
           ),
           child: SingleChildScrollView(

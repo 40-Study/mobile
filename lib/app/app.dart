@@ -7,10 +7,14 @@ import 'package:study/app/localization.dart';
 import 'package:study/bloc/init/init_bloc.dart';
 import 'package:study/bloc/locale/locale_cubit.dart';
 import 'package:study/bloc/theme/app_theme.dart';
+import 'package:study/core/push/push_notification_service.dart';
 import 'package:study/di/app_bloc_providers.dart';
 import 'package:study/di/app_repository_providers.dart';
+import 'package:study/di/di_container.dart';
 import 'package:study/features/auth/bloc/auth/auth_bloc.dart';
 import 'package:study/features/auth/data/session_expired_notifier.dart';
+import 'package:study/features/student/data/models/notification_model.dart';
+import 'package:study/features/student/presentation/notification/notification_navigation.dart';
 import 'package:study/index.dart';
 import 'package:study/theme/util.dart';
 
@@ -51,7 +55,10 @@ class _AppState extends State<App> {
 
               return MaterialApp(
                 debugShowCheckedModeBanner: kDebugMode,
-                restorationScopeId: 'app',
+                // Không bật restorationScopeId: app không có route khôi
+                // phục được, còn bật thì khi Android mở lại app sau khi tắt
+                // tiến trình nền (vd bấm push), Navigator bị dựng lại đúng
+                // lúc InitOpenApp điều hướng → màn đỏ "deactivated widget".
                 locale: locale,
                 localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: appSupportedLocales,
@@ -89,8 +96,14 @@ class _AppListeners extends StatelessWidget {
   final NavigationService navigator;
   final Widget child;
 
+  PushNotificationService? get _push =>
+      diContainer.isRegistered<PushNotificationService>()
+      ? diContainer<PushNotificationService>()
+      : null;
+
   @override
   Widget build(BuildContext context) {
+    _push?.onOpen ??= (n) => _openFromPush(navigator, n);
     return MultiBlocListener(
       listeners: [
         BlocListener<InitBloc, InitState>(
@@ -104,6 +117,14 @@ class _AppListeners extends StatelessWidget {
             }
           },
         ),
+        // Push FCM: đăng nhập (hoặc mở app khi còn phiên, đổi tài khoản) →
+        // gửi token thiết bị lên backend.
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (prev, curr) =>
+              curr is AuthAuthenticated &&
+              (prev is! AuthAuthenticated || prev.user.id != curr.user.id),
+          listener: (_, _) => _push?.syncToken(),
+        ),
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (prev, curr) =>
               prev is AuthAuthenticated && curr is AuthUnauthenticated,
@@ -116,5 +137,18 @@ class _AppListeners extends StatelessWidget {
       ],
       child: child,
     );
+  }
+}
+
+/// Bấm vào push: mở đúng màn như bấm thông báo trong danh sách; không có đích
+/// thì hiện nội dung.
+void _openFromPush(NavigationService navigator, NotificationModel n) {
+  final context = navigator.navigatorKey.currentContext;
+  if (context == null) return;
+  final destination = notificationDestinationOf(context, n);
+  if (destination != null) {
+    openNotificationDestination(context, destination);
+  } else if (n.title.isNotEmpty || n.body.isNotEmpty) {
+    showNotificationContent(context, n);
   }
 }
