@@ -3,16 +3,23 @@ import 'package:study/features/student/data/models/notification_destination.dart
 import 'package:study/features/student/data/models/notification_model.dart';
 
 const _courseId = '0d7c2a52-1f3b-4a77-8c55-3e2f1a9b6c40';
+const _childId = '7b1e4c2a-9d3f-4e8a-b5c6-2f1a0e9d8c7b';
+const _sessionId = '3c9a1f7e-2b4d-4c6e-8a0f-1e2d3c4b5a69';
 
-NotificationModel _n(NotificationType type, {String? refType, String? refId}) =>
-    NotificationModel(
-      id: 'n1',
-      title: 't',
-      type: type,
-      createdAt: DateTime(2026, 11, 27),
-      referenceType: refType,
-      referenceId: refId,
-    );
+NotificationModel _n(
+  NotificationType type, {
+  String? refType,
+  String? refId,
+  NotificationData? data,
+}) => NotificationModel(
+  id: 'n1',
+  title: 't',
+  type: type,
+  createdAt: DateTime(2026, 11, 27),
+  referenceType: refType,
+  referenceId: refId,
+  data: data,
+);
 
 void main() {
   group('resolveNotificationDestination', () {
@@ -188,6 +195,188 @@ void main() {
             refId: _courseId,
           ),
           role: 'STUDENT',
+        ),
+        isNull,
+      );
+    });
+
+    test('should parse new backend notification types', () {
+      // Khớp model.NotificationTypes backend (origin/main 7b58832)
+      const types = {
+        'teacher_leave_approved': NotificationType.teacherLeaveApproved,
+        'teacher_leave_rejected': NotificationType.teacherLeaveRejected,
+        'substitute_assigned': NotificationType.substituteAssigned,
+        'child_absence_requested': NotificationType.childAbsenceRequested,
+        'child_inactive': NotificationType.childInactive,
+        'streak': NotificationType.streak,
+        'assignment_reminder': NotificationType.assignmentReminder,
+        'assignment_deadline_changed':
+            NotificationType.assignmentDeadlineChanged,
+        'assignment_extension_decided':
+            NotificationType.assignmentExtensionDecided,
+        'child_assignment_overdue': NotificationType.childAssignmentOverdue,
+      };
+      for (final e in types.entries) {
+        final n = NotificationModel.fromJson({
+          'id': 'n1',
+          'title': 't',
+          'notification_type': e.key,
+          'created_at': '2026-12-04T00:00:00Z',
+        });
+        expect(n.type, e.value, reason: e.key);
+      }
+    });
+
+    test('should open streak sheet for student streak reminder', () {
+      expect(
+        resolveNotificationDestination(
+          _n(NotificationType.streak, refType: 'learning_streak'),
+          role: 'STUDENT',
+        ),
+        const NotificationStreakDestination(),
+      );
+    });
+
+    test('should open assignments for student assignment notices', () {
+      for (final (type, refType) in [
+        (NotificationType.assignmentReminder, 'assignment'),
+        (NotificationType.assignmentDeadlineChanged, 'assignment'),
+        (NotificationType.assignmentExtensionDecided, 'extension_request'),
+      ]) {
+        expect(
+          resolveNotificationDestination(
+            _n(type, refType: refType, refId: _courseId),
+            role: 'STUDENT',
+          ),
+          const NotificationStudentAssignmentsDestination(),
+          reason: type.name,
+        );
+      }
+    });
+
+    test('should show content for student absence results', () {
+      // Học sinh chưa có màn đơn xin phép → chỉ đọc nội dung
+      for (final type in [
+        NotificationType.absenceRequestApproved,
+        NotificationType.absenceRequestRejected,
+      ]) {
+        expect(
+          resolveNotificationDestination(
+            _n(
+              type,
+              refType: 'absence_request',
+              refId: _courseId,
+              data: const NotificationData(childId: _childId),
+            ),
+            role: 'STUDENT',
+          ),
+          isNull,
+          reason: type.name,
+        );
+      }
+    });
+
+    test('should open teacher leave requests for leave decisions', () {
+      for (final type in [
+        NotificationType.teacherLeaveApproved,
+        NotificationType.teacherLeaveRejected,
+      ]) {
+        expect(
+          resolveNotificationDestination(
+            _n(type, refType: 'teacher_leave_request', refId: _courseId),
+            role: 'TEACHER',
+          ),
+          const NotificationTeacherLeaveDestination(),
+          reason: type.name,
+        );
+      }
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.teacherLeaveApproved,
+            refType: 'teacher_leave_request',
+            refId: _courseId,
+          ),
+          role: 'STUDENT',
+        ),
+        isNull,
+      );
+    });
+
+    test('should open substitute session by data.session_id', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.substituteAssigned,
+            refType: 'teacher_leave_request',
+            refId: _courseId,
+            data: const NotificationData(sessionId: _sessionId),
+          ),
+          role: 'TEACHER',
+        ),
+        const NotificationTeacherSessionDestination(_sessionId),
+      );
+      // Thiếu session_id → lịch dạy
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.substituteAssigned,
+            refType: 'teacher_leave_request',
+            refId: _courseId,
+          ),
+          role: 'TEACHER',
+        ),
+        const NotificationTeacherScheduleDestination(),
+      );
+    });
+
+    test('should open child absence list for child_absence_requested', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.childAbsenceRequested,
+            refType: 'absence_request',
+            refId: _courseId,
+            data: const NotificationData(childId: _childId),
+          ),
+          role: 'PARENT',
+        ),
+        const NotificationParentAbsenceDestination(_childId),
+      );
+    });
+
+    test('should open child progress for child_inactive', () {
+      expect(
+        resolveNotificationDestination(
+          _n(NotificationType.childInactive, refType: 'user', refId: _childId),
+          role: 'PARENT',
+        ),
+        const NotificationParentProgressDestination(_childId),
+      );
+    });
+
+    test('should open child homework for child_assignment_overdue', () {
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.childAssignmentOverdue,
+            refType: 'assignment',
+            refId: _courseId,
+            data: const NotificationData(childId: _childId),
+          ),
+          role: 'PARENT',
+        ),
+        const NotificationParentHomeworkDestination(_childId, _courseId),
+      );
+      // Thiếu child_id → chỉ đọc nội dung
+      expect(
+        resolveNotificationDestination(
+          _n(
+            NotificationType.childAssignmentOverdue,
+            refType: 'assignment',
+            refId: _courseId,
+          ),
+          role: 'PARENT',
         ),
         isNull,
       );

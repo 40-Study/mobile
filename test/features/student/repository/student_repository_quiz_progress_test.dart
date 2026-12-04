@@ -491,6 +491,34 @@ void main() {
         expect(data.timeLimitMinutes, 0);
       });
 
+      test('startQuiz should map ERR_QUIZ_MAX_ATTEMPTS code', () async {
+        // Backend mới: mã ổn định, câu chữ message đổi được
+        repo = build({
+          '/api/quizzes/quiz-1/start': (
+            400,
+            {
+              'code': 'ERR_QUIZ_MAX_ATTEMPTS',
+              'message': 'Bạn đã dùng hết số lần làm bài kiểm tra này.',
+            },
+          ),
+        });
+
+        final failure = (await repo.startQuiz('quiz-1')).errorOrNull;
+
+        expect(failure, isA<ServerFailure>());
+        expect((failure! as ServerFailure).code, 'QUIZ_MAX_ATTEMPTS');
+      });
+
+      test('startQuiz should keep legacy max attempts message', () async {
+        repo = build({
+          '/api/quizzes/quiz-1/start': (400, {'error': 'max attempts reached'}),
+        });
+
+        final failure = (await repo.startQuiz('quiz-1')).errorOrNull;
+
+        expect((failure! as ServerFailure).code, 'QUIZ_MAX_ATTEMPTS');
+      });
+
       test('should forget attempt once it was submitted', () async {
         repo = build({
           '/api/quizzes/quiz-1/start': startRoute,

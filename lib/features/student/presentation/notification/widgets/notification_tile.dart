@@ -193,6 +193,15 @@ class NotificationTile extends StatelessWidget {
       NotificationType.sessionEvaluated ||
       NotificationType.childSessionEvaluated => Icons.insights_rounded,
       NotificationType.newMessage => Icons.chat_bubble_rounded,
+      NotificationType.teacherLeaveApproved ||
+      NotificationType.teacherLeaveRejected ||
+      NotificationType.childAbsenceRequested => Icons.event_busy_rounded,
+      NotificationType.substituteAssigned => Icons.swap_horiz_rounded,
+      NotificationType.childInactive => Icons.hourglass_empty_rounded,
+      NotificationType.assignmentReminder ||
+      NotificationType.assignmentDeadlineChanged ||
+      NotificationType.assignmentExtensionDecided ||
+      NotificationType.childAssignmentOverdue => Icons.assignment_late_rounded,
       NotificationType.unknown => Icons.notifications_rounded,
     };
   }
@@ -209,15 +218,21 @@ class NotificationTile extends StatelessWidget {
       NotificationType.eventReminder ||
       NotificationType.parentInvitationRejected ||
       NotificationType.absenceRequestRejected ||
+      NotificationType.teacherLeaveRejected ||
+      NotificationType.childAssignmentOverdue ||
       NotificationType.childAbsent ||
       NotificationType.paymentFailed => cs.error,
-      NotificationType.childLate => cs.tertiary,
+      NotificationType.childLate ||
+      NotificationType.childInactive ||
+      NotificationType.assignmentReminder ||
+      NotificationType.assignmentDeadlineChanged => cs.tertiary,
       NotificationType.certificateEarned ||
       NotificationType.achievement ||
       NotificationType.pointEarned ||
       NotificationType.childAchievement ||
       NotificationType.streak => t.streak,
       NotificationType.absenceRequestApproved ||
+      NotificationType.teacherLeaveApproved ||
       NotificationType.paymentSuccess ||
       NotificationType.parentInvitationAccepted => t.success,
       NotificationType.promotion ||
@@ -226,6 +241,9 @@ class NotificationTile extends StatelessWidget {
       NotificationType.groupAdded ||
       NotificationType.newMessage ||
       NotificationType.absenceRequestCreated ||
+      NotificationType.childAbsenceRequested ||
+      NotificationType.substituteAssigned ||
+      NotificationType.assignmentExtensionDecided ||
       NotificationType.parentInvitationSent => cs.secondary,
       NotificationType.system ||
       NotificationType.unknown => cs.onSurfaceVariant,

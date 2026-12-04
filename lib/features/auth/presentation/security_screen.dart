@@ -15,6 +15,10 @@ import 'package:study/theme/theme.dart';
 import 'package:study/ui/components/components.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Bật lại mục "Liên kết tài khoản" khi backend nhận OAuth `?mode=link`
+/// (hiện backend từ chối với link_unsupported).
+const accountLinkingEnabled = false;
+
 class SecurityScreen extends StatefulWidget {
   const SecurityScreen({super.key});
 
@@ -90,17 +94,20 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   ],
                 ),
 
-                // Linked accounts section
-                SectionHeader(title: l10n.linkedAccounts),
-                LinkedAccountsList(
-                  linkedAccounts: linkedAccounts,
-                  isLoading: state is SecurityLoading,
-                  unlinkingProvider: state is SecurityUnlinkingAccount
-                      ? state.provider
-                      : null,
-                  onUnlink: _showUnlinkDialog,
-                  onLink: _linkAccount,
-                ),
+                // Linked accounts section: ẩn tới khi backend hỗ trợ lại
+                // OAuth ?mode=link (hiện trả link_unsupported)
+                if (accountLinkingEnabled) ...[
+                  SectionHeader(title: l10n.linkedAccounts),
+                  LinkedAccountsList(
+                    linkedAccounts: linkedAccounts,
+                    isLoading: state is SecurityLoading,
+                    unlinkingProvider: state is SecurityUnlinkingAccount
+                        ? state.provider
+                        : null,
+                    onUnlink: _showUnlinkDialog,
+                    onLink: _linkAccount,
+                  ),
+                ],
 
                 // Devices section
                 SectionHeader(

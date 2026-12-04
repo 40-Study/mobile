@@ -683,7 +683,10 @@ class StudentRepositoryImpl implements StudentRepository {
       ));
     } on DioException catch (e) {
       final data = e.response?.data;
-      if (data is Map && data['error'] == 'max attempts reached') {
+      // Ưu tiên code ổn định ERR_QUIZ_MAX_ATTEMPTS; chuỗi cũ cho backend cũ
+      if (data is Map &&
+          (data['code'] == 'ERR_QUIZ_MAX_ATTEMPTS' ||
+              data['error'] == 'max attempts reached')) {
         return const Result.failure(ServerFailure(code: 'QUIZ_MAX_ATTEMPTS'));
       }
       rethrow;
