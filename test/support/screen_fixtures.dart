@@ -55,6 +55,7 @@ import 'package:study/features/parent/bloc/home/parent_home_bloc.dart';
 import 'package:study/features/parent/bloc/learning/parent_learning_bloc.dart';
 import 'package:study/features/parent/bloc/schedule/parent_schedule_bloc.dart';
 import 'package:study/features/parent/data/models/models.dart';
+import 'package:study/features/parent/presentation/ai/parent_ai_assistant_screen.dart';
 import 'package:study/features/parent/presentation/children/add_child_screen.dart';
 import 'package:study/features/parent/presentation/children/child_detail_screen.dart';
 import 'package:study/features/parent/presentation/children/manage_children_screen.dart';
@@ -645,6 +646,9 @@ List<Widget> createScreenFixtures({int itemCount = 0}) => <Widget>[
   const ManageChildrenScreen(),
   const AddChildScreen(),
   const ChildDetailScreen(child: _user),
+  ParentAiAssistantScreen(
+    children: [FamilyScopeChild.sample(id: 'child', name: 'Minh')],
+  ),
   const StudentShell(),
   const HomeScreen(),
   const LearningScreen(),

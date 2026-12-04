@@ -17677,6 +17677,133 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get parentAiTitle => 'Assistant';
+
+  @override
+  String get parentAiOpen => 'Ask the assistant';
+
+  @override
+  String parentAiEmptyTitle(String name) {
+    return 'Ask about $name\'s learning';
+  }
+
+  @override
+  String get parentAiEmptyBody =>
+      'The assistant only sees what your child allows you to view: schedule, scores, attendance, homework, tuition.';
+
+  @override
+  String get parentAiSuggestWeek => 'How is my child doing this week?';
+
+  @override
+  String get parentAiSuggestHomework => 'Any homework not submitted yet?';
+
+  @override
+  String get parentAiSuggestFeedback =>
+      'What did the teacher say about the latest session?';
+
+  @override
+  String get parentAiSuggestTuition => 'Any tuition due this month?';
+
+  @override
+  String parentAiAskingAbout(String name) {
+    return 'Asking about $name';
+  }
+
+  @override
+  String get parentAiChangeChild => 'Change child';
+
+  @override
+  String get parentAiInputHint => 'Ask about your child\'s learning…';
+
+  @override
+  String parentAiThinking(String name) {
+    return 'Checking $name\'s scores and homework…';
+  }
+
+  @override
+  String get parentAiPickChildTitle => 'Which child?';
+
+  @override
+  String get parentAiPickChildSubtitle =>
+      'Switching child starts a new conversation.';
+
+  @override
+  String get parentAiPickChildConfirm => 'Select';
+
+  @override
+  String parentAiEntryTitle(String name) {
+    return 'Ask the assistant about $name';
+  }
+
+  @override
+  String get parentAiEntrySubtitle =>
+      'Weekly summary, missing homework, feedback, tuition';
+
+  @override
+  String get parentAiActionSentNote => 'Note sent';
+
+  @override
+  String get parentAiActionSentEvent => 'Added to calendar';
+
+  @override
+  String get parentAiActionNoteToast => 'Note sent to the teacher';
+
+  @override
+  String get parentAiActionEventToast => 'Added to your calendar';
+
+  @override
+  String get parentAiActionContentLabel => 'Message';
+
+  @override
+  String get parentAiActionSendToChild => 'Sent as a message to your child';
+
+  @override
+  String get parentAiActionSendToTeacher => 'Sent as a message to the teacher';
+
+  @override
+  String get parentAiActionNoteTitle => 'Note for the teacher';
+
+  @override
+  String parentAiActionNoteMax(int max) {
+    return 'Up to $max characters';
+  }
+
+  @override
+  String get parentAiActionEventTitle => 'Add to personal calendar';
+
+  @override
+  String get parentAiActionEventSubtitle => 'Only you can see this event.';
+
+  @override
+  String get parentAiActionEventName => 'Title';
+
+  @override
+  String get parentAiActionEventDate => 'Date';
+
+  @override
+  String get parentAiActionEventFrom => 'From';
+
+  @override
+  String get parentAiActionEventTo => 'To';
+
+  @override
+  String get parentAiActionEventNote => 'Note';
+
+  @override
+  String get parentAiActionEventAdd => 'Add';
+
+  @override
+  String get parentAiActionEventInvalidTime =>
+      'End time must be after start time';
+
+  @override
+  String get parentAiActionDenied => 'You no longer have access to this';
+
+  @override
+  String get parentAiActionProgressRevoked =>
+      'Your child has turned off progress sharing';
+
+  @override
   String teacherLeaveTabReview(int count) {
     return 'To review ($count)';
   }

@@ -17110,6 +17110,132 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get parentAiTitle => 'Trợ lý';
+
+  @override
+  String get parentAiOpen => 'Hỏi trợ lý';
+
+  @override
+  String parentAiEmptyTitle(String name) {
+    return 'Hỏi về việc học của $name';
+  }
+
+  @override
+  String get parentAiEmptyBody =>
+      'Trợ lý chỉ xem phần bạn được con cho phép: lịch, điểm, chuyên cần, bài tập, học phí.';
+
+  @override
+  String get parentAiSuggestWeek => 'Tuần này con học thế nào?';
+
+  @override
+  String get parentAiSuggestHomework => 'Con còn bài nào chưa nộp?';
+
+  @override
+  String get parentAiSuggestFeedback =>
+      'Giảng viên nhận xét gì về buổi gần nhất?';
+
+  @override
+  String get parentAiSuggestTuition => 'Tháng này còn học phí nào cần đóng?';
+
+  @override
+  String parentAiAskingAbout(String name) {
+    return 'Đang hỏi về $name';
+  }
+
+  @override
+  String get parentAiChangeChild => 'Đổi con';
+
+  @override
+  String get parentAiInputHint => 'Hỏi về việc học của con…';
+
+  @override
+  String parentAiThinking(String name) {
+    return 'Đang xem điểm và bài tập của $name…';
+  }
+
+  @override
+  String get parentAiPickChildTitle => 'Hỏi về con nào?';
+
+  @override
+  String get parentAiPickChildSubtitle =>
+      'Đổi con sẽ bắt đầu cuộc trò chuyện mới.';
+
+  @override
+  String get parentAiPickChildConfirm => 'Chọn';
+
+  @override
+  String parentAiEntryTitle(String name) {
+    return 'Hỏi trợ lý về $name';
+  }
+
+  @override
+  String get parentAiEntrySubtitle =>
+      'Tóm tắt tuần, bài chưa nộp, nhận xét, học phí';
+
+  @override
+  String get parentAiActionSentNote => 'Đã gửi lời nhắn';
+
+  @override
+  String get parentAiActionSentEvent => 'Đã thêm vào lịch';
+
+  @override
+  String get parentAiActionNoteToast => 'Đã gửi lời nhắn cho giảng viên';
+
+  @override
+  String get parentAiActionEventToast => 'Đã thêm vào lịch cá nhân';
+
+  @override
+  String get parentAiActionContentLabel => 'Nội dung';
+
+  @override
+  String get parentAiActionSendToChild => 'Gửi qua tin nhắn với con';
+
+  @override
+  String get parentAiActionSendToTeacher => 'Gửi qua tin nhắn với giảng viên';
+
+  @override
+  String get parentAiActionNoteTitle => 'Lời nhắn cho giảng viên';
+
+  @override
+  String parentAiActionNoteMax(int max) {
+    return 'Tối đa $max ký tự';
+  }
+
+  @override
+  String get parentAiActionEventTitle => 'Thêm vào lịch cá nhân';
+
+  @override
+  String get parentAiActionEventSubtitle => 'Chỉ bạn thấy sự kiện này.';
+
+  @override
+  String get parentAiActionEventName => 'Tiêu đề';
+
+  @override
+  String get parentAiActionEventDate => 'Ngày';
+
+  @override
+  String get parentAiActionEventFrom => 'Từ';
+
+  @override
+  String get parentAiActionEventTo => 'Đến';
+
+  @override
+  String get parentAiActionEventNote => 'Ghi chú';
+
+  @override
+  String get parentAiActionEventAdd => 'Thêm';
+
+  @override
+  String get parentAiActionEventInvalidTime =>
+      'Giờ kết thúc phải sau giờ bắt đầu';
+
+  @override
+  String get parentAiActionDenied => 'Bạn không còn quyền với nội dung này';
+
+  @override
+  String get parentAiActionProgressRevoked => 'Con đã tắt quyền xem tiến độ';
+
+  @override
   String teacherLeaveTabReview(int count) {
     return 'Cần duyệt ($count)';
   }

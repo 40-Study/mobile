@@ -20,11 +20,19 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     this._repository, {
     AiLessonContext? lesson,
     MessagesRepository? messages,
+    AiChatPage? page,
+    List<AiChatAttachment> attachments = const [],
   }) : _messages = messages,
+       _page = page,
+       _attachments = attachments,
        super(AiAssistantState(lesson: lesson));
 
   final AiRepository _repository;
   final MessagesRepository? _messages;
+
+  // Bối cảnh cố định khi không có bài học (vd phụ huynh hỏi về một con)
+  final AiChatPage? _page;
+  final List<AiChatAttachment> _attachments;
 
   // Lượt gửi thẻ message_* đang chạy theo "messageId|key" → chống gửi trùng
   final _sendingActions = <String, Future<Failure?>>{};
@@ -162,6 +170,20 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
     return null;
   }
 
+  /// Đánh dấu thẻ [actionKey] của câu trả lời [messageId] đã làm xong (thẻ
+  /// chạy ngoài cubit, vd thẻ phụ huynh); thẻ đổi sang trạng thái đã gửi.
+  void markActionSent(int messageId, String actionKey) {
+    final message = _assistant(messageId);
+    if (message == null || message.sentActions.contains(actionKey)) return;
+    _updateAssistant(
+      messageId,
+      (m) => m.copyWith(
+        failure: m.failure,
+        sentActions: {...m.sentActions, actionKey},
+      ),
+    );
+  }
+
   void _abortTurn() {
     _generation++;
     _cancelToken?.cancel();
@@ -201,8 +223,8 @@ class AiAssistantCubit extends Cubit<AiAssistantState> {
       message: question,
       sessionId: state.sessionId,
       context: lesson?.toPrompt(),
-      page: lesson?.page,
-      attachments: lesson?.attachments ?? const [],
+      page: lesson?.page ?? _page,
+      attachments: lesson?.attachments ?? _attachments,
     );
     final opened = await _repository.openChatStream(
       request,

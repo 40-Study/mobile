@@ -15,17 +15,26 @@ class AiActionList extends StatelessWidget {
     required this.message,
     required this.onTap,
     this.busyKey,
+    this.parent = false,
   });
 
   final AiChatMessage message;
   final ValueChanged<AiChatAction> onTap;
+
+  /// Màn trợ lý phụ huynh: hiện cả kind phụ huynh; mặc định chỉ kind học viên.
+  final bool parent;
 
   /// Thẻ đang mở (đang kiểm quyền) → khoá tạm.
   final String? busyKey;
 
   @override
   Widget build(BuildContext context) {
-    final actions = message.visibleActions;
+    final actions = parent
+        ? message.visibleActions
+        : [
+            for (final a in message.visibleActions)
+              if (a.kind.student) a,
+          ];
     if (actions.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -65,7 +74,11 @@ class AiActionButton extends StatelessWidget {
   static IconData _icon(AiChatActionKind kind) => switch (kind) {
     AiChatActionKind.openLesson => Icons.play_circle_outline_rounded,
     AiChatActionKind.openCourse => Icons.menu_book_rounded,
-    AiChatActionKind.messageTeacher => Icons.chat_bubble_outline_rounded,
+    AiChatActionKind.messageTeacher ||
+    AiChatActionKind.messageChild => Icons.chat_bubble_outline_rounded,
+    AiChatActionKind.addEvaluationNote => Icons.rate_review_outlined,
+    AiChatActionKind.openTuition => Icons.receipt_long_outlined,
+    AiChatActionKind.createPersonalEvent => Icons.event_available_outlined,
   };
 
   @override
@@ -145,6 +158,13 @@ class AiActionButton extends StatelessWidget {
 const _labelMessagePrefix = 'Gửi tin nhắn cho ';
 
 String aiActionSentLabel(AppLocalizations l10n, AiChatAction action) {
+  switch (action.kind) {
+    case AiChatActionKind.addEvaluationNote:
+      return l10n.parentAiActionSentNote;
+    case AiChatActionKind.createPersonalEvent:
+      return l10n.parentAiActionSentEvent;
+    default:
+  }
   final label = action.label;
   if (label.startsWith(_labelMessagePrefix)) {
     final name = label.substring(_labelMessagePrefix.length).trim();

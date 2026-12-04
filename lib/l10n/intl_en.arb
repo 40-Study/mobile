@@ -16974,6 +16974,179 @@
   "@studentQuizHistoryLoadMoreFailed": {"description": "Student/quiz history: studentQuizHistoryLoadMoreFailed"},
   "studentLearningStreakFreezeScope": "Streak freezes apply to your coin-reward streak (currently {count} days), not to the learning streak above.",
   "@studentLearningStreakFreezeScope": {"description": "studentLearningStreakFreezeScope", "placeholders": {"count": {"type": "int"}}},
+  "parentAiTitle": "Assistant",
+  "@parentAiTitle": {
+    "description": "parentAiTitle"
+  },
+  "parentAiOpen": "Ask the assistant",
+  "@parentAiOpen": {
+    "description": "parentAiOpen"
+  },
+  "parentAiEmptyTitle": "Ask about {name}'s learning",
+  "@parentAiEmptyTitle": {
+    "description": "parentAiEmptyTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAiEmptyBody": "The assistant only sees what your child allows you to view: schedule, scores, attendance, homework, tuition.",
+  "@parentAiEmptyBody": {
+    "description": "parentAiEmptyBody"
+  },
+  "parentAiSuggestWeek": "How is my child doing this week?",
+  "@parentAiSuggestWeek": {
+    "description": "parentAiSuggestWeek"
+  },
+  "parentAiSuggestHomework": "Any homework not submitted yet?",
+  "@parentAiSuggestHomework": {
+    "description": "parentAiSuggestHomework"
+  },
+  "parentAiSuggestFeedback": "What did the teacher say about the latest session?",
+  "@parentAiSuggestFeedback": {
+    "description": "parentAiSuggestFeedback"
+  },
+  "parentAiSuggestTuition": "Any tuition due this month?",
+  "@parentAiSuggestTuition": {
+    "description": "parentAiSuggestTuition"
+  },
+  "parentAiAskingAbout": "Asking about {name}",
+  "@parentAiAskingAbout": {
+    "description": "parentAiAskingAbout",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAiChangeChild": "Change child",
+  "@parentAiChangeChild": {
+    "description": "parentAiChangeChild"
+  },
+  "parentAiInputHint": "Ask about your child's learning…",
+  "@parentAiInputHint": {
+    "description": "parentAiInputHint"
+  },
+  "parentAiThinking": "Checking {name}'s scores and homework…",
+  "@parentAiThinking": {
+    "description": "parentAiThinking",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAiPickChildTitle": "Which child?",
+  "@parentAiPickChildTitle": {
+    "description": "parentAiPickChildTitle"
+  },
+  "parentAiPickChildSubtitle": "Switching child starts a new conversation.",
+  "@parentAiPickChildSubtitle": {
+    "description": "parentAiPickChildSubtitle"
+  },
+  "parentAiPickChildConfirm": "Select",
+  "@parentAiPickChildConfirm": {
+    "description": "parentAiPickChildConfirm"
+  },
+  "parentAiEntryTitle": "Ask the assistant about {name}",
+  "@parentAiEntryTitle": {
+    "description": "parentAiEntryTitle",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentAiEntrySubtitle": "Weekly summary, missing homework, feedback, tuition",
+  "@parentAiEntrySubtitle": {
+    "description": "parentAiEntrySubtitle"
+  },
+  "parentAiActionSentNote": "Note sent",
+  "@parentAiActionSentNote": {
+    "description": "parentAiActionSentNote"
+  },
+  "parentAiActionSentEvent": "Added to calendar",
+  "@parentAiActionSentEvent": {
+    "description": "parentAiActionSentEvent"
+  },
+  "parentAiActionNoteToast": "Note sent to the teacher",
+  "@parentAiActionNoteToast": {
+    "description": "parentAiActionNoteToast"
+  },
+  "parentAiActionEventToast": "Added to your calendar",
+  "@parentAiActionEventToast": {
+    "description": "parentAiActionEventToast"
+  },
+  "parentAiActionContentLabel": "Message",
+  "@parentAiActionContentLabel": {
+    "description": "parentAiActionContentLabel"
+  },
+  "parentAiActionSendToChild": "Sent as a message to your child",
+  "@parentAiActionSendToChild": {
+    "description": "parentAiActionSendToChild"
+  },
+  "parentAiActionSendToTeacher": "Sent as a message to the teacher",
+  "@parentAiActionSendToTeacher": {
+    "description": "parentAiActionSendToTeacher"
+  },
+  "parentAiActionNoteTitle": "Note for the teacher",
+  "@parentAiActionNoteTitle": {
+    "description": "parentAiActionNoteTitle"
+  },
+  "parentAiActionNoteMax": "Up to {max} characters",
+  "@parentAiActionNoteMax": {
+    "description": "parentAiActionNoteMax",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "parentAiActionEventTitle": "Add to personal calendar",
+  "@parentAiActionEventTitle": {
+    "description": "parentAiActionEventTitle"
+  },
+  "parentAiActionEventSubtitle": "Only you can see this event.",
+  "@parentAiActionEventSubtitle": {
+    "description": "parentAiActionEventSubtitle"
+  },
+  "parentAiActionEventName": "Title",
+  "@parentAiActionEventName": {
+    "description": "parentAiActionEventName"
+  },
+  "parentAiActionEventDate": "Date",
+  "@parentAiActionEventDate": {
+    "description": "parentAiActionEventDate"
+  },
+  "parentAiActionEventFrom": "From",
+  "@parentAiActionEventFrom": {
+    "description": "parentAiActionEventFrom"
+  },
+  "parentAiActionEventTo": "To",
+  "@parentAiActionEventTo": {
+    "description": "parentAiActionEventTo"
+  },
+  "parentAiActionEventNote": "Note",
+  "@parentAiActionEventNote": {
+    "description": "parentAiActionEventNote"
+  },
+  "parentAiActionEventAdd": "Add",
+  "@parentAiActionEventAdd": {
+    "description": "parentAiActionEventAdd"
+  },
+  "parentAiActionEventInvalidTime": "End time must be after start time",
+  "@parentAiActionEventInvalidTime": {
+    "description": "parentAiActionEventInvalidTime"
+  },
+  "parentAiActionDenied": "You no longer have access to this",
+  "@parentAiActionDenied": {
+    "description": "parentAiActionDenied"
+  },
+  "parentAiActionProgressRevoked": "Your child has turned off progress sharing",
+  "@parentAiActionProgressRevoked": {
+    "description": "parentAiActionProgressRevoked"
+  },
   "teacherLeaveTabReview": "To review ({count})",
   "@teacherLeaveTabReview": {"description": "teacherLeaveTabReview", "placeholders": {"count": {"type": "int"}}},
   "teacherLeaveTabMine": "Mine",
