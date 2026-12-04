@@ -15,7 +15,14 @@ void main() {
     test('should allow only real student roles', () {
       expect(groupsAvailableFor(_authAs('STUDENT')), isTrue);
       expect(groupsAvailableFor(_authAs('ORG_STUDENT')), isTrue);
-      for (final role in ['TEACHER', 'PARENT', 'ADMIN', 'SYSTEM_ADMIN']) {
+      for (final role in [
+        'TEACHER',
+        'PARENT',
+        'ADMIN',
+        'SYSTEM_ADMIN',
+        'STUDENT_ADMIN',
+        'ORG_ADMIN',
+      ]) {
         expect(groupsAvailableFor(_authAs(role)), isFalse, reason: role);
       }
       expect(groupsAvailableFor(null), isFalse);

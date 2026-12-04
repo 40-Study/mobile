@@ -8199,6 +8199,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authRoleAdmin => 'Quản trị viên';
 
   @override
+  String get authRoleOrgAdmin => 'Quản trị tổ chức';
+
+  @override
+  String get authRoleOrgAcademic => 'Giáo vụ';
+
+  @override
+  String get authRoleOrgAccountant => 'Kế toán';
+
+  @override
   String get authRoleStudentDescription =>
       'Học tập, luyện đề và theo dõi tiến độ';
 
@@ -8213,6 +8222,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authRoleAdminDescription => 'Quản trị hệ thống';
+
+  @override
+  String get authRoleOrgAdminDescription => 'Quản trị tổ chức cùng chủ tổ chức';
+
+  @override
+  String get authRoleOrgAcademicDescription =>
+      'Khoá học, lớp, lịch và học viên của tổ chức';
+
+  @override
+  String get authRoleOrgAccountantDescription =>
+      'Tài chính, phí sàn và báo cáo của tổ chức';
 
   @override
   String get authValidatorEmailRequired => 'Vui lòng nhập email';
@@ -8279,6 +8299,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authCapOrgReports => 'Báo cáo và thống kê';
+
+  @override
+  String get authCapOrgClasses => 'Quản lý khoá học, lớp và lịch';
+
+  @override
+  String get authCapOrgStudents => 'Quản lý học viên, duyệt nghỉ';
+
+  @override
+  String get authCapOrgFinance => 'Theo dõi tài chính, phí sàn';
+
+  @override
+  String get authCapOrgContracts => 'Hợp đồng và bảng công';
 
   @override
   String get authCapDefaultWorkspace => 'Không gian làm việc riêng';
@@ -16899,4 +16931,46 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherTodoErrNotPublished => 'Bài tập chưa công bố.';
+
+  @override
+  String get parentLinkDobLabel => 'Ngày sinh của con';
+
+  @override
+  String get parentLinkDobHint => 'Chạm để chọn ngày';
+
+  @override
+  String get parentLinkDobHelper =>
+      'Thay ngày sinh trong hồ sơ của con khi con xác nhận. Con dưới 18 tuổi không tự tắt quyền xem hay tự huỷ liên kết được.';
+
+  @override
+  String get parentLinkDobRequired => 'Vui lòng chọn ngày sinh của con.';
+
+  @override
+  String get parentLinkResendNeedsDob =>
+      'Yêu cầu cũ chưa có ngày sinh của con. Hãy gửi yêu cầu mới và nhập ngày sinh.';
+
+  @override
+  String studentFamilyRequestDob(String date) {
+    return 'Ngày sinh phụ huynh khai cho bạn: $date. Khi xác nhận, ngày này thay ngày sinh trong hồ sơ của bạn; nếu sai, hãy từ chối.';
+  }
+
+  @override
+  String get studentFamilyManagedByParent =>
+      'Bạn dưới 18 tuổi nên chỉ phụ huynh huỷ được liên kết.';
+
+  @override
+  String get studentFamilyErrorMinorCannotUnlink =>
+      'Bạn chưa đủ 18 tuổi nên không thể tự huỷ liên kết. Hãy trao đổi với phụ huynh để phụ huynh huỷ.';
+
+  @override
+  String get studentFamilyErrorMinorPermissionsLocked =>
+      'Bạn chưa đủ 18 tuổi nên không thể tắt quyền xem của phụ huynh.';
+
+  @override
+  String get studentFamilyErrorInvalidStudentDob =>
+      'Ngày sinh của con không hợp lệ: con phải từ 3 đến 30 tuổi.';
+
+  @override
+  String get profileDobLockedHelper =>
+      'Bạn đang liên kết với phụ huynh nên không thể tự sửa ngày sinh. Nếu sai, hãy nhờ phụ huynh hoặc quản trị viên hỗ trợ.';
 }

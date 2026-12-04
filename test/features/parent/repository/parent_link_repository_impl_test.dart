@@ -91,6 +91,7 @@ void main() {
         final result = await repo.createRequest(
           studentEmail: '  a@b.vn ',
           relationship: 'guardian',
+          studentDateOfBirth: '2011-05-20',
           message: '   ',
         );
 
@@ -99,6 +100,7 @@ void main() {
           () => api.createLinkRequest({
             'student_email': 'a@b.vn',
             'relationship': 'guardian',
+            'student_date_of_birth': '2011-05-20',
           }),
         ).called(1);
       },
@@ -118,6 +120,7 @@ void main() {
         final result = await repo.createRequest(
           studentEmail: 'a@b.vn',
           relationship: 'parent',
+          studentDateOfBirth: '2011-05-20',
         );
 
         final failure = result.errorOrNull! as ServerFailure;

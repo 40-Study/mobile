@@ -6,6 +6,8 @@ abstract class ParentLinkRepository {
   Future<ApiResult<ParentLinkRequestModel?>> createRequest({
     required String studentEmail,
     required String relationship,
+    // YYYY-MM-DD, bắt buộc (backend 400 INVALID_STUDENT_DOB nếu thiếu/sai)
+    required String studentDateOfBirth,
     String? message,
   });
 

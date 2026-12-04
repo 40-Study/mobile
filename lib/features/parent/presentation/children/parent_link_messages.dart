@@ -12,6 +12,7 @@ extension ParentLinkMessages on AppLocalizations {
       ParentLinkValidationError.emailInvalid => parentLinkEmailInvalid,
       ParentLinkValidationError.relationshipRequired =>
         parentLinkRelationshipRequired,
+      ParentLinkValidationError.dobRequired => parentLinkDobRequired,
       ParentLinkValidationError.messageTooLong => parentLinkMessageTooLong(
         kFamilyLinkMessageMaxLength,
       ),
@@ -63,6 +64,7 @@ extension ParentLinkMessages on AppLocalizations {
               ),
       ParentLinkNoticeKind.resendFailed =>
         failure == null ? parentLinkSendFailed : _sendFailureText(failure),
+      ParentLinkNoticeKind.resendNeedsDob => parentLinkResendNeedsDob,
       ParentLinkNoticeKind.unlinkFailed =>
         failure == null
             ? parentLinkUnlinkFailed

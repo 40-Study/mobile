@@ -9181,6 +9181,18 @@
   "@authRoleAdmin": {
     "description": "Role label: admin"
   },
+  "authRoleOrgAdmin": "Organization admin",
+  "@authRoleOrgAdmin": {
+    "description": "Role label: org admin"
+  },
+  "authRoleOrgAcademic": "Academic staff",
+  "@authRoleOrgAcademic": {
+    "description": "Role label: org academic staff"
+  },
+  "authRoleOrgAccountant": "Accountant",
+  "@authRoleOrgAccountant": {
+    "description": "Role label: org accountant"
+  },
   "authRoleStudentDescription": "Study, practice tests and track progress",
   "@authRoleStudentDescription": {
     "description": "Role description: student"
@@ -9200,6 +9212,18 @@
   "authRoleAdminDescription": "System administration",
   "@authRoleAdminDescription": {
     "description": "Role description: admin"
+  },
+  "authRoleOrgAdminDescription": "Run the organization alongside the owner",
+  "@authRoleOrgAdminDescription": {
+    "description": "Role description: org admin"
+  },
+  "authRoleOrgAcademicDescription": "Courses, classes, schedules and students of the organization",
+  "@authRoleOrgAcademicDescription": {
+    "description": "Role description: org academic staff"
+  },
+  "authRoleOrgAccountantDescription": "The organization's finance, platform fees and reports",
+  "@authRoleOrgAccountantDescription": {
+    "description": "Role description: org accountant"
   },
   "authValidatorEmailRequired": "Please enter your email",
   "@authValidatorEmailRequired": {
@@ -9288,6 +9312,22 @@
   },
   "authCapOrgReports": "Reports and statistics",
   "@authCapOrgReports": {
+    "description": "Role capability"
+  },
+  "authCapOrgClasses": "Manage courses, classes and schedules",
+  "@authCapOrgClasses": {
+    "description": "Role capability"
+  },
+  "authCapOrgStudents": "Manage students, approve absences",
+  "@authCapOrgStudents": {
+    "description": "Role capability"
+  },
+  "authCapOrgFinance": "Track finance and platform fees",
+  "@authCapOrgFinance": {
+    "description": "Role capability"
+  },
+  "authCapOrgContracts": "Contracts and timesheets",
+  "@authCapOrgContracts": {
     "description": "Role capability"
   },
   "authCapDefaultWorkspace": "Your own workspace",
@@ -16839,5 +16879,27 @@
   "teacherTodoErrNotAutoJudged": "Only test-graded coding assignments can be regraded.",
   "@teacherTodoErrNotAutoJudged": {"description": "teacherTodoErrNotAutoJudged"},
   "teacherTodoErrNotPublished": "This assignment is not published yet.",
-  "@teacherTodoErrNotPublished": {"description": "teacherTodoErrNotPublished"}
+  "@teacherTodoErrNotPublished": {"description": "teacherTodoErrNotPublished"},
+  "parentLinkDobLabel": "Child's date of birth",
+  "@parentLinkDobLabel": {"description": "parentLinkDobLabel"},
+  "parentLinkDobHint": "Tap to choose a date",
+  "@parentLinkDobHint": {"description": "parentLinkDobHint"},
+  "parentLinkDobHelper": "Replaces the date on your child's profile when they accept. Children under 18 can't turn off your access or unlink on their own.",
+  "@parentLinkDobHelper": {"description": "parentLinkDobHelper"},
+  "parentLinkDobRequired": "Please choose your child's date of birth.",
+  "@parentLinkDobRequired": {"description": "parentLinkDobRequired"},
+  "parentLinkResendNeedsDob": "This old request has no date of birth. Send a new request with your child's date of birth.",
+  "@parentLinkResendNeedsDob": {"description": "parentLinkResendNeedsDob"},
+  "studentFamilyRequestDob": "Date of birth your parent entered: {date}. Accepting replaces the date on your profile; if it's wrong, decline.",
+  "@studentFamilyRequestDob": {"description": "studentFamilyRequestDob", "placeholders": {"date": {"type": "String"}}},
+  "studentFamilyManagedByParent": "You're under 18, so only your parent can unlink.",
+  "@studentFamilyManagedByParent": {"description": "studentFamilyManagedByParent"},
+  "studentFamilyErrorMinorCannotUnlink": "You're under 18, so you can't unlink yourself. Talk to your parent so they can unlink.",
+  "@studentFamilyErrorMinorCannotUnlink": {"description": "studentFamilyErrorMinorCannotUnlink"},
+  "studentFamilyErrorMinorPermissionsLocked": "You're under 18, so you can't turn off your parent's access.",
+  "@studentFamilyErrorMinorPermissionsLocked": {"description": "studentFamilyErrorMinorPermissionsLocked"},
+  "studentFamilyErrorInvalidStudentDob": "Invalid date of birth: your child must be 3 to 30 years old.",
+  "@studentFamilyErrorInvalidStudentDob": {"description": "studentFamilyErrorInvalidStudentDob"},
+  "profileDobLockedHelper": "You're linked with a parent, so you can't change your date of birth. If it's wrong, ask your parent or an admin.",
+  "@profileDobLockedHelper": {"description": "profileDobLockedHelper"}
 }

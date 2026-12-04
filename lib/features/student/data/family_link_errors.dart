@@ -14,6 +14,15 @@ final _emailRegExp = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 bool isValidFamilyLinkEmail(String email) =>
     _emailRegExp.hasMatch(email.trim());
 
+final _birthDateRegExp = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+/// Ngày sinh YYYY-MM-DD hợp lệ và không ở tương lai (backend kiểm thêm khoảng tuổi).
+bool isValidFamilyLinkBirthDate(String? value) {
+  if (value == null || !_birthDateRegExp.hasMatch(value)) return false;
+  final date = DateTime.tryParse(value);
+  return date != null && !date.isAfter(DateTime.now());
+}
+
 /// Mã lỗi nghiệp vụ backend `/family/*` (envelope {"message","code"}).
 abstract final class FamilyLinkErrorCode {
   static const studentNotFound = 'STUDENT_NOT_FOUND';
@@ -29,6 +38,10 @@ abstract final class FamilyLinkErrorCode {
   static const requestNotPending = 'LINK_REQUEST_NOT_PENDING';
   static const linkNotFound = 'LINK_NOT_FOUND';
   static const validationFailed = 'VALIDATION_FAILED';
+  // Học viên dưới 18 tuổi đã liên kết phụ huynh (chốt 2026-12-04)
+  static const minorCannotUnlink = 'MINOR_CANNOT_UNLINK';
+  static const minorPermissionsLocked = 'MINOR_PERMISSIONS_LOCKED';
+  static const invalidStudentDob = 'INVALID_STUDENT_DOB';
 }
 
 /// Map exception sang [Failure], giữ statusCode + code backend.

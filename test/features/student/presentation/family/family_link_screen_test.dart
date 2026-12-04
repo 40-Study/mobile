@@ -255,5 +255,53 @@ void main() {
         expect(find.text('Nguyễn Văn Bố'), findsOneWidget);
       });
     });
+
+    testWidgets('should show date of birth entered by parent on request', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(() async {
+        when(() => repo.getIncomingLinkRequests()).thenAnswer(
+          (_) async => const Result.success([
+            ParentLinkRequestModel(
+              id: 'r1',
+              relationship: 'guardian',
+              studentDateOfBirth: '2011-05-20',
+              parent: LinkUserModel(id: 'p1', username: 'bo', email: 'bo@x.vn'),
+            ),
+          ]),
+        );
+        await pump(tester);
+
+        final dob = tester.widget<Text>(
+          find.byKey(const Key('family_link_request_dob_r1')),
+        );
+        expect(dob.data, contains('20/05/2011'));
+      });
+    });
+
+    testWidgets('should hide unlink for student managed by parent', (
+      tester,
+    ) async {
+      await mockNetworkImagesFor(() async {
+        when(() => repo.getLinkedParents()).thenAnswer(
+          (_) async => const Result.success([
+            LinkedParentModel(
+              id: 'p2',
+              username: 'me',
+              fullName: 'Trần Thị Mẹ',
+              managedByParent: true,
+            ),
+          ]),
+        );
+        await pump(tester);
+
+        expect(find.byKey(const Key('family_link_managed_p2')), findsOneWidget);
+        expect(find.byIcon(Icons.link_off), findsNothing);
+        expect(
+          find.textContaining('chỉ phụ huynh huỷ được liên kết'),
+          findsOneWidget,
+        );
+      });
+    });
   });
 }

@@ -23228,6 +23228,36 @@ class S {
     );
   }
 
+  /// `Organization admin`
+  String get authRoleOrgAdmin {
+    return Intl.message(
+      'Organization admin',
+      name: 'authRoleOrgAdmin',
+      desc: 'Role label: org admin',
+      args: [],
+    );
+  }
+
+  /// `Academic staff`
+  String get authRoleOrgAcademic {
+    return Intl.message(
+      'Academic staff',
+      name: 'authRoleOrgAcademic',
+      desc: 'Role label: org academic staff',
+      args: [],
+    );
+  }
+
+  /// `Accountant`
+  String get authRoleOrgAccountant {
+    return Intl.message(
+      'Accountant',
+      name: 'authRoleOrgAccountant',
+      desc: 'Role label: org accountant',
+      args: [],
+    );
+  }
+
   /// `Study, practice tests and track progress`
   String get authRoleStudentDescription {
     return Intl.message(
@@ -23274,6 +23304,36 @@ class S {
       'System administration',
       name: 'authRoleAdminDescription',
       desc: 'Role description: admin',
+      args: [],
+    );
+  }
+
+  /// `Run the organization alongside the owner`
+  String get authRoleOrgAdminDescription {
+    return Intl.message(
+      'Run the organization alongside the owner',
+      name: 'authRoleOrgAdminDescription',
+      desc: 'Role description: org admin',
+      args: [],
+    );
+  }
+
+  /// `Courses, classes, schedules and students of the organization`
+  String get authRoleOrgAcademicDescription {
+    return Intl.message(
+      'Courses, classes, schedules and students of the organization',
+      name: 'authRoleOrgAcademicDescription',
+      desc: 'Role description: org academic staff',
+      args: [],
+    );
+  }
+
+  /// `The organization's finance, platform fees and reports`
+  String get authRoleOrgAccountantDescription {
+    return Intl.message(
+      'The organization\'s finance, platform fees and reports',
+      name: 'authRoleOrgAccountantDescription',
+      desc: 'Role description: org accountant',
       args: [],
     );
   }
@@ -23483,6 +23543,46 @@ class S {
     return Intl.message(
       'Reports and statistics',
       name: 'authCapOrgReports',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Manage courses, classes and schedules`
+  String get authCapOrgClasses {
+    return Intl.message(
+      'Manage courses, classes and schedules',
+      name: 'authCapOrgClasses',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Manage students, approve absences`
+  String get authCapOrgStudents {
+    return Intl.message(
+      'Manage students, approve absences',
+      name: 'authCapOrgStudents',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Track finance and platform fees`
+  String get authCapOrgFinance {
+    return Intl.message(
+      'Track finance and platform fees',
+      name: 'authCapOrgFinance',
+      desc: 'Role capability',
+      args: [],
+    );
+  }
+
+  /// `Contracts and timesheets`
+  String get authCapOrgContracts {
+    return Intl.message(
+      'Contracts and timesheets',
+      name: 'authCapOrgContracts',
       desc: 'Role capability',
       args: [],
     );
@@ -48553,6 +48653,116 @@ class S {
       'This assignment is not published yet.',
       name: 'teacherTodoErrNotPublished',
       desc: 'teacherTodoErrNotPublished',
+      args: [],
+    );
+  }
+
+  /// `Child's date of birth`
+  String get parentLinkDobLabel {
+    return Intl.message(
+      'Child\'s date of birth',
+      name: 'parentLinkDobLabel',
+      desc: 'parentLinkDobLabel',
+      args: [],
+    );
+  }
+
+  /// `Tap to choose a date`
+  String get parentLinkDobHint {
+    return Intl.message(
+      'Tap to choose a date',
+      name: 'parentLinkDobHint',
+      desc: 'parentLinkDobHint',
+      args: [],
+    );
+  }
+
+  /// `Replaces the date on your child's profile when they accept. Children under 18 can't turn off your access or unlink on their own.`
+  String get parentLinkDobHelper {
+    return Intl.message(
+      'Replaces the date on your child\'s profile when they accept. Children under 18 can\'t turn off your access or unlink on their own.',
+      name: 'parentLinkDobHelper',
+      desc: 'parentLinkDobHelper',
+      args: [],
+    );
+  }
+
+  /// `Please choose your child's date of birth.`
+  String get parentLinkDobRequired {
+    return Intl.message(
+      'Please choose your child\'s date of birth.',
+      name: 'parentLinkDobRequired',
+      desc: 'parentLinkDobRequired',
+      args: [],
+    );
+  }
+
+  /// `This old request has no date of birth. Send a new request with your child's date of birth.`
+  String get parentLinkResendNeedsDob {
+    return Intl.message(
+      'This old request has no date of birth. Send a new request with your child\'s date of birth.',
+      name: 'parentLinkResendNeedsDob',
+      desc: 'parentLinkResendNeedsDob',
+      args: [],
+    );
+  }
+
+  /// `Date of birth your parent entered: {date}. Accepting replaces the date on your profile; if it's wrong, decline.`
+  String studentFamilyRequestDob(String date) {
+    return Intl.message(
+      'Date of birth your parent entered: $date. Accepting replaces the date on your profile; if it\'s wrong, decline.',
+      name: 'studentFamilyRequestDob',
+      desc: 'studentFamilyRequestDob',
+      args: [date],
+    );
+  }
+
+  /// `You're under 18, so only your parent can unlink.`
+  String get studentFamilyManagedByParent {
+    return Intl.message(
+      'You\'re under 18, so only your parent can unlink.',
+      name: 'studentFamilyManagedByParent',
+      desc: 'studentFamilyManagedByParent',
+      args: [],
+    );
+  }
+
+  /// `You're under 18, so you can't unlink yourself. Talk to your parent so they can unlink.`
+  String get studentFamilyErrorMinorCannotUnlink {
+    return Intl.message(
+      'You\'re under 18, so you can\'t unlink yourself. Talk to your parent so they can unlink.',
+      name: 'studentFamilyErrorMinorCannotUnlink',
+      desc: 'studentFamilyErrorMinorCannotUnlink',
+      args: [],
+    );
+  }
+
+  /// `You're under 18, so you can't turn off your parent's access.`
+  String get studentFamilyErrorMinorPermissionsLocked {
+    return Intl.message(
+      'You\'re under 18, so you can\'t turn off your parent\'s access.',
+      name: 'studentFamilyErrorMinorPermissionsLocked',
+      desc: 'studentFamilyErrorMinorPermissionsLocked',
+      args: [],
+    );
+  }
+
+  /// `Invalid date of birth: your child must be 3 to 30 years old.`
+  String get studentFamilyErrorInvalidStudentDob {
+    return Intl.message(
+      'Invalid date of birth: your child must be 3 to 30 years old.',
+      name: 'studentFamilyErrorInvalidStudentDob',
+      desc: 'studentFamilyErrorInvalidStudentDob',
+      args: [],
+    );
+  }
+
+  /// `You're linked with a parent, so you can't change your date of birth. If it's wrong, ask your parent or an admin.`
+  String get profileDobLockedHelper {
+    return Intl.message(
+      'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.',
+      name: 'profileDobLockedHelper',
+      desc: 'profileDobLockedHelper',
       args: [],
     );
   }

@@ -46,21 +46,47 @@ class _LinkChildForm extends StatefulWidget {
 class _LinkChildFormState extends State<_LinkChildForm> {
   final _emailController = TextEditingController();
   final _messageController = TextEditingController();
+  final _dobController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   String _relationship = kFamilyLinkRelationships.first;
+  DateTime? _dob;
 
   @override
   void dispose() {
     _emailController.dispose();
     _messageController.dispose();
+    _dobController.dispose();
     super.dispose();
   }
 
+  Future<void> _pickDob() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dob ?? DateTime(now.year - 12, now.month, now.day),
+      firstDate: DateTime(now.year - 30),
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _dob = picked;
+      _dobController.text = _formatDisplay(picked);
+    });
+  }
+
+  static String _two(int v) => v.toString().padLeft(2, '0');
+  static String _formatDisplay(DateTime d) =>
+      '${_two(d.day)}/${_two(d.month)}/${d.year}';
+  static String _formatApi(DateTime d) =>
+      '${d.year}-${_two(d.month)}-${_two(d.day)}';
+
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+    final dob = _dob;
     context.read<ParentLinkCubit>().submit(
       studentEmail: _emailController.text,
       relationship: _relationship,
+      studentDateOfBirth: dob == null ? null : _formatApi(dob),
       message: _messageController.text,
       // Màn trước tự reload list khi quay lại
       reloadSentRequests: false,
@@ -162,6 +188,23 @@ class _LinkChildFormState extends State<_LinkChildForm> {
                             : (_) => setState(() => _relationship = r),
                       ),
                   ],
+                ),
+                AppSpacing.vGap24,
+                TextFormField(
+                  key: const Key('link_child_dob'),
+                  controller: _dobController,
+                  enabled: !locked,
+                  readOnly: true,
+                  onTap: _pickDob,
+                  decoration: InputDecoration(
+                    labelText: l10n.parentLinkDobLabel,
+                    hintText: l10n.parentLinkDobHint,
+                    helperText: l10n.parentLinkDobHelper,
+                    helperMaxLines: 3,
+                    suffixIcon: const Icon(Icons.calendar_today_outlined),
+                  ),
+                  validator: (_) =>
+                      _dob == null ? l10n.parentLinkDobRequired : null,
                 ),
                 AppSpacing.vGap24,
                 TextFormField(

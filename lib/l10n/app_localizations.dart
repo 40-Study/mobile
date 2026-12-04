@@ -14495,6 +14495,24 @@ abstract class AppLocalizations {
   /// **'Administrator'**
   String get authRoleAdmin;
 
+  /// Role label: org admin
+  ///
+  /// In en, this message translates to:
+  /// **'Organization admin'**
+  String get authRoleOrgAdmin;
+
+  /// Role label: org academic staff
+  ///
+  /// In en, this message translates to:
+  /// **'Academic staff'**
+  String get authRoleOrgAcademic;
+
+  /// Role label: org accountant
+  ///
+  /// In en, this message translates to:
+  /// **'Accountant'**
+  String get authRoleOrgAccountant;
+
   /// Role description: student
   ///
   /// In en, this message translates to:
@@ -14524,6 +14542,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System administration'**
   String get authRoleAdminDescription;
+
+  /// Role description: org admin
+  ///
+  /// In en, this message translates to:
+  /// **'Run the organization alongside the owner'**
+  String get authRoleOrgAdminDescription;
+
+  /// Role description: org academic staff
+  ///
+  /// In en, this message translates to:
+  /// **'Courses, classes, schedules and students of the organization'**
+  String get authRoleOrgAcademicDescription;
+
+  /// Role description: org accountant
+  ///
+  /// In en, this message translates to:
+  /// **'The organization\'s finance, platform fees and reports'**
+  String get authRoleOrgAccountantDescription;
 
   /// Validator: email required
   ///
@@ -14650,6 +14686,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reports and statistics'**
   String get authCapOrgReports;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Manage courses, classes and schedules'**
+  String get authCapOrgClasses;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Manage students, approve absences'**
+  String get authCapOrgStudents;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Track finance and platform fees'**
+  String get authCapOrgFinance;
+
+  /// Role capability
+  ///
+  /// In en, this message translates to:
+  /// **'Contracts and timesheets'**
+  String get authCapOrgContracts;
 
   /// Role capability
   ///
@@ -29815,6 +29875,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This assignment is not published yet.'**
   String get teacherTodoErrNotPublished;
+
+  /// parentLinkDobLabel
+  ///
+  /// In en, this message translates to:
+  /// **'Child\'s date of birth'**
+  String get parentLinkDobLabel;
+
+  /// parentLinkDobHint
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose a date'**
+  String get parentLinkDobHint;
+
+  /// parentLinkDobHelper
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the date on your child\'s profile when they accept. Children under 18 can\'t turn off your access or unlink on their own.'**
+  String get parentLinkDobHelper;
+
+  /// parentLinkDobRequired
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose your child\'s date of birth.'**
+  String get parentLinkDobRequired;
+
+  /// parentLinkResendNeedsDob
+  ///
+  /// In en, this message translates to:
+  /// **'This old request has no date of birth. Send a new request with your child\'s date of birth.'**
+  String get parentLinkResendNeedsDob;
+
+  /// studentFamilyRequestDob
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth your parent entered: {date}. Accepting replaces the date on your profile; if it\'s wrong, decline.'**
+  String studentFamilyRequestDob(String date);
+
+  /// studentFamilyManagedByParent
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re under 18, so only your parent can unlink.'**
+  String get studentFamilyManagedByParent;
+
+  /// studentFamilyErrorMinorCannotUnlink
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re under 18, so you can\'t unlink yourself. Talk to your parent so they can unlink.'**
+  String get studentFamilyErrorMinorCannotUnlink;
+
+  /// studentFamilyErrorMinorPermissionsLocked
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re under 18, so you can\'t turn off your parent\'s access.'**
+  String get studentFamilyErrorMinorPermissionsLocked;
+
+  /// studentFamilyErrorInvalidStudentDob
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid date of birth: your child must be 3 to 30 years old.'**
+  String get studentFamilyErrorInvalidStudentDob;
+
+  /// profileDobLockedHelper
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.'**
+  String get profileDobLockedHelper;
 }
 
 class _AppLocalizationsDelegate

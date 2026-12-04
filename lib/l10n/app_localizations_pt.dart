@@ -8536,6 +8536,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authRoleAdmin => 'Administrator';
 
   @override
+  String get authRoleOrgAdmin => 'Organization admin';
+
+  @override
+  String get authRoleOrgAcademic => 'Academic staff';
+
+  @override
+  String get authRoleOrgAccountant => 'Accountant';
+
+  @override
   String get authRoleStudentDescription =>
       'Study, practice tests and track progress';
 
@@ -8552,6 +8561,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authRoleAdminDescription => 'System administration';
+
+  @override
+  String get authRoleOrgAdminDescription =>
+      'Run the organization alongside the owner';
+
+  @override
+  String get authRoleOrgAcademicDescription =>
+      'Courses, classes, schedules and students of the organization';
+
+  @override
+  String get authRoleOrgAccountantDescription =>
+      'The organization\'s finance, platform fees and reports';
 
   @override
   String get authValidatorEmailRequired => 'Please enter your email';
@@ -8619,6 +8640,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authCapOrgReports => 'Reports and statistics';
+
+  @override
+  String get authCapOrgClasses => 'Manage courses, classes and schedules';
+
+  @override
+  String get authCapOrgStudents => 'Manage students, approve absences';
+
+  @override
+  String get authCapOrgFinance => 'Track finance and platform fees';
+
+  @override
+  String get authCapOrgContracts => 'Contracts and timesheets';
 
   @override
   String get authCapDefaultWorkspace => 'Your own workspace';
@@ -17440,4 +17473,47 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get teacherTodoErrNotPublished =>
       'This assignment is not published yet.';
+
+  @override
+  String get parentLinkDobLabel => 'Child\'s date of birth';
+
+  @override
+  String get parentLinkDobHint => 'Tap to choose a date';
+
+  @override
+  String get parentLinkDobHelper =>
+      'Replaces the date on your child\'s profile when they accept. Children under 18 can\'t turn off your access or unlink on their own.';
+
+  @override
+  String get parentLinkDobRequired =>
+      'Please choose your child\'s date of birth.';
+
+  @override
+  String get parentLinkResendNeedsDob =>
+      'This old request has no date of birth. Send a new request with your child\'s date of birth.';
+
+  @override
+  String studentFamilyRequestDob(String date) {
+    return 'Date of birth your parent entered: $date. Accepting replaces the date on your profile; if it\'s wrong, decline.';
+  }
+
+  @override
+  String get studentFamilyManagedByParent =>
+      'You\'re under 18, so only your parent can unlink.';
+
+  @override
+  String get studentFamilyErrorMinorCannotUnlink =>
+      'You\'re under 18, so you can\'t unlink yourself. Talk to your parent so they can unlink.';
+
+  @override
+  String get studentFamilyErrorMinorPermissionsLocked =>
+      'You\'re under 18, so you can\'t turn off your parent\'s access.';
+
+  @override
+  String get studentFamilyErrorInvalidStudentDob =>
+      'Invalid date of birth: your child must be 3 to 30 years old.';
+
+  @override
+  String get profileDobLockedHelper =>
+      'You\'re linked with a parent, so you can\'t change your date of birth. If it\'s wrong, ask your parent or an admin.';
 }

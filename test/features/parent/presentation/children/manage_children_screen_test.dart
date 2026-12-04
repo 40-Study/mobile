@@ -214,6 +214,7 @@ void main() {
         status: 'rejected',
         relationship: 'guardian',
         studentEmail: 'ngoc@example.com',
+        studentDateOfBirth: '2012-03-04',
         respondedAt: '2026-11-28T03:00:00Z',
         student: LinkUserModel(
           id: 's3',
@@ -234,6 +235,7 @@ void main() {
         () => linkRepo.createRequest(
           studentEmail: 'ngoc@example.com',
           relationship: 'guardian',
+          studentDateOfBirth: '2012-03-04',
         ),
       ).thenAnswer((_) async => const Result.success(null));
       await pump(tester);
@@ -249,6 +251,7 @@ void main() {
         () => linkRepo.createRequest(
           studentEmail: 'ngoc@example.com',
           relationship: 'guardian',
+          studentDateOfBirth: '2012-03-04',
         ),
       ).called(1);
       expect(
@@ -314,6 +317,7 @@ void main() {
         () => linkRepo.createRequest(
           studentEmail: any(named: 'studentEmail'),
           relationship: any(named: 'relationship'),
+          studentDateOfBirth: any(named: 'studentDateOfBirth'),
           message: any(named: 'message'),
         ),
       ).thenAnswer((_) async => const Result.success(null));
@@ -326,6 +330,17 @@ void main() {
         find.byKey(const Key('link_child_email')),
         'new@example.com',
       );
+      // Ngày sinh bắt buộc: mở date picker, bấm OK chọn ngày mặc định
+      await tester.tap(find.byKey(const Key('link_child_dob')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(
+          MaterialLocalizations.of(
+            tester.element(find.byType(DatePickerDialog)),
+          ).okButtonLabel,
+        ),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('link_child_submit')));
       await tester.pumpAndSettle();
 

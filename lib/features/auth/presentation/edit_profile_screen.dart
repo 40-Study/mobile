@@ -22,6 +22,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late final TextEditingController _dobController;
+  bool _dobLocked = false;
   String? _pickedImagePath;
   DateTime? _selectedDate;
 
@@ -41,6 +42,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final user = authState.user;
       _nameController.text = user.fullName ?? user.username ?? '';
       _phoneController.text = _formatPhoneForDisplay(user.phone);
+      if (mounted) setState(() => _dobLocked = user.dateOfBirthLocked);
       if (user.dateOfBirth != null && user.dateOfBirth!.isNotEmpty) {
         try {
           _selectedDate = DateTime.parse(user.dateOfBirth!);
@@ -104,6 +106,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       body: BlocListener<AccountCubit, AccountState>(
         listener: (context, state) {
+          // GET /auth/me mới nhất mới có date_of_birth_locked đúng (user trong
+          // AuthBloc có thể lấy từ response đăng nhập, luôn false).
+          if (state is AccountLoaded &&
+              state.user.dateOfBirthLocked != _dobLocked) {
+            setState(() => _dobLocked = state.user.dateOfBirthLocked);
+          }
           if (state is AccountUpdateSuccess) {
             context.read<AuthBloc>().add(AuthUserUpdated(state.user));
             ScaffoldMessenger.of(context).showSnackBar(
@@ -178,8 +186,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   label: l10n.dateOfBirthLabel,
                   icon: Icons.calendar_today_outlined,
                   readOnly: true,
-                  onTap: _selectDate,
-                  suffixIcon: Icons.chevron_right_rounded,
+                  // Đang liên kết phụ huynh: ngày sinh do phụ huynh khai, không sửa
+                  onTap: _dobLocked ? null : _selectDate,
+                  suffixIcon: _dobLocked
+                      ? Icons.lock_outline
+                      : Icons.chevron_right_rounded,
+                  helperText: _dobLocked ? l10n.profileDobLockedHelper : null,
                 ),
                 AppSpacing.vGap24,
 
