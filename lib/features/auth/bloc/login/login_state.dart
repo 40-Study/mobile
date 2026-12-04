@@ -75,3 +75,16 @@ final class LoginFailure extends LoginState {
   @override
   List<Object?> get props => [message, failure, incompleteResponse];
 }
+
+/// Đăng nhập OAuth thất bại; UI map [reason]/[callbackError] sang l10n.
+final class LoginOAuthFailure extends LoginState {
+  const LoginOAuthFailure(this.reason, {this.callbackError});
+
+  final OAuthLoginFailureReason reason;
+
+  /// Mã lỗi deep link (OAuthCallbackErrorCode) khi reason = callbackError.
+  final String? callbackError;
+
+  @override
+  List<Object?> get props => [reason, callbackError];
+}

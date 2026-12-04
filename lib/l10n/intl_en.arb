@@ -9109,6 +9109,70 @@
       }
     }
   },
+  "authOAuthErrorAccessDenied": "Sign-in was cancelled.",
+  "@authOAuthErrorAccessDenied": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorInvalidRequest": "The sign-in request was invalid. Please try again.",
+  "@authOAuthErrorInvalidRequest": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorLinkUnsupported": "Linking accounts this way isn't supported yet.",
+  "@authOAuthErrorLinkUnsupported": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorUnsupportedProvider": "This sign-in method isn't supported.",
+  "@authOAuthErrorUnsupportedProvider": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorInvalidState": "Your sign-in session expired. Please try again.",
+  "@authOAuthErrorInvalidState": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorProvider": "We couldn't reach the sign-in provider. Please try again later.",
+  "@authOAuthErrorProvider": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorAccountNotVerified": "This email already has an account that isn't verified. Please sign in with your password first.",
+  "@authOAuthErrorAccountNotVerified": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorEmailRequired": "Your social account has no email address. Please use another sign-in method.",
+  "@authOAuthErrorEmailRequired": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorEmailUnverified": "The email on your social account isn't verified yet.",
+  "@authOAuthErrorEmailUnverified": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorAccountDisabled": "This account has been disabled. Please contact support.",
+  "@authOAuthErrorAccountDisabled": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorServer": "Something went wrong on our side. Please try again later.",
+  "@authOAuthErrorServer": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorInvalidGrant": "This sign-in attempt has expired. Please sign in again.",
+  "@authOAuthErrorInvalidGrant": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorAccountLocked": "This account has been locked.",
+  "@authOAuthErrorAccountLocked": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorRateLimited": "Too many attempts. Please wait a moment and try again.",
+  "@authOAuthErrorRateLimited": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorBrowserUnavailable": "Couldn't open the browser to sign in.",
+  "@authOAuthErrorBrowserUnavailable": {
+    "description": "OAuth mobile error"
+  },
+  "authOAuthErrorGeneric": "Couldn't sign in with your social account. Please try again.",
+  "@authOAuthErrorGeneric": {
+    "description": "OAuth mobile error"
+  },
   "authRoleOrgOwner": "Organization owner",
   "@authRoleOrgOwner": {
     "description": "Role label: org owner"

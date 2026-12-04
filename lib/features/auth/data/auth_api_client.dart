@@ -153,20 +153,13 @@ abstract class AuthApiClient {
   // OAuth APIs
   // ============================================================================
 
-  /// 2.16 OAuth Login - Get redirect URL
-  /// GET /auth/oauth/:provider
-  /// Providers: google, facebook, github
-  /// Returns redirect URL to OAuth provider
-  @GET('/api/auth/oauth/{provider}')
-  Future<HttpResponse<dynamic>> getOAuthUrl(@Path('provider') String provider);
-
-  /// 2.17 OAuth Callback - Exchange code for tokens
-  /// GET /auth/oauth/:provider/callback
-  @GET('/api/auth/oauth/{provider}/callback')
-  Future<HttpResponse<dynamic>> oauthCallback(
-    @Path('provider') String provider,
-    @Query('code') String code,
-    @Query('state') String? state,
+  /// 2.16 OAuth mobile: đổi mã một lần (deep link) + PKCE verifier lấy phiên
+  /// POST /auth/oauth/exchange, body {code, code_verifier, redirect_uri}
+  /// Response cùng dạng POST /auth/login. Bắt đầu luồng bằng trình duyệt hệ thống
+  /// (GET /auth/oauth/:provider), không gọi qua Dio.
+  @POST('/api/auth/oauth/exchange')
+  Future<HttpResponse<dynamic>> exchangeOAuthCode(
+    @Body() Map<String, dynamic> body,
   );
 
   /// 2.18 Link OAuth account (for logged-in users)

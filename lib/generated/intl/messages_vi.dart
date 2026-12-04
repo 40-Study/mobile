@@ -1633,6 +1633,54 @@ class MessageLookup extends MessageLookupByLibrary {
     "authLoginIncomplete": MessageLookupByLibrary.simpleMessage(
       "Không hoàn tất được đăng nhập, vui lòng thử lại",
     ),
+    "authOAuthErrorAccessDenied": MessageLookupByLibrary.simpleMessage(
+      "Bạn đã huỷ đăng nhập.",
+    ),
+    "authOAuthErrorAccountDisabled": MessageLookupByLibrary.simpleMessage(
+      "Tài khoản đã bị vô hiệu hoá. Vui lòng liên hệ hỗ trợ.",
+    ),
+    "authOAuthErrorAccountLocked": MessageLookupByLibrary.simpleMessage(
+      "Tài khoản đã bị khoá.",
+    ),
+    "authOAuthErrorAccountNotVerified": MessageLookupByLibrary.simpleMessage(
+      "Email này đã có tài khoản chưa xác thực. Hãy đăng nhập bằng mật khẩu trước.",
+    ),
+    "authOAuthErrorBrowserUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Không mở được trình duyệt để đăng nhập.",
+    ),
+    "authOAuthErrorEmailRequired": MessageLookupByLibrary.simpleMessage(
+      "Tài khoản mạng xã hội của bạn không có email. Hãy dùng cách đăng nhập khác.",
+    ),
+    "authOAuthErrorEmailUnverified": MessageLookupByLibrary.simpleMessage(
+      "Email của tài khoản mạng xã hội chưa được xác thực.",
+    ),
+    "authOAuthErrorGeneric": MessageLookupByLibrary.simpleMessage(
+      "Không thể đăng nhập bằng tài khoản mạng xã hội. Vui lòng thử lại.",
+    ),
+    "authOAuthErrorInvalidGrant": MessageLookupByLibrary.simpleMessage(
+      "Lượt đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    ),
+    "authOAuthErrorInvalidRequest": MessageLookupByLibrary.simpleMessage(
+      "Yêu cầu đăng nhập không hợp lệ. Vui lòng thử lại.",
+    ),
+    "authOAuthErrorInvalidState": MessageLookupByLibrary.simpleMessage(
+      "Phiên đăng nhập đã hết hạn. Vui lòng thử lại.",
+    ),
+    "authOAuthErrorLinkUnsupported": MessageLookupByLibrary.simpleMessage(
+      "Chưa hỗ trợ liên kết tài khoản theo cách này.",
+    ),
+    "authOAuthErrorProvider": MessageLookupByLibrary.simpleMessage(
+      "Không kết nối được với dịch vụ đăng nhập. Vui lòng thử lại sau.",
+    ),
+    "authOAuthErrorRateLimited": MessageLookupByLibrary.simpleMessage(
+      "Bạn thử quá nhiều lần. Vui lòng đợi một lát rồi thử lại.",
+    ),
+    "authOAuthErrorServer": MessageLookupByLibrary.simpleMessage(
+      "Hệ thống đang gặp sự cố. Vui lòng thử lại sau.",
+    ),
+    "authOAuthErrorUnsupportedProvider": MessageLookupByLibrary.simpleMessage(
+      "Phương thức đăng nhập này chưa được hỗ trợ.",
+    ),
     "authOAuthFailed": m24,
     "authOAuthProductionOnly": m25,
     "authOrgRoleUnsupported": MessageLookupByLibrary.simpleMessage(
