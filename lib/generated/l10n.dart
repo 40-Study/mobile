@@ -48766,6 +48766,436 @@ class S {
       args: [],
     );
   }
+
+  /// `days in a row`
+  String get studentLearningStreakDaysInRow {
+    return Intl.message(
+      'days in a row',
+      name: 'studentLearningStreakDaysInRow',
+      desc: 'studentLearningStreakDaysInRow',
+      args: [],
+    );
+  }
+
+  /// `Longest {count}`
+  String studentLearningStreakLongest(int count) {
+    return Intl.message(
+      'Longest $count',
+      name: 'studentLearningStreakLongest',
+      desc: 'studentLearningStreakLongest',
+      args: [count],
+    );
+  }
+
+  /// `{current} days in a row, longest {longest}`
+  String studentLearningStreakSemantics(int current, int longest) {
+    return Intl.message(
+      '$current days in a row, longest $longest',
+      name: 'studentLearningStreakSemantics',
+      desc: 'studentLearningStreakSemantics',
+      args: [current, longest],
+    );
+  }
+
+  /// `Today`
+  String get studentLearningStreakToday {
+    return Intl.message(
+      'Today',
+      name: 'studentLearningStreakToday',
+      desc: 'studentLearningStreakToday',
+      args: [],
+    );
+  }
+
+  /// `E`
+  String get studentLearningStreakWeekdayPattern {
+    return Intl.message(
+      'E',
+      name: 'studentLearningStreakWeekdayPattern',
+      desc: 'studentLearningStreakWeekdayPattern',
+      args: [],
+    );
+  }
+
+  /// `{day}: studied`
+  String studentLearningStreakDayActive(String day) {
+    return Intl.message(
+      '$day: studied',
+      name: 'studentLearningStreakDayActive',
+      desc: 'studentLearningStreakDayActive',
+      args: [day],
+    );
+  }
+
+  /// `{day}: not studied`
+  String studentLearningStreakDayInactive(String day) {
+    return Intl.message(
+      '$day: not studied',
+      name: 'studentLearningStreakDayInactive',
+      desc: 'studentLearningStreakDayInactive',
+      args: [day],
+    );
+  }
+
+  /// `What counts as a study day?`
+  String get studentLearningStreakWhatCounts {
+    return Intl.message(
+      'What counts as a study day?',
+      name: 'studentLearningStreakWhatCounts',
+      desc: 'studentLearningStreakWhatCounts',
+      args: [],
+    );
+  }
+
+  /// `Any of these: {activities}. One is enough for the day.`
+  String studentLearningStreakWhatCountsBody(String activities) {
+    return Intl.message(
+      'Any of these: $activities. One is enough for the day.',
+      name: 'studentLearningStreakWhatCountsBody',
+      desc: 'studentLearningStreakWhatCountsBody',
+      args: [activities],
+    );
+  }
+
+  /// `work on a lesson or watch its video`
+  String get studentLearningStreakActivityLesson {
+    return Intl.message(
+      'work on a lesson or watch its video',
+      name: 'studentLearningStreakActivityLesson',
+      desc: 'studentLearningStreakActivityLesson',
+      args: [],
+    );
+  }
+
+  /// `open the lesson player`
+  String get studentLearningStreakActivitySession {
+    return Intl.message(
+      'open the lesson player',
+      name: 'studentLearningStreakActivitySession',
+      desc: 'studentLearningStreakActivitySession',
+      args: [],
+    );
+  }
+
+  /// `submit an assignment`
+  String get studentLearningStreakActivitySubmission {
+    return Intl.message(
+      'submit an assignment',
+      name: 'studentLearningStreakActivitySubmission',
+      desc: 'studentLearningStreakActivitySubmission',
+      args: [],
+    );
+  }
+
+  /// `join a live session`
+  String get studentLearningStreakActivityLive {
+    return Intl.message(
+      'join a live session',
+      name: 'studentLearningStreakActivityLive',
+      desc: 'studentLearningStreakActivityLive',
+      args: [],
+    );
+  }
+
+  /// `attend a class session`
+  String get studentLearningStreakActivityAttendance {
+    return Intl.message(
+      'attend a class session',
+      name: 'studentLearningStreakActivityAttendance',
+      desc: 'studentLearningStreakActivityAttendance',
+      args: [],
+    );
+  }
+
+  /// `You haven't studied today`
+  String get studentLearningStreakAtRiskTitle {
+    return Intl.message(
+      'You haven\'t studied today',
+      name: 'studentLearningStreakAtRiskTitle',
+      desc: 'studentLearningStreakAtRiskTitle',
+      args: [],
+    );
+  }
+
+  /// `Do any one activity before midnight to keep your {count, plural, =1{1-day} other{{count}-day}} streak.`
+  String studentLearningStreakAtRiskBody(int count) {
+    return Intl.message(
+      'Do any one activity before midnight to keep your ${Intl.plural(count, one: '1-day', other: '$count-day')} streak.',
+      name: 'studentLearningStreakAtRiskBody',
+      desc: 'studentLearningStreakAtRiskBody',
+      args: [count],
+    );
+  }
+
+  /// `You've been away for {count, plural, =1{1 day} other{{count} days}}. A short lesson today starts a new streak.`
+  String studentLearningStreakGentle(int count) {
+    return Intl.message(
+      'You\'ve been away for ${Intl.plural(count, one: '1 day', other: '$count days')}. A short lesson today starts a new streak.',
+      name: 'studentLearningStreakGentle',
+      desc: 'studentLearningStreakGentle',
+      args: [count],
+    );
+  }
+
+  /// `Long time no see`
+  String get studentLearningStreakStrongTitle {
+    return Intl.message(
+      'Long time no see',
+      name: 'studentLearningStreakStrongTitle',
+      desc: 'studentLearningStreakStrongTitle',
+      args: [],
+    );
+  }
+
+  /// `It's been {count, plural, =1{1 day} other{{count} days}} since you last studied. Pick up where you left off, 10 minutes is enough.`
+  String studentLearningStreakStrongBody(int count) {
+    return Intl.message(
+      'It\'s been ${Intl.plural(count, one: '1 day', other: '$count days')} since you last studied. Pick up where you left off, 10 minutes is enough.',
+      name: 'studentLearningStreakStrongBody',
+      desc: 'studentLearningStreakStrongBody',
+      args: [count],
+    );
+  }
+
+  /// `Study now`
+  String get studentLearningStreakStudyNow {
+    return Intl.message(
+      'Study now',
+      name: 'studentLearningStreakStudyNow',
+      desc: 'studentLearningStreakStudyNow',
+      args: [],
+    );
+  }
+
+  /// `Your {count, plural, =1{1-day} other{{count}-day}} streak is about to break`
+  String studentLearningStreakHomeAtRiskTitle(int count) {
+    return Intl.message(
+      'Your ${Intl.plural(count, one: '1-day', other: '$count-day')} streak is about to break',
+      name: 'studentLearningStreakHomeAtRiskTitle',
+      desc: 'studentLearningStreakHomeAtRiskTitle',
+      args: [count],
+    );
+  }
+
+  /// `Study one lesson before midnight to keep it`
+  String get studentLearningStreakHomeAtRiskSubtitle {
+    return Intl.message(
+      'Study one lesson before midnight to keep it',
+      name: 'studentLearningStreakHomeAtRiskSubtitle',
+      desc: 'studentLearningStreakHomeAtRiskSubtitle',
+      args: [],
+    );
+  }
+
+  /// `Quiz history`
+  String get studentQuizHistoryTitle {
+    return Intl.message(
+      'Quiz history',
+      name: 'studentQuizHistoryTitle',
+      desc: 'Student/quiz history: studentQuizHistoryTitle',
+      args: [],
+    );
+  }
+
+  /// `Scores and results of your quiz attempts`
+  String get studentQuizHistoryAccountHint {
+    return Intl.message(
+      'Scores and results of your quiz attempts',
+      name: 'studentQuizHistoryAccountHint',
+      desc: 'Student/quiz history: studentQuizHistoryAccountHint',
+      args: [],
+    );
+  }
+
+  /// `All`
+  String get studentQuizHistoryFilterAll {
+    return Intl.message(
+      'All',
+      name: 'studentQuizHistoryFilterAll',
+      desc: 'Student/quiz history: studentQuizHistoryFilterAll',
+      args: [],
+    );
+  }
+
+  /// `Official`
+  String get studentQuizHistoryFilterOfficial {
+    return Intl.message(
+      'Official',
+      name: 'studentQuizHistoryFilterOfficial',
+      desc: 'Student/quiz history: studentQuizHistoryFilterOfficial',
+      args: [],
+    );
+  }
+
+  /// `Practice`
+  String get studentQuizHistoryFilterPractice {
+    return Intl.message(
+      'Practice',
+      name: 'studentQuizHistoryFilterPractice',
+      desc: 'Student/quiz history: studentQuizHistoryFilterPractice',
+      args: [],
+    );
+  }
+
+  /// `Passed`
+  String get studentQuizHistoryPassed {
+    return Intl.message(
+      'Passed',
+      name: 'studentQuizHistoryPassed',
+      desc: 'Student/quiz history: studentQuizHistoryPassed',
+      args: [],
+    );
+  }
+
+  /// `Not passed`
+  String get studentQuizHistoryFailed {
+    return Intl.message(
+      'Not passed',
+      name: 'studentQuizHistoryFailed',
+      desc: 'Student/quiz history: studentQuizHistoryFailed',
+      args: [],
+    );
+  }
+
+  /// `In progress`
+  String get studentQuizHistoryInProgress {
+    return Intl.message(
+      'In progress',
+      name: 'studentQuizHistoryInProgress',
+      desc: 'Student/quiz history: studentQuizHistoryInProgress',
+      args: [],
+    );
+  }
+
+  /// `Standalone quiz`
+  String get studentQuizHistoryStandalone {
+    return Intl.message(
+      'Standalone quiz',
+      name: 'studentQuizHistoryStandalone',
+      desc: 'Student/quiz history: studentQuizHistoryStandalone',
+      args: [],
+    );
+  }
+
+  /// `today {time}`
+  String studentQuizHistoryToday(String time) {
+    return Intl.message(
+      'today $time',
+      name: 'studentQuizHistoryToday',
+      desc: 'Student/quiz history: studentQuizHistoryToday',
+      args: [time],
+    );
+  }
+
+  /// `{minutes} min`
+  String studentQuizHistoryMinutes(int minutes) {
+    return Intl.message(
+      '$minutes min',
+      name: 'studentQuizHistoryMinutes',
+      desc: 'Student/quiz history: studentQuizHistoryMinutes',
+      args: [minutes],
+    );
+  }
+
+  /// `{seconds} sec`
+  String studentQuizHistorySeconds(int seconds) {
+    return Intl.message(
+      '$seconds sec',
+      name: 'studentQuizHistorySeconds',
+      desc: 'Student/quiz history: studentQuizHistorySeconds',
+      args: [seconds],
+    );
+  }
+
+  /// `No quizzes yet`
+  String get studentQuizHistoryEmptyTitle {
+    return Intl.message(
+      'No quizzes yet',
+      name: 'studentQuizHistoryEmptyTitle',
+      desc: 'Student/quiz history: studentQuizHistoryEmptyTitle',
+      args: [],
+    );
+  }
+
+  /// `Quizzes in your lessons will show up here after you take them.`
+  String get studentQuizHistoryEmptyBody {
+    return Intl.message(
+      'Quizzes in your lessons will show up here after you take them.',
+      name: 'studentQuizHistoryEmptyBody',
+      desc: 'Student/quiz history: studentQuizHistoryEmptyBody',
+      args: [],
+    );
+  }
+
+  /// `No attempts match this filter yet.`
+  String get studentQuizHistoryEmptyFiltered {
+    return Intl.message(
+      'No attempts match this filter yet.',
+      name: 'studentQuizHistoryEmptyFiltered',
+      desc: 'Student/quiz history: studentQuizHistoryEmptyFiltered',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load your history`
+  String get studentQuizHistoryErrorTitle {
+    return Intl.message(
+      'Couldn\'t load your history',
+      name: 'studentQuizHistoryErrorTitle',
+      desc: 'Student/quiz history: studentQuizHistoryErrorTitle',
+      args: [],
+    );
+  }
+
+  /// `Check your connection and try again.`
+  String get studentQuizHistoryErrorBody {
+    return Intl.message(
+      'Check your connection and try again.',
+      name: 'studentQuizHistoryErrorBody',
+      desc: 'Student/quiz history: studentQuizHistoryErrorBody',
+      args: [],
+    );
+  }
+
+  /// `Try again`
+  String get studentQuizHistoryRetry {
+    return Intl.message(
+      'Try again',
+      name: 'studentQuizHistoryRetry',
+      desc: 'Student/quiz history: studentQuizHistoryRetry',
+      args: [],
+    );
+  }
+
+  /// `Load more`
+  String get studentQuizHistoryLoadMore {
+    return Intl.message(
+      'Load more',
+      name: 'studentQuizHistoryLoadMore',
+      desc: 'Student/quiz history: studentQuizHistoryLoadMore',
+      args: [],
+    );
+  }
+
+  /// `Couldn't load more. Tap to retry`
+  String get studentQuizHistoryLoadMoreFailed {
+    return Intl.message(
+      'Couldn\'t load more. Tap to retry',
+      name: 'studentQuizHistoryLoadMoreFailed',
+      desc: 'Student/quiz history: studentQuizHistoryLoadMoreFailed',
+      args: [],
+    );
+  }
+
+  /// `Streak freezes apply to your coin-reward streak (currently {count} days), not to the learning streak above.`
+  String studentLearningStreakFreezeScope(int count) {
+    return Intl.message(
+      'Streak freezes apply to your coin-reward streak (currently $count days), not to the learning streak above.',
+      name: 'studentLearningStreakFreezeScope',
+      desc: 'studentLearningStreakFreezeScope',
+      args: [count],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

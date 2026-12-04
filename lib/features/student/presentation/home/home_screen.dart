@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:study/di/di_container.dart';
@@ -14,6 +17,7 @@ import 'package:study/features/student/bloc/lesson/lesson_bloc.dart';
 import 'package:study/features/student/bloc/lesson/lesson_event.dart';
 import 'package:study/features/student/bloc/live/student_live_sessions_cubit.dart';
 import 'package:study/features/student/data/models/models.dart';
+import 'package:study/features/student/data/streak/streak_repository.dart';
 import 'package:study/features/student/presentation/assignments/student_assignment_detail_screen.dart';
 import 'package:study/features/student/presentation/assignments/student_assignments_screen.dart';
 import 'package:study/features/student/presentation/home/widgets/widgets.dart';
@@ -22,6 +26,7 @@ import 'package:study/features/student/presentation/learning/lesson_detail_scree
 import 'package:study/features/student/presentation/widgets/widgets.dart';
 import 'package:study/features/student/repository/student_repository.dart';
 import 'package:study/features/student/presentation/schedule/daily_goals_screen.dart';
+import 'package:study/features/student/presentation/streak/learning_streak_section.dart';
 import 'package:study/features/student/presentation/streak/streak_sheet.dart';
 import 'package:study/l10n/app_localizations.dart';
 import 'package:study/theme/theme.dart';
@@ -52,11 +57,43 @@ class _HomeScreenState extends State<HomeScreen> {
   // Tăng khi kéo làm mới → tạo lại cubit live
   int _liveReload = 0;
 
+  // Chuỗi ngày học cho dòng "sắp đứt"; null = chưa có/lỗi/không phải học viên
+  LearningStreak? _learning;
+  int _learningRequest = 0;
+
   @override
   void initState() {
     super.initState();
     context.read<HomeBloc>().add(const HomeStarted());
     context.read<AchievementBloc>().add(const AchievementStarted());
+    unawaited(_loadLearningStreak());
+  }
+
+  Future<void> _loadLearningStreak() async {
+    // Preview/test không đăng ký Dio thì bỏ qua dòng nhắc
+    if (!diContainer.isRegistered<Dio>()) return;
+    final token = ++_learningRequest;
+    final result = await StreakRepository(diContainer<Dio>()).learning();
+    if (!mounted || token != _learningRequest) return;
+    setState(() => _learning = result.valueOrNull);
+  }
+
+  // Sheet chuỗi + "Học ngay": khoá đang học dở, không có thì tab Học tập
+  Future<void> _openStreak(BuildContext context) async {
+    final state = context.read<HomeBloc>().state;
+    final enrollment = state is HomeSuccess ? state.continueLearning : null;
+    await openStreakSheet(
+      context,
+      onStudyNow: () {
+        if (!context.mounted) return;
+        if (enrollment != null) {
+          _navigateToCourse(context, enrollment.id);
+        } else {
+          widget.onNavigateToTab?.call(1);
+        }
+      },
+    );
+    if (mounted) unawaited(_loadLearningStreak());
   }
 
   // Mở màn mục tiêu hôm nay, quay về thì vẽ lại dòng mục tiêu
@@ -159,6 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onRefresh: () async {
             context.read<HomeBloc>().add(const HomeRefreshed());
             setState(() => _liveReload++);
+            unawaited(_loadLearningStreak());
             await Future<void>.delayed(const Duration(milliseconds: 600));
           },
           child: _buildFrame(context, _buildSections(context, state, live)),
@@ -216,7 +254,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
 
+    final learning = _learning;
     return [
+      if (learning != null && learning.atRisk)
+        LearningStreakAtRiskRow(
+          streak: learning,
+          onTap: () => _openStreak(context),
+        ),
       TodaySummary(
         scheduleCount: state.scheduleItems.length,
         assignmentCount: state.openAssignmentCount,
@@ -298,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
             stats: achievementState.stats,
             earnedBadgeCount: achievementState.earnedBadges.length,
             onTap: openAchievements,
-            onStreakTap: () => openStreakSheet(context),
+            onStreakTap: () => _openStreak(context),
           ),
           AchievementFailure() => AppListRow(
             padding: AppSpacing.paddingVerticalMd,
