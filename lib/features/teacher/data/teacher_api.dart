@@ -134,6 +134,14 @@ String? _knownCodeText(String? code, AppLocalizations t) => switch (code) {
   'ERR_CLASS_NO_TEACHER' => t.teacherStartNowNoTeacher,
   'ERR_START_NOW_TOO_LATE' => t.teacherStartNowTooLate,
   'ERR_ROOM_NOT_OPEN' => t.teacherStartNowRoomNotOpen,
+  // Việc bài tập: nhắc nộp, gia hạn, chấm lại
+  'REMINDER_COOLDOWN' => t.teacherTodoErrReminderCooldown,
+  'NOTHING_TO_REMIND' => t.teacherTodoErrNothingToRemind,
+  'EXTENSION_REQUEST_NOT_PENDING' => t.teacherTodoErrExtensionNotPending,
+  'EXTENSION_UNTIL_INVALID' => t.teacherTodoErrExtensionUntil,
+  'EXTENSION_TOO_LONG' => t.teacherTodoErrExtensionTooLong,
+  'ASSIGNMENT_NOT_AUTO_JUDGED' => t.teacherTodoErrNotAutoJudged,
+  'ASSIGNMENT_NOT_PUBLISHED' => t.teacherTodoErrNotPublished,
   'ERR_VALIDATION' ||
   'VALIDATION_FAILED' ||
   'ERR_INVALID_REQUEST' => t.teacherErrorValidation,

@@ -7,6 +7,7 @@ import 'package:study/features/teacher/data/teacher_preview_workplace.dart';
 import 'package:flutter/services.dart';
 import 'package:study/features/auth/data/models/organization_model.dart';
 import 'package:study/features/teacher/data/teacher_api.dart';
+import 'package:study/features/teacher/data/assignment_todo_api.dart';
 import 'package:study/features/teacher/data/teacher_workplace_controller.dart';
 import 'package:study/features/teacher/presentation/classes/teacher_classes_screen.dart';
 import 'package:study/features/teacher/presentation/courses/teacher_courses_screen.dart';
@@ -68,6 +69,7 @@ class _TeacherShellState extends State<TeacherShell> {
       ? (NotificationBadgeCubit(diContainer<StudentRepository>())..refresh())
       : null;
   int _pendingAbsence = 0;
+  int _todoBadge = 0;
   int _seenRevision = 0;
   bool _scopeLoaded = false;
   static List<String> _labels(AppLocalizations l10n) => [
@@ -124,7 +126,22 @@ class _TeacherShellState extends State<TeacherShell> {
     if (mounted && _workplace.error == null) {
       setState(() => _scopeLoaded = true);
       _loadPendingAbsence();
+      _loadTodoBadge();
     }
+  }
+
+  /// Badge "Bài tập" = badge_count cá nhân của /todo/count; lỗi thì ẩn.
+  Future<void> _loadTodoBadge() async {
+    try {
+      final counts = await teacherAssignmentTodoCount(_api);
+      if (mounted) setState(() => _todoBadge = counts.badgeCount);
+    } catch (_) {
+      if (mounted) setState(() => _todoBadge = 0);
+    }
+  }
+
+  void _onTodoCounts(TeacherTodoCount counts) {
+    if (mounted) setState(() => _todoBadge = counts.badgeCount);
   }
 
   /// Số đơn xin vắng chờ duyệt cho badge drawer; lỗi thì để 0.
@@ -246,6 +263,7 @@ class _TeacherShellState extends State<TeacherShell> {
       if (mounted && _workplace.error == null) {
         setState(() => _scopeLoaded = true);
         _loadPendingAbsence();
+        _loadTodoBadge();
       }
     } catch (error) {
       if (mounted) {
@@ -305,6 +323,7 @@ class _TeacherShellState extends State<TeacherShell> {
                 greetingName: auth is AuthAuthenticated
                     ? _displayName(auth.user.fullName, auth.user.username)
                     : null,
+                onTodoCounts: _onTodoCounts,
                 onSchedule: () => _tab(1),
                 onClasses: () => _tab(2),
                 onCourses: () => _tab(3),
@@ -343,10 +362,13 @@ class _TeacherShellState extends State<TeacherShell> {
         key: const Key('teacher_drawer_assignments'),
         icon: Icons.assignment_outlined,
         label: l10n.teacherDrawerAssignments,
+        badge: _todoBadge,
         onTap: () => _push(
           TeacherAssignmentsScreen(
             api: _api,
             organizationId: _workplace.activeOrg?.id,
+            todoBadge: _todoBadge,
+            onTodoCounts: _onTodoCounts,
           ),
         ),
       ),
