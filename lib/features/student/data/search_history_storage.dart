@@ -14,7 +14,8 @@ class SearchHistoryStorage {
   Future<SharedPreferences> _instance() async =>
       _prefs ?? await SharedPreferences.getInstance();
 
-  static String _key(String userId) => '$_prefix${Uri.encodeComponent(userId)}';
+  static String _key(String userId) =>
+      '$_prefix${Uri.encodeComponent(userId)}';
 
   Future<ApiResult<List<String>>> load(String? userId) async {
     if (userId == null) return const ApiResult.success([]);

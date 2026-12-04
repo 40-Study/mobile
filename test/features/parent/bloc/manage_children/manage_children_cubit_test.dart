@@ -38,9 +38,8 @@ void main() {
       'should flag change when a child is removed',
       setUp: () {
         var calls = 0;
-        when(
-          () => auth.getChildren(),
-        ).thenAnswer((_) async => calls++ == 0 ? [_an, _binh] : [_binh]);
+        when(() => auth.getChildren())
+            .thenAnswer((_) async => calls++ == 0 ? [_an, _binh] : [_binh]);
       },
       build: () => ManageChildrenCubit(auth),
       act: (cubit) async {
@@ -54,9 +53,8 @@ void main() {
       'should flag change when a new child accepted the link',
       setUp: () {
         var calls = 0;
-        when(
-          () => auth.getChildren(),
-        ).thenAnswer((_) async => calls++ == 0 ? [_an] : [_an, _binh]);
+        when(() => auth.getChildren())
+            .thenAnswer((_) async => calls++ == 0 ? [_an] : [_an, _binh]);
       },
       build: () => ManageChildrenCubit(auth),
       act: (cubit) async {
@@ -70,9 +68,7 @@ void main() {
       final first = Completer<List<UserModel>>();
       final second = Completer<List<UserModel>>();
       final calls = [first, second];
-      when(
-        () => auth.getChildren(),
-      ).thenAnswer((_) => calls.removeAt(0).future);
+      when(() => auth.getChildren()).thenAnswer((_) => calls.removeAt(0).future);
       final cubit = ManageChildrenCubit(auth);
 
       final a = cubit.loadChildren();

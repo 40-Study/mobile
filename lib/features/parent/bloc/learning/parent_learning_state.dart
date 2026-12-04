@@ -32,9 +32,9 @@ class ParentLearningState extends Equatable {
   FamilyScopeChild? get activeChild {
     if (selectedChildId == null || children.isEmpty) return null;
     return children.cast<FamilyScopeChild?>().firstWhere(
-      (c) => c?.id == selectedChildId,
-      orElse: () => null,
-    );
+          (c) => c?.id == selectedChildId,
+          orElse: () => null,
+        );
   }
 
   ParentLearningState copyWith({
@@ -48,9 +48,8 @@ class ParentLearningState extends Equatable {
     return ParentLearningState(
       status: status ?? this.status,
       children: children ?? this.children,
-      selectedChildId: selectedChildId != null
-          ? selectedChildId()
-          : this.selectedChildId,
+      selectedChildId:
+          selectedChildId != null ? selectedChildId() : this.selectedChildId,
       hubData: hubData != null ? hubData() : this.hubData,
       allHubData: allHubData ?? this.allHubData,
       errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
@@ -59,11 +58,11 @@ class ParentLearningState extends Equatable {
 
   @override
   List<Object?> get props => [
-    status,
-    children,
-    selectedChildId,
-    hubData,
-    allHubData,
-    errorMessage,
-  ];
+        status,
+        children,
+        selectedChildId,
+        hubData,
+        allHubData,
+        errorMessage,
+      ];
 }

@@ -33,15 +33,8 @@ class MockCourseDetailData {
     final progressPercentage = isEnrolled ? meta.progress : 0.0;
     final isCompleted = progressPercentage >= 100.0;
 
-    final sections = _buildSections(
-      id,
-      isCompleted: isCompleted,
-      progress: progressPercentage,
-    );
-    final totalLessons = sections.fold<int>(
-      0,
-      (sum, s) => sum + (s.lessons?.length ?? 0),
-    );
+    final sections = _buildSections(id, isCompleted: isCompleted, progress: progressPercentage);
+    final totalLessons = sections.fold<int>(0, (sum, s) => sum + (s.lessons?.length ?? 0));
     final completedLessons = isCompleted
         ? totalLessons
         : (totalLessons * (progressPercentage / 100)).round();
@@ -95,9 +88,7 @@ class MockCourseDetailData {
       completedLessons: completedLessons,
       totalLessons: totalLessons,
       enrolledAt: DateTime.now().subtract(const Duration(days: 30)),
-      completedAt: isCompleted
-          ? DateTime.now().subtract(const Duration(days: 2))
-          : null,
+      completedAt: isCompleted ? DateTime.now().subtract(const Duration(days: 2)) : null,
       lastAccessedAt: DateTime.now(),
     );
 
@@ -179,9 +170,7 @@ class MockCourseDetailData {
             isPreview: true,
             isMandatory: true,
             progress: LessonProgressModel(
-              status: isCompleted || progress >= 20
-                  ? 'completed'
-                  : 'in_progress',
+              status: isCompleted || progress >= 20 ? 'completed' : 'in_progress',
               progressPercentage: isCompleted || progress >= 20 ? 100 : 50,
             ),
           ),
@@ -193,9 +182,7 @@ class MockCourseDetailData {
             isPreview: false,
             isMandatory: true,
             progress: LessonProgressModel(
-              status: isCompleted || progress >= 35
-                  ? 'completed'
-                  : 'not_started',
+              status: isCompleted || progress >= 35 ? 'completed' : 'not_started',
               progressPercentage: isCompleted || progress >= 35 ? 100 : 0,
             ),
           ),
@@ -217,9 +204,7 @@ class MockCourseDetailData {
             isPreview: false,
             isMandatory: true,
             progress: LessonProgressModel(
-              status: isCompleted || progress >= 50
-                  ? 'completed'
-                  : 'not_started',
+              status: isCompleted || progress >= 50 ? 'completed' : 'not_started',
               progressPercentage: isCompleted || progress >= 50 ? 100 : 0,
             ),
           ),
@@ -231,9 +216,7 @@ class MockCourseDetailData {
             isPreview: false,
             isMandatory: true,
             progress: LessonProgressModel(
-              status: isCompleted || progress >= 75
-                  ? 'completed'
-                  : 'not_started',
+              status: isCompleted || progress >= 75 ? 'completed' : 'not_started',
               progressPercentage: isCompleted || progress >= 75 ? 100 : 0,
             ),
           ),
@@ -245,9 +228,7 @@ class MockCourseDetailData {
             isPreview: false,
             isMandatory: true,
             progress: LessonProgressModel(
-              status: isCompleted || progress >= 90
-                  ? 'completed'
-                  : 'not_started',
+              status: isCompleted || progress >= 90 ? 'completed' : 'not_started',
               progressPercentage: isCompleted || progress >= 90 ? 100 : 0,
             ),
           ),
@@ -294,8 +275,7 @@ class MockCourseDetailData {
     'course_1': _MockMeta(
       title: 'UI/UX Design Fundamentals',
       category: 'UI/UX Design',
-      shortDescription:
-          'Khóa học nền tảng thiết kế UI/UX bài bản cho người mới bắt đầu.',
+      shortDescription: 'Khóa học nền tảng thiết kế UI/UX bài bản cho người mới bắt đầu.',
       description:
           'Khóa học trang bị cho bạn toàn bộ kiến thức nền tảng về tư duy thẩm mỹ, cấu trúc thông tin (Information Architecture), quy trình Wireframe, Prototyping và kiểm thử khả năng sử dụng (Usability Testing).',
       instructorName: 'Trần Minh Tâm',
@@ -311,8 +291,7 @@ class MockCourseDetailData {
     'course_2': _MockMeta(
       title: 'Product Design Masterclass',
       category: 'Product Design',
-      shortDescription:
-          'Chinh phục tư duy thiết kế sản phẩm số toàn diện và chuyên sâu.',
+      shortDescription: 'Chinh phục tư duy thiết kế sản phẩm số toàn diện và chuyên sâu.',
       description:
           'Khóa học hướng dẫn bạn từ khâu phân tích bài toán kinh doanh, thấu cảm người dùng đến thiết kế trải nghiệm sản phẩm số quy mô lớn và chuẩn hóa quy trình giao tiếp với đội ngũ kỹ sư.',
       instructorName: 'Trần Minh Tâm',
@@ -328,8 +307,7 @@ class MockCourseDetailData {
     'course_3': _MockMeta(
       title: 'Design Thinking for UX',
       category: 'UI/UX Design',
-      shortDescription:
-          'Phương pháp luận tư duy đổi mới sáng tạo ứng dụng trong UX.',
+      shortDescription: 'Phương pháp luận tư duy đổi mới sáng tạo ứng dụng trong UX.',
       description:
           'Khám phá 5 bước tiêu chuẩn của Design Thinking: Empathize, Define, Ideate, Prototype, Test cùng các case study thực tế từ các tập đoàn công nghệ hàng đầu.',
       instructorName: 'Trần Minh Tâm',
@@ -346,8 +324,7 @@ class MockCourseDetailData {
     'course_4': _MockMeta(
       title: 'User Research Methods',
       category: 'User Research',
-      shortDescription:
-          'Phương pháp nghiên cứu định tính và định lượng hành vi người dùng.',
+      shortDescription: 'Phương pháp nghiên cứu định tính và định lượng hành vi người dùng.',
       description:
           'Nắm vững kỹ năng phỏng vấn sâu, khảo sát người dùng, phân tích dữ liệu hành vi và biến insight nghiên cứu thành các quyết định thiết kế sắc bén.',
       instructorName: 'Trần Minh Tâm',
@@ -363,8 +340,7 @@ class MockCourseDetailData {
     'course_5': _MockMeta(
       title: 'Design System & Component Library',
       category: 'Product Design',
-      shortDescription:
-          'Xây dựng và vận hành Design System quy mô lớn với Figma.',
+      shortDescription: 'Xây dựng và vận hành Design System quy mô lớn với Figma.',
       description:
           'Hướng dẫn xây dựng Tokens, Components, Auto Layout, Variables và tài liệu hướng dẫn sử dụng Design System đồng bộ giữa Designer và Developer.',
       instructorName: 'Trần Minh Tâm',
@@ -383,8 +359,7 @@ class MockCourseDetailData {
     return _MockMeta(
       title: 'Khóa học mẫu ($id)',
       category: 'Chuyên ngành',
-      shortDescription:
-          'Nội dung khóa học mẫu phục vụ kiểm thử giao diện và trải nghiệm.',
+      shortDescription: 'Nội dung khóa học mẫu phục vụ kiểm thử giao diện và trải nghiệm.',
       description:
           'Khóa học cung cấp kiến thức thực tiễn và bài tập thực hành hoàn chỉnh giúp người học nâng cao trình độ.',
       instructorName: 'Giảng viên hướng dẫn',

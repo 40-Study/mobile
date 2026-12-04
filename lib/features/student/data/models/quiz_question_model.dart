@@ -23,9 +23,7 @@ abstract class QuizQuestionModel with _$QuizQuestionModel {
   const factory QuizQuestionModel({
     @Default('') String id,
     @JsonKey(name: 'question_text') @Default('') String question,
-    @JsonKey(name: 'question_type')
-    @Default('single_choice')
-    String questionType,
+    @JsonKey(name: 'question_type') @Default('single_choice') String questionType,
     String? explanation,
     @Default([]) List<QuizAnswerModel> answers,
   }) = _QuizQuestionModel;
@@ -69,3 +67,4 @@ abstract class QuizQuestionModel with _$QuizQuestionModel {
       questionType == 'single_choice' || questionType == 'true_false';
   bool get isTrueFalse => questionType == 'true_false';
 }
+
