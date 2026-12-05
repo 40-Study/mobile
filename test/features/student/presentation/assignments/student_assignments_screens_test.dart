@@ -214,6 +214,7 @@ void main() {
     Future<StudentAssignmentsCubit> pump(
       WidgetTester tester, {
       void Function(BuildContext, StudentAssignment)? onOpen,
+      String? initialAssignmentId,
     }) async {
       final cubit = StudentAssignmentsCubit(repo, clock: () => _now);
       addTearDown(cubit.close);
@@ -221,13 +222,35 @@ void main() {
         _app(
           BlocProvider.value(
             value: cubit..load(),
-            child: StudentAssignmentsScreen(onOpenAssignment: onOpen),
+            child: StudentAssignmentsScreen(
+              onOpenAssignment: onOpen,
+              initialAssignmentId: initialAssignmentId,
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       return cubit;
     }
+
+    testWidgets(
+      'opens notified assignment once after loading and preserves list on refresh',
+      (tester) async {
+        when(
+          () => repo.getMyAssignments(),
+        ).thenAnswer((_) async => Result.success([_todo, _graded]));
+        final opened = <StudentAssignment>[];
+        final cubit = await pump(
+          tester,
+          initialAssignmentId: _graded.id,
+          onOpen: (_, a) => opened.add(a),
+        );
+        expect(opened, [_graded]);
+        await cubit.load();
+        await tester.pumpAndSettle();
+        expect(opened, [_graded]);
+      },
+    );
 
     testWidgets('should split assignments into status tabs with counts', (
       tester,

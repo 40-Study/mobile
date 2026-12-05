@@ -359,14 +359,17 @@ final class NotificationStreakDestination extends NotificationDestination {
 /// tiết tải theo id nên mở danh sách, chạm bài để xem chi tiết.
 final class NotificationStudentAssignmentsDestination
     extends NotificationDestination {
-  const NotificationStudentAssignmentsDestination();
+  const NotificationStudentAssignmentsDestination([this.assignmentId]);
+
+  final String? assignmentId;
 
   @override
   bool operator ==(Object other) =>
-      other is NotificationStudentAssignmentsDestination;
+      other is NotificationStudentAssignmentsDestination &&
+      other.assignmentId == assignmentId;
 
   @override
-  int get hashCode => 8;
+  int get hashCode => Object.hash('student_assignments', assignmentId);
 }
 
 /// Phụ huynh: chi tiết bài tập [assignmentId] của con [childId]
@@ -403,6 +406,40 @@ final class NotificationStudentAbsenceDestination
 
   @override
   int get hashCode => Object.hash('student_absence', requestId);
+}
+
+final class NotificationStudentGradesDestination
+    extends NotificationDestination {
+  const NotificationStudentGradesDestination(this.classId);
+  final String classId;
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationStudentGradesDestination && other.classId == classId;
+  @override
+  int get hashCode => Object.hash('student_grades', classId);
+}
+
+final class NotificationParentGradesDestination
+    extends NotificationDestination {
+  const NotificationParentGradesDestination(this.childId);
+  final String childId;
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationParentGradesDestination && other.childId == childId;
+  @override
+  int get hashCode => Object.hash('parent_grades', childId);
+}
+
+final class NotificationTeacherExtensionDestination
+    extends NotificationDestination {
+  const NotificationTeacherExtensionDestination(this.assignmentId);
+  final String assignmentId;
+  @override
+  bool operator ==(Object other) =>
+      other is NotificationTeacherExtensionDestination &&
+      other.assignmentId == assignmentId;
+  @override
+  int get hashCode => Object.hash('teacher_extension', assignmentId);
 }
 
 final _uuidPattern = RegExp(
@@ -449,6 +486,16 @@ NotificationDestination? resolveNotificationDestination(
   }
 
   switch (n.type) {
+    case NotificationType.assignmentPublished:
+      final assignmentId =
+          n.data?.assignmentId ?? (refType == 'assignment' ? refId : null);
+      return refType == 'assignment' && _isUuid(refId) && _isUuid(assignmentId)
+          ? NotificationStudentAssignmentsDestination(assignmentId)
+          : null;
+    case NotificationType.gradePublished:
+      return refType == 'grade' && _isUuid(refId) && _isUuid(n.data?.classId)
+          ? NotificationStudentGradesDestination(n.data!.classId!)
+          : null;
     case NotificationType.newMessage:
       return refType == 'conversation' && _isUuid(refId)
           ? NotificationConversationDestination(refId!)
@@ -505,6 +552,12 @@ NotificationDestination? resolveNotificationDestination(
 NotificationDestination? _parentDestination(NotificationModel n) {
   final childId = _childIdOf(n);
   switch (n.type) {
+    case NotificationType.childGradePublished:
+      return childId != null &&
+              _isUuid(n.data?.gradeId) &&
+              _isUuid(n.data?.classId)
+          ? NotificationParentGradesDestination(childId)
+          : null;
     case NotificationType.childAbsent || NotificationType.childLate:
       return childId == null
           ? null
@@ -602,6 +655,12 @@ bool _isLiveRef(NotificationModel n) =>
 // (course_update + ref course_review = id khoá), phòng live đã mở / nhắc lịch,
 // phí nền tảng, đơn xin nghỉ / dạy thay
 NotificationDestination? _teacherDestination(NotificationModel n) {
+  if (n.type == NotificationType.assignmentExtensionRequested &&
+      n.referenceType == 'extension_request' &&
+      _isUuid(n.referenceId) &&
+      _isUuid(n.data?.assignmentId)) {
+    return NotificationTeacherExtensionDestination(n.data!.assignmentId!);
+  }
   if (_isLiveRef(n)) return NotificationTeacherLiveDestination(n.referenceId!);
   if (n.type == NotificationType.eventReminder) {
     return _personalEventDestination(n, teacher: true);

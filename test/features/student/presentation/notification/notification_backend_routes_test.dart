@@ -28,6 +28,102 @@ NotificationDestination? _resolve(NotificationModel n, String role) =>
     resolveNotificationDestination(n, role: role);
 
 void main() {
+  group('published assignments and grades', () {
+    test('student publication retains assignment and grade class IDs', () {
+      expect(
+        _resolve(
+          _json(
+            'assignment_published',
+            refType: 'assignment',
+            refId: _ref,
+            data: {'assignment_id': _ref, 'class_id': _order},
+          ),
+          'STUDENT',
+        ),
+        const NotificationStudentAssignmentsDestination(_ref),
+      );
+      expect(
+        _resolve(
+          _json(
+            'grade_published',
+            refType: 'grade',
+            refId: _ref,
+            data: {'grade_id': _ref, 'class_id': _order},
+          ),
+          'STUDENT',
+        ),
+        const NotificationStudentGradesDestination(_order),
+      );
+    });
+    test('parent grade notice keeps child scope and rejects missing scope', () {
+      expect(
+        _resolve(
+          _json(
+            'child_grade_published',
+            refType: 'user',
+            refId: _child,
+            data: {'child_id': _child, 'grade_id': _ref, 'class_id': _order},
+          ),
+          'PARENT',
+        ),
+        const NotificationParentGradesDestination(_child),
+      );
+      expect(
+        _resolve(
+          _json(
+            'child_grade_published',
+            data: {'grade_id': _ref, 'class_id': _order},
+          ),
+          'PARENT',
+        ),
+        isNull,
+      );
+    });
+    test('only teacher may open extension review for valid assignment', () {
+      final n = _json(
+        'assignment_extension_requested',
+        refType: 'extension_request',
+        refId: _ref,
+        data: {'assignment_id': _order, 'request_id': _ref},
+      );
+      expect(
+        _resolve(n, 'TEACHER'),
+        const NotificationTeacherExtensionDestination(_order),
+      );
+      expect(_resolve(n, 'STUDENT'), isNull);
+      expect(_resolve(n, 'PARENT'), isNull);
+      expect(
+        _resolve(
+          _json(
+            'assignment_extension_requested',
+            refType: 'extension_request',
+            refId: _ref,
+            data: {'assignment_id': 'https://untrusted.example'},
+          ),
+          'TEACHER',
+        ),
+        isNull,
+      );
+    });
+    test('wrong roles cannot open student or child grade destinations', () {
+      final student = _json(
+        'grade_published',
+        refType: 'grade',
+        refId: _ref,
+        data: {'class_id': _order},
+      );
+      expect(_resolve(student, 'PARENT'), isNull);
+      expect(_resolve(student, 'TEACHER'), isNull);
+      final parent = _json(
+        'child_grade_published',
+        refType: 'user',
+        refId: _child,
+        data: {'grade_id': _ref, 'class_id': _order},
+      );
+      expect(_resolve(parent, 'STUDENT'), isNull);
+    });
+  });
+
   group('parent', () {
     test('lesson_reminder child_schedule should open that child schedule', () {
       // Nhắc giờ học và "Buổi học đã huỷ" cùng ref child_schedule = id con

@@ -10,6 +10,9 @@ import 'package:study/features/parent/data/models/family_scope_child.dart';
 import 'package:study/features/parent/presentation/absence/child_absence_screen.dart';
 import 'package:study/features/parent/presentation/attendance/child_attendance_screen.dart';
 import 'package:study/features/parent/presentation/learning/progress/parent_progress_screen.dart';
+import 'package:study/features/parent/presentation/insights/parent_insights_screen.dart';
+import 'package:study/features/parent/presentation/insights/open_parent_insights.dart';
+import 'package:study/features/parent/presentation/insights/tabs/insights_scores_tab.dart';
 import 'package:study/features/parent/repository/absence/child_absence_repository.dart';
 import 'package:study/features/parent/repository/attendance/child_attendance_repository.dart';
 import 'package:study/features/parent/repository/parent_learning_repository.dart';
@@ -80,6 +83,39 @@ void _tests() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
   }
+
+  testWidgets(
+    'published child grade selects notified child and opens existing scores tab',
+    (tester) async {
+      await open(tester, const NotificationParentGradesDestination(_b));
+      expect(scope.state.selectedChildId, _b);
+      final page = tester.widget<ParentInsightsScreen>(
+        find.byType(ParentInsightsScreen),
+      );
+      expect(page.initialTab, ParentInsightsTab.scores);
+      expect(page.childId, _b);
+      expect(
+        tester
+            .widget<InsightsScoresTab>(find.byType(InsightsScoresTab))
+            .childId,
+        _b,
+      );
+    },
+  );
+
+  testWidgets(
+    'published grade for unknown child does not open another child scores',
+    (tester) async {
+      await open(
+        tester,
+        const NotificationParentGradesDestination(
+          '00000000-0000-0000-0000-000000000000',
+        ),
+      );
+      expect(scope.state.selectedChildId, _a);
+      expect(find.byType(ParentInsightsScreen), findsNothing);
+    },
+  );
 
   testWidgets(
     'should select notified child then open attendance for absent/late',
